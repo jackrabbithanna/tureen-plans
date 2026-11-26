@@ -13,6 +13,8 @@ Design written on 2026-11-25. Nothing is built yet. This page is the overview fo
 
 [Reference projects](references.md) lists the other projects that were read for these plans and what was taken from each.
 
+Everything still to be decided, across all the plans, is gathered in [Open questions before development](open-questions-before-development.md).
+
 ## Summary
 
 Taken one at a time, these six features would each need a way to describe a capability, a way to ask the user before doing something costly or dangerous, a way to start Tureen without its window, and somewhere to keep settings. Built separately that is six tool models and six approval flows.
