@@ -1,0 +1,21 @@
+{
+  "python": "3.14.9",
+  "machine": "aarch64",
+  "timings_ms": {
+    "seed_1000_messages_with_images": 144.806,
+    "history_page_100": 1.411,
+    "messages_page_50": 2.026,
+    "search_10000_conversations": 1.51,
+    "documents_page_100": 6.402,
+    "append_one_after_1000": 0.517,
+    "search_50000_vectors": 474.221
+  },
+  "fixtures": {
+    "conversations": 10000,
+    "documents": 10000,
+    "messages": 1001,
+    "vectors": 50000
+  },
+  "peak_rss_kib": 64500,
+  "database_bytes": 29216768
+}

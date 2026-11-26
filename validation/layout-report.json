@@ -1,0 +1,43 @@
+{
+  "captures": [
+    {
+      "name": "chat-wide-light",
+      "width": 1200,
+      "height": 880
+    },
+    {
+      "name": "chat-narrow-dark",
+      "width": 360,
+      "height": 880
+    },
+    {
+      "name": "comparison-wide-light",
+      "width": 1200,
+      "height": 880
+    },
+    {
+      "name": "comparison-narrow-dark",
+      "width": 360,
+      "height": 880
+    },
+    {
+      "name": "comparison-narrow-rtl",
+      "width": 360,
+      "height": 880
+    },
+    {
+      "name": "comparison-api-wide-light",
+      "width": 1200,
+      "height": 880
+    },
+    {
+      "name": "comparison-api-narrow-dark",
+      "width": 360,
+      "height": 880
+    }
+  ],
+  "rendered_messages": 50,
+  "stored_messages": 1000,
+  "heartbeat_max_ms": 234.82475901255384,
+  "heartbeat_samples": 171
+}

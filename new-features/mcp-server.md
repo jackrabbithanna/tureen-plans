@@ -1,0 +1,107 @@
+# MCP server
+
+Design written on 2026-11-25, moved out of [Conductor](conductor.md), where it was first written on 2026-11-24. Nothing is built yet. The shared parts (tools, policy, runs, the runtime) are described in [New features: shared architecture](architecture.md).
+
+**One project.** This plan is one of six that share an engine. A decision made here can change the other five, and a decision made in them can change this one. Read and revise it together with [the shared architecture](architecture.md), which lists [which decision touches which plan](architecture.md#how-the-decisions-connect).
+
+## Summary
+
+Tureen offers its tools to outside programs over the Model Context Protocol. Claude Desktop, an editor or another agent can then write text with any configured host, ask a decision model, generate an image or search a collection, through Tureen's hosts and keys.
+
+The server is a frontend on the shared tool layer. It adds no tools of its own. A `tools/call` request becomes one direct tool call, under the `mcp` policy profile, recorded as a run.
+
+Two transports:
+
+- **stdio:** the client starts `tureen mcp`. This is a subcommand of the [command line](tureen-cli.md).
+- **HTTP:** the running app listens on localhost. Off by default.
+
+## What is offered
+
+| MCP feature | Version 1 | Later |
+| --- | --- | --- |
+| Tools | the Tureen tools: `generate_text`, `decide`, `generate_image`, `search_collection`, `list_models` | `compare`, `converse`, collection management |
+| Resources | — | collections and their documents, so a client can read them |
+| Prompts | — | recipes, each with its variables as prompt arguments |
+
+Not offered, and not planned:
+
+- **OS tools.** A client that can start `tureen mcp` can already run commands itself; passing them through Tureen adds risk and nothing else.
+- **Tools from the [MCP client](mcp-client.md).** Tureen does not pass on other servers' tools. A client that wants them can connect to those servers directly.
+
+## Protocol
+
+MCP is JSON-RPC 2.0. The methods needed for tools are `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`, `notifications/cancelled` and `notifications/progress`. The code lives in `src/mcp/`: `jsonrpc.py` is shared with the client, `server.py` maps the methods onto the registry.
+
+The registry gives each tool as `{name, title, description, inputSchema, outputSchema}` (`mcp_tools()`). A `ToolResult` maps onto a `tools/call` result:
+
+| `ToolResult` | MCP |
+| --- | --- |
+| `content` | `content` (text and image parts) |
+| `structured` | `structuredContent` |
+| `error` | `isError: true`, with the words as text content |
+
+Whether to use the official `mcp` Python SDK instead is weighed in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc). The first design chose not to: the SDK brings pydantic, anyio, starlette, uvicorn, httpx and sse-starlette, none of which are in `requirements.lock` or the Flatpak manifest, and the part of the protocol needed here is small. That matches how the providers speak to their hosts directly through `transport.py`.
+
+### Sessions, artifacts and runs
+
+Each MCP session gets its own artifact store, so a client can pass `{"ref": "text#1"}` from one call to the next. Each session is stored as a run titled "MCP: client name", so the timeline shows what outside clients did. A long call sends `notifications/progress` from the run's event stream. `notifications/cancelled` cancels the request through the usual `Gio.Cancellable`.
+
+## Transports
+
+### stdio: `tureen mcp`
+
+The client's configuration is the usual one:
+
+```json
+{"mcpServers": {"tureen": {"command": "tureen", "args": ["mcp"]}}}
+```
+
+From the Flatpak the command is `flatpak` with the arguments `run`, `io.github.jackrabbithanna.Tureen`, `mcp`.
+
+What `tureen mcp` is depends on the [process model](architecture.md#process-model):
+
+| Process model | `tureen mcp` is |
+| --- | --- |
+| A or D, standalone | a process with its own runtime, opening the same database and keyring as the app |
+| B, through the app | a bridge from stdio to the running app |
+| C, daemon | a bridge from stdio to the daemon |
+
+Under A and D the server works with the app closed. The database is SQLite in WAL mode (`connections.py`), which allows it, but there is no `busy_timeout` today, so two writers need that set and tested. stdout carries only protocol messages; everything else goes to stderr.
+
+### HTTP
+
+Streamable HTTP on `127.0.0.1`, on a port set in Preferences. It runs only while the app is open (or in the daemon, under process model C). Every request needs a bearer token, shown in Preferences with a copy button and kept in libsecret, and the `Origin` header is checked. It is served from a `Gio.SocketService` thread, so no web framework is needed.
+
+## Policy for outside clients
+
+The server uses the `mcp` profile of the shared [policy](architecture.md#policy).
+
+- **Allowed models** for MCP are a separate list that is **empty by default, meaning nothing is allowed**. The user opts models in.
+- **Approvals.** With the app open, a call that needs approval raises the same approval card as an agent run, with a notification, and the call waits. With nobody to ask, the call is refused with an error that says so; only calls covered by remembered rules run. Under process model D, `tureen mcp` asks the running app through the hand-off approver when it is there.
+- **Limits** apply per MCP session.
+
+| Setting | Default for MCP |
+| --- | --- |
+| Maximum tool calls | 50 per session |
+| Approval | Paid calls |
+| Paid hosts | from the host type, as in [Conductor](conductor.md#guardrails) |
+| Remember approval | this call |
+| Cost budget | none |
+| Parallel tool calls | 2 |
+
+## Phases
+
+1. **Core and stdio:** `src/mcp/jsonrpc.py`, `server.py`, the `tureen mcp` command, the `mcp` profile with its empty allowed-models list. Tested with a scripted client in the unit tests and with the MCP inspector.
+2. **HTTP:** the listener, token and origin check, and the Preferences page (on or off, port, token, allowed models).
+3. **In the window:** MCP sessions in the timeline, approval cards for outside calls, notifications.
+4. **Later:** resources for collections, prompts for recipes.
+
+Phase 1 needs steps 1 to 3 of the [build order](architecture.md#build-order). Phase 3 needs the Conductor tab.
+
+## Open questions
+
+- **stdio process:** standalone or a bridge. Follows the process-model decision.
+- **A token for stdio?** Any program running as the user can start `tureen mcp` and spend money on paid hosts. The empty allowed-models list and the approval default are the protection. Is that enough?
+- **Image results:** inline base64 in `content`, which some clients limit in size, or a file path or resource link?
+- **Streaming text:** MCP tool results are not streamed. Is progress with partial text worth sending, or only a count?
+- **Should `tureen mcp` sessions appear in the window's history** when the window was closed while they ran?

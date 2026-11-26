@@ -1,0 +1,119 @@
+# GNOME desktop integration
+
+Design written on 2026-11-25. Nothing is built yet. The shared parts (tools, policy, runs, the runtime) are described in [New features: shared architecture](architecture.md).
+
+**One project.** This plan is one of six that share an engine. A decision made here can change the other five, and a decision made in them can change this one. Read and revise it together with [the shared architecture](architecture.md), which lists [which decision touches which plan](architecture.md#how-the-decisions-connect).
+
+## Summary
+
+Tureen is a GTK 4 and libadwaita app, but the desktop knows little about it beyond its launcher. The desktop file has `DBusActivatable=true` and a D-Bus service file that runs `tureen --gapplication-service`; there are no notifications, no desktop actions, no search provider, no file types and no D-Bus interface of its own.
+
+This plan lists what could be added, in order of value for cost. Most items are small frontends on the shared engine: they start a run, or they read a run's [events](architecture.md#runs-and-events). Two of them, notifications and the D-Bus interface, are things the other plans rely on.
+
+## Compatibility target
+
+Everything here must work on **GNOME 50**, the release in Ubuntu 26.04, even though the Flatpak manifest uses the GNOME 51 runtime. Tureen uses little GNOME-specific code today, and this plan is where most of it would arrive, so each item states what it depends on:
+
+| Depends on | Items | Note |
+| --- | --- | --- |
+| GLib and GTK only | notifications, desktop actions, open with, session links, background hold | No GNOME version concern. |
+| GNOME Shell D-Bus interfaces | search provider | `SearchProvider2` is long established. |
+| Portals | background permission, global shortcuts | Confirm that GNOME 50's portal backend offers each one; where it doesn't, the feature needs a fallback that works without it. |
+| GNOME Shell internals | Shell extension | Tied to each Shell release; the strongest reason to leave it last. |
+
+An item that can't work on GNOME 50 is either given a fallback or left out. Native packages on Ubuntu use the system's libraries, so this is tested on a GNOME 50 system, not only in the Flatpak.
+
+## Candidates
+
+| # | Integration | What the user gets | Cost | Needs |
+| --- | --- | --- | --- | --- |
+| 1 | **Notifications** | "Approval needed" with **Approve** and **Open** buttons; "Run finished"; a reply that completed while the window was in the background. | Low | `app.` actions |
+| 2 | **Desktop actions** | Right-click the launcher: New Chat, New Decision, New Image, New Conductor. | Low | `app.` actions |
+| 3 | **Open and share** | "Open with Tureen" for images, text and PDF files: a new chat with the file attached, or import into a collection. | Low | file handling in `TureenApplication` |
+| 4 | **Session links** | `tureen://session/ID` opens that session; used by notifications, search results and the command line. | Low | a URI handler |
+| 5 | **Background running** | Closing the window during a run keeps the run going; GNOME lists Tureen under Background Apps. | Medium | hold and release around runs |
+| 6 | **Search provider** | Typing in the Activities overview finds chats by title and content; Enter opens one. | Medium | a D-Bus object, fast start |
+| 7 | **D-Bus interface** | Other programs and scripts start work in the running app; also the approval hand-off. | Medium | the runtime's four calls |
+| 8 | **Quick ask** | A keyboard shortcut opens a small window: type, read the answer, dismiss or continue in a full chat. | Medium | the Global Shortcuts portal |
+| 9 | **Files extension** | "Ask Tureen about this file" in the Files context menu. | Medium, separate package | 3 or 7 |
+| 10 | **Desktop tools** | The agent can notify, open a file or link, and read or set the clipboard. | Medium | the tool layer |
+| 11 | **Shell extension** | A panel indicator showing running work; quick ask from the panel. | High, separate project | 7 |
+
+### 1. Notifications
+
+`Gio.Application.send_notification` with actions. Three events are worth one:
+
+- `approval_wanted`, when the tab is not in view. This matters most: a run waiting unseen for approval looks like a hang.
+- `run_finished`, for runs longer than a few seconds when the window is unfocused.
+- An ordinary chat, decision or image reply finishing while the window is unfocused. Optional, off by default.
+
+The **Approve** button answers through the same path as the card. For `write` and `execute` calls the notification offers only **Open**, since a diff or a command should be read before it is approved.
+
+### 2. Desktop actions and `app.` actions
+
+Desktop actions, notification buttons and D-Bus activation all invoke **application** actions. Today the actions for new tabs are window actions (`win.new_chat_tab`, `win.new_decision`, …) set up in `TureenWindow`. Each needs an `app.` counterpart that presents the window and forwards to it. This small change is the base for items 1, 2, 4 and 7.
+
+### 3. Open and share
+
+`MimeType=` in the desktop file and `HANDLES_OPEN` on the application. An image opens a new chat with it attached; a PDF or text file asks whether to attach it or import it into a collection. GNOME has no system share sheet for apps to register with, so "Open with" is the route.
+
+### 5. Background running
+
+Runs can be long, and closing the window should not stop one. The application holds itself open while any run is active and releases when the last one ends, with a notification on completion. In the Flatpak the Background portal asks the user's permission. Whether Tureen should also start at login (for scheduled recipes, or the HTTP [MCP server](mcp-server.md)) is a later question; it leads towards the daemon in [process model C](architecture.md#process-model).
+
+### 6. Search provider
+
+GNOME Shell calls `org.gnome.Shell.SearchProvider2` on a D-Bus object the app exports, found through a file in `share/gnome-shell/search-providers/`. The database already has full-text indexes over titles and messages (`title_search` and `message_search`, used by `history.py`), so results are one query.
+
+Two things to settle:
+
+- **Start time.** The Shell activates the app over D-Bus to ask it, and expects an answer quickly. Starting through `--gapplication-service` must reach the database without building the window. If that is too slow, the provider becomes a small separate process using the [runtime](architecture.md#runtime).
+- **Privacy.** Message text would appear in the overview as the user types. The user can switch a provider off in Settings → Search; whether Tureen's is on by default, and whether it searches message text or only titles, is open.
+
+A further result, "Ask Tureen: *query*", could open quick ask with the text filled in.
+
+### 7. D-Bus interface
+
+One interface on the existing name `io.github.jackrabbithanna.Tureen`, mirroring what the runtime offers every frontend:
+
+| Member | Purpose |
+| --- | --- |
+| `StartRun(request) → run id` | Start a direct tool call or an agent run. |
+| `RunEvent(run id, event)` signal | The event stream. |
+| `AnswerApproval(run id, call id, answer)` | From a notification or another frontend. |
+| `StopRun(run id)` | |
+| `RequestApproval(description) → answer` | The hand-off approver: a `tureen` command or `tureen mcp` asks the running app to show a card. |
+| `SessionChanged(session id)` signal | Tells the window that another process wrote a session. |
+
+How much of this is built depends on the [process model](architecture.md#process-model). Under option D only the last two are needed at first. Under B or C the whole interface is the product's backbone and needs versioning from the start.
+
+### 8. Quick ask
+
+A small undecorated window with a prompt and a streamed answer, using the default host and model from settings. **Continue in Tureen** turns it into a normal chat. It is opened by an `app.quick-ask` action, bound to a key either through the Global Shortcuts portal, if GNOME 50 offers it, or by the user adding a custom shortcut in Settings that runs `gapplication action io.github.jackrabbithanna.Tureen quick-ask`.
+
+### 9 to 11. Separate packages and later work
+
+- A **Files extension** is a nautilus-python script installed outside the app. It can't ship in the Flatpak, so it would be a separate small package that calls item 3 or 7.
+- **Desktop tools** are a tool source like any other (`tools/desktop.py`): `notify`, `open`, `clipboard`. They are useful to the [OS agent](os-agent-computer-tools-use.md) and safe by comparison with `shell`. Screenshots and input control are in that plan.
+- A **Shell extension** is JavaScript, reviewed and versioned for each GNOME Shell release. It is a project of its own and is listed for completeness.
+
+## Flatpak
+
+Notifications, desktop actions, file opening, the search provider and the application's own D-Bus name all work in the sandbox as it is. Background running and global shortcuts go through portals. The Files extension can't be in the Flatpak.
+
+## Phases
+
+1. **Base:** `app.` actions, notifications for approvals and finished runs, desktop actions, session links. Built with the Conductor tab, which needs the approval notification.
+2. **Files and search:** open with, the search provider, background running.
+3. **Interface:** the D-Bus interface (as much as the process model calls for), the hand-off approver, quick ask.
+4. **Later:** desktop tools, the Files extension, a Shell extension.
+
+Phase 1 is part of step 4 of the [build order](architecture.md#build-order); phases 2 and 3 are step 8.
+
+## Open questions
+
+- **Search provider:** on by default? Titles only, or message text too?
+- **Approve from a notification:** allowed for paid calls, or always **Open** first?
+- **Start at login:** wanted at all?
+- **Quick ask:** one fixed default model, or a model picker in the small window?
+- **Other desktops.** Notifications, desktop actions and file opening are freedesktop standards and work elsewhere. The search provider and the Shell extension are GNOME only. Is KRunner or another launcher worth a later look?

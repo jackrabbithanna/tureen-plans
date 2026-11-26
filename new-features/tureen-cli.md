@@ -1,0 +1,115 @@
+# Command line
+
+Design written on 2026-11-25. Nothing is built yet. The shared parts (tools, policy, runs, the runtime) are described in [New features: shared architecture](architecture.md).
+
+**One project.** This plan is one of six that share an engine. A decision made here can change the other five, and a decision made in them can change this one. Read and revise it together with [the shared architecture](architecture.md), which lists [which decision touches which plan](architecture.md#how-the-decisions-connect).
+
+## Summary
+
+Everything Tureen does in a tab can be done from a terminal or a script, with the hosts, keys, models and collections already set up in the app:
+
+```
+tureen chat "Summarise this" < notes.txt
+tureen decide --state "$(cat review.txt)" --question "tone=choice:positive,neutral,negative"
+tureen image "A tureen of soup, watercolour" -o soup.png
+tureen search "Project docs" "how are migrations ordered"
+tureen run "Write a fairy tale, check it suits a six-year-old, illustrate it"
+```
+
+The command line is the thinnest frontend on the shared engine. A direct command is **one tool call** from the shared registry: `tureen chat` is `generate_text`, `tureen decide` is `decide`. `tureen run` starts the agent loop. Nothing is implemented twice, and every tool added later (an MCP server's tools, the OS tools) is reachable at once through `tureen tools call`.
+
+It is built early for that reason: it tests the tool layer with no interface and no orchestrator in the way.
+
+## Commands
+
+| Command | Does | Tool or layer |
+| --- | --- | --- |
+| `tureen` | Opens the window, as now. | — |
+| `tureen chat [PROMPT]` | One reply. The prompt is the argument, stdin, or both. `-i` keeps a conversation going in the terminal. | `generate_text` |
+| `tureen decide` | Asks a decision model. `--state`, one or more `--question`, `--image`. | `decide` |
+| `tureen image PROMPT` | Generates images. `-o` names the file or folder. | `generate_image` |
+| `tureen search COLLECTION QUERY` | Searches a collection and prints the passages. | `search_collection` |
+| `tureen collections list\|create\|add\|build\|delete` | Manages collections and their documents. | `KnowledgeService` |
+| `tureen models [--kind chat\|decision\|image]` | Lists models, per host. | `list_models` |
+| `tureen hosts list\|test` | Lists configured hosts; checks that one answers. | `ChatStorage`, `Provider.probe` |
+| `tureen run PROMPT` | An agent run. `--tools` chooses the tool set. | agent loop |
+| `tureen recipe list\|run NAME --var k=v` | Lists and replays recipes. | recipe player |
+| `tureen tools list\|call NAME --args JSON` | Any tool in the registry, by name. | registry |
+| `tureen mcp` | The stdio [MCP server](mcp-server.md). | MCP server |
+| `tureen history list\|show\|export` | Reads saved sessions. | `ChatStorage` |
+
+The named commands are conveniences over `tureen tools call`; their options are the tool's schema properties.
+
+## Conventions
+
+- **Choosing a model.** `--host NAME --model NAME`, or `--role NAME` for a bound role. Host names can contain spaces and model names contain `:` and `/`, so they are two options, not one joined string. With neither, the default host and model from settings are used; with no default, the command fails and says how to set one.
+- **Input.** A prompt argument, stdin, or both (stdin is then added after the argument). `--image FILE` and `--file FILE` attach.
+- **Output.** Text streams to stdout as it arrives. Everything else (progress, approvals, warnings) goes to stderr, so a pipe gets only the answer.
+- **`--json`.** stdout becomes one JSON object per line: the run's [event stream](architecture.md#runs-and-events), ending with `run_finished`. This is the stable interface for scripts.
+- **Files out.** Images are written to `-o` and their paths printed. Without `-o` on a terminal they go to the current folder.
+- **Structured replies.** `tureen chat --schema FILE` asks for JSON matching a schema and prints the validated JSON.
+- **Exit codes.** 0 done; 1 the request failed; 2 bad arguments; 3 refused by policy or approval; 4 a limit was reached; 130 stopped with Ctrl+C.
+- **Stop.** Ctrl+C cancels through the same `Gio.Cancellable` path as the Stop button.
+
+## Approval
+
+The command line uses the `cli` profile of the shared [policy](architecture.md#policy).
+
+| Where it runs | What happens when a call needs approval |
+| --- | --- |
+| On a terminal | A prompt on stderr: the tool, the host and model, whether it is paid; **y**, **n**, or **a** to remember for this run. |
+| Not on a terminal, app open | The running app shows the approval card and a notification (the hand-off approver, if [process model D](architecture.md#process-model) is chosen). |
+| Not on a terminal, nobody to ask | Refused, exit code 3, with a message naming the option that would allow it. |
+
+`--yes paid`, `--yes write` and so on allow a risk class for one invocation. There is no option that allows everything.
+
+A direct command names its model on the command line, and that is the user's own choice, so the default for `cli` is to ask about nothing for the Tureen tools. Approval matters for `tureen run`, where a model chooses.
+
+## How it starts
+
+`src/tureen.in` loads the resource bundle and calls `main.main`, which builds the `Adw.Application`. `TureenApplication` takes no command-line options today.
+
+With a subcommand, the launcher instead calls a `cli.main` that never imports Gtk or Adw: it starts the [runtime](architecture.md#runtime), runs a `GLib.MainLoop` until the run finishes, and exits. Not importing GTK keeps startup short and lets commands run with no display.
+
+Whether a command has its own runtime or talks to the running app is the **process model**, decided for all features together. The four options and their trade-offs are in [the shared architecture](architecture.md#process-model). What the command line needs from that decision:
+
+- **To work with the app closed and with no display**, for SSH, cron and CI. Options A and D give this. B does not.
+- **To be safe beside the open app.** With its own runtime, a command is a second writer to `tureen.db`. That needs the busy timeout, and a command must never migrate the database: if the schema is older than the command expects, it stops and asks for the app to be opened once.
+- **To start quickly.** Opening the database and checking the schema on every invocation should stay well under a second. Under B or C a command would be a thin client and start faster.
+
+### Keys without a keyring
+
+API keys are in libsecret. Over SSH or from cron there may be no unlocked keyring, and the lookup fails. Options:
+
+| Option | Notes |
+| --- | --- |
+| An environment variable per host, such as `TUREEN_KEY_OPENROUTER` | The usual answer for scripts and CI. The name comes from the host's name. |
+| `--key-file FILE` | Keeps the key out of the environment and the process list. |
+| Fail with a clear message | The least to build; always the fallback. |
+
+Hosts that need no key (Ollama, LM Studio) are unaffected.
+
+### Sessions
+
+By default a direct command saves nothing: it is a question and an answer. `--save` records it as a session that appears in the window's history, and `--continue ID` adds to a saved chat. `tureen run` always saves its run, since a run without a record can't be inspected or reverted.
+
+### Flatpak
+
+The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The documentation would suggest a shell alias. The Flatpak's database is under `~/.var/app/`, so a Flatpak and a native install do not share hosts or sessions.
+
+## Phases
+
+1. **Direct commands:** the launcher split, `cli.py`, `chat`, `decide`, `image`, `search`, `models`, `hosts`, `tools`, `--json`, exit codes, the terminal approver. Tests run commands against the fake hosts in `tests/provider_fixture.py`.
+2. **Runs:** `run`, `recipe`, `history`; `--save` and `--continue`.
+3. **Collections:** `collections` subcommands, with progress for building.
+4. **Polish:** shell completion for bash, zsh and fish (hosts, models and collections completed from the database), a man page, `documentation/command-line.md`.
+
+`tureen mcp` belongs to the [MCP server](mcp-server.md) plan. Phase 1 is step 3 of the [build order](architecture.md#build-order).
+
+## Open questions
+
+- **The process model.**
+- **Interactive chat** (`-i`): worth having, or is the window the place for conversations?
+- **One-letter host names.** Should hosts get an optional short id for typing, beside their display name?
+- **Translated output.** Messages on stderr are translated; `--json` field names and values never are. Is plain stdout text for `decide` and `models` a stable format, or only `--json`?
+- **Managing hosts** (`hosts add`, setting keys) from the command line, or only in the window?

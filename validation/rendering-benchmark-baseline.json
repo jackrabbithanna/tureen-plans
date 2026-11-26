@@ -1,0 +1,61 @@
+{
+  "python": "3.14.4",
+  "machine": "aarch64",
+  "gtk": "4.22.4",
+  "flushes": 30,
+  "step": 24,
+  "fixtures": {
+    "mixed": {
+      "5kB": {
+        "bytes": 5000,
+        "blocks": 19,
+        "update_ms_median": 3.281,
+        "update_ms_max": 7.637,
+        "layout_ms_median": 1.001,
+        "layout_ms_max": 5.09
+      },
+      "20kB": {
+        "bytes": 20000,
+        "blocks": 73,
+        "update_ms_median": 5.588,
+        "update_ms_max": 8.923,
+        "layout_ms_median": 0.949,
+        "layout_ms_max": 4.096
+      },
+      "50kB": {
+        "bytes": 50000,
+        "blocks": 180,
+        "update_ms_median": 7.992,
+        "update_ms_max": 12.328,
+        "layout_ms_median": 0.028,
+        "layout_ms_max": 1.408
+      }
+    },
+    "prose": {
+      "5kB": {
+        "bytes": 5000,
+        "blocks": 1,
+        "update_ms_median": 10.524,
+        "update_ms_max": 52.252,
+        "layout_ms_median": 54.257,
+        "layout_ms_max": 61.157
+      },
+      "20kB": {
+        "bytes": 20000,
+        "blocks": 1,
+        "update_ms_median": 33.809,
+        "update_ms_max": 53.817,
+        "layout_ms_median": 274.333,
+        "layout_ms_max": 281.949
+      },
+      "50kB": {
+        "bytes": 50000,
+        "blocks": 1,
+        "update_ms_median": 79.199,
+        "update_ms_max": 85.788,
+        "layout_ms_median": 900.769,
+        "layout_ms_max": 953.1
+      }
+    }
+  }
+}

@@ -1,0 +1,348 @@
+# Conductor
+
+Design written on 2026-11-24, revised on 2026-11-25. Nothing is built yet. The host types are those of [Multiple model providers](../multiple-providers.md); the tools wrap the [Decision](../decision-interaction-type.md) and [Image](../image-generation.md) interaction types, chat, and RAG collections.
+
+The 2026-11-25 revision moved the MCP server to [its own plan](mcp-server.md) and the tool registry, policy and run model to the layers described in [New features: shared architecture](architecture.md), which the [OS agent](os-agent-computer-tools-use.md), the [MCP client](mcp-client.md) and the [command line](tureen-cli.md) also use. This page describes what Conductor adds: the Tureen tools, the agent loop, roles, recipes and the tab.
+
+**One project.** This plan is one of six that share an engine. A decision made here can change the other five, and a decision made in them can change this one. Read and revise it together with [the shared architecture](architecture.md), which lists [which decision touches which plan](architecture.md#how-the-decisions-connect).
+
+## Summary
+
+A Conductor run takes one prompt and chains Tureen's interaction types together. "Write a short fairy tale, check that it suits a six-year-old, and illustrate its three key scenes" becomes a text generation, a decision, and three image generations. Each step's output feeds the next.
+
+Two modes share one engine:
+
+- **Agent mode.** An *orchestrator* model gets the prompt and a set of tools. It answers with tool calls, Tureen runs them and returns the results, and this repeats until the model answers without a tool call. The model decides what happens next.
+- **Recipe mode.** A finished agent run, or a hand-built list of steps, saved as a *recipe*. A recipe replays its steps in order, with `{{variables}}` filled in at the start, and needs no orchestrator. Recipes are linear in the first version. Branches and loops come later (see [Phases](#phases)).
+
+The same tools are also offered to outside programs by the [MCP server](mcp-server.md) and to scripts by the [command line](tureen-cli.md). The same loop runs other tool sets too: the [OS tools](os-agent-computer-tools-use.md) and tools from [outside MCP servers](mcp-client.md).
+
+Choose **New Conductor**. The tab holds:
+
+- the prompt
+- the orchestrator host and model (agent mode) or a recipe and its variables (recipe mode)
+- the **roles** and the **allowed models**
+- the guardrails
+
+**Run** adds one run to the session. A run is a timeline of steps: the orchestrator's text, each tool call with its arguments, and each result in the widget its interaction type already uses (a text bubble, decision answer cards, images). Any step can be opened as a normal chat, decision or image session to keep working on it by hand. Conductor tabs and sessions get their own **Conductor** section in the header, with Drafts, Pinned and **Recent runs**, as the other sections have.
+
+## Concepts
+
+| Term | Meaning |
+| --- | --- |
+| Tool | One capability with a name, a description, a JSON Schema for its input, and one result shape. The same registry serves the orchestrator, the command line and the MCP server. |
+| Run | One execution of a prompt (agent mode) or a recipe (recipe mode): its steps, artifacts, cost and outcome. |
+| Step | One orchestrator turn, or one tool call and its result. |
+| Artifact | A result kept in the run under a handle: `text#1`, `decision#2`, `image#3`, `passages#4`. Later steps refer to it by handle instead of copying it. |
+| Role | A named job bound to a host and model: `writer`, `illustrator`, `judge`, `researcher`. Tools take a role rather than a host. |
+| Allowed models | The whitelist: the hosts and models a run may use at all, for any role. |
+| Recipe | A saved, linear list of tool calls with variables and handles, which replays without an orchestrator. |
+
+## Architecture
+
+```
+            prompt                     other frontends on the same layers:
+              │                        tureen CLI, MCP server (see architecture.md)
+   ┌──────────▼──────────┐                         │
+   │  Agent loop          │                         │
+   │  (agent/loop.py)     │                         │
+   │  Recipe player       │                         │
+   └──────────┬───────────┘                         │
+              │      policy: roles, allowed models, │
+              │      approvals, limits              │
+              └──────────────┬──────────────────────┘
+                     ┌───────▼────────┐      ┌───────────────┐
+                     │ Tool registry  │◄────►│ Artifact store │
+                     │ (tools/)       │      │ (per run)      │
+                     └───────┬────────┘      └───────────────┘
+        ┌────────────┬───────┴──────┬────────────────┐
+  generate_text    decide     generate_image   search_collection
+        │            │              │                │
+   Provider.chat  decision_run   image_run      KnowledgeService
+                  .prepare +     .prepare +     .retrieve
+                  Provider.decide Provider.generate_image
+        └────────────┴──────┬───────┴────────────────┘
+                     src/providers/*  (host differences stay here)
+```
+
+### Tool registry: `src/tools/registry.py`
+
+The registry is [shared](architecture.md#tools); the Tureen tools below are one of its sources (`src/tools/tureen.py`). Each tool is a small class:
+
+```python
+class Tool:
+    name: str                 # 'decide'
+    title: str                # translated, for the timeline and approval card
+    description: str          # untranslated, for the model
+    input_schema: dict        # JSON Schema, object type
+    kind: str                 # artifact kind it produces: 'text', 'decision', 'image', 'passages'
+    def cost_class(self, args, ctx) -> str   # 'local' | 'paid'; read by approvals (other sources add read, write, execute, network)
+    def run(self, args, ctx, cancel) -> ToolResult
+```
+
+`ToolResult` is the one result shape every tool returns:
+
+```python
+@dataclass
+class ToolResult:
+    artifact: str | None          # handle of what was stored, 'image#3'
+    content: list                 # MCP content parts: {'type':'text',...}, {'type':'image','data','mimeType'}
+    structured: dict | None       # machine-readable result (decision answers, passages)
+    summary: str                  # short text the orchestrator sees (never base64)
+    host: str; model: str
+    cost: float | None            # where the host reports it
+    elapsed_seconds: float
+    error: str | None             # the words of a ProviderError/ValueError; is_error in MCP
+```
+
+The orchestrator gets `summary` plus `structured`. The timeline reads `content`. MCP clients get `content`, `structuredContent` and `isError`.
+
+The registry gives the definitions in two shapes from one source:
+
+- `wire_tools()`: OpenAI-style `{'type':'function','function':{name, description, parameters}}`, the form `tool_calling.parse_tools` checks and every provider already sends (`Capabilities.tools` is true for every type).
+- `mcp_tools()`: `{name, title, description, inputSchema, outputSchema}`.
+
+### Tool adapters
+
+The adapters call the existing code. They don't copy it:
+
+| Tool | Wraps | Notes |
+| --- | --- | --- |
+| `generate_text` | `Provider.chat` with `WireOptions` (`system`, `format`, `options`), checked through `Provider.check` | Not streamed to the orchestrator; the timeline still streams through `StreamDelivery`. A `schema` argument becomes `format`, and the reply is checked with `structured.validate_response`. |
+| `decide` | `decision_run.prepare(context, host, settings, text, images, entry)`, then `connection.decide(...)` | Question limits, image formats and box support come from `decision_capabilities`, so a refusal says what the host lacks. |
+| `generate_image` | `image_run.prepare(context, host, settings, prompt, references, entry)`, then `connection.generate_image(...)` | Ollama, LM Studio and generic hosts are refused through `image_generation.unavailable`, as in the tab. |
+| `search_collection` | `KnowledgeService.retrieve(options, query, cancel)` (`src/knowledge.py`) | The collection is named by title or id; its saved embedding configuration supplies `config_id`, host and model. |
+
+Busy models are reserved through `ModelUseRegistry.using` (`services.models`), as every other request is. Work runs on the worker pools in `services.py`, and the UI is updated with `GLib.idle_add`.
+
+### Agent loop: `src/agent/loop.py`
+
+The loop takes any tool set, so the OS agent uses it unchanged. Each step below is also sent as an event on the run's [event stream](architecture.md#runs-and-events), which the timeline reads.
+
+1. Build the messages: the orchestrator system prompt (the tool rules, the roles bound, the allowed models, the artifact handle syntax) and the user's prompt.
+2. Send them with `wire_tools()` to the orchestrator model through `Provider.chat`.
+3. When the reply has `tool_calls`, check them with `tool_calling.inspect_calls`. A malformed call, an unknown tool or a schema mismatch goes back to the model as an error result, so it can correct itself, and counts against the step limit.
+4. Apply the policy to each valid call: resolve the role and model, check them against the allowed models, then approve (see [Guardrails](#guardrails)). A call that is waiting for approval pauses the run.
+5. Run the approved calls. Independent calls in one round may run at the same time, up to the pool size. Store each result as an artifact.
+6. Build the tool messages with `tool_calling.result_messages`, append them, and go to step 2.
+7. Stop when the reply has no tool calls (status `complete`), a limit is reached (`limit`), the user stops it (`stopped`), or a request fails twice in a row (`failed`).
+
+Stop uses the existing `Gio.Cancellable` path. A stop cancels the orchestrator request and every tool request running at that moment.
+
+### Artifacts and handles
+
+Every tool result is stored in the run under the next handle of its kind (`text#1`, `image#2`, ...). Arguments refer to artifacts two ways:
+
+- **In text:** `"Illustrate this scene: {{text#1}}"`. Before the call runs, the handle is replaced with the artifact's text: a text reply, a decision's answers as short JSON, or passages joined as the RAG prompt joins them (`knowledge.augmented_messages`).
+- **As a value:** `{"ref": "image#2"}` wherever a tool takes images (`decide.images`, `generate_image.references`). The bytes never pass through the orchestrator.
+
+Handles can also take a path to part of an artifact: `{{decision#3.answers.age_fit.answer}}`, `{{passages#4.hits[0].text}}`. An unknown handle is an argument error returned to the model. The orchestrator only ever sees `summary` plus the handle, never base64, so a run stays cheap in tokens even with many images.
+
+### Roles and allowed models
+
+Role binding and model choice combine three things:
+
+1. **Allowed models.** A list of host + model pairs, or a whole host ("any model on LM Studio"). Kept as a global default in the [settings store](architecture.md#settings), overridable per tab and per recipe. Empty means *any configured host*, which is not the default for the [MCP server](mcp-server.md#policy-for-outside-clients).
+2. **Roles.** The tab binds roles to an allowed model. The built-in roles are `writer`, `judge`, `illustrator` and `researcher` (embedding search), and users can add their own. Each tool takes `role`, which defaults to its natural one.
+3. **Models named in the prompt.** The orchestrator can call `list_models` (limited to the allowed models) and pass `model: {"host": "...", "name": "..."}` instead of a role. "Write with qwen3 on LM Studio" therefore works without binding anything, provided that model is allowed.
+
+How a call is resolved:
+
+1. An explicit `model` that is allowed is used.
+2. An explicit `model` that is not allowed is refused with an error the model can read ("not in allowed models; choose one of ...").
+3. Otherwise the call's role binding is used.
+4. A role with no binding pauses the run and shows a host and model picker, limited to allowed models of the right kind (decision, image, chat or embedding). The choice can be remembered for the rest of the run or saved to the tab.
+
+### Recipes
+
+A recipe is built from a run, or by hand:
+
+```json
+{
+  "name": "Illustrated bedtime story",
+  "variables": {"topic": {"type": "string"}, "age": {"type": "integer", "default": 6}},
+  "roles": {"writer": null, "judge": null, "illustrator": null},
+  "steps": [
+    {"tool": "generate_text", "args": {"role": "writer", "prompt": "Write a bedtime story about {{topic}} for a {{age}}-year-old."}},
+    {"tool": "decide", "args": {"role": "judge", "state": "{{text#1}}", "questions": {"suitable": {"type": "noul", "criteria": "Suitable for a {{age}}-year-old"}}}},
+    {"tool": "generate_image", "args": {"role": "illustrator", "prompt": "Storybook illustration of: {{text#1}}"}}
+  ]
+}
+```
+
+- **Save as recipe** on a finished run takes its successful tool calls in order. It keeps their handles, keeps their arguments, and turns literal text that came from the prompt into variables the user names. Role bindings are saved empty by default, so a recipe can be shared without host details.
+- Replay runs the same guardrails, approvals and role resolution as agent mode, so a recipe is never a way around them.
+- A recipe can be exported and imported as JSON, as chats can.
+
+### Storage
+
+A new schema version after 16, the current one, following `decision_store.py` / `image_store.py`:
+
+| Table | Holds |
+| --- | --- |
+| `chats` (existing) | a Conductor session is a row with `kind` set to `conductor`, as every other session kind is; `conductor` is added to `history.CATEGORIES` and `workspace_section.KINDS` |
+| `conductor_sessions` | per session: tab settings (orchestrator target, roles, allowed models, guardrails, tool set) |
+| `conductor_runs` | session, mode (agent/recipe), prompt or recipe id + variables, status, total cost, started/finished |
+| `conductor_steps` | run, ordinal, kind (orchestrator/tool), tool name, arguments as sent, approval outcome, result JSON, error, cost, timing |
+| `conductor_artifacts` | run, handle, kind, data (text/JSON) or image blob as image runs store them |
+| `conductor_recipes` | name, JSON body, created/updated |
+
+Drafts use the existing `drafts.py` machinery.
+
+### UI
+
+- **Conductor section** in the header, with an icon in `src/icons/scalable/actions/` (`tureen-conductor-symbolic.svg`). The keyboard shortcut is still to be chosen.
+- **Timeline:** orchestrator text in the AI bubble (`bubbles.py`). Each tool step is a card with its title, role, host and model, collapsed arguments, then the result in its own widget: `widgets/decision_answers.py` for decisions, the image run widgets for images, passage lists as in the RAG view.
+- **Approval card:** shows the tool, the resolved host and model, whether it is paid, and the arguments as editable JSON (validated against the tool's schema), with **Run**, **Skip** (returns "skipped by user" to the model) and **Stop run**.
+- **Roles and allowed models panel** in the options sidebar.
+- **Open as session:** a text step opens a chat with that prompt and reply; a decision step opens a decision session with its state and questions; an image step opens an image session with its prompt and settings. These reuse the existing session store calls.
+
+## Tool schemas, version 1
+
+`role` and `model` are common to every tool except `list_models`:
+
+```json
+"role":  {"type": "string", "description": "Role whose bound model does this, such as writer or judge."},
+"model": {"type": "object", "description": "A specific allowed model, from list_models; overrides role.",
+          "properties": {"host": {"type": "string"}, "name": {"type": "string"}},
+          "required": ["host", "name"], "additionalProperties": false}
+```
+
+### `generate_text`
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "role": {"$ref": "#/$defs/role"}, "model": {"$ref": "#/$defs/model"},
+    "prompt": {"type": "string", "minLength": 1, "description": "The request. May hold {{handle}} references."},
+    "system": {"type": "string"},
+    "images": {"type": "array", "items": {"$ref": "#/$defs/ref"}, "maxItems": 8},
+    "schema": {"type": "object", "description": "JSON Schema the reply must match."},
+    "temperature": {"type": "number", "minimum": 0, "maximum": 2},
+    "max_tokens": {"type": "integer", "minimum": 1}
+  },
+  "required": ["prompt"],
+  "additionalProperties": false
+}
+```
+
+Result: a `text#n` artifact. `structured` holds the parsed JSON when `schema` was given.
+
+### `decide`
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "role": {}, "model": {},
+    "state": {"type": "string", "minLength": 1, "description": "What to judge. Usually {{text#n}}."},
+    "images": {"type": "array", "items": {"$ref": "#/$defs/ref"}},
+    "questions": {
+      "type": "object", "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "type": {"enum": ["noul", "choice", "score", "box"]},
+          "criteria": {"type": "string"},
+          "options": {"type": "array", "items": {"type": "object",
+                       "properties": {"name": {"type": "string"}, "description": {"type": "string"}},
+                       "required": ["name"]}},
+          "levels": {"type": "array", "items": {"type": "string"}, "minItems": 1, "maxItems": 10}
+        },
+        "required": ["type"]
+      }
+    }
+  },
+  "required": ["state", "questions"],
+  "additionalProperties": false
+}
+```
+
+The adapter turns this into the form `decision.parse_questions` reads. Result: a `decision#n` artifact. `structured.answers` holds, per question, the answer, probability and confidence, or the refusal or mismatch that the decision cards show.
+
+### `generate_image`
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "role": {}, "model": {},
+    "prompt": {"type": "string", "minLength": 1},
+    "references": {"type": "array", "items": {"$ref": "#/$defs/ref"}},
+    "aspect_ratio": {"type": "string", "description": "Such as 1:1, 16:9."},
+    "count": {"type": "integer", "minimum": 1, "maximum": 4},
+    "options": {"type": "object", "description": "Other settings the model lists; see list_models."}
+  },
+  "required": ["prompt"],
+  "additionalProperties": false
+}
+```
+
+Settings the model doesn't take are refused by `image_generation.check_request`, in the words the tab uses. Result: one `image#n` artifact per image.
+
+### `search_collection`
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "collection": {"type": "string", "description": "Collection title or id, from list_models(kind: collections)."},
+    "query": {"type": "string", "minLength": 1},
+    "count": {"type": "integer", "minimum": 1, "maximum": 20, "default": 6},
+    "budget": {"type": "integer", "minimum": 256, "maximum": 64000, "default": 8000}
+  },
+  "required": ["collection", "query"],
+  "additionalProperties": false
+}
+```
+
+The limits are those of `knowledge.validate_rag`. Result: a `passages#n` artifact. `structured.hits` holds the title, source and text of each hit.
+
+### `list_models`
+
+```json
+{
+  "type": "object",
+  "properties": {"kind": {"enum": ["chat", "decision", "image", "collections"]}},
+  "additionalProperties": false
+}
+```
+
+Returns the allowed models of that kind, with host name, model name, the roles bound to them, and what they take (vision, image settings, decision question types), plus whether each is paid. It reads `ModelCatalog` (`request_models`, `request_decision_models`, `request_image_models`), so the lists the tabs already cache are reused.
+
+The `$defs` for `ref` is `{"type": "object", "properties": {"ref": {"type": "string", "pattern": "^[a-z]+#[0-9]+$"}}, "required": ["ref"]}`.
+
+## Guardrails
+
+These are the shared [policy](architecture.md#policy) as a Conductor tab uses it. Every setting has a global default in Preferences, which a tab and a recipe can override. Tureen has no Preferences dialog or global settings yet; both come with the [settings store](architecture.md#settings). The MCP server has [its own defaults](mcp-server.md#policy-for-outside-clients).
+
+| Setting | Values | Default |
+| --- | --- | --- |
+| Maximum tool calls per run | 1–200 | 20 |
+| Maximum orchestrator turns | 1–100 | 12 |
+| Approval | **Never**, **Paid calls**, **Every call** | Paid calls |
+| Paid hosts | per host; defaults from type: `openrouter`, `vercel`, `openai_official`, `ollama_cloud` are paid; `ollama`, `lmstudio`, `openai` (compatible) are local | from type |
+| Remember approval | for this call only / this tool for this run / this tool and model always | this call |
+| Cost budget (optional) | none or an amount; stop and ask when the summed `cost` passes it | none |
+| Parallel tool calls | 1–4 | 2 |
+
+A tool call that would go over a limit is not sent. The run pauses with **Allow N more** and **Stop**.
+
+## Phases
+
+1. **Engine:** `src/tools/` and `src/agent/` with the registry, the four tool adapters plus `list_models`, artifacts and handles, role and allowed-model resolution, the agent loop and approval policy, all headless. Unit tests run the loop against a fake provider that replays scripted tool calls, and test each adapter against the fake hosts in `tests/provider_fixture.py`.
+2. **Conductor tab:** the section, timeline, approval card, roles and allowed-models panel, and guardrails in preferences. Translations into all 14 po files.
+3. **Storage and recipes:** the schema migration, session sidebar, save-as-recipe, recipe mode with variables, open step as session, export and import.
+4. **Later:** recipe branches on decision answers and bounded loops / for-each; `converse` and `compare` tools.
+
+The [MCP server](mcp-server.md), the [MCP client](mcp-client.md) and the [OS tools](os-agent-computer-tools-use.md) have their own plans. Where these phases fall among them is in the shared [build order](architecture.md#build-order): phase 1 is step 2 there, phases 2 and 3 are step 4.
+
+## Open questions
+
+- **Orchestrator quality on small local models.** Tool calling on small Ollama and LM Studio models is unreliable. Should there be a fallback that asks for one JSON action per turn through `format` instead of native `tools`? It could be decided once phase 1 can be measured against real models.
+- **Orchestrator system prompt:** fixed, or editable per tab with a default?
+- **Cost budget:** offered but not on by default; is the summed host `cost` good enough, given that Ollama and LM Studio report none?
+- **Streaming in the timeline:** stream `generate_text` output into its card while the orchestrator waits, or show it when done?
+- **Same model as orchestrator and writer:** `ModelUseRegistry` marks a model busy, so the orchestrator must release it between turns, or reuse be allowed for the same run.
+- **Images to the orchestrator:** a vision-capable orchestrator could be shown generated images (for example, to judge them itself). Off by default because of tokens; `decide` with a vision model covers the main case.

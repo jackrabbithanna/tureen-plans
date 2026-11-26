@@ -1,0 +1,39 @@
+{
+  "collapsed_counts": {
+    "drafts": 2,
+    "pinned": 2,
+    "chat": 5,
+    "comparison": 5,
+    "model_conversation": 5
+  },
+  "expanded_comparisons": 9,
+  "restored_comparisons": 5,
+  "suggestion_count": 8,
+  "captures": [
+    {
+      "name": "history-collapsed-wide",
+      "width": 1090,
+      "height": 1090
+    },
+    {
+      "name": "history-recent-categories",
+      "width": 1090,
+      "height": 1090
+    },
+    {
+      "name": "history-expanded-category",
+      "width": 1090,
+      "height": 1090
+    },
+    {
+      "name": "history-filtered-categories",
+      "width": 1090,
+      "height": 1090
+    },
+    {
+      "name": "history-narrow-dark",
+      "width": 350,
+      "height": 1090
+    }
+  ]
+}
