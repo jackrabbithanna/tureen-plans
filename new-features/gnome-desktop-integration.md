@@ -21,6 +21,24 @@ Everything here must work on **GNOME 50**, the release in Ubuntu 26.04, even tho
 | Portals | background permission, global shortcuts | Confirm that GNOME 50's portal backend offers each one; where it doesn't, the feature needs a fallback that works without it. |
 | GNOME Shell internals | Shell extension | Tied to each Shell release; the strongest reason to leave it last. |
 
+Newelle and Alpaca, the two apps most like Tureen, both build on the GNOME 50 runtime and need libadwaita 1.7, so the target is one that apps of this kind already ship on.
+
+### Portals and a native install
+
+Portals were designed for sandboxed apps, and a program installed with Meson is treated differently by several of them (from the portal sources; see [Reference projects](references.md)):
+
+| Portal | For an unsandboxed app |
+| --- | --- |
+| File chooser | Returns real paths, not document-portal paths. |
+| Background | Permission is given without asking. Setting a status message is refused. Autostart needs an app id. |
+| Global Shortcuts | Refused outright if the caller has no app id. |
+| Screenshot | A call without an app id is asked about once for all such apps together. |
+| Notification | No permission check. Buttons named `app.*` are delivered as application actions. |
+
+An unsandboxed app gets an app id either from how it was started (the desktop environment's naming of its process group) or by registering one through a registry interface added in portal release 1.19.4, which its own documentation says may be removed later. So on a native install, Global Shortcuts and autostart depend on Tureen being launched from its desktop file or on that registry.
+
+What the portal sources can't tell: which portals GNOME 50's own backend implements and at what version, and which portal release Ubuntu 26.04 carries. Both need checking on a GNOME 50 machine before any portal item is relied on.
+
 An item that can't work on GNOME 50 is either given a fallback or left out. Native packages on Ubuntu use the system's libraries, so this is tested on a GNOME 50 system, not only in the Flatpak.
 
 ## Candidates
@@ -47,6 +65,8 @@ An item that can't work on GNOME 50 is either given a fallback or left out. Nati
 - `run_finished`, for runs longer than a few seconds when the window is unfocused.
 - An ordinary chat, decision or image reply finishing while the window is unfocused. Optional, off by default.
 
+Buttons named as application actions are delivered through the standard `ActivateAction` call, with or without the notification portal, which is one more reason for the `app.` actions below. Newelle and Alpaca each send one kind of notification and neither gives it a button or opens the right chat when clicked.
+
 The **Approve** button answers through the same path as the card. For `write` and `execute` calls the notification offers only **Open**, since a diff or a command should be read before it is approved.
 
 ### 2. Desktop actions and `app.` actions
@@ -59,7 +79,9 @@ Desktop actions, notification buttons and D-Bus activation all invoke **applicat
 
 ### 5. Background running
 
-Runs can be long, and closing the window should not stop one. The application holds itself open while any run is active and releases when the last one ends, with a notification on completion. In the Flatpak the Background portal asks the user's permission. Whether Tureen should also start at login (for scheduled recipes, or the HTTP [MCP server](mcp-server.md)) is a later question; it leads towards the daemon in [process model C](architecture.md#process-model).
+Runs can be long, and closing the window should not stop one. The application holds itself open while any run is active and releases when the last one ends, with a notification on completion. In the Flatpak the Background portal asks the user's permission. When the window is closed during a run, Alpaca's dialog is a good model: Cancel, Hide, or Close and stop the work. Its "background" is only a hidden window, though, with no hold on the application.
+
+Whether Tureen should also start at login (for scheduled recipes, or the HTTP [MCP server](mcp-server.md)) is a later question; it leads towards the daemon in [process model C](architecture.md#process-model).
 
 ### 6. Search provider
 
@@ -70,7 +92,9 @@ Two things to settle:
 - **Start time.** The Shell activates the app over D-Bus to ask it, and expects an answer quickly. Starting through `--gapplication-service` must reach the database without building the window. If that is too slow, the provider becomes a small separate process using the [runtime](architecture.md#runtime).
 - **Privacy.** Message text would appear in the overview as the user types. The user can switch a provider off in Settings → Search; whether Tureen's is on by default, and whether it searches message text or only titles, is open.
 
-A further result, "Ask Tureen: *query*", could open quick ask with the text filled in.
+A further result, "Ask Tureen: *query*", could open quick ask with the text filled in. Alpaca does this.
+
+Alpaca's provider is the one working example read, and shows what to avoid as well: it is a separate small process (good), but it returns nothing for the first letters typed and only answers once the query is refined, it starts the whole app in the background to list chats, and its fallback for opening a result uses an option the app doesn't have. A provider here reads the database directly, read-only, and answers the first query.
 
 ### 7. D-Bus interface
 
@@ -89,13 +113,22 @@ How much of this is built depends on the [process model](architecture.md#process
 
 ### 8. Quick ask
 
-A small undecorated window with a prompt and a streamed answer, using the default host and model from settings. **Continue in Tureen** turns it into a normal chat. It is opened by an `app.quick-ask` action, bound to a key either through the Global Shortcuts portal, if GNOME 50 offers it, or by the user adding a custom shortcut in Settings that runs `gapplication action io.github.jackrabbithanna.Tureen quick-ask`.
+A small undecorated window with a prompt and a streamed answer, using the default host and model from settings. **Continue in Tureen** turns it into a normal chat; until then nothing is stored, as in Alpaca's quick ask. It is an ordinary window: Newelle's floating overlay uses layer-shell, which GNOME does not support, and needs an X11 fallback there. It is opened by an `app.quick-ask` action, bound to a key either through the Global Shortcuts portal, if GNOME 50 offers it, or by the user adding a custom shortcut in Settings that runs `gapplication action io.github.jackrabbithanna.Tureen quick-ask`.
 
 ### 9 to 11. Separate packages and later work
 
 - A **Files extension** is a nautilus-python script installed outside the app. It can't ship in the Flatpak, so it would be a separate small package that calls item 3 or 7.
 - **Desktop tools** are a tool source like any other (`tools/desktop.py`): `notify`, `open`, `clipboard`. They are useful to the [OS agent](os-agent-computer-tools-use.md) and safe by comparison with `shell`. Screenshots and input control are in that plan.
 - A **Shell extension** is JavaScript, reviewed and versioned for each GNOME Shell release. It is a project of its own and is listed for completeness.
+
+## Lessons from other projects
+
+From Newelle and Alpaca; file paths are in [Reference projects](references.md).
+
+- **Reaching the running app fast.** Newelle's launcher, before importing anything heavy, calls `ActivateAction` on the running instance over D-Bus and exits. A key bound to `tureen quick-ask` then responds at once. This needs only the `app.` actions, not a custom interface.
+- **Use what GApplication gives.** Alpaca runs with default flags, parses its arguments itself, and forwards them to the running instance through its own D-Bus service built on an unmaintained library. `HANDLES_COMMAND_LINE` and application actions do the same with nothing added. Newelle uses them.
+- **No custom interface until one is needed.** Newelle has none and gets by on actions. The interface in item 7 is for what actions can't carry: starting a run with arguments and streaming its events.
+- **Neither app uses the Global Shortcuts portal.** Both leave the user to bind a command in Settings. That should be the documented baseline, and the portal an improvement where it works.
 
 ## Flatpak
 

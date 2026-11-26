@@ -43,13 +43,19 @@ The named commands are conveniences over `tureen tools call`; their options are 
 ## Conventions
 
 - **Choosing a model.** `--host NAME --model NAME`, or `--role NAME` for a bound role. Host names can contain spaces and model names contain `:` and `/`, so they are two options, not one joined string. With neither, the default host and model from settings are used; with no default, the command fails and says how to set one.
-- **Input.** A prompt argument, stdin, or both (stdin is then added after the argument). `--image FILE` and `--file FILE` attach.
-- **Output.** Text streams to stdout as it arrives. Everything else (progress, approvals, warnings) goes to stderr, so a pipe gets only the answer.
+- **Input.** A prompt argument, stdin, or both. With both, the piped text comes first and the argument after it, as in `llm`, so that `cat notes.txt | tureen chat "Summarise this"` reads naturally to the model. `--image FILE` and `--file FILE` attach.
+- **Output.** Text streams to stdout as it arrives; `--no-stream` waits for the whole reply. Everything else (the model's reasoning, token counts, tool traces, approvals, warnings) goes to stderr, so a pipe gets only the answer.
 - **`--json`.** stdout becomes one JSON object per line: the run's [event stream](architecture.md#runs-and-events), ending with `run_finished`. This is the stable interface for scripts.
 - **Files out.** Images are written to `-o` and their paths printed. Without `-o` on a terminal they go to the current folder.
 - **Structured replies.** `tureen chat --schema FILE` asks for JSON matching a schema and prints the validated JSON.
 - **Exit codes.** 0 done; 1 the request failed; 2 bad arguments; 3 refused by policy or approval; 4 a limit was reached; 130 stopped with Ctrl+C.
 - **Stop.** Ctrl+C cancels through the same `Gio.Cancellable` path as the Stop button.
+
+### What others do
+
+- **Output forms.** goose offers `text`, `json` (one object at the end, with messages, token counts and cost) and `stream-json` (one event per line). Codex's headless command emits one event per line with names such as `thread.started`, `item.started`, `item.completed` and `turn.completed`. Both shapes support `--json` here being the event stream; a final-summary form is worth adding for scripts that want one object.
+- **Looking before running.** goose has `--explain` (what a recipe does and needs) and `--render-recipe` (the recipe with variables filled in, not run). Both are cheap and useful for `tureen recipe`.
+- **One engine.** In both projects the command line runs the same engine as the desktop app, embedded in the command's own process. See [What other projects did](architecture.md#what-other-projects-did).
 
 ## Approval
 
@@ -61,7 +67,9 @@ The command line uses the `cli` profile of the shared [policy](architecture.md#p
 | Not on a terminal, app open | The running app shows the approval card and a notification (the hand-off approver, if [process model D](architecture.md#process-model) is chosen). |
 | Not on a terminal, nobody to ask | Refused, exit code 3, with a message naming the option that would allow it. |
 
-`--yes paid`, `--yes write` and so on allow a risk class for one invocation. There is no option that allows everything.
+This is how the others behave. Codex's headless command rejects anything that needs a person and suggests a policy that doesn't; goose stops with "require an interactive terminal". Neither approves silently.
+
+`--yes paid`, `--yes write` and so on allow a risk class for one invocation. There is no option that allows everything, and none that allows `execute`: in aider, the switch that answers yes to every question answers no to running commands. `--trace` prints each tool call and result to stderr.
 
 A direct command names its model on the command line, and that is the user's own choice, so the default for `cli` is to ask about nothing for the Tureen tools. Approval matters for `tureen run`, where a model chooses.
 
@@ -84,12 +92,17 @@ API keys are in libsecret. Over SSH or from cron there may be no unlocked keyrin
 | Option | Notes |
 | --- | --- |
 | An environment variable per host, such as `TUREEN_KEY_OPENROUTER` | The usual answer for scripts and CI. The name comes from the host's name. |
+| `--key VALUE` | For one invocation. Visible in the process list. |
 | `--key-file FILE` | Keeps the key out of the environment and the process list. |
 | Fail with a clear message | The least to build; always the fallback. |
+
+Whichever are offered, the order is fixed and documented, as `llm` does: the option, then the keyring, then the environment. A key is only ever sent to the host it was stored for.
 
 Hosts that need no key (Ollama, LM Studio) are unaffected.
 
 ### Sessions
+
+`llm` takes the opposite default to the one below: it logs every call to SQLite unless told not to, and `-c` continues the most recent conversation. That is worth weighing, since a log is what makes `-c` and later search possible; it is an [open question](#open-questions).
 
 By default a direct command saves nothing: it is a question and an answer. `--save` records it as a session that appears in the window's history, and `--continue ID` adds to a saved chat. `tureen run` always saves its run, since a run without a record can't be inspected or reverted.
 
@@ -110,6 +123,8 @@ The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The docu
 
 - **The process model.**
 - **Interactive chat** (`-i`): worth having, or is the window the place for conversations?
+- **A default command.** In `llm`, a bare prompt is a chat (`llm "question"`). For Tureen, `tureen` alone opens the window; should `tureen "question"` be `tureen chat "question"`, or is that too easy to trigger by mistake?
+- **Save by default?** Nothing saved unless asked (this draft), or everything logged unless switched off (`llm`)?
 - **One-letter host names.** Should hosts get an optional short id for typing, beside their display name?
 - **Translated output.** Messages on stderr are translated; `--json` field names and values never are. Is plain stdout text for `decide` and `models` a stable format, or only `--json`?
 - **Managing hosts** (`hosts add`, setting keys) from the command line, or only in the window?

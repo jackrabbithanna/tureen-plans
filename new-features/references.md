@@ -1,0 +1,197 @@
+# Reference projects
+
+Written on 2026-11-25. Other projects that were read for these plans, what was learned from each, and where to look in them. They are cloned under `~/repos/`. Nothing here is a dependency, and none of their code is in Tureen.
+
+**One project.** This page serves all six plans. See [New features: shared architecture](architecture.md).
+
+The readings were of source files only; no project's code was run. Statements about behaviour ("likely bug", "would hang") are readings of the code, not test results. Line numbers and versions are those of the checkouts named below and will drift.
+
+## What was read
+
+| Project | Checkout | Licence | Language | Informs |
+| --- | --- | --- | --- | --- |
+| `tau-by-clarity` | `7de14a1`, release 0.60.18 | MIT declared in `pyproject.toml`; **no licence file or copyright headers anywhere, in any commit** | Python, asyncio | [OS agent](os-agent-computer-tools-use.md), [Conductor](conductor.md), [architecture](architecture.md) |
+| `aider` | `5dc9490bb` (2026-05-22) | Apache-2.0 | Python | [OS agent](os-agent-computer-tools-use.md) |
+| `llm` | `46f0461`, version 0.38 | Apache-2.0 | Python, synchronous first | [Command line](tureen-cli.md) |
+| `Newelle` | `e96b73f`, version 1.6.1 | GPL-3.0-or-later | Python, GTK 4, libadwaita | all six |
+| `Alpaca` | `98191a03`, version 9.2.5 | GPL-3.0-or-later | Python, GTK 4, libadwaita | [GNOME](gnome-desktop-integration.md), [OS agent](os-agent-computer-tools-use.md) |
+| `mcp-python-sdk` | v2.3.0 plus 20 commits | MIT | Python, anyio | [MCP client](mcp-client.md), [MCP server](mcp-server.md) |
+| `xdg-desktop-portal` | unreleased, after 1.22.1 | LGPL | C, D-Bus XML | [GNOME](gnome-desktop-integration.md), [OS agent](os-agent-computer-tools-use.md) |
+| `claude-quickstarts` | 2026-11-06 | MIT | Python | [OS agent](os-agent-computer-tools-use.md) (screen control) |
+| `codex` | `9e51c74` (2026-11-26), shallow | Apache-2.0, with a NOTICE file; bundles bubblewrap (LGPL) | Rust | [architecture](architecture.md), [OS agent](os-agent-computer-tools-use.md), [MCP client](mcp-client.md), [Command line](tureen-cli.md) |
+| `goose` | `51f875e`, version 1.61.0 | Apache-2.0 | Rust; Electron desktop | [architecture](architecture.md), [Conductor](conductor.md), [MCP client](mcp-client.md), [Command line](tureen-cli.md) |
+| `OpenHands` | version 1.46.0, one commit | MIT | TypeScript. The interface only ("Agent Canvas"); the engine is the next row | [architecture](architecture.md) |
+| `software-agent-sdk` | `d726333` (2026-11-25) | MIT | Python 3.12+, blocking and asyncio side by side; litellm, pydantic, fastmcp. About 160,000 lines | [architecture](architecture.md), [Conductor](conductor.md), [OS agent](os-agent-computer-tools-use.md), [MCP client](mcp-client.md) |
+
+Tureen is GPL-3.0-or-later. Code under MIT or Apache-2.0 can be taken into it if the notices are kept; for Tau those notices don't exist in the repository and would have to be rebuilt for three authors (Pi, the first Python port, Tau). Ideas need no licence.
+
+Worth a look later: the ACP specification, the original Pi repository (to see what Tau changed), `dogtail`, and the GNOME portal backend `xdg-desktop-portal-gnome`, which is the only place that says what GNOME 50 implements.
+
+## Where to look
+
+| For | Open |
+| --- | --- |
+| An agent loop and its events | `tau-by-clarity/packages/agent/src/pi_agent/agent_loop.py`, `types.py` |
+| Approving a tool call before it runs | Tau `agent_loop.py` (`before_tool_call`); `packages/coding-agent/examples/extensions/permission_gate.py` |
+| File and command tools, output limits | Tau `packages/coding-agent/src/pi_coding_agent/core/tools/` (`edit.py`, `bash.py`, `read.py`, `truncate.py`) |
+| Summarising a long conversation | Tau `core/compaction/compaction.py` |
+| Edit formats for weak models | `aider/aider/coders/editblock_coder.py`, `search_replace.py`, `aider/website/docs/more/edit-formats.md`, `website/docs/troubleshooting/edit-errors.md` |
+| Per-model edit settings | `aider/aider/models.py`, `aider/resources/model-settings.yml` |
+| Command-line design | `llm/llm/cli.py`, `llm/docs/usage.md`, `docs/logging.md`, `docs/tools.md` |
+| A pending tool result with choices any frontend can show | `Newelle/src/tools.py` (`ToolResult`, `InteractionOption`) |
+| Command risk rules | `Newelle/src/utility/command_permissions.py` |
+| Running and cutting off commands | `Newelle/src/utility/command_runner.py` |
+| Diff approval for file writes | `Newelle/src/integrations/file_editing.py` |
+| MCP client inside a GTK app | `Newelle/src/integrations/mcp.py`, `utility/mcp_config.py` |
+| MCP server that asks through the client | `Newelle/src/handlers/interfaces/mcp_interface.py` |
+| Forwarding to a running instance quickly | `Newelle/src/newelle.in`, `src/main.py` |
+| Host access from a Flatpak | `Newelle/src/utility/system.py`, both manifests |
+| A GNOME Shell search provider | `Alpaca/src/alpaca_search_provider.py.in`, `Alpaca/data/meson.build` |
+| A quick-ask window | `Alpaca/src/quick_ask.py` |
+| MCP protocol revisions | `mcp-python-sdk/src/mcp-types/mcp_types/version.py`, `docs/protocol-versions.md`, `docs/whats-new.md`, `docs/deprecated.md` |
+| MCP transports | `mcp-python-sdk/src/mcp/client/stdio.py`, `client/streamable_http.py`, `server/streamable_http.py`, `server/transport_security.py` |
+| Approval and sandbox working together | `codex/codex-rs/core/src/tools/orchestrator.rs`, `core/src/exec_policy.rs`, `core/src/safety.rs` |
+| Command rules as a file | `codex/codex-rs/execpolicy/README.md`, `execpolicy/examples/example.codexpolicy` |
+| Reading a shell command line safely | `codex/codex-rs/shell-command/src/bash.rs`, `command_safety/is_dangerous_command.rs` |
+| A bubblewrap sandbox | `codex/codex-rs/linux-sandbox/README.md`, `linux-sandbox/src/bwrap.rs`, `seccomp.rs`, `sandboxing/src/denial.rs` |
+| A patch format for edits | `codex/codex-rs/core/assets/tools/apply_patch.lark`, `apply-patch/src/seek_sequence.rs` |
+| An engine with many frontends and an optional daemon | `codex/codex-rs/app-server/README.md`, `app-server-protocol/src/protocol/common.rs`, `app-server-daemon/README.md`, `app-server-client/README.md` |
+| Why one engine and one protocol | `goose/documentation/blog/2026-04-08-goose-acp-and-new-tui/index.md` |
+| A local engine server, hardened | `goose/crates/goose/src/acp/transport/`, `goose/ui/desktop/src/gooseServe.ts` |
+| A recipe format | `goose/crates/goose/src/recipe/mod.rs`, `goose/documentation/docs/guides/recipes/recipe-reference.md` |
+| A chain of permission checks | `goose/crates/goose/src/permission/permission_inspector.rs`, `permission_judge.rs` |
+| Delegating to sub-agents | `goose/crates/goose/src/agents/platform_extensions/summon.rs` |
+| A blocking agent loop in Python | `software-agent-sdk/openhands-sdk/openhands/sdk/conversation/impl/local_conversation.py` (`run`), `sdk/agent/agent.py` (`step`), `sdk/agent/response_dispatch.py` |
+| An event log on disk and crash recovery | `software-agent-sdk/openhands-sdk/openhands/sdk/conversation/event_store.py`, `conversation/state.py` |
+| Streaming text that becomes a stored event | `software-agent-sdk/.../sdk/agent/stream_context.py`, `openhands-agent-server/openhands/agent_server/session_protocol.py` |
+| The model's view and summarising | `software-agent-sdk/.../sdk/context/view/`, `sdk/context/condenser/llm_summarizing_condenser.py` |
+| Noticing a stuck loop | `software-agent-sdk/.../sdk/conversation/stuck_detector.py` |
+| Risk judges and confirmation | `software-agent-sdk/.../sdk/security/` (`confirmation_policy.py`, `defense_in_depth/`, `ensemble.py`) |
+| Parallel tool calls with locks | `software-agent-sdk/.../sdk/agent/parallel_executor.py`, `sdk/conversation/resource_lock_manager.py` |
+| A terminal tool with soft time limits | `software-agent-sdk/openhands-tools/openhands/tools/terminal/` |
+| Keeping secrets out of the model's view | `software-agent-sdk/.../sdk/conversation/secret_registry.py` |
+| Calling asyncio libraries from blocking code | `software-agent-sdk/.../sdk/utils/async_executor.py` |
+| An ACP client | `software-agent-sdk/.../sdk/agent/acp_agent.py` |
+| An event log clients can rejoin | `OpenHands/src/types/agent-server/session-frames.ts`, `src/utils/session-seq-cursor.ts`, `src/contexts/conversation-websocket-context.tsx` |
+| Event types for an agent run | `OpenHands/src/types/agent-server/` |
+| Portal interfaces | `xdg-desktop-portal/data/org.freedesktop.portal.*.xml`, `NEWS.md` |
+| A screen-control loop | `claude-quickstarts/computer-use-demo/computer_use_demo/loop.py`, `tools/computer.py`, `tools/edit.py` |
+
+## What was learned
+
+Each point is carried into the plan named, where it is weighed. This is the index.
+
+### Tools, loop and approval
+
+| Finding | From | Carried into |
+| --- | --- | --- |
+| A host can approve, refuse or rewrite a tool call in Tau through a `before_tool_call` hook. Checks and approvals for all calls of a turn run one after another before any tool starts; then the tools run together and results are put back in call order. | Tau | [Policy](architecture.md#policy) |
+| A tool returns a *pending* result carrying labelled choices; whichever frontend is there shows them (GTK buttons, a chat bot's keyboard, an MCP elicitation form). | Newelle | [Policy](architecture.md#policy), [MCP server](mcp-server.md#policy-for-outside-clients) |
+| An approval with nobody to answer it must time out or be refused. Newelle's scheduled tasks appear able to wait forever. | Newelle | [Policy](architecture.md#policy) |
+| One executor below the interface. Newelle has three paths that run tools, one of them building shell strings by hand. | Newelle | [Re-architecting](architecture.md#re-architecting-the-existing-app) |
+| One message model and one event vocabulary (`start`, `*_delta`, `*_end`, `done`, `error`), each event carrying the whole message so far, and errors as events, not exceptions. | Tau | [Runs and events](architecture.md#runs-and-events) |
+| Every loop needs a step limit. Tau has none; Alpaca's Ollama loop has none; `llm` defaults to 5 rounds; Newelle caps and then asks for a final answer. | all | [Conductor](conductor.md#guardrails) |
+| Tool errors go back to the model as results it can read, never as failures of the run. | Tau, `llm`, MCP SDK | [OS agent](os-agent-computer-tools-use.md#lessons-from-other-projects) |
+| With many tools, list them by name and one line, and let the model fetch a schema through a `tool_search` tool. | Newelle | [MCP client](mcp-client.md#open-questions) |
+
+### Engine, process model and events
+
+| Finding | From | Carried into |
+| --- | --- | --- |
+| A desktop app and a command line on one engine: goose embeds the engine in the command line and gives the desktop app a local server; it had two integration paths before and regretted it. | goose | [What other projects did](architecture.md#what-other-projects-did) |
+| Every frontend is a client of one API layer, embedded in process or reached over a socket with the same semantics; a daemon is optional and attached to if running. | Codex | [What other projects did](architecture.md#what-other-projects-did) |
+| Several clients on one conversation; approval requests go to all, first answer wins, the rest are told. Pending requests are replayed to a client that reconnects. | Codex | [Policy](architecture.md#policy) |
+| Each event is stored and numbered before it is sent; live typing is sent but not stored; a client rejoins by number. | OpenHands | [Runs and events](architecture.md#runs-and-events) |
+| Summarising for the model is recorded as an event; nothing is deleted. | OpenHands | [Runs and events](architecture.md#runs-and-events) |
+| A server whose key the agent's shell can read can be called by the agent. | OpenHands | [What other projects did](architecture.md#what-other-projects-did) |
+| A daemon's clients share its environment; restarting it interrupts work; a scheduler must live in one process. | Codex, goose | [What other projects did](architecture.md#what-other-projects-did) |
+| ACP, the Agent Client Protocol, connects engines to frontends and to outside agents. | goose, OpenHands | [Engine protocol](architecture.md#engine-protocol) |
+| A blocking run loop on a worker thread works in Python. Holding one lock across the whole step makes pause and send wait for it; the blocking path cannot stop a call in flight. | OpenHands engine | [Threads, not asyncio](architecture.md#threads-not-asyncio) |
+| A call awaiting approval is just a call in the log with no result; approving is "carry on". Survives a restart. | OpenHands engine | [Runs and events](architecture.md#runs-and-events), [Conductor](conductor.md#agent-loop-srcagentlooppy) |
+| Stored events tagged with class names and no format version break when code is renamed. | OpenHands engine | [Runs and events](architecture.md#runs-and-events) |
+| Stuck-loop detection by four patterns over the last twenty events. | OpenHands engine | [Conductor](conductor.md#agent-loop-srcagentlooppy) |
+| Several risk judges, highest wins, failure counts as high. | OpenHands engine | [Policy](architecture.md#policy) |
+| Outside agents driven over ACP in permission-bypassing modes, every permission request answered with the first option. | OpenHands engine | [Build or reuse](os-agent-computer-tools-use.md#build-or-reuse) |
+| Sessions moved from JSON files to SQLite. | goose | supports the existing storage |
+
+### Containment
+
+| Finding | From | Carried into |
+| --- | --- | --- |
+| Two settings, not one: who decides, and what can be reached. | Codex | [Policy](architecture.md#policy) |
+| Inside a sandbox, run without asking; ask to leave it. The list of "safe" commands was removed in favour of this. | Codex | [Containment and approval](os-agent-computer-tools-use.md#containment-and-approval) |
+| The sandbox is bubblewrap plus a system-call filter; Landlock was tried and dropped for filesystem rules. | Codex | [Containment and approval](os-agent-computer-tools-use.md#containment-and-approval) |
+| `.git` and the app's own settings folder stay read-only inside a writable folder. | Codex | [Containment and approval](os-agent-computer-tools-use.md#containment-and-approval) |
+| Only plain command sequences are checked against rules; anything cleverer asks. "Always allow" is never offered for interpreters. | Codex | [Containment and approval](os-agent-computer-tools-use.md#containment-and-approval) |
+| A "never allow" rule must hold in every mode; in goose's automatic mode it doesn't. | goose | [Policy](architecture.md#policy) |
+| Telling read-only tools from others by the tool's own hint, then by asking a model, is best effort and not a boundary. | goose | [MCP client](mcp-client.md#trust) |
+
+### Recipes
+
+| Finding | From | Carried into |
+| --- | --- | --- |
+| A recipe as a prepared prompt with typed variables, a required result, success checks with retry, and sub-recipes. | goose | [Two kinds of recipe](conductor.md#two-kinds-of-recipe) |
+| Recipes checked on load: no undeclared or unused variables, no default for a file variable, no includes outside the folder. | goose | [Two kinds of recipe](conductor.md#two-kinds-of-recipe) |
+| Unattended runs fail when approval is needed; they never approve silently. | goose, Codex | [Two kinds of recipe](conductor.md#two-kinds-of-recipe), [Command line](tureen-cli.md#approval) |
+
+### Files and commands
+
+| Finding | From | Carried into |
+| --- | --- | --- |
+| Aider measured worse code when edits were wrapped in JSON function calls, and disabled that path. It uses plain-text search-and-replace blocks, and whole-file output for unknown and local models. | aider | [Edit format](os-agent-computer-tools-use.md#edit-format) |
+| Matching is a fixed ladder of exact steps (exact; blank lines trimmed; a uniform indentation shift), never "closest match". Aider wrote similarity matching and switched it off. | aider | [Edit format](os-agent-computer-tools-use.md#edit-format) |
+| A failed edit should show the model the nearest real lines, say which edits did apply, and be retried a limited number of times (aider: 3). | aider | [Edit format](os-agent-computer-tools-use.md#edit-format) |
+| Tau's tolerant match rewrites the whole file in normalised form, changing lines the model never touched. Two edits to one file in the same turn can lose one. | Tau | [OS agent](os-agent-computer-tools-use.md#lessons-from-other-projects) |
+| Output limits in use: 2000 lines or 50 KB, head for files and tail for commands, with the full output in a file (Tau); 2500 characters of head plus 1500 of tail (Newelle); 16,000 characters (quickstart). All tell the model how to get the rest. | Tau, Newelle, quickstart | [OS agent](os-agent-computer-tools-use.md#lessons-from-other-projects) |
+| Commands: own process group, terminate then kill, no stdin, `GIT_EDITOR=true`, a time limit (Newelle: 120 s default, an hour at most; Tau: none unless the model gives one). | Tau, Newelle | [OS agent](os-agent-computer-tools-use.md#lessons-from-other-projects) |
+| Command rules: block rules nothing overrides; run unasked only a single command with no shell operators whose program is on a read-only list; trust levels per folder, the strictest folder named in the command winning. | Newelle | [Approval](os-agent-computer-tools-use.md#approval) |
+| "Yes to everything" must not cover commands. In aider, `--yes-always` answers *no* to them. | aider | [Command line](tureen-cli.md#approval) |
+| Ollama's default context is small and input beyond it is dropped without an error. Aider sets the size on every request. | aider | [OS agent](os-agent-computer-tools-use.md#lessons-from-other-projects) |
+| Summarising: never cut at a tool result; keep the most recent part word for word; a fixed outline (goal, progress, decisions, next steps); on overflow summarise once and retry once. | Tau, aider | [OS agent](os-agent-computer-tools-use.md#open-questions) |
+
+### MCP
+
+| Finding | From | Carried into |
+| --- | --- | --- |
+| The protocol now has **two forms**. Revisions up to 2025-11-25 open with an `initialize` handshake and keep a session. Revision 2026-07-28 has no handshake, no session and no `ping`; every request carries its own version and capabilities, and servers no longer send requests to clients. A server has to speak both; a client probes the new form and falls back. | MCP SDK | [MCP server](mcp-server.md#protocol), [MCP client](mcp-client.md#architecture), [SDK decision](architecture.md#mcp-sdk-or-own-json-rpc) |
+| The SDK is asynchronous only, with its own HTTP client and server stack. All of its dependencies are required; there is no client-only install. | MCP SDK | [SDK decision](architecture.md#mcp-sdk-or-own-json-rpc) |
+| Its message types are a separate package, `mcp-types`, needing only pydantic. | MCP SDK | [SDK decision](architecture.md#mcp-sdk-or-own-json-rpc) |
+| Newelle uses the SDK from a GTK app by starting a new event loop, session and server process for every call. It works and is slow, and is wrong for servers that keep state. | Newelle | [MCP client](mcp-client.md#architecture) |
+| A local HTTP server must check `Host` and `Origin` and require a token. Newelle's has no token by default and accepts any origin, so a web page can reach its command tool. | Newelle, MCP SDK | [MCP server](mcp-server.md#http) |
+| Tool names: 1 to 128 characters of letters, digits, `.`, `_`, `-`. Tool hints default to the cautious reading (not read-only, destructive). | MCP SDK | [MCP client](mcp-client.md#trust) |
+| A stdio server gets a short list of environment variables, not the whole environment. Shutdown is: close stdin, wait, terminate, kill. | MCP SDK | [MCP client](mcp-client.md#architecture) |
+| OAuth for remote servers is about eight steps and 1,500 to 1,900 lines in the SDK. | MCP SDK | [MCP client](mcp-client.md#open-questions) |
+
+### Command line
+
+| Finding | From | Carried into |
+| --- | --- | --- |
+| A default command, so that a bare prompt works. Piped input comes first, then the argument. | `llm` | [Conventions](tureen-cli.md#conventions) |
+| Key lookup in a fixed, documented order: the option, a stored key, then the environment. | `llm` | [Keys](tureen-cli.md#keys-without-a-keyring) |
+| Every call is logged unless switched off, and `-c` continues the last conversation. | `llm` | [Sessions](tureen-cli.md#sessions) |
+| The answer on stdout; reasoning, usage, tool traces and approval prompts on stderr. | `llm` | [Conventions](tureen-cli.md#conventions) |
+| A second process reaches the running app by calling the standard `ActivateAction` over D-Bus before importing anything heavy. | Newelle | [GNOME](gnome-desktop-integration.md#lessons-from-other-projects) |
+
+### GNOME and Flatpak
+
+| Finding | From | Carried into |
+| --- | --- | --- |
+| Both apps build on the GNOME 50 runtime with libadwaita 1.7 or newer. | Newelle, Alpaca | [Compatibility target](gnome-desktop-integration.md#compatibility-target) |
+| A search provider as a small separate process, with an "ask" result that opens quick ask. Alpaca's returns nothing until the query is refined and starts the whole app to list chats. | Alpaca | [Search provider](gnome-desktop-integration.md#6-search-provider) |
+| A quick-ask window whose chat is not stored unless the user saves it. | Alpaca | [Quick ask](gnome-desktop-integration.md#8-quick-ask) |
+| Closing during work offers Cancel, Hide or Close. | Alpaca | [Background running](gnome-desktop-integration.md#5-background-running) |
+| Neither app uses the Global Shortcuts portal; both expect the user to bind a command to a key. An overlay built on layer-shell does not work on GNOME. | both | [Quick ask](gnome-desktop-integration.md#8-quick-ask) |
+| What an unsandboxed app gets from portals differs: real file paths, background permission without asking, but no app id unless it registers one, and Global Shortcuts refuses a caller with no app id. | portals | [Portals and a native install](gnome-desktop-integration.md#portals-and-a-native-install) |
+| Notification buttons named `app.*` are delivered as application actions. | portals | [Notifications](gnome-desktop-integration.md#1-notifications) |
+| Host access both ways: Newelle's manifest grants it and the home folder; Alpaca grants neither and shows the `flatpak override` command to copy. Alpaca also offers SSH to a machine as the place to run commands. | Newelle, Alpaca | [Flatpak options](os-agent-computer-tools-use.md#flatpak-options) |
+| Both keep API keys in plain text. Newelle keeps structured settings as JSON strings in GSettings and chats in a pickle file. | both | [Settings storage](architecture.md#settings-storage) |
+| Screen control on Wayland is the RemoteDesktop portal (version 2 adds a libei connection and restore tokens) with ScreenCast for the picture. The quickstart's input and capture are X11-only; its loop, scaling and limits carry over. | portals, quickstart | [Screen control](os-agent-computer-tools-use.md#seeing-and-controlling-the-screen-later) |
+
+## Still unknown
+
+- **The ACP specification has not been read.** What these plans say about it comes from OpenHands' client code and from how goose uses it.
+- Two things about Codex are from the reader's memory of older versions, not the current source: the old list of commands safe to run unasked, and Codex offered as an MCP server.
+
+- Which portals, at which versions, GNOME 50's backend implements, and which `xdg-desktop-portal` release Ubuntu 26.04 ships. Neither can be told from the frontend repository.
+- Pi's own code and licence. Only its documentation and Tau's port were read.
+- Whether the MCP 2026-07-28 revision is what the clients people use (Claude Desktop, editors) speak today. The SDK checkout supports it; which clients send it was not checked.

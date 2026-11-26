@@ -127,6 +127,13 @@ The loop takes any tool set, so the OS agent uses it unchanged. Each step below 
 6. Build the tool messages with `tool_calling.result_messages`, append them, and go to step 2.
 7. Stop when the reply has no tool calls (status `complete`), a limit is reached (`limit`), the user stops it (`stopped`), or a request fails twice in a row (`failed`).
 
+Rules from other engines worth building into the loop from the start ([Reference projects](references.md)):
+
+- **How a turn ends.** A reply with tool calls continues the loop. A reply with text and no tool call ends it. A reply with neither gets one nudge ("use a tool or answer"), not an error.
+- **Waiting for approval is a state of the log.** The call is stored before approval is asked. Approving resumes the loop, which runs any call that has no result; refusing stores a refusal as its result. Nothing waits in memory, so a restart loses nothing. See [Runs and events](architecture.md#runs-and-events).
+- **Noticing a loop that is stuck.** OpenHands stops a run, with a status of its own, when over the last twenty events it sees the same call and result four times running, the same call and error more than three times (after one warning to the model at the third), three replies in a row with no tool call and no user message, or two calls alternating six times. A stuck run stops and says why; it does not count against the step limit silently.
+- **Order.** Calls from one reply are stored in the order the model gave them, may run together, and their results are stored in that same order.
+
 Stop uses the existing `Gio.Cancellable` path. A stop cancels the orchestrator request and every tool request running at that moment.
 
 ### Artifacts and handles
@@ -173,6 +180,31 @@ A recipe is built from a run, or by hand:
 - **Save as recipe** on a finished run takes its successful tool calls in order. It keeps their handles, keeps their arguments, and turns literal text that came from the prompt into variables the user names. Role bindings are saved empty by default, so a recipe can be shared without host details.
 - Replay runs the same guardrails, approvals and role resolution as agent mode, so a recipe is never a way around them.
 - A recipe can be exported and imported as JSON, as chats can.
+
+### Two kinds of recipe
+
+goose has recipes too, and they are a different thing ([Reference projects](references.md)).
+
+| | **Replayed steps** (this design) | **A prepared prompt** (goose) |
+| --- | --- | --- |
+| What is saved | The tool calls of a run, in order, with variables. | Instructions and a prompt with variables, the tools and model to use, and what a finished result must look like. |
+| Who decides at run time | Nobody. The steps run as written. | A model, every time. |
+| Strength | The same every run. Cheap: no orchestrator. Each step can be inspected before it runs. | Copes with input the author didn't foresee. Short to write by hand. |
+| Weakness | Rigid. Anything unforeseen fails or needs branches. | Different each run. Needs a capable model. Costs an orchestrator's tokens. |
+
+They are not rivals. A prepared prompt is how a task is first done; replayed steps are what it can be frozen into once it works. A recipe file could hold either, or a prompt with some steps fixed. Whether to have both is an [open question](#open-questions).
+
+Whichever kinds exist, goose's format has parts worth taking:
+
+- **Typed variables:** text, number, yes or no, date, a choice from a list, a file. Each is required, optional with a default, or asked for when the recipe starts.
+- **Checked when loaded:** every variable used is declared and every one declared is used; a file variable can't have a default, so a shared recipe can't quietly read a file of its author's choosing; includes can't reach outside the recipe's folder; hidden Unicode characters are refused.
+- **A required result:** a JSON Schema the final answer must match.
+- **Success checks:** commands that must succeed after the run; on failure the run is retried from the start, a limited number of times.
+- **Sub-recipes:** a recipe may call others, each in its own run with its own tools. No nesting beyond one level, and a limit on how many run at once.
+- **What to do when approval is needed and nobody is there:** stated in the recipe (refuse, fail, or allow), not left to a mode. goose fails a headless run that would need approval, and forces its automatic mode for scheduled ones.
+- **Trust on first use:** a recipe from elsewhere, or one that has changed, is shown and confirmed before its first run.
+
+Scheduled recipes need the engine running when nobody has the window open, and a scheduler in exactly one process; both point at the daemon in the [process model](architecture.md#process-model).
 
 ### Storage
 
@@ -340,7 +372,9 @@ The [MCP server](mcp-server.md), the [MCP client](mcp-client.md) and the [OS too
 
 ## Open questions
 
-- **Orchestrator quality on small local models.** Tool calling on small Ollama and LM Studio models is unreliable. Should there be a fallback that asks for one JSON action per turn through `format` instead of native `tools`? It could be decided once phase 1 can be measured against real models.
+- **One kind of recipe or two?** Replayed steps only (this design), prepared prompts as well (goose), or one file format holding both.
+- **Scheduled recipes:** wanted? They decide whether a daemon is needed.
+- **Orchestrator quality on small local models.** Tool calling on small Ollama and LM Studio models is unreliable. Should there be a fallback that asks for one JSON action per turn through `format` instead of native `tools`? goose's alternative is a second small model that turns a reply written as text into a tool call. It could be decided once phase 1 can be measured against real models.
 - **Orchestrator system prompt:** fixed, or editable per tab with a default?
 - **Cost budget:** offered but not on by default; is the summed host `cost` good enough, given that Ollama and LM Studio report none?
 - **Streaming in the timeline:** stream `generate_text` output into its card while the orchestrator waits, or show it when done?

@@ -28,6 +28,22 @@ The design assumes Tureen is installed with Meson and runs as an ordinary progra
 
 Seven tools is deliberately few. Small local models choose badly among many tools, and `shell` covers everything else.
 
+### Edit format
+
+How a model states a change to a file is a design choice with evidence behind it, and it matters most for the models people run locally.
+
+| Option | What the model produces | For | Against |
+| --- | --- | --- | --- |
+| **A. A tool call with exact text** | `edit(path, old, new)` as JSON arguments; `old` must appear exactly once. | One mechanism for every tool. Fits approval, limits and the timeline with no special case. What Tau, Pi and the computer-use reference do. | Code inside JSON strings must be escaped, and aider measured worse code and more failures that way; it built this path and disabled it. Weak models rarely reproduce `old` exactly. |
+| **B. A search-and-replace block in plain text** | In its reply: the path, then a block with the lines to find and the lines to put. Tureen parses the reply. | Aider's default for capable models. No escaping. | A second way of acting beside tool calls, with its own parser, and the reply text must be scanned on every turn. Models imitate whichever form is in the history. |
+| **C. The whole file** | The complete new file. | What aider gives unknown and local models: nothing to match, so nothing to mismatch. | Slow and costly for large files; models drop parts of long files. |
+| **D. By model** | A as the default; B or C for models marked as needing it. | Each model gets the form it manages. | A setting per model to maintain. Aider keeps some eight hundred entries. |
+| **E. A patch** | One tool call holding a patch in a small fixed grammar: for each file, add, delete or update, with context lines and `+`/`-` lines. Codex's `apply_patch`. | Several files and several changes in one approved step. No line numbers to get wrong. | A format models must have learned; Codex added leniency for one model that wrapped it wrongly. Still text inside a JSON string. |
+
+Provisional: **A, with tolerant matching and good failure messages, measured against local models before B or C is added.** `write` already gives a model the whole-file route. Whatever the format, matching follows aider's rule: a fixed ladder of exact steps (the text as given; blank lines at the ends ignored; a uniform shift in indentation), never the closest match by similarity. Codex's ladder is the same idea (exact; ignoring trailing spaces; ignoring leading and trailing spaces; odd Unicode quotes and dashes read as plain ones), and goose matches exactly and puts its effort into the failure message. A step that tolerates a difference changes only the lines matched, not the rest of the file.
+
+A failed edit tells the model what would help: the nearest real lines from the file, whether the new text is already there, which other edits in the turn did apply. After three failed attempts on one edit the run stops and asks.
+
 ### Working folder
 
 Each run has one **working folder** and may have further **allowed folders**. Paths in tool calls are resolved against the working folder, and symbolic links are followed before the check.
@@ -47,9 +63,44 @@ The approval card shows what will happen in the form that is quickest to judge:
 - `edit` and `write`: a diff.
 - `shell`: the command, the folder it runs in, and its time limit.
 
-Remembering works as in [Conductor](conductor.md#guardrails), with one addition for `shell`: **always allow commands starting with** a prefix the user confirms (`git status`, `meson test`). A remembered prefix never covers a command containing `;`, `&&`, `|`, a redirection or a substitution.
+Remembering works as in [Conductor](conductor.md#guardrails), with rules for `shell` modelled on Newelle's, which are the most developed of the projects read:
+
+- **Blocked.** A short list of commands that are never run, whatever else is set (`rm -rf /`, `mkfs`, `dd` to a device). No rule or trust level lifts it.
+- **Run unasked.** Only a single command with no `;`, `&&`, `|`, redirection or substitution, whose program is on a read-only list (`ls`, `cat`, `git status`), with per-program checks (`find -exec` is not read-only).
+- **Always allow commands starting with** a prefix the user confirms (`meson test`), under the same single-command condition.
+- **Folders.** A trust level per folder; the strictest folder named in the command applies.
+- Everything else asks.
+
+No setting allows every command. A general "yes to all" does not cover `shell`.
 
 With nobody to ask (a script, an MCP session), write and execute calls are refused unless a remembered rule covers them.
+
+### Containment and approval
+
+There are two ways to keep `shell` safe, and the projects read divide between them.
+
+| | **Ask by rule** | **Contain, then ask to leave** |
+| --- | --- | --- |
+| Who does it | Newelle, aider, goose | Codex |
+| How | Commands run with the user's full permissions. Rules decide which run unasked, which ask and which are blocked. | Commands run inside a sandbox where the working folder is writable, the rest of the system is read-only and the network is off. Inside it nothing is asked. The model asks, with a reason, when a command needs to leave. |
+| What protects the user | The rules being right, and the user reading each prompt. | The kernel. |
+| Prompts | Many. Every command that isn't on a safe list. | Few. Only to leave the sandbox, for dangerous commands, and for writes outside the folders. |
+| Weak point | A rule that reads a command line can be fooled by it, and people stop reading prompts. | Needs a sandbox that works on the machine. Telling "the sandbox refused" from "the command failed" is a guess from the exit code and the output. Tasks that need the network ask often. |
+
+Codex had a list of commands safe to run unasked and removed it in favour of the sandbox. Its sandbox on Linux is bubblewrap: the whole system mounted read-only, the working folders bound writable, a few paths inside them kept read-only, and new user, process and network namespaces, with a system-call filter inside that refuses network calls. It tried the kernel's Landlock feature first and dropped it for filesystem rules.
+
+Provisional: **contain where a sandbox is available, with the rules above governing what happens at its edge and everything when it isn't.** It is the only one of the two that is a boundary. The settings then separate into the two questions the [shared policy](architecture.md#policy) names: what can be reached (read-only, working folders writable, everything; network on or off), and who decides.
+
+Details worth taking from Codex:
+
+- **Protected paths inside a writable folder.** `.git` and Tureen's own settings folder stay read-only, so a command can't plant a hook or a setting that runs later with more rights.
+- **No silent weakening.** Whether the sandbox works is tested at start-up. If it doesn't, the user is told and the mode is "ask by rule"; a command is never run unsandboxed in place of sandboxed without saying so.
+- **Reading a command line.** Only a script made of plain words joined by `&&`, `||`, `;` and `|` is checked piece by piece against rules. Anything with a redirection, a substitution, a variable assignment or a here-document is treated as one unknown command, which asks.
+- **"Always allow" is never offered for an interpreter or a shell** (`bash -c`, `python`, `node -e`, `env`, `git` alone), since such a prefix allows anything.
+- **Edits inside the working folders run without asking but still inside the sandbox**, because a hard link can make a path inside the folder point outside it.
+- **One path for every tool:** approve, run contained, and on a likely refusal offer once to run outside.
+
+For a Flatpak build, bubblewrap can't be started from inside the sandbox; whether `flatpak-spawn --sandbox` gives an equivalent inner sandbox has to be checked. See [Flatpak options](#flatpak-options).
 
 ### Commands
 
@@ -62,6 +113,28 @@ With nobody to ask (a script, an MCP session), write and execute calls are refus
 
 Before `write` or `edit` changes a file, the old content is saved with the run. The timeline offers **Revert** on each file step and **Revert all** on the run. Changes made by `shell` commands are not tracked.
 
+## Lessons from other projects
+
+From reading Tau, aider, Newelle and the computer-use reference; sources and file paths are in [Reference projects](references.md).
+
+| Topic | What they do | For this plan |
+| --- | --- | --- |
+| Output limits | Tau: 2000 lines or 50 KB, the head of a file and the tail of a command's output, the rest in a file the model is told about. Newelle: 2500 characters of head and 1500 of tail. | Head for `read`, tail for `shell`, and a note the model can act on ("use offset 2001 to continue"). The numbers are settings to tune. |
+| Ending a command | Own process group; terminate, then kill; no stdin; `GIT_EDITOR=true` so git never opens an editor. | As described under [Commands](#commands); add the git setting. |
+| Time limits | Newelle 120 s by default and an hour at most. Tau has no default. | Keep a default; let the model ask for longer, up to a maximum. |
+| Errors | A failed tool, a refused call and a missing tool all come back as results the model reads. A non-zero exit code is an error result with the output attached. | The same. A run fails only when the engine does. |
+| Two edits to one file | Tau runs a turn's tools together and takes no lock, so one edit can overwrite another. OpenHands has each tool declare what it touches; calls touching the same thing wait their turn, and a tool that declares nothing never runs beside itself. | Each tool declares the files or resources a call touches; calls that share one run one after another. |
+| A command that goes quiet | OpenHands hands control back after 30 seconds without output, with the command still running, and tells the model it can wait, send input, or send Ctrl+C. Its terminal is a real pseudo-terminal. | The same idea as Codex's yield-and-continue, with a better trigger than elapsed time. |
+| Secrets | OpenHands gives the model secret names only. A command that mentions a name gets the value as an environment variable, and every tool result and every streamed reply is searched for the values, which are replaced, with care for a value split across two chunks. | The same, at the one place all tool results pass through. Tureen's keys never appear in a run's text. |
+| Step limit | Tau and Alpaca have none. | The run limits in [Conductor](conductor.md#guardrails) apply to agent runs with no way to switch them off. |
+| Context size on Ollama | The default context is small and input beyond it is dropped silently. Aider sets it on every request. | An agent run sets the context size explicitly from the model's details, and warns when a run approaches it. |
+| Long runs | Tau summarises the older part under a fixed outline, never cuts at a tool result, keeps the recent part word for word, and on overflow summarises once and retries once. It also replaces very large tool outputs with a marker and a tool to search them. | A starting design for the [open question](#open-questions) on long runs. |
+| Steering | Tau has two queues: messages to inject at the next step, and messages to send when the run would otherwise end. | Worth having: typing while the agent works should not need Stop. |
+| Long commands | Codex returns after a set time with the command still running and a handle; the model can wait again, send input, or stop it. | Better than killing a build at two minutes. Worth having after the first version. |
+| The command's environment | Codex forces `TERM=dumb`, `PAGER=cat`, `NO_COLOR=1` so nothing waits for a key or paints the screen. Its switch for stripping variables that look like secrets is off by default. | Force the same variables. Strip secret-looking variables by default, not as an option. |
+| Models without tool calling | goose has a second, small model turn a reply written as text into a proper tool call. | An answer to the [Conductor question](conductor.md#open-questions) about small local models, beside asking for JSON. |
+| Where commands run | Newelle labels its sandbox setting "virtual machine". | The approval card says plainly where a command will run: on this computer, in the sandbox, or in a container. |
+
 ## Seeing and controlling the screen (later)
 
 | Approach | How | For | Against |
@@ -69,31 +142,68 @@ Before `write` or `edit` changes a file, the old content is saved with the run. 
 | **Portals** | The ScreenCast and RemoteDesktop portals give frames, pointer and keyboard after a system consent dialog. | The supported way on Wayland. Works in the Flatpak. The user sees and can end the session. | Needs a model with vision that can place clicks well. Slow and costly in tokens. |
 | **Accessibility tree** | AT-SPI gives each window's buttons, fields and text as a tree; actions are invoked by name. | Text, so cheap and usable by models without vision. More exact than coordinates. | Coverage varies by application. Not reachable from the sandbox. |
 
-Both must work on GNOME 50, the [compatibility target](architecture.md#ground-rules). They can be combined: the tree to find things, a screenshot to check. The tools would be `screenshot`, `pointer`, `keyboard` and `inspect_window`, each with its own risk class, `control`, asked every time by default.
+On Wayland the portal route is RemoteDesktop for input, which from version 2 offers a direct libei connection and a token to restore permission without asking again, together with ScreenCast for the picture. Anthropic's computer-use reference is a useful model for the loop, for scaling screenshots down to about 1024×768 and coordinates back up, and for keeping only the latest few screenshots in context; its input and capture code is X11-only and does not carry over. Both must work on GNOME 50, the [compatibility target](architecture.md#ground-rules). They can be combined: the tree to find things, a screenshot to check. The tools would be `screenshot`, `pointer`, `keyboard` and `inspect_window`, each with its own risk class, `control`, asked every time by default.
 
-## Pi options
+## Build or reuse
 
-[Pi](https://docs.pi.dev/latest) is a terminal agent with the tools `read`, `bash`, `edit`, `write`, `grep`, `find` and `ls`. Findings from its documentation on 2026-11-25:
+An agent loop with file and command tools has been built many times. Before writing another, the question is whether an existing one can be used, forked, or learned from. This is a decision for the whole project, not only this plan: an agent framework brings its own loop, tools, model providers, sessions and events, which are the layers every plan here shares. It is listed with the other [shared decisions](architecture.md#agent-engine-build-or-reuse).
 
-| Question | Finding |
-| --- | --- |
-| Runtime | Node.js 22.19 or newer; installed with npm (`@earendil-works/pi-coding-agent`) or an install script. The SDK and extensions are TypeScript. |
-| Ways to drive it | `pi --mode rpc` (JSON lines on stdin and stdout: `prompt`, `steer`, `abort`, `set_model`, …; events such as `message_update`, `tool_execution_start`, `tool_execution_end`, `agent_settled`), `pi --mode json` for one run, and the TypeScript SDK. |
-| Models | Its own configuration: `auth.json`, environment variables, and `models.json` for OpenAI-compatible servers such as Ollama and LM Studio. |
-| Approval | It "does not ask for approval before every tool call". A host can't approve or refuse calls over RPC; that takes a TypeScript extension running inside Pi. |
-| Sandbox | None built in. The documentation points to Docker and similar. |
-| Screen control | No such tools. |
-| MCP | Yes, as a built-in extension. |
-| Protocol stability | No promise found; the documentation calls the interface version-specific. |
-| Licence | Not found in the pages read. Check before any bundling. |
+### What was looked at
+
+Pi's column is from its documentation only. Tau's was first written from its documentation and then corrected from a reading of its source (release 0.60.18); see [Reference projects](references.md).
+
+| | [Pi](https://docs.pi.dev/latest) | [Tau by Clarity](https://github.com/Nuosis/tau-by-clarity) |
+| --- | --- | --- |
+| What it is | A terminal coding agent with an SDK and an RPC mode. | "Python port of pi-mono": a terminal coding agent and agent framework, forked from an earlier Python port of Pi (`openxjarvis/pi-mono-python`). Adds PII tokenization and reversible compression of tool output, both on by default. |
+| Language and runtime | TypeScript; Node.js 22.19 or newer. | Python 3.11 to 3.14. One wheel holding `pi_ai`, `pi_agent`, `pi_coding_agent`, `pi_tui`. |
+| Concurrency | Node event loop. | asyncio throughout (`async def`, `AsyncGenerator`). Tureen has no asyncio; it uses threads and the GLib main loop. |
+| Dependencies | Node packages. | 18 runtime packages, among them pydantic, anthropic, openai, google-genai, boto3, httpx, aiohttp, tiktoken, pillow, typer and rich. |
+| Tools | `read`, `bash`, `edit`, `write`, `grep`, `find`, `ls`. | Shell and editing tools (names not listed), `ccr_retrieve`; custom tools registered from Python extension files. |
+| Model providers | Its own: `auth.json`, `models.json`; OpenAI-compatible servers such as Ollama and LM Studio by configuration. | Its own: Anthropic, OpenAI, Azure, Google, Bedrock. Ollama, LM Studio and OpenRouter are not among them. Whether a host can supply its own provider: *not found*. |
+| Approval of a tool call by the host | Not over RPC; needs a TypeScript extension inside Pi. Pi "does not ask for approval before every tool call". | Yes, in code: a `before_tool_call` hook can refuse a call with a reason, or change its arguments (which are then not re-checked against the schema). It is not in the documentation. The files `hooks.py` and `policy_registry.py` are something else: shell-command hooks on final text, and a signed policy banner for the vendor's product. |
+| Ways to drive it | `pi --mode rpc` (JSON lines: `prompt`, `steer`, `abort`, …; events such as `tool_execution_start`, `agent_settled`), `pi --mode json`, the SDK. | `tau --print`, `tau --mode json`; importable packages. RPC mode: *not found*. |
+| MCP | Yes, as a built-in extension. | *Not found.* |
+| Sandbox | None. | None. |
+| Maturity | Not assessed beyond its documentation, which is extensive. No stability promise for the RPC protocol. | One maintainer, no stars or forks on GitHub, marked Beta, frequent releases (some 75 seen, going back at least to June 2026), the latest on 2026-11-22. Its README claims 578 tests; no CI was seen. PyPI releases carry no provenance. |
+| Licence | Not found in the pages read. | MIT according to its metadata; no LICENSE file was found in the repository. The projects it derives from were not checked. |
+
+### How well each layer fits
+
+What Tureen would get from a framework, set against what it already has or has planned:
+
+| Layer | Tureen | A framework's version |
+| --- | --- | --- |
+| Model providers | Seven host types behind `Provider`, with capability flags, keys in libsecret, and the decision and image interfaces. This is the heart of the app. | A second provider layer that knows nothing of decisions, images or Tureen's hosts. Either Tureen's hosts are configured twice, or a bridge is written from the framework's provider interface to `Provider`. |
+| Tools | A registry that also serves MCP, the command line and Conductor; tools return artifacts. | A registry for coding tools. Tureen's tools would be registered into it, or its tools wrapped into Tureen's. |
+| Approval and policy | Per call, by risk class, shown as a card, a terminal prompt or a notification. | Tau has the hook but no policy, rules or interface behind it. Pi needs an extension. |
+| Events and storage | One event stream and one run store for every interaction type. | Its own session files and event shapes, to be translated. |
+| Agent loop | Small: send, read tool calls, run them, repeat. | Small. |
+| File and command tools | Seven tools to write. | Written and exercised. The value is in details: how `edit` matches text, how output is cut, how errors are worded for the model. |
+| Long-run handling | Nothing yet. An [open question](#open-questions). | Compaction, steering a running agent, retries. Real work that is easy to underestimate. |
+| System prompts | To be written and tuned. | Tuned by use. |
+
+The layers a framework would replace are the ones Tureen is built around. The layers where a framework is ahead (the last three) are small in code and large in experience.
+
+### Options
 
 | Option | How | For | Against |
 | --- | --- | --- | --- |
-| **1. Native tools, no Pi** | The seven tools above in Python, on the shared registry, loop and policy. | One provider layer, one approval card, one timeline. No Node.js. Works with decisions, images and collections in the same run. Works in the command line and tests like every other tool. | Tureen writes and maintains its own loop and system prompt, and it will be behind a dedicated agent for some time, most of all in context handling on long runs. |
-| **2. Pi as an optional outside engine** | Native tools stay the default. If `pi` is installed, a run can be handed to `pi --mode rpc`, with a generated `models.json` pointing at Tureen's hosts, and its events mapped onto the run's event stream. | A capable agent for those who want it, at no cost to those who don't. | A second engine with different rules: no approval cards without a TypeScript extension, Tureen's limits don't apply, and keys must be passed to another program. An unversioned protocol to follow. |
-| **3. Pi embedded as the engine** | Node.js and Pi are shipped with Tureen and every agent run goes through RPC. | The quickest way to a strong agent. | A Node.js runtime in every install and in the Flatpak. Hosts configured twice. A TypeScript extension to write and maintain for approvals. Tureen's tools would reach Pi only as an MCP server or extension. The agent would not share the Conductor loop. |
+| **1. Native, informed by Pi and Tau** | Tureen's own loop and tools in Python on the shared layers. Pi's and Tau's designs are studied and followed where they are good: the tool set, `edit` semantics, output handling, compaction, the event vocabulary. | One provider layer, one approval path, one event stream, one store. No new runtime or dependencies. Fits threads and GLib. Nothing outside Tureen can break it. | Tureen writes and maintains it, and will trail a dedicated agent for a while, most of all on long runs. |
+| **2. Native, with code borrowed** | As 1, and individual pieces are adapted from a permissively licensed project, with attribution: the file tools, the compaction logic. | Saves writing the parts where details matter most. | Borrowed asyncio code must be rewritten for threads anyway. Needs the licence chain confirmed back to the original (Tau, the port it forked, Pi). Tureen is GPL-3.0-or-later, which can take MIT code; the notices must be kept. |
+| **3. Depend on a Python framework** | Tau (or another) is a dependency. Tureen supplies a provider bridge and registers its tools. | The loop, tools, compaction and prompts arrive working, and improve upstream. | A bridge between asyncio and Tureen's threads on every call. 18 packages to pin and to ship as Flatpak wheels for two architectures. Approval may need changes upstream. Tureen's most important new layers would follow one maintainer's young project. Features Tureen doesn't want (PII tokenization, a TUI) come along and must be switched off. |
+| **4. Fork a framework** | Take the code once, cut it down, own it from then on. | A working start without the upstream risk. | Most of what is taken would be removed or rewritten (providers, TUI, async), leaving little that option 2 would not have borrowed more cleanly. |
+| **5. An outside agent as an optional engine** | Native stays the default. A run can be handed to an agent the user has installed. For Pi that is `pi --mode rpc`. More generally it is ACP, the protocol goose and OpenHands use to drive Claude Code, Codex, Pi and others, and which carries the outside agent's permission requests back to the host. | A capable agent for those who want it, at no cost to those who don't. Can be added at any time. Over ACP, one integration covers many agents, and approvals can be shown in Tureen. | A second engine with different rules: Tureen's limits and tools don't apply inside it, and it uses its own models and keys. Its tool calls are reported, not run by Tureen. ACP is known here from OpenHands' client code; see [Engine protocol](architecture.md#engine-protocol). |
+| **6. Embed an agent as the engine** | Pi (with Node.js) or Tau is shipped with Tureen and every agent run goes through it. | The quickest route to a strong agent. | Hosts configured twice. Approval added from outside. The agent would not share the Conductor loop, so "one engine" is lost. |
 
-Provisional: **option 1**. Pi remains a good reference for a small tool set, for steering a running agent, and for the shape of an event stream. Option 2 can be added later without changing anything in option 1, since it is one more consumer writing to the same event stream.
+Provisional: **option 1, moving to 2 where a piece is worth taking**, with **5** open for later. The reasoning is in the fit table: what a framework replaces is what Tureen already does and must keep doing its own way, and what a framework is better at can be learned from its design. Tureen's task also differs from a coding agent's: its loop must run decisions, image generation and collection searches as first-class steps, under approval, shown in a GTK timeline and reachable over MCP.
+
+Before this is settled:
+
+- Tau's source has now been read. Its core loop is about 1,200 lines and readable; around it are 46,000 lines of coding agent in which the vendor's own features (policy sealing, PII, a reviewer model) are mixed. It has no step limit, loses a steering message that arrives while tools run, and its tolerant edit rewrites the whole file. This strengthens option 1 over 3 and 4.
+- Tau's licence can't be relied on for borrowing code: MIT is declared, but no licence text or copyright notice has ever been in the repository. Option 2 would draw on aider (Apache-2.0) and Newelle (GPL-3.0-or-later, the same as Tureen) before Tau.
+- Codex and goose have now been read. Both engines are Rust and can't be built on; their designs are the most mature seen, and are drawn on throughout this plan.
+- OpenHands' engine has been read. It is Python and MIT, with a blocking loop, but large and built on litellm, pydantic and asyncio libraries; see [Agent engine](architecture.md#agent-engine-build-or-reuse). On option 5 it is a caution: it drives outside agents over ACP in their permission-bypassing modes and answers every permission request by choosing the first option offered. Tureen would show those requests as approval cards instead.
+- Still to do: read Pi's own code and licence, and the ACP specification.
 
 ## Flatpak options
 
@@ -104,8 +214,11 @@ The Flatpak has network, display and GPU access and nothing more: no files outsi
 | **1. Portals, and host access the user turns on** | The manifest stays as it is. Folders are granted by picking them in the file chooser. Commands run inside the sandbox unless the user has run `flatpak override --user --talk-name=org.freedesktop.Flatpak io.github.jackrabbithanna.Tureen`, after which `shell` uses `flatpak-spawn --host`. Tureen detects which case it is in and says so. | The published Flatpak stays acceptable to Flathub. Nothing is opened that the user didn't open. | A terminal command before the main feature works. Granted folders appear under `/run/user/…/doc/…`, not at their real paths, which confuses models and users. Two behaviours to explain and test. |
 | **2. The manifest grants host access** | `--talk-name=org.freedesktop.Flatpak` and `--filesystem=home` (or `host`) in `finish-args`. | Behaves like the Meson install. Nothing to set up. | The sandbox is then in name only, for every user, whether or not they use the agent. Software centres mark such apps as unsafe, and Flathub asks for a justification. |
 | **3. Sandbox only** | The agent works on granted folders with the commands in the sandbox, and never leaves. | The safest, and easy to explain. | No compilers, package managers or project tools. Stdio MCP servers can't be started either. For most real tasks the agent can read and edit but not build or test. |
-| **4. Commands in a container** | `shell` runs in a podman or toolbox container with the working folder mounted. | A real boundary, in any build: this is as useful to the Meson install as to the Flatpak. A known set of tools. | Needs podman and a first-time setup. From the Flatpak it still needs option 1 or 2 to reach podman. Slower to start. |
+| **4. Commands in a container or sandbox** | `shell` runs in bubblewrap (light, the host's own tools, what Codex does) or in a podman or toolbox container (heavier, its own tools) with the working folder mounted. See [Containment and approval](#containment-and-approval). | A real boundary, in any build: this is as useful to the Meson install as to the Flatpak. | From inside the Flatpak neither can be started directly; it needs option 1 or 2, or an inner sandbox through `flatpak-spawn --sandbox` if that proves enough. Podman needs installing and setting up. |
 | **5. Say so by packaging** | The Flatpak offers what works in a sandbox; the agent's `shell` and stdio MCP servers are features of a native package. | Honest and no extra code. | Flatpak users get less, and native packages must exist for the distributions that matter. |
+| **6. Commands over SSH** | `shell` runs on a machine the user names, through `ssh`. Alpaca offers this. | Needs no host permission. Also useful outside the Flatpak, for working on another machine. | File tools would have to go over SSH too, or the agent edits one machine and runs on another. Keys and host checking inside the sandbox. |
+
+Both of the similar apps read took a side: Newelle's manifest is option 2, and Alpaca's is option 1, showing the `flatpak override` command in a box to copy when the permission is missing. Newelle also wraps stdio MCP servers in `flatpak-spawn --host`, passing the environment across with `--env=`. To tell whether it is sandboxed Tureen should read `/.flatpak-info` or `FLATPAK_ID`; the `container` variable Newelle checks is also set inside toolbox and podman.
 
 Provisional: **option 1** for the published Flatpak, and **option 4** as a setting in every build for anyone who wants containment. These are to be discussed.
 
@@ -116,7 +229,7 @@ Provisional: **option 1** for the published Flatpak, and **option 4** as a setti
 1. **File and command tools:** `tools/os.py`, working and allowed folders, risk classes, the diff and command approval cards, output artifacts, revert. Unit tests in a temporary folder; `shell` tests with harmless commands.
 2. **Agent defaults:** an `agent` profile, a system prompt for working on files, the working-folder picker, command prefixes in Preferences.
 3. **Containment:** the container option for `shell`; the Flatpak option that was chosen.
-4. **Later:** screen and input tools; Pi as an outside engine if wanted.
+4. **Later:** screen and input tools; Pi as an outside engine if wanted (see [Build or reuse](#build-or-reuse)).
 
 Phase 1 needs steps 1, 2 and 4 of the [build order](architecture.md#build-order).
 
@@ -127,4 +240,4 @@ Phase 1 needs steps 1, 2 and 4 of the [build order](architecture.md#build-order)
 - **Long runs.** When the conversation outgrows the model's context, is it cut, summarised, or stopped with a message?
 - **Secrets in files.** `read` on `~/.ssh` or an `.env` file sends its content to the host, which may be a paid outside service. Should some paths always ask, even inside the working folder?
 - **Version control.** Should the agent refuse to edit a folder with uncommitted changes unless told to, so that revert is always possible with git?
-- **Which Flatpak option, and which Pi option.**
+- **Which Flatpak option, and which [build or reuse](#build-or-reuse) option.**

@@ -11,6 +11,8 @@ Design written on 2026-11-25. Nothing is built yet. This page is the overview fo
 | [Command line](tureen-cli.md) | `tureen chat`, `tureen decide`, `tureen image` and the rest, without the window. |
 | [GNOME integration](gnome-desktop-integration.md) | Notifications, desktop actions, search, a D-Bus interface, background running. |
 
+[Reference projects](references.md) lists the other projects that were read for these plans and what was taken from each.
+
 ## Summary
 
 Taken one at a time, these six features would each need a way to describe a capability, a way to ask the user before doing something costly or dangerous, a way to start Tureen without its window, and somewhere to keep settings. Built separately that is six tool models and six approval flows.
@@ -42,6 +44,7 @@ These hold for every plan in this folder.
 
 - **It is one project.** The six plans share an engine, so a choice in one is a choice for all: how the command line starts decides what `tureen mcp` is; how approvals work for Conductor decides what the OS agent can safely do. No plan is finished, or changed, on its own. [How the decisions connect](#how-the-decisions-connect) lists which decision touches which plan.
 - **The existing app may be re-architected.** The aim is the most robust and forward-looking design, not the smallest change to what exists. Where today's structure is in the way (controllers tied to views, one engine per window process, settings saved only per chat), the plan is to change it, and the cost in time is accepted. See [Re-architecting the existing app](#re-architecting-the-existing-app).
+- **What is best for Tureen decides.** Other projects are studied and learned from, and their code or libraries are used where that serves the application. Nothing is adopted because it exists, and nothing is written from scratch because it is ours. Where Tureen's needs differ enough, it writes its own. See [Agent engine: build or reuse](#agent-engine-build-or-reuse).
 - **Nothing is settled and there is no deadline.** These plans will be revised several times before any development starts. Every recommendation here is provisional, and none was chosen for being quicker to build.
 - **The baseline is a native install.** Tureen is designed as a program installed with Meson, running with the user's permissions. What the Flatpak sandbox allows is handled as [options](#flatpak), not as a limit on the design.
 - **GNOME 50 is the compatibility target.** The Flatpak manifest uses the GNOME 51 runtime, but the code must run on GNOME 50 so that it works on Ubuntu 26.04. No plan may rely on a library version, portal or Shell interface newer than GNOME 50 provides. The Meson minimums today are GTK 4.18 and libadwaita 1.9; check each against Ubuntu 26.04's packages before raising one, and test on a GNOME 50 system as well as in the Flatpak.
@@ -124,6 +127,23 @@ Conductor's guardrails become the policy for every consumer. Two things are adde
 | Hand-off | a process without a terminal, while the app is open | asks the running app over D-Bus, which shows the card and a notification |
 | Rules only | nobody to ask | runs what remembered rules allow and refuses the rest with an error saying so |
 
+How asking works, following the two best designs read ([Reference projects](references.md)):
+
+- **Checks first, in order.** For the calls of one turn, validation and approval happen one call at a time before any tool starts. Approved calls may then run together, and results go back in the order the calls were made. A refusal is a result the model reads, with the reason.
+- **A pending result with choices.** A tool that needs an answer returns at once with a question and labelled choices. The approver in use shows them, as buttons, a prompt, a notification, or a question passed to an MCP client's user. The tool does not know which.
+- **Never wait forever.** An approval with nobody able to answer is refused, not left pending, and every pending approval can be cancelled with its run.
+- **One executor.** Every tool call from every frontend goes through one function below the interface. Nothing else starts a tool.
+
+Further rules, from Codex and goose:
+
+- **Two separate questions.** *Who decides* (ask, don't ask, per kind of action) and *what can be reached* (which folders are writable, whether the network is open) are set independently. Mixing them is what makes approval settings hard to reason about. See [Containment and approval](os-agent-computer-tools-use.md#containment-and-approval).
+- **Refusals hold in every mode.** In goose's automatic mode a tool the user marked "never allow" still runs, because the mode is checked first. Here block rules and "never" are checked before anything else.
+- **The request carries its answers.** An approval request lists the answers this call may be given: once, for this run, always for this command prefix, no and carry on, no with a message to the model, stop the run. A frontend shows those and no others.
+- **Every attached frontend is asked.** The first answer wins and the others withdraw the question.
+- **Risk has several judges.** OpenHands combines them: the model's own estimate, given as an extra argument on each call that isn't read-only; fixed patterns over the command; and structural checks on the parsed command. The highest answer wins, a judge that fails counts as high, and "unknown" asks. The model's estimate alone is a hint, not a control.
+
+A fifth approver follows from the second point: **the client's user**, for calls arriving through the [MCP server](mcp-server.md#policy-for-outside-clients), where the protocol lets a server ask a question through the client.
+
 A **profile** is a named set of policy defaults: `tab`, `cli`, `mcp`, `agent`. The MCP profile allows no models until the user adds some.
 
 ### Runs and events
@@ -141,6 +161,31 @@ Each frontend is a reader of that stream:
 | MCP server | `notifications/progress`, then the `tools/call` result |
 | GNOME | notifications for `approval_wanted` and `run_finished`; D-Bus signals |
 | Storage | rows in `conductor_runs` and `conductor_steps` |
+
+How a frontend follows a run, including one it joined late or lost touch with, follows OpenHands and Codex:
+
+- **A stored log and a live feed.** Each finished event is written to the run's log, given the next number in the run, and only then sent. Text as it is being typed and progress ticks are sent too but never stored and never replayed.
+- **Catching up by number.** A frontend says "everything after 41" and gets the log from there, then the live feed. Not by time: OpenHands moved away from timestamps after they went wrong.
+- **Provisional and final.** Streaming text is announced with the id its finished event will have, so the frontend replaces the provisional text when the event with that id arrives.
+- **State is in the stream.** The run's status (running, waiting for approval, finished), its cost and its token counts are events. A frontend needs nothing but the log.
+- **Linked ids.** A tool result names the call it answers; calls made in one model reply share an id. A refusal is an event the model sees.
+- **Nothing is deleted.** When a long run is summarised for the model, an event records which earlier events the model no longer sees. The log, the timeline and exports stay whole.
+- **Pending work is read from the log, not held in memory.** A call waiting for approval is simply a call in the log with no result yet. Approving means "carry on", and the engine runs whatever has no result; refusing appends a refusal as the result. After a crash or restart the same rule applies, and a call that was interrupted gets an error result so the conversation stays well formed. This is OpenHands' design and the reason its approvals survive a restart.
+- **A slow reader is dropped, never waited for.** A frontend that can't keep up is disconnected and rejoins by number. The engine never blocks on a reader.
+- **A versioned format with plain names.** Stored events carry a format version and a type name that is not a class name. OpenHands tags each stored event with its Python class name and has no versions: a renamed class breaks old conversations, and a stored event loads only if the module defining it has been imported.
+
+#### Threads, not asyncio
+
+Tureen has no asyncio and its providers are blocking generators. OpenHands' engine, the one Python engine of this kind that was read, shows this works and where it goes wrong ([Reference projects](references.md)):
+
+- **What to copy.** A run is a plain blocking loop on a worker thread. Listeners are plain functions called on that thread, the one that stores the event always first. Tools run on threads. A cancel flag is checked between steps and before each tool.
+- **What not to copy.** It holds one lock around the whole step, model call and tools included, so "pause" or "send a message" from another thread waits until the step ends. In a GTK app that would freeze the window. Control goes to a run through a queue or flags that never wait.
+- **Where Tureen is ahead.** OpenHands' blocking loop can't stop a model call or a tool in flight; only its asyncio twin can. Tureen's providers already stop mid-stream through `Gio.Cancellable`, so Stop can take effect at once on the one loop there is.
+- **One loop, not two.** OpenHands keeps a blocking and an asyncio version of nearly every method, and its comments record deadlocks between them. Tureen writes the loop once.
+
+For the two libraries that are asyncio-only (the MCP SDK, and ACP's), OpenHands uses one private event loop on a background thread per connection and calls into it from the blocking side with a time limit. If either library is used, that is the bridge.
+
+The vocabulary follows Tau's, which is the clearest read: paired start and end events around each message and each tool call, deltas between them that each carry the whole message so far, and an error as an event like any other, not an exception.
 
 ### MCP wire
 
@@ -167,6 +212,8 @@ Each has options, a provisional recommendation, and nothing settled.
 | --- | --- | --- | --- | --- | --- | --- |
 | [Process model](#process-model) | whether runs survive closing the window | the same; where commands run | whether server connections are shared | what `tureen mcp` is; where HTTP listens | own engine or thin client; works without a display or not | size of the D-Bus interface; search provider's home; background running |
 | [Engine interface](#re-architecting-the-existing-app) | the tab is a reader of events | the same | — | `tools/call` is a run | `--json` is the event stream | notifications and D-Bus signals are the event stream |
+| [Agent engine: build or reuse](#agent-engine-build-or-reuse) | whose loop runs a recipe or a prompt | whose file and command tools | whose registry outside tools join | whose tools are served | what `tureen run` starts | whose events become notifications |
+| [Engine protocol](#engine-protocol) | the tab's events | the same | — | a translating frontend | `--json` output | D-Bus signals, or not needed |
 | [Settings storage](#settings-storage) | roles, allowed models, limits | folders, command rules | the server list | port, token, allowed models | default host and model | — |
 | [MCP SDK or own code](#mcp-sdk-or-own-json-rpc) | — | — | all of it | all of it | dependencies of `tureen mcp` | — |
 | [Flatpak](#flatpak) | — | what `shell` and files can reach | stdio servers | how a client starts `tureen mcp` | the command's name | which integrations work |
@@ -196,11 +243,63 @@ Two things C must not lose, to be designed in from the start: commands must stil
 
 If C is not chosen, **D** is the fallback: A with a small hand-off interface on the running app.
 
+#### What other projects did
+
+Three projects with a desktop app and a command line on one engine were read ([Reference projects](references.md)). All three ended at the same shape, by different roads.
+
+| Project | Arrangement | What it shows |
+| --- | --- | --- |
+| goose | The command line embeds the engine. The desktop app starts a local server process and talks to it over a protocol. Both share one SQLite database. | It began with two integration paths (in-process for the command line, a REST server for the desktop) and its own account is that "every new feature … had to be wired up in both places". The cure was one engine and one protocol for every client. |
+| Codex | Every frontend is a client of one API layer. The terminal interface and the headless command embed that layer in process, through typed channels "with the same semantics as the wire protocol". A daemon is optional: the terminal interface attaches to one if it is running and otherwise falls back to its embedded copy. | Embedded and daemon can be one code path. Several clients can attach to one conversation; an approval request goes to all of them, the first answer wins, and the others are told to dismiss it. |
+| OpenHands | One long-lived server per machine. The interface, scheduled automations and remote clients are all its clients. | Reconnect and replay, several frontends, and runs that outlive the window all come from this. So do its recurring troubles: the interface and the engine drifting apart in version, and lock files left by a crash hiding conversations. |
+
+What this adds to the provisional route:
+
+- **One protocol, two hostings.** The engine interface is not only an in-process API that could later be exposed; it is designed as the protocol from the start, and the in-process form is that protocol without a socket. Then "embedded" and "daemon" cannot drift.
+- **Attach if present, embed if not.** A command or the window uses a running daemon when there is one and its own engine when there isn't. This answers both conditions above.
+- **The approval channel must be out of the agent's reach.** In OpenHands the server's access key is in a file the agent's own shell can read, so a command the agent runs could call the server and, it appears, answer its own approval prompt. A daemon's socket and secret must be unreachable from inside wherever the agent's commands run. This ties the process model to [containment](os-agent-computer-tools-use.md#containment-and-approval).
+- **What a daemon costs in practice.** Clients inherit the environment the daemon started with, not their own (Codex documents this). Restarting it interrupts running work. Anything scheduled must run in exactly one process: goose starts a scheduler in each desktop server it spawns and nothing was found that stops duplicates. The window and the daemon must check each other's version.
+- **Local hardening, where a socket is used.** A Unix socket in a directory only the user can enter, in preference to a TCP port; a secret passed by environment, never on the command line; a readiness check; terminate, then kill.
+
+### Engine protocol
+
+A decision the reading uncovered. If the engine interface is a protocol, which protocol?
+
+| Option | For | Against |
+| --- | --- | --- |
+| **Tureen's own**, modelled on what works elsewhere | Fits exactly: decisions, images and collections are first-class, not squeezed into a coding agent's vocabulary. Codex's shape is a proven model: thread, turn, item; `item started`, deltas, `item completed`; approvals as requests from the engine with the list of answers allowed. | One more protocol in the world. Nothing outside Tureen speaks it. |
+| **ACP, the Agent Client Protocol** | A standard that editors (Zed, JetBrains) and other agents speak. goose and OpenHands both use it. Tureen's engine could be driven from an editor, and Tureen could drive outside agents (see [Build or reuse](os-agent-computer-tools-use.md#build-or-reuse)). A Python library exists whose only dependency is pydantic. | Made for coding agents: a session has a working folder, and the agent may ask the client to read files and run terminals. One prompt is one whole turn. Nothing was seen for rejoining a run by position or for several clients on one session. goose needed some sixty private extension methods beyond the standard. Known here from OpenHands' client code, set out below; **the specification itself has not been read**. |
+| **D-Bus** | Native to the desktop; activation and lifetime for free. | Poor at streaming and at large payloads such as images. Not reachable without a session bus. |
+
+ACP as OpenHands uses it, as the client driving an outside agent:
+
+| | |
+| --- | --- |
+| Transport | JSON-RPC 2.0 over the standard input and output of a process the client starts. |
+| Client to agent | `initialize`; `session/new` with a working folder and a list of MCP servers for the agent to use; `session/load` to resume; `session/prompt`, which returns when the turn ends; `session/cancel`. |
+| Agent to client | `session/update` notices: pieces of the reply, pieces of reasoning, a tool call starting, its progress, token use. `session/request_permission` with the tool call and a list of answers to choose from. Requests to read and write files and to run terminals on the client's side. |
+
+That is close in spirit to the engine interface here (start, events, answer an approval, stop), which is encouraging. It is narrower in the ways the table's last column lists.
+
+Provisional: Tureen's own protocol, shaped after Codex's, with ACP as a frontend that translates, in the way the [MCP server](mcp-server.md) is. Read the ACP specification before this is settled; if it fits better than expected, speaking it natively saves a layer.
+
 Questions any choice must answer:
 
 - Which process may run migrations? A command from a newer version must not upgrade the database under an older window.
 - How does the window learn that another process added a session: a D-Bus signal, or watching `PRAGMA data_version`?
 - Is "model busy" worth sharing between processes, or is it enough that the host queues requests?
+
+### Agent engine: build or reuse
+
+Existing agent projects (Pi in TypeScript, Tau by Clarity as a Python port of it) already have a loop, file and command tools, sessions and events. Using one would not be an addition to this design but a replacement for its middle: the Tools, Policy and Runs layers, and a second model-provider layer beside `src/providers/`. That is why it is decided here and not in one plan.
+
+The comparison, a layer-by-layer fit table and six options (native, native with borrowed code, depend, fork, Pi as an optional outside engine, embed) are in [OS agent: Build or reuse](os-agent-computer-tools-use.md#build-or-reuse).
+
+OpenHands' engine has also been read. It is the nearest thing to a Python engine Tureen could build on: MIT, with a blocking run loop. It is also about 160,000 lines, needs Python 3.12 where Tureen supports 3.11, is built on litellm as its provider layer and on pydantic throughout, and reaches MCP through an asyncio library. It is the best model to learn from and, for the same reasons as Tau, not something to sit on top of.
+
+Tau's source has since been read. Its core loop is small and its design sound; the code around it carries the vendor's own features, has no step limit, and has no usable licence text.
+
+Provisional: native layers, informed by those projects' designs, borrowing code where the licence allows and the piece is worth it. The layers a framework would replace (providers, tools, approval, events, storage) are the ones Tureen must own to keep one engine; the parts where a framework is ahead (edit semantics, output handling, context compaction, prompts) are small in code and can be learned from.
 
 ### Settings storage
 
@@ -210,17 +309,26 @@ Questions any choice must answer:
 | **GSettings schema** | Native to GNOME. Change signals across processes. Binds to widgets. | Poor fit for lists of structures (allowed models, MCP servers). Needs a schema installed and compiled. dconf may be missing in a session-less shell. |
 | **A file in `~/.config/tureen/`** | Editable by hand. The MCP server list could be the `mcpServers` JSON other programs use. Can live in dotfiles. | Two programs writing one file. A second source of truth beside the database. |
 
+The two similar apps read are a caution about the alternatives: Newelle keeps every structured list as a JSON string in a GSettings key, 128 keys in all, with API keys among them in plain text; Alpaca keeps structured items as SQLite rows with a JSON column, which is closer to this table.
+
 Provisional: the table, with import and export of the MCP server list as JSON.
 
 ### MCP SDK or own JSON-RPC
 
 | Option | For | Against |
 | --- | --- | --- |
-| **Own JSON-RPC for both** | No new dependencies. Matches how providers talk to hosts through `transport.py`. Fits the thread and GLib model; there is no asyncio in Tureen. | The specification moves and must be followed by hand. The client side is the larger half: it meets every server's quirks, list-change notifications, pagination, and requests that servers send back. |
-| **Official `mcp` SDK for both** | Tracks the specification. Handles OAuth for remote servers. | Per the survey in the first Conductor design it brings pydantic, anyio, starlette, uvicorn, httpx and sse-starlette, each needing a `requirements.lock` entry and Flatpak wheels for both architectures. It is asyncio code, so it needs its own event-loop thread beside GLib. Re-check the dependency list when deciding. |
-| **Own server, SDK client** | Puts the dependency where the work is. | Two implementations of one protocol in one program. |
+The reading of the SDK (version 2.3; see [Reference projects](references.md)) changed what this decision is about. The protocol now has two forms. Revisions up to 2025-11-25 begin with an `initialize` handshake and keep a session. Revision 2026-07-28 has no handshake, no session and no `ping`; each request states its own version and capabilities, and servers no longer send requests to clients. A server must answer both forms, and a client must try the new one and fall back. That is roughly twice the protocol to write and to keep current.
 
-Provisional: own JSON-RPC for both, tools only at first. Look again if OAuth for remote servers becomes a need.
+| Option | For | Against |
+| --- | --- | --- |
+| **Own code for both** | No new dependencies. Matches how providers talk to hosts through `transport.py`: threads, libsoup, `Gio.Cancellable`. One HTTP stack. | Both protocol forms to write and follow by hand, an estimated 1,500 to 3,000 lines for tools only, without OAuth. The specification has just changed shape once and may again. |
+| **Official `mcp` SDK for both** | Both forms, version probing, transports and OAuth, kept current by the protocol's own maintainers. | Asynchronous only (anyio), so it needs its own event-loop thread and a bridge to GLib. Its own HTTP client (httpx2) and server (Starlette, uvicorn) beside libsoup. About 17 required packages, with no client-only install, among them pydantic, anyio, starlette, uvicorn, sse-starlette, pyjwt with cryptography, and opentelemetry; each needs a lock entry and Flatpak wheels for two architectures. |
+| **Own transports on the SDK's types** | The SDK's message types are a separate package, `mcp-types`, needing only pydantic. Tureen would take the definitions of both protocol forms from the source and write the transports and dispatch its own way. | pydantic, a compiled dependency, for types alone. The behaviour (probing, fallback, sessions, resuming) is still Tureen's to write. |
+| **Own server, SDK client** | The client is where the variety and the OAuth are. | Two implementations of one protocol in one program, and all the SDK's dependencies anyway. |
+
+Newelle shows the SDK can be used from a GTK app: it runs each call in a new thread with a new event loop, a new session and, for stdio, a new server process. That is simple and safe, and too slow and stateless to copy; a real integration keeps one loop thread and long-lived sessions.
+
+Provisional: **open, leaning to own transports**, with `mcp-types` to be judged once its weight is known. This was "own code for both" before the reading; the two protocol forms make the hand-written route dearer than it looked, and the SDK's route no lighter. To settle it: find out which protocol form the clients people use actually send, and measure `mcp-types` and pydantic in the Flatpak. OAuth for remote servers, if wanted, is 1,500 to 1,900 lines in the SDK and would tip this towards using it for the client.
 
 ### Flatpak
 
@@ -284,7 +392,7 @@ Each plan has its own phases. This is the order across plans.
 | 6 | MCP client | MCP client |
 | 7 | OS tools: files and shell | OS agent phase 1 |
 | 8 | Search provider, D-Bus interface and hand-off, quick ask, background running | GNOME phases 2 and 3 |
-| Later | Recipe branches and loops, screen and input tools, MCP resources and prompts, Pi as an outside engine | |
+| Later | Recipe branches and loops, screen and input tools, MCP resources and prompts, Pi as an optional outside engine | |
 
 The order follows what depends on what, not what is quickest. Step 1 is the largest and is not a preliminary to hurry through: it is the re-architecture. Steps 5, 6 and 7 don't depend on each other and can be reordered. Step 3 comes before the agent loop on purpose: commands exercise every tool with no orchestrator and no interface, which is the cheapest way to find what is wrong with the tool layer.
 
@@ -305,7 +413,8 @@ The order follows what depends on what, not what is quickest. Step 1 is the larg
 
 ## Open questions
 
-- The four decisions above: process model, settings storage, MCP SDK, Flatpak.
+- The six decisions above: process model, engine protocol, agent engine, settings storage, MCP SDK, Flatpak.
+- Is ACP worth speaking, natively or through a translating frontend? It needs reading first.
 - How far the re-architecture goes in its first pass: every interaction type before any new feature, or decisions and images first with Conductor built alongside?
 - Does anything in use today need a version newer than GNOME 50 provides?
 - One section for all runs, or Conductor and Agent apart?

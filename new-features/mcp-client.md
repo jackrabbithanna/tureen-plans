@@ -47,11 +47,12 @@ Servers are added in a Preferences page, or imported from the `mcpServers` JSON 
             Gio.Subprocess    providers/transport.py (libsoup)
 ```
 
-- **stdio.** The server is started with `Gio.Subprocess`. A reader thread turns its stdout lines into messages; stderr goes to a log the user can open. The process ends when its connection closes, and all of them end at `AppContext.shutdown()`.
+- **stdio.** The server is started with `Gio.Subprocess`. Messages are one JSON object per line in UTF-8. A reader thread turns its stdout lines into messages; stderr goes to a log the user can open. The process ends when its connection closes (close its stdin, wait, terminate, then kill, as the SDK does), and all of them end at `AppContext.shutdown()`.
+- **Two protocol forms.** The client first tries the 2026-07-28 form (`server/discover`) and falls back to the `initialize` handshake of earlier revisions, as the official SDK's client does. See [MCP server: Protocol](mcp-server.md#protocol) for the differences.
 - **HTTP.** Streamable HTTP through the existing `Transport`, which already streams lines and cancels with a `Gio.Cancellable`.
-- **Lifetime.** A connection is opened the first time a run needs one of its tools and closed after a time idle. Connections belong to one process: a command and the window each open their own.
-- **Tool list.** `tools/list` is read once per connection and cached. `notifications/tools/list_changed` refreshes it.
-- **Names.** Providers limit function names to letters, digits, `_` and `-`, up to 64 characters. `server__tool` is cut and made unique to fit, and the registry keeps the real name for the call.
+- **Lifetime.** A connection is opened the first time a run needs one of its tools and closed after a time idle. It is kept between calls: Newelle opens a new session, and for stdio a new server process, for every call, which is slow and breaks servers that keep state. Connections belong to one process: a command and the window each open their own.
+- **Tool list.** `tools/list` is read once per connection, page by page, and cached; the cache is also kept on disk so the tool-set panel can show a server's tools before it is started. A list-change notice from the server refreshes it.
+- **Names.** MCP allows tool names of up to 128 characters including `.`; providers limit function names to letters, digits, `_` and `-`, up to 64. `server__tool` is rewritten, cut and made unique to fit, and the registry keeps the real name for the call. The server prefix is not optional: Newelle keys tools by bare name, and two servers with a `search` tool collide.
 - **Results.** An MCP result maps onto `ToolResult`: `content` as it is, `structuredContent` to `structured`, `isError` to `error`. Text becomes a `text#n` artifact and images `image#n`, so later steps can refer to them by handle.
 
 Whether this is written by hand or with the official SDK is weighed in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc). The client is the stronger case for the SDK: it meets every server's behaviour, and remote servers increasingly expect OAuth.
@@ -61,13 +62,30 @@ Whether this is written by hand or with the official SDK is weighed in [the shar
 An outside server is someone else's program, and its output is someone else's text.
 
 - **Tool descriptions and results are untrusted input.** A result can contain instructions aimed at the model. The timeline marks outside results as such, and a result is never able to change a run's allowed models, tool set or approval rules.
-- **Risk class.** MCP tools can carry hints (`readOnlyHint`, `destructiveHint`). They are hints from the server itself, so they can only make Tureen ask more, never less. Every outside call is at least `network`; a server with **Ask for writes** is asked about any tool not marked read-only.
+- **Risk class.** MCP tools can carry hints (`readOnlyHint`, `destructiveHint`). A tool with no hints is read as the protocol says: not read-only, and destructive. They are hints from the server itself, so they can only make Tureen ask more, never less. Every outside call is at least `network`; a server with **Ask for writes** is asked about any tool not marked read-only.
 - **New and changed tools.** A tool that appears after the user reviewed the server, or whose description changed, is off until the user turns it on.
-- **Secrets.** A stdio server gets only the environment the user gave it, not Tureen's own, so it never sees provider keys.
+- **Secrets.** A stdio server gets a short fixed list of variables (`HOME`, `PATH`, `SHELL`, `TERM`, `USER`, `LOGNAME`, the SDK's list) and those the user gave it, not Tureen's whole environment, so it never sees provider keys.
+- **Every outside call is under policy.** Newelle gates its command and file tools and lets MCP tools run unasked. Here an outside tool is asked about like any other, by its trust level.
+
+### What others do
+
+From Codex and goose ([Reference projects](references.md)); each is a candidate for this plan.
+
+| Practice | From | Note |
+| --- | --- | --- |
+| Approval per tool as one of: decide from the tool's hints, always ask, ask for writes, never ask. A tool with no hints is asked about. | Codex | The trust levels here, with one more step. |
+| Lists of tools to enable or disable per server, and a server marked *required*, whose failure to start fails the run. | Codex, goose | *Required* matters for recipes and scripts. |
+| Separate time limits for starting a server and for one call (goose: 300 seconds a call). | both | |
+| A deny-list of environment variables a server may not be given: `PATH`, `LD_PRELOAD`, `PYTHONPATH`, `NODE_OPTIONS` and others. | goose | Stops a server entry from changing what program runs. |
+| Before starting an `npx` or `uvx` package, look it up in a public database of malicious packages and refuse a match. | goose | Sends the package name to an outside service; a setting. |
+| Repairing tool names a model gets slightly wrong (`server.tool` for `server__tool`). | goose | Cheap, and helps weak models. |
+| A "test" button that connects and lists the tools before the server is saved. | OpenHands | |
+| Using an asyncio MCP library from blocking code: one private event loop on a background thread per connection, called into with a time limit (30 seconds to list tools, 300 for a call). | OpenHands | The bridge to copy if the SDK is used; see [the SDK decision](architecture.md#mcp-sdk-or-own-json-rpc). |
+| "Always allow" for an outside tool is saved against that server and tool in settings. | Codex | |
 
 ## What servers may ask of Tureen
 
-MCP lets a server send requests back to the client. None are answered in version 1; the client declares no such capabilities.
+In the older protocol form a server can send requests back to the client; in the 2026-07-28 form it instead answers a call with "input required" and the client calls again. None are answered in version 1: the client declares no such capabilities, and refuses such a request with the standard error.
 
 | Feature | What it is | Plan |
 | --- | --- | --- |
@@ -84,7 +102,7 @@ MCP lets a server send requests back to the client. None are answered in version
 
 ## Flatpak
 
-Most stdio servers are started with `npx`, `uvx` or `docker`, none of which exist in the sandbox. HTTP servers work unchanged. The options for stdio are those in [OS agent: Flatpak options](os-agent-computer-tools-use.md#flatpak-options); in short, the server would be started on the host with `flatpak-spawn --host`, which needs a permission the manifest doesn't have.
+Most stdio servers are started with `npx`, `uvx` or `docker`, none of which exist in the sandbox. HTTP servers work unchanged. The options for stdio are those in [OS agent: Flatpak options](os-agent-computer-tools-use.md#flatpak-options); in short, the server would be started on the host with `flatpak-spawn --host`, which needs a permission the manifest doesn't have. Newelle does exactly this, passing each variable across with `--env=` because the host process does not inherit the sandbox's environment.
 
 ## Phases
 
@@ -98,7 +116,7 @@ Phase 1 needs steps 1 and 2 of the [build order](architecture.md#build-order).
 ## Open questions
 
 - **SDK or own code** for the client in particular.
-- **OAuth.** Version 1 covers servers that take a token in a header. Is that enough to be useful with remote servers?
-- **Tool selection.** With many servers, should a run choose tools by search (one `find_tools` tool) instead of sending every definition?
+- **OAuth.** Version 1 covers servers that take a token in a header. Is that enough to be useful with remote servers? The full flow is some eight steps (discovering the resource and its authorization server, registering a client, PKCE, token exchange, refresh) and 1,500 to 1,900 lines in the SDK; Newelle has it, with a local callback port and tokens in a file.
+- **Tool selection.** With many servers, should a run choose tools by search instead of sending every definition? Newelle does: outside tools are listed by name and one line, and the model calls `tool_search` for a schema before it may call the tool.
 - **Shared connections.** Should a stdio server be started once and shared between the window and commands? Only possible under process model B or C.
 - **Real tool execution in chat tabs.**

@@ -23,6 +23,8 @@ Two transports:
 | Resources | — | collections and their documents, so a client can read them |
 | Prompts | — | recipes, each with its variables as prompt arguments |
 
+A further candidate for later is the agent itself as a tool: one call that starts a Conductor run and returns its result, with a second to continue it. Older versions of Codex offered this, as recalled by the reader of its code; it is not in the current source, where a separate client protocol has taken its place. goose does not offer its agent over MCP either, and uses ACP for that. See [Engine protocol](architecture.md#engine-protocol).
+
 Not offered, and not planned:
 
 - **OS tools.** A client that can start `tureen mcp` can already run commands itself; passing them through Tureen adds risk and nothing else.
@@ -30,7 +32,22 @@ Not offered, and not planned:
 
 ## Protocol
 
-MCP is JSON-RPC 2.0. The methods needed for tools are `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`, `notifications/cancelled` and `notifications/progress`. The code lives in `src/mcp/`: `jsonrpc.py` is shared with the client, `server.py` maps the methods onto the registry.
+MCP is JSON-RPC 2.0, and it now comes in two forms that a server has to answer side by side (from a reading of the official SDK, version 2.3; see [Reference projects](references.md)):
+
+| | Revisions 2024-11-05 to 2025-11-25 | Revision 2026-07-28 |
+| --- | --- | --- |
+| Opening | `initialize`, then `notifications/initialized` | none; an optional `server/discover` |
+| Version and capabilities | agreed once, in the handshake | stated in every request's `_meta`, and in HTTP headers |
+| Session | `Mcp-Session-Id` over HTTP | none |
+| Methods for tools | `tools/list`, `tools/call`, `ping` | `tools/list`, `tools/call`; no `ping` |
+| Results | `content`, `structuredContent`, `isError` | the same, plus a required `resultType`; list results carry cache hints |
+| Cancelling | `notifications/cancelled` | over HTTP, the client closes the request |
+| Progress | `notifications/progress` | the same, server to client only |
+| Asking the client's user | the server sends `elicitation/create` | the server returns "input required" and the client calls again with the answer |
+
+The server decides which form a client is using from its first message (over HTTP, from the `MCP-Protocol-Version` header). The code lives in `src/mcp/`: `jsonrpc.py` is shared with the client, `server.py` maps the methods of both forms onto the registry.
+
+Details that apply to both: a tool's failure is a result with `isError`, so the calling model can read it, and only an unknown tool or bad arguments are protocol errors; when a tool declares an `outputSchema` its `structuredContent` must match it; tool names are 1 to 128 characters of letters, digits, `.`, `_` and `-`.
 
 The registry gives each tool as `{name, title, description, inputSchema, outputSchema}` (`mcp_tools()`). A `ToolResult` maps onto a `tools/call` result:
 
@@ -40,7 +57,7 @@ The registry gives each tool as `{name, title, description, inputSchema, outputS
 | `structured` | `structuredContent` |
 | `error` | `isError: true`, with the words as text content |
 
-Whether to use the official `mcp` Python SDK instead is weighed in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc). The first design chose not to: the SDK brings pydantic, anyio, starlette, uvicorn, httpx and sse-starlette, none of which are in `requirements.lock` or the Flatpak manifest, and the part of the protocol needed here is small. That matches how the providers speak to their hosts directly through `transport.py`.
+Whether to use the official `mcp` Python SDK instead is weighed in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc). The first design chose not to, on the grounds that the SDK's dependencies are many and the part of the protocol needed is small. The second ground is weaker now that there are two forms to serve, and the decision is open again.
 
 ### Sessions, artifacts and runs
 
@@ -70,14 +87,22 @@ Under A and D the server works with the app closed. The database is SQLite in WA
 
 ### HTTP
 
-Streamable HTTP on `127.0.0.1`, on a port set in Preferences. It runs only while the app is open (or in the daemon, under process model C). Every request needs a bearer token, shown in Preferences with a copy button and kept in libsecret, and the `Origin` header is checked. It is served from a `Gio.SocketService` thread, so no web framework is needed.
+Streamable HTTP on `127.0.0.1`, on a port set in Preferences. It runs only while the app is open (or in the daemon, under process model C). It is served from a `Gio.SocketService` thread, so no web framework is needed.
+
+A server on localhost can be reached by any web page the user visits unless it refuses them, and Newelle's MCP server is the warning: no token by default, any origin accepted, and its command tool behind it. The rules here, which are also the SDK's defaults for a local server:
+
+- Every request needs a bearer token, shown in Preferences with a copy button and kept in libsecret. There is no setting to run without one.
+- The `Host` header must be a loopback name, and an `Origin` header, when present, must be a loopback origin. Anything else is refused.
+- No cross-origin headers are sent.
+- The token is compared in constant time, and is never passed on a command line, where other programs can read it.
+- Request bodies are limited in size (the SDK uses 4 MiB).
 
 ## Policy for outside clients
 
 The server uses the `mcp` profile of the shared [policy](architecture.md#policy).
 
 - **Allowed models** for MCP are a separate list that is **empty by default, meaning nothing is allowed**. The user opts models in.
-- **Approvals.** With the app open, a call that needs approval raises the same approval card as an agent run, with a notification, and the call waits. With nobody to ask, the call is refused with an error that says so; only calls covered by remembered rules run. Under process model D, `tureen mcp` asks the running app through the hand-off approver when it is there.
+- **Approvals.** With the app open, a call that needs approval raises the same approval card as an agent run, with a notification, and the call waits. Where the client supports it, the question can instead be put to the client's own user through the protocol (elicitation in the older form, an "input required" result in the newer), as Newelle's server does; a client that supports neither gets the refusal. With nobody to ask, the call is refused with an error that says so; only calls covered by remembered rules run. Under process model D, `tureen mcp` asks the running app through the hand-off approver when it is there.
 - **Limits** apply per MCP session.
 
 | Setting | Default for MCP |
@@ -101,6 +126,8 @@ Phase 1 needs steps 1 to 3 of the [build order](architecture.md#build-order). Ph
 ## Open questions
 
 - **stdio process:** standalone or a bridge. Follows the process-model decision.
+- **Which protocol form do clients send today?** The SDK supports 2026-07-28; which clients use it was not checked. Both must be served either way, but it decides which is tested first.
+- **Who approves:** Tureen's user at Tureen's card, or the client's user through the client? They may be the same person at the same desk, or not.
 - **A token for stdio?** Any program running as the user can start `tureen mcp` and spend money on paid hosts. The empty allowed-models list and the approval default are the protection. Is that enough?
 - **Image results:** inline base64 in `content`, which some clients limit in size, or a file path or resource link?
 - **Streaming text:** MCP tool results are not streamed. Is progress with partial text worth sending, or only a count?
