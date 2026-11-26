@@ -229,6 +229,13 @@ Drafts use the existing `drafts.py` machinery.
 - **Roles and allowed models panel** in the options sidebar.
 - **Open as session:** a text step opens a chat with that prompt and reply; a decision step opens a decision session with its state and questions; an image step opens an image session with its prompt and settings. These reuse the existing session store calls.
 
+What Newelle's chat view shows about drawing a run in GTK ([Reference projects](references.md)):
+
+- **Streaming text.** The worker thread keeps only the latest text under a lock and asks the main loop to draw once, however many pieces arrive. The main loop then reveals the new text a slice at a time every 30 ms, and all at once when animations are turned off in the desktop's settings. A counter that goes up on Stop or Regenerate makes late results from an old request drop out.
+- **Tool calls in the timeline.** The calls of one step sit in one expander, with a spinner and the running tool's icon in its header. When a call needs approval the expander opens, scrolls into view, and a notification is sent if the window isn't focused.
+- **Long conversations.** It loads the last ten messages and more on scrolling, in a `Gtk.ListBox`, at the cost of several hundred lines of scroll bookkeeping. A `Gtk.ListView` over the run's events is the thing to try first.
+- **What not to copy.** It parses the whole reply again on every update to find code blocks, tables and tool calls. Tureen's events already say what each piece is.
+
 ## Tool schemas, version 1
 
 `role` and `model` are common to every tool except `list_models`:

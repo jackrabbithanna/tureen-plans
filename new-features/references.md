@@ -25,7 +25,9 @@ The readings were of source files only; no project's code was run. Statements ab
 
 Tureen is GPL-3.0-or-later. Code under MIT or Apache-2.0 can be taken into it if the notices are kept; for Tau those notices don't exist in the repository and would have to be rebuilt for three authors (Pi, the first Python port, Tau). Ideas need no licence.
 
-Worth a look later: the ACP specification, the original Pi repository (to see what Tau changed), `dogtail`, and the GNOME portal backend `xdg-desktop-portal-gnome`, which is the only place that says what GNOME 50 implements.
+Read on the web, not cloned: the [ACP specification](https://agentclientprotocol.com/get-started/introduction) (Agent Client Protocol; Zed and JetBrains; Apache-2.0), version 1 and the version 2 preview, on 2026-11-25. Its findings are in [Engine protocol](architecture.md#engine-protocol).
+
+Worth a look later: the original Pi repository (to see what Tau changed), `dogtail`, and the GNOME portal backend `xdg-desktop-portal-gnome`, which is the only place that says what GNOME 50 implements.
 
 ## Where to look
 
@@ -44,6 +46,15 @@ Worth a look later: the ACP specification, the original Pi repository (to see wh
 | Diff approval for file writes | `Newelle/src/integrations/file_editing.py` |
 | MCP client inside a GTK app | `Newelle/src/integrations/mcp.py`, `utility/mcp_config.py` |
 | MCP server that asks through the client | `Newelle/src/handlers/interfaces/mcp_interface.py` |
+| Settings described as data and drawn generically | `Newelle/src/handlers/extra_settings.py`, `src/ui/extra_settings.py`, `src/handlers/handler.py` (`SettingsSnapshot`, `IsolatedSettings`) |
+| A registry of long tasks with no GTK in it | `Newelle/src/utility/download_manager.py`, `src/ui/downloads.py` |
+| Streaming text into GTK smoothly | `Newelle/src/ui/widgets/chat_tab.py` (`update_message`), `src/ui/widgets/message.py` |
+| Tool calls grouped in a chat | `Newelle/src/ui/widgets/tool.py` |
+| A lazily loaded message list | `Newelle/src/ui/widgets/chat_history.py` |
+| Settings window with a sidebar and search | `Newelle/src/ui/settings.py`, `src/ui/settings_search.py` |
+| Portals called from Python | `Newelle/src/utility/screenshot.py`, `src/ui/screenrecorder.py` |
+| A headless mode on a GLib main loop | `Newelle/src/main.py` |
+| LaTeX without a TeX install | `Newelle/src/ui/widgets/latex.py` |
 | Forwarding to a running instance quickly | `Newelle/src/newelle.in`, `src/main.py` |
 | Host access from a Flatpak | `Newelle/src/utility/system.py`, both manifests |
 | A GNOME Shell search provider | `Alpaca/src/alpaca_search_provider.py.in`, `Alpaca/data/meson.build` |
@@ -106,6 +117,7 @@ Each point is carried into the plan named, where it is weighed. This is the inde
 | A server whose key the agent's shell can read can be called by the agent. | OpenHands | [What other projects did](architecture.md#what-other-projects-did) |
 | A daemon's clients share its environment; restarting it interrupts work; a scheduler must live in one process. | Codex, goose | [What other projects did](architecture.md#what-other-projects-did) |
 | ACP, the Agent Client Protocol, connects engines to frontends and to outside agents. | goose, OpenHands | [Engine protocol](architecture.md#engine-protocol) |
+| ACP has approval options that match ours, but no stable socket transport, no defined sharing of a session between clients, and no rejoining by position. Version 2 is a preview that changes much. | ACP specification | [Engine protocol](architecture.md#engine-protocol) |
 | A blocking run loop on a worker thread works in Python. Holding one lock across the whole step makes pause and send wait for it; the blocking path cannot stop a call in flight. | OpenHands engine | [Threads, not asyncio](architecture.md#threads-not-asyncio) |
 | A call awaiting approval is just a call in the log with no result; approving is "carry on". Survives a restart. | OpenHands engine | [Runs and events](architecture.md#runs-and-events), [Conductor](conductor.md#agent-loop-srcagentlooppy) |
 | Stored events tagged with class names and no format version break when code is renamed. | OpenHands engine | [Runs and events](architecture.md#runs-and-events) |
@@ -184,12 +196,17 @@ Each point is carried into the plan named, where it is weighed. This is the inde
 | What an unsandboxed app gets from portals differs: real file paths, background permission without asking, but no app id unless it registers one, and Global Shortcuts refuses a caller with no app id. | portals | [Portals and a native install](gnome-desktop-integration.md#portals-and-a-native-install) |
 | Notification buttons named `app.*` are delivered as application actions. | portals | [Notifications](gnome-desktop-integration.md#1-notifications) |
 | Host access both ways: Newelle's manifest grants it and the home folder; Alpaca grants neither and shows the `flatpak override` command to copy. Alpaca also offers SSH to a machine as the place to run commands. | Newelle, Alpaca | [Flatpak options](os-agent-computer-tools-use.md#flatpak-options) |
+| Settings as descriptors drawn by one builder; a copy of settings per run; reload only what changed; one registry of long tasks. | Newelle | [Settings](architecture.md#settings) |
+| Extensions as Python loaded into the app, run even when disabled, with `pip` at run time and no permission model. | Newelle | [Settings](architecture.md#settings) |
+| An unauthenticated local HTTP control interface open to any web origin. | Newelle | [GNOME](gnome-desktop-integration.md#lessons-from-other-projects) |
+| Tool calls found by reading the model's text, and tools run by the message widget. | Newelle | [Runs and events](architecture.md#runs-and-events) |
+| Streaming drawn by one pending redraw and a timed reveal; a generation counter for Stop. | Newelle | [Conductor UI](conductor.md#ui) |
 | Both keep API keys in plain text. Newelle keeps structured settings as JSON strings in GSettings and chats in a pickle file. | both | [Settings storage](architecture.md#settings-storage) |
 | Screen control on Wayland is the RemoteDesktop portal (version 2 adds a libei connection and restore tokens) with ScreenCast for the picture. The quickstart's input and capture are X11-only; its loop, scaling and limits carry over. | portals, quickstart | [Screen control](os-agent-computer-tools-use.md#seeing-and-controlling-the-screen-later) |
 
 ## Still unknown
 
-- **The ACP specification has not been read.** What these plans say about it comes from OpenHands' client code and from how goose uses it.
+- ACP: the version 1 schema page was only partly readable, and several proposals were not read (proxy chains, MCP over ACP, session status). Whether the Python library can be used without asyncio is not stated on its page.
 - Two things about Codex are from the reader's memory of older versions, not the current source: the old list of commands safe to run unasked, and Codex offered as an MCP server.
 
 - Which portals, at which versions, GNOME 50's backend implements, and which `xdg-desktop-portal` release Ubuntu 26.04 ships. Neither can be told from the frontend repository.

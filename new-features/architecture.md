@@ -100,6 +100,21 @@ There is no Preferences dialog, no GSettings schema and no settings table. Every
 
 Where they are kept is an [open decision](#settings-storage). Secrets stay in libsecret under the existing `CredentialStore`, whichever is chosen.
 
+Newelle, the app most like Tureen, has a large settings system. A second reading of it gave these, for the store and the Preferences dialog ([Reference projects](references.md)):
+
+| Practice | In Newelle | For Tureen |
+| --- | --- | --- |
+| Settings described as data | Each provider or extension returns a list of descriptors (text, password, switch, choice, number, slider, nested group, download, button). One builder turns them into libadwaita rows, built when a row is first expanded. | Adopt. One description serves providers, MCP servers, tools and the command line's `--help`, and no feature writes its own settings page. |
+| A run keeps the settings it started with | Each request takes a copy of the settings; a sub-agent gets a copy it can change without touching the user's. | Adopt. A run records the settings it used, and changing Preferences mid-run doesn't change the run. |
+| Reload only what changed | Old and new settings are compared and only the affected parts are restarted. | Adopt, and apply at once. Newelle applies changes only when the window closes. |
+| One list of long tasks | A registry with no GTK in it holds downloads, installs and connection tests, with progress and cancel; one window shows them, and closing the app with tasks running asks first. | Adopt as part of the runtime. Runs, model downloads and MCP server start-up are the same kind of thing. |
+| Profiles | Named sets of settings by group (model, voice, tools…), each inheriting from a parent, with a banner saying where a value comes from. | Later, if wanted. Recipes and roles cover much of the need. |
+| Search in settings | Own search across pages, including rows not yet built. | `Adw.PreferencesDialog` has search built in; use it. |
+
+And these to avoid: a write to the store on every keystroke; whole lists rewritten as one JSON string by code that reads, changes and writes without a lock; no version or migration for stored settings; keys in plain text, and an "export passwords" switch that does the opposite of its label; a settings window of 4,600 lines in one class; no minimum library versions declared in the build.
+
+**Extensions.** Newelle's are Python files loaded into the app, each able to add tools, providers, widgets and settings, with packages installed by `pip` while the app runs. A disabled extension's code still runs at start-up, and there is no manifest, signature or permission prompt. Tureen's extension mechanism is the [MCP client](mcp-client.md): a separate process, a declared list of tools, and approval per tool. Nothing in these plans loads third-party code into the app.
+
 ### Tools
 
 The `Tool` class and `ToolResult` shape are those in [Conductor](conductor.md#tool-registry-srctoolsregistrypy), moved out of the Conductor package so that nothing else depends on Conductor. A **tool source** is a module that gives the registry a list of tools:
@@ -171,6 +186,7 @@ How a frontend follows a run, including one it joined late or lost touch with, f
 - **Linked ids.** A tool result names the call it answers; calls made in one model reply share an id. A refusal is an event the model sees.
 - **Nothing is deleted.** When a long run is summarised for the model, an event records which earlier events the model no longer sees. The log, the timeline and exports stay whole.
 - **Pending work is read from the log, not held in memory.** A call waiting for approval is simply a call in the log with no result yet. Approving means "carry on", and the engine runs whatever has no result; refusing appends a refusal as the result. After a crash or restart the same rule applies, and a call that was interrupted gets an error result so the conversation stays well formed. This is OpenHands' design and the reason its approvals survive a restart.
+- **The interface only draws.** In Newelle the message widget finds tool calls by reading the model's text, runs them, and a second loop elsewhere does the same for scheduled tasks. Here the engine is the only thing that runs tools, calls arrive as typed events, and text is never searched for something that looks like a call.
 - **A slow reader is dropped, never waited for.** A frontend that can't keep up is disconnected and rejoins by number. The engine never blocks on a reader.
 - **A versioned format with plain names.** Stored events carry a format version and a type name that is not a class name. OpenHands tags each stored event with its Python class name and has no versions: a renamed class breaks old conversations, and a stored event loads only if the module defining it has been imported.
 
@@ -268,7 +284,7 @@ A decision the reading uncovered. If the engine interface is a protocol, which p
 | Option | For | Against |
 | --- | --- | --- |
 | **Tureen's own**, modelled on what works elsewhere | Fits exactly: decisions, images and collections are first-class, not squeezed into a coding agent's vocabulary. Codex's shape is a proven model: thread, turn, item; `item started`, deltas, `item completed`; approvals as requests from the engine with the list of answers allowed. | One more protocol in the world. Nothing outside Tureen speaks it. |
-| **ACP, the Agent Client Protocol** | A standard that editors (Zed, JetBrains) and other agents speak. goose and OpenHands both use it. Tureen's engine could be driven from an editor, and Tureen could drive outside agents (see [Build or reuse](os-agent-computer-tools-use.md#build-or-reuse)). A Python library exists whose only dependency is pydantic. | Made for coding agents: a session has a working folder, and the agent may ask the client to read files and run terminals. One prompt is one whole turn. Nothing was seen for rejoining a run by position or for several clients on one session. goose needed some sixty private extension methods beyond the standard. Known here from OpenHands' client code, set out below; **the specification itself has not been read**. |
+| **ACP, the Agent Client Protocol** | A standard that editors (Zed, JetBrains) and other agents speak. goose and OpenHands both use it. Tureen's engine could be driven from an editor, and Tureen could drive outside agents (see [Build or reuse](os-agent-computer-tools-use.md#build-or-reuse)). A Python library exists whose only dependency is pydantic. | Made for coding agents: a session has a working folder, and the agent may ask the client to read files and run terminals. One prompt is one whole turn. Nothing was seen for rejoining a run by position or for several clients on one session. Its own description is a protocol between code editors and coding agents. goose needed some sixty private extension methods beyond the standard. The specification has been read; what it does and does not cover is set out below. |
 | **D-Bus** | Native to the desktop; activation and lifetime for free. | Poor at streaming and at large payloads such as images. Not reachable without a session bus. |
 
 ACP as OpenHands uses it, as the client driving an outside agent:
@@ -279,9 +295,25 @@ ACP as OpenHands uses it, as the client driving an outside agent:
 | Client to agent | `initialize`; `session/new` with a working folder and a list of MCP servers for the agent to use; `session/load` to resume; `session/prompt`, which returns when the turn ends; `session/cancel`. |
 | Agent to client | `session/update` notices: pieces of the reply, pieces of reasoning, a tool call starting, its progress, token use. `session/request_permission` with the tool call and a list of answers to choose from. Requests to read and write files and to run terminals on the client's side. |
 
-That is close in spirit to the engine interface here (start, events, answer an approval, stop), which is encouraging. It is narrower in the ways the table's last column lists.
+That is close in spirit to the engine interface here (start, events, answer an approval, stop), which is encouraging.
 
-Provisional: Tureen's own protocol, shaped after Codex's, with ACP as a frontend that translates, in the way the [MCP server](mcp-server.md) is. Read the ACP specification before this is settled; if it fits better than expected, speaking it natively saves a layer.
+The [specification](https://agentclientprotocol.com/get-started/introduction) was then read (version 1, which is stable, and version 2, which is a preview and not frozen). ACP is governed jointly by Zed and JetBrains and licensed Apache-2.0. Measured against what Tureen's engine needs:
+
+| Need | In ACP | Detail |
+| --- | --- | --- |
+| Approval with a list of permitted answers | Yes | `session/request_permission` carries options, each of kind `allow_once`, `allow_always`, `reject_once` or `reject_always`. The answer is the chosen option or `cancelled`. The same shape as the rule in [Policy](#policy). |
+| A run that outlives its frontend | Partly | Sessions survive a disconnect and are rejoined with `session/resume`. Whether a turn in flight carries on with no client attached is left to the agent. |
+| Several frontends on one run | Not defined | Version 2 says it "is up to the Agent" whether a session is active on more than one connection. |
+| Rejoining by position | No | Version 1 replays the whole history (`session/load`) or none (`session/resume`). Version 2 allows replay from the start only. Positions within a history are a draft proposal. |
+| A socket, for a daemon | Not yet | The only stable transport is the standard input and output of a process the client starts. HTTP and WebSocket are an active proposal. |
+| Work that isn't coding | Partly | Content is general: text, images, audio, resources. Tool kinds are a coding agent's (`read`, `edit`, `delete`, `move`, `search`, `execute`, `think`, `fetch`, `other`). Model choice fits its configuration options. Nothing for comparing models or for collections. |
+| No asyncio | Unclear | The wire format, one JSON message per line, is easy to speak from threads. The Python library describes "async base classes"; OpenHands bridges it through a background event loop. |
+
+Two more things the reading showed. Version 2 changes a great deal (a prompt returns at once and the turn's end arrives as a state update; client-side file and terminal methods are removed; tool-call statuses gain `cancelled` and `paused`), so anything built on version 1 now will need reworking. And its extension rule is tidy and worth copying whatever is decided: private methods and values begin with an underscore, and extra data goes in a `_meta` field, never at the top level of a standard message.
+
+The conclusion holds and is firmer. The three things ACP lacks (several frontends, rejoining by position, a socket) are the three the daemon route depends on, so ACP can't be the engine's own protocol today. It fits well as a way in and out: a translating frontend so editors can drive Tureen, and a client so Tureen can drive outside agents. Where Tureen's own protocol has the same concept as ACP, use ACP's names and shapes (permission options and their kinds, tool-call statuses, stop reasons such as `end_turn`, `max_tokens`, `refusal`, `cancelled`), so the translation is thin and a later move toward ACP is cheap.
+
+Provisional: Tureen's own protocol, shaped after Codex's and borrowing ACP's vocabulary, with ACP as a frontend that translates, in the way the [MCP server](mcp-server.md) is. Look again when ACP version 2 and its socket transport are final.
 
 Questions any choice must answer:
 
@@ -309,7 +341,7 @@ Provisional: native layers, informed by those projects' designs, borrowing code 
 | **GSettings schema** | Native to GNOME. Change signals across processes. Binds to widgets. | Poor fit for lists of structures (allowed models, MCP servers). Needs a schema installed and compiled. dconf may be missing in a session-less shell. |
 | **A file in `~/.config/tureen/`** | Editable by hand. The MCP server list could be the `mcpServers` JSON other programs use. Can live in dotfiles. | Two programs writing one file. A second source of truth beside the database. |
 
-The two similar apps read are a caution about the alternatives: Newelle keeps every structured list as a JSON string in a GSettings key, 128 keys in all, with API keys among them in plain text; Alpaca keeps structured items as SQLite rows with a JSON column, which is closer to this table.
+The two similar apps read are a caution about the alternatives: Newelle keeps every structured list as a JSON string in a GSettings key, 128 keys in all, with API keys among them in plain text; Alpaca keeps structured items as SQLite rows with a JSON column, which is closer to this table. Newelle's settings code also shows the cost of the JSON-string approach: every change rewrites a whole list, and two writers can lose each other's change.
 
 Provisional: the table, with import and export of the MCP server list as JSON.
 
@@ -414,7 +446,7 @@ The order follows what depends on what, not what is quickest. Step 1 is the larg
 ## Open questions
 
 - The six decisions above: process model, engine protocol, agent engine, settings storage, MCP SDK, Flatpak.
-- Is ACP worth speaking, natively or through a translating frontend? It needs reading first.
+- ACP as a translating frontend, as a client for outside agents, both, or neither? And when: it is still moving (version 2 is a preview).
 - How far the re-architecture goes in its first pass: every interaction type before any new feature, or decisions and images first with Conductor built alongside?
 - Does anything in use today need a version newer than GNOME 50 provides?
 - One section for all runs, or Conductor and Agent apart?
