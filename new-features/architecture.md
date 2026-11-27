@@ -10,7 +10,7 @@ Design written on 2026-11-25. Nothing is built yet. This page is the overview fo
 | [MCP server](mcp-server.md) | Outside programs call Tureen's hosts, models, decisions, images and collections over MCP. |
 | [Command line](tureen-cli.md) | `tureen chat`, `tureen decide`, `tureen image` and the rest, without the window. |
 | [GNOME integration](gnome-desktop-integration.md) | Notifications, desktop actions, search, a D-Bus interface, background running. |
-| [Inference Manager as a host type](ubuntu-inference-manager-provider-type.md) | The part of the Ubuntu plan that can be built now: one more host type, needing none of the shared layers. |
+| [Inference Manager as a host type](../ubuntu-inference-manager-provider-type.md) | Built 2026-11-26: the Ubuntu Inference Manager host type, for a server on this machine, with decisions. It needed none of the shared layers. A server on another computer (phase 3) is still to do. |
 | [Ubuntu: Inference Manager and Warty](ubuntu-inference-and-warty.md) | Ubuntu's local model service as a host type; readiness for Ubuntu's announced launcher. |
 
 [Reference projects](references.md) lists the other projects that were read for these plans and what was taken from each.

@@ -2,11 +2,12 @@
 
 Experiment for open question D1. Script `d1.py` (standard library only), fixtures in `fixtures/` (expected
 results in `fixtures/expected/`), raw requests and replies in `raw-phase1.jsonl` (Ollama),
-`raw-phase2.jsonl` (LM Studio), `raw-openrouter.jsonl` (OpenRouter, added at the user's request) and
-`raw-phase3.jsonl` (LM Studio again, with fuller instructions).
+`raw-phase2.jsonl` (LM Studio), `raw-openrouter.jsonl` (OpenRouter, added at the user's request) ,
+`raw-phase3.jsonl` (LM Studio again, with fuller instructions) and `raw-phase4.jsonl` (gemma-4-e2b on LM Studio,
+both prompt versions).
 `python3 d1.py report <file>` regenerates every table below from the raw file alone; `d1.py selftest`
 checks the scorers. Full generated reports: `report-<phase>-all.txt`, `-default.txt` (temperature left
-out) and `-t0.txt` (temperature 0), for `phase1`, `phase2`, `openrouter` and `phase3`.
+out) and `-t0.txt` (temperature 0), for `phase1`, `phase2`, `openrouter`, `phase3` and `phase4`.
 
 ## How it was run
 
@@ -412,6 +413,85 @@ format is explained matters as much as which format is used.
 - B and C needed the instructions.
 - E and the escaping of code inside JSON strings didn't respond to instructions.
 
+## Phase 4: gemma-4-e2b on LM Studio, with both prompt versions
+
+| Model | Size | Quantisation | Context loaded | Thinking |
+|---|---|---|---|---|
+| google/gemma-4-e2b | 4.6B (as LM Studio reports it) | Q4_K_M | 32,768 tokens (set by hand; see below), 4 parallel slots | off and on (`reasoning_effort` none / medium) |
+
+Added by the user after phase 3. LM Studio lists it as trained for tool use, with vision and a thinking switch.
+k2-horizon-3.7b was unloaded first (LM Studio's `POST /api/v1/models/unload`; nothing deleted), so only one
+model was loaded at a time. Each part was run twice, once with the original prompts (v1, comparable with
+phases 1–2 and OpenRouter) and once with the fuller ones (v2, as in phase 3), with thinking off and on and
+6 trials per cell. That is 792 conversations, plus 648 for the fallbacks. All went into `raw-phase4.jsonl`,
+with reports in `report-phase4-{all,default,t0}.txt`. The run was stopped once when this computer ran short
+of memory, and resumed from the saved records; no conversation was lost or repeated. No server errors.
+
+**Context: LM Studio gave this model 8,192 tokens unless told otherwise.** Tureen sends no context length,
+and the first (pilot) request loaded the model at 8,192. The largest prompts here are about 4,500 tokens,
+and a whole-file reply for the 400-line file is about as long again, so some tasks would not have fitted.
+For the run, the model was unloaded and loaded again with `context_length: 32768` (as every Ollama run
+used), recorded in `lmstudio-models-at-load-e2b.json` and checked again at the end. k2-horizon-3.7b had
+loaded at 67,584 by itself; the default depends on the model. *For Tureen:* with LM Studio, the context
+a model gets is whatever LM Studio picks, unless Tureen sets it at load time.
+
+| gemma-4-e2b | v1 thinking off | v2 thinking off | v1 thinking on | v2 thinking on |
+|---|---|---|---|---|
+| Part 1 native (of 54) | 42 | 42 | 42 | 39 |
+| Part 2 JSON / `<tool_call>` / `<action>` (of 54) | 36 / 24 / 34 | 37 / 32 / 35 | 41 / 31 / 30 | 45 / 31 / 36 |
+| A edit tool, end (first reply), of 36 | 12 (12) | 8 (8) | 21 (20) | 20 (18) |
+| B search/replace | 0 (0) | **30 (24)** | 26 (23) | **35 (24)** |
+| C whole file | 24 | 25 | 31 | 34 |
+| C: lines dropped | 558 | 0 | 148 | 0 |
+| E apply_patch | 0 | 0 | 0 | 0 |
+
+### Tool calling
+
+Every condition is under 80% (72–78%). The misses are judgement, not form: every call was well-formed
+and fitted its schema.
+- **t2, 1 of 24: the wrong search.** Asked to "search the file contents" for `parse_config`, it used
+  `find` (file names, `*parse_config*` or `*.py`) with thinking off, and `ls` with thinking on.
+- **t6, thinking off, 0 of 12: it gives up.** After "no such file", it apologises and asks the user
+  ("I was unable to read the file …") instead of looking with `find` or `ls`. That is a reasonable answer
+  in a chat, but not what an agent should do. With thinking on it looked in 7 of 12.
+- **t3 with thinking on: extra exploration.** It ran `ls` before `find`, which the strict score counts as
+  a miss; it reached the right answer every time.
+- **Escaping was right.** t5a 24 of 24 natively, where k2-horizon-3.7b got 1 of 24. This gemma escapes code
+  inside JSON correctly.
+- **v2 didn't help** (42/42 off, 42/39 on). The prompt says "if a tool returns an error … look for the
+  file with find or ls", and the model still gave up on t6.
+
+**The fallbacks didn't help either.** JSON through `response_format` beat native only with thinking on
+(41 and 45 against 42 and 39), and it broke t5a: JSON mode got 0, 2, 0 and 6 of 6 on it across the four conditions.
+That is the opposite of k2, where the server's grammar fixed the escaping. The text fallbacks did no better than JSON.
+
+### Edits
+
+- **A, the edit tool, was poor: 33 of 72 with v1 and 28 with v2.**
+  - *It can't resolve an ambiguous match.* On e3 and e5, where the obvious `old_text` occurs several times, it got 0 of 24 right. Told the text appears more than once, it sent the same `old_text` again, gave up ("I was unable to make the change …"), or claimed success it hadn't had ("I have updated the message"). Once it rewrote the whole file with `write`. Of its 212 edit attempts in part 3, 110 were ambiguous.
+  - *It makes one of two changes.* On e2 it added the `"min"` line but not the changed `values` line, and said it was done.
+  - *With v2 and thinking off, 12 calls had nonsense arguments*: `"new_text": 1047.03, "old_text": true`, or `{"count": 0}` for every field. The same tasks gave strings with v1. The likeliest cause is LM Studio misparsing gemma's native call syntax, which isn't JSON, but the raw model output isn't available to confirm it.
+- **B, search/replace, depended entirely on the prompt.**
+  - With v1 and thinking off it got none right. It copied the placeholder path (`path/to/file.py`) in 36 of 36, and in 26 of them sent the whole file under it instead of a block.
+  - With v2 it got 30/36 with thinking off and 35/36 with it on, **65 of 72, its best format.**
+  - Unlike A, it recovered from ambiguity. On e3 the first block was always ambiguous, and the next one, after the v2 message, was right every time.
+- **C, whole file: 55 of 72 with v1, 59 with v2.**
+  - With v1 it dropped 706 lines in all, mostly by returning e4's 400-line file shortened (369 lines instead of 406).
+  - With v2 it dropped none.
+  - It still changed lines it wasn't asked to: in e2 with thinking off it reordered the dictionary in 6 of 6 replies (v1) and 5 of 6 (v2).
+- **E, apply_patch: 0 of 144.**
+  - With thinking off and v1 it called the tool, with line-number headers or patches that changed nothing.
+  - Otherwise it wrote "I will use the `apply_patch` tool", or the patch itself, as text, and never called it: 102 of 108 conversations.
+
+### What this says about a 4–5B model
+
+The two models of this size fail in different places, but both need help.
+- k2-horizon-3.7b is good with the edit tool and poor at escaping.
+- gemma-4-e2b escapes well, but can't recover from an ambiguous edit and gives up after a tool error.
+
+For both, search/replace with the v2 instructions was a usable edit format: k2 62 of 72, gemma-4-e2b 65 of
+72. That is two models with 6 trials per cell; the B result is large enough to trust, the rest isn't.
+
 ## Comparing the servers
 
 Each server ran a different model, so most differences below are the models', not the servers'. A real
@@ -428,7 +508,11 @@ good and E weak, but they differ in generation and in size by three times, so th
 | Ollama · gemma4:12b | 11.9B Q4_K_M | **54 / 54** | 50 | 39 | 63 | 1 |
 | LM Studio · k2-horizon-3.7b | 5.1B Q4_K_M | 43 / 47 | **71** | 23 | 57 | 9 |
 | OpenRouter · bonsai-2-27b | 27B ternary | 45 / 46 | **71** | 68 | 69 | 40 |
-| **All four** | | **384/432 (89%)** | **261/288 (91%)** | 193 (67%) | 252 (88%) | 74 (26%) |
+| LM Studio · gemma-4-e2b | 4.6B Q4_K_M | 42 / 42 | 33 | 26 | **55** | 0 |
+| **All five** | | **468/540 (87%)** | **294/360 (82%)** | 219 (61%) | 307 (85%) | 74 (21%) |
+
+All with the original (v1) prompts. With the v2 prompts (phases 3 and 4), B rose to 62 for k2-horizon-3.7b and 65
+for gemma-4-e2b; A and C changed little; E got no better.
 
 These effects belong to the servers, not the models:
 
@@ -436,7 +520,7 @@ These effects belong to the servers, not the models:
   - The gemma4 parser silently dropped edit calls. Some replies came back empty: output tokens were spent, but there was no content, thinking or call.
   - With `think: false`, gemma4 sometimes reasoned anyway. Ollama discarded that text, so the user would wait up to 6 minutes for nothing.
   - The qwen parser caught a `<tool_call>` tag in plain text when no tools had been sent, and ended the request with an error.
-- **LM Studio's engine fell over once** under this load: 15 requests got "fetch failed" or "Model is unloaded" and succeeded when retried. LM Studio also chose the context length itself (67,584) because none was sent.
+- **LM Studio's engine fell over once** under this load: 15 requests got "fetch failed" or "Model is unloaded" and succeeded when retried. LM Studio also chose the context length itself because none was sent: 67,584 for k2-horizon-3.7b, but only 8,192 for gemma-4-e2b, too small for whole-file edits of the 400-line file (phase 4 was run at 32,768, set by hand).
 - **OpenRouter:**
   - It sent every request to one provider (Darkbloom). `require_parameters` made sure that provider accepted the `reasoning`, `tools` and `response_format` fields.
   - It was the only server where a request timed out (1 of 811), and it was rate-limited at times.
@@ -448,7 +532,7 @@ These effects belong to the servers, not the models:
   - Gemma 4 12B is on both Ollama and LM Studio, and bonsai-27b is on both OpenRouter and Ollama.
   - Neither pair was run because each needs another round on the shared server, and the bonsai GGUF on Ollama is a different (1-bit) quantisation.
   - The gemma pair is the one to run if the server comparison matters. It takes about three hours.
-- **Size apart from family.** There is one model per size, so size and family can't be separated. "Smallest usable" below rests on one 3.7–5B model and one 9.7B model. No model between them, or below 3.7B, was tried.
+- **Size apart from family.** There is one model per size, so size and family can't be separated. "Smallest usable" below rests on two 4–5B models (k2-horizon-3.7b, gemma-4-e2b) and one 9.7B model. No model between them, or below 3.7B, was tried (LM Studio also lists `google/gemma-3-1b`, not run).
 - **llama.cpp and vLLM.** There are no servers for them.
 - **Hosted models other than bonsai-27b.** None was paid for or asked for.
 - **Option D** of the plan's edit-format list. The brief asked for A, B, C and E.
@@ -463,25 +547,27 @@ These effects belong to the servers, not the models:
 ## D1 recommendation
 
 **How far to trust this:**
-- Four models, one per server, at 6 trials per cell.
+- Five models on three servers, at 6 trials per cell.
 - The totals in the table above (54 per condition for tool calling, 72 per model and format for edits) separate "nearly always", "about half" and "rarely".
 - Single-task cells don't.
-- The format ranking agrees across all four models except gemma4:12b on Ollama, where the server is part of the cause.
+- With the original prompts, A ranks first or joint first for three of five models. The exceptions are gemma4:12b on Ollama, where the server is part of the cause, and gemma-4-e2b, where C was best and B with the v2 prompts better still.
 
 1. **Default edit format: A, the exact-text edit tool** (`edit(path, old_text, new_text)`, unique match).
-   - It was the best or joint-best format for three of four models, 91% overall, and 71/72 for both the 3.7–5B and the 27B model.
+   - It was the best or joint-best format for three of five models, 82% overall (91% before gemma-4-e2b), and 71/72 for both k2-horizon-3.7b and the 27B model.
+   - Its weak point is the model's ability to recover. gemma-4-e2b couldn't make an ambiguous `old_text` unique when told (0 of 24 on e3 and e5), and scored 33/72 with A.
    - Its errors are recoverable when the message says what went wrong ("appears more than once", "not found"): the gap between first-reply and final success is mostly that.
    - Keep the ladder, but expect little of it. Exact matching carried 603 of the 627 edits that matched (96%). The indentation shift earned its place on tab-indented code. The trailing-whitespace rung matched only lines whose trailing spaces the model had dropped, and it can't restore them. Blank lines at the ends were never needed.
    - Guard against the lost-context retry. After an "ambiguous" error, two models added context lines to `old_text` but not to `new_text`, which deleted them. Returning the applied diff (or the count of lines removed) in the tool result would make that visible to the model and the user. Flagging an edit that removes lines that were only context would catch it outright.
 2. **Whole file (C): only as the `write` tool, not as the edit format.**
-   - The bigger models did well with it (88% overall).
+   - The bigger models did well with it (85% overall).
    - The 3.7–5B model would have deleted 2,077 lines in all by answering with a fragment. With the phase 3 instructions (state the line count, "never only the part that changes") it deleted 4, so this risk is mostly the prompt's. A is still as good and cheaper in output.
    - Two models also changed lines nobody asked about.
    - A `write` that shrinks an existing file sharply deserves a warning in the approval.
 3. **Not B as the default, and not E at all.**
    - With the original prompt, search/replace was close to A for the Qwen-family models, but collapsed for the smallest model (placeholder paths, prose, whole files) and for gemma on Ollama.
-   - With the phase 3 prompt, the smallest model got 64/72 right on the first reply (14/72 before). B is the edit format to keep for a model or server without tool calls, because it needs none. If it is used, apply the blocks and end the turn: inviting another reply let k2 undo or break correct edits.
-   - Codex's patch grammar failed for every model: 26% overall and 56% even at 27B.
+   - With the v2 prompt, k2-horizon-3.7b got 64/72 right on the first reply (14/72 before), and gemma-4-e2b got 65/72 at the end (26/72 before), its best format by far.
+   - For models of 4–5B, B with these instructions is the safest format seen here. Tureen could make the edit format a per-model setting, with A as the default. B is the edit format to keep for a model or server without tool calls, because it needs none. If it is used, apply the blocks and end the turn: inviting another reply let k2 undo or break correct edits.
+   - Codex's patch grammar failed for every model: 21% overall, 56% even at 27B, and 0 of 144 for gemma-4-e2b.
 4. **A fallback for servers without tool calling: not worth building now.**
    - Every model made native calls correctly at least 80% of the time in at least one thinking setting.
    - Where native calls fell short, the causes were thinking (qwen) and escaping and `shell` (k2). The fallbacks fixed the first (qwen: JSON 47, neutral text 53 of 54) and made the second worse (k2: 40 and 19).
@@ -498,8 +584,9 @@ These effects belong to the servers, not the models:
      - it reaches for `shell` where a file tool is meant;
      - it is not trained for tool use.
    - It is usable with approval on every call, not as a recommended default.
-   - Better instructions (phase 3) didn't change this. Tool calls went from 43 to 44 and from 47 to 48 of 54. The escaping errors (0/6) and the turn to `shell` stayed.
-   - This rests on one model per size.
+   - gemma-4-e2b (4.6B, phase 4) is no better for the loop: 42/54 native, giving up after a tool error and searching file names instead of contents. It escapes code correctly, which k2 doesn't, but it can't recover from an ambiguous edit.
+   - Better instructions (phases 3 and 4) didn't change this. Tool calls went from 43 to 44 and from 47 to 48 of 54. The escaping errors (0/6) and the turn to `shell` stayed.
+   - This rests on two models at 4–5B and one at 9.7B.
 6. **Thinking: off by default for the agent loop.**
    - It never helped tool calling much.
    - It cost qwen3.5:9b 9 of 54 (answers left in the reasoning, extra exploration).

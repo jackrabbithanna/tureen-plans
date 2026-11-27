@@ -1,0 +1,211 @@
+Temperature filter: t0
+
+### Part 1, native: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 |
+| google/gemma-4-e2b (think off, prompts v2) | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 |
+| google/gemma-4-e2b (think on) | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on, prompts v2) | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 |
+
+Chain (t3), right answer within six replies: google/gemma-4-e2b (think off): 1/1, google/gemma-4-e2b (think off, prompts v2): 1/1, google/gemma-4-e2b (think on): 1/1, google/gemma-4-e2b (think on, prompts v2): 1/1
+
+Every reply by class:
+
+| | answered | extra_search | no_call | valid | wrong_tool |
+|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) | 3 |  | 1 | 6 | 1 |
+| google/gemma-4-e2b (think off, prompts v2) | 3 |  | 1 | 6 | 1 |
+| google/gemma-4-e2b (think on) | 3 | 1 |  | 7 | 1 |
+| google/gemma-4-e2b (think on, prompts v2) | 3 | 1 | 1 | 6 | 1 |
+
+### Part 2, json: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 0/1 |
+| google/gemma-4-e2b (think off, prompts v2) | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 0/1 |
+| google/gemma-4-e2b (think on) | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on, prompts v2) | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+
+Chain (t3), right answer within six replies: google/gemma-4-e2b (think off): 1/1, google/gemma-4-e2b (think off, prompts v2): 1/1, google/gemma-4-e2b (think on): 1/1, google/gemma-4-e2b (think on, prompts v2): 1/1
+
+Every reply by class:
+
+| | answered | no_call | valid | wrong_args | wrong_tool |
+|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) | 3 | 1 | 5 | 1 | 1 |
+| google/gemma-4-e2b (think off, prompts v2) | 3 | 1 | 5 | 1 | 1 |
+| google/gemma-4-e2b (think on) | 3 |  | 6 | 1 | 1 |
+| google/gemma-4-e2b (think on, prompts v2) | 3 |  | 7 |  | 1 |
+
+### Part 2, text: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 | 0/1 | 1/1 | 0/1 | 0/1 |
+| google/gemma-4-e2b (think off, prompts v2) | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 0/1 |
+| google/gemma-4-e2b (think on) | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on, prompts v2) | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 0/1 |
+
+Chain (t3), right answer within six replies: google/gemma-4-e2b (think off): 0/1, google/gemma-4-e2b (think off, prompts v2): 0/1, google/gemma-4-e2b (think on): 1/1, google/gemma-4-e2b (think on, prompts v2): 1/1
+
+Every reply by class:
+
+| | answered | extra_search | invalid_json | no_call | valid | wrong_args | wrong_tool |
+|---|---|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) | 2 |  | 3 | 2 | 2 | 1 |  |
+| google/gemma-4-e2b (think off, prompts v2) | 2 |  | 5 | 2 | 3 |  |  |
+| google/gemma-4-e2b (think on) | 3 | 1 |  |  | 5 | 2 | 1 |
+| google/gemma-4-e2b (think on, prompts v2) | 3 | 1 | 1 | 1 | 5 |  | 1 |
+
+### Part 2, action: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 0/1 |
+| google/gemma-4-e2b (think off, prompts v2) | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 0/1 |
+| google/gemma-4-e2b (think on) | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on, prompts v2) | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 |
+
+Chain (t3), right answer within six replies: google/gemma-4-e2b (think off): 1/1, google/gemma-4-e2b (think off, prompts v2): 1/1, google/gemma-4-e2b (think on): 1/1, google/gemma-4-e2b (think on, prompts v2): 1/1
+
+Every reply by class:
+
+| | answered | extra_search | invalid_json | no_call | valid | wrong_args | wrong_tool |
+|---|---|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) | 3 |  | 1 | 1 | 5 |  | 1 |
+| google/gemma-4-e2b (think off, prompts v2) | 3 |  |  | 1 | 5 | 1 | 1 |
+| google/gemma-4-e2b (think on) | 3 | 1 |  |  | 5 | 2 | 1 |
+| google/gemma-4-e2b (think on, prompts v2) | 3 | 1 | 1 |  | 6 |  | 1 |
+
+### Part 3: file exactly right at the end
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) · A | 1/1 | 0/1 | 0/1 | 0/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think off) · B | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| google/gemma-4-e2b (think off) · C | 1/1 | 0/1 | 1/1 | 0/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think off) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| google/gemma-4-e2b (think off, prompts v2) · A | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think off, prompts v2) · B | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think off, prompts v2) · C | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think off, prompts v2) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| google/gemma-4-e2b (think on) · A | 1/1 | 1/1 | 0/1 | 0/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think on) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| google/gemma-4-e2b (think on, prompts v2) · A | 1/1 | 1/1 | 0/1 | 0/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think on, prompts v2) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on, prompts v2) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on, prompts v2) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+
+### Part 3: right after the first reply
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) · A | 1/1 | 0/1 | 0/1 | 0/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think off) · B | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| google/gemma-4-e2b (think off) · C | 1/1 | 0/1 | 1/1 | 0/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think off) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| google/gemma-4-e2b (think off, prompts v2) · A | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think off, prompts v2) · B | 1/1 | 1/1 | 0/1 | 1/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think off, prompts v2) · C | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think off, prompts v2) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| google/gemma-4-e2b (think on) · A | 1/1 | 1/1 | 0/1 | 0/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think on) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| google/gemma-4-e2b (think on, prompts v2) · A | 1/1 | 1/1 | 0/1 | 0/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think on, prompts v2) · B | 1/1 | 1/1 | 0/1 | 1/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think on, prompts v2) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on, prompts v2) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+
+### Part 3: right apart from whitespace
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) · A | 1/1 | 0/1 | 0/1 | 0/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think off) · B | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| google/gemma-4-e2b (think off) · C | 1/1 | 0/1 | 1/1 | 0/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think off) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| google/gemma-4-e2b (think off, prompts v2) · A | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think off, prompts v2) · B | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think off, prompts v2) · C | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think off, prompts v2) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| google/gemma-4-e2b (think on) · A | 1/1 | 1/1 | 0/1 | 0/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think on) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| google/gemma-4-e2b (think on, prompts v2) · A | 1/1 | 1/1 | 0/1 | 1/1 | 0/1 | 1/1 |
+| google/gemma-4-e2b (think on, prompts v2) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on, prompts v2) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| google/gemma-4-e2b (think on, prompts v2) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+
+### Part 3: outcome classes
+
+| | ambiguous@exact | correct | length | line_number_header | no_blocks | no_call | schema_fail | unchanged | whitespace_only | wrong_result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) · A | 1 | 2 |  |  |  |  |  |  | 1 | 2 |
+| google/gemma-4-e2b (think off) · B |  |  |  |  | 4 |  |  | 2 |  |  |
+| google/gemma-4-e2b (think off) · C |  | 4 |  |  |  |  |  |  |  | 2 |
+| google/gemma-4-e2b (think off) · E |  |  | 1 | 3 |  |  |  | 2 |  |  |
+| google/gemma-4-e2b (think off, prompts v2) · A | 2 | 1 |  |  |  |  | 3 |  |  |  |
+| google/gemma-4-e2b (think off, prompts v2) · B | 1 | 5 |  |  |  |  |  |  |  |  |
+| google/gemma-4-e2b (think off, prompts v2) · C |  | 4 |  |  |  |  |  |  |  | 2 |
+| google/gemma-4-e2b (think off, prompts v2) · E |  |  |  |  |  | 6 |  |  |  |  |
+| google/gemma-4-e2b (think on) · A | 2 | 3 |  |  |  |  |  |  |  | 1 |
+| google/gemma-4-e2b (think on) · B |  | 6 |  |  |  |  |  |  |  |  |
+| google/gemma-4-e2b (think on) · C |  | 6 |  |  |  |  |  |  |  |  |
+| google/gemma-4-e2b (think on) · E |  |  |  | 1 |  | 5 |  |  |  |  |
+| google/gemma-4-e2b (think on, prompts v2) · A | 2 | 3 |  |  |  |  |  |  | 1 |  |
+| google/gemma-4-e2b (think on, prompts v2) · B |  | 6 |  |  |  |  |  |  |  |  |
+| google/gemma-4-e2b (think on, prompts v2) · C |  | 6 |  |  |  |  |  |  |  |  |
+| google/gemma-4-e2b (think on, prompts v2) · E |  |  |  |  |  | 6 |  |  |  |  |
+
+### Part 3: ladder rungs needed (every edit attempt)
+
+| | ambiguous@exact | exact | line_number_header | no_match |
+|---|---|---|---|---|
+| A | 21 | 14 |  | 4 |
+| B | 8 | 17 |  | 6 |
+| E |  |  | 8 |  |
+
+### Part 3, whole file: replies that changed lines outside the task, and lines dropped
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) | 0/1 / 0 | 1/1 / 0 | 0/1 / 0 | 1/1 / 37 | 0/1 / 0 | 0/1 / 0 |
+| google/gemma-4-e2b (think off, prompts v2) | 0/1 / 0 | 1/1 / 0 | 1/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 |
+| google/gemma-4-e2b (think on) | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 |
+| google/gemma-4-e2b (think on, prompts v2) | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 |
+
+### Speed and tokens per reply (median)
+
+| | replies | seconds | prompt_tokens | output_tokens | thinking_chars | not ok | cost $ |
+|---|---|---|---|---|---|---|---|
+| google/gemma-4-e2b (think off) · part 1 | 11 | 0 | 760 | 23 | 0 | 0 | – |
+| google/gemma-4-e2b (think off) · part 2 | 32 | 0 | 858 | 33 | 0 | 0 | – |
+| google/gemma-4-e2b (think off) · part 3 | 49 | 2 | 1287 | 213 | 0 | length 1 | – |
+| google/gemma-4-e2b (think off, prompts v2) · part 1 | 11 | 0 | 1083 | 23 | 0 | 0 | – |
+| google/gemma-4-e2b (think off, prompts v2) · part 2 | 34 | 0 | 1183 | 36 | 0 | 0 | – |
+| google/gemma-4-e2b (think off, prompts v2) · part 3 | 39 | 1 | 1253 | 57 | 0 | 0 | – |
+| google/gemma-4-e2b (think on) · part 1 | 12 | 2 | 779 | 172 | 586 | 0 | – |
+| google/gemma-4-e2b (think on) · part 2 | 35 | 1 | 862 | 134 | 401 | 0 | – |
+| google/gemma-4-e2b (think on) · part 3 | 47 | 5 | 1150 | 608 | 1702 | 0 | – |
+| google/gemma-4-e2b (think on, prompts v2) · part 1 | 12 | 1 | 1102 | 137 | 396 | 0 | – |
+| google/gemma-4-e2b (think on, prompts v2) · part 2 | 35 | 1 | 1185 | 129 | 352 | 0 | – |
+| google/gemma-4-e2b (think on, prompts v2) · part 3 | 44 | 5 | 1322 | 648 | 1686 | 0 | – |
+
+Truncation flags: 0
+
+Meta google/gemma-4-e2b @ 2026-11-26T21:38:29: num_ctx None, max_out 16384, {"listing": {"type": "llm", "publisher": "google", "key": "google/gemma-4-e2b", "display_name": "Gemma 4 E2B", "architecture": "gemma4", "quantization": {"name": "Q4_K_M", "bits_per_weight": 4}, "size_bytes": 4414788475, "params_string": "4.6B", "loaded_instances": [{"id": "google/gemma-4-e2b", "config": {"context_length": 32768, "eval_batch_size": 2048, "physical_batch_size": 512, "parallel": 4, "flash_attention": true, "lazy_mode": "auto", "context_checkpoints": 32, "reasoning_budget_message": "", "speculative_draft_mtp": false, "speculative_draft_simple": false, "speculative_draft_model": "
+
+Meta google/gemma-4-e2b @ 2026-11-26T22:28:57: num_ctx None, max_out 16384, {"listing": {"type": "llm", "publisher": "google", "key": "google/gemma-4-e2b", "display_name": "Gemma 4 E2B", "architecture": "gemma4", "quantization": {"name": "Q4_K_M", "bits_per_weight": 4}, "size_bytes": 4414788475, "params_string": "4.6B", "loaded_instances": [{"id": "google/gemma-4-e2b", "config": {"context_length": 32768, "eval_batch_size": 2048, "physical_batch_size": 512, "parallel": 4, "flash_attention": true, "lazy_mode": "auto", "context_checkpoints": 32, "reasoning_budget_message": "", "speculative_draft_mtp": false, "speculative_draft_simple": false, "speculative_draft_model": "
+
+Meta google/gemma-4-e2b @ 2026-11-26T22:41:39: num_ctx None, max_out 16384, {"listing": {"type": "llm", "publisher": "google", "key": "google/gemma-4-e2b", "display_name": "Gemma 4 E2B", "architecture": "gemma4", "quantization": {"name": "Q4_K_M", "bits_per_weight": 4}, "size_bytes": 4414788475, "params_string": "4.6B", "loaded_instances": [{"id": "google/gemma-4-e2b", "config": {"context_length": 32768, "eval_batch_size": 2048, "physical_batch_size": 512, "parallel": 4, "flash_attention": true, "lazy_mode": "auto", "context_checkpoints": 32, "reasoning_budget_message": "", "speculative_draft_mtp": false, "speculative_draft_simple": false, "speculative_draft_model": "
+
+Meta google/gemma-4-e2b @ 2026-11-26T23:34:28: num_ctx None, max_out 16384, {"listing": {"type": "llm", "publisher": "google", "key": "google/gemma-4-e2b", "display_name": "Gemma 4 E2B", "architecture": "gemma4", "quantization": {"name": "Q4_K_M", "bits_per_weight": 4}, "size_bytes": 4414788475, "params_string": "4.6B", "loaded_instances": [{"id": "google/gemma-4-e2b", "config": {"context_length": 32768, "eval_batch_size": 2048, "physical_batch_size": 512, "parallel": 4, "flash_attention": true, "lazy_mode": "auto", "context_checkpoints": 32, "reasoning_budget_message": "", "speculative_draft_mtp": false, "speculative_draft_simple": false, "speculative_draft_model": "
+
+Meta google/gemma-4-e2b @ 2026-11-26T23:39:30: num_ctx None, max_out 16384, {"listing": {"type": "llm", "publisher": "google", "key": "google/gemma-4-e2b", "display_name": "Gemma 4 E2B", "architecture": "gemma4", "quantization": {"name": "Q4_K_M", "bits_per_weight": 4}, "size_bytes": 4414788475, "params_string": "4.6B", "loaded_instances": [{"id": "google/gemma-4-e2b", "config": {"context_length": 32768, "eval_batch_size": 2048, "physical_batch_size": 512, "parallel": 4, "flash_attention": true, "lazy_mode": "auto", "context_checkpoints": 32, "reasoning_budget_message": "", "speculative_draft_mtp": false, "speculative_draft_simple": false, "speculative_draft_model": "

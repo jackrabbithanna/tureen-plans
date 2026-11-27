@@ -1,6 +1,6 @@
 # Inference Manager as a host type
 
-Design written on 2026-11-26. Nothing is built yet. This is the part of [Ubuntu: Inference Manager and Warty](ubuntu-inference-and-warty.md) that can be built now. It needs none of the [shared layers](architecture.md) and none of the re-architecture: it is one more host type in the provider layer Tureen already has, like LM Studio.
+Design written on 2026-11-26. Phases 1 and 2 were done the same day: the trial (below) and the host type for a local server, labelled **Ubuntu Inference Manager**. This is the part of [Ubuntu: Inference Manager and Warty](new-features/ubuntu-inference-and-warty.md) that can be built now. It needs none of the [shared layers](new-features/architecture.md) and none of the re-architecture: it is one more host type in the provider layer Tureen already has, like LM Studio.
 
 ## Summary
 
@@ -8,7 +8,7 @@ Canonical's Inference Manager serves every local model installed through it at o
 
 **The focus is the service on the user's own machine,** which is how most people will use it. A server on another computer works with the same host type and is tested and documented second.
 
-Not in this plan: installing providers from Tureen, finding the service without being told, an endpoint of Tureen's own, and anything to do with Warty. Those stay in [the wider plan](ubuntu-inference-and-warty.md).
+Not in this plan: installing providers from Tureen, finding the service without being told, an endpoint of Tureen's own, and anything to do with Warty. Those stay in [the wider plan](new-features/ubuntu-inference-and-warty.md).
 
 ## What the server gives and doesn't
 
@@ -27,6 +27,34 @@ Learned from its source (`~/repos/inference`) and the copy installed on the deve
 | Decisions | The store page says the endpoint serves "OpenAI and SystemOne". Two catalogue providers, `clef-flash` and `openjev`, have the `decision` capability. | The path and how images are sent: **to try**. Until then decisions are not offered. |
 | Limits | A request body over 16 MiB is refused with 413. No time limit on a reply. | The server's error is shown as it comes. |
 | Errors | The proxy's own are `{"error":{"message","type"}}`: 400 no model, 404 unknown model, 502 provider unreachable, 503 no provider list. A provider's errors pass through. | Read by the existing `error_text`. |
+
+### Trial results (phase 1, 2026-11-26)
+
+Run against the service on the development machine (1.0.1, a Raspberry Pi) with only `smollm2` (135m, text only) installed: the disk had 9 GB free, too little for qwen3-5's default 2.9 GB model. The answers are in `tests/fixtures/inference_manager_*`.
+
+| Question | Answer |
+| --- | --- |
+| Served id against the catalogue | **Not the catalogue name in general.** A provider serves its model under the alias in its manifest, `/snap/<provider>/current/models/<catalogue name>/model.yaml` (`MODEL_NAME=` under `environment`): `qwen3-5/qwen-3-5-0.8b-q4-k-m` is the catalogue's `qwen3.5-0.8b`. A manifest without `MODEL_NAME`, as smollm2's, serves under the catalogue name. The type matches through the manifests, which any user can read; for a remote server they are out of reach, like the catalogue file. |
+| Chat, plain and streamed | Work. llama.cpp's own chunks, with `usage` and `timings` in the last one. The reply's `model` is the native id (`smollm2-135m`), not the id sent. |
+| Thinking | `reasoning_effort` (`none`, `medium`) and `thinking_budget_tokens: 0` are accepted and **ignored**: qwen3.5 thinks regardless. `chat_template_kwargs: {"enable_thinking": false}` turns it off and `true` on; the type sends that, so thinking is offered as Off and On. The thinking text arrives as `reasoning_content`. |
+| `tools` | Work. qwen3.5 0.8b streamed a `get_weather` call in the standard `tool_calls` form. smollm2 accepts the field and answers in text. |
+| `json_schema` | Enforced. |
+| `json_object` | Accepted but not enforced: the reply was prose with a code fence. The type sends `json_schema`, as LM Studio's does. |
+| `top_k`, `min_p`, `logprobs` | All accepted; `logprobs` with `top_logprobs` came back. |
+| Images | Work with qwen3.5 (its `mmproj` is loaded): a 256×256 red and blue image was named correctly; a 32×32 one was too small to be read. A text model answers 500 from llama.cpp: "image input is not supported". |
+| Embeddings from a chat model | 501 from llama.cpp: "This server does not support embeddings. Start it with `--embeddings`". |
+| Unknown model, no model | The proxy's 404 "The requested model does not exist." and 400 "Request body must contain a model." |
+| A stopped provider | Gone from the list (`data: []`). A chat to its model gets the proxy's 404, the same as an unknown model. There was no 502. |
+| Over 16 MiB | The proxy's 413 "Request body is too large." |
+| Option D | Dead. `/v1/props` and `/v1/slots` with `?model=` reach llama.cpp, which answers 404; it serves them only at its root. `/v1/health?model=` does answer. |
+
+Embeddings, with `nomic-embed-text-v1-5` (served under its catalogue name): 768 numbers per input, in order with their indexes. `dimensions` is accepted and ignored, which Tureen already reports as an error. An input over 512 tokens is refused with a 500 ("input (3002 tokens) is too large to process. increase the physical batch size (current batch size: 512)"), although the model takes 2048: the provider's script does not set llama.cpp's `--ubatch-size`, and an embedding must fit in one batch. The type reports 512 as the input limit of a catalogue embedding model, so Knowledge splits text to fit. A chat model asked to embed answers 501.
+
+Not yet done by hand: the server added as an OpenAI-Compatible Server in the previous release.
+
+**The Flatpak build.** It can read neither the catalogue (`/var/snap`) nor the manifests (`/snap`), so every model's capabilities are unknown and embedding models appear in chat lists. Decided on 2026-11-26: no extra sandbox permissions; it is documented as a Flatpak limit. (Run from GNOME Builder, the sandbox has `filesystems=host`, which shows `/snap` but not `/var`, so the manifests alone apply there.)
+
+**Memory, learned the hard way.** Each provider's server starts with `--fit-ctx 4096`: llama.cpp fits the context to the free memory, at least 4096 tokens. qwen3.5 4b loaded with a 262,144-token context and took 12 GB of the machine's 15 GB, and systemd-oomd killed the desktop session; 0.8b took 4.5 GB. Installing a provider installs its default model, 4b for qwen3-5, not its smallest. Worth a line in the documentation, and in any later "install from Tureen" work.
 
 ## The host type
 
@@ -50,7 +78,7 @@ Methods overridden, each small:
 - `thinking_fields`: whatever the trial shows llama.cpp behind the proxy takes. LM Studio's type maps the settings to `reasoning_effort` values; the same table may do.
 - A `check` used when a host is saved or tested: `GET /v1/` and look for the `documentation-url`. If the address answers but isn't Inference Manager, say so and suggest the OpenAI-Compatible type.
 
-No view asks which provider a host is; everything above reaches the interface through `Capabilities` and `show_model`, as the [providers design](../multiple-providers.md) requires.
+No view asks which provider a host is; everything above reaches the interface through `Capabilities` and `show_model`, as the [providers design](multiple-providers.md) requires.
 
 ## Capabilities
 
@@ -95,8 +123,13 @@ Second in order; see [Phases](#phases). The service has no key and no TLS, and o
 
 1. **Trial on this machine, with nothing built.** Install one small provider with tools, vision and thinking (`qwen3-5`, using its 0.8b model) and, disk allowing, `nomic-embed-text-v1-5`. With `curl` and a short script, record the real answers to: the model list; a chat, streamed; a chat with thinking on and off, and where the thinking text arrives; a tool call; an image; structured output with a JSON schema; `top_k` and `min_p`; an embedding; an unknown model; a stopped provider (`sudo snap stop <provider>`); and option D above. Save each answer as a fixture. Also add the host by hand as an OpenAI-Compatible Server in today's Tureen and note what already works and what is wrong. This settles every **to try** except decisions.
 2. **The host type, for a local server.** The class, the registry entry, the check, the model list with providers, capabilities from the local catalogue file (option A), the error messages. Tests as below. Documentation.
-3. **A server on another machine.** Install the service on a second computer, open its port or tunnel to it, and run phase 1's script against it. Then the remote-address line in the dialog, the catalogue fetch behind its switch (option B), and the SSH route in the documentation. Also the place to confirm that the Flatpak build reaches a local server.
-4. **Decisions.** Needs a machine with room for a decision provider (`clef-flash` is 6.8 GB). Find the path and the image form, add a row to the table of servers in [the decision design](../decision-interaction-type.md), then `list_decision_models` and `decide` through `systemone.post`, with a recorded answer in `tests/fixtures/`.
+3. **A server on another machine.** Partly done 2026-11-26, against the service on 10.0.0.231 with its port opened and smollm2 and clef-flash installed:
+   - Done: the chat trial over the network (Test Connection, the list, a streamed chat with `top_k` and `min_p`, structured output, logprobs, the errors), which answered as the local service does. Decisions too; see phase 4.
+   - Done: the remote-address line. `Provider.open_notice` is shown under any address that `on_this_machine` (localhost, `*.localhost`, a loopback address) does not call this computer; the dialog never asks the type.
+   - Done: the SSH route and `http.host` in `documentation/hosts-and-providers.md`. The tunnel itself was not tried.
+   - Done: the Flatpak reaches a local server; its capabilities are a documented limit.
+   - Open: capabilities for a remote server. The catalogue fetch (option B) is not built. It would not be enough alone: an aliased model (qwen3-5's) can be matched only through the manifests on the server's own disk. Today a remote host uses this computer's catalogue and manifests where it has them, and otherwise works with capabilities unknown. To decide: build the fetch, keep that, or limit local files to local addresses. Worth asking Canonical to put each model's alias in the catalogue.
+4. **Decisions.** Done 2026-11-26 against `clef-flash-9b` on a second computer (10.0.0.231), with the port opened. `/v1/systemone` answers as LM Studio's does; images go as data URLs; box questions and `assets` are not served; every question needs `instructions`. The server there refused images with "start it with `--mmproj`", so an image decision is still untried. `list_decision_models` and `decide` are built, with the answers in `tests/fixtures/systemone_inference_manager*.json` and a row in [the decision design](decision-interaction-type.md).
 5. **Grouping in the model picker,** if the trial shows the flat `provider/model` names read badly. This is the only part that touches a widget, and it would serve OpenRouter's `vendor/model` names too.
 
 Phases 1 and 2 are a complete feature: Ubuntu's local models in Tureen.
@@ -138,7 +171,7 @@ For Tureen this means the model list can change under it when the user switches 
 ## Open questions
 
 - **Where capabilities come from, for a remote server or a Flatpak:** is a fetch from Canonical acceptable behind a switch, and should the switch be on or off by default? Not needed for the local case.
-- **Name of the type in the list:** "Inference Manager", or "Ubuntu Inference Manager" so it means something to someone who hasn't heard of it?
-- **Offer it unasked?** On a machine where `localhost:8400` answers, should Add Host suggest it? Left to [the wider plan](ubuntu-inference-and-warty.md#design); easy to add once the check exists.
+- ~~**Name of the type in the list**~~: settled as "Ubuntu Inference Manager".
+- **Offer it unasked?** On a machine where `localhost:8400` answers, should Add Host suggest it? Left to [the wider plan](new-features/ubuntu-inference-and-warty.md#design); easy to add once the check exists.
 - **Say anything about the open endpoint?** The server answers any web page. Tureen could mention it in the host's page, or leave it to Canonical.
-- **To try, from phase 1:** thinking fields, tool calls, structured output, extra sampling options, whether catalogue names match served ids, option D, and what a stopped provider looks like.
+- **Trial:** settled; see the results above.

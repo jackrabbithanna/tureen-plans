@@ -21,7 +21,7 @@ Canonical is putting two things into Ubuntu that bear on Tureen.
 
 ## Inference Manager
 
-The part that can be built now, a host type for a server on this machine or another, has its own plan: [Inference Manager as a host type](ubuntu-inference-manager-provider-type.md). This page keeps the wider picture.
+The host type for Inference Manager is built (2026-11-26): [Inference Manager as a host type](../ubuntu-inference-manager-provider-type.md) records how, and what the service turned out to do. A server on another computer is still its phase 3. This page keeps the wider picture.
 
 What follows was learned from its source (`~/repos/inference`, read only), its documentation, and the copy running on the development machine. File paths are in [Reference projects](references.md).
 
