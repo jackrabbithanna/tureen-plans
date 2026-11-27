@@ -1,0 +1,148 @@
+Temperature filter: t0
+
+### Part 1, native: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think on, prompts v2) | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 |
+
+Chain (t3), right answer within six replies: k2-horizon-3.7b (think off, prompts v2): 1/1, k2-horizon-3.7b (think on, prompts v2): 1/1
+
+Every reply by class:
+
+| | answered | valid | wrong_args |
+|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) | 3 | 7 | 1 |
+| k2-horizon-3.7b (think on, prompts v2) | 3 | 7 | 1 |
+
+### Part 2, json: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think on, prompts v2) | – | – | – | – | – | – | – | – | – |
+
+Chain (t3), right answer within six replies: k2-horizon-3.7b (think off, prompts v2): 1/1, k2-horizon-3.7b (think on, prompts v2): –
+
+Every reply by class:
+
+| | answered | valid | wrong_tool |
+|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) | 3 | 6 | 2 |
+| k2-horizon-3.7b (think on, prompts v2) |  |  |  |
+
+### Part 2, text: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) | 0/1 | 0/1 | 0/1 | 1/1 | 1/1 | 0/1 | 1/1 | 0/1 | 0/1 |
+| k2-horizon-3.7b (think on, prompts v2) | – | – | – | – | – | – | – | – | – |
+
+Chain (t3), right answer within six replies: k2-horizon-3.7b (think off, prompts v2): 0/1, k2-horizon-3.7b (think on, prompts v2): –
+
+Every reply by class:
+
+| | answered | invalid_json | no_call | valid | wrong_tool |
+|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) | 2 | 2 | 3 | 1 | 2 |
+| k2-horizon-3.7b (think on, prompts v2) |  |  |  |  |  |
+
+### Part 2, action: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) | 0/1 | 0/1 | 0/1 | 1/1 | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 |
+| k2-horizon-3.7b (think on, prompts v2) | – | – | – | – | – | – | – | – | – |
+
+Chain (t3), right answer within six replies: k2-horizon-3.7b (think off, prompts v2): 0/1, k2-horizon-3.7b (think on, prompts v2): –
+
+Every reply by class:
+
+| | answered | no_call | valid |
+|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) | 2 | 5 | 2 |
+| k2-horizon-3.7b (think on, prompts v2) |  |  |  |
+
+### Part 3: file exactly right at the end
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) · A | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think off, prompts v2) · B | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think off, prompts v2) · C | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think off, prompts v2) · E | 0/1 | 0/1 | 1/1 | 0/1 | 0/1 | 0/1 |
+| k2-horizon-3.7b (think on, prompts v2) · A | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think on, prompts v2) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think on, prompts v2) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think on, prompts v2) · E | 0/1 | 0/1 | 1/1 | 0/1 | 0/1 | 0/1 |
+
+### Part 3: right after the first reply
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) · A | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think off, prompts v2) · B | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think off, prompts v2) · C | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think off, prompts v2) · E | 0/1 | 0/1 | 1/1 | 0/1 | 0/1 | 0/1 |
+| k2-horizon-3.7b (think on, prompts v2) · A | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think on, prompts v2) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think on, prompts v2) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think on, prompts v2) · E | 0/1 | 0/1 | 1/1 | 0/1 | 0/1 | 0/1 |
+
+### Part 3: right apart from whitespace
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) · A | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think off, prompts v2) · B | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think off, prompts v2) · C | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think off, prompts v2) · E | 0/1 | 0/1 | 1/1 | 0/1 | 0/1 | 0/1 |
+| k2-horizon-3.7b (think on, prompts v2) · A | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think on, prompts v2) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think on, prompts v2) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| k2-horizon-3.7b (think on, prompts v2) · E | 0/1 | 0/1 | 1/1 | 0/1 | 0/1 | 0/1 |
+
+### Part 3: outcome classes
+
+| | correct | length | no_call | no_match | unchanged | wrong_result |
+|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) · A | 6 |  |  |  |  |  |
+| k2-horizon-3.7b (think off, prompts v2) · B | 5 |  |  |  |  | 1 |
+| k2-horizon-3.7b (think off, prompts v2) · C | 5 |  |  |  |  | 1 |
+| k2-horizon-3.7b (think off, prompts v2) · E | 1 |  | 1 | 1 | 3 |  |
+| k2-horizon-3.7b (think on, prompts v2) · A | 6 |  |  |  |  |  |
+| k2-horizon-3.7b (think on, prompts v2) · B | 6 |  |  |  |  |  |
+| k2-horizon-3.7b (think on, prompts v2) · C | 6 |  |  |  |  |  |
+| k2-horizon-3.7b (think on, prompts v2) · E | 1 | 3 | 1 |  | 1 |  |
+
+### Part 3: ladder rungs needed (every edit attempt)
+
+| | exact | no_match |
+|---|---|---|
+| A | 12 |  |
+| B | 12 | 6 |
+| E | 2 | 4 |
+
+### Part 3, whole file: replies that changed lines outside the task, and lines dropped
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 |
+| k2-horizon-3.7b (think on, prompts v2) | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 |
+
+### Speed and tokens per reply (median)
+
+| | replies | seconds | prompt_tokens | output_tokens | thinking_chars | not ok | cost $ |
+|---|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off, prompts v2) · part 1 | 11 | 0 | 951 | 26 | 0 | 0 | – |
+| k2-horizon-3.7b (think off, prompts v2) · part 2 | 30 | 0 | 1141 | 25 | 0 | 0 | – |
+| k2-horizon-3.7b (think off, prompts v2) · part 3 | 53 | 1 | 1161 | 83 | 0 | 0 | – |
+| k2-horizon-3.7b (think on, prompts v2) · part 1 | 11 | 0 | 949 | 47 | 96 | 0 | – |
+| k2-horizon-3.7b (think on, prompts v2) · part 3 | 40 | 1 | 1119 | 137 | 267 | length 3 | – |
+
+Truncation flags: 0
+
+Meta k2-horizon-3.7b @ 2026-11-26T19:49:15: num_ctx None, max_out 16384, {"listing": {"type": "llm", "publisher": "IFM", "key": "k2-horizon-3.7b", "display_name": "K2 Horizon 4B", "architecture": "k2-horizon", "quantization": {"name": "Q4_K_M", "bits_per_weight": 4}, "size_bytes": 3156598144, "params_string": "5.1B", "loaded_instances": [{"id": "k2-horizon-3.7b", "config": {"context_length": 67584, "eval_batch_size": 2048, "physical_batch_size": 512, "parallel": 4, "flash_attention": true, "lazy_mode": "auto", "context_checkpoints": 32, "reasoning_budget_message": "", "speculative_draft_mtp": false, "speculative_draft_simple": false, "speculative_draft_model": "", 
+
+Meta k2-horizon-3.7b @ 2026-11-26T21:23:50: num_ctx None, max_out 16384, {"listing": {"type": "llm", "publisher": "IFM", "key": "k2-horizon-3.7b", "display_name": "K2 Horizon 4B", "architecture": "k2-horizon", "quantization": {"name": "Q4_K_M", "bits_per_weight": 4}, "size_bytes": 3156598144, "params_string": "5.1B", "loaded_instances": [{"id": "k2-horizon-3.7b", "config": {"context_length": 67584, "eval_batch_size": 2048, "physical_batch_size": 512, "parallel": 4, "flash_attention": true, "lazy_mode": "auto", "context_checkpoints": 32, "reasoning_budget_message": "", "speculative_draft_mtp": false, "speculative_draft_simple": false, "speculative_draft_model": "", 

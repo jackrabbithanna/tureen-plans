@@ -6,7 +6,7 @@ Design written on 2026-11-26. Nothing is built yet. This is the part of [Ubuntu:
 
 Canonical's Inference Manager serves every local model installed through it at one address, `http://<machine>:8400/v1`, in the OpenAI form. Tureen adds a host type for it: **Inference Manager**, chosen in the Add Host dialog like the others. A host of this type lists the server's models grouped by provider, knows which of them take images, call tools, think, embed or decide, and sends chat, embeddings and decisions through the endpoint.
 
-The server may be on this machine or another one. The first test target is a second computer on the network.
+**The focus is the service on the user's own machine,** which is how most people will use it. A server on another computer works with the same host type and is tested and documented second.
 
 Not in this plan: installing providers from Tureen, finding the service without being told, an endpoint of Tureen's own, and anything to do with Warty. Those stay in [the wider plan](ubuntu-inference-and-warty.md).
 
@@ -60,14 +60,14 @@ The endpoint doesn't serve it. Where Tureen gets it is the one real choice in th
 
 | Option | For | Against |
 | --- | --- | --- |
-| **A. The local file**, `/var/snap/inference/common/onboarded-snaps.json` | No network call. Exactly what that service is using. | Only when the service is on this machine and Tureen isn't in a Flatpak. Useless for the first test target, which is another computer. |
+| **A. The local file**, `/var/snap/inference/common/onboarded-snaps.json` | No network call. Exactly what that service is using. Covers the main case: the service on this machine, Tureen installed natively. The file is readable by any user. | Not there when the service is on another machine, and out of reach from a Flatpak. |
 | **B. The published file**, fetched from `canonical.github.io` | Works for any address and any build. Always current. | A request to a third party that the user didn't start. Fails with no internet, which is when local models matter most. |
 | **C. A copy shipped with Tureen** | No network call, works everywhere. | Out of date the day a provider is added. Needs refreshing each release. |
 | **D. Ask the provider's own server through the proxy** | The truth about the model as loaded, context length included. No third party. | Not known to work: the proxy forwards a `GET` only when it carries `?model=`, and whether llama.cpp's properties page is reachable that way is **to try**. |
 
-Provisional: **A where it can be read, then B with the user's say-so, with what was last fetched kept for when there is no network.** The say-so is one switch in the host's dialog, "Get model details from Canonical's catalogue", off by default, with one line saying what is fetched and from where. With it off and no local file, the host works with capabilities unknown, exactly like a plain OpenAI-compatible server. D is worth five minutes in the trial; if it works it is better than all three and the catalogue becomes a fallback.
+Provisional: **A, which is the whole answer for the local case and needs no setting.** B is added with the remote phase, behind the user's say-so, with what was last fetched kept for when there is no network. The say-so is one switch in the host's dialog, "Get model details from Canonical's catalogue", off by default and shown only when the local file can't be read, with one line saying what is fetched and from where. With it off and no local file, the host works with capabilities unknown, exactly like a plain OpenAI-compatible server. D is worth five minutes in the trial; if it works it is better than all three and the catalogue becomes a fallback.
 
-Storage of the fetched copy: the app's cache folder, with the time it was fetched; refetched no more than once a day and on the model manager's refresh. No schema change.
+For option B, storage of the fetched copy: the app's cache folder, with the time it was fetched; refetched no more than once a day and on the model manager's refresh. No schema change.
 
 **Matching a served model to a catalogue entry.** The served id is `provider/native-id`; the catalogue has `snap` and model `name`. Whether `native-id` equals the catalogue's `name` is **to try** (the README shows `gemma4/gemma4-e4b` beside a catalogue name `gemma4-e4b`, which suggests it does). The rule: provider equals `snap`, and the native id equals a model `name`. No guessing by similarity; an unmatched model has unknown capabilities and still works.
 
@@ -75,12 +75,10 @@ Context length is in neither the list nor the catalogue. It stays unknown and th
 
 ## On another machine
 
-The service has no key and no TLS, and once opened to the network anyone on it can use the models. That is the server's design, not something Tureen can fix, so Tureen is plain about it:
+Second in order; see [Phases](#phases). The service has no key and no TLS, and once opened to the network anyone on it can use the models. That is the server's design, not something Tureen can fix, so Tureen is plain about it:
 
 - When the address of an Inference Manager host is not this machine, the dialog shows one line: the connection is not encrypted and the server has no password.
 - The documentation gives the safe route: leave the server on its loopback address and forward a port over SSH (`ssh -L 8400:127.0.0.1:8400 other-machine`), then use `http://localhost:8400` in Tureen.
-
-For the test machine, either route works. Opening the port is quicker: `sudo snap set inference http.host=0.0.0.0` there, then check from the development machine with `curl http://<address>:8400/v1/`.
 
 ## Errors
 
@@ -95,12 +93,19 @@ For the test machine, either route works. Opening the port is quicker: `sudo sna
 
 ## Phases
 
-1. **Trial, with nothing built.** On the test machine: install the service and two providers, one small chat model with tools (`qwen3-5` or `gemma4`) and `nomic-embed-text-v1-5`. From the development machine, with `curl` and a short script, record the real answers to: the model list; a chat, streamed; a chat with thinking on and off, and where the thinking text arrives; a tool call; structured output with a JSON schema; `top_k` and `min_p`; an embedding; an unknown model; a stopped provider (`sudo snap stop <provider>`); and option D above. Save each answer as a fixture. Also add the host by hand as an OpenAI-Compatible Server in today's Tureen and note what already works and what is wrong. This phase settles every **to try** except decisions.
-2. **The host type.** The class, the registry entry, the check, the model list with providers, capabilities from the catalogue (options A and B), the dialog line for a remote address, the error messages. Tests as below. Documentation.
-3. **Decisions.** Needs a machine with room for a decision provider (`clef-flash` is 6.8 GB). Find the path and the image form, add a row to the table of servers in [the decision design](../decision-interaction-type.md), then `list_decision_models` and `decide` through `systemone.post`, with a recorded answer in `tests/fixtures/`.
-4. **Grouping in the model picker,** if the trial shows the flat `provider/model` names read badly. This is the only part that touches a widget, and it would serve OpenRouter's `vendor/model` names too.
+1. **Trial on this machine, with nothing built.** Install one small provider with tools, vision and thinking (`qwen3-5`, using its 0.8b model) and, disk allowing, `nomic-embed-text-v1-5`. With `curl` and a short script, record the real answers to: the model list; a chat, streamed; a chat with thinking on and off, and where the thinking text arrives; a tool call; an image; structured output with a JSON schema; `top_k` and `min_p`; an embedding; an unknown model; a stopped provider (`sudo snap stop <provider>`); and option D above. Save each answer as a fixture. Also add the host by hand as an OpenAI-Compatible Server in today's Tureen and note what already works and what is wrong. This settles every **to try** except decisions.
+2. **The host type, for a local server.** The class, the registry entry, the check, the model list with providers, capabilities from the local catalogue file (option A), the error messages. Tests as below. Documentation.
+3. **A server on another machine.** Install the service on a second computer, open its port or tunnel to it, and run phase 1's script against it. Then the remote-address line in the dialog, the catalogue fetch behind its switch (option B), and the SSH route in the documentation. Also the place to confirm that the Flatpak build reaches a local server.
+4. **Decisions.** Needs a machine with room for a decision provider (`clef-flash` is 6.8 GB). Find the path and the image form, add a row to the table of servers in [the decision design](../decision-interaction-type.md), then `list_decision_models` and `decide` through `systemone.post`, with a recorded answer in `tests/fixtures/`.
+5. **Grouping in the model picker,** if the trial shows the flat `provider/model` names read badly. This is the only part that touches a widget, and it would serve OpenRouter's `vendor/model` names too.
 
-Phases 1 and 2 are the whole of "use an Inference Manager on another machine". Phase 3 can follow whenever a suitable machine is at hand.
+Phases 1 and 2 are a complete feature: Ubuntu's local models in Tureen.
+
+### What a provider installs
+
+Found while preparing phase 1, and it matters to anyone with little disk. `inference install qwen3-5` takes no model argument. The provider snap is small (6.6 MB) and its models are separate components; the catalogue names the `cpu` engine's default model as `qwen3.5-4b`, 2.9 GB. So installing a provider most likely downloads its default model, not its smallest, and a smaller one is chosen afterwards with the provider's own command (`sudo qwen3-5 use-model …`, then `qwen3-5 prune-cache` to drop what is no longer used). That is from the catalogue and the documentation, not yet from doing it. The documentation also says a provider serves one model at a time; several sizes at once need snapd's parallel installs.
+
+For Tureen this means the model list can change under it when the user switches models on the server, and that a provider's page in any later "install from Tureen" work must show the size of what will actually be downloaded.
 
 ## Files
 
@@ -110,7 +115,7 @@ Phases 1 and 2 are the whole of "use an Inference Manager on another machine". P
 | `src/providers/registry.py`, `src/providers/__init__.py` | Register and export the class. |
 | `src/meson.build` | List the new file. |
 | `po/POTFILES.in`, the 14 `po/*.po` files | The new strings, translated in every language, or `test_i18n` fails. |
-| `src/host_manager.py` | The catalogue switch and the remote-address line, shown from attributes on the provider class, not by asking its kind. |
+| `src/host_manager.py` | Phase 3 only: the catalogue switch and the remote-address line, shown from attributes on the provider class, not by asking its kind. |
 | `tests/test_inference_manager.py` | New, on the pattern of `tests/test_lmstudio.py`: a loopback server answering with recorded fixtures. |
 | `tests/fixtures/inference_manager_*.json` | The answers recorded in phase 1, and a cut-down catalogue. |
 | `tests/test_architecture.py` | Add the file to the headless list. |
@@ -128,11 +133,11 @@ Phases 1 and 2 are the whole of "use an Inference Manager on another machine". P
 - The check: Inference Manager recognised; another OpenAI-compatible server refused with the right message.
 - Each error in the table above, against the loopback server.
 - A chat, a streamed chat with thinking, a tool call and an embedding, from the recorded answers.
-- By hand, against the test machine: the same through the window, and a model comparison between an Inference Manager model and an Ollama one.
+- By hand, against the local service: the same through the window, and a model comparison between an Inference Manager model and an Ollama one.
 
 ## Open questions
 
-- **Where capabilities come from:** the options above. Is a fetch from Canonical acceptable behind a switch, and should the switch be on or off by default?
+- **Where capabilities come from, for a remote server or a Flatpak:** is a fetch from Canonical acceptable behind a switch, and should the switch be on or off by default? Not needed for the local case.
 - **Name of the type in the list:** "Inference Manager", or "Ubuntu Inference Manager" so it means something to someone who hasn't heard of it?
 - **Offer it unasked?** On a machine where `localhost:8400` answers, should Add Host suggest it? Left to [the wider plan](ubuntu-inference-and-warty.md#design); easy to add once the check exists.
 - **Say anything about the open endpoint?** The server answers any web page. Tureen could mention it in the host's page, or leave it to Canonical.

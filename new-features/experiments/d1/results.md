@@ -2,10 +2,11 @@
 
 Experiment for open question D1. Script `d1.py` (standard library only), fixtures in `fixtures/` (expected
 results in `fixtures/expected/`), raw requests and replies in `raw-phase1.jsonl` (Ollama),
-`raw-phase2.jsonl` (LM Studio) and `raw-openrouter.jsonl` (OpenRouter, added at the user's request).
+`raw-phase2.jsonl` (LM Studio), `raw-openrouter.jsonl` (OpenRouter, added at the user's request) and
+`raw-phase3.jsonl` (LM Studio again, with fuller instructions).
 `python3 d1.py report <file>` regenerates every table below from the raw file alone; `d1.py selftest`
 checks the scorers. Full generated reports: `report-<phase>-all.txt`, `-default.txt` (temperature left
-out) and `-t0.txt` (temperature 0), for `phase1`, `phase2` and `openrouter`.
+out) and `-t0.txt` (temperature 0), for `phase1`, `phase2`, `openrouter` and `phase3`.
 
 ## How it was run
 
@@ -328,6 +329,89 @@ here; phase 1 is unchanged by them.)
   this size.
 - **E fails as in phase 1**: no `*** End Patch` in 48 of 72 first replies, and unified-diff headers.
 
+## Phase 3: the same model with fuller instructions (k2-horizon-3.7b, LM Studio)
+
+Added at the user's request after phase 2: can better instructions make the 3.7B model usable, especially
+for search/replace? Same server, model, tasks, trials and settings as phase 2, into `raw-phase3.jsonl`.
+Only the prompts and error messages differ (`d1.py run --prompts v2`; v1, the default, is what phases 1–2
+used, and their reports regenerate unchanged). Records carry `"prompts": "v2"`. Reports:
+`report-phase3-{all,default,t0}.txt`; `python3 d1.py report raw-phase2.jsonl raw-phase3.jsonl` puts both
+side by side.
+
+**What v2 changes.** Everything in it is something Tureen could know or say:
+- *Part 1 system prompt*: eight short rules:
+  1. prefer ls/find/grep/read/write/edit to `shell`, which needs approval;
+  2. one call at a time;
+  3. an array parameter takes a list even for one item;
+  4. how to escape backslashes and quotes in JSON strings (generic examples, not the task's text);
+  5. file text ends with a newline;
+  6. leave optional parameters out;
+  7. don't repeat a failed call;
+  8. put the answer in the reply, not only in the reasoning.
+- *Edit prompts*:
+  - The real path in place of `path/to/file.py`.
+  - The file's line count, its indentation (tabs or spaces) and, where present, lines ending in two spaces.
+  - Each format's rules as numbered steps.
+  - For A and B: "lines left out of the replacement are deleted".
+  - For B and C: "no tools are available".
+  - For C: "every line, never a shortened file".
+  - For E: the `-`/`+` pair for a changed line, and no line numbers after `@@`.
+- *Error messages*:
+  - A wrong path names the right one.
+  - "Appears more than once" says to add the same lines to the replacement.
+  - The patch errors explain the fix.
+  - A search/replace reply with no block gets a reminder instead of ending the conversation (only while nothing has been applied).
+
+The v2 prompts are about 300 tokens longer per request (median prompt 638 → 951 tokens in part 1).
+
+| k2-horizon-3.7b | v1 thinking off | v2 thinking off | v1 thinking on | v2 thinking on |
+|---|---|---|---|---|
+| Part 1 native (of 54) | 43 | 44 | 47 | 48 |
+| Part 2 JSON / `<tool_call>` / `<action>` (of 54) | 40 / 17 / 19 | 40 / 17 / 20 | – | – |
+| A edit tool, end (first reply), of 36 | 36 (35) | 36 (36) | 35 (34) | 34 (33) |
+| **B search/replace** | 7 (1) | **30 (32)** | 16 (13) | **32 (32)** |
+| C whole file | 27 | 29 | 30 | 31 |
+| C: lines dropped / replies changing other lines | 1,199 / 4 | 0 / 2 | 878 / 6 | 4 / 2 |
+| E apply_patch | 3 (3) | 2 (2) | 6 (5) | 4 (4) |
+
+**Search/replace became usable: 14/72 right first time with v1, 64/72 with v2.**
+- The gain comes from the prompt alone. Only one conversation started with a reply that had no block, and the reminder didn't rescue it: all four replies had no block.
+- With the real path in the example, the model wrote the path correctly.
+- With "no whole file, no explanation" and the markers spelled out as required, it wrote blocks instead of fragments, whole files or prose.
+- The 8 first-reply misses:
+  - e2: three. Twice it made only one of the two changes; once its block didn't match.
+  - e6: two, where it dropped the trailing spaces.
+  - e3: two. One reply had no block; one block didn't match.
+  - e5: one block that didn't match, fixed on the next reply.
+- The *end* results (62) are lower than the first replies (64). After "Applied. … do not make it again", k2 sometimes sent more blocks anyway:
+  - in one e5 conversation it sent the reverse block and undid its own correct change;
+  - in two e6 conversations further blocks broke the file.
+- So for B the loop should end once the blocks apply, rather than invite another reply.
+
+**Whole file stopped deleting.** v1 would have dropped 2,077 lines. v2 dropped 4, in one reply. Stating the
+line count and "never only the part that changes" was enough. The remaining C misses are mostly the model's
+reading of the task: in e2 it put the new `"min"` entry after `"max"` instead of after `"mean"` in 5 of 6
+replies with thinking off, in both v1 and v2.
+
+**What instructions did not fix:**
+- *Escaping (t5a): 0/6 and 0/6, as in v1.* Every call still loses one level of escaping in `\"world\"` and `C:\\Users`, and it drops the final newline, despite a rule with examples. The one thing that did fix this in phase 2 was structured output (JSON mode, 6/6), where the server's grammar does the escaping. Either it's beyond this model, or it needs the grammar.
+- *`shell` instead of `ls`*: t6 with thinking off is still 3/6, with `ls -la` through `shell`. Part 2 with JSON still chose `shell` 13 times.
+- *The fallbacks*: the same scores as v1. In plain text the model still writes its own `<ifm|tool_call>` markup.
+- *apply_patch: worse, not better.*
+  - `*** End Patch` is still missing in 28 of 72 first replies.
+  - Shown a patch in the prompt, the model more often wrote the patch as text in its reply instead of calling the tool (20 conversations). Applied from the text, only 1 of those 20 would have been right.
+  - With thinking on, 9 replies ran to the output cap.
+
+**Thinking** made no difference to the v1/v2 comparison above. With thinking on, v2 had more replies that
+reached the output cap: 11 in part 3, against 5 with v1.
+
+**What this means.** The numbers are small: one model, and 6 trials per cell. But the B change is large
+enough to trust: 23/72 → 62/72 at the end, 14 → 64 on the first reply. The C change is too: 2,077 lines dropped → 4. For a small model, how the
+format is explained matters as much as which format is used.
+- A needed no help: its tool schema already says what goes where.
+- B and C needed the instructions.
+- E and the escaping of code inside JSON strings didn't respond to instructions.
+
 ## Comparing the servers
 
 Each server ran a different model, so most differences below are the models', not the servers'. A real
@@ -391,11 +475,12 @@ These effects belong to the servers, not the models:
    - Guard against the lost-context retry. After an "ambiguous" error, two models added context lines to `old_text` but not to `new_text`, which deleted them. Returning the applied diff (or the count of lines removed) in the tool result would make that visible to the model and the user. Flagging an edit that removes lines that were only context would catch it outright.
 2. **Whole file (C): only as the `write` tool, not as the edit format.**
    - The bigger models did well with it (88% overall).
-   - The 3.7–5B model would have deleted 2,077 lines in all by answering with a fragment.
+   - The 3.7–5B model would have deleted 2,077 lines in all by answering with a fragment. With the phase 3 instructions (state the line count, "never only the part that changes") it deleted 4, so this risk is mostly the prompt's. A is still as good and cheaper in output.
    - Two models also changed lines nobody asked about.
    - A `write` that shrinks an existing file sharply deserves a warning in the approval.
-3. **Not B, and not E.**
-   - Search/replace was close to A for the Qwen-family models, but collapsed for the smallest model (placeholder paths, prose, whole files) and for gemma on Ollama.
+3. **Not B as the default, and not E at all.**
+   - With the original prompt, search/replace was close to A for the Qwen-family models, but collapsed for the smallest model (placeholder paths, prose, whole files) and for gemma on Ollama.
+   - With the phase 3 prompt, the smallest model got 64/72 right on the first reply (14/72 before). B is the edit format to keep for a model or server without tool calls, because it needs none. If it is used, apply the blocks and end the turn: inviting another reply let k2 undo or break correct edits.
    - Codex's patch grammar failed for every model: 26% overall and 56% even at 27B.
 4. **A fallback for servers without tool calling: not worth building now.**
    - Every model made native calls correctly at least 80% of the time in at least one thinking setting.
@@ -413,9 +498,19 @@ These effects belong to the servers, not the models:
      - it reaches for `shell` where a file tool is meant;
      - it is not trained for tool use.
    - It is usable with approval on every call, not as a recommended default.
+   - Better instructions (phase 3) didn't change this. Tool calls went from 43 to 44 and from 47 to 48 of 54. The escaping errors (0/6) and the turn to `shell` stayed.
    - This rests on one model per size.
 6. **Thinking: off by default for the agent loop.**
    - It never helped tool calling much.
    - It cost qwen3.5:9b 9 of 54 (answers left in the reasoning, extra exploration).
    - It made no difference for bonsai, and on Ollama gemma it led to output-cap runs.
    - Let the user turn it on per conversation.
+7. **Write the format instructions as carefully as the format is chosen** (phase 3).
+   - For a small model, the prompt decided whether B and C worked at all. What mattered:
+     - the real path instead of a placeholder;
+     - the markers named as required;
+     - "no whole file, no explanation";
+     - "no tools are available";
+     - the file's line count for a whole-file reply.
+   - None of these costs much: about 300 tokens per request.
+   - Error messages should say how to fix the problem, not just name it. The data show no gain from that alone, because the prompts carried the improvement; it is cheap all the same.
