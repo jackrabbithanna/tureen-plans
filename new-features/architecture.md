@@ -132,6 +132,24 @@ The `Tool` class and `ToolResult` shape are those in [Conductor](conductor.md#to
 
 A consumer never gets the whole registry. It gets a **tool set**: the sources and tools chosen for that tab, command or MCP session. `tool_calling.py` keeps its present job of checking definitions and calls and building `role: tool` messages.
 
+#### Small local models
+
+Tool calling and file edits were measured on five models from 3.7B to 27B, on Ollama, LM Studio and OpenRouter ([D1 results](experiments/d1/results.md)). Native tool calling works at these sizes: 87% of calls were right overall, and no reply was malformed JSON. The failures were of judgement, or belonged to the server. What the tool layer and the loop take from it, for every consumer:
+
+| Finding | For Tureen |
+| --- | --- |
+| One model sent a lone string where the schema wants an array, in 13 of its 14 invalid calls. | `tool_calling.py` wraps a lone value into a one-item list where the schema says `array`, before validating. Other repairs are added only when measured. |
+| With thinking on, one model left its final answer in the reasoning and the content empty. | A reply with reasoning, no content and no call is not an answer. The loop asks again once, then reports it. |
+| Thinking never helped tool calling much, cost one model 9 of 54, and on Ollama led to replies that ran to the output cap. | Thinking is off by default for the loop, and a switch per run. |
+| Ollama's parsers act on the model's text: an edit call dropped with no error (an empty reply after tokens were spent), and a request ended with an error because plain text contained the model's own `<tool_call>` tag. | An empty reply with output tokens counted is an error event that names the server, not an empty message. Nothing Tureen writes in a prompt uses a model's own tool markers. |
+| With `think: false`, one model reasoned anyway to the 16,384-token cap; Ollama discarded the text, so six minutes passed and nothing came back. | A run has an output cap per reply and shows tokens arriving even when none are displayed, so a long silence can be seen and stopped. |
+| LM Studio chose the context length itself: 67,584 tokens for one model, 8,192 for another. | Tureen sends no context length to LM Studio today. The loop must know the context a model was loaded with, and say so when a run won't fit, or set it at load time. |
+| A model LM Studio lists as not trained for tool use returned native calls; one listed as trained was the weakest tried. | A server's capability flag says whether calls can be sent, not whether the model manages them. |
+| The two models of 4 to 5B got 72 to 87% of calls right, used `shell` where a file tool was meant, or gave up after an error. Fuller instructions didn't change that. | About 9B at Q4 is the smallest size recommended for the loop. Smaller models stay usable with approval on every call. |
+| A fallback for models without tool calling helped one model, hurt one, and made little difference to a third. | Not built now. If it is later: one JSON action per turn through the server's structured output, and for text a neutral tag. |
+
+What this does not cover: the same model on two servers, llama.cpp and vLLM, files over 400 lines, conversations over six replies, and real tools (results were canned).
+
 ### Policy
 
 Conductor's guardrails become the policy for every consumer. Two things are added to what [Conductor](conductor.md#guardrails) describes:
@@ -277,7 +295,7 @@ What this adds to the provisional route:
 
 - **One protocol, two hostings.** The engine interface is not only an in-process API that could later be exposed; it is designed as the protocol from the start, and the in-process form is that protocol without a socket. Then "embedded" and "daemon" cannot drift.
 - **Attach if present, embed if not.** A command or the window uses a running daemon when there is one and its own engine when there isn't. This answers both conditions above.
-- **The approval channel must be out of the agent's reach.** In OpenHands the server's access key is in a file the agent's own shell can read, so a command the agent runs could call the server and, it appears, answer its own approval prompt. A daemon's socket and secret must be unreachable from inside wherever the agent's commands run. This ties the process model to [containment](os-agent-computer-tools-use.md#containment-and-approval).
+- **The approval channel must be out of the agent's reach.** In OpenHands the server's access key is in a file the agent's own shell can read, so a command the agent runs could call the server and, it appears, answer its own approval prompt. A daemon's socket and secret must be unreachable from inside wherever the agent's commands run. This ties the process model to [containment](os-agent-computer-tools-use.md#containment-and-approval). It was then measured ([D2 results](experiments/d2/results.md)): a bubblewrap sandbox with the network off still reaches every socket in the runtime folder, the session bus among them, unless `/run` is hidden from it. With `/run` hidden, a socket there is out of reach. Where commands run with no sandbox ("ask by rule", or a Flatpak with host access), nothing hides the socket, and the secret is the only guard.
 - **What a daemon costs in practice.** Clients inherit the environment the daemon started with, not their own (Codex documents this). Restarting it interrupts running work. Anything scheduled must run in exactly one process: goose starts a scheduler in each desktop server it spawns and nothing was found that stops duplicates. The window and the daemon must check each other's version.
 - **Local hardening, where a socket is used.** A Unix socket in a directory only the user can enter, in preference to a TCP port; a secret passed by environment, never on the command line; a readiness check; terminate, then kill.
 

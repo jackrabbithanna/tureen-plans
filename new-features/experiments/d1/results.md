@@ -569,7 +569,7 @@ These effects belong to the servers, not the models:
    - For models of 4–5B, B with these instructions is the safest format seen here. Tureen could make the edit format a per-model setting, with A as the default. B is the edit format to keep for a model or server without tool calls, because it needs none. If it is used, apply the blocks and end the turn: inviting another reply let k2 undo or break correct edits.
    - Codex's patch grammar failed for every model: 21% overall, 56% even at 27B, and 0 of 144 for gemma-4-e2b.
 4. **A fallback for servers without tool calling: not worth building now.**
-   - Every model made native calls correctly at least 80% of the time in at least one thinking setting.
+   - Four of the five models made native calls correctly at least 80% of the time in at least one thinking setting. gemma-4-e2b (phase 4) got 72–78% in every condition, and the fallbacks didn't help it either.
    - Where native calls fell short, the causes were thinking (qwen) and escaping and `shell` (k2). The fallbacks fixed the first (qwen: JSON 47, neutral text 53 of 54) and made the second worse (k2: 40 and 19).
    - If one is built later:
      - Prefer one JSON action per turn through `format` / `response_format`: the server enforces it and it is one shape for every server.

@@ -63,7 +63,7 @@ What follows was learned from its source (`~/repos/inference`, read only), its d
 - **Cost class.** Local, free. In the [policy](architecture.md#policy) it is `local`, never `paid`.
 - **Busy models.** One machine, several models: the existing `ModelUseRegistry` treats it as one host.
 
-**In the other plans.** Nothing changes shape. The agent loop, the command line and the MCP server see it as a host like any other. Two things are worth noting: the catalogue's `tools` capability is the first source Tureen has that says *in advance* whether a local model can call tools, which the [measurement in D1](open-questions-before-development.md#d-things-to-measure) should check against what the models actually do; and through Tureen's MCP server, another agent could use Ubuntu's local models with Tureen's limits and approvals around them.
+**In the other plans.** Nothing changes shape. The agent loop, the command line and the MCP server see it as a host like any other. Two things are worth noting: the catalogue's `tools` capability is the first source Tureen has that says *in advance* whether a local model can call tools, which is to be checked against what the models actually do. [D1](experiments/d1/results.md) did not run through Inference Manager, but it found LM Studio's equivalent flag a poor guide: a model listed as not trained for tool use returned correct native calls, and one listed as trained was the weakest tried. So the flag says a call can be sent, not that it will be good; and through Tureen's MCP server, another agent could use Ubuntu's local models with Tureen's limits and approvals around them.
 
 ### Installing providers
 

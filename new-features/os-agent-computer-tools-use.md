@@ -40,9 +40,49 @@ How a model states a change to a file is a design choice with evidence behind it
 | **D. By model** | A as the default; B or C for models marked as needing it. | Each model gets the form it manages. | A setting per model to maintain. Aider keeps some eight hundred entries. |
 | **E. A patch** | One tool call holding a patch in a small fixed grammar: for each file, add, delete or update, with context lines and `+`/`-` lines. Codex's `apply_patch`. | Several files and several changes in one approved step. No line numbers to get wrong. | A format models must have learned; Codex added leniency for one model that wrapped it wrongly. Still text inside a JSON string. |
 
-Provisional: **A, with tolerant matching and good failure messages, measured against local models before B or C is added.** `write` already gives a model the whole-file route. Whatever the format, matching follows aider's rule: a fixed ladder of exact steps (the text as given; blank lines at the ends ignored; a uniform shift in indentation), never the closest match by similarity. Codex's ladder is the same idea (exact; ignoring trailing spaces; ignoring leading and trailing spaces; odd Unicode quotes and dashes read as plain ones), and goose matches exactly and puts its effort into the failure message. A step that tolerates a difference changes only the lines matched, not the rest of the file.
+Provisional: **A as the default, with tolerant matching and good failure messages; B kept as a per-model alternative; C only as the `write` tool; E not at all.** This was "A, to be measured" until the measurement was made (below). Whatever the format, matching follows aider's rule: a fixed ladder of exact steps (the text as given; blank lines at the ends ignored; a uniform shift in indentation), never the closest match by similarity. Codex's ladder is the same idea (exact; ignoring trailing spaces; ignoring leading and trailing spaces; odd Unicode quotes and dashes read as plain ones), and goose matches exactly and puts its effort into the failure message. A step that tolerates a difference changes only the lines matched, not the rest of the file.
 
 A failed edit tells the model what would help: the nearest real lines from the file, whether the new text is already there, which other edits in the turn did apply. After three failed attempts on one edit the run stops and asks.
+
+#### What was measured
+
+Formats A, B, C and E were run on five models (3.7B to 27B) on Ollama, LM Studio and OpenRouter, on 2026-11-25 and 26: six edit tasks, six trials each, with thinking off and on. The full account is in [D1 results](experiments/d1/results.md). The numbers are small, good enough to tell "nearly always" from "about half" from "rarely", and no finer. Correct files of 72 per model, with the original prompts:
+
+| Model | A edit tool | B search/replace | C whole file | E patch |
+| --- | --- | --- | --- | --- |
+| qwen3.5:9b (Ollama) | **69** | 63 | 63 | 24 |
+| gemma4:12b (Ollama) | 50 | 39 | **63** | 1 |
+| k2-horizon-3.7b (LM Studio) | **71** | 23 | 57 | 9 |
+| bonsai-2-27b (OpenRouter) | **71** | 68 | 69 | 40 |
+| gemma-4-e2b (LM Studio) | 33 | 26 | **55** | 0 |
+
+What it says about each format:
+
+- **A is the default.** Best or joint best for three of the five, and its failures are mostly recoverable: a short `old` that occurs several times, fixed on the next reply once the message says so. Aider's worry about code inside JSON strings showed almost only in one model (k2-horizon-3.7b, 11 of 12 calls), and when writing a file through `write`, not when editing.
+- **A's two real dangers.** Some models can't recover: gemma-4-e2b never made an ambiguous `old` unique when told (0 of 24), and sometimes claimed a success it hadn't had. And the retry after "appears more than once" can delete lines: two models added context lines to `old` but not to `new`, the edit then matched exactly, and the context was removed. No ladder catches that, because the edit applied as written.
+- **B depends on how it is explained.** With a plain prompt it collapsed on the two smallest models (a placeholder path copied from the example, prose, whole files). With fuller instructions (the real path, the markers named as required, "no whole file, no explanation", "no tools are available") it rose from 23 to 62 of 72 for k2-horizon-3.7b and from 26 to 65 for gemma-4-e2b, the best format either had. It needs no tool calling, so it is also the format for a model or server without it.
+- **C deletes and rewrites.** The smallest models returned fragments of the 400-line file: 2,077 lines would have been lost by one model, 706 by another. Stating the line count and "every line, never a shortened file" brought both to nearly none. Models also changed lines nobody asked about. Files longer than 400 lines were not tried.
+- **E is not usable**, at any size tried: 21% overall, 56% at 27B, 0 of 144 for gemma-4-e2b. The models write unified-diff headers and leave out the end marker.
+- **The ladder does little.** Exact matching carried 96% of the edits that matched. The indentation rung was needed six times, on tab-indented code; the five in the first phase all ended with the file right. The trailing-whitespace rung matched only lines whose trailing spaces the model had itself dropped, so the match was right and the result still lost them. Blank lines at the ends were never needed.
+
+What the design takes from it:
+
+- **The result of `edit` shows what changed.** The applied diff, or at least the number of lines removed and added, goes back to the model and into the timeline. An edit that removes lines which appear in `old` only as context around the change is flagged before it is applied.
+- **A `write` that shrinks an existing file sharply says so** in its approval.
+- **The edit format is a setting per model, A by default.** B for a model that does better with it or has no tool calling. This is option D with two entries, not aider's eight hundred. When B is used, the blocks are applied and the turn ends: invited to reply again, one model undid or broke its own correct edits.
+- **The instructions are part of the format.** They carry the real path, the file's line count and indentation, and each rule as a numbered step. About 300 tokens per request, and for a small model they decided whether B and C worked at all.
+- **Error messages say how to fix the problem.** "Appears more than once: add the same lines to the replacement as well", not only "ambiguous".
+- **The trailing-whitespace rung is kept only if it restores what it tolerated**, by carrying the file's own trailing spaces over to the replacement line where the model's line is otherwise the same. Otherwise it reports a match that damages the file.
+
+### Small models
+
+The same measurement covered tool calling itself, on nine tasks with the seven tools above ([D1 results](experiments/d1/results.md)).
+
+- **About 9B at Q4 is the smallest size recommended for the loop.** qwen3.5:9b with thinking off got 52 of 54 calls right and 35 of 36 edits. The two models of 4 to 5B got 42 to 47 of 54 with the original prompts, and fuller instructions didn't raise that.
+- **The failures are of judgement, not form.** No reply in any phase was invalid JSON. What went wrong: `shell` used where `ls` or `find` was meant, which costs an approval each time; giving up after "no such file" and asking the user; one level of escaping lost when writing code through a JSON string; a string sent where the schema wants a list.
+- **A smaller model is usable with approval on every call**, and is not offered as a default.
+
+What the design takes from it is in [Architecture: Small local models](architecture.md#small-local-models), since it applies to every consumer of tools, not only this one.
 
 ### Working folder
 
@@ -97,15 +137,68 @@ Details worth taking from Codex:
 - **No silent weakening.** Whether the sandbox works is tested at start-up. If it doesn't, the user is told and the mode is "ask by rule"; a command is never run unsandboxed in place of sandboxed without saying so.
 - **Reading a command line.** Only a script made of plain words joined by `&&`, `||`, `;` and `|` is checked piece by piece against rules. Anything with a redirection, a substitution, a variable assignment or a here-document is treated as one unknown command, which asks.
 - **"Always allow" is never offered for an interpreter or a shell** (`bash -c`, `python`, `node -e`, `env`, `git` alone), since such a prefix allows anything.
-- **Edits inside the working folders run without asking but still inside the sandbox**, because a hard link can make a path inside the folder point outside it.
+- **Edits inside the working folders run without asking but still inside the sandbox**, because a hard link can make a path inside the folder point outside it. The measurement below showed the sandbox alone doesn't close this: a hard link that already exists is written straight through.
 - **One path for every tool:** approve, run contained, and on a likely refusal offer once to run outside.
 
-For a Flatpak build, bubblewrap can't be started from inside the sandbox; whether `flatpak-spawn --sandbox` gives an equivalent inner sandbox has to be checked. See [Flatpak options](#flatpak-options).
+For a Flatpak build, bubblewrap can't be started from inside the sandbox (confirmed below); whether `flatpak-spawn --sandbox` gives an equivalent inner sandbox has to be checked. See [Flatpak options](#flatpak-options).
+
+#### What was measured about the sandbox
+
+Whether bubblewrap starts, and whether the profile above is a boundary, was measured on 2026-11-27 on Ubuntu 26.04.1 with GNOME 50 ([D2 results](experiments/d2/results.md)). It is one machine, a Raspberry Pi. Nothing here is known for another distribution, an x86 machine, or Ubuntu's generic kernel.
+
+**It starts, with no step by the user, from one path only.**
+
+| Way of starting | Result |
+| --- | --- |
+| The distribution's `/usr/bin/bwrap`, from any Python (the system's, a venv, a copy elsewhere) | starts |
+| A copy of the bwrap binary anywhere else | refused by AppArmor |
+| A user namespace made without bwrap (`unshare`, `os.unshare`) | created, but with no capabilities, so useless |
+| bwrap inside the sandbox | refused |
+| Inside the Flatpak, the runtime's bwrap or the host's | refused, by Flatpak's own system-call filter |
+
+Ubuntu's restriction on user namespaces is on. bwrap works because the `apparmor` package ships a profile for the exact path `/usr/bin/bwrap`. bubblewrap itself is on every GNOME desktop: the portal, Flatpak and the image loaders depend on it. So a Meson install or a `.deb` needs nothing more than the `bubblewrap` package, and Tureen must never ship or copy its own bwrap, as Codex does for a fallback. A snap of Tureen was not tested.
+
+**The profile as first written was not a boundary.** It held for writes, `.git`, the network, outside processes and stopping. It did not hold for three things:
+
+| Gap | What happened | What closes it |
+| --- | --- | --- |
+| Every Unix socket on the machine was reachable: the session bus, Wayland, the keyring, the system bus, systemd, polkit, snapd. Turning the network off does nothing for a socket that is a file. | Through the session bus, `systemd-run --user` ran a command outside the sandbox. A future daemon's socket in the runtime folder would have been in reach too. | `--tmpfs /run` |
+| The whole home folder was readable: `~/.ssh`, `~/.gnupg`, the keyrings, `~/.config`, shell history. | Any of it could be read and, with the network allowed, sent. | `--tmpfs $HOME`, with the working folders bound back in |
+| A hard link in the working folder to a file outside it, made before the run. | A write through it changed the file outside. A command can't make a new one, but pnpm's `node_modules` are exactly this, linked into a store shared by every project. | Nothing in bwrap. Before a run, find files with more than one link and bind each read-only, or warn. Not yet tried. |
+
+Reading from Codex's source, not from running it, its default Linux sandbox has the first two gaps as well.
+
+**The profile now proposed**, in this order, since a tmpfs must come before the binds that re-open paths inside it:
+
+`--ro-bind / /` · `--dev /dev` · `--proc /proc` · `--tmpfs /tmp` · `--tmpfs /run` · `--tmpfs $HOME` · `--bind` each working folder · `--ro-bind` each protected path (`.git`, Tureen's settings folder, hard-linked files) · `--unshare-user --unshare-pid --unshare-net --unshare-ipc` · `--new-session` · `--die-with-parent` · `--cap-drop ALL` · `--chdir` the working folder
+
+It differs from Codex's in three ways: a private `/tmp` where Codex makes the real one writable, `/run` hidden, and the home folder hidden by default. It has no system-call filter. With the network namespace private and `/run` hidden there is nothing left for one to block, and bwrap's filter needs a compiled program that Python's standard library can't make.
+
+**What it costs the user.**
+
+- **Git commands that write are refused.** With `.git` read-only, `commit`, `add`, `checkout`, `stash` and `fetch` fail inside the sandbox and need the approval to run outside. For an agent working on code that is many prompts. Codex accepts the same. Whether to protect only `.git/hooks` and `.git/config`, which is where a command can plant something that runs later, is an open question below.
+- **Tools installed under the home folder disappear** with it: `~/.local/bin`, rustup, nvm, pyenv, deno, go. So do `~/.gitconfig` and the package caches. Hiding the home folder is therefore a setting, on by default, and the folders a project needs can be bound back read-only.
+- **About 9 ms per command** on a Raspberry Pi, against under 1 ms without. Nothing beside a model's turn.
+
+**Telling a refusal from a failure**, which decides when "run outside?" is offered:
+
+| Kind of refusal | What the command says | How sure |
+| --- | --- | --- |
+| Write to a read-only path | `Read-only file system`, from every program tried | Near certain. Almost nothing else on a desktop gives this error. |
+| Network | Usually a failed name lookup. `pip` reports "no matching distribution" and `wget -q` nothing at all. | Fair |
+| A device or a hidden path | `No such file or directory` | Can't be told from a file that is really missing |
+| A sandbox inside the sandbox | bwrap blames the kernel; the cause is AppArmor | Recognisable by the text |
+
+**Stopping depends on the sandbox.** With `--unshare-pid`, killing bwrap ended every process inside, including one that had called `setsid`. Without the sandbox, that process survived the kill of the process group and kept the output pipe open, so a reader waiting for end of file waited for ever. Two rules for [Commands](#commands) follow: after a kill, never wait for end of file; and "ask by rule" mode needs its own way to end everything a command started, such as a scope from `systemd-run --user --scope`.
+
+**The start-up check** is the real profile, with the real working folder, running `true`: about 9 ms, and it can't pass while real calls fail. The causes of failure are told apart by what the system says, not by bwrap's message, which is different for the same refusal depending on the arguments: a Flatpak (`/.flatpak-info`), bwrap not installed, user namespaces switched off (sysctl), AppArmor refusing this path (the sysctl is on and no profile names the path), or something else. Each has its own sentence for the user, in the results. Only the first, second and fourth were exercised.
+
+**Not measured:** any other machine; a snap; the profile with the network allowed (hiding `/run` also hides the file `/etc/resolv.conf` points to on Ubuntu, so name lookups probably need it bound back in); the hard-link remedy and its cost on a real pnpm project; protecting a path that doesn't exist yet.
 
 ### Commands
 
 - Started with `Gio.Subprocess` in the working folder, with no terminal and no input.
-- A time limit per call (default two minutes). Stop and timeout end the whole process group.
+- A time limit per call (default two minutes). Stop and timeout end the whole process group. Inside the sandbox that ends everything; outside it a process that left the group survives and holds the output open (see [What was measured](#what-was-measured-about-the-sandbox)), so the runner never waits for end of file after a kill.
 - The environment is the user's, less anything Tureen holds as a secret.
 - Long output is cut to its first and last lines for the model. The whole output is kept as an `output#n` artifact that `read` can page through.
 
@@ -236,8 +329,12 @@ Phase 1 needs steps 1, 2 and 4 of the [build order](architecture.md#build-order)
 ## Open questions
 
 - **One section or two.** Is the agent a Conductor tab with the OS tools switched on, or an **Agent** section with its own history and defaults? The engine is the same either way.
-- **Local models.** How well do the models people run in Ollama and LM Studio manage `edit`, which needs exact text? To be measured in phase 1; a line-range edit may be needed as a fallback.
+- **Local models.** Measured; see [What was measured](#what-was-measured). What is left open: whether the edit format is chosen per model by the user, by a list Tureen ships, or by watching a model fail with A and offering B. Long files (over 400 lines) and long conversations were not measured.
 - **Long runs.** When the conversation outgrows the model's context, is it cut, summarised, or stopped with a message?
 - **Secrets in files.** `read` on `~/.ssh` or an `.env` file sends its content to the host, which may be a paid outside service. Should some paths always ask, even inside the working folder?
 - **Version control.** Should the agent refuse to edit a folder with uncommitted changes unless told to, so that revert is always possible with git?
+- **Git inside the sandbox.** Is all of `.git` read-only, so every commit, add and checkout asks to run outside, or only `.git/hooks` and `.git/config`? The first is Codex's and is simple to state. The second is far fewer prompts and needs a careful list of what in `.git` can make something run later.
+- **The home folder.** Hidden by default in the sandbox, with folders bound back for the tools a project needs. Who works out which folders: the user, per working folder, or Tureen from `PATH`?
+- **Hard links.** Bind each file with more than one link read-only before a run, or warn and let the user decide? A pnpm project may have tens of thousands.
+- **Other systems.** Containment is measured on Ubuntu 26.04 only. Which other distributions are checked before it is relied on, and is a snap of Tureen among them?
 - **Which Flatpak option, and which [build or reuse](#build-or-reuse) option.**

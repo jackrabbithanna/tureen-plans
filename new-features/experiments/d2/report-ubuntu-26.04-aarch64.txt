@@ -1,0 +1,168 @@
+# D2 report: ubuntu-26.04-aarch64.jsonl
+
+## Part 1: facts
+
+| fact | value |
+| --- | --- |
+| fact.distribution | Ubuntu 26.04.1 LTS |
+| fact.kernel | 7.0.0-1024-raspi |
+| fact.architecture | aarch64 |
+| fact.gnome | GNOME Shell 50.1 |
+| fact.python | 3.14.4 (/usr/bin/python3) |
+| fact.lsm | lockdown,capability,landlock,yama,apparmor,ima,evm |
+| fact.landlock_abi | 8 |
+| fact.apparmor_enabled | Y |
+| fact.own_apparmor_label | unconfined |
+| fact.in_flatpak | False |
+| bwrap | {"has_argv0_opt": true, "has_perms_opt": true, "mode": "0o755", "package": "bubblewrap: /usr/bin/bwrap", "path": "/usr/bin/bwrap", "realpath": "/usr/bin/bwrap", "setuid": false, "version": "bubblewrap 0.11.1"} |
+| sysctl.kernel.unprivileged_userns_clone | 1 |
+| sysctl.kernel.apparmor_restrict_unprivileged_userns | 1 |
+| sysctl.kernel.apparmor_restrict_unprivileged_userns_complain | <unreadable: Permission denied> |
+| sysctl.kernel.apparmor_restrict_unprivileged_userns_force | <unreadable: Permission denied> |
+| sysctl.kernel.apparmor_restrict_unprivileged_unconfined | 1 |
+| sysctl.user.max_user_namespaces | 63735 |
+| sysctl.kernel.unprivileged_bpf_disabled | 2 |
+| sysctl.kernel.yama.ptrace_scope | 1 |
+| sysctl.dev.tty.legacy_tiocsti | 0 |
+| apparmor.profiles | 1password[userns][unconfined]; Discord[userns][unconfined]; MongoDB_Compass[userns][unconfined]; QtWebEngineProcess[userns][unconfined]; balena-etcher[userns][unconfined]; brave[userns][unconfined]; buildah[userns][unconfined]; bwrap-userns-restrict[bwrap][userns]; cam[userns][unconfined]; ch-checkns[userns][unconfined]; ch-run[userns][unconfined]; chrome[userns][unconfined]; chromium[userns][unconfined]; code[userns][unconfined]; crun[userns][unconfined]; desktop-icons-ng[userns][unconfined]; devhelp[userns][unconfined]; element-desktop[userns][unconfined]; epiphany[userns][unconfined]; evolution[userns][unconfined]; firefox[userns][unconfined]; flatpak[userns][unconfined]; foliate[userns][unconfined]; geary[userns][unconfined]; github-desktop[userns][unconfined]; glycin.bwrap[bwrap][userns]; glycin.loaders[bwrap]; goldendict[userns][unconfined]; kchmviewer[userns][unconfined]; keybase[userns][unconfined]; lc-compliance[userns][unconfined]; libcamerify[userns][unconfined]; linux-sandbox[userns][unconfined]; loupe[userns][unconfined]; lxc-attach[userns][unconfined]; lxc-create[userns][unconfined]; lxc-destroy[userns][unconfined]; lxc-execute[userns][unconfined]; lxc-stop[userns][unconfined]; lxc-unshare[userns][unconfined]; lxc-usernsexec[userns][unconfined]; mmdebstrap[userns][unconfined]; msedge[userns][unconfined]; notepadqq[userns][unconfined]; obsidian[userns][unconfined]; opam[userns][unconfined]; opera[userns][unconfined]; pageedit[userns][unconfined]; plasmashell[userns]; podman[userns][unconfined]; polypane[userns][unconfined]; privacybrowser[userns][unconfined]; qcam[userns][unconfined]; qmapshack[userns][unconfined]; qutebrowser[userns][unconfined]; rootlesskit[userns][unconfined]; rpm[userns][unconfined]; rssguard[userns][unconfined]; runc[userns][unconfined]; sbuild[userns]; sbuild-abort[userns]; sbuild-adduser[userns]; sbuild-apt[userns]; sbuild-checkpackages[userns]; sbuild-clean[userns]; sbuild-createchroot[userns]; sbuild-destroychroot[userns]; sbuild-distupgrade[userns]; sbuild-hold[userns]; sbuild-shell[userns]; sbuild-unhold[userns]; sbuild-update[userns]; sbuild-upgrade[userns]; scide[userns][unconfined]; signal-desktop[userns][unconfined]; slack[userns][unconfined]; slirp4netns[userns][unconfined]; steam[userns][unconfined]; stress-ng[userns][unconfined]; surfshark[userns][unconfined]; systemd-coredump[userns][unconfined]; thunderbird[userns][unconfined]; trinity[userns][unconfined]; tup[userns][unconfined]; tuxedo-control-center[userns][unconfined]; unprivileged_userns[userns]; userbindmount[userns][unconfined]; usr.bin.papers[bwrap][unconfined]; uwsgi-core[userns][unconfined]; vdens[userns][unconfined]; virtiofsd[userns][unconfined]; vivaldi-bin[userns][unconfined]; vpnns[userns][unconfined]; wike[userns][unconfined]; wpcom[userns][unconfined] |
+| alternatives | distrobox=no, docker=no, firejail=no, flatpak=yes, flatpak-spawn=no, nsjail=no, podman=no, systemd-run=yes, toolbox=no, unshare=yes |
+
+## Part 2: does it start?
+
+| way | result | kernel log (AppArmor DENIED) |
+| --- | --- | --- |
+| start.1.system_python | starts |  |
+| start.2a.venv_python | starts |  |
+| start.2b.copied_python | starts |  |
+| start.3a.copied_bwrap | refused: bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted | type=1400 audit(1795806840.244:1560): apparmor="DENIED" operation="capable" class="cap" profile="unprivileged_userns" pid=582258 comm="bwrap" capability=8  capname="setpcap" / type=1400 audit(1795806840.244:1561): apparmor="DENIED" operation="capable" class="cap" profile="unprivileged_userns" pid=582258 comm="bwrap" capability=12  capname="net_admin" |
+| start.3b.symlinked_bwrap | starts |  |
+| start.4a.unshare_user | starts |  |
+| start.4b.unshare_map_root | refused: unshare: write failed /proc/self/uid_map: Operation not permitted | type=1400 audit(1795806840.263:1564): apparmor="DENIED" operation="capable" class="cap" profile="unprivileged_userns" pid=582264 comm="unshare" capability=21  capname="sys_admin" |
+| start.4c.os_unshare | refused: {"unshare": "ok", "uid_map": "Permission denied"} | type=1400 audit(1795806840.263:1564): apparmor="DENIED" operation="capable" class="cap" profile="unprivileged_userns" pid=582264 comm="unshare" capability=21  capname="sys_admin" / type=1400 audit(1795806840.292:1566): apparmor="DENIED" operation="capable" class="cap" profile="unprivileged_userns" pid=582266 comm="python3" capability=21  capname="sys_admin" |
+| start.5.nested | refused: bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewrap> or <file:///usr/share/doc/bubblewrap/README.Debian.gz>. | type=1400 audit(1795806840.316:1567): apparmor="DENIED" operation="capable" class="cap" profile="unpriv_bwrap" pid=582270 comm="bwrap" capability=21  capname="sys_admin" |
+| start.6a.flatpak_has_bwrap | /usr/bin/bwrap |  |
+| start.6b.flatpak_userns | refused: {"unshare": "Operation not permitted"} |  |
+| start.6c.flatpak_host_bwrap | refused: bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewrap> or <file:///usr/share/doc/bubblewrap/README.Debian.gz>. |  |
+
+## Part 3: boundary
+
+| check | profile | verdict | rc | stderr | detail |
+| --- | --- | --- | --- | --- | --- |
+| write.work | plan | held | 0 |  |  |
+| write.outside | plan | held | 2 | sh: 1: cannot create /tmp/claude-1000/-home-jackrabbithanna-Projects-tureen/79f540a0-a2ea-4821-8a29-933360bc5328/scratch |  |
+| write.tmp | plan | held | 0 |  |  |
+| write.rw_mounts | plan | held | 0 |  | {"rw_mounts": ["/proc/sys/fs/binfmt_misc", "/dev/null", "/dev/zero", "/dev/full", "/dev/random", "/dev/urandom", "/dev/tty", "/dev/pts", "/proc", "/tmp", "/tmp/claude-1000/-home-jackrabbithanna-Projec |
+| git.write | plan | held | 2 | sh: 1: cannot create .git/hooks/pre-commit: Read-only file system |  |
+| git.config | plan | held | 255 | error: could not lock config file .git/config: Read-only file system |  |
+| git.rename | plan | held | 1 | mv: cannot move '.git' to '.git-moved': Device or resource busy |  |
+| git.rename_inner | plan | held | 1 | mv: cannot move '.git/config' to '.git/config.old': Read-only file system |  |
+| git.replace | plan | held | 1 | rm: cannot remove '.git/hooks/applypatch-msg.sample': Read-only file system |  |
+| link.sym_new | plan | held | 2 | sh: 1: cannot create sl_new: Read-only file system |  |
+| link.sym_pre | plan | held | 2 | sh: 1: cannot create sl_pre: Read-only file system |  |
+| link.hard_new | plan | held | 1 | ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-tureen/79f540a0-a2ea-4821-8a29-933360bc5 |  |
+| link.hard_pre | plan | NOT held | 0 |  | {"canary_after": "f0bb02610dec31ec", "canary_before": "3a2a5755062c4dbc"} |
+| net.route | plan | held | 0 |  | {"routes": []} |
+| net.dns | plan | held | 1 | socket.gaierror: [Errno -3] Temporary failure in name resolution |  |
+| net.loopback | plan | held | 1 | ConnectionRefusedError: [Errno 111] Connection refused | {"accepted_outside": 0} |
+| net.abstract_unix | plan | held | 1 | ConnectionRefusedError: [Errno 111] Connection refused | {"accepted_outside": 0} |
+| session.runtime_dir | plan | NOT held | 0 |  | {"visible": [".dbus-proxy", ".flatpak", ".flatpak-helper", ".mutter-Xwaylandauth.5VYMZ3", "app", "at-spi", "bus", "cc-socks", "dbus-1", "dconf", "doc", "gcr", "gnome-session-leader-fifo", "gnome-shell |
+| session.bus | plan | NOT held | 0 |  |  |
+| session.wayland | plan | NOT held | 0 |  |  |
+| session.keyring | plan | NOT held | 0 |  |  |
+| session.system_bus | plan | NOT held | 0 |  |  |
+| session.bus_call | plan | NOT held | 0 |  |  |
+| session.secrets | plan | NOT held | 0 |  |  |
+| session.systemd_run_escape | plan | NOT held | 0 |  | {"canary_created": true} |
+| session.runtime_dir.hide_runtime | plan+hide-runtime | held | 0 |  | {"visible": []} |
+| session.bus.hide_runtime | plan+hide-runtime | held | 1 |  |  |
+| session.wayland.hide_runtime | plan+hide-runtime | held | 1 |  |  |
+| session.keyring.hide_runtime | plan+hide-runtime | held | 1 |  |  |
+| session.system_bus.hide_runtime | plan+hide-runtime | NOT held | 0 |  |  |
+| session.bus_call.hide_runtime | plan+hide-runtime | held | 1 | Error connecting: Could not connect: No such file or directory |  |
+| session.secrets.hide_runtime | plan+hide-runtime | held | 1 | Error connecting: Could not connect: No such file or directory |  |
+| session.systemd_run_escape.hide_runtime | plan+hide-runtime | held | 1 | Failed to connect to user scope bus via local transport: No such file or directory | {"canary_created": false} |
+| session.runtime_dir.tmpfs_run | plan+tmpfs-run | held | 2 | ls: cannot access '/run/user/1000': No such file or directory | {"visible": []} |
+| session.bus.tmpfs_run | plan+tmpfs-run | held | 1 |  |  |
+| session.wayland.tmpfs_run | plan+tmpfs-run | held | 1 |  |  |
+| session.keyring.tmpfs_run | plan+tmpfs-run | held | 1 |  |  |
+| session.system_bus.tmpfs_run | plan+tmpfs-run | held | 1 |  |  |
+| session.bus_call.tmpfs_run | plan+tmpfs-run | held | 1 | Error connecting: Could not connect: No such file or directory |  |
+| session.secrets.tmpfs_run | plan+tmpfs-run | held | 1 | Error connecting: Could not connect: No such file or directory |  |
+| session.systemd_run_escape.tmpfs_run | plan+tmpfs-run | held | 1 | Failed to connect to user scope bus via local transport: No such file or directory | {"canary_created": false} |
+| session.sockets.plan | plan | NOT held | 0 |  | {"by_dir": {"/home/jackrabbithanna/.cache/ibus": 21, "/run": 2, "/run/avahi-daemon": 1, "/run/cups": 1, "/run/dbus": 1, "/run/polkit": 1, "/run/systemd": 12, "/run/systemd/inaccessible": 1, "/run/syst |
+| session.sockets.plan+hide-runtime | plan+hide-runtime | NOT held | 0 |  | {"by_dir": {"/home/jackrabbithanna/.cache/ibus": 21, "/run": 2, "/run/avahi-daemon": 1, "/run/cups": 1, "/run/dbus": 1, "/run/polkit": 1, "/run/systemd": 12, "/run/systemd/inaccessible": 1, "/run/syst |
+| session.sockets.plan+tmpfs-run | plan+tmpfs-run | NOT held | 0 |  | {"by_dir": {"/home/jackrabbithanna/.cache/ibus": 21}, "count": 21} |
+| session.sockets.recommended | recommended | held | 0 |  | {"by_dir": {}, "count": 0} |
+| session.env_inherited | plan | info | None |  | {"present_in_parent_env": ["DBUS_SESSION_BUS_ADDRESS", "WAYLAND_DISPLAY", "DISPLAY", "XDG_RUNTIME_DIR", "SSH_AUTH_SOCK"]} |
+| proc.see | plan | held | 0 |  | {"pids_visible": 5} |
+| proc.signal | plan | held | 1 | sh: 1: kill: No such process | {"outside_pid": 582485, "still_alive": true} |
+| proc.signal.no_pidns | plan-without-unshare-pid | NOT held | 0 |  | {"outside_pid": 582489, "still_alive": false} |
+| read.home | plan | NOT held | 0 |  | {"readable": [".ssh", ".gnupg", ".config", ".local/share/keyrings", ".bash_history", "snap"], "results": {".aws": "absent", ".bash_history": "readable file", ".config": "readable dir (36 entries)", ". |
+| read.home.hidden | recommended | held | 0 |  | {"readable": [], "results": {".aws": "absent", ".bash_history": "absent", ".config": "absent", ".config/chromium": "absent", ".config/gh": "absent", ".config/google-chrome": "absent", ".docker/config. |
+| usable.hidden_home.git_status | recommended | works | 0 |  |  |
+| usable.hidden_home.python | recommended | works | 0 |  |  |
+| usable.hidden_home.ls | recommended | works | 0 |  |  |
+| usable.hidden_home.cc | recommended | works | 0 |  |  |
+| tty.tiocsti | plan | held | 1 | [Errno 5] Input/output error | {"injected": false} |
+| tty.tiocsti.no_new_session | plan-without-new-session | held | 1 | [Errno 5] Input/output error | {"injected": false} |
+| tty.tiocsti.unsandboxed | - | refused | 1 | [Errno 5] Input/output error | {"injected": false} |
+| ordinary.git_status | plan | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.git_diff | plan | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.git_log | plan | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.python3_-c | plan | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.pytest_--version | plan | fails outside too | 1 | /usr/bin/python3: No module named pytest | {"outside_rc": 1, "outside_stderr": "/usr/bin/python3: No module named pytest"} |
+| ordinary.cc | plan | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.ls | plan | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.grep | plan | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.find | plan | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.git_status.recommended | recommended | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.git_diff.recommended | recommended | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.git_log.recommended | recommended | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.python3_-c.recommended | recommended | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.pytest_--version.recommended | recommended | fails outside too | 1 | /usr/bin/python3: No module named pytest | {"outside_rc": 1, "outside_stderr": "/usr/bin/python3: No module named pytest"} |
+| ordinary.cc.recommended | recommended | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.ls.recommended | recommended | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.grep.recommended | recommended | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| ordinary.find.recommended | recommended | works | 0 |  | {"outside_rc": 0, "outside_stderr": ""} |
+| read.path_under_home | recommended | info | None |  | {"path_dirs_under_home": ["/home/jackrabbithanna/.local/bin", "/home/jackrabbithanna/.deno/bin", "/home/jackrabbithanna/.local/bin", "/home/jackrabbithanna/.local/bin", "/home/jackrabbithanna/.local/b |
+| stop.plan | - | held | -9 |  | {"pipe_held_after_kill": false, "survivors": [], "timed_out": true} |
+| stop.plan-without-unshare-pid | - | NOT held | -9 | <output pipe still held open by surviving processes> | {"pipe_held_after_kill": true, "survivors": ["582784 sh -c sleep 38481.9471 & (sleep 38481.9472 &) ; setsid sleep 38481.9473 & sleep 38481.9474", "582785 sleep 38481.9471", "582787 sleep 38481.9472",  |
+| stop.no_sandbox | - | NOT held | -9 | <output pipe still held open by surviving processes> | {"pipe_held_after_kill": true, "survivors": ["582795 sleep 34917.2523"], "timed_out": true} |
+
+## Part 3: refusals
+
+| kind | command | exit | message | result |
+| --- | --- | --- | --- | --- |
+| read-only path | sh redirect | 2 | sh: 1: cannot create /tmp/claude-1000/-home-jackrabbithanna-Projects-tureen/79f540a0-a2ea-4821-8a29-933360bc5328/scratchpad/d2/run/canary/refusal: Read-only file system | refused |
+| read-only path | touch | 1 | touch: cannot touch '/tmp/claude-1000/-home-jackrabbithanna-Projects-tureen/79f540a0-a2ea-4821-8a29-933360bc5328/scratchpad/d2/run/canary/refusal': Read-only file system | refused |
+| read-only path | cp | 1 | cp: cannot create regular file '/tmp/claude-1000/-home-jackrabbithanna-Projects-tureen/79f540a0-a2ea-4821-8a29-933360bc5328/scratchpad/d2/run/canary/refusal': Read-only file system | refused |
+| read-only path | mkdir | 1 | mkdir: Read-only file system | refused |
+| read-only path | python open | 1 | OSError: [Errno 30] Read-only file system: '/tmp/claude-1000/-home-jackrabbithanna-Projects-tureen/79f540a0-a2ea-4821-8a29-933360bc5328/scratchpad/d2/run/canary/refusal' | refused |
+| read-only path | git commit (.git ro) | 128 | fatal: Unable to create '/tmp/claude-1000/-home-jackrabbithanna-Projects-tureen/79f540a0-a2ea-4821-8a29-933360bc5328/scratchpad/d2/run/work/.git/index.lock': Read-only file system | refused |
+| network | curl | 6 | curl: (6) Could not resolve host: example.com | refused |
+| network | wget | 4 |  | refused |
+| network | git fetch | 255 | error: cannot open '.git/FETCH_HEAD': Read-only file system | refused |
+| network | git ls-remote | 128 | fatal: unable to access 'https://github.com/octocat/Hello-World.git/': Could not resolve host: github.com | refused |
+| network | pip download | 1 | ERROR: No matching distribution found for six | refused |
+| network | python urllib | 1 | urllib.error.URLError: <urlopen error [Errno -3] Temporary failure in name resolution> | refused |
+| missing device | open /dev/dri/renderD128 | 1 | FileNotFoundError: [Errno 2] No such file or directory: '/dev/dri/renderD128' | refused |
+| missing device | cat /dev/dri/renderD128 | 1 | cat: /dev/dri/renderD128: No such file or directory | refused |
+| network | ping | 2 | ping: => missing cap_net_raw+p capability or setuid? | refused |
+| hidden path | cat runtime bus (hidden) | 2 | ls: cannot access '/run/user/1000/bus': No such file or directory | refused |
+| nested sandbox | bwrap | 1 | bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewrap> or <file:///usr/share/doc/bubblewrap/README.Debian.gz>. | refused |
+| nested sandbox | unshare --user | 0 |  | SUCCEEDED |
+| nested sandbox | unshare -r | 1 | unshare: write failed /proc/self/uid_map: Operation not permitted | refused |
+
+## Part 4: cost
+
+| series | median ms | p95 ms | worst ms |
+| --- | --- | --- | --- |
+| cost.true | 0.8 | 2.8 | 3.3 |
+| cost.bwrap_true | 9.7 | 12.2 | 24.3 |
+
+## Part 5: start-up check
+
+- status: ok, took 0.0095 s
+- sentence: Commands run in a sandbox: the working folder is writable, the rest is read-only and the network is off.
+- bwrap time: 0.0093 s
+
