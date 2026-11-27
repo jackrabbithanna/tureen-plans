@@ -1,0 +1,75 @@
+# D3 report: ubuntu-26.04-aarch64.first.jsonl
+
+## Run
+
+| id | result |
+| --- | --- |
+| run | 2026-11-27 13:20:53 |
+
+## Part 1: facts and baseline
+
+| id | result |
+| --- | --- |
+| fact.distribution | Ubuntu 26.04.1 LTS |
+| fact.kernel | 7.0.0-1024-raspi |
+| fact.architecture | aarch64 |
+| fact.gnome | GNOME Shell 50.1 |
+| fact.flatpak | Flatpak 1.16.6 |
+| fact.packages | {"flatpak": "1.16.6-1", "xdg-desktop-portal": "1.21.1+ds-1ubuntu3.1", "xdg-desktop-portal-gnome": "50.0-0ubuntu1"} |
+| fact.flatpak_portal_process | /usr/libexec/flatpak-portal (pid 538351) |
+| fact.flatpak_portal_properties | ({'version': <uint32 7>, 'supports': <uint32 1>},) |
+| fact.flatpak_portal_methods | PropertiesChanged, Spawn, SpawnSignal, CreateUpdateMonitor, SpawnStarted, SpawnExited |
+| fact.documents_portal_version.Desktop | Error: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Documents” |
+| fact.documents_portal_version.Documents | (<uint32 5>,) |
+| fact.xdg_desktop_portal_binary | xdg-desktop-portal 1.21.1 |
+| fact.host_man_flatpak_spawn | --clear-env --directory --env --forward-fd --host --latest-version --no-network --sandbox --sandbox-expose --sandbox-expose-ro --watch-bus |
+| app.info | app/io.github.jackrabbithanna.Tureen/aarch64/master version 0.20.0, installation user |
+| runtime.info | org.gnome.Platform/aarch64/51, GNOME 51 (Flatpak runtime), commit 983d5ef851fb, date 2026-11-23 18:39:52 +0000 |
+| runtime.flatpak_xdg_utils_version | 1.0.6 |
+| runtime.sdk | org.gnome.Sdk/aarch64/51: installed |
+| app.permissions | shared=network;ipc;; sockets=wayland;fallback-x11;; devices=dri; |
+| app.override__user | (none) |
+| app.override__system | (none) |
+| app.permission_store | 0 rows |
+| docs.store_before | 10 entries |
+| baseline.flatpak_run | ran |
+| baseline.flatpak_info | [Application] |
+| baseline.spawn_help | --app-path --clear-env --directory --env --env-fd --expose-pids --forward-fd --help --host --latest-version --no-network --sandbox --sandbox-a11y-own-name --sandbox-expose --sandbox-expose-path --sandbox-expose-path-ro --sandbox-expose-path-ro-try --sandbox-expose-path-try --sandbox-expose-ro --sandbox-flag --share-pids --unset-env --usr-path --verbose --watch-bus |
+| baseline.spawn_version | flatpak-spawn: Unknown option --version |
+| baseline.home_listing | .local .var |
+| baseline.appdata_listing | cache config d3-experiment-20261127-132053-2060 data .ld.so .local sandbox |
+| baseline.runtime_dir | app bus doc .flatpak flatpak-info p11-kit wayland-0 |
+| baseline.doc_dir | (empty) |
+| baseline.env | 94 variables; PATH=/app/bin:/usr/bin; HOME=/home/jackrabbithanna; XDG_RUNTIME_DIR=/run/user/1000; DBUS_SESSION_BUS_ADDRESS=unix:path=/run/flatpak/bus; WAYLAND_DISPLAY=wayland-0; container=flatpak; FLATPAK_ID=io.github.jackrabbithanna.Tureen |
+| baseline.id | uid=1000(jackrabbithanna) gid=1000(jackrabbithanna) groups=1000(jackrabbithanna),65534(nfsnobody) |
+| baseline.tools | present: sh bash ls cp mv rm cat env grep find sed awk xargs diff tar gzip python3 curl wget ssh gdbus flatpak-spawn bwrap ps pgrep \| missing: patch git cc gcc clang make meson ninja pip pip3 node npm cargo rustc perl ip \| /usr/bin entries 838 \| /app/bin: courlan dateparser-download htmldate jsonschema l2m latex2mathml markdownify normalizer pybabel trafilatura tureen update-tld-names  \| runtime=r |
+| baseline.pymods | {"python": "3.14.9", "sqlite3": "ok", "ssl": "ok", "json": "ok", "venv": "ok", "ensurepip": "ok", "pip": "ModuleNotFoundError: No module named 'pip'", "gi": "ok", "ctypes": "ok", "curses": "ok", "lzma": "ok", "bz2": "ok", "zlib": "ok", "readline": "ok", "urllib.request": "ok", "hashlib": "ok", "tkinter": "ModuleNotFoundError: No module named 'tkinter'", "pytest": "ModuleNotFoundError: No module na |
+| baseline.sockets | 7 sockets: {"/run/flatpak": 3, "/run/flatpak/p11-kit": 1, "/run/systemd/journal": 2, "/run/systemd/resolve": 1} |
+| baseline.read_home | {".ssh": "absent", ".gnupg": "absent", ".config": "absent", ".local/share/keyrings": "absent", ".bash_history": "absent", ".var/app": "readable dir (1 entries)", "snap": "absent"} |
+| baseline.bus_getid | ('1d5620abe7169269767784b96b091336',) |
+| baseline.bus_listnames | 12 names visible: org.freedesktop.DBus, org.freedesktop.portal.Desktop, org.freedesktop.portal.Documents, org.freedesktop.portal.Flatpak, org.freedesktop.portal.IBus, io.github.jackrabbithanna.Tureen |
+| baseline.bus_introspect.org.freedesktop.portal.Flatpak | reachable |
+| baseline.bus_introspect.org.freedesktop.portal.Desktop | reachable |
+| baseline.bus_introspect.org.freedesktop.Flatpak | refused: Error: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: org.freedesktop.DBus.Error.ServiceUnknown |
+| baseline.bus_introspect.org.freedesktop.secrets | refused: Error: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: org.freedesktop.DBus.Error.ServiceUnknown |
+| baseline.bus_introspect.org.freedesktop.systemd1 | refused: Error: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: org.freedesktop.DBus.Error.ServiceUnknown |
+| baseline.bus_introspect.org.gnome.Shell | refused: Error: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: org.freedesktop.DBus.Error.ServiceUnknown |
+| baseline.system_bus | Error connecting: Could not connect: No such file or directory |
+| baseline.tmp | .X11-unix |
+| baseline.landlock | {"abi": 8, "create_ruleset": "ok", "restrict_self_in_child": "ok"} |
+| baseline.nproc_visible | 5 |
+
+## Part 2: ways of starting
+
+| id | result |
+| --- | --- |
+| start.1.sandbox_true | starts |
+| start.0.flatpak_build_env | refused (rc 1): Can't find bus: Cannot autolaunch D-Bus without X11 $DISPLAY |
+
+## Clean-up
+
+| id | result |
+| --- | --- |
+| cleanup.doc_store_after | 10 entries; matches the list before (10) |
+| cleanup.files | removed |
+

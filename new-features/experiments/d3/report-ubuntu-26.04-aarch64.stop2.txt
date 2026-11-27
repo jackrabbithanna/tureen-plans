@@ -1,0 +1,26 @@
+# D3 report: ubuntu-26.04-aarch64.stop2.jsonl
+
+## Run
+
+| id | result |
+| --- | --- |
+| run | 2026-11-27 13:24:39 |
+
+## Part 5: stopping
+
+| case | result | flatpak-spawn exit | survivors in the Flatpak | on the host while running |
+| --- | --- | --- | --- | --- |
+| stop.normal_exit_leaves_background | flatpak-spawn returned (rc 0) in 17.0192 s; 3 LEFT on the host after the command finished | 0 | [] | [] |
+| stop.normal_exit_leaves_background_expose_pids | flatpak-spawn returned (rc 0) in 17.0185 s; nothing left; the Flatpak instance outlived its main process (flatpak run killed at 30 s) | 0 | [[8, "bwrap --args 73 -- sh -c sleep 33614.5651 >/dev/null 2>&1 & setsid sleep 33614.5652 >/dev/null 2>&1 & echo started | [] |
+| stop.normal_exit_reaper_wrapper | flatpak-spawn returned (rc 0) in 0.1767 s; nothing left | 0 | [] | [] |
+| stop.app_exits_pdeathsig_expose_pids | nothing left; the Flatpak instance outlived its main process (flatpak run killed at 20 s) | 0 | null | [] |
+| stop.app_exits_pdeathsig | 4 LEFT on the host | 0 | null | [] |
+| stop.app_exits_reaper_wrapper_limit_5s | nothing left | 0 | null | [] |
+
+## Clean-up
+
+| id | result |
+| --- | --- |
+| cleanup.doc_store_after | 10 entries; matches the list before (10) |
+| cleanup.files | removed |
+

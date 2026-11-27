@@ -79,7 +79,7 @@ A direct command names its model on the command line, and that is the user's own
 
 With a subcommand, the launcher instead calls a `cli.main` that never imports Gtk or Adw: it starts the [runtime](architecture.md#runtime), runs a `GLib.MainLoop` until the run finishes, and exits. Not importing GTK keeps startup short and lets commands run with no display.
 
-Whether a command has its own runtime or talks to the running app is the **process model**, decided for all features together. The four options and their trade-offs are in [the shared architecture](architecture.md#process-model). What the command line needs from that decision:
+Whether a command has its own runtime or talks to the running app is the **process model**, decided for all features together. The four options and their trade-offs are in [the shared architecture](architecture.md#process-model), and the decision is worked through in [Decisions: Process model](decisions/process-model.md). What the command line needs from that decision:
 
 - **To work with the app closed and with no display**, for SSH, cron and CI. Options A and D give this. B does not.
 - **To be safe beside the open app.** With its own runtime, a command is a second writer to `tureen.db`. That needs the busy timeout, and a command must never migrate the database: if the schema is older than the command expects, it stops and asks for the app to be opened once.
@@ -121,10 +121,10 @@ The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The docu
 
 ## Open questions
 
-- **The process model.**
+- **The process model.** See [Decisions: Process model](decisions/process-model.md).
 - **Interactive chat** (`-i`): worth having, or is the window the place for conversations?
 - **A default command.** In `llm`, a bare prompt is a chat (`llm "question"`). For Tureen, `tureen` alone opens the window; should `tureen "question"` be `tureen chat "question"`, or is that too easy to trigger by mistake?
-- **Save by default?** Nothing saved unless asked (this draft), or everything logged unless switched off (`llm`)?
+- **Save by default?** Nothing saved unless asked (this draft), or everything logged unless switched off (`llm`)? Whether what is saved appears in the window's history is a separate question; see [Decisions: Sections, names and where tools run](decisions/sections-names-and-tools.md#ui5-calls-from-outside-the-window-c23).
 - **One-letter host names.** Should hosts get an optional short id for typing, beside their display name?
 - **Translated output.** Messages on stderr are translated; `--json` field names and values never are. Is plain stdout text for `decide` and `models` a stable format, or only `--json`?
 - **Managing hosts** (`hosts add`, setting keys) from the command line, or only in the window?

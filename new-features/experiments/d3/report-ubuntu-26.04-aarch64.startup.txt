@@ -1,0 +1,31 @@
+# D3 report: ubuntu-26.04-aarch64.startup.jsonl
+
+## Run
+
+| id | result |
+| --- | --- |
+| run | 2026-11-27 13:28:06 |
+
+## Part 7: start-up check and Landlock
+
+| id | result |
+| --- | --- |
+| startup.doc_export | exported as 879b72be |
+| startup.works | ok: Commands run in Flatpak's inner sandbox: the working folder is writable, Tureen's own data and the rest of the system are out of reach, and the network is off. |
+| startup.no_folder | ok: Commands run in Flatpak's inner sandbox: the working folder is writable, Tureen's own data and the rest of the system are out of reach, and the network is off. |
+| startup.bus_unreachable | no-bus: Commands can't be contained: Tureen can't reach the session bus. Commands will ask before they run. |
+| startup.folder_missing | folder: Commands can't be contained: the working folder could not be passed to the inner sandbox (Failed to open /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d3-experiment-20261127-132806-5425/no-such to expose in sandbox: No such file or directory). |
+| startup.no_flatpak_spawn | no-spawn: Commands can't be contained: this Flatpak runtime has no flatpak-spawn. Commands will ask before they run. |
+| startup.file_chooser_folder | folder-not-passable: Commands can't be contained in this folder: the inner sandbox can only be given folders Tureen has been granted with a filesystem permission, not folders picked in the file chooser. Grant the folder with “flatpak override --user --filesystem=FOLDER io.github.jackrabbithanna.Tureen”, or commands will ask before they run. |
+| startup.raw_chdir_dropped_folder | rc 1 after 0.3664 s; bwrap: Can't chdir to /run/user/1000/doc/879b72be/work: No such file or directory |
+| startup.raw_chdir_dropped_folder_expose_pids | rc -9 after 10.0147 s (TIMED OUT: flatpak-spawn never returned); <output pipe still held open by surviving processes> |
+| landlock.outer | {"abi": 8, "create_ruleset": "ok", "restrict_self_in_child": "ok"} |
+
+## Clean-up
+
+| id | result |
+| --- | --- |
+| cleanup.doc.879b72be | removed |
+| cleanup.doc_store_after | 10 entries; matches the list before (10) |
+| cleanup.files | removed |
+

@@ -129,6 +129,8 @@ There are two ways to keep `shell` safe, and the projects read divide between th
 
 Codex had a list of commands safe to run unasked and removed it in favour of the sandbox. Its sandbox on Linux is bubblewrap: the whole system mounted read-only, the working folders bound writable, a few paths inside them kept read-only, and new user, process and network namespaces, with a system-call filter inside that refuses network calls. It tried the kernel's Landlock feature first and dropped it for filesystem rules.
 
+This decision and the Flatpak's are worked through together in [Decisions: Containment and the Flatpak](decisions/containment-and-flatpak.md).
+
 Provisional: **contain where a sandbox is available, with the rules above governing what happens at its edge and everything when it isn't.** It is the only one of the two that is a boundary. The settings then separate into the two questions the [shared policy](architecture.md#policy) names: what can be reached (read-only, working folders writable, everything; network on or off), and who decides.
 
 Details worth taking from Codex:
@@ -140,7 +142,7 @@ Details worth taking from Codex:
 - **Edits inside the working folders run without asking but still inside the sandbox**, because a hard link can make a path inside the folder point outside it. The measurement below showed the sandbox alone doesn't close this: a hard link that already exists is written straight through.
 - **One path for every tool:** approve, run contained, and on a likely refusal offer once to run outside.
 
-For a Flatpak build, bubblewrap can't be started from inside the sandbox (confirmed below); whether `flatpak-spawn --sandbox` gives an equivalent inner sandbox has to be checked. See [Flatpak options](#flatpak-options).
+For a Flatpak build, bubblewrap can't be started from inside the sandbox (confirmed below). `flatpak-spawn --sandbox` gives an inner sandbox that is as good a boundary, with limits on which folders and tools it has. See [Flatpak options](#flatpak-options).
 
 #### What was measured about the sandbox
 
@@ -198,8 +200,9 @@ It differs from Codex's in three ways: a private `/tmp` where Codex makes the re
 ### Commands
 
 - Started with `Gio.Subprocess` in the working folder, with no terminal and no input.
+- In the Flatpak the command is not Tureen's child and is stopped a different way (see [What was measured in the Flatpak](#what-was-measured-in-the-flatpak)). The two runners sit behind one interface.
 - A time limit per call (default two minutes). Stop and timeout end the whole process group. Inside the sandbox that ends everything; outside it a process that left the group survives and holds the output open (see [What was measured](#what-was-measured-about-the-sandbox)), so the runner never waits for end of file after a kill.
-- The environment is the user's, less anything Tureen holds as a secret.
+- The environment is the user's, less anything Tureen holds as a secret. Both measurements put this in doubt: the user's environment carries tokens of its own, and in the Flatpak it is whatever started the app. A short fixed list may be the better default (C35).
 - Long output is cut to its first and last lines for the model. The whole output is kept as an `output#n` artifact that `read` can page through.
 
 ### Undo
@@ -239,7 +242,7 @@ On Wayland the portal route is RemoteDesktop for input, which from version 2 off
 
 ## Build or reuse
 
-An agent loop with file and command tools has been built many times. Before writing another, the question is whether an existing one can be used, forked, or learned from. This is a decision for the whole project, not only this plan: an agent framework brings its own loop, tools, model providers, sessions and events, which are the layers every plan here shares. It is listed with the other [shared decisions](architecture.md#agent-engine-build-or-reuse).
+An agent loop with file and command tools has been built many times. Before writing another, the question is whether an existing one can be used, forked, or learned from. This is a decision for the whole project, not only this plan: an agent framework brings its own loop, tools, model providers, sessions and events, which are the layers every plan here shares. It is listed with the other [shared decisions](architecture.md#agent-engine-build-or-reuse), and what the provisional answer commits Tureen to is worked through in [Decisions: Agent engine, build or reuse](decisions/agent-engine-build-or-reuse.md).
 
 ### What was looked at
 
@@ -313,7 +316,29 @@ The Flatpak has network, display and GPU access and nothing more: no files outsi
 
 Both of the similar apps read took a side: Newelle's manifest is option 2, and Alpaca's is option 1, showing the `flatpak override` command in a box to copy when the permission is missing. Newelle also wraps stdio MCP servers in `flatpak-spawn --host`, passing the environment across with `--env=`. To tell whether it is sandboxed Tureen should read `/.flatpak-info` or `FLATPAK_ID`; the `container` variable Newelle checks is also set inside toolbox and podman.
 
-Provisional: **option 1** for the published Flatpak, and **option 4** as a setting in every build for anyone who wants containment. These are to be discussed.
+#### What was measured in the Flatpak
+
+`flatpak-spawn --sandbox` was measured on 2026-11-27 with the installed Flatpak, on the machine D2 used ([D3 results](experiments/d3/results.md)). One machine, Flatpak 1.16.6, the GNOME 51 runtime.
+
+| Question | Answer |
+| --- | --- |
+| Does it start? | Yes, with the permissions as published. Every Flatpak may call the portal that does it. |
+| Is it a boundary? | Yes. With `--no-network` and a clean environment it held wherever D2's recommended profile held: no buses, no display, no keyring, an empty home folder, no way to start another sandbox or reach the host. Tureen's database, keyring file and settings are not visible inside. The gap is D2's: a hard link that already exists. |
+| Can it be given the user's folder? | **Not one picked in the file chooser.** The spawn succeeds and the folder isn't there. A folder granted with `--filesystem=` can be, writable, at its real path, with `.git` read-only inside it. So can a folder inside the app's own data folder. |
+| What can run? | The runtime's programs: a shell, the usual text tools, Python 3.14 with its standard library, curl. **No git, no compiler, no make, no pip, no node.** |
+| What does it cost? | About 163 ms a command, against 9.7 ms for bubblewrap. Nothing beside a model's turn, but too much for a process per file operation. |
+| Can it be stopped? | With care. The command is the portal's child, not Tureen's. Killing `flatpak-spawn`, forwarding a signal and `--watch-bus` all left processes running. What worked: `--expose-pids` and killing the inner sandbox's first process, with a time limit and a kill-everything step inside the sandbox for the case where Tureen itself has died. |
+
+Four things change in the plan:
+
+- **Option 3 as written is unsafe.** A command run directly in the app's own sandbox can read and change Tureen's database and its keyring file, and can ask the portal for more processes. "Sandbox only" has to mean the inner sandbox.
+- **Option 4 is possible in the Flatpak without host access**, for folders the app has been granted. That is a narrower step than option 1's: `flatpak override --user --filesystem=FOLDER` gives Tureen that folder and nothing else.
+- **The environment has to be cleared.** A command inherits every variable the app was started with, 94 here, tokens among them. `--clear-env` fails on this Flatpak version, so the command is started through `env -i` with a short list.
+- **Without `--no-network` the host's loopback is in reach**, and with it a local model server. The network in the Flatpak is all or nothing.
+
+The command line, the refusal table and the start-up check, with a sentence for each cause of failure, are in the results. What an agent can usefully do in the Flatpak with nothing but the runtime: shell pipelines over files, Python scripts, checking and converting data. What it can't: git, building, installing packages, anything installed on the host.
+
+Provisional: **option 1** for the published Flatpak, and **option 4** as a setting in every build for anyone who wants containment. D3 adds a step between them: a folder grant gives contained commands in the Flatpak without host access. These are to be discussed, and how the options combine is set out in [Decisions: Containment and the Flatpak](decisions/containment-and-flatpak.md#cf5-the-flatpak-as-a-tree).
 
 **For development**, whatever is chosen: the permission can be given to one run with `flatpak run --talk-name=org.freedesktop.Flatpak --filesystem=home io.github.jackrabbithanna.Tureen`, with no change to the manifest. The headless test build has no host access, so tests of `shell` there run commands inside the sandbox.
 
@@ -328,7 +353,7 @@ Phase 1 needs steps 1, 2 and 4 of the [build order](architecture.md#build-order)
 
 ## Open questions
 
-- **One section or two.** Is the agent a Conductor tab with the OS tools switched on, or an **Agent** section with its own history and defaults? The engine is the same either way.
+- **One section or two.** Is the agent a Conductor tab with the OS tools switched on, or an **Agent** section with its own history and defaults? The engine is the same either way. See [Decisions: Sections, names and where tools run](decisions/sections-names-and-tools.md).
 - **Local models.** Measured; see [What was measured](#what-was-measured). What is left open: whether the edit format is chosen per model by the user, by a list Tureen ships, or by watching a model fail with A and offering B. Long files (over 400 lines) and long conversations were not measured.
 - **Long runs.** When the conversation outgrows the model's context, is it cut, summarised, or stopped with a message?
 - **Secrets in files.** `read` on `~/.ssh` or an `.env` file sends its content to the host, which may be a paid outside service. Should some paths always ask, even inside the working folder?
@@ -336,5 +361,6 @@ Phase 1 needs steps 1, 2 and 4 of the [build order](architecture.md#build-order)
 - **Git inside the sandbox.** Is all of `.git` read-only, so every commit, add and checkout asks to run outside, or only `.git/hooks` and `.git/config`? The first is Codex's and is simple to state. The second is far fewer prompts and needs a careful list of what in `.git` can make something run later.
 - **The home folder.** Hidden by default in the sandbox, with folders bound back for the tools a project needs. Who works out which folders: the user, per working folder, or Tureen from `PATH`?
 - **Hard links.** Bind each file with more than one link read-only before a run, or warn and let the user decide? A pnpm project may have tens of thousands.
+- **The Flatpak's commands.** A workspace inside Tureen's data folder, folders granted with `flatpak override --filesystem=`, or both? Is git shipped in the Flatpak? See [CF7](decisions/containment-and-flatpak.md#cf7-what-the-flatpak-offers-for-commands).
 - **Other systems.** Containment is measured on Ubuntu 26.04 only. Which other distributions are checked before it is relied on, and is a snap of Tureen among them?
-- **Which Flatpak option, and which [build or reuse](#build-or-reuse) option.**
+- **Which Flatpak option, and which [build or reuse](#build-or-reuse) option.** See [Containment and the Flatpak](decisions/containment-and-flatpak.md) and [Agent engine, build or reuse](decisions/agent-engine-build-or-reuse.md).

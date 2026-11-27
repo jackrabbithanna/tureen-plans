@@ -109,7 +109,7 @@ One interface on the existing name `io.github.jackrabbithanna.Tureen`, mirroring
 | `RequestApproval(description) → answer` | The hand-off approver: a `tureen` command or `tureen mcp` asks the running app to show a card. |
 | `SessionChanged(session id)` signal | Tells the window that another process wrote a session. |
 
-How much of this is built depends on the [process model](architecture.md#process-model). Under option D only the last two are needed at first. Under B or C the whole interface is the product's backbone and needs versioning from the start.
+How much of this is built depends on the [process model](architecture.md#process-model), and on what is left for D-Bus once the engine has a protocol of its own; see [Decisions: Process model](decisions/process-model.md#pm6-the-hand-off-interface) and [Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep9-what-is-left-for-d-bus). Under option D only the last two are needed at first. Under B or C the whole interface is the product's backbone and needs versioning from the start.
 
 ### 8. Quick ask
 

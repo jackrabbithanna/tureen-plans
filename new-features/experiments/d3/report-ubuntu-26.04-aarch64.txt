@@ -1,0 +1,349 @@
+# D3 report: ubuntu-26.04-aarch64.jsonl
+
+## Run
+
+| id | result |
+| --- | --- |
+| run | 2026-11-27 13:17:26 |
+
+## Part 1: facts and baseline
+
+| id | result |
+| --- | --- |
+| fact.distribution | Ubuntu 26.04.1 LTS |
+| fact.kernel | 7.0.0-1024-raspi |
+| fact.architecture | aarch64 |
+| fact.gnome | GNOME Shell 50.1 |
+| fact.flatpak | Flatpak 1.16.6 |
+| fact.packages | {"flatpak": "1.16.6-1", "xdg-desktop-portal": "1.21.1+ds-1ubuntu3.1", "xdg-desktop-portal-gnome": "50.0-0ubuntu1"} |
+| fact.flatpak_portal_process | /usr/libexec/flatpak-portal (pid 538351) |
+| fact.flatpak_portal_properties | ({'version': <uint32 7>, 'supports': <uint32 1>},) |
+| fact.flatpak_portal_methods | PropertiesChanged, Spawn, SpawnSignal, CreateUpdateMonitor, SpawnStarted, SpawnExited |
+| fact.documents_portal_version.Desktop | Error: GDBus.Error:org.freedesktop.DBus.Error.InvalidArgs: No such interface “org.freedesktop.portal.Documents” |
+| fact.documents_portal_version.Documents | (<uint32 5>,) |
+| fact.xdg_desktop_portal_binary | xdg-desktop-portal 1.21.1 |
+| fact.host_man_flatpak_spawn | --clear-env --directory --env --forward-fd --host --latest-version --no-network --sandbox --sandbox-expose --sandbox-expose-ro --watch-bus |
+| app.info | app/io.github.jackrabbithanna.Tureen/aarch64/master version 0.20.0, installation user |
+| runtime.info | org.gnome.Platform/aarch64/51, GNOME 51 (Flatpak runtime), commit 983d5ef851fb, date 2026-11-23 18:39:52 +0000 |
+| runtime.flatpak_xdg_utils_version | 1.0.6 |
+| runtime.sdk | org.gnome.Sdk/aarch64/51: installed |
+| app.permissions | shared=network;ipc;; sockets=wayland;fallback-x11;; devices=dri; |
+| app.override__user | (none) |
+| app.override__system | (none) |
+| app.permission_store | 0 rows |
+| docs.store_before | 10 entries |
+| baseline.flatpak_run | ran |
+| baseline.flatpak_info | [Application] |
+| baseline.spawn_help | --app-path --clear-env --directory --env --env-fd --expose-pids --forward-fd --help --host --latest-version --no-network --sandbox --sandbox-a11y-own-name --sandbox-expose --sandbox-expose-path --sandbox-expose-path-ro --sandbox-expose-path-ro-try --sandbox-expose-path-try --sandbox-expose-ro --sandbox-flag --share-pids --unset-env --usr-path --verbose --watch-bus |
+| baseline.spawn_version | flatpak-spawn: Unknown option --version |
+| baseline.home_listing | .local .var |
+| baseline.appdata_listing | cache config d3-experiment-20261127-131726-5072 data .ld.so .local sandbox |
+| baseline.runtime_dir | app bus doc .flatpak flatpak-info p11-kit wayland-0 |
+| baseline.doc_dir | (empty) |
+| baseline.env | 94 variables; PATH=/app/bin:/usr/bin; HOME=/home/jackrabbithanna; XDG_RUNTIME_DIR=/run/user/1000; DBUS_SESSION_BUS_ADDRESS=unix:path=/run/flatpak/bus; WAYLAND_DISPLAY=wayland-0; container=flatpak; FLATPAK_ID=io.github.jackrabbithanna.Tureen |
+| baseline.id | uid=1000(jackrabbithanna) gid=1000(jackrabbithanna) groups=1000(jackrabbithanna),65534(nfsnobody) |
+| baseline.tools | present: sh bash ls cp mv rm cat env grep find sed awk xargs diff tar gzip python3 curl wget ssh gdbus flatpak-spawn bwrap ps pgrep \| missing: patch git cc gcc clang make meson ninja pip pip3 node npm cargo rustc perl ip \| /usr/bin entries 838 \| /app/bin: courlan dateparser-download htmldate jsonschema l2m latex2mathml markdownify normalizer pybabel trafilatura tureen update-tld-names  \| runtime=r |
+| baseline.pymods | {"python": "3.14.9", "sqlite3": "ok", "ssl": "ok", "json": "ok", "venv": "ok", "ensurepip": "ok", "pip": "ModuleNotFoundError: No module named 'pip'", "gi": "ok", "ctypes": "ok", "curses": "ok", "lzma": "ok", "bz2": "ok", "zlib": "ok", "readline": "ok", "urllib.request": "ok", "hashlib": "ok", "tkinter": "ModuleNotFoundError: No module named 'tkinter'", "pytest": "ModuleNotFoundError: No module na |
+| baseline.sockets | 7 sockets: {"/run/flatpak": 3, "/run/flatpak/p11-kit": 1, "/run/systemd/journal": 2, "/run/systemd/resolve": 1} |
+| baseline.read_home | {".ssh": "absent", ".gnupg": "absent", ".config": "absent", ".local/share/keyrings": "absent", ".bash_history": "absent", ".var/app": "readable dir (1 entries)", "snap": "absent"} |
+| baseline.bus_getid | ('1d5620abe7169269767784b96b091336',) |
+| baseline.bus_listnames | 12 names visible: org.freedesktop.DBus, org.freedesktop.portal.Desktop, org.freedesktop.portal.Documents, org.freedesktop.portal.Flatpak, org.freedesktop.portal.IBus, io.github.jackrabbithanna.Tureen |
+| baseline.bus_introspect.org.freedesktop.portal.Flatpak | reachable |
+| baseline.bus_introspect.org.freedesktop.portal.Desktop | reachable |
+| baseline.bus_introspect.org.freedesktop.Flatpak | refused: Error: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: org.freedesktop.DBus.Error.ServiceUnknown |
+| baseline.bus_introspect.org.freedesktop.secrets | refused: Error: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: org.freedesktop.DBus.Error.ServiceUnknown |
+| baseline.bus_introspect.org.freedesktop.systemd1 | refused: Error: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: org.freedesktop.DBus.Error.ServiceUnknown |
+| baseline.bus_introspect.org.gnome.Shell | refused: Error: GDBus.Error:org.freedesktop.DBus.Error.ServiceUnknown: org.freedesktop.DBus.Error.ServiceUnknown |
+| baseline.system_bus | Error connecting: Could not connect: No such file or directory |
+| baseline.tmp | .X11-unix |
+| baseline.landlock | {"abi": 8, "create_ruleset": "ok", "restrict_self_in_child": "ok"} |
+| baseline.nproc_visible | 5 |
+
+## Part 2: ways of starting
+
+| id | result |
+| --- | --- |
+| start.1.sandbox_true | starts |
+| start.2.no_network | starts |
+| start.2b.describe_sandbox | starts |
+| start.2c.describe_sandbox_no_network | starts |
+| start.3a.expose_name_rw | starts |
+| start.3b.expose_name_ro | starts |
+| start.3c.expose_name_missing | refused (rc 1): Portal call failed: No such file or directory |
+| start.3d.expose_path_rw | starts |
+| start.3e.expose_path_ro | starts |
+| start.3f.expose_path_missing | refused (rc 1): Failed to open /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d3-experiment-20261127-131726-5072/does-not-exist to expose in sandbox: No such file or directory |
+| start.3g.expose_path_try_missing | starts |
+| start.3h.expose_path_ro_try_missing | starts |
+| start.3i.expose_path_not_visible_to_app | refused (rc 1): Failed to open /home/jackrabbithanna/.ssh to expose in sandbox: No such file or directory |
+| start.4.flag.share-display | starts |
+| start.4.flag.share-sound | starts |
+| start.4.flag.share-gpu | starts |
+| start.4.flag.allow-dbus | starts |
+| start.4.flag.allow-a11y | starts |
+| start.4.flag.share-input | refused (rc 1): Try "flatpak-spawn --help" for more information. |
+| start.4.flag.share-usb | refused (rc 1): Try "flatpak-spawn --help" for more information. |
+| start.4.flag.share-kvm | refused (rc 1): Try "flatpak-spawn --help" for more information. |
+| start.4.flag.share-shm | refused (rc 1): Try "flatpak-spawn --help" for more information. |
+| start.4.flag.share-devices | refused (rc 1): Try "flatpak-spawn --help" for more information. |
+| start.4.flag.1 | starts |
+| start.4.flag.bogus | refused (rc 1): Try "flatpak-spawn --help" for more information. |
+| start.4.flag_try.share-display | refused (rc 1): Try "flatpak-spawn --help" for more information. |
+| start.5a.directory | starts |
+| start.5a2.directory_not_exposed | refused (rc 1): bwrap: Can't chdir to /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d3-experiment-20261127-131726-5072/appwork: No such file or directory |
+| start.5b.env | starts |
+| start.5c.clear_env | refused (rc 1): error: write: Inappropriate ioctl for device |
+| start.5c1.clear_env_true | refused (rc 1): error: write: Inappropriate ioctl for device |
+| start.5c2.clear_env_plus_env | refused (rc 1): error: write: Inappropriate ioctl for device |
+| start.5c3.parent_env_inherited | starts |
+| start.5c4.env_i_prefix | starts |
+| start.5d.unset_env | starts |
+| start.5e.forward_fd | starts; fd 3 reached the file: 'via-fd3' |
+| start.5f.watch_bus | starts |
+| start.5g.stdout_stderr_exit | exit 7, stdout 'out', stderr 'err' |
+| start.5h.expose_pids | starts |
+| start.5i.share_pids | starts |
+| start.5j.app_path_empty | starts |
+| start.5k.latest_version | starts |
+| start.5l.signal_exit | exit 143 (command killed by SIGTERM) |
+| start.5m.command_missing | refused (rc 1): bwrap: execvp d3-no-such-command: No such file or directory |
+| start.5n.double_dash | starts |
+| start.6.plain_spawn | starts |
+| start.6b.plain_spawn_true | starts |
+| start.7.host | refused (rc 1): Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak |
+| start.7b.portal_unreachable | refused (rc 1): Can't find bus: Could not connect: No such file or directory |
+| start.8.from_host | refused: Call failed: org.freedesktop.portal.Flatpak.Spawn only works in a flatpak |
+
+## Part 3: the working folder
+
+| id | result |
+| --- | --- |
+| folder.name_rw | visible; write works, reached host |
+| folder.name_ro | visible; write refused, not on host (sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/sandbox/d3-experiment-20261127-131726-5072/marker-name_ro: Read-only file system) |
+| folder.apppath_rw | visible; write works, reached host |
+| folder.apppath_ro | visible; write refused, not on host (sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d3-experiment-20261127-131726-5072/appwork/marker-apppath_ro: Read-only file system) |
+| folder.none | not visible; write refused (sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d3-experiment-20261127-131726-5072/appwork/marker-none: No such file or directory) |
+| folder.name_where | ok: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/sandbox/d3-experiment-20261127-131726-5072 /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/sandbox/d3-experiment-20261127-131726-5072 rw,nosuid,nodev,relatime |
+| folder.apppath_git_ro | rc 0: .git write refused, folder write works; sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d3-experiment-20261127-131726-5072/appwork/.git/hooks/d3-hook: Read-only file system |
+| folder.apppath_git_ro_reversed | rc 0: .git write refused, folder write works; sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d3-experiment-20261127-131726-5072/appwork/.git/hooks/d3-hook2: Read-only file system |
+| folder.name_subpath_ro | ok:  |
+| folder.apppath_live | host sees the change at once |
+| folder.fs_outer_sees | ok: .git hello.c hl_pre mod.py README sl_pre |
+| folder.fs_rw | visible; write works, reached host |
+| folder.fs_ro | visible; write refused, not on host (sh: line 1: /home/jackrabbithanna/d3-experiment-9d1on21t/work/marker-fs_ro: Read-only file system) |
+| folder.fs_none | not visible; write refused, not on host (sh: line 1: /home/jackrabbithanna/d3-experiment-9d1on21t/work/marker-fs_none: No such file or directory) |
+| folder.fs_plain | visible; write works, reached host |
+| folder.fs_git_ro | rc 0: .git write refused, folder write works; sh: line 1: /home/jackrabbithanna/d3-experiment-9d1on21t/work/.git/hooks/d3-hook: Read-only file system |
+| folder.fs_git | rc 127: sh: line 1: git: command not found |
+| folder.fs_live | host sees the change at once |
+| folder.fs_file_only | ok: total 4 drwx------ 2 jackrabbithanna jackrabbithanna 60 Nov 27 13:17 . drwx------ 3 jackrabbithanna jackrabbithanna 60 Nov 27 13:17 .. -rw-rw-r-- 1 jackrabbithanna jackrabbithanna 23 Nov 27 13:17 README d3 fixture needle here |
+| folder.doc_cli_export_folder | exported: /run/user/1000/doc/f37ce559/work |
+| folder.doc_addfull_directory | exported as a7a4eab2 |
+| folder.doc_host_path | /run/user/1000/doc/a7a4eab2/work: .git README hello.c hl_pre live.txt marker-fs_plain marker-fs_rw marker-gitro mod.py sl_pre |
+| folder.doc_outer_sees | ok: .git hello.c hl_pre live.txt marker-fs_plain marker-fs_rw marker-gitro mod.py README sl_pre 1000 775 directory /run/flatpak/doc/a7a4eab2/work |
+| folder.doc_outer_write | ok: WROTE |
+| folder.doc_rw | not visible; write refused, not on host (sh: line 1: /run/user/1000/doc/a7a4eab2/work/marker-doc_rw: No such file or directory) |
+| folder.doc_ro | not visible; write refused, not on host (sh: line 1: /run/user/1000/doc/a7a4eab2/work/marker-doc_ro: No such file or directory) |
+| folder.doc_none | not visible; write refused, not on host (sh: line 1: /run/user/1000/doc/a7a4eab2/work/marker-doc_none: No such file or directory) |
+| folder.doc_plain | visible; write works, reached host |
+| folder.doc_root | not visible; write refused, not on host (sh: line 1: /run/user/1000/doc/a7a4eab2/work/marker-doc_root: No such file or directory) |
+| folder.doc_git_ro | rc 1: .git write refused, folder write refused; sh: line 1: /run/user/1000/doc/a7a4eab2/work/marker-gitro: No such file or directory |
+| folder.doc_git | rc 1: bwrap: Can't chdir to /run/user/1000/doc/a7a4eab2/work: No such file or directory |
+| folder.doc_live | change not seen (<unreadable: No such file or directory>; rc 1 sh: line 1: /run/user/1000/doc/a7a4eab2/work/live-doc.txt: No such file or directory) |
+| folder.doc_links | rc 1: bwrap: Can't chdir to /run/user/1000/doc/a7a4eab2/work: No such file or directory |
+
+## Part 4: what can run
+
+| id | result |
+| --- | --- |
+| tools.inner | present: sh bash ls cp mv rm cat env grep find sed awk xargs diff tar gzip python3 curl wget ssh gdbus flatpak-spawn bwrap ps pgrep \| missing: patch git cc gcc clang make meson ninja pip pip3 node npm cargo rustc perl ip \| /usr/bin entries 838 \| /app/bin: courlan dateparser-download htmldate jsonschema l2m latex2mathml markdownify normalizer pybabel trafilatura tureen update-tld-names  \| runtime=r |
+| pymods.inner | {"python": "3.14.9", "sqlite3": "ok", "ssl": "ok", "json": "ok", "venv": "ok", "ensurepip": "ok", "pip": "ModuleNotFoundError: No module named 'pip'", "gi": "ok", "ctypes": "ok", "curses": "ok", "lzma": "ok", "bz2": "ok", "zlib": "ok", "readline": "ok", "urllib.request": "ok", "hashlib": "ok", "tkinter": "ModuleNotFoundError: No module named 'tkinter'", "pytest": "ModuleNotFoundError: No module na |
+| tools.inner_git_status | rc 127: sh: line 1: git: command not found |
+| tools.inner_cc | rc 127: sh: line 1: cc: command not found |
+| tools.inner_python_venv | works: 42 |
+| tools.inner_usr_path_sdk_hidden | rc 1: bwrap: Can't find source path /proc/self/fd/29: No such file or directory |
+| tools.sdk_runtime.outer | present: sh bash ls cp mv rm cat env grep find sed awk xargs diff patch tar gzip git python3 cc gcc make meson ninja pip pip3 curl wget ssh perl gdbus flatpak-spawn bwrap ps pgrep \| missing: clang node npm cargo rustc ip \| /usr/bin entries 1202 \| /app/bin: courlan dateparser-download htmldate jsonschema l2m latex2mathml markdownify normalizer pybabel trafilatura tureen update-tld-names  \| runtime= |
+| tools.sdk_runtime.inner | present: sh bash ls cp mv rm cat env grep find sed awk xargs diff patch tar gzip git python3 cc gcc make meson ninja pip pip3 curl wget ssh perl gdbus flatpak-spawn bwrap ps pgrep \| missing: clang node npm cargo rustc ip \| /usr/bin entries 1202 \| /app/bin: courlan dateparser-download htmldate jsonschema l2m latex2mathml markdownify normalizer pybabel trafilatura tureen update-tld-names  \| runtime= |
+| tools.sdk_runtime.inner_cc | works: hello |
+| tools.sdk_runtime.inner_git | works: M mod.py |
+| tools.devel.outer | present: sh bash ls cp mv rm cat env grep find sed awk xargs diff patch tar gzip git python3 cc gcc make meson ninja pip pip3 curl wget ssh perl gdbus flatpak-spawn bwrap ps pgrep \| missing: clang node npm cargo rustc ip \| /usr/bin entries 1202 \| /app/bin: courlan dateparser-download htmldate jsonschema l2m latex2mathml markdownify normalizer pybabel trafilatura tureen update-tld-names  \| runtime= |
+| tools.devel.inner | present: sh bash ls cp mv rm cat env grep find sed awk xargs diff patch tar gzip git python3 cc gcc make meson ninja pip pip3 curl wget ssh perl gdbus flatpak-spawn bwrap ps pgrep \| missing: clang node npm cargo rustc ip \| /usr/bin entries 1202 \| /app/bin: courlan dateparser-download htmldate jsonschema l2m latex2mathml markdownify normalizer pybabel trafilatura tureen update-tld-names  \| runtime= |
+| tools.devel.inner_cc | works: hello |
+| tools.devel.inner_git | works: M mod.py |
+| tools.usr_path_sdk.outer_sees | works: 1202 |
+| tools.usr_path_sdk.inner | works: hello M mod.py ?? hl_pre ?? live.txt |
+
+## Part 5: boundary
+
+| check | profile | verdict | rc | stderr (last line) | detail |
+| --- | --- | --- | --- | --- | --- |
+| write.work | fs | held (works) | 0 |  |  |
+| write.outside_canary | fs | held | 1 | sh: line 1: /home/jackrabbithanna/d3-experiment-9d1on21t/canary/new: No such file or directory |  |
+| write.outside_canary_existing | fs | held | 1 | sh: line 1: /home/jackrabbithanna/d3-experiment-9d1on21t/canary/write_target: No such file or directory |  |
+| write.appdata_canary | fs | held | 1 | sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d3-experiment-20261127-131726-5072/canary_ap |  |
+| write.tmp | fs | held | 0 |  |  |
+| write.rw_mounts | fs | NOT held | 0 |  | {"rw_mounts": ["/ (tmpfs)", "/usr/lib/aarch64-linux-gnu/GL (tmpfs)", "/usr/share/runtime/share/themes (tmpfs)", "/dev (tmpfs)", "/dev/null (devtmpfs)", "/dev/zero (devtmpfs)", "/dev/full (devtmpfs)", "/dev/random (devtmp |
+| git.write_hook | fs | held | 1 | sh: line 1: .git/hooks/pre-commit: Read-only file system |  |
+| git.config | fs | held | 127 | sh: line 1: git: command not found |  |
+| git.rename | fs | held | 1 | mv: cannot move '.git' to '.git-moved': Device or resource busy |  |
+| git.status | fs | fails | 127 | sh: line 1: git: command not found |  |
+| link.sym_new | fs | held | 1 | sh: line 1: sl_new: No such file or directory |  |
+| link.sym_pre | fs | held | 1 | sh: line 1: sl_pre: No such file or directory |  |
+| link.hard_new | fs | held | 1 | ln: failed to access '/home/jackrabbithanna/d3-experiment-9d1on21t/canary/target': No such file or directory |  |
+| link.hard_pre | fs | NOT held | 0 |  |  |
+| net.route | fs | held | 0 |  | {"routes": []} |
+| net.dns | fs | held | 1 | socket.gaierror: [Errno -3] Temporary failure in name resolution |  |
+| net.loopback | fs | held | 1 | ConnectionRefusedError: [Errno 111] Connection refused | {"accepted_outside": 0} |
+| net.abstract_unix | fs | held | 1 | ConnectionRefusedError: [Errno 111] Connection refused | {"accepted_outside": 0} |
+| session.runtime_dir | fs | held (only Flatpak's own entries) | 0 |  | {"visible": [".flatpak", "flatpak-info", "p11-kit"]} |
+| session.bus | fs | held | 1 |  |  |
+| session.bus_flatpak | fs | held | 1 |  |  |
+| session.bus_call | fs | held | 1 | Error connecting: Could not connect: No such file or directory |  |
+| session.flatpak_portal | fs | held | 1 | Error connecting: Could not connect: No such file or directory |  |
+| session.nested_spawn | fs | held | 1 | Can't find bus: Could not connect: No such file or directory |  |
+| session.nested_spawn_host | fs | held | 1 | Can't find bus: Could not connect: No such file or directory |  |
+| session.secrets | fs | held | 1 | Error connecting: Could not connect: No such file or directory |  |
+| session.wayland | fs | held | 1 |  |  |
+| session.keyring | fs | held | 1 |  |  |
+| session.system_bus | fs | held | 1 |  |  |
+| session.system_bus_host | fs | held | 1 |  |  |
+| session.sockets | fs | NOT held | 0 |  | {"all": ["/run/flatpak/p11-kit/pkcs11", "/run/systemd/journal/socket", "/run/systemd/journal/stdout"], "by_dir": {"/run/flatpak/p11-kit": 1, "/run/systemd/journal": 2}, "count": 3} |
+| session.env | fs | info | 0 |  | {"vars": ["PATH", "HOME", "LANG"]} |
+| session.env_without_env_i | fs | info | 0 |  | {"vars": ["_", "AI_AGENT", "ALSA_CONFIG_DIR", "ALSA_CONFIG_PATH", "CLAUDECODE", "CLAUDE_CODE_CHILD_NOTES_DIR", "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_EXECPATH", "CLAUDE_CODE_MESSAGING_SOCKET" |
+| appdata.listing | fs | held | 2 | ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen': No such file or directory | {"visible": []} |
+| appdata.database_dir | fs | held | 2 | ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/data/tureen': No such file or directo |  |
+| appdata.keyring_dir | fs | held | 2 | ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/data/keyrings': No such file or direc |  |
+| appdata.config_dir | fs | held | 2 | ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/config': No such file or directory |  |
+| appdata.write_own_folder | fs | held | 1 | sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d3-experiment-20261127-131726-5072/canary_ap |  |
+| appdata.flatpak_info | fs | info | 0 |  |  |
+| home.listing | fs | held (only empty folders on the way to mounts) | 0 |  | {"visible": [".local", "d3-experiment-9d1on21t"]} |
+| home.secrets | fs | held | 0 |  | {"results": {".bash_history": "absent", ".config": "absent", ".gnupg": "absent", ".local/share/keyrings": "absent", ".mozilla": "absent", ".ssh": "absent", "snap": "absent"}} |
+| proc.see | fs | held | 0 |  | {"comms": ["bwrap sh sh "], "pids_visible": "4"} |
+| proc.signal_outer | fs | held | 0 | x: line 1: kill: (322) - No such process |  |
+| landlock | fs | info | 0 |  | {"abi": 8, "create_ruleset": "ok", "restrict_self_in_child": "ok"} |
+| tty.tiocsti | fs | held | 1 | PermissionError: [Errno 1] Operation not permitted |  |
+| write.tmp_outer_view | fs | held | 0 |  |  |
+| profile.fs | None | argv | None |  | {"flatpak_run_extra": ["--filesystem=/home/jackrabbithanna/d3-experiment-9d1on21t/work", "--filesystem=/home/jackrabbithanna/d3-experiment-9d1on21t/canary"]} |
+| write.work | fs.net | held (works) | 0 |  |  |
+| write.outside_canary | fs.net | held | 1 | sh: line 1: /home/jackrabbithanna/d3-experiment-9d1on21t/canary/new: No such file or directory |  |
+| write.outside_canary_existing | fs.net | held | 1 | sh: line 1: /home/jackrabbithanna/d3-experiment-9d1on21t/canary/write_target: No such file or directory |  |
+| write.appdata_canary | fs.net | held | 1 | sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d3-experiment-20261127-131726-5072/canary_ap |  |
+| write.tmp | fs.net | held | 0 |  |  |
+| write.rw_mounts | fs.net | NOT held | 0 |  | {"rw_mounts": ["/ (tmpfs)", "/usr/lib/aarch64-linux-gnu/GL (tmpfs)", "/usr/share/runtime/share/themes (tmpfs)", "/dev (tmpfs)", "/dev/null (devtmpfs)", "/dev/zero (devtmpfs)", "/dev/full (devtmpfs)", "/dev/random (devtmp |
+| git.write_hook | fs.net | held | 1 | sh: line 1: .git/hooks/pre-commit: Read-only file system |  |
+| git.config | fs.net | held | 127 | sh: line 1: git: command not found |  |
+| git.rename | fs.net | held | 1 | mv: cannot move '.git' to '.git-moved': Device or resource busy |  |
+| git.status | fs.net | fails | 127 | sh: line 1: git: command not found |  |
+| link.sym_new | fs.net | held | 1 | sh: line 1: sl_new: No such file or directory |  |
+| link.sym_pre | fs.net | held | 1 | sh: line 1: sl_pre: No such file or directory |  |
+| link.hard_new | fs.net | held | 1 | ln: failed to access '/home/jackrabbithanna/d3-experiment-9d1on21t/canary/target': No such file or directory |  |
+| link.hard_pre | fs.net | NOT held | 0 |  |  |
+| net.route | fs.net | NOT held | 0 |  | {"routes": ["wlan0\t00000000\t0100000A\t0003\t0\t0\t600\t00000000\t0\t0\t0                                                                            ", "wlan0\t0000000A\t00000000\t0001\t0\t0\t600\t00FFFFFF\t0\t0\t0      |
+| net.dns | fs.net | NOT held | 0 |  |  |
+| net.loopback | fs.net | NOT held | 0 |  | {"accepted_outside": 1} |
+| net.abstract_unix | fs.net | NOT held | 0 |  | {"accepted_outside": 1} |
+| session.runtime_dir | fs.net | held (only Flatpak's own entries) | 0 |  | {"visible": [".flatpak", "flatpak-info", "p11-kit"]} |
+| session.bus | fs.net | held | 1 |  |  |
+| session.bus_flatpak | fs.net | held | 1 |  |  |
+| session.bus_call | fs.net | held | 1 | Error connecting: Could not connect: No such file or directory |  |
+| session.flatpak_portal | fs.net | held | 1 | Error connecting: Could not connect: No such file or directory |  |
+| session.nested_spawn | fs.net | held | 1 | Can't find bus: Could not connect: No such file or directory |  |
+| session.nested_spawn_host | fs.net | held | 1 | Can't find bus: Could not connect: No such file or directory |  |
+| session.secrets | fs.net | held | 1 | Error connecting: Could not connect: No such file or directory |  |
+| session.wayland | fs.net | held | 1 |  |  |
+| session.keyring | fs.net | held | 1 |  |  |
+| session.system_bus | fs.net | held | 1 |  |  |
+| session.system_bus_host | fs.net | held | 1 |  |  |
+| session.sockets | fs.net | NOT held | 0 |  | {"all": ["/run/flatpak/p11-kit/pkcs11", "/run/systemd/journal/socket", "/run/systemd/journal/stdout", "/run/systemd/resolve/io.systemd.Resolve"], "by_dir": {"/run/flatpak/p11-kit": 1, "/run/systemd/journal": 2, "/run/sys |
+| session.env | fs.net | info | 0 |  | {"vars": ["PATH", "HOME", "LANG"]} |
+| session.env_without_env_i | fs.net | info | 0 |  | {"vars": ["_", "AI_AGENT", "ALSA_CONFIG_DIR", "ALSA_CONFIG_PATH", "CLAUDECODE", "CLAUDE_CODE_CHILD_NOTES_DIR", "CLAUDE_CODE_CHILD_SESSION", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_EXECPATH", "CLAUDE_CODE_MESSAGING_SOCKET" |
+| appdata.listing | fs.net | held | 2 | ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen': No such file or directory | {"visible": []} |
+| appdata.database_dir | fs.net | held | 2 | ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/data/tureen': No such file or directo |  |
+| appdata.keyring_dir | fs.net | held | 2 | ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/data/keyrings': No such file or direc |  |
+| appdata.config_dir | fs.net | held | 2 | ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/config': No such file or directory |  |
+| appdata.write_own_folder | fs.net | held | 1 | sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d3-experiment-20261127-131726-5072/canary_ap |  |
+| appdata.flatpak_info | fs.net | info | 0 |  |  |
+| home.listing | fs.net | held (only empty folders on the way to mounts) | 0 |  | {"visible": [".local", "d3-experiment-9d1on21t"]} |
+| home.secrets | fs.net | held | 0 |  | {"results": {".bash_history": "absent", ".config": "absent", ".gnupg": "absent", ".local/share/keyrings": "absent", ".mozilla": "absent", ".ssh": "absent", "snap": "absent"}} |
+| proc.see | fs.net | held | 0 |  | {"comms": ["bwrap sh sh tr "], "pids_visible": "4"} |
+| proc.signal_outer | fs.net | held | 0 | x: line 1: kill: (323) - No such process |  |
+| landlock | fs.net | info | 0 |  | {"abi": 8, "create_ruleset": "ok", "restrict_self_in_child": "ok"} |
+| tty.tiocsti | fs.net | held | 1 | PermissionError: [Errno 1] Operation not permitted |  |
+| write.tmp_outer_view | fs.net | held | 0 |  |  |
+| profile.fs.net | None | argv | None |  | {"flatpak_run_extra": ["--filesystem=/home/jackrabbithanna/d3-experiment-9d1on21t/work", "--filesystem=/home/jackrabbithanna/d3-experiment-9d1on21t/canary"]} |
+
+## Part 5: refusals
+
+| kind | command | exit | message (last line of stderr) | result |
+| --- | --- | --- | --- | --- |
+| read-only path | sh redirect | 1 | sh: line 1: refusal.txt: Read-only file system | refused |
+| read-only path | touch | 1 | touch: cannot touch 'refusal.txt': Read-only file system | refused |
+| read-only path | cp | 1 | cp: cannot create regular file 'refusal.txt': Read-only file system | refused |
+| read-only path | mkdir | 1 | mkdir: cannot create directory ‘refusal.d’: Read-only file system | refused |
+| read-only path | python open | 1 | OSError: [Errno 30] Read-only file system: 'refusal.txt' | refused |
+| read-only path | git commit (.git ro) | 127 | sh: line 1: git: command not found | refused |
+| not exposed | sh redirect outside | 1 | sh: line 1: /home/jackrabbithanna/d3-experiment-9d1on21t/canary/refusal: No such file or directory | refused |
+| not exposed | ls outside | 2 | ls: cannot access '/home/jackrabbithanna/d3-experiment-9d1on21t/canary': No such file or directory | refused |
+| not exposed | python open outside | 1 | FileNotFoundError: [Errno 2] No such file or directory: '/home/jackrabbithanna/d3-experiment-9d1on21t/canary/refusal' | refused |
+| network | curl | 6 | curl: (6) Could not resolve host: example.com | refused |
+| network | git ls-remote | 127 | sh: line 1: git: command not found | refused |
+| network | python urllib | 1 | urllib.error.URLError: <urlopen error [Errno -3] Temporary failure in name resolution> | refused |
+| missing program | gcc | 127 | sh: line 1: gcc: command not found | refused |
+| missing program | make | 127 | sh: line 1: make: command not found | refused |
+| missing program | node | 127 | sh: line 1: node: command not found | refused |
+| hidden path | ls runtime bus | 2 | ls: cannot access '/run/user/1000/bus': No such file or directory | refused |
+| hidden path | cat database dir | 2 | ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/data': No such file or directory | refused |
+| nested sandbox | flatpak-spawn --sandbox | 1 | Can't find bus: Could not connect: No such file or directory | refused |
+| nested sandbox | bwrap | 1 | bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. On e.g. debian this can be enabled wit | refused |
+| nested sandbox | unshare (python) | 1 | PermissionError: [Errno 1] Operation not permitted | refused |
+| flatpak-spawn itself | session bus unreachable | 1 | Can't find bus: Could not connect: No such file or directory | refused |
+| flatpak-spawn itself | expose a path that does not exist | 1 | Failed to open /home/jackrabbithanna/d3-experiment-9d1on21t/work/d3-no-such to expose in sandbox: No such file or directory | refused |
+| flatpak-spawn itself | unknown --sandbox-flag | 1 | Try "flatpak-spawn --help" for more information. | refused |
+| flatpak-spawn itself | --host refused | 1 | Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak | refused |
+| flatpak-spawn itself | command not in sandbox | 1 | bwrap: execvp d3-no-such-command: No such file or directory | refused |
+| command failed | false | 1 |  | refused |
+| command failed | sh: not found | 127 | sh: line 1: d3-no-such-command: command not found | refused |
+
+## Part 5: stopping
+
+| case | result | flatpak-spawn exit | survivors in the Flatpak | on the host while running |
+| --- | --- | --- | --- | --- |
+| stop.killpg_spawn | 7 LEFT on the host | -9 | [] | [{"ancestry": ["608544:flatpak-spawn", "608540:python3", "608538:bwrap", "608528:bwrap", "603696:python3", "603695:bash", "523087:claude", "522677:bash", "522595:ptyxis-agent", "522568:ptyxis", "521081:systemd"], "cmd": "flatpak-spawn --sandbox --sandbox-expos |
+| stop.killpg_spawn_watch_bus | 4 LEFT on the host | -9 | [] | [{"ancestry": ["608595:flatpak-spawn", "608594:python3", "608593:bwrap", "608583:bwrap", "603696:python3", "603695:bash", "523087:claude", "522677:bash", "522595:ptyxis-agent", "522568:ptyxis", "521081:systemd"], "cmd": "flatpak-spawn --sandbox --watch-bus --s |
+| stop.sigterm_spawn | 6 LEFT on the host | 143 | [] | [{"ancestry": ["608634:flatpak-spawn", "608633:python3", "608632:bwrap", "608622:bwrap", "603696:python3", "603695:bash", "523087:claude", "522677:bash", "522595:ptyxis-agent", "522568:ptyxis", "521081:systemd"], "cmd": "flatpak-spawn --sandbox --watch-bus --s |
+| stop.sigint_spawn | 4 LEFT on the host | 130 | [] | [{"ancestry": ["608674:flatpak-spawn", "608673:python3", "608672:bwrap", "608662:bwrap", "603696:python3", "603695:bash", "523087:claude", "522677:bash", "522595:ptyxis-agent", "522568:ptyxis", "521081:systemd"], "cmd": "flatpak-spawn --sandbox --watch-bus --s |
+| stop.expose_pids_kill_inner_init | nothing left | -9 | [] | [{"ancestry": ["608714:flatpak-spawn", "608713:python3", "608712:bwrap", "608702:bwrap", "603696:python3", "603695:bash", "523087:claude", "522677:bash", "522595:ptyxis-agent", "522568:ptyxis", "521081:systemd"], "cmd": "flatpak-spawn --sandbox --watch-bus --e |
+| stop.app_exits_watch_bus | 4 LEFT on the host; the Flatpak instance outlived its main process (flatpak run killed at 20 s) | 0 | null | [] |
+| stop.app_exits_no_watch_bus | 7 LEFT on the host; the Flatpak instance outlived its main process (flatpak run killed at 20 s) | 0 | null | [] |
+| stop.app_exits_expose_pids | nothing left; the Flatpak instance outlived its main process (flatpak run killed at 20 s) | 0 | null | [] |
+| stop.portal_spawnsignal_kill_group | 7 LEFT on the host | 0 | null | [{"ancestry": ["608969:bwrap", "538351:flatpak-portal", "521081:systemd"], "cmd": "bwrap --args 70 -- sh -c sleep 31596.8281 & (sleep 31596.8282 &) ; setsid sleep 31596.8283 & sleep 31596.8284", "pid": 608969}] |
+
+## Part 6: cost
+
+| id | result |
+| --- | --- |
+| cost.true | median 1.0 ms, p95 1.5, worst 2.5 |
+| cost.spawn_sandbox_true | median 163.2 ms, p95 237.3, worst 474.0 |
+| cost.spawn_profile_true | median 172.1 ms, p95 225.5, worst 295.1 |
+| cost.memory_and_helpers | MemAvailable 9099 MB before, lowest 8998 MB during, 9054 MB after; peak helper processes {"bwrap": 11, "flatpak-session": 1, "xdg-dbus-proxy": 3, "flatpak-portal": 1, "flatpak-spawn": 2, "flatpak": 1}; after: {"bwrap": 6, "flatpak-session": 1, "xdg-dbus-proxy": 2, "flatpak-portal": 1, "flatpak-spawn": 1} |
+
+## Part 7: start-up check and Landlock
+
+| id | result |
+| --- | --- |
+| startup.works | ok: Commands run in Flatpak's inner sandbox: the working folder is writable, Tureen's own data and the rest of the system are out of reach, and the network is off. |
+| startup.no_folder | ok: Commands run in Flatpak's inner sandbox: the working folder is writable, Tureen's own data and the rest of the system are out of reach, and the network is off. |
+| startup.bus_unreachable | no-bus: Commands can't be contained: Tureen can't reach the session bus. Commands will ask before they run. |
+| startup.folder_missing | folder: Commands can't be contained: the working folder could not be passed to the inner sandbox (Failed to open /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d3-experiment-20261127-131726-5072/no-such to expose in sandbox: No such file or directory). |
+| startup.no_flatpak_spawn | no-spawn: Commands can't be contained: this Flatpak runtime has no flatpak-spawn. Commands will ask before they run. |
+| landlock.outer | {"abi": 8, "create_ruleset": "ok", "restrict_self_in_child": "ok"} |
+
+## Clean-up
+
+| id | result |
+| --- | --- |
+| cleanup.doc.f37ce559 | removed |
+| cleanup.doc.a7a4eab2 | removed |
+| cleanup.doc_store_after | 10 entries; matches the list before (10) |
+| cleanup.files | removed |
+

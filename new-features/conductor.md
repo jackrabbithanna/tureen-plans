@@ -221,6 +221,8 @@ A new schema version after 16, the current one, following `decision_store.py` / 
 
 Drafts use the existing `drafts.py` machinery.
 
+Two open decisions bear on these tables. If every interaction type becomes a run, they are the run tables for the whole app and their names should not say "conductor"; and whether agent runs share the `conductor` kind is undecided. See [Decisions: Re-architecture scope](decisions/re-architecture-scope.md#ra3-what-happens-to-stored-messages) and [Sections, names and where tools run](decisions/sections-names-and-tools.md#ui1-what-can-wait-and-what-must-not-be-assumed).
+
 ### UI
 
 - **Conductor section** in the header, with an icon in `src/icons/scalable/actions/` (`tureen-conductor-symbolic.svg`). The keyboard shortcut is still to be chosen.
@@ -380,7 +382,7 @@ The [MCP server](mcp-server.md), the [MCP client](mcp-client.md) and the [OS too
 ## Open questions
 
 - **One kind of recipe or two?** Replayed steps only (this design), prepared prompts as well (goose), or one file format holding both.
-- **Scheduled recipes:** wanted? They decide whether a daemon is needed.
+- **Scheduled recipes:** wanted? They decide whether a daemon is needed; see [Decisions: Process model](decisions/process-model.md#pm2-is-a-daemon-wanted-at-all).
 - **Orchestrator quality on small local models.** Measured ([D1 results](experiments/d1/results.md)), and the answer is that no fallback is built now. Four of the five models tried, from 3.7B to 27B, made native calls correctly at least 80% of the time in one thinking setting or the other; the fifth (gemma-4-e2b, 4.6B) got 72 to 78%. None ever produced malformed JSON. The fallbacks (one JSON action per turn through `format`; calls written as text) helped one model, hurt one, and for gemma-4-e2b made little difference and broke its escaping. Cheaper repairs come first and are in [Architecture: Small local models](architecture.md#small-local-models). Two limits on this: the tasks used the OS agent's seven tools, not Conductor's five with their nested schemas (`decide`'s questions and options), and no conversation was longer than six replies. An orchestrator run against the real Tureen tools is still to be measured in phase 1.
 - **Orchestrator system prompt:** fixed, or editable per tab with a default?
 - **Cost budget:** offered but not on by default; is the summed host `cost` good enough, given that Ollama and LM Studio report none?

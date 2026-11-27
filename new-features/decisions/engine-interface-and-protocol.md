@@ -1,0 +1,377 @@
+# Decision: engine interface and protocol
+
+Opened on 2026-11-27. **Open.** Listed as A2 in [Open questions](../open-questions-before-development.md), with B6, B7, B16, E4 and E8. The options, the reading of ACP and the provisional answer are in [the overview](../architecture.md#engine-protocol); this page is where the decision is worked through. Two more protocols were read on the day the page was opened: A2A, in [EP10](#ep10-a2a-the-agent2agent-protocol), and AG-UI, in [EP11](#ep11-ag-ui-the-agentuser-interaction-protocol). The other pages are listed in [Decisions](README.md).
+
+**One project.** Every frontend reads what is decided here. Revise it together with [Process model](process-model.md).
+
+## The question
+
+Two questions, one inside the other. What does the engine offer every frontend: which calls, which events, which records? And since that interface is to be a protocol, is it Tureen's own, ACP, or something else?
+
+## What rests on it
+
+| Plan | What changes |
+| --- | --- |
+| [Conductor](../conductor.md#ui) | The timeline is a reader of these events. |
+| [Command line](../tureen-cli.md#conventions) | `--json` prints these events, and the plan calls that "the stable interface for scripts". The event format is public from the first release of the command line. |
+| [MCP server](../mcp-server.md#sessions-artifacts-and-runs) | Progress notices and results are made from these events. |
+| [GNOME](../gnome-desktop-integration.md#7-d-bus-interface) | Notifications are made from these events; the D-Bus interface mirrors these calls, or is not needed. |
+| Storage | The run log is these events, numbered. |
+| [Re-architecture](re-architecture-scope.md) | Each existing interaction type must be expressible as a request record and a stream of these events. |
+
+## Where it stands
+
+Three options for the protocol: Tureen's own, ACP, or D-Bus. The ACP specification was read and measured against what the engine needs. It lacks three things the daemon route depends on (several frontends on one run, rejoining by position, a socket transport), and version 2 is a preview that changes a great deal. The provisional answer: **Tureen's own protocol, shaped after Codex's and using ACP's names where the concepts match, with ACP as a translating frontend.** Look again when ACP version 2 and its socket transport are final.
+
+A2A, the Agent2Agent protocol, was read after that answer was written. It does not change it: A2A is made for agents that can't see inside each other, and has no typed approvals and no tool-call events. It does define two things ACP leaves to the agent, a run that outlives its frontend and several frontends on one run, and it is the better fit for one job ACP doesn't do, another program handing Tureen a whole piece of work. See [EP10](#ep10-a2a-the-agent2agent-protocol).
+
+AG-UI, the Agent–User Interaction protocol, was read third. It is aimed at the same edge as the engine's own protocol, an application and the agent its user talks to, and it has the fullest set of events inside a run, with a schema, written rules and a test corpus. It can't be the engine's protocol either: the application holds the conversation and sends it whole with each request, there is one reader per run, events have no numbers, and a run ends in order to ask for an approval. It changes where the vocabulary should come from, and suggests a form for the specification. See [EP11](#ep11-ag-ui-the-agentuser-interaction-protocol).
+
+The interface itself is described in three places in the overview: the four calls in [Runtime](../architecture.md#runtime) (start a run, read its events, answer an approval, stop it), the event list and the rules for following a run in [Runs and events](../architecture.md#runs-and-events), and the approval rules in [Policy](../architecture.md#policy).
+
+## The decision in parts
+
+A first analysis, not yet discussed. See [what is new and what is not](README.md#what-a-page-holds).
+
+### EP1. One vocabulary
+
+The overview draws on three vocabularies in three places, and they have not been put side by side:
+
+- [Runs and events](../architecture.md#runs-and-events) lists nine event names: `run_started`, `text_delta`, `tool_call`, `approval_wanted`, `approval_given`, `tool_result`, `artifact`, `limit_reached`, `run_finished`.
+- [Threads, not asyncio](../architecture.md#threads-not-asyncio) says the vocabulary follows Tau's: paired start and end events around each message and each tool call, with deltas between them that each carry the whole message so far.
+- [Engine protocol](../architecture.md#engine-protocol) says the shape follows Codex's (thread, turn, item; item started, deltas, item completed) and the names follow ACP's.
+
+These are compatible in spirit and differ in detail: the nine names have no start and end pairs, and no word for a message. A first mapping, to be checked against the sources before it is relied on:
+
+| Tureen today | Proposed concept | Codex | ACP | A2A | AG-UI | Tau |
+| --- | --- | --- | --- | --- | --- | --- |
+| A session: a row in `chats` | session | thread | session | context | thread | session |
+| — | run | turn | one `session/prompt` | task | run | one agent loop |
+| A message; a Conductor step | item: a message, a tool call, a decision, an image | item | a `session/update` | a message, or an artifact; no tool calls | a message (text, reasoning, activity, tool result); a tool call | message; tool call |
+| — | `item_started`, delta, `item_completed` | item started, deltas, item completed | update notices | status and artifact update events; chunks with `append` and `last_chunk` | `*_START`, `*_CONTENT` or `_ARGS`, `*_END`; deltas are increments | `start`, `*_delta`, `*_end` |
+| — | approval request with its permitted answers | a request from the engine | `session/request_permission` | the `input-required` and `auth-required` states, in prose | an `Interrupt` with a schema for the answer; the run ends to ask | the `before_tool_call` hook |
+| — | a run's state | — | — | `submitted`, `working`, interrupted, terminal | active, closed, failed | — |
+| — | why a run ended | — | stop reasons: `end_turn`, `max_tokens`, `refusal`, `cancelled` | terminal states: `completed`, `failed`, `canceled`, `rejected` | outcomes: success, interrupt, `cancelled`; `RUN_ERROR` | `done`, `error` |
+
+The first piece of work on this page is a written specification that settles this table: every event, its fields, which are stored and which are only sent. AG-UI's own specification is a worked example of the form, and [EP11](#ep11-ag-ui-the-agentuser-interaction-protocol) suggests which source to follow for which rows.
+
+### EP2. The calls
+
+The overview names four run calls and "queries for hosts, models, sessions and settings". The run calls are small. The queries are the larger half and are not designed at all.
+
+| Group | Calls | Note |
+| --- | --- | --- |
+| Runs | start, events after a number, answer an approval, stop | In the overview. |
+| Steering | send a message to a running run; queue one for when it ends | From Tau; the OS agent plan wants it. |
+| Sessions | list, open, rename, pin, delete, export, search | Today each view calls its store directly. |
+| Hosts and models | list, add, edit, test, pull, delete, details | Today in `host_manager.py` and `model_manager.py`, partly in widgets. |
+| Collections | list, create, add, build, delete, search | Today `KnowledgeService`. |
+| Settings | get, set, watch | See [Settings storage](settings-storage.md). |
+| Long tasks | list, progress, cancel | The registry of long tasks the overview adopts from Newelle. |
+
+A question that changes the size of the work: **may a frontend read the database directly?** The search provider is already planned to. If the window may too, read-only, the query half of the interface shrinks to writes and long tasks, and the schema becomes something frontends depend on. If it may not, every list and search in the window becomes a call, which is what a daemon in another process needs anyway.
+
+### EP3. Request records
+
+Each kind of run starts from a plain record a frontend fills in: a chat turn, a comparison, a model-to-model conversation, a decision, an image generation, an agent run, a recipe, one direct tool call. Each must be plain data that survives being written as JSON, since the same record crosses a socket, is printed by `--json`, and is stored with the run.
+
+- Attachments: images and files by handle or path, not as bytes inside the record. The overview notes images are a poor fit for D-Bus; the same care keeps a socket's messages small.
+- The settings a run used are recorded with it ([a run keeps the settings it started with](../architecture.md#settings)). Is that a field of the request, or the first event?
+
+### EP4. Stored and sent
+
+Is the event as stored the same as the event as sent? The overview says finished events are stored then sent, and typing is sent and never stored. That suggests one format with two classes of event. Both need a version: stored events outlive the code that wrote them, and sent events are read by `--json` scripts and by a window that may be a different version from the daemon.
+
+- One version number for the whole format, or one per event type?
+- Unknown event types: a reader ignores them. Unknown fields: the same. Worth stating as a rule from the start, with ACP's convention that private additions begin with an underscore.
+
+### EP5. The in-process form
+
+"The in-process form is that protocol without a socket." Taken strictly, an event crossing the in-process boundary is the same plain data as on the wire, not a Python object with methods. Taken loosely, in-process callers get typed objects and a serialiser exists beside them, and the two drift.
+
+A cheap guard, whichever is chosen: a test mode in which the in-process boundary writes every message to JSON and reads it back, so the whole suite proves the wire form.
+
+### EP6. Framing
+
+If there is a socket, the messages need framing, ids, errors and cancellation. The [MCP wire](../architecture.md#mcp-wire) layer needs exactly that for JSON-RPC 2.0, and ACP is JSON-RPC 2.0 as well. Using JSON-RPC for the engine protocol would mean one framing module for three purposes, and a thin ACP translation. Is there a reason not to?
+
+### EP7. Several frontends on one run
+
+Decided in outline in the overview: every attached frontend is asked for an approval and the first answer wins; a frontend catches up by number; a slow reader is dropped. Left to specify: how a frontend learns which runs exist to attach to, and whether attaching to a run and attaching to a session are different things.
+
+### EP8. ACP's two roles
+
+They are separate features and neither blocks the protocol if EP1 keeps the vocabulary close. A2A has the same two roles, for a different kind of partner; they are set beside these in [EP10](#ep10-a2a-the-agent2agent-protocol).
+
+| Role | What it gives | Depends on |
+| --- | --- | --- |
+| A translating frontend: an editor drives Tureen | Tureen's models and tools inside Zed or a JetBrains editor. | The engine protocol; whether Tureen's runs fit ACP's coding-shaped sessions. |
+| A client: Tureen drives an outside agent | Claude Code, Codex, goose or Pi as an optional engine ([option 5](../os-agent-computer-tools-use.md#options)). | Nothing in the engine protocol. ACP's stable transport, a process Tureen starts, suits it. |
+
+Both are B6, "later, if at all". E4 (whether ACP's Python library works without asyncio) matters only when one is built. B7, the agent as an MCP tool, is the same idea over the other protocol.
+
+### EP9. What is left for D-Bus
+
+[GNOME item 7](../gnome-desktop-integration.md#7-d-bus-interface) describes a D-Bus interface that mirrors the engine: `StartRun`, a `RunEvent` signal, `AnswerApproval`, `StopRun`. If the engine protocol runs over a socket, that is a second way to do the same thing, over a transport the overview calls poor at streaming. The narrower use is: application actions, activation, the hand-off approver and a "something changed" signal. The overview's connection table already says "D-Bus signals, or not needed". This page should end with one answer, and the GNOME plan revised to match.
+
+### EP10. A2A, the Agent2Agent protocol
+
+Read on 2026-11-27 from a checkout of the specification repository (`~/repos/a2a`, commit `a506d01d` of 2026-11-25, 103 commits after release 1.0.1). The specification document and `specification/a2a.proto`, which the project names as the one normative definition, were read, with the topic pages on the life of a task, streaming, extensions and MCP. No SDK was read and nothing was run. That is version 1.0; the unreleased 1.1 was then read from its development branch and has its own part below. What follows in the first three tables is from those files; the rest is analysis.
+
+**What it is.** A protocol for one agent to hand work to another, as peers that can't see inside each other. Its stated principle is "opaque execution": agents work together "without needing to share their internal thoughts, plans, or tool implementations". It is Apache-2.0, a Linux Foundation project (the proto package is `lf.a2a.v1`), governed by a steering committee of nine companies: Google, Microsoft, Cisco, Amazon Web Services, Salesforce, ServiceNow, SAP, IBM and Bloomberg. Version 1.0.0 is dated 2026-03-12 and broke a good deal from 0.3; a 1.1 release candidate is tagged. SDKs are listed for Python, Go, Java, JavaScript, .NET and Rust, and the roadmap names a compatibility kit and an inspector.
+
+| | |
+| --- | --- |
+| Shape | Three layers: a data model (protobuf), abstract operations, and bindings. Standard bindings: JSON-RPC 2.0 over HTTP with Server-Sent Events for streams; gRPC; HTTP and JSON. All three are HTTP. Custom bindings are allowed and named by a URI. |
+| Discovery | An **Agent Card**: a JSON document at `/.well-known/agent-card.json`, or configured directly. It lists the agent's skills (id, name, description, tags, examples, input and output media types), its interfaces, capabilities and security schemes, and may be signed. |
+| Client to agent | `SendMessage`, `SendStreamingMessage`, `GetTask`, `ListTasks` (filter by context and state, paged), `CancelTask`, `SubscribeToTask`, four operations for webhooks, `GetExtendedAgentCard`. |
+| Agent to client | Nothing is called on the client. The agent answers with a `Message` or a `Task`, streams `TaskStatusUpdateEvent` and `TaskArtifactUpdateEvent`, or posts the same to a webhook the client registered. |
+| Units | A **context** groups tasks and messages (a conversation). A **task** is one unit of work with a state. A **message** is a turn, made of **parts** (text, bytes, a URL, or structured data, each with a media type and file name). An **artifact** is an output of a task, with an id and a name, sent whole or in chunks (`append`, `last_chunk`). |
+| Task states | `submitted`, `working`; interrupted: `input-required`, `auth-required`; terminal: `completed`, `failed`, `canceled`, `rejected`. A finished task can't be restarted: a follow-up is a new task in the same context, pointing back with `referenceTaskIds`. |
+| Versions | The client states `A2A-Version` (major and minor) on every request; an unsupported version is an error. Renamed fields stay, deprecated, until the next major version. |
+| Extensions | Declared in the Agent Card by URI, opted into per request, with their data in `metadata` under that URI. They may add methods and sub-states but may not add fields or enum values to the core types. |
+
+Measured against the same needs as ACP in [the overview](../architecture.md#engine-protocol):
+
+| Need | In A2A | Detail |
+| --- | --- | --- |
+| Approval with a list of permitted answers | No | A task can stop in `input-required` or `auth-required` with a message in prose. "Human approval before a destructive action" is given as a use of `auth-required`, and the specification then says it defines no scope, representation or validity for the answer: that is left to the agent or an extension. Structured questions are on the roadmap as something to explore, and are not in 1.1 as it stands. |
+| A run that outlives its frontend | Yes | "The task lifecycle is independent of any individual stream's lifecycle." A client may ask for a task to be returned at once and poll, subscribe, or be called back. |
+| Several frontends on one run | Yes | An agent may serve several streams for one task; each gets the same events in the same order, and closing one doesn't affect the others. Whether to do so is the agent's choice ("MAY"). |
+| Rejoining by position | No at 1.0; partly at 1.1, below | At 1.0 `SubscribeToTask` takes only the task's id. Its first event is the whole current task, then live events, so nothing is lost between asking and subscribing; but there is no "everything after 41". The specification says messages "MUST NOT be considered a reliable delivery mechanism", and what goes into a task's history is the agent's decision. A finished task can't be subscribed to, only fetched. |
+| A socket, for a daemon | Not as standard | Every standard binding is HTTP, and the card's URL "must be a valid absolute HTTPS URL in production". No stdio and no Unix socket. A local binding would be a custom one, which the rules allow. |
+| Work that isn't coding | Yes | Nothing in it is about code. Parts carry any media type; artifacts are first-class outputs; skills declare what they take and give. |
+| Seeing inside a run | No, by design | No tool-call events, no reasoning, no token counts or cost. Opaque execution is a principle, not a gap. |
+| Steering a running task | Partly at 1.0; yes at 1.1, below | At 1.0 an agent "MAY" accept messages for a task that hasn't finished, and no more is said. |
+| No asyncio | Unclear | The wire is plain HTTP and Server-Sent Events, which Tureen's libsoup transport already speaks. The Python SDK was not read. |
+
+**Version 1.1, as it stands on its development branch.** Read on 2026-11-27 from the `dev-1.1` branch of the same checkout (commit `9e2d7554` of that day, three commits after the `v1.1.0-rc` tag of 2026-10-29). It is not released: the changelog has no 1.1 entry, and the design record behind most of it (`adrs/adr-002-coherent-task-history.md`) is marked "Proposed". Everything in it is additive to 1.0. It changes several rows of the table above, and it is aimed at the same problems as Tureen's [Runs and events](../architecture.md#runs-and-events).
+
+| Addition | What it is |
+| --- | --- |
+| `generation` | A counter on every task, starting at 1 and raised by exactly 1 on every change: a status update, a client message, an artifact addition or update. Each change is one event, and each event carries the generation after it. A client that sees N then N+2 knows it missed something and fetches the task. Ordering is by generation and never by timestamp; the record says timestamps "are unreliable across distributed producers". |
+| Resuming a subscription | `SubscribeToTask` takes `last_seen_generation`. It is a hint: the server "MUST either continue the stream from that generation or open with a Task snapshot". A server that keeps no per-generation history just sends the snapshot, and the client tells which happened from the first event. |
+| Long-polling | `GetTask` with `current_generation` is held open until the task moves past that number. |
+| A guard against lost updates | `if_generation_match` on a sent message: the server refuses it if the task has moved on since the client last looked. Meant for several clients acting on one task. |
+| `timeline` | One ordered record of the interaction: client messages and agent status entries, each with its generation. It replaces `history` and the message on the status, both deprecated until 2.0. Artifacts are kept apart and carry `start_generation` and `end_generation`, so that chunks of a streamed artifact do not flood the ordered record. The record is explicit that this is "not a full trajectory or trace of the agent's internal execution", only the interaction on the wire. |
+| `SendLiveMessage` | A two-way exchange bound to one task: send input while the agent works, or attach only to watch. Over HTTP the first call's response is the open stream and further input goes in short separate calls, each answered with the task's state. A single input can be refused with a `StreamError` that leaves the stream open, changes nothing and is told only to its sender. |
+| Client messages as events | `TaskMessageUpdateEvent`, so every subscriber sees what another client sent. Sent only to clients that asked for version 1.1. |
+| Client-written artifacts | A client may send artifacts as well as messages, each marked with who wrote it. |
+| Unknown kinds | A client "MUST" skip a timeline entry or stream payload of a kind it doesn't know, and carry on. |
+| States clarified | Interrupted states are not terminal. The agent keeps control and may leave them without a message from the client; a stream closes only at a terminal state. This settles the disagreement between pages noted under "Not known" below. |
+| Discovery | A catalogue document at `/.well-known/ai-catalog.json` listing several agents' cards is now preferred to one card per host. |
+
+What the design record proposed and the branch does not have: an `elicitations` collection for structured questions. Nothing by that name is in the proto or the specification on this branch, so approvals with permitted answers are still not in A2A at 1.1.
+
+The same record chose this additive design over an alternative it defers to a version 2: "model the task as an ordered event log" with messages and artifacts as one type. That deferred design is what Tureen's overview already proposes for its own engine.
+
+The needs table, corrected for 1.1:
+
+| Need | At 1.0 | At 1.1, unreleased |
+| --- | --- | --- |
+| Rejoining by position | No | Partly. A client may ask to continue after a generation, and the server may answer with a snapshot instead. Gaps can always be detected. A server that does keep the history gives what Tureen wants; the protocol doesn't require it to. |
+| Several frontends on one run | Yes | Yes, and now with each other's input visible and a guard against acting on a stale view. |
+| Steering a running task | Partly | Yes, where the agent accepts it: live messages to a working task, each one accepted or refused on its own. |
+| Approval with permitted answers | No | No. Proposed, not present. |
+| Seeing inside a run | No, by design | No, and restated. |
+| A socket, for a daemon | Not as standard | The same. |
+
+So 1.1 closes about half of the distance between A2A and what the engine needs, and the half it leaves is the half that A2A's principle rules out. The conclusion is unchanged; the borrowing is richer.
+
+**ACP and A2A are not rivals for one place.** ACP joins a frontend to an agent it is operating: the frontend sees each tool call and is asked for each permission. A2A joins two agents that keep their workings to themselves. Tureen has both kinds of edge:
+
+| Edge | What crosses it | Nearer fit |
+| --- | --- | --- |
+| The window, a command, a notification ↔ Tureen's engine | Every event of a run: text as it is typed, each tool call, each approval with its answers, cost. | Neither as it stands. This is the engine's own protocol. |
+| An editor ↔ Tureen's engine | A session the editor's user watches and approves. | ACP |
+| Tureen ↔ a coding agent on this computer | A process Tureen starts and supervises, with its permission requests shown as cards. | ACP |
+| Another program or agent ↔ Tureen, for a whole piece of work | "Do this, tell me when it is done, give me the results." | A2A, or the agent as an MCP tool (B7) |
+| Tureen ↔ an agent somewhere else | The same, outwards. | A2A |
+
+So the provisional answer on the engine's own protocol stands, and A2A sharpens the reason for it. ACP leaves to the agent whether a run carries on with nobody attached and whether several frontends may share it; A2A defines both, and lacks the two things a timeline can't do without: typed approvals and sight of the tool calls. Neither has a stable local socket, and neither promises rejoining by position: ACP not at all, A2A from 1.1 only if the server chooses to keep the history. A protocol that satisfied the whole list would be A2A's task model and numbering with ACP's permission requests and sight of the tool calls, which is close to a description of what the overview proposes to write.
+
+**What is worth taking for the engine's own protocol.** A2A has thought hardest about the parts ACP leaves to the agent, so it is the better model for those:
+
+| From A2A | For Tureen |
+| --- | --- |
+| Three classes of state: working, interrupted, terminal. | The overview has "running, waiting for approval, finished". "Interrupted" is the same idea and generalises it: waiting for approval and waiting for an answer are both interruptions, and a blocking call returns at either. |
+| The first thing a subscriber gets is the whole current state. | Worth having beside rejoining by number: a frontend with no position (a notification, a new window) asks for the state; one with a position asks for the log after it. |
+| A finished task is immutable; a follow-up is a new task in the same context that refers back. | This is Tureen's session and run exactly, and supports storing runs as closed records. |
+| Messages are for talking; artifacts are for results, with an id, a name and chunks. | Conductor's artifacts and handles are the same split. A2A's `append` and `last_chunk` are a second way to stream, beside ACP-style updates. |
+| A part is text, bytes, a URL or structured data, always with a media type. | A good shape for attachments in request records ([EP3](#ep3-request-records)): the URL form is the "by handle or path" case. |
+| The version travels on every request. | The same choice MCP made in its 2026-07-28 form. Suits a window and a daemon of different versions. |
+| Listing tasks by context and state, with paging. | A model for the session and run queries in [EP2](#ep2-the-calls). |
+| From 1.1: a counter raised by exactly one per change, carried on every event. | The overview's "next number in the run", with one more property spelled out: exactly one, so a gap is proof of a missed event. Worth stating the same way. |
+| From 1.1: resume after a number, or get a snapshot; the reader tells which from the first event. | A clean contract for [catching up by number](../architecture.md#runs-and-events) when the log has been trimmed or the reader is too far behind. Tureen's engine keeps its log, so it would always continue; the fallback still makes the rule total. |
+| From 1.1: refuse an input if the task has moved on since the sender last looked. | The overview's "every attached frontend is asked; the first answer wins" needs exactly this: an approval answered from a notification against a card that another frontend has already answered is refused by number, not by timing. |
+| From 1.1: streamed chunks kept out of the ordered record, placed by a start and an end number. | The overview already sends typing without storing it. This is the same split with a way to say where a streamed result sits in the order. |
+| From 1.1: a reader skips kinds it doesn't know. | Already suggested in [EP4](#ep4-stored-and-sent); A2A makes it a requirement on both sides. |
+| From 1.1: one input refused without ending the stream, told only to its sender, recorded nowhere. | A model for [steering](#ep2-the-calls): a message the engine can't take just now is not an event of the run. |
+| From 1.1: two-way exchange over HTTP as one open stream down and short calls up. | How any frontend on Tureen's libsoup transport would talk to a daemon over HTTP, if it ever did. |
+
+One conflict to settle in [EP1](#ep1-one-vocabulary): the overview says to use ACP's names where the concepts match. A2A names some of the same concepts differently, down to spelling (`canceled` against ACP's `cancelled`). Where both have a word, which wins? A suggestion: ACP's for what happens inside a run (permission options, tool-call statuses, stop reasons), A2A's for the run seen from outside (its states, artifacts and parts), since those are the halves each protocol was made for.
+
+**A2A as a way in: Tureen as an A2A agent.** Another agent hands Tureen a piece of work and gets a task back. This is what B7 asks for (the agent as an MCP tool), and A2A fits it better than MCP does: a `tools/call` result isn't streamed and has no life of its own, while a task can run for minutes, be cancelled, be listed and be watched. A Conductor run maps onto it with little strain:
+
+| Tureen | A2A |
+| --- | --- |
+| Session | context |
+| Run | task |
+| Waiting for approval | `input-required` or `auth-required`, with the card shown in Tureen, or the question put to the caller |
+| Artifact `image#3` | an artifact with an image part |
+| Recipes; the interaction types | skills in the Agent Card |
+| Refused by policy | `rejected` |
+
+It would sit beside the HTTP [MCP server](../mcp-server.md#http), on the same listener and under the same rules: loopback only, a bearer token always, `Host` and `Origin` checked, the `mcp` profile's empty list of allowed models. A2A's security model (OAuth, mutual TLS, signed cards) is built for agents across organisations; on one machine a bearer token is one of its declared schemes and is enough. What Tureen offers that few other A2A agents would is in [Tureen differentiation](../../tureen-differentiation.md): ask three models and have a fourth judge, as a skill another agent can call.
+
+**A2A as a way out: Tureen delegating to an A2A agent.** A fourth tool source, beside Tureen's, the OS tools and MCP: each skill of a configured agent becomes a tool, and calling it sends a message and waits for the task. The [MCP client](../mcp-client.md#trust)'s rules carry over almost unchanged: the agent's card and its output are untrusted text, every call is at least `network` and may cost money on someone else's account, and a new or changed skill is off until reviewed. What is different from an MCP tool: the call can take a long time, can come back asking a question (`input-required`), and can't be inspected while it runs. It is also different from driving a coding agent over ACP, where Tureen sees and approves each step; here Tureen approves the delegation and nothing after it.
+
+**Cost of either.** The JSON-RPC binding is small: eleven methods, of which four are for webhooks that a desktop app can decline (`pushNotifications: false`), and Server-Sent Events over the HTTP stack Tureen already has. It shares its framing with the MCP wire layer ([EP6](#ep6-framing)). A compatibility kit exists, which is the kind of outside judge [MCP: SDK or own code](mcp-sdk-or-own-code.md#mc5-knowing-our-own-code-is-right) wishes for. Against: the protocol broke compatibility between 0.3 and 1.0 this year, though 1.1 is additive and deprecates without removing until 2.0; a version 2 with a different history model is already being talked of; and how many agents a Tureen user would actually meet over A2A is not known.
+
+**A name to keep straight.** A link in A2A's partner list is titled "ACP joins forces with A2A". That ACP is IBM's Agent Communication Protocol, not the Agent Client Protocol of these plans. The linked page was not read.
+
+**Not known.** Whether the Python SDK needs asyncio and what it depends on. When 1.1 will be released and whether it will change before then. What became of the proposal for structured questions. Whether the SDKs' servers keep per-generation history, which decides whether resuming by number works in practice. Which programs a Tureen user might run speak A2A today, as clients or as agents. One inconsistency in the 1.0 documents (the specification says a stream closes at a terminal state, its streaming topic page and its HTTP binding section say a terminal or an interrupted one) is settled on the 1.1 branch in favour of terminal only.
+
+### EP11. AG-UI, the Agent–User Interaction protocol
+
+Read on 2026-11-27 from a checkout of its repository (`~/repos/ag-ui`, commit `ed94ca4a` of 2026-11-23, on its main branch). Read, in two passes that day: the whole 1.0 specification under `docs/spec/1.0` except the generated schema reference; the draft of the next version under `docs/spec/draft`, by its differences from 1.0; the head of `spec/1.0/schema.json` and `spec/README.md`; the concept pages on events, interrupts, serialization, capabilities and agents, and parts of those on middleware and subagents; `DEPRECATIONS.md`; the Python SDK's file list and `pyproject.toml`; the conformance corpus's README; the README of the A2A bridge; and the `connect` method in the TypeScript client. Not read: the code of the framework bridges, the SDKs beyond that, and the generated schema reference. Nothing was run. The first two tables are from those files; the rest is analysis.
+
+**What it is.** A protocol between an agent and the application a person uses to talk to it: in its own words, "one request in, one ordered stream of typed events out, carrying everything the user sees of the agent". It places itself as the third of a set: MCP joins an agent to tools, A2A joins an agent to agents, AG-UI joins an agent to its user. It is MIT. No foundation and no governance document were found in the repository; its introduction says it "was born from CopilotKit's initial partnership with LangChain and CrewAI", and 168 of the last 300 commits are from CopilotKit addresses. Version 1.0 was released on 2026-09-17, by the date in its deprecation register, with a frozen specification; the README claims adoption by Google, Microsoft, Amazon and Oracle; the repository holds bridges for some twenty agent frameworks (LangGraph, CrewAI, Pydantic AI, Mastra, Google ADK, Microsoft Agent Framework, AWS Strands, the OpenAI and Claude agent SDKs and others). First-party SDKs are TypeScript, Python and .NET, all generated from the schema; eight more languages are community work.
+
+| | |
+| --- | --- |
+| Shape | One message goes from application to agent: `RunAgentInput`. Everything else is events going the other way, 31 types in eight families. The direction is a rule, not an omission: "A producer MUST NOT require any mid-run message from the consumer — a run that needs outside input ends, and the answer arrives on the next run." |
+| The request | `threadId`, `runId`, the whole conversation so far as `messages` ("the complete history it is being shown"), the application's own `tools`, `context` for the model, shared `state`, `resume` entries answering a previous run's interrupts, and the protocol version. |
+| The events | Run: `RUN_STARTED`, `RUN_FINISHED`, `RUN_ERROR`, and optional `STEP_STARTED` and `STEP_FINISHED`. Text: `TEXT_MESSAGE_START`, `_CONTENT`, `_END`. Tool calls: `TOOL_CALL_START`, `_ARGS`, `_END`, then `TOOL_CALL_RESULT`. Reasoning: the same three-part pattern, and an encrypted value the application stores and sends back unread. Shared state: `STATE_SNAPSHOT`, `STATE_DELTA` (a JSON Patch), `MESSAGES_SNAPSHOT`. Activity: structured progress such as a plan, as a snapshot and patches. Subagents: started, finished, error, and a `subagentRunId` on other events to say whose output they are. Two passthroughs, `RAW` and `CUSTOM`. |
+| How a run ends | `RUN_FINISHED` with an outcome: success, interrupt (waiting for outside input), or cancelled (stopped on purpose). `RUN_ERROR` for failure. A connection that dies with neither is a "truncated run", which has no outcome, and the reader "MUST NOT synthesize" one. |
+| Units | A **thread** is a conversation. A **run** is one request and its events. `parentRunId` names a run that spawned this one. The application keeps the messages and the state and sends them back with every request; an agent "that carries nothing across the gap is conformant". |
+| Tools | Two kinds. The agent's own run on its side and answer in the stream. *Frontend tools* are offered by the application in the request and executed by it: the run ends with the call unanswered, and the result travels in the next request's messages. |
+| Transports | Two standard bindings, both an HTTP POST: answered as Server-Sent Events carrying one JSON event each, or as length-prefixed protobuf frames. The SSE binding states "No resumption". Custom transports are allowed by name, "WebSockets, message buses, in-process pipes", under a four-point contract: ordered and complete delivery, delivery of the request first, an ending that can be told from a broken connection, and a way to refuse a bad request. Authentication is left to the binding: "HTTP authentication, ambient process identity, or nothing". |
+| Specification | Since 1.0, a JSON Schema that is "authoritative for structure" and prose in MUST and SHOULD that is "authoritative for behaviour", with obligations named per role (producer, consumer). A corpus of recorded streams, each with the outcome a client must reach, is run against the TypeScript and .NET clients. |
+| Versions | The version travels inside the exchange: the application states its own in the request and the agent answers with its own on `RUN_STARTED`, "so a recorded exchange stays self-describing". Old and new peers are both served: 0.x shapes are translated on the way in for a stated twelve months. |
+| Unknown and malformed | "Tolerant reader, strict writer." Something unrecognised is dropped or stripped with a warning and the stream goes on; a known field with a bad value is fatal, and is never repaired or coerced. The reader works as a fixed pipeline: translation of retired shapes, then middleware, then enforcement, then checking of order, then the application. The schema closes every object, so the tolerance is behaviour and not shape. |
+| Order and ids | Order is arrival order; a timestamp "MUST NOT" be used to order events. Every id is an opaque string. An optional field with no value is left out and never sent as `null`. |
+| Escape hatches | `CUSTOM` for an application's own events, with prefixed names, and `RAW` for a provider's event passed through. Both are fenced: a producer "SHOULD emit `RAW` alongside the standard events, never instead of them", and may not use `CUSTOM` for anything a standard event means. |
+
+Measured against the same needs as ACP and A2A:
+
+| Need | In AG-UI | Detail |
+| --- | --- | --- |
+| Approval with a list of permitted answers | Yes, in a different form | An `Interrupt` has an id, a reason, a message for the person, the `toolCallId` it concerns, an expiry, and a `responseSchema`: a JSON Schema for the answer. The answer is a resume entry, `resolved` with a payload or `cancelled`. A schema can carry a fixed set of choices, and a documented pattern adds `editedArgs` for "approve with edits". There is no built-in list of the ACP kind (allow once, allow always, reject once, reject always); an agent would put it in the schema. **But the run ends to ask.** The interrupt is an outcome of `RUN_FINISHED`, and the answer starts a new run. |
+| A run that outlives its frontend | No | One request, one stream. If the connection drops, "the producer may have kept going, but this consumer will never see the rest". |
+| Several frontends on one run | No | One consumer per exchange. Covering every open interrupt is "the *consumer's* rule to enforce", which supposes one consumer holding them. The one hint the other way is that `RUN_STARTED` may echo the request "so a consumer that did not make the request can still see what the agent was asked". |
+| Rejoining by position | No | Events carry no numbers. The SSE binding does not use `Last-Event-ID`, "and a broken stream cannot be re-entered". A capability flag, `transport.resumable`, speaks of "resuming an interrupted stream by sequence number", and the specification says of it that this version defines no such mechanism. What exists instead is restating: a stream may open with a thread's earlier runs replayed as snapshots, which reconcile by message id. The TypeScript client has a `connect()` for attaching to a running agent; the protocol does not define it and the client's page leaves it to "a framework like CopilotKit". |
+| A socket, for a daemon | Not as standard, and invited | The nearest of the three. A custom transport is expected, has a written contract, and "SHOULD frame events exactly as the SSE binding does", one JSON object per frame. An in-process pipe is named as a transport, which is [EP5](#ep5-the-in-process-form). |
+| Work that isn't coding | Yes | Nothing in it is about code. Messages and tool results carry text, images, audio, video and documents; state and activity are arbitrary JSON. |
+| Seeing inside a run | Yes, the most of the three | Tool calls with their arguments as they are written and their results; reasoning; steps; which subagent said what; token counts per provider and model on the closing event. No cost in money. |
+| Steering a running task | No | Nothing travels to the agent mid-run. No stop call was found either: the TypeScript client's `abortRun()` cancels the HTTP request, and the `cancelled` outcome is "a producer's report", not a request. |
+| No asyncio | Yes | The Python package is types and an encoder: about 3,800 lines, most of it generated pydantic models, with pydantic 2.11 or later as its one dependency and no asyncio in it. It has no HTTP client or server; Tureen's own transport would carry it. It also has no enforcement stage: the specification says the Python and .NET models "parse leniently with no stage that strips before application code", so the reader's rules above are met today only by the TypeScript client. |
+
+**The draft of the next version.** `docs/spec/draft` is version 1.1, and it is the 1.0 text with two additions, both optional fields. `encryptedValueType` names what kind of opaque reasoning value a provider issued, so that it can be sent back as the right kind of block ("an Anthropic thinking signature or a `redacted_thinking` block, say"). And `error` on `TOOL_CALL_RESULT` lets a tool's result say that it failed while the run is still streaming. Its list of major changes reads "None yet". Nothing in it touches the rows marked No above: no numbers on events, no resumption, no second reader, nothing sent to a running agent. A minor version "only adds", and the one-way direction is stated as a rule, so those would need a new pattern or a new major version. They are AG-UI's design as opaque execution is A2A's, and waiting for a later version is not a plan.
+
+**Attaching to a running agent** is not in the protocol or in this repository. The TypeScript client's `connect()` throws a not-implemented error by default; a framework supplies it.
+
+**Where it sits beside the other two.** AG-UI is aimed at the very edge the engine's own protocol serves, an application and the agent its user is talking to, and neither ACP nor A2A is. It still can't be that protocol, and for one reason with several faces: **it puts the conversation in the application and makes the agent a function of it.** The application holds the messages and the state, sends all of them each time, and reads one stream. Tureen's engine is the other way about: it owns the stored run, and a frontend is thin, may arrive late, and may be one of several. So AG-UI has no numbered log, no second reader and no run without a reader, which are the three things the daemon route depends on, and the same three ACP leaves out.
+
+Its shape is, however, already in Tureen. A request carrying the whole history, answered by a stream of Server-Sent Events, is what every model provider in `src/` is. An AG-UI agent looks to its application much as a chat-completions endpoint does, with tool calls, state and interruptions added.
+
+The edge table of [EP10](#ep10-a2a-the-agent2agent-protocol), with the third protocol:
+
+| Edge | Nearer fit |
+| --- | --- |
+| The window, a command, a notification ↔ Tureen's engine | Still the engine's own protocol. AG-UI is the nearest in what crosses the edge and the furthest in who keeps the record. |
+| An editor ↔ Tureen's engine | ACP |
+| Tureen ↔ a coding agent on this computer | ACP |
+| Another program ↔ Tureen, for a whole piece of work it doesn't watch | A2A, or the agent as an MCP tool |
+| Another application ↔ Tureen, to show Tureen's runs to its own user | AG-UI |
+| Tureen ↔ an agent somewhere else, as a delegate | A2A |
+| Tureen ↔ an agent someone built on a framework, shown in a Tureen tab | AG-UI |
+
+**What is worth taking for the engine's own protocol.** AG-UI has thought hardest about the part the other two say least on: the events inside a run and the rules for reading them.
+
+| From AG-UI | For Tureen |
+| --- | --- |
+| A schema for structure and prose for behaviour, with each rule naming the role it binds. | A form for the specification that [EP1](#ep1-one-vocabulary) calls the first piece of work. "Which fields exist" and "what order they may come in" are different documents. |
+| A corpus of recorded streams, each with the outcome required of a reader. | The outside judge [MCP: SDK or own code](mcp-sdk-or-own-code.md#mc5-knowing-our-own-code-is-right) wishes for, made at home: the same files test the timeline, `--json` and a late joiner. Their README is frank that such a corpus tests both the rules and the client's own choices, and says which is which. |
+| Start, content and end around each message and each tool call, with a tool's result as an event of its own. | The same pairing as Tau's and Codex's in [EP1](#ep1-one-vocabulary). One difference to settle there: these deltas are increments to append, where the overview says each delta carries the whole message so far. |
+| Unknown is stripped with a warning; a known field with a bad value is fatal. | Sharper than "skip what you don't know" in [EP4](#ep4-stored-and-sent): it separates a newer peer from a broken one. With it comes a rule for writers: nothing the protocol already has a place for may travel only in an addition, since an older reader will drop it. |
+| A reader in fixed stages, the same on every path "including reconnection and replay". | A late joiner reading the stored log and a window reading live must pass through the same checks. Worth stating for Tureen's own readers. |
+| Translating for an older peer "reshapes, it does not invent"; a translation that loses content must warn; shapes no longer in the protocol are kept in a register with what replaces them and the date the translation expires. | Stored runs outlive versions of the app. This is a discipline for reading old logs, and an alternative to migrating them ([RA3](re-architecture-scope.md#ra3-what-happens-to-stored-messages)). |
+| Arrival order is the order; timestamps are information only. Ids are opaque. An absent field is absent, never `null`. | Three small rules that are cheap on day one and costly to add later. A2A 1.1 reaches the first of them by its own route. |
+| Tool arguments travel as text and are not checked on the way; a reader "MUST NOT act on the arguments before `TOOL_CALL_END`"; closing a call establishes "completeness, not validity". | Models do write broken arguments. The policy check and the approval card belong after the call closes, and a call whose arguments don't parse is a result to give the model, not a broken stream. |
+| A tool's result may say it failed (1.1), and is text or a list of parts: text, image, audio, video, document. | Tureen's tools return images and documents. The same part shapes in a request and in a result mean one stored form. |
+| Metadata: an open object on nearly everything, merged key by key as an item streams, last write wins, no recursion; a tool call keeps its own. | A place for what differs by provider (finish reason, latency, model name) without a field for each. |
+| A subagent that fails does not fail the run; one that is waiting is closed as "suspended" and may continue under the same id in a later run. Several may stream at once, and each item must stay with the owner that opened it. | Rules for Conductor's side-by-side models: one model erroring is a result for the judge, not the end of the run. |
+| Escape hatches with fences: prefixed names, and never a substitute for a standard event. | goose needed some sixty private methods over ACP. A named, fenced place for Tureen's own kinds (a decision, a comparison) keeps them from becoming a second protocol. |
+| Every way a run can end is named in version 1. An ending added later reaches an older reader as success, because a stripped outcome reads as none. | Name Tureen's endings before `--json` is public: finished, failed, stopped, limit reached, refused by policy, waiting. The overview's `limit_reached` is an event today and not an ending. |
+| Cancelled is neither success nor failure; truncated is neither of those nor cancelled; a reader never invents an ending it did not receive. | The rule for a window whose daemon has died, and for a log whose last run has no closing event after a crash ([PM7](process-model.md)). |
+| A run closes everything it opened before it finishes; an error ends whatever was open. | A rule the timeline can lean on: no card is left spinning by a finished run. |
+| An approval as a record: id, reason, message, the tool call it concerns, a schema for the answer, an expiry. Answered or abandoned; a refusal is inside the answer, and abandoning is a different thing from refusing. | Richer than the overview's approval in three ways worth weighing: the expiry (a card nobody answers), the difference between "no" and walking away, and the answer's shape declared by the asker, so that one mechanism serves approvals and questions. |
+| Approve with edits: the answer may carry replacement arguments, whole and never merged, and offering the field is what tells the frontend it may show an editor. | Not in the plans. Useful for a command the user wants to correct before it runs. |
+| One tool-call id across the proposal, the decision and the result, so the three read as one record. | The audit trail [Policy](../architecture.md#policy) wants, for nothing. |
+| State needed to resume is sent before the interruption, so that restoring a suspended run and replaying it from its record "produce identical observable behavior". | A test for the engine: a run waiting for approval must survive a restart of the daemon. |
+| Token usage in one accounting: input and output are totals, cached and reasoning tokens are parts of them, cache reads and writes are separate, "an absent count means the provider did not report it; a zero means it reported zero", one entry per provider and model. | Tureen has more providers than most, and each counts differently. This is a ready rule for the cost figures in a run's closing event, and for sub-runs: a subagent's calls count in its run, a separately started run reports its own. |
+| `subagentRunId` on events, with started, finished and error around them. | Conductor's "ask three models and have a fourth judge" is three streams at once. This says how one log carries them. |
+| Activity: structured progress as a snapshot and JSON Patches, kept in the order of the conversation and never sent back to the model. | A shape for Conductor's plan and its step list as they change. |
+| Encrypted reasoning the application stores and returns without reading; a file source for bytes already uploaded to a provider, which nobody else may fetch. | Both bear on [what happens to stored messages](re-architecture-scope.md#ra3-what-happens-to-stored-messages): the stored form needs a place for provider material that is opaque to Tureen. |
+| The version inside the exchange, from both sides, so a recording explains itself. | Better for a stored log than A2A's header on each request: the first event of a stored run says which version wrote it. |
+| The request echoed on the run's first event. | The [request record](#ep3-request-records) as the first entry of the run log. |
+| A stored stream is append-only and may be compacted into snapshots; `parentRunId` makes branches. | A model for regenerating and branching a session, and for trimming old logs. |
+| A transport contract of four points, and an in-process pipe counted as a transport. | The test for [EP5](#ep5-the-in-process-form) and [EP6](#ep6-framing): the in-process form and the socket form are two bindings of one protocol if both meet the same short contract. |
+| Tools the frontend offers and executes. | A possibility the plans don't have: a window offering "show this file" or "ask the user to pick a folder" as tools only it can run. Noted, not proposed. |
+
+**What this does to the provisional answer.** It says to use ACP's names inside a run and A2A's for a run seen from outside. For the events inside a run, AG-UI is the more complete source: ACP has update notices, AG-UI has the full set with ordering rules, a schema and a test corpus. A suggestion, for [EP1](#ep1-one-vocabulary): AG-UI's vocabulary for what a run emits (messages, tool calls, reasoning, steps, subagents, usage, endings); ACP's for the permitted answers to a permission request, which AG-UI leaves to a schema; A2A's for a run seen from outside and for numbering. What Tureen adds is what none of the three has together: a stored, numbered log that several frontends read and rejoin, and an approval answered while the run waits.
+
+That last point is a real difference of design and should be decided on purpose. AG-UI ends the run to ask; ACP, Codex and the overview keep the run open and send a request. Ending the run makes the waiting state a stored fact and survives a restart without effort. Keeping it open is simpler for a tool call in the middle of several, and is what the overview's blocking worker thread does. The two can meet: the engine may keep the worker waiting while the log records an interruption that a restart can resume from.
+
+**AG-UI as a way out: an agent as a provider.** A person who has built an agent on LangGraph, Pydantic AI or another bridged framework could give Tureen its address, and Tureen would be its application: send the history, draw the stream, show interrupts as approval cards. This is nearer to adding a provider type than to adding a tool source, since the request and the stream are the shape Tureen's providers already have and its libsoup transport already speaks. It differs from an A2A delegate, where Tureen sees nothing until the end, and from an ACP agent, which Tureen starts as a process. Trust is as for an [MCP server](../mcp-client.md#trust): everything in the stream is untrusted text, and the specification says as much ("model output is untrusted input"). The agent's own tools run on its side, outside Tureen's policy; only frontend tools and interrupts pass through Tureen. How Tureen would learn what such an agent can do is left open by the protocol: capabilities have a shape, and "retrieval is deliberately left to the implementation".
+
+**AG-UI as a way in: Tureen as an AG-UI agent.** A web or mobile application would show Tureen's runs to its user, on the HTTP listener beside the [MCP server](../mcp-server.md#http) and under its rules. It fits less well than it looks. The caller is supposed to hold the conversation and send it whole, and the agent "MUST treat it as the complete history"; Tureen keeps sessions itself. And who the caller would be on a GNOME desktop is not obvious: the frontends in view are web ones. Of the six ways in and out now on the table, this is the one with the weakest case.
+
+**Cost of either.** Small on the wire: one POST and a stream of JSON events over transports Tureen has. The Python package would bring pydantic, as ACP's library and the MCP types would ([MC2](mcp-sdk-or-own-code.md)); the schema can also be read without it. Against: one company appears to carry it; the specification is ten weeks old; and the concept pages lag the specification in places. In its favour as something to build against: 1.1 so far is two optional fields, 0.x and 1.0 peers work together in both directions, and what was retired is listed with expiry dates a year out. Two examples met while reading: the events page still calls the interrupt fields a draft and promises to remove the thinking events "in version 1.0.0", and the interrupts page makes the agent reject a request that leaves an interrupt unanswered, where the specification makes that the application's duty and lets the agent ask again. The specification says which wins.
+
+**A bridge between two of the three.** The repository has an experimental TypeScript package that puts an A2A agent behind an AG-UI stream, turning task updates and artifact chunks into AG-UI events. It was not read beyond its README. It supports the reading that the two are layers and not rivals, and it is the conversion Tureen's engine would do if it delegated to an A2A agent and showed the result in a tab.
+
+**Not known.** What `connect()` does in CopilotKit, which is where attaching to a running agent actually lives. Whether a mechanism behind `transport.resumable` is planned. How the listed adopters use it. Whether anything a Tureen user is likely to run speaks it. How faithful the framework bridges are, none of which was read.
+
+## Evidence
+
+| Have | From |
+| --- | --- |
+| ACP versions 1 and 2 read against the engine's needs. | [Engine protocol](../architecture.md#engine-protocol) |
+| A2A's specification and proto read against the same needs. | [EP10](#ep10-a2a-the-agent2agent-protocol) |
+| AG-UI's 1.0 specification, schema and Python package read against the same needs. | [EP11](#ep11-ag-ui-the-agentuser-interaction-protocol) |
+| Codex's app-server protocol, goose's ACP server and OpenHands' session frames read. | [Reference projects](../references.md#where-to-look) |
+| Rules for following a run: stored then sent, rejoin by number, provisional and final. | [Runs and events](../architecture.md#runs-and-events) |
+
+| Missing | Id |
+| --- | --- |
+| A specification of Tureen's calls and events. | None yet; EP1 and EP2 |
+| Whether ACP's Python library can be used without asyncio; the unread ACP proposals. | E4 |
+| A2A's Python SDK, the release of 1.1, what became of structured questions, and who speaks it. | E8 |
+| How attaching to a running AG-UI agent is done outside the protocol, and who speaks it. | E9 |
+| A walk through of each existing interaction type as a request record and events. | Shared with [Re-architecture scope](re-architecture-scope.md#ra2-what-moved-onto-the-engine-means) |
+
+## What would settle it
+
+The choice of protocol is close to settled by the three readings: none of ACP, A2A and AG-UI can be the engine's own protocol today. ACP and AG-UI leave out the stored, shared, numbered run; A2A leaves out the sight of what happens inside it. What is not settled is the interface itself, and that is settled by writing it down and testing it on paper against its five readers: the timeline, `--json`, MCP progress, storage, and a frontend that joins late.
+
+## Steps to a decision
+
+1. Correct the mapping in EP1 against the sources.
+2. Write the event specification: names, fields, stored or sent, versioning. Decide first whether it takes AG-UI's form (a schema, prose rules per role, recorded streams as tests) and whether a run stays open or ends when it asks for an approval ([EP11](#ep11-ag-ui-the-agentuser-interaction-protocol)).
+3. Write the calls, after answering whether a frontend may read the database (EP2).
+4. Walk a decision, a chat turn and an agent run through both, by hand.
+5. Decide the framing (EP6) and what is left for D-Bus (EP9).
+6. Record a date to look at ACP again: when version 2 is final. And at A2A: when 1.1 is released, to see whether it changed from the branch read and whether structured questions arrived. And at AG-UI: when 1.1 is released, though as drafted it changes nothing for this decision.
+7. Decide B16 and B17 with B6 and B7: which of the ways in and out are wanted at all, and in what order. None of them blocks the engine's own protocol.
+
+## Related
+
+- [Process model](process-model.md): where the two ends of the protocol run.
+- [Re-architecture scope](re-architecture-scope.md): the work of moving tabs onto the interface.
+- [MCP: SDK or own code](mcp-sdk-or-own-code.md): EP6, and pydantic arriving with ACP's library as it does with the MCP types.
+- [Agent engine: build or reuse](agent-engine-build-or-reuse.md): outside agents over ACP.
+- [MCP server](../mcp-server.md#what-is-offered): the agent as an MCP tool, which A2A may do better.
+- [MCP client](../mcp-client.md#trust): the trust rules an AG-UI agent or an A2A agent would come under.
+- Plans to revise in the same pass: [Conductor](../conductor.md), [Command line](../tureen-cli.md), [MCP server](../mcp-server.md), [GNOME](../gnome-desktop-integration.md).

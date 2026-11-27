@@ -55,7 +55,7 @@ Servers are added in a Preferences page, or imported from the `mcpServers` JSON 
 - **Names.** MCP allows tool names of up to 128 characters including `.`; providers limit function names to letters, digits, `_` and `-`, up to 64. `server__tool` is rewritten, cut and made unique to fit, and the registry keeps the real name for the call. The server prefix is not optional: Newelle keys tools by bare name, and two servers with a `search` tool collide.
 - **Results.** An MCP result maps onto `ToolResult`: `content` as it is, `structuredContent` to `structured`, `isError` to `error`. Text becomes a `text#n` artifact and images `image#n`, so later steps can refer to them by handle.
 
-Whether this is written by hand or with the official SDK is weighed in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc). The client is the stronger case for the SDK: it meets every server's behaviour, and remote servers increasingly expect OAuth.
+Whether this is written by hand or with the official SDK is weighed in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc) and worked through in [Decisions: MCP, the official SDK or our own code](decisions/mcp-sdk-or-own-code.md). The client is the stronger case for the SDK: it meets every server's behaviour, and remote servers increasingly expect OAuth.
 
 ## Trust
 
@@ -102,7 +102,7 @@ In the older protocol form a server can send requests back to the client; in the
 
 ## Flatpak
 
-Most stdio servers are started with `npx`, `uvx` or `docker`, none of which exist in the sandbox. HTTP servers work unchanged. The options for stdio are those in [OS agent: Flatpak options](os-agent-computer-tools-use.md#flatpak-options); in short, the server would be started on the host with `flatpak-spawn --host`, which needs a permission the manifest doesn't have. Newelle does exactly this, passing each variable across with `--env=` because the host process does not inherit the sandbox's environment.
+Most stdio servers are started with `npx`, `uvx` or `docker`, none of which exist in the sandbox. HTTP servers work unchanged. The options for stdio are those in [OS agent: Flatpak options](os-agent-computer-tools-use.md#flatpak-options); in short, the server would be started on the host with `flatpak-spawn --host`, which needs a permission the manifest doesn't have. The Flatpak's inner sandbox ([D3](experiments/d3/results.md)) is no help here: it has none of those programs either. Newelle does exactly this, passing each variable across with `--env=` because the host process does not inherit the sandbox's environment.
 
 ## Phases
 
@@ -115,8 +115,8 @@ Phase 1 needs steps 1 and 2 of the [build order](architecture.md#build-order).
 
 ## Open questions
 
-- **SDK or own code** for the client in particular.
+- **SDK or own code** for the client in particular. [Decisions: MCP](decisions/mcp-sdk-or-own-code.md#mc1-the-client-and-the-server-need-not-have-one-answer) asks whether the client and the server need the same answer.
 - **OAuth.** Version 1 covers servers that take a token in a header. Is that enough to be useful with remote servers? The full flow is some eight steps (discovering the resource and its authorization server, registering a client, PKCE, token exchange, refresh) and 1,500 to 1,900 lines in the SDK; Newelle has it, with a local callback port and tokens in a file.
 - **Tool selection.** With many servers, should a run choose tools by search instead of sending every definition? Newelle does: outside tools are listed by name and one line, and the model calls `tool_search` for a schema before it may call the tool.
 - **Shared connections.** Should a stdio server be started once and shared between the window and commands? Only possible under process model B or C.
-- **Real tool execution in chat tabs.**
+- **Real tool execution in chat tabs.** See [Decisions: Sections, names and where tools run](decisions/sections-names-and-tools.md#ui4-tools-in-chat-tabs-b3).

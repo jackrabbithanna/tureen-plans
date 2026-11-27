@@ -23,7 +23,7 @@ Two transports:
 | Resources | — | collections and their documents, so a client can read them |
 | Prompts | — | recipes, each with its variables as prompt arguments |
 
-A further candidate for later is the agent itself as a tool: one call that starts a Conductor run and returns its result, with a second to continue it. Older versions of Codex offered this, as recalled by the reader of its code; it is not in the current source, where a separate client protocol has taken its place. goose does not offer its agent over MCP either, and uses ACP for that. See [Engine protocol](architecture.md#engine-protocol).
+A further candidate for later is the agent itself as a tool: one call that starts a Conductor run and returns its result, with a second to continue it. Older versions of Codex offered this, as recalled by the reader of its code; it is not in the current source, where a separate client protocol has taken its place. goose does not offer its agent over MCP either, and uses ACP for that. A2A, read on 2026-11-27, is made for exactly this: a run would be a task that can be watched, cancelled and listed, served beside this plan's HTTP listener under the same token and origin rules. See [Engine protocol](architecture.md#engine-protocol) and [Decisions: A2A](decisions/engine-interface-and-protocol.md#ep10-a2a-the-agent2agent-protocol).
 
 Not offered, and not planned:
 
@@ -57,7 +57,7 @@ The registry gives each tool as `{name, title, description, inputSchema, outputS
 | `structured` | `structuredContent` |
 | `error` | `isError: true`, with the words as text content |
 
-Whether to use the official `mcp` Python SDK instead is weighed in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc). The first design chose not to, on the grounds that the SDK's dependencies are many and the part of the protocol needed is small. The second ground is weaker now that there are two forms to serve, and the decision is open again.
+Whether to use the official `mcp` Python SDK instead is weighed in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc) and worked through in [Decisions: MCP, the official SDK or our own code](decisions/mcp-sdk-or-own-code.md). The first design chose not to, on the grounds that the SDK's dependencies are many and the part of the protocol needed is small. The second ground is weaker now that there are two forms to serve, and the decision is open again.
 
 ### Sessions, artifacts and runs
 
@@ -125,10 +125,10 @@ Phase 1 needs steps 1 to 3 of the [build order](architecture.md#build-order). Ph
 
 ## Open questions
 
-- **stdio process:** standalone or a bridge. Follows the process-model decision.
+- **stdio process:** standalone or a bridge. Follows the process-model decision; see [Decisions: Process model](decisions/process-model.md).
 - **Which protocol form do clients send today?** The SDK supports 2026-07-28; which clients use it was not checked. Both must be served either way, but it decides which is tested first.
 - **Who approves:** Tureen's user at Tureen's card, or the client's user through the client? They may be the same person at the same desk, or not.
 - **A token for stdio?** Any program running as the user can start `tureen mcp` and spend money on paid hosts. The empty allowed-models list and the approval default are the protection. Is that enough?
 - **Image results:** inline base64 in `content`, which some clients limit in size, or a file path or resource link?
 - **Streaming text:** MCP tool results are not streamed. Is progress with partial text worth sending, or only a count?
-- **Should `tureen mcp` sessions appear in the window's history** when the window was closed while they ran?
+- **Should `tureen mcp` sessions appear in the window's history** when the window was closed while they ran? See [Decisions: Sections, names and where tools run](decisions/sections-names-and-tools.md#ui5-calls-from-outside-the-window-c23).

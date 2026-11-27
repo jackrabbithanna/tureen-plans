@@ -17,6 +17,8 @@ Design written on 2026-11-25. Nothing is built yet. This page is the overview fo
 
 Everything still to be decided, across all the plans, is gathered in [Open questions before development](open-questions-before-development.md).
 
+The decisions that cut across the plans each have a working page under [Decisions](decisions/README.md), where the analysis and the route to an answer are taken further than this overview has room for.
+
 ## Summary
 
 Taken one at a time, these six features would each need a way to describe a capability, a way to ask the user before doing something costly or dangerous, a way to start Tureen without its window, and somewhere to keep settings. Built separately that is six tool models and six approval flows.
@@ -242,7 +244,7 @@ The client and the server share `src/mcp/jsonrpc.py` (framing, ids, errors, canc
 
 ## Decisions that cut across features
 
-Each has options, a provisional recommendation, and nothing settled.
+Each has options, a provisional recommendation, and nothing settled. This page keeps the summary of each; the working is on its page under [Decisions](decisions/README.md), linked at the end of each section below. When a provisional answer changes, both are changed in the same pass.
 
 ### How the decisions connect
 
@@ -251,7 +253,7 @@ Each has options, a provisional recommendation, and nothing settled.
 | [Process model](#process-model) | whether runs survive closing the window | the same; where commands run | whether server connections are shared | what `tureen mcp` is; where HTTP listens | own engine or thin client; works without a display or not | size of the D-Bus interface; search provider's home; background running |
 | [Engine interface](#re-architecting-the-existing-app) | the tab is a reader of events | the same | — | `tools/call` is a run | `--json` is the event stream | notifications and D-Bus signals are the event stream |
 | [Agent engine: build or reuse](#agent-engine-build-or-reuse) | whose loop runs a recipe or a prompt | whose file and command tools | whose registry outside tools join | whose tools are served | what `tureen run` starts | whose events become notifications |
-| [Engine protocol](#engine-protocol) | the tab's events | the same | — | a translating frontend | `--json` output | D-Bus signals, or not needed |
+| [Engine protocol](#engine-protocol) | the tab's events; a run as an A2A task | the same | A2A agents as a further tool source; an AG-UI agent as a kind of provider | a translating frontend; A2A beside it on the HTTP listener | `--json` output | D-Bus signals, or not needed |
 | [Settings storage](#settings-storage) | roles, allowed models, limits | folders, command rules | the server list | port, token, allowed models | default host and model | — |
 | [MCP SDK or own code](#mcp-sdk-or-own-json-rpc) | — | — | all of it | all of it | dependencies of `tureen mcp` | — |
 | [Flatpak](#flatpak) | — | what `shell` and files can reach | stdio servers | how a client starts `tureen mcp` | the command's name | which integrations work |
@@ -281,6 +283,8 @@ Two things C must not lose, to be designed in from the start: commands must stil
 
 If C is not chosen, **D** is the fallback: A with a small hand-off interface on the running app.
 
+Worked through further in [Decisions: Process model](decisions/process-model.md).
+
 #### What other projects did
 
 Three projects with a desktop app and a command line on one engine were read ([Reference projects](references.md)). All three ended at the same shape, by different roads.
@@ -308,6 +312,8 @@ A decision the reading uncovered. If the engine interface is a protocol, which p
 | **Tureen's own**, modelled on what works elsewhere | Fits exactly: decisions, images and collections are first-class, not squeezed into a coding agent's vocabulary. Codex's shape is a proven model: thread, turn, item; `item started`, deltas, `item completed`; approvals as requests from the engine with the list of answers allowed. | One more protocol in the world. Nothing outside Tureen speaks it. |
 | **ACP, the Agent Client Protocol** | A standard that editors (Zed, JetBrains) and other agents speak. goose and OpenHands both use it. Tureen's engine could be driven from an editor, and Tureen could drive outside agents (see [Build or reuse](os-agent-computer-tools-use.md#build-or-reuse)). A Python library exists whose only dependency is pydantic. | Made for coding agents: a session has a working folder, and the agent may ask the client to read files and run terminals. One prompt is one whole turn. Nothing was seen for rejoining a run by position or for several clients on one session. Its own description is a protocol between code editors and coding agents. goose needed some sixty private extension methods beyond the standard. The specification has been read; what it does and does not cover is set out below. |
 | **D-Bus** | Native to the desktop; activation and lifetime for free. | Poor at streaming and at large payloads such as images. Not reachable without a session bus. |
+| **A2A, the Agent2Agent protocol** | A Linux Foundation standard at version 1.0, for one agent handing work to another. A task carries on with no client attached, several clients may watch one task, and nothing in it is about code: any media type, with results as named artifacts. | Made for agents that can't see inside each other, on principle: no tool-call events, no typed approvals, no cost. Rejoining by position only from the unreleased 1.1, and only if the server keeps the history. Every standard binding is HTTP. Read on 2026-11-27; see below. |
+| **AG-UI, the Agent–User Interaction protocol** | Made for this very edge: an application and the agent its user talks to. The fullest events inside a run of any read (messages, tool calls with arguments and results, reasoning, steps, subagents, token usage), approvals as records with a schema for the answer, nothing about code, custom transports invited, and a specification with a schema and a test corpus. Its Python package needs only pydantic and no asyncio. | The application keeps the conversation and sends it whole with each request; the agent may keep nothing. One reader per run, no numbers on events, no rejoining, nothing sent to a running agent, and a run ends in order to ask for an approval. MIT, and carried largely by one company. Read on 2026-11-27; see below. |
 
 ACP as OpenHands uses it, as the client driving an outside agent:
 
@@ -335,13 +341,19 @@ Two more things the reading showed. Version 2 changes a great deal (a prompt ret
 
 The conclusion holds and is firmer. The three things ACP lacks (several frontends, rejoining by position, a socket) are the three the daemon route depends on, so ACP can't be the engine's own protocol today. It fits well as a way in and out: a translating frontend so editors can drive Tureen, and a client so Tureen can drive outside agents. Where Tureen's own protocol has the same concept as ACP, use ACP's names and shapes (permission options and their kinds, tool-call statuses, stop reasons such as `end_turn`, `max_tokens`, `refusal`, `cancelled`), so the translation is thin and a later move toward ACP is cheap.
 
-Provisional: Tureen's own protocol, shaped after Codex's and borrowing ACP's vocabulary, with ACP as a frontend that translates, in the way the [MCP server](mcp-server.md) is. Look again when ACP version 2 and its socket transport are final.
+A2A's specification was read on 2026-11-27, after the above was written. It and ACP are not rivals for one place. ACP joins a frontend to an agent it is operating, and shows it every step; A2A joins two agents that keep their workings to themselves. Measured against the same needs, A2A defines the two things ACP leaves to the agent (a run that outlives its frontend, several frontends on one run) and lacks the two a timeline can't do without (approvals with permitted answers, and sight of the tool calls). Neither has a stable local socket. So it can't be the engine's own protocol either. Its unreleased version 1.1, read from the development branch, adds a counter raised by one on every change to a task, a way to ask for a stream to continue after a given number (which the server may answer with a snapshot instead), a guard against acting on a stale view, and two-way messages to a running task. That is much of what [Runs and events](#runs-and-events) proposes, arrived at independently, and its design record defers a full ordered event log to a version 2. It adds no typed approvals and no sight of tool calls. It is a better fit than MCP for one thing these plans left for later: another program handing Tureen a whole piece of work and watching it as a task. And its task model (working, interrupted and terminal states; the whole state first on subscribing; a finished task never reopened; and from 1.1 its numbering of changes) is worth taking where ACP leaves the matter to the agent. The full reading is in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep10-a2a-the-agent2agent-protocol).
+
+AG-UI was read the same day, third. It describes itself as the leg beside MCP (agent to tools) and A2A (agent to agents): agent to user. That is the edge the engine's own protocol serves, and AG-UI has the most complete account of what a run emits, with ordering rules, a JSON Schema and recorded streams as tests. Version 1.0 dates from 2026-09-17. It still can't be the engine's protocol, because it puts the conversation in the application: each request carries the whole history and state, one stream answers it, and the agent may remember nothing. So it has no numbered log, no second reader and no run without a reader, the same three things ACP leaves out. It also ends a run in order to ask for an approval and continues in a new one, where the design here keeps the run open; that difference should be decided on purpose. What it offers Tureen is a better source than ACP for the events inside a run, a form for the specification this plan still has to write, rules worth copying (every ending named from version 1; cancelled, failed and cut off kept apart; one accounting of tokens across providers), and one new way out: an agent someone built on a framework, used from a Tureen tab much as a provider is. The full reading is in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep11-ag-ui-the-agentuser-interaction-protocol).
+
+Provisional: Tureen's own protocol, shaped after Codex's and borrowing from each of the three what it was made for: AG-UI's vocabulary for what a run emits, ACP's for the permitted answers to a permission request, and A2A's for a run seen from outside and for numbering. ACP as a frontend that translates, in the way the [MCP server](mcp-server.md) is. A2A as a second such frontend and as a tool source for delegating to outside agents, and an AG-UI agent as something a tab can talk to, are candidates for later. Look again when ACP version 2 and its socket transport are final, when A2A 1.1 is released, and at AG-UI if it ever gains numbered events or a second reader; its drafted 1.1 adds two optional fields and neither of those.
 
 Questions any choice must answer:
 
 - Which process may run migrations? A command from a newer version must not upgrade the database under an older window.
 - How does the window learn that another process added a session: a D-Bus signal, or watching `PRAGMA data_version`?
 - Is "model busy" worth sharing between processes, or is it enough that the host queues requests?
+
+Worked through further in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md). The three questions above are taken up in [Process model](decisions/process-model.md#pm3-rules-for-engines-side-by-side).
 
 ### Agent engine: build or reuse
 
@@ -355,6 +367,8 @@ Tau's source has since been read. Its core loop is small and its design sound; t
 
 Provisional: native layers, informed by those projects' designs, borrowing code where the licence allows and the piece is worth it. The layers a framework would replace (providers, tools, approval, events, storage) are the ones Tureen must own to keep one engine; the parts where a framework is ahead (edit semantics, output handling, context compaction, prompts) are small in code and can be learned from.
 
+Worked through further in [Decisions: Agent engine, build or reuse](decisions/agent-engine-build-or-reuse.md).
+
 ### Settings storage
 
 | Option | For | Against |
@@ -367,10 +381,10 @@ The two similar apps read are a caution about the alternatives: Newelle keeps ev
 
 Provisional: the table, with import and export of the MCP server list as JSON.
 
+Worked through further in [Decisions: Settings storage](decisions/settings-storage.md).
+
 ### MCP SDK or own JSON-RPC
 
-| Option | For | Against |
-| --- | --- | --- |
 The reading of the SDK (version 2.3; see [Reference projects](references.md)) changed what this decision is about. The protocol now has two forms. Revisions up to 2025-11-25 begin with an `initialize` handshake and keep a session. Revision 2026-07-28 has no handshake, no session and no `ping`; each request states its own version and capabilities, and servers no longer send requests to clients. A server must answer both forms, and a client must try the new one and fall back. That is roughly twice the protocol to write and to keep current.
 
 | Option | For | Against |
@@ -384,21 +398,29 @@ Newelle shows the SDK can be used from a GTK app: it runs each call in a new thr
 
 Provisional: **open, leaning to own transports**, with `mcp-types` to be judged once its weight is known. This was "own code for both" before the reading; the two protocol forms make the hand-written route dearer than it looked, and the SDK's route no lighter. To settle it: find out which protocol form the clients people use actually send, and measure `mcp-types` and pydantic in the Flatpak. OAuth for remote servers, if wanted, is 1,500 to 1,900 lines in the SDK and would tip this towards using it for the client.
 
+Worked through further in [Decisions: MCP, the official SDK or our own code](decisions/mcp-sdk-or-own-code.md).
+
 ### Flatpak
 
 The normal build is a Meson install that runs as an ordinary program. The Flatpak has `--share=network`, `--share=ipc`, Wayland, X11 fallback and `--device=dri`, and nothing else: no filesystem access and no way to start programs on the host. That affects three features:
 
 | Feature | In the Flatpak as it is |
 | --- | --- |
-| OS agent | sees only the sandbox; its shell has only the runtime's commands |
+| OS agent | file tools work on folders picked in the file chooser; commands can be contained only in a folder the app has been granted or its own data folder, with the runtime's commands (no git, no compiler) |
 | MCP client | cannot start stdio servers that need `npx`, `uvx` or `docker` |
 | Command line | `flatpak run io.github.jackrabbithanna.Tureen chat ...` works, but is long; an alias or wrapper is needed |
 
 The options are set out in [OS agent](os-agent-computer-tools-use.md#flatpak-options), since the agent is where they matter most.
 
+Measured ([D3 results](experiments/d3/results.md)): `flatpak-spawn --sandbox` gives a real boundary inside the Flatpak with no change to the manifest, and Tureen's own data is out of its reach. It can't be given a folder picked in the file chooser. So the Flatpak has three levels, each a step the user takes: nothing granted, a folder granted, host access granted. A command is never run in the app's own sandbox, where it could read Tureen's database.
+
+Worked through further in [Decisions: Containment and the Flatpak](decisions/containment-and-flatpak.md).
+
 ### Where agent runs live
 
 An OS agent run and a Conductor run are the same thing with different tool sets. Should there be one section whose tab has tool-set switches, or a separate **Agent** section with its own defaults and its own history? Open; see [OS agent](os-agent-computer-tools-use.md#open-questions).
+
+Worked through further in [Decisions: Sections, names and where tools run](decisions/sections-names-and-tools.md).
 
 ## Re-architecting the existing app
 
@@ -417,7 +439,7 @@ The new features are not added beside the existing app; the existing app moves o
 
 What this buys: every interaction type works from the command line, over MCP and as a Conductor tool with no adapter code, because the tab and the tool are the same run. The engine can be moved into another process without touching a view. And the test suite can drive every feature through one interface without widgets.
 
-It is a large change to working code, so it is done one interaction type at a time, each behind the existing tests, starting with decisions and images, whose `prepare` and controller split is already closest to this shape.
+It is a large change to working code, so it is done one interaction type at a time, each behind the existing tests, starting with decisions and images, whose `prepare` and controller split is already closest to this shape. How far it goes before any new feature is built is an open decision, worked through in [Decisions: Re-architecture scope](decisions/re-architecture-scope.md).
 
 Smaller items that several features need:
 
@@ -467,11 +489,11 @@ The order follows what depends on what, not what is quickest. Step 1 is the larg
 
 ## Open questions
 
-- The six decisions above: process model, engine protocol, agent engine, settings storage, MCP SDK, Flatpak.
-- ACP as a translating frontend, as a client for outside agents, both, or neither? And when: it is still moving (version 2 is a preview).
-- How far the re-architecture goes in its first pass: every interaction type before any new feature, or decisions and images first with Conductor built alongside?
+- The six decisions above: process model, engine protocol, agent engine, settings storage, MCP SDK, Flatpak. Each has a working page under [Decisions](decisions/README.md).
+- ACP as a translating frontend, as a client for outside agents, both, or neither? And when: it is still moving (version 2 is a preview). The same two questions for A2A, and for AG-UI, where the way out (an agent built on a framework, shown in a tab) has the better case. See [Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep8-acps-two-roles).
+- How far the re-architecture goes in its first pass: every interaction type before any new feature, or decisions and images first with Conductor built alongside? See [Re-architecture scope](decisions/re-architecture-scope.md).
 - Does anything in use today need a version newer than GNOME 50 provides?
-- One section for all runs, or Conductor and Agent apart?
+- One section for all runs, or Conductor and Agent apart? This and the three questions below are worked through in [Sections, names and where tools run](decisions/sections-names-and-tools.md).
 - Should chat tabs be able to run tools for real (Tureen, MCP and OS tools) beside the manual playground, or do tools only run in Conductor and Agent tabs?
 - Does a command-line or MCP call leave a session in the window's history by default?
 - Naming: is "Conductor" still the right name once its loop also drives the OS agent?

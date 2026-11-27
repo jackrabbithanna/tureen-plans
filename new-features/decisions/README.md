@@ -1,0 +1,76 @@
+# Decisions: working pages
+
+Opened on 2026-11-27. Nothing is built yet, and nothing here is settled.
+
+[New features: shared architecture](../architecture.md) names the decisions that cut across the plans and gives each a summary, an options table and a provisional answer. Several of them are deep enough to need room of their own. Each has a page here, where the analysis, the options and the route to an answer can grow without swelling the overview.
+
+**One project.** These pages serve all the plans in this folder. A decision made on one page can change the others and every feature plan. [How the decisions connect](../architecture.md#how-the-decisions-connect) lists which decision touches which plan.
+
+## The pages
+
+| Decision | Ids | Leaning today | Waits on |
+| --- | --- | --- | --- |
+| [Process model](process-model.md) | A1, C18, D5, D6 | A daemon as the destination, reached through one engine interface: attach if one is running, embed if not. | B5 and B10 (is a daemon wanted), D5, D6 |
+| [Engine interface and protocol](engine-interface-and-protocol.md) | A2, B6, B7, B16, B17, E4, E8, E9 | Tureen's own protocol, shaped after Codex's, with names taken from AG-UI, ACP and A2A; ACP as a translating frontend. Holds the readings of A2A and AG-UI. | A written specification of calls and events |
+| [Agent engine: build or reuse](agent-engine-build-or-reuse.md) | A3, E5 | Build, learning from the projects read; borrow code only where a piece is worth it. | E5 (Pi's code and licence); otherwise close to settled |
+| [Re-architecture scope](re-architecture-scope.md) | A4 | None. | The engine interface; what happens to stored messages |
+| [Settings storage](settings-storage.md) | A5, B8 | A table in the database. | An inventory of settings; the process model, for change notices |
+| [MCP: SDK or own code](mcp-sdk-or-own-code.md) | A6, A9, C16, D4, E3 | Open, leaning to own transports, perhaps on the SDK's type package. | D4, E3, and whether OAuth is wanted |
+| [Containment and the Flatpak](containment-and-flatpak.md) | A7, A8, C31 to C35, D2, D3, D8, D9 | Contain where a sandbox works, rules elsewhere; for the Flatpak, portals plus host access the user turns on, with a folder grant as a narrower step that gives contained commands. | Your choice of what the Flatpak offers; a second machine for D2 and D3 |
+| [Sections, names and where tools run](sections-names-and-tools.md) | B1, B2, B3, C23 | None. | Your answer; the engine is the same either way |
+
+The ids are those of [Open questions before development](../open-questions-before-development.md), which stays the one list of everything unsettled.
+
+Not given a page: the GNOME 50 check (E1) is a fact to look up, and which opportunities to aim at (B12) is argued in [Tureen differentiation](../../tureen-differentiation.md) and in conversation.
+
+## How they depend on each other
+
+```
+ Sections and names (B1 to B3) ── product; can wait, if storage stays neutral
+          │
+ Process model (A1) ◄──── is a daemon wanted? (B5, B10)
+          │        ▲
+          │        └──── Containment (A7): the approval channel must be out of the agent's reach
+          ▼
+ Engine interface and protocol (A2) ──► Re-architecture scope (A4): what "moved onto the engine" means
+          │
+          ├──► Settings storage (A5): who tells whom that a setting changed
+          └──► MCP: SDK or own code (A6, A9): shares the JSON-RPC framing; pydantic arrives with either library
+
+ Agent engine: build or reuse (A3) ── stands alone; it decides whose layers all of the above are
+
+ Containment (A7) ◄──► Flatpak (A8) ── one page; D3 is measured, the Flatpak half is now a choice
+```
+
+A suggested order for working through them, which refines step 3 of [A suggested order](../open-questions-before-development.md#a-suggested-order):
+
+1. **Agent engine.** Nearest to settled, and every other page assumes its answer.
+2. **Process model with engine interface and protocol.** One conversation. The first asks where the engine runs, the second what it speaks, and "one protocol, two hostings" makes them the same design.
+3. **Containment and the Flatpak.** D3 is written up, so nothing measured stands in the way.
+4. **Settings storage** and **MCP: SDK or own code.** Each is nearly independent once 2 is done.
+5. **Re-architecture scope.** It sets the first piece of work, so it is decided last of the engineering questions, with the interface in hand.
+6. **Sections, names and where tools run**, whenever you like. Nothing waits on it as long as the storage design doesn't assume an answer.
+
+## What a page holds
+
+Every page has the same parts, so they can be read side by side:
+
+| Part | Holds |
+| --- | --- |
+| The question | One or two sentences. What is being chosen. |
+| What rests on it | Which plans change, and how. |
+| Where it stands | The options and the provisional answer, in brief, with a link to the full argument. |
+| The decision in parts | The smaller questions inside the large one, each numbered for reference (PM1, EP3). |
+| Evidence | What has been read or measured, and what is still missing. |
+| What would settle it | The facts, measurements or answers that would let the decision be made. |
+| Steps to a decision | An order of work. None of it is development. |
+| Related | The other pages and plans to revise in the same pass. |
+
+**What is new and what is not.** The options tables and provisional answers were written on 2026-11-25 to 27 in the plans, and are only summarised here. The sections called "The decision in parts" are a first analysis, written when these pages were opened, from the plans and from Tureen's source. They have not been discussed. Where a statement there is a reading of the code or the plans, it says so; where it is a guess, it is put as a question.
+
+## Keeping the pages in step
+
+- The overview keeps the summary: the options table, the provisional answer, and the link here. The working goes on the page here.
+- When a provisional answer changes, change it in three places in the same pass: the page here, the section in [the overview](../architecture.md), and the row in [Open questions](../open-questions-before-development.md). Then revise each plan in that decision's row of [How the decisions connect](../architecture.md#how-the-decisions-connect).
+- When a decision is made, the page stays, with the answer and the date at the top and the argument below as the record of why.
+- A new question found on a page gets an id in [Open questions](../open-questions-before-development.md) once it is more than a note.
