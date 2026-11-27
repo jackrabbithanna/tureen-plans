@@ -1,0 +1,36 @@
+# Reports service configuration
+service:
+  name: reports
+  environment: production
+  listen:
+    host: 0.0.0.0
+    port: 8080
+  database:
+    host: db.internal
+    port: 5432
+    name: reports
+    user: reports
+    pool: 10
+    timeout: 30
+  cache:
+    host: cache.internal
+    port: 6379
+    pool: 25
+    timeout: 30
+  queue:
+    host: queue.internal
+    port: 5672
+    pool: 10
+    timeout: 30
+
+logging:
+  level: info
+  format: json
+  outputs:
+    - stdout
+    - file: /var/log/reports/service.log
+
+features:
+  pdf_export: true
+  email_digest: false
+  beta_charts: false

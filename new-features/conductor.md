@@ -4,7 +4,7 @@ Design written on 2026-11-24, revised on 2026-11-25. Nothing is built yet. The h
 
 The 2026-11-25 revision moved the MCP server to [its own plan](mcp-server.md) and the tool registry, policy and run model to the layers described in [New features: shared architecture](architecture.md), which the [OS agent](os-agent-computer-tools-use.md), the [MCP client](mcp-client.md) and the [command line](tureen-cli.md) also use. This page describes what Conductor adds: the Tureen tools, the agent loop, roles, recipes and the tab.
 
-**One project.** This plan is one of six that share an engine. A decision made here can change the other five, and a decision made in them can change this one. Read and revise it together with [the shared architecture](architecture.md), which lists [which decision touches which plan](architecture.md#how-the-decisions-connect).
+**One project.** This plan is one of seven that share an engine. A decision made here can change the other six, and a decision made in them can change this one. Read and revise it together with [the shared architecture](architecture.md), which lists [which decision touches which plan](architecture.md#how-the-decisions-connect).
 
 ## Summary
 

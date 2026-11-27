@@ -1,6 +1,6 @@
 # New features: shared architecture
 
-Design written on 2026-11-25. Nothing is built yet. This page is the overview for the six feature plans in this folder. It describes the parts they share, the decisions that cut across them, and the order to build them in. Each feature page describes only what it adds.
+Design written on 2026-11-25. Nothing is built yet. This page is the overview for the seven feature plans in this folder. It describes the parts they share, the decisions that cut across them, and the order to build them in. Each feature page describes only what it adds.
 
 | Plan | One line |
 | --- | --- |
@@ -10,6 +10,8 @@ Design written on 2026-11-25. Nothing is built yet. This page is the overview fo
 | [MCP server](mcp-server.md) | Outside programs call Tureen's hosts, models, decisions, images and collections over MCP. |
 | [Command line](tureen-cli.md) | `tureen chat`, `tureen decide`, `tureen image` and the rest, without the window. |
 | [GNOME integration](gnome-desktop-integration.md) | Notifications, desktop actions, search, a D-Bus interface, background running. |
+| [Inference Manager as a host type](ubuntu-inference-manager-provider-type.md) | The part of the Ubuntu plan that can be built now: one more host type, needing none of the shared layers. |
+| [Ubuntu: Inference Manager and Warty](ubuntu-inference-and-warty.md) | Ubuntu's local model service as a host type; readiness for Ubuntu's announced launcher. |
 
 [Reference projects](references.md) lists the other projects that were read for these plans and what was taken from each.
 
@@ -44,7 +46,7 @@ Three things follow from this:
 
 These hold for every plan in this folder.
 
-- **It is one project.** The six plans share an engine, so a choice in one is a choice for all: how the command line starts decides what `tureen mcp` is; how approvals work for Conductor decides what the OS agent can safely do. No plan is finished, or changed, on its own. [How the decisions connect](#how-the-decisions-connect) lists which decision touches which plan.
+- **It is one project.** The plans share an engine, so a choice in one is a choice for all: how the command line starts decides what `tureen mcp` is; how approvals work for Conductor decides what the OS agent can safely do. No plan is finished, or changed, on its own. [How the decisions connect](#how-the-decisions-connect) lists which decision touches which plan.
 - **The existing app may be re-architected.** The aim is the most robust and forward-looking design, not the smallest change to what exists. Where today's structure is in the way (controllers tied to views, one engine per window process, settings saved only per chat), the plan is to change it, and the cost in time is accepted. See [Re-architecting the existing app](#re-architecting-the-existing-app).
 - **What is best for Tureen decides.** Other projects are studied and learned from, and their code or libraries are used where that serves the application. Nothing is adopted because it exists, and nothing is written from scratch because it is ours. Where Tureen's needs differ enough, it writes its own. See [Agent engine: build or reuse](#agent-engine-build-or-reuse).
 - **Nothing is settled and there is no deadline.** These plans will be revised several times before any development starts. Every recommendation here is provisional, and none was chosen for being quicker to build.

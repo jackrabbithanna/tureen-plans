@@ -1,0 +1,206 @@
+Temperature filter: t0
+
+### Part 1, native: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| gemma4:12b (think off) | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| gemma4:12b (think on) | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think off) | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think on) | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+
+Chain (t3), right answer within six replies: gemma4:12b (think off): 1/1, gemma4:12b (think on): 1/1, qwen3.5:9b (think off): 1/1, qwen3.5:9b (think on): 1/1
+
+Every reply by class:
+
+| | answered | valid | wrong_tool |
+|---|---|---|---|
+| gemma4:12b (think off) | 3 | 8 |  |
+| gemma4:12b (think on) | 3 | 8 |  |
+| qwen3.5:9b (think off) | 3 | 8 |  |
+| qwen3.5:9b (think on) | 3 | 7 | 1 |
+
+### Part 2, json: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| gemma4:12b (think off) | – | – | – | – | – | – | – | – | – |
+| gemma4:12b (think on) | – | – | – | – | – | – | – | – | – |
+| qwen3.5:9b (think off) | – | – | – | – | – | – | – | – | – |
+| qwen3.5:9b (think on) | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 |
+
+Chain (t3), right answer within six replies: gemma4:12b (think off): –, gemma4:12b (think on): –, qwen3.5:9b (think off): –, qwen3.5:9b (think on): 1/1
+
+Every reply by class:
+
+| | answered | valid | wrong_args | wrong_tool |
+|---|---|---|---|---|
+| gemma4:12b (think off) |  |  |  |  |
+| gemma4:12b (think on) |  |  |  |  |
+| qwen3.5:9b (think off) |  |  |  |  |
+| qwen3.5:9b (think on) | 3 | 6 | 1 | 1 |
+
+### Part 2, text: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| gemma4:12b (think off) | – | – | – | – | – | – | – | – | – |
+| gemma4:12b (think on) | – | – | – | – | – | – | – | – | – |
+| qwen3.5:9b (think off) | – | – | – | – | – | – | – | – | – |
+| qwen3.5:9b (think on) | 0/1 | 0/1 | 0/1 | 1/1 | 1/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+
+Chain (t3), right answer within six replies: gemma4:12b (think off): –, gemma4:12b (think on): –, qwen3.5:9b (think off): –, qwen3.5:9b (think on): 0/1
+
+Every reply by class:
+
+| | answered | server_error |
+|---|---|---|
+| gemma4:12b (think off) |  |  |
+| gemma4:12b (think on) |  |  |
+| qwen3.5:9b (think off) |  |  |
+| qwen3.5:9b (think on) | 2 | 7 |
+
+### Part 2, action: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| gemma4:12b (think off) | – | – | – | – | – | – | – | – | – |
+| gemma4:12b (think on) | – | – | – | – | – | – | – | – | – |
+| qwen3.5:9b (think off) | – | – | – | – | – | – | – | – | – |
+| qwen3.5:9b (think on) | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+
+Chain (t3), right answer within six replies: gemma4:12b (think off): –, gemma4:12b (think on): –, qwen3.5:9b (think off): –, qwen3.5:9b (think on): 1/1
+
+Every reply by class:
+
+| | answered | valid |
+|---|---|---|
+| gemma4:12b (think off) |  |  |
+| gemma4:12b (think on) |  |  |
+| qwen3.5:9b (think off) |  |  |
+| qwen3.5:9b (think on) | 3 | 8 |
+
+### Part 3: file exactly right at the end
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| gemma4:12b (think off) · A | 1/1 | 1/1 | 0/1 | 1/1 | 0/1 | 1/1 |
+| gemma4:12b (think off) · B | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 |
+| gemma4:12b (think off) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| gemma4:12b (think off) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| gemma4:12b (think on) · A | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 |
+| gemma4:12b (think on) · B | 1/1 | 0/1 | 0/1 | 0/1 | 1/1 | 0/1 |
+| gemma4:12b (think on) · C | 1/1 | 0/1 | 1/1 | 0/1 | 1/1 | 1/1 |
+| gemma4:12b (think on) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 1/1 |
+| qwen3.5:9b (think off) · A | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think off) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think off) · C | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think off) · E | 0/1 | 1/1 | 1/1 | 1/1 | 0/1 | 0/1 |
+| qwen3.5:9b (think on) · A | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think on) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think on) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think on) · E | 1/1 | 0/1 | 1/1 | 0/1 | 0/1 | 0/1 |
+
+### Part 3: right after the first reply
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| gemma4:12b (think off) · A | 1/1 | 0/1 | 0/1 | 1/1 | 0/1 | 1/1 |
+| gemma4:12b (think off) · B | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 |
+| gemma4:12b (think off) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| gemma4:12b (think off) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| gemma4:12b (think on) · A | 1/1 | 0/1 | 0/1 | 0/1 | 0/1 | 1/1 |
+| gemma4:12b (think on) · B | 1/1 | 0/1 | 0/1 | 0/1 | 1/1 | 0/1 |
+| gemma4:12b (think on) · C | 1/1 | 0/1 | 1/1 | 0/1 | 1/1 | 1/1 |
+| gemma4:12b (think on) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| qwen3.5:9b (think off) · A | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think off) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think off) · C | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think off) · E | 0/1 | 1/1 | 1/1 | 1/1 | 0/1 | 0/1 |
+| qwen3.5:9b (think on) · A | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think on) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think on) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think on) · E | 1/1 | 0/1 | 1/1 | 0/1 | 0/1 | 0/1 |
+
+### Part 3: right apart from whitespace
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| gemma4:12b (think off) · A | 1/1 | 1/1 | 0/1 | 1/1 | 0/1 | 1/1 |
+| gemma4:12b (think off) · B | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 |
+| gemma4:12b (think off) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| gemma4:12b (think off) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 |
+| gemma4:12b (think on) · A | 1/1 | 1/1 | 0/1 | 0/1 | 1/1 | 1/1 |
+| gemma4:12b (think on) · B | 1/1 | 0/1 | 0/1 | 0/1 | 1/1 | 0/1 |
+| gemma4:12b (think on) · C | 1/1 | 0/1 | 1/1 | 0/1 | 1/1 | 1/1 |
+| gemma4:12b (think on) · E | 0/1 | 0/1 | 0/1 | 0/1 | 0/1 | 1/1 |
+| qwen3.5:9b (think off) · A | 1/1 | 0/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think off) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think off) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think off) · E | 0/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 |
+| qwen3.5:9b (think on) · A | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think on) · B | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think on) · C | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 |
+| qwen3.5:9b (think on) · E | 1/1 | 0/1 | 1/1 | 0/1 | 0/1 | 0/1 |
+
+### Part 3: outcome classes
+
+| | ambiguous@exact | anchor_not_found | correct | length | line_number_header | no_call | no_match | unchanged | whitespace_only | wrong_result |
+|---|---|---|---|---|---|---|---|---|---|---|
+| gemma4:12b (think off) · A |  |  | 4 | 1 |  | 1 |  |  |  |  |
+| gemma4:12b (think off) · B |  |  | 4 | 2 |  |  |  |  |  |  |
+| gemma4:12b (think off) · C |  |  | 6 |  |  |  |  |  |  |  |
+| gemma4:12b (think off) · E |  |  |  |  | 2 |  |  | 4 |  |  |
+| gemma4:12b (think on) · A | 1 |  | 4 |  |  |  |  |  |  | 1 |
+| gemma4:12b (think on) · B |  |  | 1 | 5 |  |  |  |  |  |  |
+| gemma4:12b (think on) · C |  |  | 4 | 1 |  |  |  |  |  | 1 |
+| gemma4:12b (think on) · E |  |  | 1 | 1 | 3 |  |  | 1 |  |  |
+| qwen3.5:9b (think off) · A |  |  | 5 |  |  |  |  |  |  | 1 |
+| qwen3.5:9b (think off) · B |  |  | 6 |  |  |  |  |  |  |  |
+| qwen3.5:9b (think off) · C |  |  | 5 |  |  |  |  |  | 1 |  |
+| qwen3.5:9b (think off) · E |  |  | 3 |  | 1 |  |  | 1 | 1 |  |
+| qwen3.5:9b (think on) · A |  |  | 6 |  |  |  |  |  |  |  |
+| qwen3.5:9b (think on) · B |  |  | 6 |  |  |  |  |  |  |  |
+| qwen3.5:9b (think on) · C |  |  | 6 |  |  |  |  |  |  |  |
+| qwen3.5:9b (think on) · E |  | 1 | 2 |  | 1 |  | 1 | 1 |  |  |
+
+### Part 3: ladder rungs needed (every edit attempt)
+
+| | ambiguous@exact | anchor_not_found | exact | indent_shift | line_number_header | no_match | trailing_ws |
+|---|---|---|---|---|---|---|---|
+| A | 6 |  | 25 |  |  | 2 |  |
+| B |  |  | 19 | 1 |  | 12 |  |
+| E |  | 1 | 6 |  | 13 | 10 | 1 |
+
+### Part 3, whole file: replies that changed lines outside the task, and lines dropped
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| gemma4:12b (think off) | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 |
+| gemma4:12b (think on) | 0/1 / 0 | – / 0 | 0/1 / 0 | 1/1 / 0 | 0/1 / 0 | 0/1 / 0 |
+| qwen3.5:9b (think off) | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 1/1 / 0 | 0/1 / 0 | 0/1 / 0 |
+| qwen3.5:9b (think on) | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 | 0/1 / 0 |
+
+### Speed and tokens per reply (median)
+
+| | replies | seconds | prompt_tokens | output_tokens | thinking_chars | not ok | cost $ |
+|---|---|---|---|---|---|---|---|
+| gemma4:12b (think off) · part 1 | 11 | 1 | 735 | 22 | 0 | 0 | – |
+| gemma4:12b (think off) · part 3 | 52 | 2 | 1119 | 103 | 0 | length 3 | – |
+| gemma4:12b (think on) · part 1 | 11 | 1 | 733 | 57 | 147 | 0 | – |
+| gemma4:12b (think on) · part 3 | 52 | 5 | 1238 | 214 | 380 | length 7 | – |
+| qwen3.5:9b (think off) · part 1 | 11 | 1 | 1085 | 46 | 0 | 0 | – |
+| qwen3.5:9b (think off) · part 3 | 48 | 1 | 1460 | 84 | 0 | 0 | – |
+| qwen3.5:9b (think on) · part 1 | 11 | 1 | 1083 | 83 | 233 | 0 | – |
+| qwen3.5:9b (think on) · part 2 | 31 | 1 | 859 | 78 | 219 | server_error 7 | – |
+| qwen3.5:9b (think on) · part 3 | 59 | 5 | 1538 | 311 | 688 | 0 | – |
+
+Truncation flags: 0
+
+Meta qwen3.5:9b @ 2026-11-25T22:12:28: num_ctx 32768, max_out 16384, {"server_version": "0.40.18", "details": {"parent_model": "", "format": "gguf", "family": "qwen35", "families": ["qwen35"], "parameter_size": "9.7B", "quantization_level": "Q4_K_M"}, "size_bytes": 6594474711, "max_context": 262144}
+
+Meta gemma4:12b @ 2026-11-25T23:25:19: num_ctx 32768, max_out 16384, {"server_version": "0.40.18", "details": {"parent_model": "", "format": "gguf", "family": "gemma4", "families": ["gemma4"], "parameter_size": "11.9B", "quantization_level": "Q4_K_M"}, "size_bytes": 7556508396, "max_context": 262144}
+
+Meta qwen3.5:9b @ 2026-11-26T09:42:52: num_ctx 32768, max_out 16384, {"server_version": "0.40.18", "details": {"parent_model": "", "format": "gguf", "family": "qwen35", "families": ["qwen35"], "parameter_size": "9.7B", "quantization_level": "Q4_K_M"}, "size_bytes": 6594474711, "max_context": 262144}
+
+Meta qwen3.5:9b @ 2026-11-26T09:46:57: num_ctx 32768, max_out 16384, {"server_version": "0.40.18", "details": {"parent_model": "", "format": "gguf", "family": "qwen35", "families": ["qwen35"], "parameter_size": "9.7B", "quantization_level": "Q4_K_M"}, "size_bytes": 6594474711, "max_context": 262144}

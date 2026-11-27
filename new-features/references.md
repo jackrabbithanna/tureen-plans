@@ -25,6 +25,8 @@ The readings were of source files only; no project's code was run. Statements ab
 
 Tureen is GPL-3.0-or-later. Code under MIT or Apache-2.0 can be taken into it if the notices are kept; for Tau those notices don't exist in the repository and would have to be rebuilt for three authors (Pi, the first Python port, Tau). Ideas need no licence.
 
+Added on 2026-11-26: `inference` (Canonical's Inference Manager, `f110762`, GPL-3.0-only, Go, about 11,000 lines), read as source and tried as the installed snap; its findings are in [Ubuntu: Inference Manager and Warty](ubuntu-inference-and-warty.md). Where to look in it: the proxy in `internal/openaiproxy/`, the catalogue in `internal/snapcatalog/catalog.go`, the snapd client in `internal/snapd/client.go`, install and connect in `cmd/inference/common/actions.go`, and the snap's plugs in `snap/snapcraft.yaml`. Warty was read from the [Ubuntu Discourse post](https://discourse.ubuntu.com/t/beyond-a-launcher-a-new-way-to-interact-with-ubuntu/92365) and its [prototype's store page](https://snapcraft.io/warty-prototype); Inference Manager's documentation is at <https://documentation.ubuntu.com/inference-snaps>.
+
 Read on the web, not cloned: the [ACP specification](https://agentclientprotocol.com/get-started/introduction) (Agent Client Protocol; Zed and JetBrains; Apache-2.0), version 1 and the version 2 preview, on 2026-11-25. Its findings are in [Engine protocol](architecture.md#engine-protocol).
 
 Worth a look later: the original Pi repository (to see what Tau changed), `dogtail`, and the GNOME portal backend `xdg-desktop-portal-gnome`, which is the only place that says what GNOME 50 implements.

@@ -1,0 +1,97 @@
+Temperature filter: default
+
+### Part 1, native: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| prism-ml/ternary-bonsai-2-27b (think off) | 5/5 | 1/5 | 5/5 | 5/5 | 5/5 | 4/5 | 4/5 | 5/5 | 3/5 |
+| prism-ml/ternary-bonsai-2-27b (think on) | 5/5 | 0/5 | 5/5 | 5/5 | 5/5 | 3/5 | 5/5 | 5/5 | 5/5 |
+
+Chain (t3), right answer within six replies: prism-ml/ternary-bonsai-2-27b (think off): 5/5, prism-ml/ternary-bonsai-2-27b (think on): 5/5
+
+Every reply by class:
+
+| | answered | schema_fail | valid | wrong_args | wrong_tool |
+|---|---|---|---|---|---|
+| prism-ml/ternary-bonsai-2-27b (think off) | 15 | 6 | 32 | 1 | 1 |
+| prism-ml/ternary-bonsai-2-27b (think on) | 15 | 6 | 33 | 1 |  |
+
+### Part 3: file exactly right at the end
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| prism-ml/ternary-bonsai-2-27b (think off) · A | 5/5 | 5/5 | 4/5 | 5/5 | 5/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think off) · B | 5/5 | 4/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think off) · C | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think off) · E | 3/5 | 3/5 | 5/5 | 1/5 | 3/5 | 2/5 |
+| prism-ml/ternary-bonsai-2-27b (think on) · A | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think on) · B | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 4/5 |
+| prism-ml/ternary-bonsai-2-27b (think on) · C | 5/5 | 5/5 | 4/5 | 3/5 | 5/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think on) · E | 1/5 | 2/5 | 5/5 | 4/5 | 1/5 | 4/5 |
+
+### Part 3: right after the first reply
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| prism-ml/ternary-bonsai-2-27b (think off) · A | 5/5 | 3/5 | 4/5 | 4/5 | 4/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think off) · B | 5/5 | 2/5 | 5/5 | 5/5 | 3/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think off) · C | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think off) · E | 3/5 | 2/5 | 5/5 | 0/5 | 2/5 | 1/5 |
+| prism-ml/ternary-bonsai-2-27b (think on) · A | 5/5 | 1/5 | 5/5 | 4/5 | 3/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think on) · B | 5/5 | 5/5 | 4/5 | 4/5 | 4/5 | 3/5 |
+| prism-ml/ternary-bonsai-2-27b (think on) · C | 5/5 | 5/5 | 4/5 | 3/5 | 5/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think on) · E | 0/5 | 0/5 | 4/5 | 2/5 | 0/5 | 2/5 |
+
+### Part 3: right apart from whitespace
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| prism-ml/ternary-bonsai-2-27b (think off) · A | 5/5 | 5/5 | 4/5 | 5/5 | 5/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think off) · B | 5/5 | 4/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think off) · C | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think off) · E | 3/5 | 3/5 | 5/5 | 1/5 | 3/5 | 2/5 |
+| prism-ml/ternary-bonsai-2-27b (think on) · A | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think on) · B | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think on) · C | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| prism-ml/ternary-bonsai-2-27b (think on) · E | 2/5 | 2/5 | 5/5 | 4/5 | 1/5 | 4/5 |
+
+### Part 3: outcome classes
+
+| | anchor_not_found | correct | exact | line_number_header | no_match | timeout | unchanged | whitespace_only | wrong_result |
+|---|---|---|---|---|---|---|---|---|---|
+| prism-ml/ternary-bonsai-2-27b (think off) · A |  | 29 |  |  |  |  |  |  | 1 |
+| prism-ml/ternary-bonsai-2-27b (think off) · B |  | 29 |  |  |  |  | 1 |  |  |
+| prism-ml/ternary-bonsai-2-27b (think off) · C |  | 30 |  |  |  |  |  |  |  |
+| prism-ml/ternary-bonsai-2-27b (think off) · E | 1 | 17 | 1 |  | 6 |  | 3 |  | 2 |
+| prism-ml/ternary-bonsai-2-27b (think on) · A |  | 30 |  |  |  |  |  |  |  |
+| prism-ml/ternary-bonsai-2-27b (think on) · B |  | 28 |  |  |  | 1 |  | 1 |  |
+| prism-ml/ternary-bonsai-2-27b (think on) · C |  | 27 |  |  |  |  |  | 3 |  |
+| prism-ml/ternary-bonsai-2-27b (think on) · E |  | 17 |  | 1 | 9 |  |  | 1 | 2 |
+
+### Part 3: ladder rungs needed (every edit attempt)
+
+| | ambiguous@exact | anchor_not_found | exact | exact+first | indent_shift | line_number_header | no_match | trailing_ws |
+|---|---|---|---|---|---|---|---|---|
+| A | 1 |  | 67 |  | 1 |  | 4 |  |
+| B |  |  | 59 |  | 1 |  | 5 | 1 |
+| E |  | 6 | 41 | 1 |  | 2 | 66 | 1 |
+
+### Part 3, whole file: replies that changed lines outside the task, and lines dropped
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| prism-ml/ternary-bonsai-2-27b (think off) | 0/5 / 0 | 0/5 / 0 | 0/5 / 0 | 0/5 / 0 | 0/5 / 0 | 0/5 / 0 |
+| prism-ml/ternary-bonsai-2-27b (think on) | 0/5 / 0 | 0/5 / 0 | 1/5 / 0 | 2/5 / 0 | 0/5 / 0 | 0/5 / 0 |
+
+### Speed and tokens per reply (median)
+
+| | replies | seconds | prompt_tokens | output_tokens | thinking_chars | not ok | cost $ |
+|---|---|---|---|---|---|---|---|
+| prism-ml/ternary-bonsai-2-27b (think off) · part 1 | 55 | 3 | 883 | 36 | 0 | 0 | 0.0048 |
+| prism-ml/ternary-bonsai-2-27b (think off) · part 3 | 262 | 3 | 1286 | 85 | 0 | 0 | 0.0601 |
+| prism-ml/ternary-bonsai-2-27b (think on) · part 1 | 55 | 3 | 919 | 69 | 105 | 0 | 0.0086 |
+| prism-ml/ternary-bonsai-2-27b (think on) · part 3 | 303 | 6 | 1556 | 167 | 312 | timeout 1 | 0.1280 |
+
+Truncation flags: 0
+
+Meta prism-ml/ternary-bonsai-2-27b @ 2026-11-26T09:42:51: num_ctx None, max_out 16384, {"listing": {"id": "prism-ml/ternary-bonsai-2-27b", "canonical_slug": "prism-ml/ternary-bonsai-2-27b-20260918", "hugging_face_id": "prism-ml/Ternary-Bonsai-2-27B-gguf", "name": "PrismML: Ternary Bonsai 2 27B", "created": 1789754046, "description": "Bonsai 2 27B is a 27B-parameter reasoning model from PrismML derived from Qwen3.8-27B. It supports coding, mathematics, tool calling, and image understanding with a 262K-token context window. Ternary compression shrinks...", "context_length": 262144, "architecture": {"modality": "text+image->text", "input_modalities": ["text", "image"], "output_moda

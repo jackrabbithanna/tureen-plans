@@ -1,6 +1,6 @@
 # Open questions before development
 
-Collected on 2026-11-25 from the seven plans in this folder and from [Reference projects](references.md). Nothing here is settled. Each entry links to where the question is argued; this page only gathers them, so the argument stays in one place.
+Collected on 2026-11-25 from the plans in this folder and from [Reference projects](references.md). Nothing here is settled. Each entry links to where the question is argued; this page only gathers them, so the argument stays in one place.
 
 The "Open questions" sections of the plans are not the whole list. Three other kinds of thing were also unsettled and are gathered here: decisions that carry a provisional answer in the body of a plan, things that can only be settled by measuring, and facts nobody has looked up yet.
 
@@ -41,6 +41,9 @@ Questions of scope and product, not of engineering. Only you can answer these.
 | B9 | **Seeing and controlling the screen.** Still wanted after files and commands, and how soon? | Later. | [Seeing and controlling the screen](os-agent-computer-tools-use.md#seeing-and-controlling-the-screen-later) |
 | B10 | **Start at login and background running.** Wanted at all? | None. | [Background running](gnome-desktop-integration.md#5-background-running) |
 | B11 | **Other desktops.** Is anything beyond GNOME worth a later look? | None. | [Open questions](gnome-desktop-integration.md#open-questions) |
+| B13 | **How much to lean on Ubuntu.** A host type for Ubuntu's Inference Manager, installing its models from Tureen, a snap of Tureen. | The host type, yes; the rest open. | [Ubuntu](ubuntu-inference-and-warty.md#open-questions) |
+| B15 | **Tureen's models for other programs over an OpenAI-form endpoint,** beside the MCP server, and through it perhaps as a provider inside Inference Manager. | A candidate; paid models never behind an endpoint with no token. | [Local or remote](ubuntu-inference-and-warty.md#local-or-remote) |
+| B14 | **Quick ask, with Ubuntu's launcher coming:** build it, shrink it, or leave it out? | None. | [Rival or neighbour](ubuntu-inference-and-warty.md#rival-or-neighbour) |
 | B12 | **Which opportunities to aim at.** A model evaluation bench, a local model router for other agents, desktop automation, private document work. The choice orders the build. | Not in the plans; raised in conversation. | [Build order](architecture.md#build-order) |
 
 ## C. Design questions within one feature
@@ -118,6 +121,7 @@ These can't be settled by thinking. Each needs a small experiment, and several o
 | D3 | Whether `flatpak-spawn --sandbox` gives a usable inner sandbox from inside the Flatpak. | A7, A8. | [Flatpak options](os-agent-computer-tools-use.md#flatpak-options) |
 | D4 | The weight of the MCP type package and of pydantic: import time, size in the Flatpak. | A6, A9. | [MCP SDK or own JSON-RPC](architecture.md#mcp-sdk-or-own-json-rpc) |
 | D5 | Start-up time of a command with the engine embedded, against attaching to a running one. | A1. | [How it starts](tureen-cli.md#how-it-starts) |
+| D7 | Inference Manager with one small provider installed: chat, streaming, a tool call, an embedding, and on a larger machine a decision. Whether the Flatpak reaches it. | The host type's design; whether decisions work through it. | [Phases](ubuntu-inference-and-warty.md#phases) |
 | D6 | Whether the keyring can be read with no desktop session (SSH, cron). | How keys reach a headless command. | [Keys without a keyring](tureen-cli.md#keys-without-a-keyring) |
 
 ## E. Facts to look up
@@ -131,6 +135,7 @@ Nobody has checked these yet. None needs a decision, only reading.
 | E3 | Which MCP protocol form the clients people use send today. | Which form is built and tested first (A6). | [Protocol](mcp-server.md#protocol) |
 | E4 | Whether the ACP Python library can be used without asyncio, and the unread ACP proposals. | A2, B6. | [Still unknown](references.md#still-unknown) |
 | E5 | Pi's own code and licence. Only its documentation and Tau's port were read. | A3, B6. | [Still unknown](references.md#still-unknown) |
+| E7 | What Canonical publishes about Warty's architecture in January 2027: how it is built, where its models come from, whether applications can plug in. | B14, and which of the GNOME, MCP and command-line entry points matter most on Ubuntu. | [Warty](ubuntu-inference-and-warty.md#warty) |
 | E6 | Two claims about Codex come from memory of older versions, not its current source. | Nothing rests on them; marked where they appear. | [Still unknown](references.md#still-unknown) |
 
 ## A suggested order

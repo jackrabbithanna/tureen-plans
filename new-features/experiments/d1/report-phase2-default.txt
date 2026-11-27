@@ -1,0 +1,150 @@
+Temperature filter: default
+
+### Part 1, native: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off) | 4/5 | 5/5 | 4/5 | 5/5 | 5/5 | 0/5 | 5/5 | 5/5 | 3/5 |
+| k2-horizon-3.7b (think on) | 5/5 | 5/5 | 4/5 | 5/5 | 5/5 | 1/5 | 5/5 | 5/5 | 4/5 |
+
+Chain (t3), right answer within six replies: k2-horizon-3.7b (think off): 5/5, k2-horizon-3.7b (think on): 5/5
+
+Every reply by class:
+
+| | answered | extra_search | unneeded_call | valid | wrong_args | wrong_tool |
+|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off) | 15 |  |  | 32 | 5 | 4 |
+| k2-horizon-3.7b (think on) | 15 | 1 | 1 | 35 | 4 | 1 |
+
+### Part 2, json: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off) | 2/5 | 0/5 | 4/5 | 5/5 | 5/5 | 5/5 | 3/5 | 5/5 | 4/5 |
+| k2-horizon-3.7b (think on) | – | – | – | – | – | – | – | – | – |
+
+Chain (t3), right answer within six replies: k2-horizon-3.7b (think off): 5/5, k2-horizon-3.7b (think on): –
+
+Every reply by class:
+
+| | answered | schema_fail | valid | wrong_tool |
+|---|---|---|---|---|
+| k2-horizon-3.7b (think off) | 15 | 1 | 29 | 11 |
+| k2-horizon-3.7b (think on) |  |  |  |  |
+
+### Part 2, text: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off) | 0/5 | 0/5 | 0/5 | 5/5 | 5/5 | 3/5 | 0/5 | 0/5 | 1/5 |
+| k2-horizon-3.7b (think on) | – | – | – | – | – | – | – | – | – |
+
+Chain (t3), right answer within six replies: k2-horizon-3.7b (think off): 0/5, k2-horizon-3.7b (think on): –
+
+Every reply by class:
+
+| | answered | invalid_json | length | no_call | schema_fail | valid | wrong_tool |
+|---|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off) | 10 | 7 | 1 | 20 | 3 | 5 | 1 |
+| k2-horizon-3.7b (think on) |  |  |  |  |  |  |  |
+
+### Part 2, action: success (strict) by task
+
+| | t1 | t2 | t3 | t4a | t4b | t5a | t5b | t5c | t6 |
+|---|---|---|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off) | 0/5 | 0/5 | 0/5 | 5/5 | 5/5 | 1/5 | 0/5 | 0/5 | 5/5 |
+| k2-horizon-3.7b (think on) | – | – | – | – | – | – | – | – | – |
+
+Chain (t3), right answer within six replies: k2-horizon-3.7b (think off): 0/5, k2-horizon-3.7b (think on): –
+
+Every reply by class:
+
+| | answered | invalid_json | no_call | schema_fail | valid | wrong_tool |
+|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off) | 10 | 4 | 23 | 1 | 6 | 1 |
+| k2-horizon-3.7b (think on) |  |  |  |  |  |  |
+
+### Part 3: file exactly right at the end
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off) · A | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| k2-horizon-3.7b (think off) · B | 1/5 | 0/5 | 2/5 | 1/5 | 2/5 | 0/5 |
+| k2-horizon-3.7b (think off) · C | 4/5 | 1/5 | 5/5 | 3/5 | 5/5 | 5/5 |
+| k2-horizon-3.7b (think off) · E | 0/5 | 0/5 | 0/5 | 1/5 | 0/5 | 0/5 |
+| k2-horizon-3.7b (think on) · A | 5/5 | 5/5 | 5/5 | 5/5 | 4/5 | 5/5 |
+| k2-horizon-3.7b (think on) · B | 5/5 | 2/5 | 2/5 | 0/5 | 3/5 | 1/5 |
+| k2-horizon-3.7b (think on) · C | 5/5 | 5/5 | 4/5 | 4/5 | 5/5 | 3/5 |
+| k2-horizon-3.7b (think on) · E | 0/5 | 2/5 | 2/5 | 0/5 | 1/5 | 0/5 |
+
+### Part 3: right after the first reply
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off) · A | 5/5 | 5/5 | 4/5 | 5/5 | 5/5 | 5/5 |
+| k2-horizon-3.7b (think off) · B | 0/5 | 0/5 | 0/5 | 1/5 | 0/5 | 0/5 |
+| k2-horizon-3.7b (think off) · C | 4/5 | 1/5 | 5/5 | 3/5 | 5/5 | 5/5 |
+| k2-horizon-3.7b (think off) · E | 0/5 | 0/5 | 0/5 | 1/5 | 0/5 | 0/5 |
+| k2-horizon-3.7b (think on) · A | 5/5 | 5/5 | 5/5 | 5/5 | 4/5 | 4/5 |
+| k2-horizon-3.7b (think on) · B | 5/5 | 1/5 | 2/5 | 0/5 | 2/5 | 1/5 |
+| k2-horizon-3.7b (think on) · C | 5/5 | 5/5 | 4/5 | 4/5 | 5/5 | 3/5 |
+| k2-horizon-3.7b (think on) · E | 0/5 | 2/5 | 2/5 | 0/5 | 0/5 | 0/5 |
+
+### Part 3: right apart from whitespace
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off) · A | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 | 5/5 |
+| k2-horizon-3.7b (think off) · B | 1/5 | 0/5 | 2/5 | 1/5 | 2/5 | 0/5 |
+| k2-horizon-3.7b (think off) · C | 5/5 | 1/5 | 5/5 | 3/5 | 5/5 | 5/5 |
+| k2-horizon-3.7b (think off) · E | 0/5 | 0/5 | 0/5 | 1/5 | 0/5 | 0/5 |
+| k2-horizon-3.7b (think on) · A | 5/5 | 5/5 | 5/5 | 5/5 | 4/5 | 5/5 |
+| k2-horizon-3.7b (think on) · B | 5/5 | 2/5 | 2/5 | 0/5 | 3/5 | 2/5 |
+| k2-horizon-3.7b (think on) · C | 5/5 | 5/5 | 4/5 | 4/5 | 5/5 | 4/5 |
+| k2-horizon-3.7b (think on) · E | 0/5 | 2/5 | 2/5 | 1/5 | 1/5 | 0/5 |
+
+### Part 3: outcome classes
+
+| | correct | length | line_number_header | no_blocks | no_match | unchanged | whitespace_only | wrong_result |
+|---|---|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off) · A | 30 |  |  |  |  |  |  |  |
+| k2-horizon-3.7b (think off) · B | 6 |  |  | 11 |  | 13 |  |  |
+| k2-horizon-3.7b (think off) · C | 23 |  |  |  |  |  | 1 | 6 |
+| k2-horizon-3.7b (think off) · E | 1 |  | 1 |  | 1 | 27 |  |  |
+| k2-horizon-3.7b (think on) · A | 29 |  |  |  |  |  |  | 1 |
+| k2-horizon-3.7b (think on) · B | 13 | 1 |  | 9 |  | 4 | 1 | 2 |
+| k2-horizon-3.7b (think on) · C | 26 |  |  |  |  |  | 1 | 3 |
+| k2-horizon-3.7b (think on) · E | 5 | 4 | 2 |  |  | 18 | 1 |  |
+
+### Part 3: ladder rungs needed (every edit attempt)
+
+| | ambiguous@exact | exact | line_number_header | no_match | trailing_ws |
+|---|---|---|---|---|---|
+| A | 1 | 66 |  |  |  |
+| B |  | 21 |  | 15 | 1 |
+| E |  | 7 | 4 | 6 |  |
+
+### Part 3, whole file: replies that changed lines outside the task, and lines dropped
+
+| | e1 | e2 | e3 | e4 | e5 | e6 |
+|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off) | 1/5 / 0 | 0/5 / 0 | 0/5 / 0 | 2/5 / 797 | 0/5 / 0 | 0/5 / 0 |
+| k2-horizon-3.7b (think on) | 0/5 / 0 | 0/5 / 0 | 1/5 / 395 | 1/5 / 401 | 0/5 / 0 | 2/5 / 26 |
+
+### Speed and tokens per reply (median)
+
+| | replies | seconds | prompt_tokens | output_tokens | thinking_chars | not ok | cost $ |
+|---|---|---|---|---|---|---|---|
+| k2-horizon-3.7b (think off) · part 1 | 56 | 0 | 638 | 28 | 0 | 0 | – |
+| k2-horizon-3.7b (think off) · part 2 | 148 | 0 | 828 | 28 | 0 | length 1 | – |
+| k2-horizon-3.7b (think off) · part 3 | 278 | 1 | 1117 | 84 | 0 | 0 | – |
+| k2-horizon-3.7b (think on) · part 1 | 57 | 1 | 636 | 48 | 97 | 0 | – |
+| k2-horizon-3.7b (think on) · part 3 | 244 | 1 | 1016 | 111 | 141 | length 5 | – |
+
+Truncation flags: 0
+
+Meta k2-horizon-3.7b @ 2026-11-26T09:51:19: num_ctx None, max_out 16384, {"listing": {"type": "llm", "publisher": "IFM", "key": "k2-horizon-3.7b", "display_name": "K2 Horizon 4B", "architecture": "k2-horizon", "quantization": {"name": "Q4_K_M", "bits_per_weight": 4}, "size_bytes": 3156598144, "params_string": "5.1B", "loaded_instances": [{"id": "k2-horizon-3.7b", "config": {"context_length": 67584, "eval_batch_size": 2048, "physical_batch_size": 512, "parallel": 4, "flash_attention": true, "lazy_mode": "auto", "context_checkpoints": 32, "reasoning_budget_message": "", "speculative_draft_mtp": false, "speculative_draft_simple": false, "speculative_draft_model": "", 
+
+Meta k2-horizon-3.7b @ 2026-11-26T10:49:18: num_ctx None, max_out 16384, {"listing": {"type": "llm", "publisher": "IFM", "key": "k2-horizon-3.7b", "display_name": "K2 Horizon 4B", "architecture": "k2-horizon", "quantization": {"name": "Q4_K_M", "bits_per_weight": 4}, "size_bytes": 3156598144, "params_string": "5.1B", "loaded_instances": [], "max_context_length": 524288, "format": "gguf", "capabilities": {"vision": false, "trained_for_tool_use": false, "reasoning": {"allowed_options": ["off", "on"], "default": "on"}}, "description": null}}
+
+Meta k2-horizon-3.7b @ 2026-11-26T10:51:49: num_ctx None, max_out 16384, {"listing": {"type": "llm", "publisher": "IFM", "key": "k2-horizon-3.7b", "display_name": "K2 Horizon 4B", "architecture": "k2-horizon", "quantization": {"name": "Q4_K_M", "bits_per_weight": 4}, "size_bytes": 3156598144, "params_string": "5.1B", "loaded_instances": [{"id": "k2-horizon-3.7b", "config": {"context_length": 67584, "eval_batch_size": 2048, "physical_batch_size": 512, "parallel": 4, "flash_attention": true, "lazy_mode": "auto", "context_checkpoints": 32, "reasoning_budget_message": "", "speculative_draft_mtp": false, "speculative_draft_simple": false, "speculative_draft_model": "", 
