@@ -102,7 +102,7 @@ In the older protocol form a server can send requests back to the client; in the
 
 ## Flatpak
 
-Most stdio servers are started with `npx`, `uvx` or `docker`, none of which exist in the sandbox. HTTP servers work unchanged. The options for stdio are those in [OS agent: Flatpak options](os-agent-computer-tools-use.md#flatpak-options); in short, the server would be started on the host with `flatpak-spawn --host`, which needs a permission the manifest doesn't have. The Flatpak's inner sandbox ([D3](experiments/d3/results.md)) is no help here: it has none of those programs either. Newelle does exactly this, passing each variable across with `--env=` because the host process does not inherit the sandbox's environment.
+Most stdio servers are started with `npx`, `uvx` or `docker`, none of which exist in the sandbox. HTTP servers work unchanged. The options for stdio are those in [OS agent: Flatpak options](os-agent-computer-tools-use.md#flatpak-options); in short, the server would be started on the host with `flatpak-spawn --host`, which needs a permission the manifest doesn't have. The Flatpak's inner sandbox ([D3](experiments/d3/results.md)) is no help here: it has none of those programs either. Newelle does exactly this, passing each variable across with `--env=` because the host process does not inherit the sandbox's environment. With host access, a stdio server could also be started in the host's bubblewrap ([D8](experiments/d8/results.md)), but it would need a profile of its own, with the network on and its package manager's folders; see [CF4](decisions/containment-and-flatpak.md#cf4-outside-mcp-servers).
 
 ## Phases
 

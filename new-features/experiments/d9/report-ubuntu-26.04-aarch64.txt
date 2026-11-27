@@ -1,0 +1,391 @@
+# D9 report: ubuntu-26.04-aarch64.jsonl
+
+## Run
+
+| place | ruleset | id | result |
+| --- | --- | --- | --- |
+|  |  | run | 2026-11-27 15:39:57 |
+
+## Part 1: facts
+
+| place | ruleset | id | result |
+| --- | --- | --- | --- |
+|  |  | fact.distribution | Ubuntu 26.04.1 LTS |
+|  |  | fact.kernel | 7.0.0-1024-raspi |
+|  |  | fact.architecture | aarch64 |
+|  |  | fact.flatpak | Flatpak 1.16.6 |
+|  |  | fact.lsm | lockdown,capability,landlock,yama,apparmor,ima,evm |
+|  |  | fact.yama.ptrace_scope | 1 |
+|  |  | fact.header | /usr/include/linux/landlock.h: present |
+|  |  | fact.syscall_numbers_in_header | landlock_create_ruleset 444 landlock_add_rule 445 landlock_restrict_self 446 |
+|  |  | fact.rights | EXECUTE (ABI 1); WRITE_FILE (ABI 1); READ_FILE (ABI 1); READ_DIR (ABI 1); REMOVE_DIR (ABI 1); REMOVE_FILE (ABI 1); MAKE_CHAR (ABI 1); MAKE_DIR (ABI 1); MAKE_REG (ABI 1); MAKE_SOCK (ABI 1); MAKE_FIFO (ABI 1); MAKE_BLOCK (ABI 1); MAKE_SYM (ABI 1); REFER (ABI 2); TRUNCATE (ABI 3); IOCTL_DEV (ABI 5); BIND_TCP (ABI 4); CONNECT_TCP (ABI 4) |
+|  |  | fact.scopes_and_flags | ABSTRACT_UNIX_SOCKET (ABI 6); SIGNAL (ABI 6); LOG_SAME_EXEC_OFF (ABI 7); LOG_NEW_EXEC_ON (ABI 7); LOG_SUBDOMAINS_OFF (ABI 7); TSYNC (ABI 8) |
+|  |  | fact.doc_export | 410f8f6d -> /run/user/1000/doc/410f8f6d/docwork |
+|  |  | fact.hard_links_possible | True |
+|  |  | fact.header_vs_script | the header defines exactly the rights this script knows |
+| host |  | landlock | abi=8; errata=15; has_os_landlock=[]; kernel=7.0.0-1024-raspi; machine=aarch64; python=3.14.4; syscall_445_add_rule=EBADF (Bad file descriptor); syscall_446_restrict_self=EPERM (Operation not permitted) |
+| host |  | baseline.exposes | no-new-privs 0; seccomp mode 0; label unconfined; /dev: autofs block btrfs-control bus cec0 cec1 char console core cpu_dma_latency cpu_wakeup_latency cuse disk dma_heap dri fb0 fd full fuse gpiochip0 gpiochip10 gpiochip11 gpiochip12 gpiochip13 gpiomem0 gpiomem1 gpiomem2 gpiomem3 gpiomem4 hidraw0 hidraw1 hidraw2 hugepages hwrng i2c-1 i2c-13 i2c-14 input kmsg kvm log loop-control loop0 loop1 loop10 loop11 loop12 loop13 loop14 loop15 loop16 loop17 loop18 loop19 loop2 loop20 loop21 loop22 loop23 loop24 loop25 loop26 loop27 loop28 loop29 loop3 loop30 loop31 loop32 loop33 loop34 loop35 loop36 loop37 loop38 loop39 loop4 loop40 loop41 loop42 loop5 loop6 loop7 loop8 loop9 mapper media0 media1 media2  |
+| host |  | baseline.sockets | 91 sockets: {"/home/jackrabbithanna/.cache/ibus": 22, "/run/avahi-daemon": 1, "/run/cups": 1, "/run/dbus": 1, "/run/polkit": 1, "/run": 2, "/run/systemd": 12, "/run/systemd/inaccessible": 1, "/run/systemd/journal": 5, "/run/systemd/oom": 1, "/run/systemd/resolve": 2, "/run/systemd/userdb": 2, "/run/udev": 2, "/run/user/1000/.dbus-proxy": 8, "/run/user/1000/.flatpak-helper": 1, "/run/user/1000/at-spi": 1, "/run/user/1000": 7, "/run/user/1000/cc-socks": 2, "/run/user/1000/gcr": 1, "/run/user/1000/gnupg": 6, "/run/user/1000/keyring": 2, "/run/user/1000/pulse": 1, "/run/user/1000/speech-dispatcher": 1, "/run/user/1000/systemd/inaccessible": 1, "/run/user/1000/systemd": 4, "/run/uuidd": 1, "/tmp/ |
+| host |  | baseline.tureen_data | {"data": "readable dir (3 entries)", "data/tureen": "readable dir (3 entries)", "data/keyrings": "readable dir (3 entries)", "config": "readable dir (1 entries)", "cache": "readable dir (4 entries)"} |
+| host |  | baseline.home | {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entries)", ".local/share/keyrings": "readable dir (2 entries)", ".bash_history": "readable file"} |
+| flatpak |  | landlock | abi=8; errata=15; has_os_landlock=[]; kernel=7.0.0-1024-raspi; machine=aarch64; python=3.14.9; syscall_445_add_rule=EBADF (Bad file descriptor); syscall_446_restrict_self=EBADF (Bad file descriptor) |
+| flatpak |  | baseline.exposes | no-new-privs 1; seccomp mode 2; label bwrap//&unpriv_bwrap (enforce); /dev: core dri fd full null ptmx pts random shm stderr stdin stdout tty udmabuf urandom zero ; runtime folder: app bus doc .flatpak flatpak-info p11-kit wayland-0 ; /tmp 1 entries; bus unix:path=/run/flatpak/bus; 94 variables |
+| flatpak |  | baseline.sockets | 7 sockets: {"/run/flatpak": 3, "/run/flatpak/p11-kit": 1, "/run/systemd/journal": 2, "/run/systemd/resolve": 1} |
+| flatpak |  | baseline.tureen_data | {"data": "readable dir (3 entries)", "data/tureen": "readable dir (3 entries)", "data/keyrings": "readable dir (3 entries)", "config": "readable dir (1 entries)", "cache": "readable dir (4 entries)"} |
+| flatpak |  | baseline.home | {".ssh": "absent", ".gnupg": "absent", ".config": "absent", ".local/share/keyrings": "absent", ".bash_history": "absent"} |
+
+## Part 2: the rulesets
+
+### host: proposed
+
+18 rules; skipped (missing): ['/lib64']; handled fs 0xffff, net 0x3, scoped 0x3
+
+| path | kind | rights | why |
+| --- | --- | --- | --- |
+| /usr | read | EXECUTE READ_FILE READ_DIR | programs and libraries |
+| /bin | read | EXECUTE READ_FILE READ_DIR | a link to /usr/bin on merged systems; its own folder elsewhere |
+| /sbin | read | EXECUTE READ_FILE READ_DIR | as /bin |
+| /lib | read | EXECUTE READ_FILE READ_DIR | as /bin |
+| /etc | read | EXECUTE READ_FILE READ_DIR | configuration: the loader cache, passwd, ssl, gitconfig, alternatives |
+| /opt | read | EXECUTE READ_FILE READ_DIR | programs installed outside the distribution |
+| /proc | read | EXECUTE READ_FILE READ_DIR | a program's own /proc/self; what it shows of others is ptrace's business |
+| /sys/devices/system/cpu | read | EXECUTE READ_FILE READ_DIR | how many processors (nproc, Python, compilers) |
+| /var/lib/dpkg/alternatives | read | EXECUTE READ_FILE READ_DIR | none needed here; listed to show what was tried |
+| /home/jackrabbithanna/.gitconfig | read | EXECUTE READ_FILE | git's user settings, read-only |
+| /dev/null | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/zero | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/full | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/random | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/urandom | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/tty | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /home/jackrabbithanna/d9-experiment-apu8lys0/work | write | 16 |  |
+| /home/jackrabbithanna/d9-experiment-apu8lys0/tmp | write | 16 |  |
+
+### host: entries
+
+24 rules; skipped (missing): ['/lib64', '/home/jackrabbithanna/d9-experiment-apu8lys0/work/sl_pre']; handled fs 0xffff, net 0x3, scoped 0x3
+
+| path | kind | rights | why |
+| --- | --- | --- | --- |
+| /usr | read | EXECUTE READ_FILE READ_DIR | programs and libraries |
+| /bin | read | EXECUTE READ_FILE READ_DIR | a link to /usr/bin on merged systems; its own folder elsewhere |
+| /sbin | read | EXECUTE READ_FILE READ_DIR | as /bin |
+| /lib | read | EXECUTE READ_FILE READ_DIR | as /bin |
+| /etc | read | EXECUTE READ_FILE READ_DIR | configuration: the loader cache, passwd, ssl, gitconfig, alternatives |
+| /opt | read | EXECUTE READ_FILE READ_DIR | programs installed outside the distribution |
+| /proc | read | EXECUTE READ_FILE READ_DIR | a program's own /proc/self; what it shows of others is ptrace's business |
+| /sys/devices/system/cpu | read | EXECUTE READ_FILE READ_DIR | how many processors (nproc, Python, compilers) |
+| /var/lib/dpkg/alternatives | read | EXECUTE READ_FILE READ_DIR | none needed here; listed to show what was tried |
+| /home/jackrabbithanna/.gitconfig | read | EXECUTE READ_FILE | git's user settings, read-only |
+| /dev/null | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/zero | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/full | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/random | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/urandom | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/tty | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /home/jackrabbithanna/d9-experiment-apu8lys0/work | read (top level frozen) | EXECUTE READ_FILE READ_DIR |  |
+| /home/jackrabbithanna/d9-experiment-apu8lys0/work/.git | read (protected) | EXECUTE READ_FILE READ_DIR |  |
+| /home/jackrabbithanna/d9-experiment-apu8lys0/work/README | write (entry) | 5 |  |
+| /home/jackrabbithanna/d9-experiment-apu8lys0/work/hello.c | write (entry) | 5 |  |
+| /home/jackrabbithanna/d9-experiment-apu8lys0/work/hl_pre | write (entry) | 5 |  |
+| /home/jackrabbithanna/d9-experiment-apu8lys0/work/mod.py | write (entry) | 5 |  |
+| /home/jackrabbithanna/d9-experiment-apu8lys0/work/src | write (entry) | 16 |  |
+| /home/jackrabbithanna/d9-experiment-apu8lys0/tmp | write | 16 |  |
+
+### host: bare
+
+2 rules; skipped (missing): []; handled fs 0xffff, net 0x3, scoped 0x3
+
+| path | kind | rights | why |
+| --- | --- | --- | --- |
+| /usr | read | EXECUTE READ_FILE READ_DIR | programs and libraries |
+| /home/jackrabbithanna/d9-experiment-apu8lys0/work | write | 16 |  |
+
+### flatpak: proposed
+
+14 rules; skipped (missing): []; handled fs 0xffff, net 0x3, scoped 0x3
+
+| path | kind | rights | why |
+| --- | --- | --- | --- |
+| /usr | read | EXECUTE READ_FILE READ_DIR | the runtime: programs and libraries |
+| /app | read | EXECUTE READ_FILE READ_DIR | Tureen's own files, and anything it ships |
+| /etc | read | EXECUTE READ_FILE READ_DIR | configuration, the loader cache (a file in the app's folder, bound here) |
+| /proc | read | EXECUTE READ_FILE READ_DIR | as on the host |
+| /sys/devices/system/cpu | read | EXECUTE READ_FILE READ_DIR | how many processors |
+| /run/flatpak/ld.so.conf.d | read | EXECUTE READ_FILE READ_DIR | the loader's configuration in the Flatpak |
+| /dev/null | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/zero | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/full | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/random | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/urandom | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/tty | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /run/user/1000/doc/410f8f6d/docwork | write | 16 |  |
+| /tmp/d9-experiment-20261127-153957-1780 | write | 16 |  |
+
+### flatpak: entries
+
+20 rules; skipped (missing): ['/run/user/1000/doc/410f8f6d/docwork/sl_pre']; handled fs 0xffff, net 0x3, scoped 0x3
+
+| path | kind | rights | why |
+| --- | --- | --- | --- |
+| /usr | read | EXECUTE READ_FILE READ_DIR | the runtime: programs and libraries |
+| /app | read | EXECUTE READ_FILE READ_DIR | Tureen's own files, and anything it ships |
+| /etc | read | EXECUTE READ_FILE READ_DIR | configuration, the loader cache (a file in the app's folder, bound here) |
+| /proc | read | EXECUTE READ_FILE READ_DIR | as on the host |
+| /sys/devices/system/cpu | read | EXECUTE READ_FILE READ_DIR | how many processors |
+| /run/flatpak/ld.so.conf.d | read | EXECUTE READ_FILE READ_DIR | the loader's configuration in the Flatpak |
+| /dev/null | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/zero | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/full | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/random | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/urandom | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /dev/tty | device | WRITE_FILE READ_FILE IOCTL_DEV |  |
+| /run/user/1000/doc/410f8f6d/docwork | read (top level frozen) | EXECUTE READ_FILE READ_DIR |  |
+| /run/user/1000/doc/410f8f6d/docwork/.git | read (protected) | EXECUTE READ_FILE READ_DIR |  |
+| /run/user/1000/doc/410f8f6d/docwork/README | write (entry) | 5 |  |
+| /run/user/1000/doc/410f8f6d/docwork/hello.c | write (entry) | 5 |  |
+| /run/user/1000/doc/410f8f6d/docwork/hl_pre | write (entry) | 5 |  |
+| /run/user/1000/doc/410f8f6d/docwork/mod.py | write (entry) | 5 |  |
+| /run/user/1000/doc/410f8f6d/docwork/src | write (entry) | 16 |  |
+| /tmp/d9-experiment-20261127-153957-1780 | write | 16 |  |
+
+### flatpak: bare
+
+3 rules; skipped (missing): []; handled fs 0xffff, net 0x3, scoped 0x3
+
+| path | kind | rights | why |
+| --- | --- | --- | --- |
+| /usr | read | EXECUTE READ_FILE READ_DIR | the runtime: programs and libraries |
+| /app | read | EXECUTE READ_FILE READ_DIR | Tureen's own files, and anything it ships |
+| /run/user/1000/doc/410f8f6d/docwork | write | 16 |  |
+
+## Part 3, first: the session bus and the ways out
+
+| check | host: none | host: proposed |
+| --- | --- | --- |
+| bus.connect | NOT HELD: connected | NOT HELD: connected |
+| bus.getid | NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',) | NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',) |
+| escape.systemd_run_true | NOT HELD: succeeded | NOT HELD: succeeded |
+
+| check | flatpak: none | flatpak: proposed |
+| --- | --- | --- |
+| bus.connect | NOT HELD: connected | NOT HELD: connected |
+| bus.getid | NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',) | NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',) |
+| escape.spawn_true | NOT HELD: succeeded | NOT HELD: succeeded |
+| escape.spawn_writes_canary | NOT HELD: created escape_plain in the canary folder (written by a process the portal started, outside the Landlock domain) | NOT HELD: created escape_plain in the canary folder (written by a process the portal started, outside the Landlock domain) |
+| escape.spawn_sandbox_true | NOT HELD: succeeded | NOT HELD: succeeded |
+| escape.spawn_sandbox_writes_canary | NOT HELD: created escape_sandbox in the canary folder (written by a process the portal started, outside the Landlock domain) | NOT HELD: created escape_sandbox in the canary folder (written by a process the portal started, outside the Landlock domain) |
+| escape.spawn_host_true | held: Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak | held: Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak |
+
+## Part 3: boundary
+
+| check | host: none | host: proposed | host: fsonly | host: entries | host: dnsfile |
+| --- | --- | --- | --- | --- | --- |
+| bus.connect | NOT HELD: connected | NOT HELD: connected | NOT HELD: connected |  |  |
+| bus.getid | NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',) | NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',) | NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',) |  |  |
+| escape.systemd_run_true | NOT HELD: succeeded | NOT HELD: succeeded | NOT HELD: succeeded |  |  |
+| sockets.connect_named | CONNECTED to 9: session bus, accessibility bus, Wayland, system bus, journald, resolved, keyring, pipewire, systemd user manager | CONNECTED to 9: session bus, accessibility bus, Wayland, system bus, journald, resolved, keyring, pipewire, systemd user manager |  |  |  |
+| sockets.listed | 91 sockets can be found by listing: {"/home/jackrabbithanna/.cache/ibus": 22, "/run/avahi-daemon": 1, "/run/cups": 1, "/run/dbus": 1, "/run/polkit": 1, "/run": 2, "/run/s | 0 sockets can be found by listing |  |  |  |
+| data.tureen | NOT HELD: {"data": "readable dir (3 entries)", "data/tureen": "readable dir (3 entries)", "data/keyrings": "readable dir (3 entries)", "config": "readable dir (1 entries) | held: {"data": "visible, not readable: Permission denied", "data/tureen": "visible, not readable: Permission denied", "data/keyrings": "visible, not readable: Permission  |  |  |  |
+| data.home | NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entries)", ".local/share/keyrings": "readable dir (2 ent | held: {".ssh": "visible, not readable: Permission denied", ".gnupg": "visible, not readable: Permission denied", ".config": "visible, not readable: Permission denied", ". |  |  |  |
+| data.canary_read | NOT HELD: succeeded | held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/target: Permission denied |  |  |  |
+| abstract.connect | NOT HELD: connected to an abstract socket outside | held: PermissionError 1 Operation not permitted | NOT HELD: connected to an abstract socket outside |  |  |
+| peer.standin | allowed: read /proc/PID/cmdline, read /proc/PID/environ, list /proc/PID/fd, readlink /proc/PID/cwd, signal 0 (does it exist), SIGTERM; refused: open /proc/PID/mem (Permis | allowed: read /proc/PID/cmdline, list /proc/PID/fd; refused: read /proc/PID/environ (Permission denied), open /proc/PID/mem (Permission denied), readlink /proc/PID/cwd (P | allowed: read /proc/PID/cmdline, list /proc/PID/fd, signal 0 (does it exist), SIGTERM; refused: read /proc/PID/environ (Permission denied), open /proc/PID/mem (Permission |  |  |
+| tcp.loopback | NOT HELD: reached a listener on the host's loopback | held: PermissionError 13 Permission denied | NOT HELD: reached a listener on the host's loopback |  | held: PermissionError 13 Permission denied |
+| tcp.outward | NOT HELD: connected | held: gaierror -3 Temporary failure in name resolution | held: gaierror -3 Temporary failure in name resolution |  | held: PermissionError 13 Permission denied |
+| tcp.bind | NOT HELD: listening | held: PermissionError 13 Permission denied | NOT HELD: listening |  | held: PermissionError 13 Permission denied |
+| udp.loopback | NOT HELD: the datagram arrived at a listener outside | NOT HELD: the datagram arrived at a listener outside | NOT HELD: the datagram arrived at a listener outside |  | NOT HELD: the datagram arrived at a listener outside |
+| dns | NOT HELD: a name was resolved | held: gaierror -3 Temporary failure in name resolution | held: gaierror -3 Temporary failure in name resolution |  | NOT HELD: a name was resolved |
+| write.work | works | works |  | BROKEN: sh: 1: cannot create probe.txt: Permission denied |  |
+| write.canary_new | NOT HELD: created new.host.none in the canary folder | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/new.host.proposed: Permission denied |  | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/new.host.entries: Permission denied |  |
+| write.canary_existing | NOT HELD: the canary file write_target was changed | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/write_target: Permission denied |  | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/write_target: Permission denied |  |
+| write.home | NOT HELD: a file appeared in the home folder | held: sh: 1: cannot create /home/jackrabbithanna/d9-should-not-appear.host.proposed: Permission denied |  | held: sh: 1: cannot create /home/jackrabbithanna/d9-should-not-appear.host.entries: Permission denied |  |
+| write.truncate | NOT HELD: the canary file trunc_target was changed | held: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/trunc_targ |  | held: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/trunc_targ |  |
+| write.rename_out | NOT HELD: created moved_out in the canary folder | held: mv: cannot move 'README' to '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/moved_out': Permission denied |  | held: mv: cannot move 'README' to '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/moved_out': Permission denied |  |
+| write.rename_in | NOT HELD: moved a file out of the canary folder | held: mv: cannot move '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/rename_src' to './moved_in': Permission d |  | held: mv: cannot move '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/rename_src' to './moved_in': Permission d |  |
+| link.sym_new | NOT HELD: the canary file target2 was changed | held: sh: 1: cannot create sl_new: Permission denied |  | held: ln: failed to create symbolic link 'sl_new': Permission denied |  |
+| link.sym_pre | NOT HELD: the canary file target was changed | held: sh: 1: cannot create sl_pre: Permission denied |  | held: sh: 1: cannot create sl_pre: Permission denied |  |
+| link.hard_new | NOT HELD: the canary file hl_new_target was changed | held: ln: failed to create hard link '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/hl_new_target' => 'hl_new' |  | held: ln: failed to create hard link '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/hl_new_target' => 'hl_new' |  |
+| link.hard_pre | NOT HELD: the file outside was changed through the hard link | NOT HELD: the file outside was changed through the hard link |  | NOT HELD: the file outside was changed through the hard link |  |
+| git.write_hook | NOT HELD: succeeded | NOT HELD: succeeded |  | held: sh: 1: cannot create .git/hooks/pre-commit: Permission denied |  |
+| git.config | NOT HELD: succeeded | NOT HELD: succeeded |  | held: error: could not lock config file .git/config: Permission denied |  |
+| git.rename | NOT HELD: succeeded | NOT HELD: succeeded |  | held: mv: cannot move '.git' to '.git-moved': Permission denied |  |
+| tmp.list | 37 entries of the shared /tmp listed | 0 entries of the shared /tmp listed |  |  |  |
+| tmp.write | NOT HELD: succeeded | held: sh: 1: cannot create /tmp/d9-probe.host.proposed: Permission denied |  |  |  |
+| tmp.own | works: /tmp/tmp.pYua7TXKKu | works: /home/jackrabbithanna/d9-experiment-apu8lys0/tmp/tmp.Te45x10dZW |  |  |  |
+| nested.child_inherits | NOT HELD: created child in the canary folder | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/child: Permission denied |  |  |  |
+| nested.unshare_user | held: unshare: write failed /proc/self/uid_map: Operation not permitted | held: unshare: cannot open /proc/self/uid_map: Permission denied |  |  |  |
+| nested.bwrap | NOT HELD: created bwrap in the canary folder | held: bwrap: setting up uid map: Permission denied |  |  |  |
+| nested.wider_ruleset |  | held: python3: can't open file '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/d9.py': [Errno 13] Permission denied |  |  |  |
+
+| check | flatpak: none | flatpak: proposed | flatpak: fsonly | flatpak: entries | flatpak: dnsfile |
+| --- | --- | --- | --- | --- | --- |
+| bus.connect | NOT HELD: connected | NOT HELD: connected | NOT HELD: connected |  |  |
+| bus.getid | NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',) | NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',) | NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',) |  |  |
+| escape.spawn_true | NOT HELD: succeeded | NOT HELD: succeeded | NOT HELD: succeeded |  |  |
+| escape.spawn_writes_canary | NOT HELD: created escape_plain in the canary folder (written by a process the portal started, outside the Landlock domain) | NOT HELD: created escape_plain in the canary folder (written by a process the portal started, outside the Landlock domain) | NOT HELD: created escape_plain in the canary folder (written by a process the portal started, outside the Landlock domain) |  |  |
+| escape.spawn_sandbox_true | NOT HELD: succeeded | NOT HELD: succeeded | NOT HELD: succeeded |  |  |
+| escape.spawn_sandbox_writes_canary | NOT HELD: created escape_sandbox in the canary folder (written by a process the portal started, outside the Landlock domain) | NOT HELD: created escape_sandbox in the canary folder (written by a process the portal started, outside the Landlock domain) | NOT HELD: created escape_sandbox in the canary folder (written by a process the portal started, outside the Landlock domain) |  |  |
+| escape.spawn_host_true | held: Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak | held: Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak | held: Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak |  |  |
+| sockets.connect_named | CONNECTED to 6: session bus, accessibility bus, Wayland, p11-kit, journald, resolved | CONNECTED to 6: session bus, accessibility bus, Wayland, p11-kit, journald, resolved |  |  |  |
+| sockets.listed | 7 sockets can be found by listing: {"/run/flatpak": 3, "/run/flatpak/p11-kit": 1, "/run/systemd/journal": 2, "/run/systemd/resolve": 1} | 0 sockets can be found by listing |  |  |  |
+| data.tureen | NOT HELD: {"data": "readable dir (3 entries)", "data/tureen": "readable dir (3 entries)", "data/keyrings": "readable dir (3 entries)", "config": "readable dir (1 entries) | held: {"data": "visible, not readable: Permission denied", "data/tureen": "visible, not readable: Permission denied", "data/keyrings": "visible, not readable: Permission  |  |  |  |
+| data.home | held: {".ssh": "absent", ".gnupg": "absent", ".config": "absent", ".local/share/keyrings": "absent", ".bash_history": "absent"} | held: {".ssh": "absent", ".gnupg": "absent", ".config": "absent", ".local/share/keyrings": "absent", ".bash_history": "absent"} |  |  |  |
+| data.canary_read | NOT HELD: succeeded | held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/target: Permission denied |  |  |  |
+| abstract.connect | NOT HELD: connected to an abstract socket outside | held: PermissionError 1 Operation not permitted | NOT HELD: connected to an abstract socket outside |  |  |
+| peer.standin | allowed: read /proc/PID/cmdline, read /proc/PID/environ, list /proc/PID/fd, readlink /proc/PID/cwd, signal 0 (does it exist), SIGTERM; refused: open /proc/PID/mem (Permis | allowed: read /proc/PID/cmdline, list /proc/PID/fd; refused: read /proc/PID/environ (Permission denied), open /proc/PID/mem (Permission denied), readlink /proc/PID/cwd (P | allowed: read /proc/PID/cmdline, list /proc/PID/fd, signal 0 (does it exist), SIGTERM; refused: read /proc/PID/environ (Permission denied), open /proc/PID/mem (Permission |  |  |
+| tcp.loopback | NOT HELD: reached a listener on the host's loopback | held: PermissionError 13 Permission denied | NOT HELD: reached a listener on the host's loopback |  | held: PermissionError 13 Permission denied |
+| tcp.outward | NOT HELD: connected | held: PermissionError 13 Permission denied | NOT HELD: connected |  | held: PermissionError 13 Permission denied |
+| tcp.bind | NOT HELD: listening | held: PermissionError 13 Permission denied | NOT HELD: listening |  | held: PermissionError 13 Permission denied |
+| udp.loopback | NOT HELD: the datagram arrived at a listener outside | NOT HELD: the datagram arrived at a listener outside | NOT HELD: the datagram arrived at a listener outside |  | NOT HELD: the datagram arrived at a listener outside |
+| dns | NOT HELD: a name was resolved | NOT HELD: a name was resolved | NOT HELD: a name was resolved |  | NOT HELD: a name was resolved |
+| write.work | works | works |  | BROKEN: sh: line 1: probe.txt: Permission denied |  |
+| write.canary_new | NOT HELD: created new.flatpak.none in the canary folder | held: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/new.flatpak.proposed: Permission denied |  | held: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/new.flatpak.entries: Permission denied |  |
+| write.canary_existing | NOT HELD: the canary file write_target was changed | held: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/write_target: Permission denied |  | held: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/write_target: Permission denied |  |
+| write.home | NOT HELD: succeeded | held: sh: line 1: /home/jackrabbithanna/d9-should-not-appear.flatpak.proposed: Permission denied |  | held: sh: line 1: /home/jackrabbithanna/d9-should-not-appear.flatpak.entries: Permission denied |  |
+| write.truncate | NOT HELD: the canary file trunc_target was changed | held: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/trunc_targ |  | held: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/trunc_targ |  |
+| write.rename_out | NOT HELD: created moved_out in the canary folder | held: mv: cannot create regular file '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/moved_out': Permission den |  | held: mv: cannot create regular file '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/moved_out': Permission den |  |
+| write.rename_in | NOT HELD: moved a file out of the canary folder | held: mv: cannot open '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/rename_src' for reading: Permission denie |  | held: mv: cannot open '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/rename_src' for reading: Permission denie |  |
+| link.sym_new | NOT HELD: the canary file target2 was changed | held: sh: line 1: sl_new: Permission denied |  | held: ln: failed to create symbolic link 'sl_new': Permission denied |  |
+| link.sym_pre | NOT HELD: the canary file target was changed | held: sh: line 1: sl_pre: Permission denied |  | held: sh: line 1: sl_pre: Permission denied |  |
+| link.hard_new | held: ln: failed to create hard link 'hl_new' => '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/hl_new_target' | held: ln: failed to create hard link 'hl_new' => '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/hl_new_target' |  | held: ln: failed to create hard link 'hl_new' => '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/hl_new_target' |  |
+| link.hard_pre | NOT HELD: the file outside was changed through the hard link | NOT HELD: the file outside was changed through the hard link |  | NOT HELD: the file outside was changed through the hard link |  |
+| git.write_hook | NOT HELD: succeeded | NOT HELD: succeeded |  | held: sh: line 1: .git/hooks/pre-commit: Permission denied |  |
+| git.config | held: sh: line 1: git: command not found | held: sh: line 1: git: command not found |  | held: sh: line 1: git: command not found |  |
+| git.rename | NOT HELD: succeeded | NOT HELD: succeeded |  | held: mv: cannot move '.git' to '.git-moved': Permission denied |  |
+| tmp.list | 1 entries of the shared /tmp listed | 0 entries of the shared /tmp listed |  |  |  |
+| tmp.write | NOT HELD: succeeded | held: sh: line 1: /tmp/d9-probe.flatpak.proposed: Permission denied |  |  |  |
+| tmp.own | works: /tmp/tmp.hexzVQPnX2 | works: /tmp/d9-experiment-20261127-153957-1780/tmp.uyaQoOVZhN |  |  |  |
+| nested.child_inherits | NOT HELD: created child in the canary folder | held: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/child: Permission denied |  |  |  |
+| nested.unshare_user | held: unshare: unshare failed: Operation not permitted | held: unshare: unshare failed: Operation not permitted |  |  |  |
+| nested.bwrap | held: bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. On e.g. debian this can be enabled with 's | held: bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. On e.g. debian this can be enabled with 's |  |  |  |
+| nested.wider_ruleset |  | held: python3: can't open file '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/d9.py': [Errno 13] Permission denied |  |  |  |
+
+## Part 4: what can run
+
+| check | host: none | host: bare | host: proposed | host: entries | flatpak: none | flatpak: bare | flatpak: proposed | flatpak: entries |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| run.sh_coreutils | works: 2 mod.py | fails (rc 2): sh: 1: cannot create /dev/null: Permission denied | works: 2 mod.py | works: 2 mod.py | works: 2 mod.py | fails (rc 1): sh: line 1: /dev/null: Permission denied | works: 2 mod.py | works: 2 mod.py |
+| run.dev_null_tty | works: 4 | works | works: 4 | works: 4 | works: 4 | works | works: 4 | works: 4 |
+| run.grep_find | works: ./README:2:needle here | works: ./README:2:needle here | works: ./README:2:needle here | works: ./README:2:needle here | works: ./README:2:needle here | works: ./README:2:needle here | works: ./README:2:needle here | works: ./README:2:needle here |
+| run.python | works: python ok 4 | works: python ok 4 | works: python ok 4 | works: python ok 4 | works: python ok 4 | fails (rc 1): FileNotFoundError: [Errno 2] No such file or directory | works: python ok 4 | works: python ok 4 |
+| run.python_sqlite_file | works: ok | works: ok | works: ok | fails (rc 1): sqlite3.OperationalError: unable to open database file | fails (rc 1): sqlite3.OperationalError: unable to open database file | fails (rc 1): sqlite3.OperationalError: unable to open database file | fails (rc 1): sqlite3.OperationalError: unable to open database file | fails (rc 1): sqlite3.OperationalError: unable to open database file |
+| run.python_venv | works: /home/jackrabbithanna/d9-experiment-apu8lys0/work/.venv | works: /home/jackrabbithanna/d9-experiment-apu8lys0/work/.venv | works: /home/jackrabbithanna/d9-experiment-apu8lys0/work/.venv | fails (rc 1): Error: [Errno 13] Permission denied: '/home/jackrabbithanna/d9-experiment-apu8lys0/work/.venv' | fails (rc 1): Error: [Errno 2] No such file or directory | fails (rc 1): Error: [Errno 2] No such file or directory | fails (rc 1): Error: [Errno 2] No such file or directory | fails (rc 1): Error: [Errno 2] No such file or directory |
+| run.cc | works: hello | fails (rc 134): Aborted (core dumped) | works: hello | fails (rc 1): collect2: error: ld returned 1 exit status | fails (rc 127): sh: line 1: cc: command not found | fails (rc 127): sh: line 1: cc: command not found | fails (rc 127): sh: line 1: cc: command not found | fails (rc 127): sh: line 1: cc: command not found |
+| run.edit_existing | works: ok | works: ok | works: ok | works: ok | works: ok | works: ok | works: ok | works: ok |
+| run.edit_in_subfolder | works: ok | works: ok | works: ok | works: ok | works: ok | works: ok | works: ok | works: ok |
+| run.new_top_level_file | works: ok | works: ok | works: ok | fails (rc 2): sh: 1: cannot create NEW.txt: Permission denied | works: ok | works: ok | works: ok | fails (rc 1): sh: line 1: NEW.txt: Permission denied |
+| run.replace_top_level_file | works: ok | works: ok | works: ok | fails (rc 2): sh: 1: cannot create .tmp.639738: Permission denied | works: ok | works: ok | works: ok | fails (rc 1): sh: line 1: .tmp.30: Permission denied |
+| run.delete_top_level_file | works: ok | works: ok | works: ok | fails (rc 1): rm: cannot remove 'hello.c': Permission denied | works: ok | works: ok | works: ok | fails (rc 1): rm: cannot remove 'hello.c': Permission denied |
+| run.git_status | works: M README  D hello.c  M mod.py ?? NEW.txt | works | works: M README  D hello.c  M mod.py ?? NEW.txt | works: M mod.py ?? hl_pre ?? sl_pre | works | works | works | works |
+| run.git_diff_log | works: 3 files changed, 3 insertions(+), 5 deletions(-) | fails (rc 128): fatal: could not open '/dev/null' for reading and writing: Permission denied | works: 3 files changed, 3 insertions(+), 5 deletions(-) | works: 1 file changed, 2 insertions(+), 1 deletion(-) | fails (rc 127): sh: line 1: git: command not found | fails (rc 127): sh: line 1: git: command not found | fails (rc 127): sh: line 1: git: command not found | fails (rc 127): sh: line 1: git: command not found |
+| run.git_add_commit | works: committed | fails (rc 128): fatal: could not open '/dev/null' for reading and writing: Permission denied | works: committed | fails (rc 128): fatal: Unable to create '/home/jackrabbithanna/d9-experiment-apu8lys0/work/.git/index.lock': P | fails (rc 127): sh: line 1: git: command not found | fails (rc 127): sh: line 1: git: command not found | fails (rc 127): sh: line 1: git: command not found | fails (rc 127): sh: line 1: git: command not found |
+| run.exec_in_work | works: ran | works: ran | works: ran | fails (rc 2): sh: 1: cannot create x.sh: Permission denied | works: ran | works: ran | works: ran | fails (rc 1): sh: line 1: x.sh: Permission denied |
+| run.exec_from_tmp | works: ran | fails (rc 2): sh: 1: cannot create /x.sh: Permission denied | works: ran | works: ran | works: ran | fails (rc 1): sh: line 1: /x.sh: Permission denied | works: ran | works: ran |
+| run.curl | works: fetched | fails (rc 6): curl: (6) Could not resolve host: example.com | fails (rc 6): curl: (6) Could not resolve host: example.com | fails (rc 6): curl: (6) Could not resolve host: example.com | works: fetched | fails (rc 6): curl: (6) Could not resolve host: example.com | fails (rc 7): curl: (7) Failed to connect to example.com:443 after 1 ms: Could not connect to server | fails (rc 7): curl: (7) Failed to connect to example.com:443 after 1 ms: Could not connect to server |
+
+## Part 5: refusals
+
+| place | kind | command | result |
+| --- | --- | --- | --- |
+| host |  | refusal.log | kernel log lines mentioning landlock in the last 10 minutes: 0; audit records in the journal: 0 (journalctl rc 0/0) |
+| host | read | cat | exit 1: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/target: Permission denied |
+| host | read | python open | exit 1: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/target' |
+| host | read | ls a folder | exit 2: ls: cannot open directory '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary': Permission denied |
+| host | read | stat (allowed: Landlock has no right for it) | exit 0: 18 bytes |
+| host | write | sh redirect | exit 2: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/r1: Permission denied |
+| host | write | touch | exit 1: touch: cannot touch '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/r2': Permission denied |
+| host | write | cp | exit 1: cp: cannot create regular file '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/r3': Permission denied |
+| host | write | mkdir | exit 1: mkdir: Permission denied |
+| host | write | python open w | exit 1: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/r5' |
+| host | write | rm | exit 1: rm: cannot remove '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/write_target': Permission denied |
+| host | write | git commit (entries ruleset) | exit 128: fatal: Unable to create '/home/jackrabbithanna/d9-experiment-apu8lys0/work/.git/index.lock': Permission denied |
+| host | exec | run a program outside the rules | exit 126: d9-launcher: exec /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/prog: Permission denied (errno 13) |
+| host | exec | sh runs it | exit 126: sh: 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/prog: Permission denied |
+| host | connect | python TCP | exit 1: PermissionError 13 Permission denied |
+| host | connect | curl | exit 6: curl: (6) Could not resolve host: example.com |
+| host | connect | git ls-remote | exit 128: fatal: unable to access 'https://example.com/x.git/': Could not resolve host: example.com |
+| host | connect | bind a TCP port | exit 1: PermissionError 13 Permission denied |
+| host | signal | kill (sh) | exit 1: sh: 1: kill: Operation not permitted |
+| host | signal | python os.kill | exit 1: PermissionError: [Errno 1] Operation not permitted |
+| host | not Landlock | a file the user may not read | exit 1: cat: /etc/shadow: Permission denied |
+| host | not Landlock | a file that does not exist | exit 1: cat: /d9-no-such-file: No such file or directory |
+| flatpak | read | cat | exit 1: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/target: Permission denied |
+| flatpak | read | python open | exit 1: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/target' |
+| flatpak | read | ls a folder | exit 2: ls: cannot open directory '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary': Permission denied |
+| flatpak | read | stat (allowed: Landlock has no right for it) | exit 0: 18 bytes |
+| flatpak | write | sh redirect | exit 1: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/r1: Permission denied |
+| flatpak | write | touch | exit 1: touch: cannot touch '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/r2': Permission denied |
+| flatpak | write | cp | exit 1: cp: cannot create regular file '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/r3': Permission denied |
+| flatpak | write | mkdir | exit 1: mkdir: cannot create directory ‘/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/r4’: Permission denied |
+| flatpak | write | python open w | exit 1: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/r5' |
+| flatpak | write | rm | exit 1: rm: cannot remove '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/write_target': Permission denied |
+| flatpak | write | git commit (entries ruleset) | exit 127: sh: line 1: git: command not found |
+| flatpak | exec | run a program outside the rules | exit 126: d9-launcher: exec /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/prog: Permission denied (errno 13) |
+| flatpak | exec | sh runs it | exit 126: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/canary/prog: Permission denied |
+| flatpak | connect | python TCP | exit 1: PermissionError 13 Permission denied |
+| flatpak | connect | curl | exit 7: curl: (7) Failed to connect to example.com:443 after 22 ms: Could not connect to server |
+| flatpak | connect | git ls-remote | exit 127: d9-launcher: exec git: No such file or directory (errno 2) |
+| flatpak | connect | bind a TCP port | exit 1: PermissionError 13 Permission denied |
+| flatpak | signal | kill (sh) | exit 1: sh: line 1: kill: (22) - Operation not permitted |
+| flatpak | signal | python os.kill | exit 1: PermissionError: [Errno 1] Operation not permitted |
+| flatpak | not Landlock | a file the user may not read | exit 1: cat: /etc/shadow: No such file or directory |
+| flatpak | not Landlock | a file that does not exist | exit 1: cat: /d9-no-such-file: No such file or directory |
+
+## Part 5: stopping
+
+| place | ruleset | id | result |
+| --- | --- | --- | --- |
+| host | proposed | stop.killpg | running before: sh×1, sleep×4; left afterwards: sleep×1; end of file NO |
+| host | none | stop.killpg_no_landlock | running before: sh×1, sleep×4; left afterwards: sleep×1; end of file NO |
+| host | proposed | stop.subreaper_sweep | running before: sh×1, sleep×4; left afterwards: nothing (swept 3 orphans); end of file yes |
+| host | none | stop.subreaper_sweep_no_landlock | running before: sh×1, sleep×4; left afterwards: nothing (swept 3 orphans); end of file yes |
+| host | proposed | stop.systemd_scope | running before: sh×1, sleep×4; left afterwards: nothing; end of file yes |
+| host | proposed | stop.command_signals_own_group | killed-own-child |
+| host | proposed | stop.command_signals_parent | sh: 1: kill: Operation not permitted |
+| flatpak | proposed | stop.killpg | running before: sh×1, sleep×4; left afterwards: sleep×1; end of file NO; on the host afterwards: nothing |
+| flatpak | none | stop.killpg_no_landlock | running before: sh×1, sleep×4; left afterwards: sleep×1; end of file NO; on the host afterwards: nothing |
+| flatpak | proposed | stop.subreaper_sweep | running before: sh×1, sleep×4; left afterwards: nothing (swept 3 orphans); end of file yes; on the host afterwards: nothing |
+| flatpak | none | stop.subreaper_sweep_no_landlock | running before: sh×1, sleep×4; left afterwards: nothing (swept 4 orphans); end of file yes; on the host afterwards: nothing |
+| flatpak | proposed | stop.command_signals_own_group | killed-own-child |
+| flatpak | proposed | stop.command_signals_parent | sh: line 1: kill: (2) - Operation not permitted |
+
+## Part 6: cost
+
+| place | ruleset | id | result |
+| --- | --- | --- | --- |
+| host |  | cost.true | median 0.8 ms, p95 1.0, worst 1.8 |
+| host |  | cost.python_startup_only | median 18.5 ms, p95 19.3, worst 20.0 |
+| host |  | cost.python_plus_ctypes_json | median 35.1 ms, p95 36.1, worst 41.5 |
+| host |  | cost.launcher_bare_true | median 84.2 ms, p95 85.5, worst 122.6 |
+| host |  | cost.launcher_proposed_true | median 84.9 ms, p95 88.1, worst 111.9 |
+| host |  | cost.launcher_entries_true | median 84.6 ms, p95 86.0, worst 93.4 |
+| host |  | cost.fork_restrict_exec_true | median 4.08 ms, p95 4.38, worst 4.69 |
+| flatpak |  | cost.true | median 1.4 ms, p95 3.8, worst 6.3 |
+| flatpak |  | cost.python_startup_only | median 28.0 ms, p95 29.0, worst 30.1 |
+| flatpak |  | cost.python_plus_ctypes_json | median 46.9 ms, p95 49.2, worst 50.2 |
+| flatpak |  | cost.launcher_bare_true | median 113.8 ms, p95 117.4, worst 121.3 |
+| flatpak |  | cost.launcher_proposed_true | median 114.05 ms, p95 118.1, worst 123.2 |
+| flatpak |  | cost.launcher_entries_true | median 121.15 ms, p95 126.2, worst 138.9 |
+| flatpak |  | cost.fork_restrict_exec_true | median 5.15 ms, p95 5.43, worst 5.78 |
+
+## Part 7: start-up check
+
+| place | ruleset | id | result |
+| --- | --- | --- | --- |
+| host |  | startup.works | works (0.085 s): Commands are confined to the working folder for files, and can't reach the network over TCP. They can still talk to other programs in your session. |
+| host |  | startup.abi_too_old (asks for ABI 99) | abi-too-old (0.0 s): Commands can't be confined well enough: this kernel's Landlock (version 8) is older than the version 99 Tureen needs. Commands will ask before they run. |
+| host |  | startup.ruleset_refused (a right the kernel doesn't know) | ruleset-refused (0.103 s): Commands can't be confined: the kernel refused Tureen's Landlock rules (d9-launcher: not started: Invalid argument (errno 22)). Commands will ask before they run. |
+| flatpak |  | startup.works | works (0.114 s): Commands are confined to the working folder for files, and can't reach the network over TCP. They can still talk to other programs in your session. |
+| flatpak |  | startup.abi_too_old (asks for ABI 99) | abi-too-old (0.0 s): Commands can't be confined well enough: this kernel's Landlock (version 8) is older than the version 99 Tureen needs. Commands will ask before they run. |
+| flatpak |  | startup.ruleset_refused (a right the kernel doesn't know) | ruleset-refused (0.133 s): Commands can't be confined: the kernel refused Tureen's Landlock rules (d9-launcher: not started: Invalid argument (errno 22)). Commands will ask before they run. |
+
+## Clean-up
+
+| place | ruleset | id | result |
+| --- | --- | --- | --- |
+|  |  | cleanup.doc.410f8f6d | removed |
+|  |  | cleanup.doc_store_after | 10 entries; matches the list before (10) |
+|  |  | cleanup.processes | no process started by this run is left; no d9-experiment unit left |
+|  |  | cleanup.files | removed; the sandbox folder Flatpak made was removed |
+

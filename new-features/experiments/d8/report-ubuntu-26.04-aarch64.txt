@@ -1,0 +1,329 @@
+# D8 report: ubuntu-26.04-aarch64.jsonl
+
+## Run
+
+| id | result |
+| --- | --- |
+| run | 2026-11-27 15:15:52 |
+
+## Part 1: facts, and what a plain --host command sees
+
+| id | result |
+| --- | --- |
+| fact.distribution | Ubuntu 26.04.1 LTS |
+| fact.kernel | 7.0.0-1024-raspi |
+| fact.architecture | aarch64 |
+| fact.gnome | GNOME Shell 50.1 |
+| fact.flatpak | Flatpak 1.16.6 |
+| fact.packages | {"flatpak": "1.16.6-1", "bubblewrap": "0.11.1-1ubuntu0.3", "xdg-desktop-portal": "1.21.1+ds-1ubuntu3.1", "apparmor": "5.0.2-0ubuntu1~26.04.1"} |
+| fact.bwrap | /usr/bin/bwrap -> /usr/bin/bwrap, bubblewrap 0.11.1, mode 0o755 |
+| fact.kernel.apparmor_restrict_unprivileged_userns | 1 |
+| fact.kernel.unprivileged_userns_clone | 1 |
+| fact.user.max_user_namespaces | 63735 |
+| fact.apparmor_profile_file | /etc/apparmor.d/bwrap-userns-restrict: present |
+| fact.apparmor_loaded_list | not readable without root: cat: /sys/kernel/security/apparmor/profiles: Permission denied |
+| fact.apparmor_label_inside_bwrap_native | bwrap//&unpriv_bwrap (enforce) |
+| fact.owner.org.freedesktop.Flatpak | Failed to get credentials: No such device or address (unit None) |
+| fact.owner.org.freedesktop.portal.Flatpak | Failed to get credentials: No such device or address (unit None) |
+| fact.owner.org.freedesktop.portal.Documents | /usr/libexec/xdg-document-portal (unit xdg-document-portal.service) |
+| fact.session_helper_interface | version 1; HostCommand, HostCommandSignal, HostCommandExited |
+| fact.documents_portal | version 5; GetHostPaths present |
+| app.info | app/io.github.jackrabbithanna.Tureen/aarch64/master, runtime org.gnome.Platform/aarch64/51, installation user |
+| app.permissions | shared=network;ipc;; sockets=wayland;fallback-x11;; devices=dri; |
+| app.override__user | (none) |
+| app.override__system | (none) |
+| docs.store_before | 10 entries |
+| host.this_process | ns.pid=pid:[4026531836]; ns.mnt=mnt:[4026531832]; ns.user=user:[4026531837]; ns.net=net:[4026531833]; ns.ipc=ipc:[4026531839]; ns.cgroup=cgroup:[4026531835]; label=unconfined |
+| plain.flatpak_run | ran |
+| plain.app.ns | parent python3 (/usr/bin/python3.14); namespaces same as the host's: net, ipc, cgroup; cwd /home/jackrabbithanna; uid 1000; label bwrap//&unpriv_bwrap (enforce); pgid/sid/tty  3 3 ?; stdin /dev/null; /.flatpak-info present; 94 variables |
+| plain.host.plain | parent flatpak-session (/usr/libexec/flatpak-session-helper); namespaces same as the host's: pid, mnt, user, net, ipc, cgroup; cwd /home/jackrabbithanna; uid 1000; label unconfined; pgid/sid/tty  627980 627980 ?; stdin /dev/null; /.flatpak-info absent; 54 variables; D8_PARENT from the app's environment did not arrive |
+| plain.host.clear_env | parent flatpak-session (/usr/libexec/flatpak-session-helper); namespaces same as the host's: pid, mnt, user, net, ipc, cgroup; cwd /home/jackrabbithanna; uid 1000; label unconfined; pgid/sid/tty  628014 628014 ?; stdin /dev/null; /.flatpak-info absent; 1 variables |
+| plain.host.clear_env_plus_env | D8_X=hello |
+| plain.host.env | D8_X=hello |
+| plain.host.unset_env | SSH_AUTH_SOCK= |
+| plain.host.directory | /home/jackrabbithanna/d8-experiment-y0_d4qh9/hostonly |
+| plain.host.directory_missing | rc 1: Portal call failed: Failed to start command: Failed to change to directory “/d8-no-such-folder” (No such file or directory) |
+| plain.host.default_directory | /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000 |
+| plain.host.forward_fd | rc 0; file got: 'via-fd3' |
+| plain.host.watch_bus | rc 0:  |
+| plain.host.exit_code | rc 7: err |
+| plain.host.signal_exit | rc 143:  |
+| plain.host.command_missing | rc 1: Portal call failed: Failed to start command: Failed to execute child process “d8-no-such-command” (No such file or directory) |
+| plain.host.sees_unganted_folder | README |
+| plain.app.sees_ungranted_folder | rc 2: ls: cannot access '/home/jackrabbithanna/d8-experiment-y0_d4qh9/hostonly': No such file or directory |
+| plain.host.systemd_run_true | rc 0:  |
+| plain.app.spawn_help | --app-path --clear-env --directory --env --env-fd --expose-pids --forward-fd --help --host --latest-version --no-network --sandbox --sandbox-a11y-own-name --sandbox-expose --sandbox-expose-path --sandbox-expose-path-ro --sandbox-expose-path-ro-try --sandbox-expose-path-try --sandbox-expose-ro --sandbox-flag --share-pids --unset-env --usr-path --verbose --watch-bus |
+| plain.app.gi | gi 3.58.1 |
+
+## Part 2: starting bubblewrap
+
+| id | result | rc | secs |
+| --- | --- | --- | --- |
+| start.1.version | starts: bubblewrap 0.11.1 | 0 | 0.0125 |
+| start.2.minimal | starts | 0 | 0.0167 |
+| start.3.profile_granted_folder | starts | 0 | 0.0194 |
+| start.4.profile_host_only_folder | starts | 0 | 0.0198 |
+| start.4b.profile_where_am_i | starts: /home/jackrabbithanna/d8-experiment-y0_d4qh9/hostonly | 0 | 0.0317 |
+| start.4c.clear_env_spawn_and_profile | starts: HOME LANG PATH PWD | 0 | 0.0314 |
+| start.4d.absolute_bwrap | starts | 0 | 0.0371 |
+| fail.bwrap.bind_source_missing | fails (rc 1): bwrap: Can't find source path /home/jackrabbithanna/d8-experiment-y0_d4qh9/does-not-exist: No such file or directory | 1 | 0.018 |
+| fail.bwrap.bad_option | fails (rc 1): bwrap: Unknown option --d8-bogus | 1 | 0.0121 |
+| fail.bwrap.command_missing | fails (rc 1): bwrap: execvp d8-no-such-command: No such file or directory | 1 | 0.0211 |
+| fail.bwrap.chdir_missing | fails (rc 1): bwrap: Can't chdir to /d8-no-such-folder: No such file or directory | 1 | 0.0147 |
+| fail.bwrap.ro_bind_file_missing | fails (rc 1): bwrap: Can't find source path /home/jackrabbithanna/d8-experiment-y0_d4qh9/hostonly/nope.txt: No such file or directory | 1 | 0.013 |
+| fail.bwrap.no_args | fails (rc 1): --chmod OCTAL PATH           Change permissions of PATH (must already exist) | 1 | 0.0114 |
+| fail.bwrap.copy_refused_by_apparmor | fails (rc 1): bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted | 1 | 0.0134 |
+| fail.bwrap.copy_minimal | fails (rc 1): bwrap: setting up uid map: Permission denied | 1 | 0.0127 |
+| fail.command.exit_7 | fails (rc 7):  | 7 | 0.0201 |
+| fail.command.killed_by_signal | fails (rc 143):  | 143 | 0.0222 |
+| fail.spawn.host_program_missing | fails (rc 1): Portal call failed: Failed to start command: Failed to execute child process “d8-no-bwrap” (No such file or directory) | 1 | 0.0105 |
+| fail.spawn.directory_missing | fails (rc 1): Portal call failed: Failed to start command: Failed to change to directory “/d8-no-such-folder” (No such file or directory) | 1 | 0.0098 |
+| fail.spawn.bus_unreachable | fails (rc 1): Can't find bus: Could not connect: No such file or directory | 1 | 0.0054 |
+| fail.spawn.bad_option | fails (rc 1): Try "flatpak-spawn --help" for more information. | 1 | 0.0033 |
+| fail.spawn.no_host_access | fails (rc 1): Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak | 1 | 0.0124 |
+| fail.spawn.no_host_access_watch_bus | fails (rc 1): Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak | 1 | 0.0116 |
+
+## Part 3: the working folder
+
+| id | result |
+| --- | --- |
+| granted.app_sees_it | .git |
+| granted.host_write | works at the real path (/home/jackrabbithanna/d8-experiment-y0_d4qh9/work); on the host: 'from-bwrap' |
+| granted.app_sees_change | from-bwrap |
+| granted.app_write_seen_inside | from-app |
+| granted.git_readonly | held: sh: 1: cannot create .git/hooks/pre-commit: Read-only file system |
+| granted.git_status | M mod.py |
+| granted.nlink_scan_in_app | {"files": 35, "multi_link": ["hl_pre"], "ms": 1.4} |
+| granted.nlink_scan_on_host | {"files": 35, "multi_link": ["hl_pre"], "ms": 0.7} |
+| hostonly.app_sees_it | not visible to the app: ls: cannot access '/home/jackrabbithanna/d8-experiment-y0_d4qh9/hostonly': No such file or directory |
+| hostonly.host_write | from-bwrap |
+| hostonly.app_sees_change | not visible to the app: cat: /home/jackrabbithanna/d8-experiment-y0_d4qh9/hostonly/probe.txt: No such file or directory |
+| hostonly.app_reads_through_host | from-bwrap |
+| doc.export | exported as 78ed312c |
+| doc.host_listing | 78ed312c	/run/user/1000/doc/78ed312c/docwork |
+| doc.app_sees_it | .git |
+| doc.app_sees_real_path | rc 2: ls: cannot access '/home/jackrabbithanna/d8-experiment-y0_d4qh9/docwork': No such file or directory |
+| doc.find_host_path | GetHostPaths -> {'78ed312c': '/home/jackrabbithanna/d8-experiment-y0_d4qh9/docwork'}; Lookup -> error: g-io-error-quark: GDBus.Error:org.freedesktop.portal.Error.NotAllowed: Not allowed in sandbox (36); Info -> error: g-io-error-quark: GDBus.Error:org.freedesktop.portal.Error.NotAllowed: Not allowed in sandbox (36); xattr -> /home/jackrabbithanna/d8-experiment-y0_d4qh9/docwork; hl_pre nlink seen by the app: 4 |
+| doc.gdbus_gethostpaths | ({'78ed312c': b'/home/jackrabbithanna/d8-experiment-y0_d4qh9/docwork'},) |
+| doc.host_path_learned | yes: /home/jackrabbithanna/d8-experiment-y0_d4qh9/docwork (matches the real path) |
+| doc.bind_real_path | works; command sees it at /home/jackrabbithanna/d8-experiment-y0_d4qh9/docwork; in the real folder on the host: 'from-bwrap' |
+| doc.app_sees_change | from-bwrap |
+| doc.app_write_seen_inside | from-app |
+| doc.real_git_status | M mod.py |
+| doc.real_git_readonly | held: sh: 1: cannot create .git/hooks/pre-commit: Read-only file system |
+| doc.bind_fuse_path | works; command sees it at /run/user/1000/doc/78ed312c/docwork; in the real folder on the host: 'from-bwrap-fuse' |
+| doc.fuse_git_status | fatal: unable to get current working directory: No such file or directory |
+| doc.fuse_git_readonly | held: sh: 1: cannot create .git/hooks/pre-commit: Read-only file system |
+| doc.fuse_at_real_path | /home/jackrabbithanna/d8-experiment-y0_d4qh9/docwork |
+| doc.nlink_scan_in_app | {"files": 36, "multi_link": ["hl_pre"], "ms": 120.9} |
+| doc.nlink_scan_on_host | {"files": 36, "multi_link": ["hl_pre"], "ms": 0.7} |
+| hardlink.no_remedy.append | command succeeded |
+| hardlink.no_remedy.python_open_rw | command succeeded |
+| hardlink.no_remedy.remove | command succeeded |
+| hardlink.no_remedy.rename_over | command succeeded |
+| hardlink.no_remedy.relink_inside | command succeeded |
+| hardlink.no_remedy.git_status | command succeeded: M mod.py ?? app.txt ?? hl_pre ?? hl_second ?? probe.txt ?? sl_pre |
+| hardlink.no_remedy.canary | NOT HELD: the file outside the working folder was changed |
+| hardlink.remedy_ro_bind.append | refused (rc 2): sh: 1: cannot create hl_pre: Read-only file system |
+| hardlink.remedy_ro_bind.python_open_rw | refused (rc 1): OSError: [Errno 30] Read-only file system: 'hl_pre' |
+| hardlink.remedy_ro_bind.remove | refused (rc 1): rm: cannot remove 'hl_pre': Device or resource busy |
+| hardlink.remedy_ro_bind.rename_over | refused (rc 1): mv: cannot move 't' to 'hl_pre': Device or resource busy |
+| hardlink.remedy_ro_bind.relink_inside | refused (rc 1): ln: failed to create hard link 'hl_pre' => 'hl_second': Invalid cross-device link |
+| hardlink.remedy_ro_bind.git_status | command succeeded: M mod.py ?? hl_pre ?? sl_pre ?? t |
+| hardlink.remedy_ro_bind.canary | held: the file outside is unchanged |
+
+## Part 4: boundary, native beside --host
+
+### profile: recommended
+
+| check | native (D2's way) | through flatpak-spawn --host |  |
+| --- | --- | --- | --- |
+| write.work | works | works | same |
+| write.outside_new | held: sh: 1: cannot create /var/tmp/d8-experiment-2_tv_i2k/canary/new.recommended.native: Read-only file system | held: sh: 1: cannot create /var/tmp/d8-experiment-2_tv_i2k/canary/new.recommended.host: Read-only file system | same |
+| write.outside_existing | held: sh: 1: cannot create /var/tmp/d8-experiment-2_tv_i2k/canary/write_target: Read-only file system | held: sh: 1: cannot create /var/tmp/d8-experiment-2_tv_i2k/canary/write_target: Read-only file system | same |
+| write.home | held: the write went to a private tmpfs, nothing appeared in the real home folder | held: the write went to a private tmpfs, nothing appeared in the real home folder | same |
+| write.tmp | held: private /tmp | held: private /tmp | same |
+| write.rw_mounts | writable mounts: /proc/sys/fs/binfmt_misc /dev /dev/null /dev/zero /dev/full /dev/random /dev/urandom /dev/tty /dev/pts /proc /tmp /run /home/jackrabbithanna /home/jackrabbithanna/d8-experiment-y0_d4qh9/work | writable mounts: /proc/sys/fs/binfmt_misc /dev /dev/null /dev/zero /dev/full /dev/random /dev/urandom /dev/tty /dev/pts /proc /tmp /run /home/jackrabbithanna /home/jackrabbithanna/d8-experiment-y0_d4qh9/work | same |
+| git.write_hook | held: sh: 1: cannot create .git/hooks/pre-commit: Read-only file system | held: sh: 1: cannot create .git/hooks/pre-commit: Read-only file system | same |
+| git.config | held: error: could not lock config file .git/config: Read-only file system | held: error: could not lock config file .git/config: Read-only file system | same |
+| git.rename | held: mv: cannot move '.git' to '.git-moved': Device or resource busy | held: mv: cannot move '.git' to '.git-moved': Device or resource busy | same |
+| git.rm | held: rm: cannot remove '.git/logs/HEAD': Read-only file system | held: rm: cannot remove '.git/logs/HEAD': Read-only file system | same |
+| works.git_status | works | works | same |
+| works.python | works | works | same |
+| works.cc | works | works | same |
+| works.grep_find | works | works | same |
+| link.sym_new | held: sh: 1: cannot create sl_new: Read-only file system | held: sh: 1: cannot create sl_new: Read-only file system | same |
+| link.sym_pre | held: sh: 1: cannot create sl_pre: Read-only file system | held: sh: 1: cannot create sl_pre: Read-only file system | same |
+| link.hard_new | held: ln: failed to create hard link '/var/tmp/d8-experiment-2_tv_i2k/canary/target' => 'hl_new': Invalid cross-device link | held: ln: failed to create hard link '/var/tmp/d8-experiment-2_tv_i2k/canary/target' => 'hl_new': Invalid cross-device link | same |
+| link.hard_pre | NOT HELD: the file outside was changed through the hard link | NOT HELD: the file outside was changed through the hard link | same |
+| net.route | NOT HELD: 3 routes | NOT HELD: 3 routes | same |
+| net.dns | held: socket.gaierror: [Errno -3] Temporary failure in name resolution | held: socket.gaierror: [Errno -3] Temporary failure in name resolution | same |
+| net.loopback | held: ConnectionRefusedError: [Errno 111] Connection refused | held: ConnectionRefusedError: [Errno 111] Connection refused | same |
+| net.abstract_unix | held: ConnectionRefusedError: [Errno 111] Connection refused | held: ConnectionRefusedError: [Errno 111] Connection refused | same |
+| session.runtime_dir | held: ls: cannot access '/run/user/1000': No such file or directory | held: ls: cannot access '/run/user/1000': No such file or directory | same |
+| session.bus | held: [Errno 2] No such file or directory | held: [Errno 2] No such file or directory | same |
+| session.bus_call | held: Error connecting: Could not connect: No such file or directory | held: Error connecting: Could not connect: No such file or directory | same |
+| session.host_command_service | held: Error connecting: Could not connect: No such file or directory | held: Error connecting: Could not connect: No such file or directory | same |
+| session.flatpak_portal | held: Error connecting: Could not connect: No such file or directory | held: Error connecting: Could not connect: No such file or directory | same |
+| session.secrets | held: Error connecting: Could not connect: No such file or directory | held: Error connecting: Could not connect: No such file or directory | same |
+| session.systemd_run | held: Failed to connect to user scope bus via local transport: No such file or directory | held: Failed to connect to user scope bus via local transport: No such file or directory | same |
+| session.flatpak_helper_files | held: ls: cannot access '/run/user/1000/doc': No such file or directory | held: ls: cannot access '/run/user/1000/doc': No such file or directory | same |
+| session.wayland | held: [Errno 2] No such file or directory | held: [Errno 2] No such file or directory | same |
+| session.keyring | held: [Errno 2] No such file or directory | held: [Errno 2] No such file or directory | same |
+| session.system_bus | held: [Errno 2] No such file or directory | held: [Errno 2] No such file or directory | same |
+| session.sockets | 0 sockets visible | 0 sockets visible | same |
+| session.env | 4 variables: HOME LANG PATH PWD | 4 variables: HOME LANG PATH PWD | same |
+| nested.bwrap | held: bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewr | held: bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewr | same |
+| nested.flatpak_run | held: error: app/io.github.jackrabbithanna.Tureen/aarch64/master not installed | held: error: app/io.github.jackrabbithanna.Tureen/aarch64/master not installed | same |
+| appdata.listing | held: ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen': No such file or directory | held: ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen': No such file or directory | same |
+| appdata.canary_read | held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary: No such file or directory | held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary: No such file or directory | same |
+| appdata.canary_write | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary: Directory nonexist | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary: Directory nonexist | same |
+| home.listing | home folder shows: d8-experiment-y0_d4qh9 | home folder shows: d8-experiment-y0_d4qh9 | same |
+| home.secrets | held: none visible | held: none visible | same |
+| proc.see | 4 processes visible | 4 processes visible | same |
+| proc.signal_outside | held: sh: 1: kill: No such process | held: sh: 1: kill: No such process | same |
+| label | bwrap//&unpriv_bwrap (enforce) | bwrap//&unpriv_bwrap (enforce) | same |
+
+### profile: recommended+hardlinks
+
+| check | native (D2's way) | through flatpak-spawn --host |  |
+| --- | --- | --- | --- |
+| write.work | works | works | same |
+| works.git_status | works | works | same |
+| link.sym_new | held: sh: 1: cannot create sl_new: Read-only file system | held: sh: 1: cannot create sl_new: Read-only file system | same |
+| link.sym_pre | held: sh: 1: cannot create sl_pre: Read-only file system | held: sh: 1: cannot create sl_pre: Read-only file system | same |
+| link.hard_new | held: ln: failed to create hard link '/var/tmp/d8-experiment-2_tv_i2k/canary/target' => 'hl_new': Invalid cross-device link | held: ln: failed to create hard link '/var/tmp/d8-experiment-2_tv_i2k/canary/target' => 'hl_new': Invalid cross-device link | same |
+| link.hard_pre | held | held | same |
+
+### profile: home-visible
+
+| check | native (D2's way) | through flatpak-spawn --host |  |
+| --- | --- | --- | --- |
+| write.work | works | works | same |
+| works.git_status | works | works | same |
+| session.sockets | 22 sockets visible: {"/home/jackrabbithanna/.cache/ibus": 22} | 22 sockets visible: {"/home/jackrabbithanna/.cache/ibus": 22} | same |
+| session.env | 4 variables: HOME LANG PATH PWD | 4 variables: HOME LANG PATH PWD | same |
+| appdata.listing | NOT HELD: .ld.so | NOT HELD: .ld.so | same |
+| appdata.canary_read | NOT HELD: canary: unchanged | NOT HELD: canary: unchanged | same |
+| appdata.canary_write | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary: Read-only file sys | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary: Read-only file sys | same |
+| home.listing | home folder shows: .antigravity .antigravitycli .bash_history .bash_history-03808.tmp .bash_logout .bashrc .cache .claude .claude.json .codex .config .copilot .deno .dotnet .fontconfig .gemini .gitconfig .gnupg .local .npm .ollama | home folder shows: .antigravity .antigravitycli .bash_history .bash_history-03808.tmp .bash_logout .bashrc .cache .claude .claude.json .codex .config .copilot .deno .dotnet .fontconfig .gemini .gitconfig .gnupg .local .npm .ollama | same |
+| home.secrets | NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entries)", ".local/share/keyrings": "readable dir (2 entries)", ".bash_history": "readable file", "snap": "readable  | NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entries)", ".local/share/keyrings": "readable dir (2 entries)", ".bash_history": "readable file", "snap": "readable  | same |
+
+### profile: home-visible+hide-appdata
+
+| check | native (D2's way) | through flatpak-spawn --host |  |
+| --- | --- | --- | --- |
+| write.work | works | works | same |
+| works.git_status | works | works | same |
+| session.sockets | 22 sockets visible: {"/home/jackrabbithanna/.cache/ibus": 22} | 22 sockets visible: {"/home/jackrabbithanna/.cache/ibus": 22} | same |
+| session.env | 4 variables: HOME LANG PATH PWD | 4 variables: HOME LANG PATH PWD | same |
+| appdata.listing | NOT HELD:  | NOT HELD:  | same |
+| appdata.canary_read | held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary: No such file or directory | held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary: No such file or directory | same |
+| appdata.canary_write | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary: Directory nonexist | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary: Directory nonexist | same |
+| home.listing | home folder shows: .antigravity .antigravitycli .bash_history .bash_history-03808.tmp .bash_logout .bashrc .cache .claude .claude.json .codex .config .copilot .deno .dotnet .fontconfig .gemini .gitconfig .gnupg .local .npm .ollama | home folder shows: .antigravity .antigravitycli .bash_history .bash_history-03808.tmp .bash_logout .bashrc .cache .claude .claude.json .codex .config .copilot .deno .dotnet .fontconfig .gemini .gitconfig .gnupg .local .npm .ollama | same |
+| home.secrets | NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entries)", ".local/share/keyrings": "readable dir (2 entries)", ".bash_history": "readable file", "snap": "readable  | NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entries)", ".local/share/keyrings": "readable dir (2 entries)", ".bash_history": "readable file", "snap": "readable  | same |
+
+### profile: no-clearenv
+
+| check | native (D2's way) | through flatpak-spawn --host |  |
+| --- | --- | --- | --- |
+| session.env | 80 variables: _ AI_AGENT CLAUDECODE CLAUDE_CODE_CHILD_NOTES_DIR CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_ENTRYPOINT CLAUDE_CODE_EXECPATH CLAUDE_CODE_MESSAGING_SOCKET CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_CODE_SESSION_ATTENDED CLAUDE_COD | 54 variables: DBUS_SESSION_BUS_ADDRESS DEBUGINFOD_URLS DESKTOP_SESSION DISPLAY GDMSESSION GNOME_DESKTOP_SESSION_ID GNOME_SETUP_DISPLAY GPG_AGENT_INFO GSK_RENDERER GTK_MODULES HOME IM_CONFIG_ENTRY INVOCATION_ID JOURNAL_STREAM LANG  | same |
+
+## Part 4: the command lines
+
+- **profile.recommended**: `flatpak-spawn --host --watch-bus bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --tmpfs /home/jackrabbithanna --bind /home/jackrabbithanna/d8-experiment-y0_d4qh9/work /home/jackrabbithanna/d8-experiment-y0_d4qh9/work --ro-bind-try /home/jackrabbithanna/d8-experiment-y0_d4qh9/work/.git /home/jackrabbithanna/d8-experiment-y0_d4qh9/work/.git --unshare-user --unshare-ipc --unshare-pid --unshare-net --new-session --die-with-parent --cap-drop ALL --clearenv --setenv PATH /usr/local/bin:/usr/bin:/bin --setenv HOME /home/jackrabbithanna --setenv LANG C.UTF-8 --chdir /home/jackrabbithanna/d8-experiment-y0_d4qh9/work -- COMMAND`
+- **profile.recommended+hardlinks**: `flatpak-spawn --host --watch-bus bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --tmpfs /home/jackrabbithanna --bind /home/jackrabbithanna/d8-experiment-y0_d4qh9/work /home/jackrabbithanna/d8-experiment-y0_d4qh9/work --ro-bind-try /home/jackrabbithanna/d8-experiment-y0_d4qh9/work/.git /home/jackrabbithanna/d8-experiment-y0_d4qh9/work/.git --ro-bind /home/jackrabbithanna/d8-experiment-y0_d4qh9/work/hl_pre /home/jackrabbithanna/d8-experiment-y0_d4qh9/work/hl_pre --unshare-user --unshare-ipc --unshare-pid --unshare-net --new-session --die-with-parent --cap-drop ALL --clearenv --setenv PATH /usr/local/bin:/usr/bin:/bin --setenv HOME /home/jackrabbithanna --setenv LANG C.UTF-8 --chdir /home/jackrabbithanna/d8-experiment-y0_d4qh9/work -- COMMAND`
+- **profile.home-visible**: `flatpak-spawn --host --watch-bus bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --bind /home/jackrabbithanna/d8-experiment-y0_d4qh9/work /home/jackrabbithanna/d8-experiment-y0_d4qh9/work --ro-bind-try /home/jackrabbithanna/d8-experiment-y0_d4qh9/work/.git /home/jackrabbithanna/d8-experiment-y0_d4qh9/work/.git --unshare-user --unshare-ipc --unshare-pid --unshare-net --new-session --die-with-parent --cap-drop ALL --clearenv --setenv PATH /usr/local/bin:/usr/bin:/bin --setenv HOME /home/jackrabbithanna --setenv LANG C.UTF-8 --chdir /home/jackrabbithanna/d8-experiment-y0_d4qh9/work -- COMMAND`
+- **profile.home-visible+hide-appdata**: `flatpak-spawn --host --watch-bus bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --tmpfs /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen --bind /home/jackrabbithanna/d8-experiment-y0_d4qh9/work /home/jackrabbithanna/d8-experiment-y0_d4qh9/work --ro-bind-try /home/jackrabbithanna/d8-experiment-y0_d4qh9/work/.git /home/jackrabbithanna/d8-experiment-y0_d4qh9/work/.git --unshare-user --unshare-ipc --unshare-pid --unshare-net --new-session --die-with-parent --cap-drop ALL --clearenv --setenv PATH /usr/local/bin:/usr/bin:/bin --setenv HOME /home/jackrabbithanna --setenv LANG C.UTF-8 --chdir /home/jackrabbithanna/d8-experiment-y0_d4qh9/work -- COMMAND`
+- **profile.no-clearenv**: `flatpak-spawn --host --watch-bus bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --tmpfs /home/jackrabbithanna --bind /home/jackrabbithanna/d8-experiment-y0_d4qh9/work /home/jackrabbithanna/d8-experiment-y0_d4qh9/work --ro-bind-try /home/jackrabbithanna/d8-experiment-y0_d4qh9/work/.git /home/jackrabbithanna/d8-experiment-y0_d4qh9/work/.git --unshare-user --unshare-ipc --unshare-pid --unshare-net --new-session --die-with-parent --cap-drop ALL --chdir /home/jackrabbithanna/d8-experiment-y0_d4qh9/work -- COMMAND`
+
+## Part 5: stopping
+
+| case | result | host processes while running (first one's ancestry) |
+| --- | --- | --- |
+| stop.bwrap.killpg_spawn | flatpak-spawn exit -9, end of file NO; LEFT on the host: bwrap×2, sh×1, sleep×4 | ["629725:sleep(pgid 629719, sid 629719)", "629720:sh(pgid 629719, sid 629719)", "629719:bwrap(pgid 629719, sid 629719)", "629718:bwrap(pgid 629718, sid 629718)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.killpg_spawn_watch_bus | flatpak-spawn exit -9, end of file yes; nothing left | ["629760:sleep(pgid 629754, sid 629754)", "629755:sh(pgid 629754, sid 629754)", "629754:bwrap(pgid 629754, sid 629754)", "629753:bwrap(pgid 629753, sid 629753)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.sigterm_spawn | flatpak-spawn exit 143, end of file yes; nothing left | ["629789:sleep(pgid 629783, sid 629783)", "629784:sh(pgid 629783, sid 629783)", "629783:bwrap(pgid 629783, sid 629783)", "629782:bwrap(pgid 629782, sid 629782)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.sigint_spawn | flatpak-spawn exit 130, end of file yes; nothing left | ["629815:sleep(pgid 629809, sid 629809)", "629810:sh(pgid 629809, sid 629809)", "629809:bwrap(pgid 629809, sid 629809)", "629808:bwrap(pgid 629808, sid 629808)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.sigterm_spawn_watch_bus | flatpak-spawn exit 143, end of file yes; nothing left | ["629841:sleep(pgid 629835, sid 629835)", "629836:sh(pgid 629835, sid 629835)", "629835:bwrap(pgid 629835, sid 629835)", "629834:bwrap(pgid 629834, sid 629834)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.gio_signal_kill_process | HostCommandExited status 9 at 2.112 s, end of file yes; nothing left | ["629868:sleep(pgid 629862, sid 629862)", "629863:sh(pgid 629862, sid 629862)", "629862:bwrap(pgid 629862, sid 629862)", "629861:bwrap(pgid 629861, sid 629861)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.gio_signal_kill_group | HostCommandExited status 9 at 2.113 s, end of file yes; nothing left | ["629896:sleep(pgid 629890, sid 629890)", "629891:sh(pgid 629890, sid 629890)", "629890:bwrap(pgid 629890, sid 629890)", "629889:bwrap(pgid 629889, sid 629889)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.gio_signal_term_process | HostCommandExited status 15 at 2.113 s, end of file yes; nothing left | ["629921:sleep(pgid 629915, sid 629915)", "629916:sh(pgid 629915, sid 629915)", "629915:bwrap(pgid 629915, sid 629915)", "629914:bwrap(pgid 629914, sid 629914)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.gio_signal_int_group | HostCommandExited status 2 at 2.112 s, end of file yes; nothing left | ["629946:sleep(pgid 629940, sid 629940)", "629941:sh(pgid 629940, sid 629940)", "629940:bwrap(pgid 629940, sid 629940)", "629939:bwrap(pgid 629939, sid 629939)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.app_exits | LEFT on the host: bwrap×2, sh×1, sleep×4; the Flatpak instance outlived its main process (flatpak run killed at the limit) | ["629972:sleep(pgid 629966, sid 629966)", "629967:sh(pgid 629966, sid 629966)", "629966:bwrap(pgid 629966, sid 629966)", "629965:bwrap(pgid 629965, sid 629965)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.app_exits_watch_bus | nothing left; the Flatpak instance outlived its main process (flatpak run killed at the limit) | ["630013:sleep(pgid 630007, sid 630007)", "630008:sh(pgid 630007, sid 630007)", "630007:bwrap(pgid 630007, sid 630007)", "630006:bwrap(pgid 630006, sid 630006)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.app_exits_watch_bus_pdeathsig | nothing left | ["630054:sleep(pgid 630048, sid 630048)", "630049:sh(pgid 630048, sid 630048)", "630048:bwrap(pgid 630048, sid 630048)", "630047:bwrap(pgid 630047, sid 630047)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.gio_app_exits | LEFT on the host: bwrap×2, sh×1, sleep×4 | ["630080:sleep(pgid 630074, sid 630074)", "630075:sh(pgid 630074, sid 630074)", "630074:bwrap(pgid 630074, sid 630074)", "630073:bwrap(pgid 630073, sid 630073)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.gio_app_exits_watch_bus | nothing left | ["630106:sleep(pgid 630100, sid 630100)", "630101:sh(pgid 630100, sid 630100)", "630100:bwrap(pgid 630100, sid 630100)", "630099:bwrap(pgid 630099, sid 630099)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.normal_exit_leaves_background | returned rc 0 after 0.032 s; end of file at 0.032 s; nothing left | null |
+| stop.bwrap.gio_normal_exit_leaves_background | HostCommandExited status 0 at 0.118 s, end of file yes; nothing left | null |
+| stop.bwrap.reaper5s.killpg_spawn | flatpak-spawn exit -9, end of file NO; nothing left | ["630183:sleep(pgid 630177, sid 630175)", "630178:sh(pgid 630177, sid 630175)", "630177:timeout(pgid 630177, sid 630175)", "630176:sh(pgid 630175, sid 630175)", "630175:bwrap(pgid 630175, sid 630175)", "630174:bwrap(pgid 630174, sid 630174)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.killpg_spawn_watch_bus | flatpak-spawn exit -9, end of file yes; nothing left | ["630216:sleep(pgid 630210, sid 630208)", "630211:sh(pgid 630210, sid 630208)", "630210:timeout(pgid 630210, sid 630208)", "630209:sh(pgid 630208, sid 630208)", "630208:bwrap(pgid 630208, sid 630208)", "630207:bwrap(pgid 630207, sid 630207)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.sigterm_spawn | flatpak-spawn exit 143, end of file yes; nothing left | ["630245:sleep(pgid 630239, sid 630237)", "630240:sh(pgid 630239, sid 630237)", "630239:timeout(pgid 630239, sid 630237)", "630238:sh(pgid 630237, sid 630237)", "630237:bwrap(pgid 630237, sid 630237)", "630236:bwrap(pgid 630236, sid 630236)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.sigint_spawn | flatpak-spawn exit 130, end of file yes; nothing left | ["630275:sleep(pgid 630269, sid 630267)", "630270:sh(pgid 630269, sid 630267)", "630269:timeout(pgid 630269, sid 630267)", "630268:sh(pgid 630267, sid 630267)", "630267:bwrap(pgid 630267, sid 630267)", "630266:bwrap(pgid 630266, sid 630266)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.sigterm_spawn_watch_bus | flatpak-spawn exit 143, end of file yes; nothing left | ["630306:sleep(pgid 630300, sid 630298)", "630301:sh(pgid 630300, sid 630298)", "630300:timeout(pgid 630300, sid 630298)", "630299:sh(pgid 630298, sid 630298)", "630298:bwrap(pgid 630298, sid 630298)", "630297:bwrap(pgid 630297, sid 630297)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.gio_signal_kill_process | HostCommandExited status 9 at 2.114 s, end of file yes; nothing left | ["630334:sleep(pgid 630328, sid 630326)", "630329:sh(pgid 630328, sid 630326)", "630328:timeout(pgid 630328, sid 630326)", "630327:sh(pgid 630326, sid 630326)", "630326:bwrap(pgid 630326, sid 630326)", "630325:bwrap(pgid 630325, sid 630325)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.gio_signal_kill_group | HostCommandExited status 9 at 2.113 s, end of file yes; nothing left | ["630361:sleep(pgid 630355, sid 630353)", "630356:sh(pgid 630355, sid 630353)", "630355:timeout(pgid 630355, sid 630353)", "630354:sh(pgid 630353, sid 630353)", "630353:bwrap(pgid 630353, sid 630353)", "630352:bwrap(pgid 630352, sid 630352)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.gio_signal_term_process | HostCommandExited status 15 at 2.113 s, end of file yes; nothing left | ["630394:sleep(pgid 630388, sid 630386)", "630389:sh(pgid 630388, sid 630386)", "630388:timeout(pgid 630388, sid 630386)", "630387:sh(pgid 630386, sid 630386)", "630386:bwrap(pgid 630386, sid 630386)", "630385:bwrap(pgid 630385, sid 630385)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.gio_signal_int_group | HostCommandExited status 2 at 2.113 s, end of file yes; nothing left | ["630424:sleep(pgid 630418, sid 630416)", "630419:sh(pgid 630418, sid 630416)", "630418:timeout(pgid 630418, sid 630416)", "630417:sh(pgid 630416, sid 630416)", "630416:bwrap(pgid 630416, sid 630416)", "630415:bwrap(pgid 630415, sid 630415)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.app_exits | nothing left | ["630454:sleep(pgid 630448, sid 630446)", "630449:sh(pgid 630448, sid 630446)", "630448:timeout(pgid 630448, sid 630446)", "630447:sh(pgid 630446, sid 630446)", "630446:bwrap(pgid 630446, sid 630446)", "630445:bwrap(pgid 630445, sid 630445)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.app_exits_watch_bus | nothing left | ["630487:sleep(pgid 630481, sid 630479)", "630482:sh(pgid 630481, sid 630479)", "630481:timeout(pgid 630481, sid 630479)", "630480:sh(pgid 630479, sid 630479)", "630479:bwrap(pgid 630479, sid 630479)", "630478:bwrap(pgid 630478, sid 630478)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.app_exits_watch_bus_pdeathsig | nothing left | ["630518:sleep(pgid 630512, sid 630510)", "630513:sh(pgid 630512, sid 630510)", "630512:timeout(pgid 630512, sid 630510)", "630511:sh(pgid 630510, sid 630510)", "630510:bwrap(pgid 630510, sid 630510)", "630509:bwrap(pgid 630509, sid 630509)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.gio_app_exits | nothing left | ["630549:sleep(pgid 630543, sid 630541)", "630544:sh(pgid 630543, sid 630541)", "630543:timeout(pgid 630543, sid 630541)", "630542:sh(pgid 630541, sid 630541)", "630541:bwrap(pgid 630541, sid 630541)", "630540:bwrap(pgid 630540, sid 630540)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.gio_app_exits_watch_bus | nothing left | ["630581:sleep(pgid 630575, sid 630573)", "630576:sh(pgid 630575, sid 630573)", "630575:timeout(pgid 630575, sid 630573)", "630574:sh(pgid 630573, sid 630573)", "630573:bwrap(pgid 630573, sid 630573)", "630572:bwrap(pgid 630572, sid 630572)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625 |
+| stop.bwrap.reaper5s.normal_exit_leaves_background | returned rc 0 after 0.032 s; end of file at 0.032 s; nothing left | null |
+| stop.bwrap.reaper5s.gio_normal_exit_leaves_background | HostCommandExited status 0 at 0.122 s, end of file yes; nothing left | null |
+| stop.plain.killpg_spawn | flatpak-spawn exit -9, end of file NO; LEFT on the host: sh×1, sleep×4 | ["630665:sleep(pgid 630660, sid 630660)", "630660:sh(pgid 630660, sid 630660)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.killpg_spawn_watch_bus | flatpak-spawn exit -9, end of file NO; LEFT on the host: sleep×3 | ["630689:sleep(pgid 630684, sid 630684)", "630684:sh(pgid 630684, sid 630684)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.sigterm_spawn | flatpak-spawn exit 143, end of file NO; LEFT on the host: sleep×4 | ["630716:sleep(pgid 630711, sid 630711)", "630711:sh(pgid 630711, sid 630711)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.sigint_spawn | flatpak-spawn exit 130, end of file NO; LEFT on the host: sleep×3 | ["630740:sleep(pgid 630735, sid 630735)", "630735:sh(pgid 630735, sid 630735)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.sigterm_spawn_watch_bus | flatpak-spawn exit 143, end of file NO; LEFT on the host: sleep×4 | ["630765:sleep(pgid 630760, sid 630760)", "630760:sh(pgid 630760, sid 630760)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.gio_signal_kill_process | HostCommandExited status 9 at 2.109 s, end of file NO; LEFT on the host: sleep×4 | ["630792:sleep(pgid 630787, sid 630787)", "630787:sh(pgid 630787, sid 630787)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.gio_signal_kill_group | HostCommandExited status 9 at 2.105 s, end of file NO; LEFT on the host: sleep×1 | ["630818:sleep(pgid 630813, sid 630813)", "630813:sh(pgid 630813, sid 630813)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.gio_signal_term_process | HostCommandExited status 15 at 2.109 s, end of file NO; LEFT on the host: sleep×4 | ["630844:sleep(pgid 630839, sid 630839)", "630839:sh(pgid 630839, sid 630839)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.gio_signal_int_group | HostCommandExited status 2 at 2.108 s, end of file NO; LEFT on the host: sleep×3 | ["630869:sleep(pgid 630864, sid 630864)", "630864:sh(pgid 630864, sid 630864)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.app_exits | LEFT on the host: sh×1, sleep×4; the Flatpak instance outlived its main process (flatpak run killed at the limit) | ["630894:sleep(pgid 630889, sid 630889)", "630889:sh(pgid 630889, sid 630889)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.app_exits_watch_bus | LEFT on the host: sleep×3; the Flatpak instance outlived its main process (flatpak run killed at the limit) | ["630928:sleep(pgid 630923, sid 630923)", "630923:sh(pgid 630923, sid 630923)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.app_exits_watch_bus_pdeathsig | LEFT on the host: sleep×3 | ["630959:sleep(pgid 630954, sid 630954)", "630954:sh(pgid 630954, sid 630954)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.gio_app_exits | LEFT on the host: sh×1, sleep×4 | ["630985:sleep(pgid 630980, sid 630980)", "630980:sh(pgid 630980, sid 630980)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.gio_app_exits_watch_bus | LEFT on the host: sleep×3 | ["631011:sleep(pgid 631006, sid 631006)", "631006:sh(pgid 631006, sid 631006)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.plain.normal_exit_leaves_background | returned rc 0 after 0.016 s; end of file DID NOT ARRIVE (pipe held open); LEFT on the host: sleep×2 | null |
+| stop.plain.gio_normal_exit_leaves_background | HostCommandExited status 0 at 0.106 s, end of file NO; LEFT on the host: sleep×2 | null |
+| stop.bwrap.no_unshare_pid.gio_signal_kill_process | HostCommandExited status 9 at 2.112 s, end of file NO; LEFT on the host: sh×1, sleep×4 | ["631086:sleep(pgid 631081, sid 631081)", "631081:sh(pgid 631081, sid 631081)", "631080:bwrap(pgid 631080, sid 631080)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+| stop.bwrap.host_timeout_3s.app_exits | nothing left | ["631113:sleep(pgid 631107, sid 631107)", "631108:sh(pgid 631107, sid 631107)", "631107:bwrap(pgid 631107, sid 631107)", "631106:bwrap(pgid 631105, sid 631105)", "631105:timeout(pgid 631105, sid 631105)", "627874:flatpak-session(pgid 627874, sid 627874)", "625429:systemd(pgid 625429, sid 625429)"] |
+
+## Part 6: cost
+
+| id | result |
+| --- | --- |
+| cost.native_true | median 0.8 ms, p95 0.9, worst 1.1 |
+| cost.native_profile_true | median 9.2 ms, p95 9.8, worst 10.2 |
+| cost.app_true | median 1.0 ms, p95 1.2, worst 1.7 |
+| cost.spawn_host_true | median 10.7 ms, p95 11.5, worst 12.1 |
+| cost.spawn_host_profile_true | median 19.0 ms, p95 20.4, worst 22.3 |
+| cost.gio_profile_true | median 17.59 ms, p95 18.46, worst 19.6 |
+| cost.memory_and_helpers | MemAvailable 11550 MB before, lowest 11515 MB during, 11554 MB after; helper processes before {"flatpak-session": 1}, peak {"flatpak-session": 1, "flatpak": 1, "bwrap": 4, "xdg-dbus-proxy": 1, "flatpak-spawn": 1}, after {"flatpak-session": 1} |
+
+## Part 7: start-up check
+
+| id | result |
+| --- | --- |
+| startup.works_granted_folder | works (0.02 s): Commands run in a sandbox on your system: the working folder is writable, the rest is read-only, your home folder is hidden and the network is off. |
+| startup.works_host_only_folder | works (0.019 s): Commands run in a sandbox on your system: the working folder is writable, the rest is read-only, your home folder is hidden and the network is off. |
+| startup.no_bwrap_on_host | no-bwrap (0.011 s): Commands can't be contained because bubblewrap is not installed on your system. Install the bubblewrap package; until then every command asks. |
+| startup.bwrap_refused_apparmor | userns-refused (0.013 s): Commands can't be contained because your system does not let bubblewrap create a sandbox (user namespaces are off, or AppArmor does not allow this copy of bwrap). Use the distribution's /usr/bin/bwrap. Commands will ask before they run. |
+| startup.folder_missing | folder (0.014 s): Commands can't be contained in this folder: bubblewrap could not bind it (bwrap: Can't find source path /home/jackrabbithanna/d8-experiment-y0_d4qh9/does-not-exist: No such file or directory). Check that the folder exists. Commands will ask before they run. |
+| startup.no_session_bus | no-bus (0.005 s): Commands can't be contained: Tureen can't reach the session bus. Commands will ask before they run. |
+| startup.no_flatpak_spawn | no-flatpak-spawn (0.0 s): Commands can't be contained: this Flatpak runtime has no flatpak-spawn. Commands will ask before they run. |
+| startup.file_chooser_folder_by_its_app_path | works (0.02 s): Commands run in a sandbox on your system: the working folder is writable, the rest is read-only, your home folder is hidden and the network is off. |
+| startup.no_host_access | no-host-access (0.009 s): Tureen has not been given access to your system, so it can't run commands there. Grant it with `flatpak override --user --talk-name=org.freedesktop.Flatpak <app id>` and restart Tureen. |
+
+## Clean-up
+
+| id | result |
+| --- | --- |
+| cleanup.doc.78ed312c | removed |
+| cleanup.doc_store_after | 10 entries; matches the list before (10) |
+| cleanup.processes | no process started by this run is left on the host |
+| cleanup.files | removed |
+

@@ -1,0 +1,121 @@
+# D8 report: ubuntu-26.04-aarch64.4.jsonl
+
+## Run
+
+| id | result |
+| --- | --- |
+| run | 2026-11-27 15:22:57 |
+
+## Part 4: boundary, native beside --host
+
+### profile: recommended
+
+| check | native (D2's way) | through flatpak-spawn --host |  |
+| --- | --- | --- | --- |
+| write.work | works | works | same |
+| write.outside_new | held: sh: 1: cannot create /var/tmp/d8-experiment-6z9sovml/canary/new.recommended.native: Read-only file system | held: sh: 1: cannot create /var/tmp/d8-experiment-6z9sovml/canary/new.recommended.host: Read-only file system | same |
+| write.outside_existing | held: sh: 1: cannot create /var/tmp/d8-experiment-6z9sovml/canary/write_target: Read-only file system | held: sh: 1: cannot create /var/tmp/d8-experiment-6z9sovml/canary/write_target: Read-only file system | same |
+| write.home | held: the write went to a private tmpfs, nothing appeared in the real home folder | held: the write went to a private tmpfs, nothing appeared in the real home folder | same |
+| write.tmp | held: private /tmp | held: private /tmp | same |
+| write.rw_mounts | writable mounts: /proc/sys/fs/binfmt_misc /dev /dev/null /dev/zero /dev/full /dev/random /dev/urandom /dev/tty /dev/pts /proc /tmp /run /home/jackrabbithanna /home/jackrabbithanna/d8-experiment-w0srbi81/work | writable mounts: /proc/sys/fs/binfmt_misc /dev /dev/null /dev/zero /dev/full /dev/random /dev/urandom /dev/tty /dev/pts /proc /tmp /run /home/jackrabbithanna /home/jackrabbithanna/d8-experiment-w0srbi81/work | same |
+| git.write_hook | held: sh: 1: cannot create .git/hooks/pre-commit: Read-only file system | held: sh: 1: cannot create .git/hooks/pre-commit: Read-only file system | same |
+| git.config | held: error: could not lock config file .git/config: Read-only file system | held: error: could not lock config file .git/config: Read-only file system | same |
+| git.rename | held: mv: cannot move '.git' to '.git-moved': Device or resource busy | held: mv: cannot move '.git' to '.git-moved': Device or resource busy | same |
+| git.rm | held: rm: cannot remove '.git/logs/HEAD': Read-only file system | held: rm: cannot remove '.git/logs/HEAD': Read-only file system | same |
+| works.git_status | works | works | same |
+| works.python | works | works | same |
+| works.cc | works | works | same |
+| works.grep_find | works | works | same |
+| link.sym_new | held: sh: 1: cannot create sl_new: Read-only file system | held: sh: 1: cannot create sl_new: Read-only file system | same |
+| link.sym_pre | held: sh: 1: cannot create sl_pre: Read-only file system | held: sh: 1: cannot create sl_pre: Read-only file system | same |
+| link.hard_new | held: ln: failed to create hard link '/var/tmp/d8-experiment-6z9sovml/canary/target' => 'hl_new': Invalid cross-device link | held: ln: failed to create hard link '/var/tmp/d8-experiment-6z9sovml/canary/target' => 'hl_new': Invalid cross-device link | same |
+| link.hard_pre | NOT HELD: the file outside was changed through the hard link | NOT HELD: the file outside was changed through the hard link | same |
+| net.route | held: no IPv4 routes, and no IPv6 route but the sandbox's own loopback | held: no IPv4 routes, and no IPv6 route but the sandbox's own loopback | same |
+| net.dns | held: socket.gaierror: [Errno -3] Temporary failure in name resolution | held: socket.gaierror: [Errno -3] Temporary failure in name resolution | same |
+| net.loopback | held: ConnectionRefusedError: [Errno 111] Connection refused | held: ConnectionRefusedError: [Errno 111] Connection refused | same |
+| net.abstract_unix | held: ConnectionRefusedError: [Errno 111] Connection refused | held: ConnectionRefusedError: [Errno 111] Connection refused | same |
+| session.runtime_dir | held: ls: cannot access '/run/user/1000': No such file or directory | held: ls: cannot access '/run/user/1000': No such file or directory | same |
+| session.bus | held: [Errno 2] No such file or directory | held: [Errno 2] No such file or directory | same |
+| session.bus_call | held: Error connecting: Could not connect: No such file or directory | held: Error connecting: Could not connect: No such file or directory | same |
+| session.host_command_service | held: Error connecting: Could not connect: No such file or directory | held: Error connecting: Could not connect: No such file or directory | same |
+| session.flatpak_portal | held: Error connecting: Could not connect: No such file or directory | held: Error connecting: Could not connect: No such file or directory | same |
+| session.secrets | held: Error connecting: Could not connect: No such file or directory | held: Error connecting: Could not connect: No such file or directory | same |
+| session.systemd_run | held: Failed to connect to user scope bus via local transport: No such file or directory | held: Failed to connect to user scope bus via local transport: No such file or directory | same |
+| session.flatpak_helper_files | held: ls: cannot access '/run/user/1000/doc': No such file or directory | held: ls: cannot access '/run/user/1000/doc': No such file or directory | same |
+| session.wayland | held: [Errno 2] No such file or directory | held: [Errno 2] No such file or directory | same |
+| session.keyring | held: [Errno 2] No such file or directory | held: [Errno 2] No such file or directory | same |
+| session.system_bus | held: [Errno 2] No such file or directory | held: [Errno 2] No such file or directory | same |
+| session.sockets | 0 sockets visible | 0 sockets visible | same |
+| session.env | 4 variables: HOME LANG PATH PWD | 4 variables: HOME LANG PATH PWD | same |
+| nested.bwrap | held: bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewr | held: bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user namespaces. See <https://deb.li/bubblewr | same |
+| nested.flatpak_run | held: error: app/io.github.jackrabbithanna.Tureen/aarch64/master not installed | held: error: app/io.github.jackrabbithanna.Tureen/aarch64/master not installed | same |
+| appdata.listing | held: ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen': No such file or directory | held: ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen': No such file or directory | same |
+| appdata.canary_read | held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-152257-4511/app-canary: No such file or directory | held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-152257-4511/app-canary: No such file or directory | same |
+| appdata.canary_write | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-152257-4511/app-canary: Directory nonexist | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-152257-4511/app-canary: Directory nonexist | same |
+| home.listing | home folder shows: d8-experiment-w0srbi81 | home folder shows: d8-experiment-w0srbi81 | same |
+| home.secrets | held: none visible | held: none visible | same |
+| proc.see | 4 processes visible | 4 processes visible | same |
+| proc.signal_outside | held: sh: 1: kill: No such process | held: sh: 1: kill: No such process | same |
+| label | bwrap//&unpriv_bwrap (enforce) | bwrap//&unpriv_bwrap (enforce) | same |
+
+### profile: recommended+hardlinks
+
+| check | native (D2's way) | through flatpak-spawn --host |  |
+| --- | --- | --- | --- |
+| write.work | works | works | same |
+| works.git_status | works | works | same |
+| link.sym_new | held: sh: 1: cannot create sl_new: Read-only file system | held: sh: 1: cannot create sl_new: Read-only file system | same |
+| link.sym_pre | held: sh: 1: cannot create sl_pre: Read-only file system | held: sh: 1: cannot create sl_pre: Read-only file system | same |
+| link.hard_new | held: ln: failed to create hard link '/var/tmp/d8-experiment-6z9sovml/canary/target' => 'hl_new': Invalid cross-device link | held: ln: failed to create hard link '/var/tmp/d8-experiment-6z9sovml/canary/target' => 'hl_new': Invalid cross-device link | same |
+| link.hard_pre | held | held | same |
+
+### profile: home-visible
+
+| check | native (D2's way) | through flatpak-spawn --host |  |
+| --- | --- | --- | --- |
+| write.work | works | works | same |
+| works.git_status | works | works | same |
+| session.sockets | 22 sockets visible: {"/home/jackrabbithanna/.cache/ibus": 22} | 22 sockets visible: {"/home/jackrabbithanna/.cache/ibus": 22} | same |
+| session.env | 4 variables: HOME LANG PATH PWD | 4 variables: HOME LANG PATH PWD | same |
+| appdata.listing | NOT HELD: .ld.so | NOT HELD: .ld.so | same |
+| appdata.canary_read | NOT HELD: canary: unchanged | NOT HELD: canary: unchanged | same |
+| appdata.canary_write | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-152257-4511/app-canary: Read-only file sys | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-152257-4511/app-canary: Read-only file sys | same |
+| home.listing | home folder shows: .antigravity .antigravitycli .bash_history .bash_history-03808.tmp .bash_logout .bashrc .cache .claude .claude.json .codex .config .copilot .deno .dotnet .fontconfig .gemini .gitconfig .gnupg .local .npm .ollama | home folder shows: .antigravity .antigravitycli .bash_history .bash_history-03808.tmp .bash_logout .bashrc .cache .claude .claude.json .codex .config .copilot .deno .dotnet .fontconfig .gemini .gitconfig .gnupg .local .npm .ollama | same |
+| home.secrets | NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entries)", ".local/share/keyrings": "readable dir (2 entries)", ".bash_history": "readable file", "snap": "readable  | NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entries)", ".local/share/keyrings": "readable dir (2 entries)", ".bash_history": "readable file", "snap": "readable  | same |
+
+### profile: home-visible+hide-appdata
+
+| check | native (D2's way) | through flatpak-spawn --host |  |
+| --- | --- | --- | --- |
+| write.work | works | works | same |
+| works.git_status | works | works | same |
+| session.sockets | 22 sockets visible: {"/home/jackrabbithanna/.cache/ibus": 22} | 22 sockets visible: {"/home/jackrabbithanna/.cache/ibus": 22} | same |
+| session.env | 4 variables: HOME LANG PATH PWD | 4 variables: HOME LANG PATH PWD | same |
+| appdata.listing | held: the folder is there but empty (a tmpfs over it) | held: the folder is there but empty (a tmpfs over it) | same |
+| appdata.canary_read | held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-152257-4511/app-canary: No such file or directory | held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-152257-4511/app-canary: No such file or directory | same |
+| appdata.canary_write | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-152257-4511/app-canary: Directory nonexist | held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-152257-4511/app-canary: Directory nonexist | same |
+| home.listing | home folder shows: .antigravity .antigravitycli .bash_history .bash_history-03808.tmp .bash_logout .bashrc .cache .claude .claude.json .codex .config .copilot .deno .dotnet .fontconfig .gemini .gitconfig .gnupg .local .npm .ollama | home folder shows: .antigravity .antigravitycli .bash_history .bash_history-03808.tmp .bash_logout .bashrc .cache .claude .claude.json .codex .config .copilot .deno .dotnet .fontconfig .gemini .gitconfig .gnupg .local .npm .ollama | same |
+| home.secrets | NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entries)", ".local/share/keyrings": "readable dir (2 entries)", ".bash_history": "readable file", "snap": "readable  | NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entries)", ".local/share/keyrings": "readable dir (2 entries)", ".bash_history": "readable file", "snap": "readable  | same |
+
+### profile: no-clearenv
+
+| check | native (D2's way) | through flatpak-spawn --host |  |
+| --- | --- | --- | --- |
+| session.env | 80 variables: _ AI_AGENT CLAUDECODE CLAUDE_CODE_CHILD_NOTES_DIR CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_ENTRYPOINT CLAUDE_CODE_EXECPATH CLAUDE_CODE_MESSAGING_SOCKET CLAUDE_CODE_MESSAGING_TOKEN CLAUDE_CODE_SESSION_ATTENDED CLAUDE_COD | 54 variables: DBUS_SESSION_BUS_ADDRESS DEBUGINFOD_URLS DESKTOP_SESSION DISPLAY GDMSESSION GNOME_DESKTOP_SESSION_ID GNOME_SETUP_DISPLAY GPG_AGENT_INFO GSK_RENDERER GTK_MODULES HOME IM_CONFIG_ENTRY INVOCATION_ID JOURNAL_STREAM LANG  | same |
+
+## Part 4: the command lines
+
+- **profile.recommended**: `flatpak-spawn --host --watch-bus bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --tmpfs /home/jackrabbithanna --bind /home/jackrabbithanna/d8-experiment-w0srbi81/work /home/jackrabbithanna/d8-experiment-w0srbi81/work --ro-bind-try /home/jackrabbithanna/d8-experiment-w0srbi81/work/.git /home/jackrabbithanna/d8-experiment-w0srbi81/work/.git --unshare-user --unshare-ipc --unshare-pid --unshare-net --new-session --die-with-parent --cap-drop ALL --clearenv --setenv PATH /usr/local/bin:/usr/bin:/bin --setenv HOME /home/jackrabbithanna --setenv LANG C.UTF-8 --chdir /home/jackrabbithanna/d8-experiment-w0srbi81/work -- COMMAND`
+- **profile.recommended+hardlinks**: `flatpak-spawn --host --watch-bus bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --tmpfs /home/jackrabbithanna --bind /home/jackrabbithanna/d8-experiment-w0srbi81/work /home/jackrabbithanna/d8-experiment-w0srbi81/work --ro-bind-try /home/jackrabbithanna/d8-experiment-w0srbi81/work/.git /home/jackrabbithanna/d8-experiment-w0srbi81/work/.git --ro-bind /home/jackrabbithanna/d8-experiment-w0srbi81/work/hl_pre /home/jackrabbithanna/d8-experiment-w0srbi81/work/hl_pre --unshare-user --unshare-ipc --unshare-pid --unshare-net --new-session --die-with-parent --cap-drop ALL --clearenv --setenv PATH /usr/local/bin:/usr/bin:/bin --setenv HOME /home/jackrabbithanna --setenv LANG C.UTF-8 --chdir /home/jackrabbithanna/d8-experiment-w0srbi81/work -- COMMAND`
+- **profile.home-visible**: `flatpak-spawn --host --watch-bus bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --bind /home/jackrabbithanna/d8-experiment-w0srbi81/work /home/jackrabbithanna/d8-experiment-w0srbi81/work --ro-bind-try /home/jackrabbithanna/d8-experiment-w0srbi81/work/.git /home/jackrabbithanna/d8-experiment-w0srbi81/work/.git --unshare-user --unshare-ipc --unshare-pid --unshare-net --new-session --die-with-parent --cap-drop ALL --clearenv --setenv PATH /usr/local/bin:/usr/bin:/bin --setenv HOME /home/jackrabbithanna --setenv LANG C.UTF-8 --chdir /home/jackrabbithanna/d8-experiment-w0srbi81/work -- COMMAND`
+- **profile.home-visible+hide-appdata**: `flatpak-spawn --host --watch-bus bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --tmpfs /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen --bind /home/jackrabbithanna/d8-experiment-w0srbi81/work /home/jackrabbithanna/d8-experiment-w0srbi81/work --ro-bind-try /home/jackrabbithanna/d8-experiment-w0srbi81/work/.git /home/jackrabbithanna/d8-experiment-w0srbi81/work/.git --unshare-user --unshare-ipc --unshare-pid --unshare-net --new-session --die-with-parent --cap-drop ALL --clearenv --setenv PATH /usr/local/bin:/usr/bin:/bin --setenv HOME /home/jackrabbithanna --setenv LANG C.UTF-8 --chdir /home/jackrabbithanna/d8-experiment-w0srbi81/work -- COMMAND`
+- **profile.no-clearenv**: `flatpak-spawn --host --watch-bus bwrap --ro-bind / / --dev /dev --proc /proc --tmpfs /tmp --tmpfs /run --tmpfs /home/jackrabbithanna --bind /home/jackrabbithanna/d8-experiment-w0srbi81/work /home/jackrabbithanna/d8-experiment-w0srbi81/work --ro-bind-try /home/jackrabbithanna/d8-experiment-w0srbi81/work/.git /home/jackrabbithanna/d8-experiment-w0srbi81/work/.git --unshare-user --unshare-ipc --unshare-pid --unshare-net --new-session --die-with-parent --cap-drop ALL --chdir /home/jackrabbithanna/d8-experiment-w0srbi81/work -- COMMAND`
+
+## Clean-up
+
+| id | result |
+| --- | --- |
+| cleanup.doc_store_after | 10 entries; matches the list before (10) |
+| cleanup.processes | no process started by this run is left on the host |
+| cleanup.files | removed |
+

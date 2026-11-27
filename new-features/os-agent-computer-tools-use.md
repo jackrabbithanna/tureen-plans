@@ -127,7 +127,7 @@ There are two ways to keep `shell` safe, and the projects read divide between th
 | Prompts | Many. Every command that isn't on a safe list. | Few. Only to leave the sandbox, for dangerous commands, and for writes outside the folders. |
 | Weak point | A rule that reads a command line can be fooled by it, and people stop reading prompts. | Needs a sandbox that works on the machine. Telling "the sandbox refused" from "the command failed" is a guess from the exit code and the output. Tasks that need the network ask often. |
 
-Codex had a list of commands safe to run unasked and removed it in favour of the sandbox. Its sandbox on Linux is bubblewrap: the whole system mounted read-only, the working folders bound writable, a few paths inside them kept read-only, and new user, process and network namespaces, with a system-call filter inside that refuses network calls. It tried the kernel's Landlock feature first and dropped it for filesystem rules.
+Codex had a list of commands safe to run unasked and removed it in favour of the sandbox. Its sandbox on Linux is bubblewrap: the whole system mounted read-only, the working folders bound writable, a few paths inside them kept read-only, and new user, process and network namespaces, with a system-call filter inside that refuses network calls. It tried the kernel's Landlock feature first and dropped it for filesystem rules. D9 found why that matters here: on this kernel Landlock can't keep a command off the session bus (below).
 
 This decision and the Flatpak's are worked through together in [Decisions: Containment and the Flatpak](decisions/containment-and-flatpak.md).
 
@@ -139,10 +139,10 @@ Details worth taking from Codex:
 - **No silent weakening.** Whether the sandbox works is tested at start-up. If it doesn't, the user is told and the mode is "ask by rule"; a command is never run unsandboxed in place of sandboxed without saying so.
 - **Reading a command line.** Only a script made of plain words joined by `&&`, `||`, `;` and `|` is checked piece by piece against rules. Anything with a redirection, a substitution, a variable assignment or a here-document is treated as one unknown command, which asks.
 - **"Always allow" is never offered for an interpreter or a shell** (`bash -c`, `python`, `node -e`, `env`, `git` alone), since such a prefix allows anything.
-- **Edits inside the working folders run without asking but still inside the sandbox**, because a hard link can make a path inside the folder point outside it. The measurement below showed the sandbox alone doesn't close this: a hard link that already exists is written straight through.
+- **Edits inside the working folders run without asking but still inside the sandbox**, because a hard link can make a path inside the folder point outside it. The measurement below showed the sandbox alone doesn't close this: a hard link that already exists is written straight through. Binding each such file read-only does close it (D8).
 - **One path for every tool:** approve, run contained, and on a likely refusal offer once to run outside.
 
-For a Flatpak build, bubblewrap can't be started from inside the sandbox (confirmed below). `flatpak-spawn --sandbox` gives an inner sandbox that is as good a boundary, with limits on which folders and tools it has. See [Flatpak options](#flatpak-options).
+For a Flatpak build, bubblewrap can't be started from inside the sandbox (confirmed below). `flatpak-spawn --sandbox` gives an inner sandbox that is as good a boundary, with limits on which folders and tools it has. Once the user has granted host access, the host's bubblewrap can be started instead, with this profile and the host's tools. See [Flatpak options](#flatpak-options).
 
 #### What was measured about the sandbox
 
@@ -166,20 +166,20 @@ Ubuntu's restriction on user namespaces is on. bwrap works because the `apparmor
 | --- | --- | --- |
 | Every Unix socket on the machine was reachable: the session bus, Wayland, the keyring, the system bus, systemd, polkit, snapd. Turning the network off does nothing for a socket that is a file. | Through the session bus, `systemd-run --user` ran a command outside the sandbox. A future daemon's socket in the runtime folder would have been in reach too. | `--tmpfs /run` |
 | The whole home folder was readable: `~/.ssh`, `~/.gnupg`, the keyrings, `~/.config`, shell history. | Any of it could be read and, with the network allowed, sent. | `--tmpfs $HOME`, with the working folders bound back in |
-| A hard link in the working folder to a file outside it, made before the run. | A write through it changed the file outside. A command can't make a new one, but pnpm's `node_modules` are exactly this, linked into a store shared by every project. | Nothing in bwrap. Before a run, find files with more than one link and bind each read-only, or warn. Not yet tried. |
+| A hard link in the working folder to a file outside it, made before the run. | A write through it changed the file outside. A command can't make a new one, but pnpm's `node_modules` are exactly this, linked into a store shared by every project. | Nothing in bwrap alone. Before a run, find files with more than one link and bind each read-only. Tried in D8: every write through the link was refused and the file outside was unchanged. The price is that a command can't edit, delete or replace such a file during the run. |
 
 Reading from Codex's source, not from running it, its default Linux sandbox has the first two gaps as well.
 
 **The profile now proposed**, in this order, since a tmpfs must come before the binds that re-open paths inside it:
 
-`--ro-bind / /` · `--dev /dev` · `--proc /proc` · `--tmpfs /tmp` · `--tmpfs /run` · `--tmpfs $HOME` · `--bind` each working folder · `--ro-bind` each protected path (`.git`, Tureen's settings folder, hard-linked files) · `--unshare-user --unshare-pid --unshare-net --unshare-ipc` · `--new-session` · `--die-with-parent` · `--cap-drop ALL` · `--chdir` the working folder
+`--ro-bind / /` · `--dev /dev` · `--proc /proc` · `--tmpfs /tmp` · `--tmpfs /run` · `--tmpfs $HOME` · `--bind` each working folder · `--ro-bind` each protected path (`.git`, Tureen's settings folder, hard-linked files) · `--tmpfs` Tureen's own data folder whenever the home folder is left visible · `--unshare-user --unshare-pid --unshare-net --unshare-ipc` · `--new-session` · `--die-with-parent` · `--cap-drop ALL` · `--chdir` the working folder
 
 It differs from Codex's in three ways: a private `/tmp` where Codex makes the real one writable, `/run` hidden, and the home folder hidden by default. It has no system-call filter. With the network namespace private and `/run` hidden there is nothing left for one to block, and bwrap's filter needs a compiled program that Python's standard library can't make.
 
 **What it costs the user.**
 
 - **Git commands that write are refused.** With `.git` read-only, `commit`, `add`, `checkout`, `stash` and `fetch` fail inside the sandbox and need the approval to run outside. For an agent working on code that is many prompts. Codex accepts the same. Whether to protect only `.git/hooks` and `.git/config`, which is where a command can plant something that runs later, is an open question below.
-- **Tools installed under the home folder disappear** with it: `~/.local/bin`, rustup, nvm, pyenv, deno, go. So do `~/.gitconfig` and the package caches. Hiding the home folder is therefore a setting, on by default, and the folders a project needs can be bound back read-only.
+- **Tools installed under the home folder disappear** with it: `~/.local/bin`, rustup, nvm, pyenv, deno, go. So do `~/.gitconfig` and the package caches. Hiding the home folder is therefore a setting, on by default, and the folders a project needs can be bound back read-only. **With the setting off, Tureen's own database and keyring file become readable by commands** unless Tureen's data folder is hidden separately (D8 found this; D2 never looked). So that folder is always hidden, whatever the setting.
 - **About 9 ms per command** on a Raspberry Pi, against under 1 ms without. Nothing beside a model's turn.
 
 **Telling a refusal from a failure**, which decides when "run outside?" is offered:
@@ -195,7 +195,24 @@ It differs from Codex's in three ways: a private `/tmp` where Codex makes the re
 
 **The start-up check** is the real profile, with the real working folder, running `true`: about 9 ms, and it can't pass while real calls fail. The causes of failure are told apart by what the system says, not by bwrap's message, which is different for the same refusal depending on the arguments: a Flatpak (`/.flatpak-info`), bwrap not installed, user namespaces switched off (sysctl), AppArmor refusing this path (the sysctl is on and no profile names the path), or something else. Each has its own sentence for the user, in the results. Only the first, second and fourth were exercised.
 
-**Not measured:** any other machine; a snap; the profile with the network allowed (hiding `/run` also hides the file `/etc/resolv.conf` points to on Ubuntu, so name lookups probably need it bound back in); the hard-link remedy and its cost on a real pnpm project; protecting a path that doesn't exist yet.
+**Not measured:** any other machine; a snap; the profile with the network allowed (hiding `/run` also hides the file `/etc/resolv.conf` points to on Ubuntu, so name lookups probably need it bound back in); the hard-link remedy's cost on a real pnpm project (it works, on one file: D8); protecting a path that doesn't exist yet.
+
+#### What was measured about Landlock
+
+Whether the kernel's Landlock can stand in for bubblewrap was measured on 2026-11-27 on the same machine, on the host and in the app's own sandbox ([D9 results](experiments/d9/results.md)). One kernel, 7.0, Landlock ABI 8.
+
+| Question | Answer |
+| --- | --- |
+| Can it keep a command off the session bus? | **No.** ABI 8 has no right for connecting to a Unix socket by path. A Landlocked command connected to the bus and made a call in both places, under every ruleset. |
+| So can a command leave? | **Yes.** On the host `systemd-run --user` ran a command outside. In the Flatpak the Flatpak portal started a process with no Landlock, which wrote outside the folder. |
+| What does it stop? | Writes outside the working folder, reads of Tureen's data and `~/.ssh`, TCP out and to the host's loopback, abstract sockets, signals to Tureen, reading Tureen's environment and memory. Not UDP (DNS works), not any socket by path (Wayland, the accessibility bus, PipeWire, the keyring), not a hard link made before the run. |
+| `.git` read-only inside a writable folder? | Only by giving each top-level entry its own rule, which freezes the top level: no new, renamed or deleted file there, so compilers, venvs and save-by-rename fail. A ruleset built from a folder's entries must not follow symbolic links, or a rule lands outside. |
+| Can a refusal be recognised? | Not by its text: `Permission denied`, the same as any missing permission. Tureen can check whether the path lies outside the ruleset. |
+| What does it cost? | About 4 ms for the calls. A launcher in Python costs 85 ms, nearly all of it Python starting; a small launcher is near 35 ms. |
+| Can it be stopped? | It has no PID namespace, so a `setsid` child survives killing the group. Tureen's runner as a child subreaper, killing each orphan, left nothing; so did a scope from `systemd-run --user --scope` on the host. |
+| Does it stack with bubblewrap? | Inside bwrap, yes. bwrap started by a Landlocked process fails. |
+
+So Landlock is not containment on this kernel, in either place: not for file-chooser folders in the Flatpak, and not where bubblewrap can't start. "Ask by rule" stays the fallback. Landlock may still be worth running beneath it, as a seat belt for an approved command that is careless rather than hostile, described as such and never as a sandbox; that is C37. The approval card for it would have to say: "limited, not contained … it can still talk to other programs in your session, and through them it could do anything you can." A kernel with ABI 9 (a right for Unix sockets by path, reported for Linux 7.1) would reopen the question.
 
 ### Commands
 
@@ -307,10 +324,10 @@ The Flatpak has network, display and GPU access and nothing more: no files outsi
 
 | Option | How | For | Against |
 | --- | --- | --- | --- |
-| **1. Portals, and host access the user turns on** | The manifest stays as it is. Folders are granted by picking them in the file chooser. Commands run inside the sandbox unless the user has run `flatpak override --user --talk-name=org.freedesktop.Flatpak io.github.jackrabbithanna.Tureen`, after which `shell` uses `flatpak-spawn --host`. Tureen detects which case it is in and says so. | The published Flatpak stays acceptable to Flathub. Nothing is opened that the user didn't open. | A terminal command before the main feature works. Granted folders appear under `/run/user/…/doc/…`, not at their real paths, which confuses models and users. Two behaviours to explain and test. |
+| **1. Portals, and host access the user turns on** | The manifest stays as it is. Folders are granted by picking them in the file chooser. Commands run inside the sandbox unless the user has run `flatpak override --user --talk-name=org.freedesktop.Flatpak io.github.jackrabbithanna.Tureen`, after which `shell` uses `flatpak-spawn --host`. Tureen detects which case it is in and says so. | The published Flatpak stays acceptable to Flathub. Nothing is opened that the user didn't open. | A terminal command before the main feature works. Granted folders appear under `/run/user/…/doc/…`, not at their real paths, which confuses models and users; the real path can be looked up (D8). Two behaviours to explain and test. Once granted, host access is Tureen's, not only its commands'. |
 | **2. The manifest grants host access** | `--talk-name=org.freedesktop.Flatpak` and `--filesystem=home` (or `host`) in `finish-args`. | Behaves like the Meson install. Nothing to set up. | The sandbox is then in name only, for every user, whether or not they use the agent. Software centres mark such apps as unsafe, and Flathub asks for a justification. |
 | **3. Sandbox only** | The agent works on granted folders with the commands in the sandbox, and never leaves. | The safest, and easy to explain. | No compilers, package managers or project tools. Stdio MCP servers can't be started either. For most real tasks the agent can read and edit but not build or test. |
-| **4. Commands in a container or sandbox** | `shell` runs in bubblewrap (light, the host's own tools, what Codex does) or in a podman or toolbox container (heavier, its own tools) with the working folder mounted. See [Containment and approval](#containment-and-approval). | A real boundary, in any build: this is as useful to the Meson install as to the Flatpak. | From inside the Flatpak neither can be started directly; it needs option 1 or 2, or an inner sandbox through `flatpak-spawn --sandbox` if that proves enough. Podman needs installing and setting up. |
+| **4. Commands in a container or sandbox** | `shell` runs in bubblewrap (light, the host's own tools, what Codex does) or in a podman or toolbox container (heavier, its own tools) with the working folder mounted. See [Containment and approval](#containment-and-approval). | A real boundary, in any build: this is as useful to the Meson install as to the Flatpak. | From inside the Flatpak neither can be started directly. With option 1 or 2 the host's bubblewrap works through `flatpak-spawn --host` (D8); without them, the inner sandbox through `flatpak-spawn --sandbox` (D3). Podman needs installing and setting up. |
 | **5. Say so by packaging** | The Flatpak offers what works in a sandbox; the agent's `shell` and stdio MCP servers are features of a native package. | Honest and no extra code. | Flatpak users get less, and native packages must exist for the distributions that matter. |
 | **6. Commands over SSH** | `shell` runs on a machine the user names, through `ssh`. Alpaca offers this. | Needs no host permission. Also useful outside the Flatpak, for working on another machine. | File tools would have to go over SSH too, or the agent edits one machine and runs on another. Keys and host checking inside the sandbox. |
 
@@ -338,7 +355,29 @@ Four things change in the plan:
 
 The command line, the refusal table and the start-up check, with a sentence for each cause of failure, are in the results. What an agent can usefully do in the Flatpak with nothing but the runtime: shell pipelines over files, Python scripts, checking and converting data. What it can't: git, building, installing packages, anything installed on the host.
 
-Provisional: **option 1** for the published Flatpak, and **option 4** as a setting in every build for anyone who wants containment. D3 adds a step between them: a folder grant gives contained commands in the Flatpak without host access. These are to be discussed, and how the options combine is set out in [Decisions: Containment and the Flatpak](decisions/containment-and-flatpak.md#cf5-the-flatpak-as-a-tree).
+#### What was measured with host access
+
+The host's bubblewrap, started from the Flatpak through `flatpak-spawn --host`, was measured on 2026-11-27 on the same machine, with host access given for one run (`flatpak run --talk-name=org.freedesktop.Flatpak`) ([D8 results](experiments/d8/results.md)). One machine, Flatpak 1.16.6, bubblewrap 0.11.1.
+
+| Question | Answer |
+| --- | --- |
+| Does it start? | Yes. The command runs on the host as a child of `flatpak-session-helper`, outside the Flatpak, so Ubuntu's AppArmor profile for `/usr/bin/bwrap` applies as it does natively. |
+| Is it a boundary? | **The same as native.** Every check of D2's recommended profile gave the same result started natively and through `--host`. The session bus, the Flatpak portal and `org.freedesktop.Flatpak` (the service that runs host commands) are out of reach inside, so a contained command can't start an uncontained one. Tureen's data folder is hidden with the home folder. |
+| Can it be given the user's folder? | **Yes, including one picked in the file chooser.** The Documents portal's `GetHostPaths`, or the folder's `user.document-portal.host-path` attribute, gives the real path from inside the Flatpak. Bound at that path the folder is writable, `.git` is protected, git works, and Tureen sees every change at once through its own portal path. Binding the portal path itself works but breaks git. |
+| What can run? | The host's programs: git, the compiler, the user's Python. |
+| What does it cost? | 19 ms a command: about 10 ms for the trip through the helper on top of bubblewrap's 9. |
+| Can it be stopped? | Yes, simply. Any signal that reaches the outer bwrap ends everything, because of `--unshare-pid` and `--die-with-parent`. Tureen calls `HostCommand` itself through Gio with the watch-bus flag, so the command ends when Tureen does; stops with `HostCommandSignal`; waits for `HostCommandExited`; and keeps the time limit on the host side (`timeout -s KILL LIMIT bwrap …`), where the command can't reach it. Without the watch-bus flag, killing `flatpak-spawn` or Tureen leaves everything running. |
+
+Four things change in the plan:
+
+- **Option 1 can be contained.** With host access, the host-access branch need not be "ask by rule": commands run in the host's bubblewrap with D2's profile and the host's tools, in exactly the folder the user picked. It is the only route found that contains commands in a file-chooser folder.
+- **Only the commands are contained, not Tureen.** After the grant, Tureen itself, and anything that can make it call `HostCommand` without the wrapper, has the whole host. Containment is then a rule Tureen keeps, not a limit the system puts on Tureen. The folder grant of D3 is the opposite trade: Flatpak confines Tureen too, but the tools are few and file-chooser folders can't be used. The guard on Tureen's side is narrow code: one function calls `HostCommand` and always builds the bwrap argv, and the only way past it is the approved "run outside".
+- **Uncontained host commands can't be stopped completely.** None of nine ways tried ended every process; a leftover can hold the output pipe open for ever. And D3's kill-everything step, run once outside a PID namespace by mistake, killed every process the user owned and ended the desktop session. "Ask by rule" on the host needs a cgroup (`systemd-run --user --scope`), not yet tried.
+- **The environment is the helper's, not Tureen's.** A host command gets the session's 54 variables and none of the app's 94. `--clear-env` works with `--host`. It is cleared anyway, to a short fixed list.
+
+Paths are the host's: Tureen must translate a file-chooser folder's portal path to its real path before the start-up check, in tool arguments and in output. A folder the app was never given can be worked on through host commands only; Tureen's own file tools can't see it.
+
+Provisional: **option 1** for the published Flatpak, and **option 4** as a setting in every build for anyone who wants containment. D3 adds a step between them: a folder grant gives contained commands in the Flatpak without host access. D8 makes option 1 itself contained: with host access, commands run in the host's bubblewrap, as on a native install. D9 rules out Landlock for a user who grants nothing: in the app's own sandbox it restricts a command but doesn't contain it, since the command still reaches the portal through the bus. So the two steps are a choice of whom the user trusts (Flatpak, with a granted folder and the runtime's tools; or Tureen, with the host and its tools), not of contained or not. These are to be discussed, and how the options combine is set out in [Decisions: Containment and the Flatpak](decisions/containment-and-flatpak.md#cf5-the-flatpak-as-a-tree).
 
 **For development**, whatever is chosen: the permission can be given to one run with `flatpak run --talk-name=org.freedesktop.Flatpak --filesystem=home io.github.jackrabbithanna.Tureen`, with no change to the manifest. The headless test build has no host access, so tests of `shell` there run commands inside the sandbox.
 
@@ -360,7 +399,9 @@ Phase 1 needs steps 1, 2 and 4 of the [build order](architecture.md#build-order)
 - **Version control.** Should the agent refuse to edit a folder with uncommitted changes unless told to, so that revert is always possible with git?
 - **Git inside the sandbox.** Is all of `.git` read-only, so every commit, add and checkout asks to run outside, or only `.git/hooks` and `.git/config`? The first is Codex's and is simple to state. The second is far fewer prompts and needs a careful list of what in `.git` can make something run later.
 - **The home folder.** Hidden by default in the sandbox, with folders bound back for the tools a project needs. Who works out which folders: the user, per working folder, or Tureen from `PATH`?
-- **Hard links.** Bind each file with more than one link read-only before a run, or warn and let the user decide? A pnpm project may have tens of thousands.
+- **Hard links.** Binding each file with more than one link read-only works (D8). Is it done always, or does Tureen warn and let the user decide? A pnpm project may have tens of thousands, none of which a command could then change. Its cost there is not measured.
+- **Uncontained commands on the host.** In "ask by rule", natively or with host access, nothing tried stops a command and everything it started (D8). Run each in a scope from `systemd-run --user --scope` and stop the scope, or make the runner a child subreaper and kill each orphan? D9 found both left nothing; the scope needs the session bus, the subreaper works in the Flatpak too.
+- **Landlock beneath "ask by rule".** Apply it to every uncontained command as a seat belt, or keep the modes simple? It doesn't contain (D9), so it can't reduce what is asked. See C37.
 - **The Flatpak's commands.** A workspace inside Tureen's data folder, folders granted with `flatpak override --filesystem=`, or both? Is git shipped in the Flatpak? See [CF7](decisions/containment-and-flatpak.md#cf7-what-the-flatpak-offers-for-commands).
 - **Other systems.** Containment is measured on Ubuntu 26.04 only. Which other distributions are checked before it is relied on, and is a snap of Tureen among them?
 - **Which Flatpak option, and which [build or reuse](#build-or-reuse) option.** See [Containment and the Flatpak](decisions/containment-and-flatpak.md) and [Agent engine, build or reuse](decisions/agent-engine-build-or-reuse.md).

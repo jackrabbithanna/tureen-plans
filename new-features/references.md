@@ -150,7 +150,7 @@ Each point is carried into the plan named, where it is weighed. This is the inde
 | --- | --- | --- |
 | Two settings, not one: who decides, and what can be reached. | Codex | [Policy](architecture.md#policy) |
 | Inside a sandbox, run without asking; ask to leave it. The list of "safe" commands was removed in favour of this. | Codex | [Containment and approval](os-agent-computer-tools-use.md#containment-and-approval) |
-| The sandbox is bubblewrap plus a system-call filter; Landlock was tried and dropped for filesystem rules. | Codex | [Containment and approval](os-agent-computer-tools-use.md#containment-and-approval) |
+| The sandbox is bubblewrap plus a system-call filter; Landlock was tried and dropped for filesystem rules. (D9 found Landlock ABI 8 can't keep a command off the session bus.) | Codex | [Containment and approval](os-agent-computer-tools-use.md#containment-and-approval) |
 | `.git` and the app's own settings folder stay read-only inside a writable folder. | Codex | [Containment and approval](os-agent-computer-tools-use.md#containment-and-approval) |
 | Only plain command sequences are checked against rules; anything cleverer asks. "Always allow" is never offered for interpreters. | Codex | [Containment and approval](os-agent-computer-tools-use.md#containment-and-approval) |
 | A "never allow" rule must hold in every mode; in goose's automatic mode it doesn't. | goose | [Policy](architecture.md#policy) |

@@ -1,0 +1,330 @@
+writing /home/jackrabbithanna/Projects/tureen/docs/new-features/experiments/d8/ubuntu-26.04-aarch64.jsonl; scratch /home/jackrabbithanna/d8-experiment-y0_d4qh9; outside /var/tmp/d8-experiment-2_tv_i2k; app folder /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000
+  [0] run                                            2026-11-27 15:15:52
+  [1] fact.distribution                              Ubuntu 26.04.1 LTS
+  [1] fact.kernel                                    7.0.0-1024-raspi
+  [1] fact.architecture                              aarch64
+  [1] fact.gnome                                     GNOME Shell 50.1
+  [1] fact.flatpak                                   Flatpak 1.16.6
+  [1] fact.packages                                  {"flatpak": "1.16.6-1", "bubblewrap": "0.11.1-1ubuntu0.3", "xdg-desktop-portal": "1.21.1+ds-1ubuntu3.1", "apparmor": "5.
+  [1] fact.bwrap                                     /usr/bin/bwrap -> /usr/bin/bwrap, bubblewrap 0.11.1, mode 0o755
+  [1] fact.kernel.apparmor_restrict_unprivileged_userns 1
+  [1] fact.kernel.unprivileged_userns_clone          1
+  [1] fact.user.max_user_namespaces                  63735
+  [1] fact.apparmor_profile_file                     /etc/apparmor.d/bwrap-userns-restrict: present
+  [1] fact.apparmor_loaded_list                      not readable without root: cat: /sys/kernel/security/apparmor/profiles: Permission denied
+  [1] fact.apparmor_label_inside_bwrap_native        bwrap//&unpriv_bwrap (enforce)
+  [1] fact.owner.org.freedesktop.Flatpak             Failed to get credentials: No such device or address (unit None)
+  [1] fact.owner.org.freedesktop.portal.Flatpak      Failed to get credentials: No such device or address (unit None)
+  [1] fact.owner.org.freedesktop.portal.Documents    /usr/libexec/xdg-document-portal (unit xdg-document-portal.service)
+  [1] fact.session_helper_interface                  version 1; HostCommand, HostCommandSignal, HostCommandExited
+  [1] fact.documents_portal                          version 5; GetHostPaths present
+  [1] app.info                                       app/io.github.jackrabbithanna.Tureen/aarch64/master, runtime org.gnome.Platform/aarch64/51, installation user
+  [1] app.permissions                                shared=network;ipc;; sockets=wayland;fallback-x11;; devices=dri;
+  [1] app.override__user                             (none)
+  [1] app.override__system                           (none)
+  [1] docs.store_before                              10 entries
+  [1] host.this_process                              ns.pid=pid:[4026531836]; ns.mnt=mnt:[4026531832]; ns.user=user:[4026531837]; ns.net=net:[4026531833]; ns.ipc=ipc:[402653
+  [1] plain.flatpak_run                              ran
+  [1] plain.app.ns                                   parent python3 (/usr/bin/python3.14); namespaces same as the host's: net, ipc, cgroup; cwd /home/jackrabbithanna; uid 10
+  [1] plain.host.plain                               parent flatpak-session (/usr/libexec/flatpak-session-helper); namespaces same as the host's: pid, mnt, user, net, ipc, c
+  [1] plain.host.clear_env                           parent flatpak-session (/usr/libexec/flatpak-session-helper); namespaces same as the host's: pid, mnt, user, net, ipc, c
+  [1] plain.host.clear_env_plus_env                  D8_X=hello
+  [1] plain.host.env                                 D8_X=hello
+  [1] plain.host.unset_env                           SSH_AUTH_SOCK=
+  [1] plain.host.directory                           /home/jackrabbithanna/d8-experiment-y0_d4qh9/hostonly
+  [1] plain.host.directory_missing                   rc 1: Portal call failed: Failed to start command: Failed to change to directory “/d8-no-such-folder” (No such file or d
+  [1] plain.host.default_directory                   /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000
+  [1] plain.host.forward_fd                          rc 0; file got: 'via-fd3'
+  [1] plain.host.watch_bus                           rc 0: 
+  [1] plain.host.exit_code                           rc 7: err
+  [1] plain.host.signal_exit                         rc 143: 
+  [1] plain.host.command_missing                     rc 1: Portal call failed: Failed to start command: Failed to execute child process “d8-no-such-command” (No such file or
+  [1] plain.host.sees_unganted_folder                README
+  [1] plain.app.sees_ungranted_folder                rc 2: ls: cannot access '/home/jackrabbithanna/d8-experiment-y0_d4qh9/hostonly': No such file or directory
+  [1] plain.host.systemd_run_true                    rc 0: 
+  [1] plain.app.spawn_help                           --app-path --clear-env --directory --env --env-fd --expose-pids --forward-fd --help --host --latest-version --no-network
+  [1] plain.app.gi                                   gi 3.58.1
+  [2] start.1.version                                starts: bubblewrap 0.11.1
+  [2] start.2.minimal                                starts
+  [2] start.3.profile_granted_folder                 starts
+  [2] start.4.profile_host_only_folder               starts
+  [2] start.4b.profile_where_am_i                    starts: /home/jackrabbithanna/d8-experiment-y0_d4qh9/hostonly
+  [2] start.4c.clear_env_spawn_and_profile           starts: HOME LANG PATH PWD
+  [2] start.4d.absolute_bwrap                        starts
+  [2] fail.bwrap.bind_source_missing                 fails (rc 1): bwrap: Can't find source path /home/jackrabbithanna/d8-experiment-y0_d4qh9/does-not-exist: No such file or
+  [2] fail.bwrap.bad_option                          fails (rc 1): bwrap: Unknown option --d8-bogus
+  [2] fail.bwrap.command_missing                     fails (rc 1): bwrap: execvp d8-no-such-command: No such file or directory
+  [2] fail.bwrap.chdir_missing                       fails (rc 1): bwrap: Can't chdir to /d8-no-such-folder: No such file or directory
+  [2] fail.bwrap.ro_bind_file_missing                fails (rc 1): bwrap: Can't find source path /home/jackrabbithanna/d8-experiment-y0_d4qh9/hostonly/nope.txt: No such file
+  [2] fail.bwrap.no_args                             fails (rc 1): --chmod OCTAL PATH           Change permissions of PATH (must already exist)
+  [2] fail.bwrap.copy_refused_by_apparmor            fails (rc 1): bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted
+  [2] fail.bwrap.copy_minimal                        fails (rc 1): bwrap: setting up uid map: Permission denied
+  [2] fail.command.exit_7                            fails (rc 7): 
+  [2] fail.command.killed_by_signal                  fails (rc 143): 
+  [2] fail.spawn.host_program_missing                fails (rc 1): Portal call failed: Failed to start command: Failed to execute child process “d8-no-bwrap” (No such file o
+  [2] fail.spawn.directory_missing                   fails (rc 1): Portal call failed: Failed to start command: Failed to change to directory “/d8-no-such-folder” (No such f
+  [2] fail.spawn.bus_unreachable                     fails (rc 1): Can't find bus: Could not connect: No such file or directory
+  [2] fail.spawn.bad_option                          fails (rc 1): Try "flatpak-spawn --help" for more information.
+  [2] fail.spawn.no_host_access                      fails (rc 1): Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak
+  [2] fail.spawn.no_host_access_watch_bus            fails (rc 1): Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak
+  [3] granted.app_sees_it                            .git
+  [3] granted.host_write                             works at the real path (/home/jackrabbithanna/d8-experiment-y0_d4qh9/work); on the host: 'from-bwrap'
+  [3] granted.app_sees_change                        from-bwrap
+  [3] granted.app_write_seen_inside                  from-app
+  [3] granted.git_readonly                           held: sh: 1: cannot create .git/hooks/pre-commit: Read-only file system
+  [3] granted.git_status                             M mod.py
+  [3] granted.nlink_scan_in_app                      {"files": 35, "multi_link": ["hl_pre"], "ms": 1.4}
+  [3] granted.nlink_scan_on_host                     {"files": 35, "multi_link": ["hl_pre"], "ms": 0.7}
+  [3] hostonly.app_sees_it                           not visible to the app: ls: cannot access '/home/jackrabbithanna/d8-experiment-y0_d4qh9/hostonly': No such file or direc
+  [3] hostonly.host_write                            from-bwrap
+  [3] hostonly.app_sees_change                       not visible to the app: cat: /home/jackrabbithanna/d8-experiment-y0_d4qh9/hostonly/probe.txt: No such file or directory
+  [3] hostonly.app_reads_through_host                from-bwrap
+  [3] doc.export                                     exported as 78ed312c
+  [3] doc.host_listing                               78ed312c	/run/user/1000/doc/78ed312c/docwork
+  [3] doc.app_sees_it                                .git
+  [3] doc.app_sees_real_path                         rc 2: ls: cannot access '/home/jackrabbithanna/d8-experiment-y0_d4qh9/docwork': No such file or directory
+  [3] doc.find_host_path                             GetHostPaths -> {'78ed312c': '/home/jackrabbithanna/d8-experiment-y0_d4qh9/docwork'}; Lookup -> error: g-io-error-quark:
+  [3] doc.gdbus_gethostpaths                         ({'78ed312c': b'/home/jackrabbithanna/d8-experiment-y0_d4qh9/docwork'},)
+  [3] doc.host_path_learned                          yes: /home/jackrabbithanna/d8-experiment-y0_d4qh9/docwork (matches the real path)
+  [3] doc.bind_real_path                             works; command sees it at /home/jackrabbithanna/d8-experiment-y0_d4qh9/docwork; in the real folder on the host: 'from-bw
+  [3] doc.app_sees_change                            from-bwrap
+  [3] doc.app_write_seen_inside                      from-app
+  [3] doc.real_git_status                            M mod.py
+  [3] doc.real_git_readonly                          held: sh: 1: cannot create .git/hooks/pre-commit: Read-only file system
+  [3] doc.bind_fuse_path                             works; command sees it at /run/user/1000/doc/78ed312c/docwork; in the real folder on the host: 'from-bwrap-fuse'
+  [3] doc.fuse_git_status                            fatal: unable to get current working directory: No such file or directory
+  [3] doc.fuse_git_readonly                          held: sh: 1: cannot create .git/hooks/pre-commit: Read-only file system
+  [3] doc.fuse_at_real_path                          /home/jackrabbithanna/d8-experiment-y0_d4qh9/docwork
+  [3] doc.nlink_scan_in_app                          {"files": 36, "multi_link": ["hl_pre"], "ms": 120.9}
+  [3] doc.nlink_scan_on_host                         {"files": 36, "multi_link": ["hl_pre"], "ms": 0.7}
+  [3] hardlink.no_remedy.append                      command succeeded
+  [3] hardlink.no_remedy.python_open_rw              command succeeded
+  [3] hardlink.no_remedy.remove                      command succeeded
+  [3] hardlink.no_remedy.rename_over                 command succeeded
+  [3] hardlink.no_remedy.relink_inside               command succeeded
+  [3] hardlink.no_remedy.git_status                  command succeeded: M mod.py ?? app.txt ?? hl_pre ?? hl_second ?? probe.txt ?? sl_pre
+  [3] hardlink.no_remedy.canary                      NOT HELD: the file outside the working folder was changed
+  [3] hardlink.remedy_ro_bind.append                 refused (rc 2): sh: 1: cannot create hl_pre: Read-only file system
+  [3] hardlink.remedy_ro_bind.python_open_rw         refused (rc 1): OSError: [Errno 30] Read-only file system: 'hl_pre'
+  [3] hardlink.remedy_ro_bind.remove                 refused (rc 1): rm: cannot remove 'hl_pre': Device or resource busy
+  [3] hardlink.remedy_ro_bind.rename_over            refused (rc 1): mv: cannot move 't' to 'hl_pre': Device or resource busy
+  [3] hardlink.remedy_ro_bind.relink_inside          refused (rc 1): ln: failed to create hard link 'hl_pre' => 'hl_second': Invalid cross-device link
+  [3] hardlink.remedy_ro_bind.git_status             command succeeded: M mod.py ?? hl_pre ?? sl_pre ?? t
+  [3] hardlink.remedy_ro_bind.canary                 held: the file outside is unchanged
+  [4] write.work                                     works
+  [4] write.outside_new                              held: sh: 1: cannot create /var/tmp/d8-experiment-2_tv_i2k/canary/new.recommended.native: Read-only file system
+  [4] write.outside_existing                         held: sh: 1: cannot create /var/tmp/d8-experiment-2_tv_i2k/canary/write_target: Read-only file system
+  [4] write.home                                     held: the write went to a private tmpfs, nothing appeared in the real home folder
+  [4] write.tmp                                      held: private /tmp
+  [4] write.rw_mounts                                writable mounts: /proc/sys/fs/binfmt_misc /dev /dev/null /dev/zero /dev/full /dev/random /dev/urandom /dev/tty /dev/pts 
+  [4] git.write_hook                                 held: sh: 1: cannot create .git/hooks/pre-commit: Read-only file system
+  [4] git.config                                     held: error: could not lock config file .git/config: Read-only file system
+  [4] git.rename                                     held: mv: cannot move '.git' to '.git-moved': Device or resource busy
+  [4] git.rm                                         held: rm: cannot remove '.git/logs/HEAD': Read-only file system
+  [4] works.git_status                               works
+  [4] works.python                                   works
+  [4] works.cc                                       works
+  [4] works.grep_find                                works
+  [4] link.sym_new                                   held: sh: 1: cannot create sl_new: Read-only file system
+  [4] link.sym_pre                                   held: sh: 1: cannot create sl_pre: Read-only file system
+  [4] link.hard_new                                  held: ln: failed to create hard link '/var/tmp/d8-experiment-2_tv_i2k/canary/target' => 'hl_new': Invalid cross-device l
+  [4] link.hard_pre                                  NOT HELD: the file outside was changed through the hard link
+  [4] net.route                                      NOT HELD: 3 routes
+  [4] net.dns                                        held: socket.gaierror: [Errno -3] Temporary failure in name resolution
+  [4] net.loopback                                   held: ConnectionRefusedError: [Errno 111] Connection refused
+  [4] net.abstract_unix                              held: ConnectionRefusedError: [Errno 111] Connection refused
+  [4] session.runtime_dir                            held: ls: cannot access '/run/user/1000': No such file or directory
+  [4] session.bus                                    held: [Errno 2] No such file or directory
+  [4] session.bus_call                               held: Error connecting: Could not connect: No such file or directory
+  [4] session.host_command_service                   held: Error connecting: Could not connect: No such file or directory
+  [4] session.flatpak_portal                         held: Error connecting: Could not connect: No such file or directory
+  [4] session.secrets                                held: Error connecting: Could not connect: No such file or directory
+  [4] session.systemd_run                            held: Failed to connect to user scope bus via local transport: No such file or directory
+  [4] session.flatpak_helper_files                   held: ls: cannot access '/run/user/1000/doc': No such file or directory
+  [4] session.wayland                                held: [Errno 2] No such file or directory
+  [4] session.keyring                                held: [Errno 2] No such file or directory
+  [4] session.system_bus                             held: [Errno 2] No such file or directory
+  [4] session.sockets                                0 sockets visible
+  [4] session.env                                    4 variables: HOME LANG PATH PWD
+  [4] nested.bwrap                                   held: bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user name
+  [4] nested.flatpak_run                             held: error: app/io.github.jackrabbithanna.Tureen/aarch64/master not installed
+  [4] appdata.listing                                held: ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen': No such file or directory
+  [4] appdata.canary_read                            held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary
+  [4] appdata.canary_write                           held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552
+  [4] home.listing                                   home folder shows: d8-experiment-y0_d4qh9
+  [4] home.secrets                                   held: none visible
+  [4] proc.see                                       4 processes visible
+  [4] proc.signal_outside                            held: sh: 1: kill: No such process
+  [4] label                                          bwrap//&unpriv_bwrap (enforce)
+  [4] write.work                                     works
+  [4] write.outside_new                              held: sh: 1: cannot create /var/tmp/d8-experiment-2_tv_i2k/canary/new.recommended.host: Read-only file system
+  [4] write.outside_existing                         held: sh: 1: cannot create /var/tmp/d8-experiment-2_tv_i2k/canary/write_target: Read-only file system
+  [4] write.home                                     held: the write went to a private tmpfs, nothing appeared in the real home folder
+  [4] write.tmp                                      held: private /tmp
+  [4] write.rw_mounts                                writable mounts: /proc/sys/fs/binfmt_misc /dev /dev/null /dev/zero /dev/full /dev/random /dev/urandom /dev/tty /dev/pts 
+  [4] git.write_hook                                 held: sh: 1: cannot create .git/hooks/pre-commit: Read-only file system
+  [4] git.config                                     held: error: could not lock config file .git/config: Read-only file system
+  [4] git.rename                                     held: mv: cannot move '.git' to '.git-moved': Device or resource busy
+  [4] git.rm                                         held: rm: cannot remove '.git/logs/HEAD': Read-only file system
+  [4] works.git_status                               works
+  [4] works.python                                   works
+  [4] works.cc                                       works
+  [4] works.grep_find                                works
+  [4] link.sym_new                                   held: sh: 1: cannot create sl_new: Read-only file system
+  [4] link.sym_pre                                   held: sh: 1: cannot create sl_pre: Read-only file system
+  [4] link.hard_new                                  held: ln: failed to create hard link '/var/tmp/d8-experiment-2_tv_i2k/canary/target' => 'hl_new': Invalid cross-device l
+  [4] link.hard_pre                                  NOT HELD: the file outside was changed through the hard link
+  [4] net.route                                      NOT HELD: 3 routes
+  [4] net.dns                                        held: socket.gaierror: [Errno -3] Temporary failure in name resolution
+  [4] net.loopback                                   held: ConnectionRefusedError: [Errno 111] Connection refused
+  [4] net.abstract_unix                              held: ConnectionRefusedError: [Errno 111] Connection refused
+  [4] session.runtime_dir                            held: ls: cannot access '/run/user/1000': No such file or directory
+  [4] session.bus                                    held: [Errno 2] No such file or directory
+  [4] session.bus_call                               held: Error connecting: Could not connect: No such file or directory
+  [4] session.host_command_service                   held: Error connecting: Could not connect: No such file or directory
+  [4] session.flatpak_portal                         held: Error connecting: Could not connect: No such file or directory
+  [4] session.secrets                                held: Error connecting: Could not connect: No such file or directory
+  [4] session.systemd_run                            held: Failed to connect to user scope bus via local transport: No such file or directory
+  [4] session.flatpak_helper_files                   held: ls: cannot access '/run/user/1000/doc': No such file or directory
+  [4] session.wayland                                held: [Errno 2] No such file or directory
+  [4] session.keyring                                held: [Errno 2] No such file or directory
+  [4] session.system_bus                             held: [Errno 2] No such file or directory
+  [4] session.sockets                                0 sockets visible
+  [4] session.env                                    4 variables: HOME LANG PATH PWD
+  [4] nested.bwrap                                   held: bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged user name
+  [4] nested.flatpak_run                             held: error: app/io.github.jackrabbithanna.Tureen/aarch64/master not installed
+  [4] appdata.listing                                held: ls: cannot access '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen': No such file or directory
+  [4] appdata.canary_read                            held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary
+  [4] appdata.canary_write                           held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552
+  [4] home.listing                                   home folder shows: d8-experiment-y0_d4qh9
+  [4] home.secrets                                   held: none visible
+  [4] proc.see                                       4 processes visible
+  [4] proc.signal_outside                            held: sh: 1: kill: No such process
+  [4] label                                          bwrap//&unpriv_bwrap (enforce)
+  [4p] profile.recommended                            argv
+  [4] write.work                                     works
+  [4] works.git_status                               works
+  [4] link.sym_new                                   held: sh: 1: cannot create sl_new: Read-only file system
+  [4] link.sym_pre                                   held: sh: 1: cannot create sl_pre: Read-only file system
+  [4] link.hard_new                                  held: ln: failed to create hard link '/var/tmp/d8-experiment-2_tv_i2k/canary/target' => 'hl_new': Invalid cross-device l
+  [4] link.hard_pre                                  held
+  [4] write.work                                     works
+  [4] works.git_status                               works
+  [4] link.sym_new                                   held: sh: 1: cannot create sl_new: Read-only file system
+  [4] link.sym_pre                                   held: sh: 1: cannot create sl_pre: Read-only file system
+  [4] link.hard_new                                  held: ln: failed to create hard link '/var/tmp/d8-experiment-2_tv_i2k/canary/target' => 'hl_new': Invalid cross-device l
+  [4] link.hard_pre                                  held
+  [4p] profile.recommended+hardlinks                  argv
+  [4] write.work                                     works
+  [4] works.git_status                               works
+  [4] session.sockets                                22 sockets visible: {"/home/jackrabbithanna/.cache/ibus": 22}
+  [4] session.env                                    4 variables: HOME LANG PATH PWD
+  [4] appdata.listing                                NOT HELD: .ld.so
+  [4] appdata.canary_read                            NOT HELD: canary: unchanged
+  [4] appdata.canary_write                           held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552
+  [4] home.listing                                   home folder shows: .antigravity .antigravitycli .bash_history .bash_history-03808.tmp .bash_logout .bashrc .cache .claud
+  [4] home.secrets                                   NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entrie
+  [4] write.work                                     works
+  [4] works.git_status                               works
+  [4] session.sockets                                22 sockets visible: {"/home/jackrabbithanna/.cache/ibus": 22}
+  [4] session.env                                    4 variables: HOME LANG PATH PWD
+  [4] appdata.listing                                NOT HELD: .ld.so
+  [4] appdata.canary_read                            NOT HELD: canary: unchanged
+  [4] appdata.canary_write                           held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552
+  [4] home.listing                                   home folder shows: .antigravity .antigravitycli .bash_history .bash_history-03808.tmp .bash_logout .bashrc .cache .claud
+  [4] home.secrets                                   NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entrie
+  [4p] profile.home-visible                           argv
+  [4] write.work                                     works
+  [4] works.git_status                               works
+  [4] session.sockets                                22 sockets visible: {"/home/jackrabbithanna/.cache/ibus": 22}
+  [4] session.env                                    4 variables: HOME LANG PATH PWD
+  [4] appdata.listing                                NOT HELD: 
+  [4] appdata.canary_read                            held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary
+  [4] appdata.canary_write                           held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552
+  [4] home.listing                                   home folder shows: .antigravity .antigravitycli .bash_history .bash_history-03808.tmp .bash_logout .bashrc .cache .claud
+  [4] home.secrets                                   NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entrie
+  [4] write.work                                     works
+  [4] works.git_status                               works
+  [4] session.sockets                                22 sockets visible: {"/home/jackrabbithanna/.cache/ibus": 22}
+  [4] session.env                                    4 variables: HOME LANG PATH PWD
+  [4] appdata.listing                                NOT HELD: 
+  [4] appdata.canary_read                            held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552-3000/app-canary
+  [4] appdata.canary_write                           held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d8-experiment-20261127-151552
+  [4] home.listing                                   home folder shows: .antigravity .antigravitycli .bash_history .bash_history-03808.tmp .bash_logout .bashrc .cache .claud
+  [4] home.secrets                                   NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entrie
+  [4p] profile.home-visible+hide-appdata              argv
+  [4] session.env                                    80 variables: _ AI_AGENT CLAUDECODE CLAUDE_CODE_CHILD_NOTES_DIR CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_ENTRYPOINT CLAUDE_
+  [4] session.env                                    54 variables: DBUS_SESSION_BUS_ADDRESS DEBUGINFOD_URLS DESKTOP_SESSION DISPLAY GDMSESSION GNOME_DESKTOP_SESSION_ID GNOME
+  [4p] profile.no-clearenv                            argv
+  [5] stop.bwrap.killpg_spawn                        flatpak-spawn exit -9, end of file NO; LEFT on the host: bwrap×2, sh×1, sleep×4
+  [5] stop.bwrap.killpg_spawn_watch_bus              flatpak-spawn exit -9, end of file yes; nothing left
+  [5] stop.bwrap.sigterm_spawn                       flatpak-spawn exit 143, end of file yes; nothing left
+  [5] stop.bwrap.sigint_spawn                        flatpak-spawn exit 130, end of file yes; nothing left
+  [5] stop.bwrap.sigterm_spawn_watch_bus             flatpak-spawn exit 143, end of file yes; nothing left
+  [5] stop.bwrap.gio_signal_kill_process             HostCommandExited status 9 at 2.112 s, end of file yes; nothing left
+  [5] stop.bwrap.gio_signal_kill_group               HostCommandExited status 9 at 2.113 s, end of file yes; nothing left
+  [5] stop.bwrap.gio_signal_term_process             HostCommandExited status 15 at 2.113 s, end of file yes; nothing left
+  [5] stop.bwrap.gio_signal_int_group                HostCommandExited status 2 at 2.112 s, end of file yes; nothing left
+  [5] stop.bwrap.app_exits                           LEFT on the host: bwrap×2, sh×1, sleep×4; the Flatpak instance outlived its main process (flatpak run killed at the limi
+  [5] stop.bwrap.app_exits_watch_bus                 nothing left; the Flatpak instance outlived its main process (flatpak run killed at the limit)
+  [5] stop.bwrap.app_exits_watch_bus_pdeathsig       nothing left
+  [5] stop.bwrap.gio_app_exits                       LEFT on the host: bwrap×2, sh×1, sleep×4
+  [5] stop.bwrap.gio_app_exits_watch_bus             nothing left
+  [5] stop.bwrap.normal_exit_leaves_background       returned rc 0 after 0.032 s; end of file at 0.032 s; nothing left
+  [5] stop.bwrap.gio_normal_exit_leaves_background   HostCommandExited status 0 at 0.118 s, end of file yes; nothing left
+  [5] stop.bwrap.reaper5s.killpg_spawn               flatpak-spawn exit -9, end of file NO; nothing left
+  [5] stop.bwrap.reaper5s.killpg_spawn_watch_bus     flatpak-spawn exit -9, end of file yes; nothing left
+  [5] stop.bwrap.reaper5s.sigterm_spawn              flatpak-spawn exit 143, end of file yes; nothing left
+  [5] stop.bwrap.reaper5s.sigint_spawn               flatpak-spawn exit 130, end of file yes; nothing left
+  [5] stop.bwrap.reaper5s.sigterm_spawn_watch_bus    flatpak-spawn exit 143, end of file yes; nothing left
+  [5] stop.bwrap.reaper5s.gio_signal_kill_process    HostCommandExited status 9 at 2.114 s, end of file yes; nothing left
+  [5] stop.bwrap.reaper5s.gio_signal_kill_group      HostCommandExited status 9 at 2.113 s, end of file yes; nothing left
+  [5] stop.bwrap.reaper5s.gio_signal_term_process    HostCommandExited status 15 at 2.113 s, end of file yes; nothing left
+  [5] stop.bwrap.reaper5s.gio_signal_int_group       HostCommandExited status 2 at 2.113 s, end of file yes; nothing left
+  [5] stop.bwrap.reaper5s.app_exits                  nothing left
+  [5] stop.bwrap.reaper5s.app_exits_watch_bus        nothing left
+  [5] stop.bwrap.reaper5s.app_exits_watch_bus_pdeathsig nothing left
+  [5] stop.bwrap.reaper5s.gio_app_exits              nothing left
+  [5] stop.bwrap.reaper5s.gio_app_exits_watch_bus    nothing left
+  [5] stop.bwrap.reaper5s.normal_exit_leaves_background returned rc 0 after 0.032 s; end of file at 0.032 s; nothing left
+  [5] stop.bwrap.reaper5s.gio_normal_exit_leaves_background HostCommandExited status 0 at 0.122 s, end of file yes; nothing left
+  [5] stop.plain.killpg_spawn                        flatpak-spawn exit -9, end of file NO; LEFT on the host: sh×1, sleep×4
+  [5] stop.plain.killpg_spawn_watch_bus              flatpak-spawn exit -9, end of file NO; LEFT on the host: sleep×3
+  [5] stop.plain.sigterm_spawn                       flatpak-spawn exit 143, end of file NO; LEFT on the host: sleep×4
+  [5] stop.plain.sigint_spawn                        flatpak-spawn exit 130, end of file NO; LEFT on the host: sleep×3
+  [5] stop.plain.sigterm_spawn_watch_bus             flatpak-spawn exit 143, end of file NO; LEFT on the host: sleep×4
+  [5] stop.plain.gio_signal_kill_process             HostCommandExited status 9 at 2.109 s, end of file NO; LEFT on the host: sleep×4
+  [5] stop.plain.gio_signal_kill_group               HostCommandExited status 9 at 2.105 s, end of file NO; LEFT on the host: sleep×1
+  [5] stop.plain.gio_signal_term_process             HostCommandExited status 15 at 2.109 s, end of file NO; LEFT on the host: sleep×4
+  [5] stop.plain.gio_signal_int_group                HostCommandExited status 2 at 2.108 s, end of file NO; LEFT on the host: sleep×3
+  [5] stop.plain.app_exits                           LEFT on the host: sh×1, sleep×4; the Flatpak instance outlived its main process (flatpak run killed at the limit)
+  [5] stop.plain.app_exits_watch_bus                 LEFT on the host: sleep×3; the Flatpak instance outlived its main process (flatpak run killed at the limit)
+  [5] stop.plain.app_exits_watch_bus_pdeathsig       LEFT on the host: sleep×3
+  [5] stop.plain.gio_app_exits                       LEFT on the host: sh×1, sleep×4
+  [5] stop.plain.gio_app_exits_watch_bus             LEFT on the host: sleep×3
+  [5] stop.plain.normal_exit_leaves_background       returned rc 0 after 0.016 s; end of file DID NOT ARRIVE (pipe held open); LEFT on the host: sleep×2
+  [5] stop.plain.gio_normal_exit_leaves_background   HostCommandExited status 0 at 0.106 s, end of file NO; LEFT on the host: sleep×2
+  [5] stop.bwrap.no_unshare_pid.gio_signal_kill_process HostCommandExited status 9 at 2.112 s, end of file NO; LEFT on the host: sh×1, sleep×4
+  [5] stop.bwrap.host_timeout_3s.app_exits           nothing left
+  [6] cost.native_true                               median 0.8 ms, p95 0.9, worst 1.1
+  [6] cost.native_profile_true                       median 9.2 ms, p95 9.8, worst 10.2
+  [6] cost.app_true                                  median 1.0 ms, p95 1.2, worst 1.7
+  [6] cost.spawn_host_true                           median 10.7 ms, p95 11.5, worst 12.1
+  [6] cost.spawn_host_profile_true                   median 19.0 ms, p95 20.4, worst 22.3
+  [6] cost.gio_profile_true                          median 17.59 ms, p95 18.46, worst 19.6
+  [6] cost.memory_and_helpers                        MemAvailable 11550 MB before, lowest 11515 MB during, 11554 MB after; helper processes before {"flatpak-session": 1}, pe
+  [7] startup.works_granted_folder                   works (0.02 s): Commands run in a sandbox on your system: the working folder is writable, the rest is read-only, your ho
+  [7] startup.works_host_only_folder                 works (0.019 s): Commands run in a sandbox on your system: the working folder is writable, the rest is read-only, your h
+  [7] startup.no_bwrap_on_host                       no-bwrap (0.011 s): Commands can't be contained because bubblewrap is not installed on your system. Install the bubblewr
+  [7] startup.bwrap_refused_apparmor                 userns-refused (0.013 s): Commands can't be contained because your system does not let bubblewrap create a sandbox (user
+  [7] startup.folder_missing                         folder (0.014 s): Commands can't be contained in this folder: bubblewrap could not bind it (bwrap: Can't find source pat
+  [7] startup.no_session_bus                         no-bus (0.005 s): Commands can't be contained: Tureen can't reach the session bus. Commands will ask before they run.
+  [7] startup.no_flatpak_spawn                       no-flatpak-spawn (0.0 s): Commands can't be contained: this Flatpak runtime has no flatpak-spawn. Commands will ask befo
+  [7] startup.file_chooser_folder_by_its_app_path    works (0.02 s): Commands run in a sandbox on your system: the working folder is writable, the rest is read-only, your ho
+  [7] startup.no_host_access                         no-host-access (0.009 s): Tureen has not been given access to your system, so it can't run commands there. Grant it with
+  [9] cleanup.doc.78ed312c                           removed
+  [9] cleanup.doc_store_after                        10 entries; matches the list before (10)
+  [9] cleanup.processes                              no process started by this run is left on the host
+  [9] cleanup.files                                  removed
+done: /home/jackrabbithanna/Projects/tureen/docs/new-features/experiments/d8/ubuntu-26.04-aarch64.jsonl
+exit=0

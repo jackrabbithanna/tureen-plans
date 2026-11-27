@@ -1,0 +1,15 @@
+## Hand checks, host, 2026-11-27 15:43
+
+1. A second, wider ruleset inside a narrower one (the launcher copied into the working folder so the confined command can read it):
+sh: 1: cannot create SCRATCH/canary/t: Permission denied
+   exit 2; canary: unchanged
+2. The wide ruleset alone (control: it does allow the canary):
+   exit 0; canary: unchanged x 
+3. Landlock inside D2's bubblewrap profile (launcher started by bwrap), TCP to the sandbox's own loopback and a write outside:
+inside-both
+tcp: PermissionError 13
+sh: 3: cannot create /var/tmp/d9-hand-probe: Read-only file system
+   exit 0
+4. bubblewrap started by a Landlocked process (the other order):
+bwrap: setting up uid map: Permission denied
+   exit 1

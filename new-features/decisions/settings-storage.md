@@ -92,7 +92,9 @@ Some settings are the policy: allowed models, remembered approvals, command pref
 
 - Contained: the sandbox profile keeps Tureen's settings folder read-only, and with the home folder hidden the database is not visible at all ([D2](../experiments/d2/results.md)).
 - Contained in the Flatpak's inner sandbox: Tureen's data folder, the database in it, is not visible ([D3](../experiments/d3/results.md)).
-- Not contained ("ask by rule", or a Flatpak with host access): a command runs as the user and can write to `tureen.db`. Nothing about where settings are stored prevents that.
+- Contained in the host's bubblewrap, from the Flatpak with host access: the same as natively ([D8](../experiments/d8/results.md)). D8 also found that with the home folder left visible the database is readable, so Tureen's data folder is hidden on its own, always.
+- Landlock only (D9): the database can't be read or written through the filesystem, but the command reaches the session bus and through it can start a process that can. Restricted, not protected.
+- Not contained ("ask by rule", or a Flatpak with host access and no sandbox): a command runs as the user and can write to `tureen.db`. Nothing about where settings are stored prevents that.
 
 This does not choose between the three options; all three are files the user can write. It does mean the policy tables are worth a record of how each rule arrived (by which approval card, when), so that a rule nobody approved can at least be seen. The same point is made for the approval channel in [Process model](process-model.md#pm8-the-approval-channel).
 

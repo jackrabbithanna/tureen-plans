@@ -16,7 +16,7 @@ Opened on 2026-11-27. Nothing is built yet, and nothing here is settled.
 | [Re-architecture scope](re-architecture-scope.md) | A4 | None. | The engine interface; what happens to stored messages |
 | [Settings storage](settings-storage.md) | A5, B8 | A table in the database. | An inventory of settings; the process model, for change notices |
 | [MCP: SDK or own code](mcp-sdk-or-own-code.md) | A6, A9, C16, D4, E3 | Open, leaning to own transports, perhaps on the SDK's type package. | D4, E3, and whether OAuth is wanted |
-| [Containment and the Flatpak](containment-and-flatpak.md) | A7, A8, C31 to C35, D2, D3, D8, D9 | Contain where a sandbox works, rules elsewhere; for the Flatpak, portals plus host access the user turns on, with a folder grant as a narrower step that gives contained commands. | Your choice of what the Flatpak offers; a second machine for D2 and D3 |
+| [Containment and the Flatpak](containment-and-flatpak.md) | A7, A8, C31 to C37, D2, D3, D8, D9 | Contain where a sandbox works, rules elsewhere; for the Flatpak, portals plus host access the user turns on, contained in the host's bubblewrap (D8), with a folder grant as a narrower step that also confines Tureen. | Your choice of what the Flatpak offers and whom it asks the user to trust; a second machine for D2, D3 and D8 |
 | [Sections, names and where tools run](sections-names-and-tools.md) | B1, B2, B3, C23 | None. | Your answer; the engine is the same either way |
 
 The ids are those of [Open questions before development](../open-questions-before-development.md), which stays the one list of everything unsettled.
@@ -39,14 +39,14 @@ Not given a page: the GNOME 50 check (E1) is a fact to look up, and which opport
 
  Agent engine: build or reuse (A3) ── stands alone; it decides whose layers all of the above are
 
- Containment (A7) ◄──► Flatpak (A8) ── one page; D3 is measured, the Flatpak half is now a choice
+ Containment (A7) ◄──► Flatpak (A8) ── one page; D3, D8 and D9 are measured, the Flatpak half is now a choice
 ```
 
 A suggested order for working through them, which refines step 3 of [A suggested order](../open-questions-before-development.md#a-suggested-order):
 
 1. **Agent engine.** Nearest to settled, and every other page assumes its answer.
 2. **Process model with engine interface and protocol.** One conversation. The first asks where the engine runs, the second what it speaks, and "one protocol, two hostings" makes them the same design.
-3. **Containment and the Flatpak.** D3 is written up, so nothing measured stands in the way.
+3. **Containment and the Flatpak.** D3, D8 and D9 are written up, so nothing measured stands in the way. D9 found Landlock restricts but doesn't contain, so it changes no branch; it leaves C37, whether to use it as a seat belt.
 4. **Settings storage** and **MCP: SDK or own code.** Each is nearly independent once 2 is done.
 5. **Re-architecture scope.** It sets the first piece of work, so it is decided last of the engineering questions, with the interface in hand.
 6. **Sections, names and where tools run**, whenever you like. Nothing waits on it as long as the storage design doesn't assume an answer.

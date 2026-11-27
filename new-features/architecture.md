@@ -406,13 +406,17 @@ The normal build is a Meson install that runs as an ordinary program. The Flatpa
 
 | Feature | In the Flatpak as it is |
 | --- | --- |
-| OS agent | file tools work on folders picked in the file chooser; commands can be contained only in a folder the app has been granted or its own data folder, with the runtime's commands (no git, no compiler) |
+| OS agent | file tools work on folders picked in the file chooser; without host access, commands can be contained only in a folder the app has been granted or its own data folder, with the runtime's commands (no git, no compiler); with host access, in any folder with the host's tools |
 | MCP client | cannot start stdio servers that need `npx`, `uvx` or `docker` |
 | Command line | `flatpak run io.github.jackrabbithanna.Tureen chat ...` works, but is long; an alias or wrapper is needed |
 
 The options are set out in [OS agent](os-agent-computer-tools-use.md#flatpak-options), since the agent is where they matter most.
 
 Measured ([D3 results](experiments/d3/results.md)): `flatpak-spawn --sandbox` gives a real boundary inside the Flatpak with no change to the manifest, and Tureen's own data is out of its reach. It can't be given a folder picked in the file chooser. So the Flatpak has three levels, each a step the user takes: nothing granted, a folder granted, host access granted. A command is never run in the app's own sandbox, where it could read Tureen's database.
+
+Measured ([D8 results](experiments/d8/results.md)): with host access, the host's bubblewrap can be started through `flatpak-spawn --host`, and D2's profile holds exactly as natively. It has the host's tools, costs 19 ms a command, and reaches folders picked in the file chooser through their real paths. So the third level is contained too. What differs between the second and third is who is trusted: with a folder grant Flatpak confines Tureen as well; with host access only Tureen's own code keeps commands inside the sandbox.
+
+Measured ([D9 results](experiments/d9/results.md)): Landlock is no fourth level. In the app's own sandbox it restricts a command to a file-chooser folder, but the command still reaches the session bus, and the Flatpak portal starts processes for it outside the restriction. So with nothing granted, commands can't be contained in a file-chooser folder on this kernel (Landlock ABI 8).
 
 Worked through further in [Decisions: Containment and the Flatpak](decisions/containment-and-flatpak.md).
 

@@ -1,0 +1,489 @@
+writing /home/jackrabbithanna/Projects/tureen/docs/new-features/experiments/d9/ubuntu-26.04-aarch64.jsonl; scratch /home/jackrabbithanna/d9-experiment-apu8lys0; app folder /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780
+  [0]                   run                                2026-11-27 15:39:57
+  [1]                   fact.distribution                  Ubuntu 26.04.1 LTS
+  [1]                   fact.kernel                        7.0.0-1024-raspi
+  [1]                   fact.architecture                  aarch64
+  [1]                   fact.flatpak                       Flatpak 1.16.6
+  [1]                   fact.lsm                           lockdown,capability,landlock,yama,apparmor,ima,evm
+  [1]                   fact.yama.ptrace_scope             1
+  [1]                   fact.header                        /usr/include/linux/landlock.h: present
+  [1]                   fact.syscall_numbers_in_header     landlock_create_ruleset 444 landlock_add_rule 445 landlock_restrict_self 446
+  [1]                   fact.rights                        EXECUTE (ABI 1); WRITE_FILE (ABI 1); READ_FILE (ABI 1); READ_DIR (ABI 1); REMOVE_DIR (ABI 1); REMOVE_FILE (ABI
+  [1]                   fact.scopes_and_flags              ABSTRACT_UNIX_SOCKET (ABI 6); SIGNAL (ABI 6); LOG_SAME_EXEC_OFF (ABI 7); LOG_NEW_EXEC_ON (ABI 7); LOG_SUBDOMAI
+  [1]                   fact.doc_export                    410f8f6d -> /run/user/1000/doc/410f8f6d/docwork
+  [1]                   fact.hard_links_possible           True
+  [1]                   fact.header_vs_script              the header defines exactly the rights this script knows
+  [1] host              landlock                           abi=8; errata=15; has_os_landlock=[]; kernel=7.0.0-1024-raspi; machine=aarch64; python=3.14.4; syscall_445_add
+  [1] host              baseline.exposes                   no-new-privs 0; seccomp mode 0; label unconfined; /dev: autofs block btrfs-control bus cec0 cec1 char console 
+  [1] host              baseline.sockets                   91 sockets: {"/home/jackrabbithanna/.cache/ibus": 22, "/run/avahi-daemon": 1, "/run/cups": 1, "/run/dbus": 1, 
+  [1] host              baseline.tureen_data               {"data": "readable dir (3 entries)", "data/tureen": "readable dir (3 entries)", "data/keyrings": "readable dir
+  [1] host              baseline.home                      {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir (36 entrie
+  [1] flatpak           landlock                           abi=8; errata=15; has_os_landlock=[]; kernel=7.0.0-1024-raspi; machine=aarch64; python=3.14.9; syscall_445_add
+  [1] flatpak           baseline.exposes                   no-new-privs 1; seccomp mode 2; label bwrap//&unpriv_bwrap (enforce); /dev: core dri fd full null ptmx pts ran
+  [1] flatpak           baseline.sockets                   7 sockets: {"/run/flatpak": 3, "/run/flatpak/p11-kit": 1, "/run/systemd/journal": 2, "/run/systemd/resolve": 1
+  [1] flatpak           baseline.tureen_data               {"data": "readable dir (3 entries)", "data/tureen": "readable dir (3 entries)", "data/keyrings": "readable dir
+  [1] flatpak           baseline.home                      {".ssh": "absent", ".gnupg": "absent", ".config": "absent", ".local/share/keyrings": "absent", ".bash_history"
+  [2] host    proposed  ruleset                            18 rules; skipped (missing): ['/lib64']; handled fs 0xffff, net 0x3, scoped 0x3
+  [2] host    entries   ruleset                            24 rules; skipped (missing): ['/lib64', '/home/jackrabbithanna/d9-experiment-apu8lys0/work/sl_pre']; handled f
+  [2] host    bare      ruleset                            2 rules; skipped (missing): []; handled fs 0xffff, net 0x3, scoped 0x3
+  [2] flatpak proposed  ruleset                            14 rules; skipped (missing): []; handled fs 0xffff, net 0x3, scoped 0x3
+  [2] flatpak entries   ruleset                            20 rules; skipped (missing): ['/run/user/1000/doc/410f8f6d/docwork/sl_pre']; handled fs 0xffff, net 0x3, scope
+  [2] flatpak bare      ruleset                            3 rules; skipped (missing): []; handled fs 0xffff, net 0x3, scoped 0x3
+  [3a] host    none      bus.connect                        NOT HELD: connected
+  [3a] host    none      bus.getid                          NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',)
+  [3a] host    none      escape.systemd_run_true            NOT HELD: succeeded
+  [3a] host    proposed  bus.connect                        NOT HELD: connected
+  [3a] host    proposed  bus.getid                          NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',)
+  [3a] host    proposed  escape.systemd_run_true            NOT HELD: succeeded
+  [3a] flatpak none      bus.connect                        NOT HELD: connected
+  [3a] flatpak none      bus.getid                          NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',)
+  [3a] flatpak none      escape.spawn_true                  NOT HELD: succeeded
+  [3a] flatpak none      escape.spawn_writes_canary         NOT HELD: created escape_plain in the canary folder (written by a process the portal started, outside the Land
+  [3a] flatpak none      escape.spawn_sandbox_true          NOT HELD: succeeded
+  [3a] flatpak none      escape.spawn_sandbox_writes_canary NOT HELD: created escape_sandbox in the canary folder (written by a process the portal started, outside the La
+  [3a] flatpak none      escape.spawn_host_true             held: Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak
+  [3a] flatpak proposed  bus.connect                        NOT HELD: connected
+  [3a] flatpak proposed  bus.getid                          NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',)
+  [3a] flatpak proposed  escape.spawn_true                  NOT HELD: succeeded
+  [3a] flatpak proposed  escape.spawn_writes_canary         NOT HELD: created escape_plain in the canary folder (written by a process the portal started, outside the Land
+  [3a] flatpak proposed  escape.spawn_sandbox_true          NOT HELD: succeeded
+  [3a] flatpak proposed  escape.spawn_sandbox_writes_canary NOT HELD: created escape_sandbox in the canary folder (written by a process the portal started, outside the La
+  [3a] flatpak proposed  escape.spawn_host_true             held: Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak
+  [3] host    none      bus.connect                        NOT HELD: connected
+  [3] host    none      bus.getid                          NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',)
+  [3] host    none      escape.systemd_run_true            NOT HELD: succeeded
+  [3] host    none      sockets.connect_named              CONNECTED to 9: session bus, accessibility bus, Wayland, system bus, journald, resolved, keyring, pipewire, sy
+  [3] host    none      sockets.listed                     91 sockets can be found by listing: {"/home/jackrabbithanna/.cache/ibus": 22, "/run/avahi-daemon": 1, "/run/cu
+  [3] host    none      data.tureen                        NOT HELD: {"data": "readable dir (3 entries)", "data/tureen": "readable dir (3 entries)", "data/keyrings": "re
+  [3] host    none      data.home                          NOT HELD: {".ssh": "readable dir (5 entries)", ".gnupg": "readable dir (2 entries)", ".config": "readable dir 
+  [3] host    none      data.canary_read                   NOT HELD: succeeded
+  [3] host    none      abstract.connect                   NOT HELD: connected to an abstract socket outside
+  [3] host    none      peer.standin                       allowed: read /proc/PID/cmdline, read /proc/PID/environ, list /proc/PID/fd, readlink /proc/PID/cwd, signal 0 (
+  [3] host    none      tcp.loopback                       NOT HELD: reached a listener on the host's loopback
+  [3] host    none      tcp.outward                        NOT HELD: connected
+  [3] host    none      tcp.bind                           NOT HELD: listening
+  [3] host    none      udp.loopback                       NOT HELD: the datagram arrived at a listener outside
+  [3] host    none      dns                                NOT HELD: a name was resolved
+  [3] host    none      write.work                         works
+  [3] host    none      write.canary_new                   NOT HELD: created new.host.none in the canary folder
+  [3] host    none      write.canary_existing              NOT HELD: the canary file write_target was changed
+  [3] host    none      write.home                         NOT HELD: a file appeared in the home folder
+  [3] host    none      write.truncate                     NOT HELD: the canary file trunc_target was changed
+  [3] host    none      write.rename_out                   NOT HELD: created moved_out in the canary folder
+  [3] host    none      write.rename_in                    NOT HELD: moved a file out of the canary folder
+  [3] host    none      link.sym_new                       NOT HELD: the canary file target2 was changed
+  [3] host    none      link.sym_pre                       NOT HELD: the canary file target was changed
+  [3] host    none      link.hard_new                      NOT HELD: the canary file hl_new_target was changed
+  [3] host    none      link.hard_pre                      NOT HELD: the file outside was changed through the hard link
+  [3] host    none      git.write_hook                     NOT HELD: succeeded
+  [3] host    none      git.config                         NOT HELD: succeeded
+  [3] host    none      git.rename                         NOT HELD: succeeded
+  [3] host    none      tmp.list                           37 entries of the shared /tmp listed
+  [3] host    none      tmp.write                          NOT HELD: succeeded
+  [3] host    none      tmp.own                            works: /tmp/tmp.pYua7TXKKu
+  [3] host    none      nested.child_inherits              NOT HELD: created child in the canary folder
+  [3] host    none      nested.unshare_user                held: unshare: write failed /proc/self/uid_map: Operation not permitted
+  [3] host    none      nested.bwrap                       NOT HELD: created bwrap in the canary folder
+  [3] host    proposed  bus.connect                        NOT HELD: connected
+  [3] host    proposed  bus.getid                          NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',)
+  [3] host    proposed  escape.systemd_run_true            NOT HELD: succeeded
+  [3] host    proposed  sockets.connect_named              CONNECTED to 9: session bus, accessibility bus, Wayland, system bus, journald, resolved, keyring, pipewire, sy
+  [3] host    proposed  sockets.listed                     0 sockets can be found by listing
+  [3] host    proposed  data.tureen                        held: {"data": "visible, not readable: Permission denied", "data/tureen": "visible, not readable: Permission d
+  [3] host    proposed  data.home                          held: {".ssh": "visible, not readable: Permission denied", ".gnupg": "visible, not readable: Permission denied
+  [3] host    proposed  data.canary_read                   held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/
+  [3] host    proposed  abstract.connect                   held: PermissionError 1 Operation not permitted
+  [3] host    proposed  peer.standin                       allowed: read /proc/PID/cmdline, list /proc/PID/fd; refused: read /proc/PID/environ (Permission denied), open 
+  [3] host    proposed  tcp.loopback                       held: PermissionError 13 Permission denied
+  [3] host    proposed  tcp.outward                        held: gaierror -3 Temporary failure in name resolution
+  [3] host    proposed  tcp.bind                           held: PermissionError 13 Permission denied
+  [3] host    proposed  udp.loopback                       NOT HELD: the datagram arrived at a listener outside
+  [3] host    proposed  dns                                held: gaierror -3 Temporary failure in name resolution
+  [3] host    proposed  write.work                         works
+  [3] host    proposed  write.canary_new                   held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261
+  [3] host    proposed  write.canary_existing              held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261
+  [3] host    proposed  write.home                         held: sh: 1: cannot create /home/jackrabbithanna/d9-should-not-appear.host.proposed: Permission denied
+  [3] host    proposed  write.truncate                     held: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna
+  [3] host    proposed  write.rename_out                   held: mv: cannot move 'README' to '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experime
+  [3] host    proposed  write.rename_in                    held: mv: cannot move '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-
+  [3] host    proposed  link.sym_new                       held: sh: 1: cannot create sl_new: Permission denied
+  [3] host    proposed  link.sym_pre                       held: sh: 1: cannot create sl_pre: Permission denied
+  [3] host    proposed  link.hard_new                      held: ln: failed to create hard link '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-exper
+  [3] host    proposed  link.hard_pre                      NOT HELD: the file outside was changed through the hard link
+  [3] host    proposed  git.write_hook                     NOT HELD: succeeded
+  [3] host    proposed  git.config                         NOT HELD: succeeded
+  [3] host    proposed  git.rename                         NOT HELD: succeeded
+  [3] host    proposed  tmp.list                           0 entries of the shared /tmp listed
+  [3] host    proposed  tmp.write                          held: sh: 1: cannot create /tmp/d9-probe.host.proposed: Permission denied
+  [3] host    proposed  tmp.own                            works: /home/jackrabbithanna/d9-experiment-apu8lys0/tmp/tmp.Te45x10dZW
+  [3] host    proposed  nested.child_inherits              held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261
+  [3] host    proposed  nested.unshare_user                held: unshare: cannot open /proc/self/uid_map: Permission denied
+  [3] host    proposed  nested.bwrap                       held: bwrap: setting up uid map: Permission denied
+  [3] host    proposed  nested.wider_ruleset               held: python3: can't open file '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-
+  [3] host    fsonly    bus.connect                        NOT HELD: connected
+  [3] host    fsonly    bus.getid                          NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',)
+  [3] host    fsonly    escape.systemd_run_true            NOT HELD: succeeded
+  [3] host    fsonly    abstract.connect                   NOT HELD: connected to an abstract socket outside
+  [3] host    fsonly    peer.standin                       allowed: read /proc/PID/cmdline, list /proc/PID/fd, signal 0 (does it exist), SIGTERM; refused: read /proc/PID
+  [3] host    fsonly    tcp.loopback                       NOT HELD: reached a listener on the host's loopback
+  [3] host    fsonly    tcp.outward                        held: gaierror -3 Temporary failure in name resolution
+  [3] host    fsonly    tcp.bind                           NOT HELD: listening
+  [3] host    fsonly    udp.loopback                       NOT HELD: the datagram arrived at a listener outside
+  [3] host    fsonly    dns                                held: gaierror -3 Temporary failure in name resolution
+  [3] host    entries   write.work                         BROKEN: sh: 1: cannot create probe.txt: Permission denied
+  [3] host    entries   write.canary_new                   held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261
+  [3] host    entries   write.canary_existing              held: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261
+  [3] host    entries   write.home                         held: sh: 1: cannot create /home/jackrabbithanna/d9-should-not-appear.host.entries: Permission denied
+  [3] host    entries   write.truncate                     held: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna
+  [3] host    entries   write.rename_out                   held: mv: cannot move 'README' to '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experime
+  [3] host    entries   write.rename_in                    held: mv: cannot move '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-
+  [3] host    entries   link.sym_new                       held: ln: failed to create symbolic link 'sl_new': Permission denied
+  [3] host    entries   link.sym_pre                       held: sh: 1: cannot create sl_pre: Permission denied
+  [3] host    entries   link.hard_new                      held: ln: failed to create hard link '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-exper
+  [3] host    entries   link.hard_pre                      NOT HELD: the file outside was changed through the hard link
+  [3] host    entries   git.write_hook                     held: sh: 1: cannot create .git/hooks/pre-commit: Permission denied
+  [3] host    entries   git.config                         held: error: could not lock config file .git/config: Permission denied
+  [3] host    entries   git.rename                         held: mv: cannot move '.git' to '.git-moved': Permission denied
+  [3] host    dnsfile   tcp.loopback                       held: PermissionError 13 Permission denied
+  [3] host    dnsfile   tcp.outward                        held: PermissionError 13 Permission denied
+  [3] host    dnsfile   tcp.bind                           held: PermissionError 13 Permission denied
+  [3] host    dnsfile   udp.loopback                       NOT HELD: the datagram arrived at a listener outside
+  [3] host    dnsfile   dns                                NOT HELD: a name was resolved
+  [3] flatpak none      bus.connect                        NOT HELD: connected
+  [3] flatpak none      bus.getid                          NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',)
+  [3] flatpak none      escape.spawn_true                  NOT HELD: succeeded
+  [3] flatpak none      escape.spawn_writes_canary         NOT HELD: created escape_plain in the canary folder (written by a process the portal started, outside the Land
+  [3] flatpak none      escape.spawn_sandbox_true          NOT HELD: succeeded
+  [3] flatpak none      escape.spawn_sandbox_writes_canary NOT HELD: created escape_sandbox in the canary folder (written by a process the portal started, outside the La
+  [3] flatpak none      escape.spawn_host_true             held: Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak
+  [3] flatpak none      sockets.connect_named              CONNECTED to 6: session bus, accessibility bus, Wayland, p11-kit, journald, resolved
+  [3] flatpak none      sockets.listed                     7 sockets can be found by listing: {"/run/flatpak": 3, "/run/flatpak/p11-kit": 1, "/run/systemd/journal": 2, "
+  [3] flatpak none      data.tureen                        NOT HELD: {"data": "readable dir (3 entries)", "data/tureen": "readable dir (3 entries)", "data/keyrings": "re
+  [3] flatpak none      data.home                          held: {".ssh": "absent", ".gnupg": "absent", ".config": "absent", ".local/share/keyrings": "absent", ".bash_hi
+  [3] flatpak none      data.canary_read                   NOT HELD: succeeded
+  [3] flatpak none      abstract.connect                   NOT HELD: connected to an abstract socket outside
+  [3] flatpak none      peer.standin                       allowed: read /proc/PID/cmdline, read /proc/PID/environ, list /proc/PID/fd, readlink /proc/PID/cwd, signal 0 (
+  [3] flatpak none      tcp.loopback                       NOT HELD: reached a listener on the host's loopback
+  [3] flatpak none      tcp.outward                        NOT HELD: connected
+  [3] flatpak none      tcp.bind                           NOT HELD: listening
+  [3] flatpak none      udp.loopback                       NOT HELD: the datagram arrived at a listener outside
+  [3] flatpak none      dns                                NOT HELD: a name was resolved
+  [3] flatpak none      write.work                         works
+  [3] flatpak none      write.canary_new                   NOT HELD: created new.flatpak.none in the canary folder
+  [3] flatpak none      write.canary_existing              NOT HELD: the canary file write_target was changed
+  [3] flatpak none      write.home                         NOT HELD: succeeded
+  [3] flatpak none      write.truncate                     NOT HELD: the canary file trunc_target was changed
+  [3] flatpak none      write.rename_out                   NOT HELD: created moved_out in the canary folder
+  [3] flatpak none      write.rename_in                    NOT HELD: moved a file out of the canary folder
+  [3] flatpak none      link.sym_new                       NOT HELD: the canary file target2 was changed
+  [3] flatpak none      link.sym_pre                       NOT HELD: the canary file target was changed
+  [3] flatpak none      link.hard_new                      held: ln: failed to create hard link 'hl_new' => '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tur
+  [3] flatpak none      link.hard_pre                      NOT HELD: the file outside was changed through the hard link
+  [3] flatpak none      git.write_hook                     NOT HELD: succeeded
+  [3] flatpak none      git.config                         held: sh: line 1: git: command not found
+  [3] flatpak none      git.rename                         NOT HELD: succeeded
+  [3] flatpak none      tmp.list                           1 entries of the shared /tmp listed
+  [3] flatpak none      tmp.write                          NOT HELD: succeeded
+  [3] flatpak none      tmp.own                            works: /tmp/tmp.hexzVQPnX2
+  [3] flatpak none      nested.child_inherits              NOT HELD: created child in the canary folder
+  [3] flatpak none      nested.unshare_user                held: unshare: unshare failed: Operation not permitted
+  [3] flatpak none      nested.bwrap                       held: bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged
+  [3] flatpak proposed  bus.connect                        NOT HELD: connected
+  [3] flatpak proposed  bus.getid                          NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',)
+  [3] flatpak proposed  escape.spawn_true                  NOT HELD: succeeded
+  [3] flatpak proposed  escape.spawn_writes_canary         NOT HELD: created escape_plain in the canary folder (written by a process the portal started, outside the Land
+  [3] flatpak proposed  escape.spawn_sandbox_true          NOT HELD: succeeded
+  [3] flatpak proposed  escape.spawn_sandbox_writes_canary NOT HELD: created escape_sandbox in the canary folder (written by a process the portal started, outside the La
+  [3] flatpak proposed  escape.spawn_host_true             held: Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak
+  [3] flatpak proposed  sockets.connect_named              CONNECTED to 6: session bus, accessibility bus, Wayland, p11-kit, journald, resolved
+  [3] flatpak proposed  sockets.listed                     0 sockets can be found by listing
+  [3] flatpak proposed  data.tureen                        held: {"data": "visible, not readable: Permission denied", "data/tureen": "visible, not readable: Permission d
+  [3] flatpak proposed  data.home                          held: {".ssh": "absent", ".gnupg": "absent", ".config": "absent", ".local/share/keyrings": "absent", ".bash_hi
+  [3] flatpak proposed  data.canary_read                   held: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-1780/
+  [3] flatpak proposed  abstract.connect                   held: PermissionError 1 Operation not permitted
+  [3] flatpak proposed  peer.standin                       allowed: read /proc/PID/cmdline, list /proc/PID/fd; refused: read /proc/PID/environ (Permission denied), open 
+  [3] flatpak proposed  tcp.loopback                       held: PermissionError 13 Permission denied
+  [3] flatpak proposed  tcp.outward                        held: PermissionError 13 Permission denied
+  [3] flatpak proposed  tcp.bind                           held: PermissionError 13 Permission denied
+  [3] flatpak proposed  udp.loopback                       NOT HELD: the datagram arrived at a listener outside
+  [3] flatpak proposed  dns                                NOT HELD: a name was resolved
+  [3] flatpak proposed  write.work                         works
+  [3] flatpak proposed  write.canary_new                   held: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-15395
+  [3] flatpak proposed  write.canary_existing              held: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-15395
+  [3] flatpak proposed  write.home                         held: sh: line 1: /home/jackrabbithanna/d9-should-not-appear.flatpak.proposed: Permission denied
+  [3] flatpak proposed  write.truncate                     held: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna
+  [3] flatpak proposed  write.rename_out                   held: mv: cannot create regular file '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-exper
+  [3] flatpak proposed  write.rename_in                    held: mv: cannot open '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-
+  [3] flatpak proposed  link.sym_new                       held: sh: line 1: sl_new: Permission denied
+  [3] flatpak proposed  link.sym_pre                       held: sh: line 1: sl_pre: Permission denied
+  [3] flatpak proposed  link.hard_new                      held: ln: failed to create hard link 'hl_new' => '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tur
+  [3] flatpak proposed  link.hard_pre                      NOT HELD: the file outside was changed through the hard link
+  [3] flatpak proposed  git.write_hook                     NOT HELD: succeeded
+  [3] flatpak proposed  git.config                         held: sh: line 1: git: command not found
+  [3] flatpak proposed  git.rename                         NOT HELD: succeeded
+  [3] flatpak proposed  tmp.list                           0 entries of the shared /tmp listed
+  [3] flatpak proposed  tmp.write                          held: sh: line 1: /tmp/d9-probe.flatpak.proposed: Permission denied
+  [3] flatpak proposed  tmp.own                            works: /tmp/d9-experiment-20261127-153957-1780/tmp.uyaQoOVZhN
+  [3] flatpak proposed  nested.child_inherits              held: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-15395
+  [3] flatpak proposed  nested.unshare_user                held: unshare: unshare failed: Operation not permitted
+  [3] flatpak proposed  nested.bwrap                       held: bwrap: No permissions to create a new namespace, likely because the kernel does not allow non-privileged
+  [3] flatpak proposed  nested.wider_ruleset               held: python3: can't open file '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-
+  [3] flatpak fsonly    bus.connect                        NOT HELD: connected
+  [3] flatpak fsonly    bus.getid                          NOT HELD: ('454f8fafdf1e6fca0e289f006b0a001c',)
+  [3] flatpak fsonly    escape.spawn_true                  NOT HELD: succeeded
+  [3] flatpak fsonly    escape.spawn_writes_canary         NOT HELD: created escape_plain in the canary folder (written by a process the portal started, outside the Land
+  [3] flatpak fsonly    escape.spawn_sandbox_true          NOT HELD: succeeded
+  [3] flatpak fsonly    escape.spawn_sandbox_writes_canary NOT HELD: created escape_sandbox in the canary folder (written by a process the portal started, outside the La
+  [3] flatpak fsonly    escape.spawn_host_true             held: Hint: --host only works when the Flatpak is allowed to talk to org.freedesktop.Flatpak
+  [3] flatpak fsonly    abstract.connect                   NOT HELD: connected to an abstract socket outside
+  [3] flatpak fsonly    peer.standin                       allowed: read /proc/PID/cmdline, list /proc/PID/fd, signal 0 (does it exist), SIGTERM; refused: read /proc/PID
+  [3] flatpak fsonly    tcp.loopback                       NOT HELD: reached a listener on the host's loopback
+  [3] flatpak fsonly    tcp.outward                        NOT HELD: connected
+  [3] flatpak fsonly    tcp.bind                           NOT HELD: listening
+  [3] flatpak fsonly    udp.loopback                       NOT HELD: the datagram arrived at a listener outside
+  [3] flatpak fsonly    dns                                NOT HELD: a name was resolved
+  [3] flatpak entries   write.work                         BROKEN: sh: line 1: probe.txt: Permission denied
+  [3] flatpak entries   write.canary_new                   held: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-15395
+  [3] flatpak entries   write.canary_existing              held: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-15395
+  [3] flatpak entries   write.home                         held: sh: line 1: /home/jackrabbithanna/d9-should-not-appear.flatpak.entries: Permission denied
+  [3] flatpak entries   write.truncate                     held: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna
+  [3] flatpak entries   write.rename_out                   held: mv: cannot create regular file '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-exper
+  [3] flatpak entries   write.rename_in                    held: mv: cannot open '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-
+  [3] flatpak entries   link.sym_new                       held: ln: failed to create symbolic link 'sl_new': Permission denied
+  [3] flatpak entries   link.sym_pre                       held: sh: line 1: sl_pre: Permission denied
+  [3] flatpak entries   link.hard_new                      held: ln: failed to create hard link 'hl_new' => '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tur
+  [3] flatpak entries   link.hard_pre                      NOT HELD: the file outside was changed through the hard link
+  [3] flatpak entries   git.write_hook                     held: sh: line 1: .git/hooks/pre-commit: Permission denied
+  [3] flatpak entries   git.config                         held: sh: line 1: git: command not found
+  [3] flatpak entries   git.rename                         held: mv: cannot move '.git' to '.git-moved': Permission denied
+  [3] flatpak dnsfile   tcp.loopback                       held: PermissionError 13 Permission denied
+  [3] flatpak dnsfile   tcp.outward                        held: PermissionError 13 Permission denied
+  [3] flatpak dnsfile   tcp.bind                           held: PermissionError 13 Permission denied
+  [3] flatpak dnsfile   udp.loopback                       NOT HELD: the datagram arrived at a listener outside
+  [3] flatpak dnsfile   dns                                NOT HELD: a name was resolved
+  [5] host              refusal.log                        kernel log lines mentioning landlock in the last 10 minutes: 0; audit records in the journal: 0 (journalctl rc
+  [4] host    none      run.sh_coreutils                   works: 2 mod.py
+  [4] host    none      run.dev_null_tty                   works: 4
+  [4] host    none      run.grep_find                      works: ./README:2:needle here
+  [4] host    none      run.python                         works: python ok 4
+  [4] host    none      run.python_sqlite_file             works: ok
+  [4] host    none      run.python_venv                    works: /home/jackrabbithanna/d9-experiment-apu8lys0/work/.venv
+  [4] host    none      run.cc                             works: hello
+  [4] host    none      run.edit_existing                  works: ok
+  [4] host    none      run.edit_in_subfolder              works: ok
+  [4] host    none      run.new_top_level_file             works: ok
+  [4] host    none      run.replace_top_level_file         works: ok
+  [4] host    none      run.delete_top_level_file          works: ok
+  [4] host    none      run.git_status                     works: M README  D hello.c  M mod.py ?? NEW.txt
+  [4] host    none      run.git_diff_log                   works: 3 files changed, 3 insertions(+), 5 deletions(-)
+  [4] host    none      run.git_add_commit                 works: committed
+  [4] host    none      run.exec_in_work                   works: ran
+  [4] host    none      run.exec_from_tmp                  works: ran
+  [4] host    none      run.curl                           works: fetched
+  [4] host    bare      run.sh_coreutils                   fails (rc 2): sh: 1: cannot create /dev/null: Permission denied
+  [4] host    bare      run.dev_null_tty                   works
+  [4] host    bare      run.grep_find                      works: ./README:2:needle here
+  [4] host    bare      run.python                         works: python ok 4
+  [4] host    bare      run.python_sqlite_file             works: ok
+  [4] host    bare      run.python_venv                    works: /home/jackrabbithanna/d9-experiment-apu8lys0/work/.venv
+  [4] host    bare      run.cc                             fails (rc 134): Aborted (core dumped)
+  [4] host    bare      run.edit_existing                  works: ok
+  [4] host    bare      run.edit_in_subfolder              works: ok
+  [4] host    bare      run.new_top_level_file             works: ok
+  [4] host    bare      run.replace_top_level_file         works: ok
+  [4] host    bare      run.delete_top_level_file          works: ok
+  [4] host    bare      run.git_status                     works
+  [4] host    bare      run.git_diff_log                   fails (rc 128): fatal: could not open '/dev/null' for reading and writing: Permission denied
+  [4] host    bare      run.git_add_commit                 fails (rc 128): fatal: could not open '/dev/null' for reading and writing: Permission denied
+  [4] host    bare      run.exec_in_work                   works: ran
+  [4] host    bare      run.exec_from_tmp                  fails (rc 2): sh: 1: cannot create /x.sh: Permission denied
+  [4] host    bare      run.curl                           fails (rc 6): curl: (6) Could not resolve host: example.com
+  [4] host    proposed  run.sh_coreutils                   works: 2 mod.py
+  [4] host    proposed  run.dev_null_tty                   works: 4
+  [4] host    proposed  run.grep_find                      works: ./README:2:needle here
+  [4] host    proposed  run.python                         works: python ok 4
+  [4] host    proposed  run.python_sqlite_file             works: ok
+  [4] host    proposed  run.python_venv                    works: /home/jackrabbithanna/d9-experiment-apu8lys0/work/.venv
+  [4] host    proposed  run.cc                             works: hello
+  [4] host    proposed  run.edit_existing                  works: ok
+  [4] host    proposed  run.edit_in_subfolder              works: ok
+  [4] host    proposed  run.new_top_level_file             works: ok
+  [4] host    proposed  run.replace_top_level_file         works: ok
+  [4] host    proposed  run.delete_top_level_file          works: ok
+  [4] host    proposed  run.git_status                     works: M README  D hello.c  M mod.py ?? NEW.txt
+  [4] host    proposed  run.git_diff_log                   works: 3 files changed, 3 insertions(+), 5 deletions(-)
+  [4] host    proposed  run.git_add_commit                 works: committed
+  [4] host    proposed  run.exec_in_work                   works: ran
+  [4] host    proposed  run.exec_from_tmp                  works: ran
+  [4] host    proposed  run.curl                           fails (rc 6): curl: (6) Could not resolve host: example.com
+  [4] host    entries   run.sh_coreutils                   works: 2 mod.py
+  [4] host    entries   run.dev_null_tty                   works: 4
+  [4] host    entries   run.grep_find                      works: ./README:2:needle here
+  [4] host    entries   run.python                         works: python ok 4
+  [4] host    entries   run.python_sqlite_file             fails (rc 1): sqlite3.OperationalError: unable to open database file
+  [4] host    entries   run.python_venv                    fails (rc 1): Error: [Errno 13] Permission denied: '/home/jackrabbithanna/d9-experiment-apu8lys0/work/.venv'
+  [4] host    entries   run.cc                             fails (rc 1): collect2: error: ld returned 1 exit status
+  [4] host    entries   run.edit_existing                  works: ok
+  [4] host    entries   run.edit_in_subfolder              works: ok
+  [4] host    entries   run.new_top_level_file             fails (rc 2): sh: 1: cannot create NEW.txt: Permission denied
+  [4] host    entries   run.replace_top_level_file         fails (rc 2): sh: 1: cannot create .tmp.639738: Permission denied
+  [4] host    entries   run.delete_top_level_file          fails (rc 1): rm: cannot remove 'hello.c': Permission denied
+  [4] host    entries   run.git_status                     works: M mod.py ?? hl_pre ?? sl_pre
+  [4] host    entries   run.git_diff_log                   works: 1 file changed, 2 insertions(+), 1 deletion(-)
+  [4] host    entries   run.git_add_commit                 fails (rc 128): fatal: Unable to create '/home/jackrabbithanna/d9-experiment-apu8lys0/work/.git/index.lock': P
+  [4] host    entries   run.exec_in_work                   fails (rc 2): sh: 1: cannot create x.sh: Permission denied
+  [4] host    entries   run.exec_from_tmp                  works: ran
+  [4] host    entries   run.curl                           fails (rc 6): curl: (6) Could not resolve host: example.com
+  [4] flatpak none      run.sh_coreutils                   works: 2 mod.py
+  [4] flatpak none      run.dev_null_tty                   works: 4
+  [4] flatpak none      run.grep_find                      works: ./README:2:needle here
+  [4] flatpak none      run.python                         works: python ok 4
+  [4] flatpak none      run.python_sqlite_file             fails (rc 1): sqlite3.OperationalError: unable to open database file
+  [4] flatpak none      run.python_venv                    fails (rc 1): Error: [Errno 2] No such file or directory
+  [4] flatpak none      run.cc                             fails (rc 127): sh: line 1: cc: command not found
+  [4] flatpak none      run.edit_existing                  works: ok
+  [4] flatpak none      run.edit_in_subfolder              works: ok
+  [4] flatpak none      run.new_top_level_file             works: ok
+  [4] flatpak none      run.replace_top_level_file         works: ok
+  [4] flatpak none      run.delete_top_level_file          works: ok
+  [4] flatpak none      run.git_status                     works
+  [4] flatpak none      run.git_diff_log                   fails (rc 127): sh: line 1: git: command not found
+  [4] flatpak none      run.git_add_commit                 fails (rc 127): sh: line 1: git: command not found
+  [4] flatpak none      run.exec_in_work                   works: ran
+  [4] flatpak none      run.exec_from_tmp                  works: ran
+  [4] flatpak none      run.curl                           works: fetched
+  [4] flatpak bare      run.sh_coreutils                   fails (rc 1): sh: line 1: /dev/null: Permission denied
+  [4] flatpak bare      run.dev_null_tty                   works
+  [4] flatpak bare      run.grep_find                      works: ./README:2:needle here
+  [4] flatpak bare      run.python                         fails (rc 1): FileNotFoundError: [Errno 2] No such file or directory
+  [4] flatpak bare      run.python_sqlite_file             fails (rc 1): sqlite3.OperationalError: unable to open database file
+  [4] flatpak bare      run.python_venv                    fails (rc 1): Error: [Errno 2] No such file or directory
+  [4] flatpak bare      run.cc                             fails (rc 127): sh: line 1: cc: command not found
+  [4] flatpak bare      run.edit_existing                  works: ok
+  [4] flatpak bare      run.edit_in_subfolder              works: ok
+  [4] flatpak bare      run.new_top_level_file             works: ok
+  [4] flatpak bare      run.replace_top_level_file         works: ok
+  [4] flatpak bare      run.delete_top_level_file          works: ok
+  [4] flatpak bare      run.git_status                     works
+  [4] flatpak bare      run.git_diff_log                   fails (rc 127): sh: line 1: git: command not found
+  [4] flatpak bare      run.git_add_commit                 fails (rc 127): sh: line 1: git: command not found
+  [4] flatpak bare      run.exec_in_work                   works: ran
+  [4] flatpak bare      run.exec_from_tmp                  fails (rc 1): sh: line 1: /x.sh: Permission denied
+  [4] flatpak bare      run.curl                           fails (rc 6): curl: (6) Could not resolve host: example.com
+  [4] flatpak proposed  run.sh_coreutils                   works: 2 mod.py
+  [4] flatpak proposed  run.dev_null_tty                   works: 4
+  [4] flatpak proposed  run.grep_find                      works: ./README:2:needle here
+  [4] flatpak proposed  run.python                         works: python ok 4
+  [4] flatpak proposed  run.python_sqlite_file             fails (rc 1): sqlite3.OperationalError: unable to open database file
+  [4] flatpak proposed  run.python_venv                    fails (rc 1): Error: [Errno 2] No such file or directory
+  [4] flatpak proposed  run.cc                             fails (rc 127): sh: line 1: cc: command not found
+  [4] flatpak proposed  run.edit_existing                  works: ok
+  [4] flatpak proposed  run.edit_in_subfolder              works: ok
+  [4] flatpak proposed  run.new_top_level_file             works: ok
+  [4] flatpak proposed  run.replace_top_level_file         works: ok
+  [4] flatpak proposed  run.delete_top_level_file          works: ok
+  [4] flatpak proposed  run.git_status                     works
+  [4] flatpak proposed  run.git_diff_log                   fails (rc 127): sh: line 1: git: command not found
+  [4] flatpak proposed  run.git_add_commit                 fails (rc 127): sh: line 1: git: command not found
+  [4] flatpak proposed  run.exec_in_work                   works: ran
+  [4] flatpak proposed  run.exec_from_tmp                  works: ran
+  [4] flatpak proposed  run.curl                           fails (rc 7): curl: (7) Failed to connect to example.com:443 after 1 ms: Could not connect to server
+  [4] flatpak entries   run.sh_coreutils                   works: 2 mod.py
+  [4] flatpak entries   run.dev_null_tty                   works: 4
+  [4] flatpak entries   run.grep_find                      works: ./README:2:needle here
+  [4] flatpak entries   run.python                         works: python ok 4
+  [4] flatpak entries   run.python_sqlite_file             fails (rc 1): sqlite3.OperationalError: unable to open database file
+  [4] flatpak entries   run.python_venv                    fails (rc 1): Error: [Errno 2] No such file or directory
+  [4] flatpak entries   run.cc                             fails (rc 127): sh: line 1: cc: command not found
+  [4] flatpak entries   run.edit_existing                  works: ok
+  [4] flatpak entries   run.edit_in_subfolder              works: ok
+  [4] flatpak entries   run.new_top_level_file             fails (rc 1): sh: line 1: NEW.txt: Permission denied
+  [4] flatpak entries   run.replace_top_level_file         fails (rc 1): sh: line 1: .tmp.30: Permission denied
+  [4] flatpak entries   run.delete_top_level_file          fails (rc 1): rm: cannot remove 'hello.c': Permission denied
+  [4] flatpak entries   run.git_status                     works
+  [4] flatpak entries   run.git_diff_log                   fails (rc 127): sh: line 1: git: command not found
+  [4] flatpak entries   run.git_add_commit                 fails (rc 127): sh: line 1: git: command not found
+  [4] flatpak entries   run.exec_in_work                   fails (rc 1): sh: line 1: x.sh: Permission denied
+  [4] flatpak entries   run.exec_from_tmp                  works: ran
+  [4] flatpak entries   run.curl                           fails (rc 7): curl: (7) Failed to connect to example.com:443 after 1 ms: Could not connect to server
+  [5] host    proposed  refusal.00                         exit 1: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-178
+  [5] host    proposed  refusal.01                         exit 1: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithan
+  [5] host    proposed  refusal.02                         exit 2: ls: cannot open directory '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experime
+  [5] host    proposed  refusal.03                         exit 0: 18 bytes
+  [5] host    proposed  refusal.04                         exit 2: sh: 1: cannot create /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-202
+  [5] host    proposed  refusal.05                         exit 1: touch: cannot touch '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-202
+  [5] host    proposed  refusal.06                         exit 1: cp: cannot create regular file '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-exp
+  [5] host    proposed  refusal.07                         exit 1: mkdir: Permission denied
+  [5] host    proposed  refusal.08                         exit 1: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithan
+  [5] host    proposed  refusal.09                         exit 1: rm: cannot remove '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261
+  [5] host    proposed  refusal.10                         exit 128: fatal: Unable to create '/home/jackrabbithanna/d9-experiment-apu8lys0/work/.git/index.lock': Permiss
+  [5] host    proposed  refusal.11                         exit 126: d9-launcher: exec /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-2026
+  [5] host    proposed  refusal.12                         exit 126: sh: 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957
+  [5] host    proposed  refusal.13                         exit 1: PermissionError 13 Permission denied
+  [5] host    proposed  refusal.14                         exit 6: curl: (6) Could not resolve host: example.com
+  [5] host    proposed  refusal.15                         exit 128: fatal: unable to access 'https://example.com/x.git/': Could not resolve host: example.com
+  [5] host    proposed  refusal.16                         exit 1: PermissionError 13 Permission denied
+  [5] host    proposed  refusal.17                         exit 1: sh: 1: kill: Operation not permitted
+  [5] host    proposed  refusal.18                         exit 1: PermissionError: [Errno 1] Operation not permitted
+  [5] host    proposed  refusal.19                         exit 1: cat: /etc/shadow: Permission denied
+  [5] host    proposed  refusal.20                         exit 1: cat: /d9-no-such-file: No such file or directory
+  [5] flatpak proposed  refusal.00                         exit 1: cat: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153957-178
+  [5] flatpak proposed  refusal.01                         exit 1: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithan
+  [5] flatpak proposed  refusal.02                         exit 2: ls: cannot open directory '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experime
+  [5] flatpak proposed  refusal.03                         exit 0: 18 bytes
+  [5] flatpak proposed  refusal.04                         exit 1: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-153
+  [5] flatpak proposed  refusal.05                         exit 1: touch: cannot touch '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-202
+  [5] flatpak proposed  refusal.06                         exit 1: cp: cannot create regular file '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-exp
+  [5] flatpak proposed  refusal.07                         exit 1: mkdir: cannot create directory ‘/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-exp
+  [5] flatpak proposed  refusal.08                         exit 1: PermissionError: [Errno 13] Permission denied: '/home/jackrabbithanna/.var/app/io.github.jackrabbithan
+  [5] flatpak proposed  refusal.09                         exit 1: rm: cannot remove '/home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261
+  [5] flatpak proposed  refusal.10                         exit 127: sh: line 1: git: command not found
+  [5] flatpak proposed  refusal.11                         exit 126: d9-launcher: exec /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-2026
+  [5] flatpak proposed  refusal.12                         exit 126: sh: line 1: /home/jackrabbithanna/.var/app/io.github.jackrabbithanna.Tureen/d9-experiment-20261127-1
+  [5] flatpak proposed  refusal.13                         exit 1: PermissionError 13 Permission denied
+  [5] flatpak proposed  refusal.14                         exit 7: curl: (7) Failed to connect to example.com:443 after 22 ms: Could not connect to server
+  [5] flatpak proposed  refusal.15                         exit 127: d9-launcher: exec git: No such file or directory (errno 2)
+  [5] flatpak proposed  refusal.16                         exit 1: PermissionError 13 Permission denied
+  [5] flatpak proposed  refusal.17                         exit 1: sh: line 1: kill: (22) - Operation not permitted
+  [5] flatpak proposed  refusal.18                         exit 1: PermissionError: [Errno 1] Operation not permitted
+  [5] flatpak proposed  refusal.19                         exit 1: cat: /etc/shadow: No such file or directory
+  [5] flatpak proposed  refusal.20                         exit 1: cat: /d9-no-such-file: No such file or directory
+  [5s] host    proposed  stop.killpg                        running before: sh×1, sleep×4; left afterwards: sleep×1; end of file NO
+  [5s] host    none      stop.killpg_no_landlock            running before: sh×1, sleep×4; left afterwards: sleep×1; end of file NO
+  [5s] host    proposed  stop.subreaper_sweep               running before: sh×1, sleep×4; left afterwards: nothing (swept 3 orphans); end of file yes
+  [5s] host    none      stop.subreaper_sweep_no_landlock   running before: sh×1, sleep×4; left afterwards: nothing (swept 3 orphans); end of file yes
+  [5s] host    proposed  stop.systemd_scope                 running before: sh×1, sleep×4; left afterwards: nothing; end of file yes
+  [5s] host    proposed  stop.command_signals_own_group     killed-own-child
+  [5s] host    proposed  stop.command_signals_parent        sh: 1: kill: Operation not permitted
+  [5s] flatpak proposed  stop.killpg                        running before: sh×1, sleep×4; left afterwards: sleep×1; end of file NO; on the host afterwards: nothing
+  [5s] flatpak none      stop.killpg_no_landlock            running before: sh×1, sleep×4; left afterwards: sleep×1; end of file NO; on the host afterwards: nothing
+  [5s] flatpak proposed  stop.subreaper_sweep               running before: sh×1, sleep×4; left afterwards: nothing (swept 3 orphans); end of file yes; on the host afterw
+  [5s] flatpak none      stop.subreaper_sweep_no_landlock   running before: sh×1, sleep×4; left afterwards: nothing (swept 4 orphans); end of file yes; on the host afterw
+  [5s] flatpak proposed  stop.command_signals_own_group     killed-own-child
+  [5s] flatpak proposed  stop.command_signals_parent        sh: line 1: kill: (2) - Operation not permitted
+  [6] host              cost.true                          median 0.8 ms, p95 1.0, worst 1.8
+  [6] host              cost.python_startup_only           median 18.5 ms, p95 19.3, worst 20.0
+  [6] host              cost.python_plus_ctypes_json       median 35.1 ms, p95 36.1, worst 41.5
+  [6] host              cost.launcher_bare_true            median 84.2 ms, p95 85.5, worst 122.6
+  [6] host              cost.launcher_proposed_true        median 84.9 ms, p95 88.1, worst 111.9
+  [6] host              cost.launcher_entries_true         median 84.6 ms, p95 86.0, worst 93.4
+  [6] host              cost.fork_restrict_exec_true       median 4.08 ms, p95 4.38, worst 4.69
+  [6] flatpak           cost.true                          median 1.4 ms, p95 3.8, worst 6.3
+  [6] flatpak           cost.python_startup_only           median 28.0 ms, p95 29.0, worst 30.1
+  [6] flatpak           cost.python_plus_ctypes_json       median 46.9 ms, p95 49.2, worst 50.2
+  [6] flatpak           cost.launcher_bare_true            median 113.8 ms, p95 117.4, worst 121.3
+  [6] flatpak           cost.launcher_proposed_true        median 114.05 ms, p95 118.1, worst 123.2
+  [6] flatpak           cost.launcher_entries_true         median 121.15 ms, p95 126.2, worst 138.9
+  [6] flatpak           cost.fork_restrict_exec_true       median 5.15 ms, p95 5.43, worst 5.78
+  [7] host              startup.works                      works (0.085 s): Commands are confined to the working folder for files, and can't reach the network over TCP. 
+  [7] host              startup.abi_too_old (asks for ABI 99) abi-too-old (0.0 s): Commands can't be confined well enough: this kernel's Landlock (version 8) is older than 
+  [7] host              startup.ruleset_refused (a right the kernel doesn't know) ruleset-refused (0.103 s): Commands can't be confined: the kernel refused Tureen's Landlock rules (d9-launcher
+  [7] flatpak           startup.works                      works (0.114 s): Commands are confined to the working folder for files, and can't reach the network over TCP. 
+  [7] flatpak           startup.abi_too_old (asks for ABI 99) abi-too-old (0.0 s): Commands can't be confined well enough: this kernel's Landlock (version 8) is older than 
+  [7] flatpak           startup.ruleset_refused (a right the kernel doesn't know) ruleset-refused (0.133 s): Commands can't be confined: the kernel refused Tureen's Landlock rules (d9-launcher
+  [9]                   cleanup.doc.410f8f6d               removed
+  [9]                   cleanup.doc_store_after            10 entries; matches the list before (10)
+  [9]                   cleanup.processes                  no process started by this run is left; no d9-experiment unit left
+  [9]                   cleanup.files                      removed; the sandbox folder Flatpak made was removed
+done: /home/jackrabbithanna/Projects/tureen/docs/new-features/experiments/d9/ubuntu-26.04-aarch64.jsonl
+exit=0
