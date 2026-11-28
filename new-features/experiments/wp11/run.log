@@ -1,0 +1,69 @@
+Database migration needed: current version 0, target version 17
+Applying database migration to Version 2...
+Migration to Version 2 succeeded.
+Applying database migration to Version 3...
+Migration to Version 3 succeeded.
+Applying database migration to Version 4...
+Migration to Version 4 succeeded.
+Applying database migration to Version 5...
+Migration to Version 5 succeeded.
+Applying database migration to Version 6...
+Migration to Version 6 succeeded.
+Applying database migration to Version 7...
+Migration to Version 7 succeeded.
+Applying database migration to Version 8...
+Migration to Version 8 succeeded.
+Applying database migration to Version 9...
+Migration to Version 9 succeeded.
+Applying database migration to Version 10...
+Migration to Version 10 succeeded.
+Applying database migration to Version 11...
+Migration to Version 11 succeeded.
+Applying database migration to Version 12...
+Migration to Version 12 succeeded.
+Applying database migration to Version 13...
+Migration to Version 13 succeeded.
+Applying database migration to Version 14...
+Migration to Version 14 succeeded.
+Applying database migration to Version 15...
+Migration to Version 15 succeeded.
+Applying database migration to Version 16...
+Migration to Version 16 succeeded.
+Applying database migration to Version 17...
+Migration to Version 17 succeeded.
+plain 100 session dropped
+plain 100 session warm
+plain 100 page30 dropped
+plain 100 page30 warm
+thinking 100 session dropped
+thinking 100 session warm
+thinking 100 page30 dropped
+thinking 100 page30 warm
+tool 100 session dropped
+tool 100 session warm
+tool 100 page30 dropped
+tool 100 page30 warm
+plain 500 session dropped
+plain 500 session warm
+plain 500 page30 dropped
+plain 500 page30 warm
+thinking 500 session dropped
+thinking 500 session warm
+thinking 500 page30 dropped
+thinking 500 page30 warm
+tool 500 session dropped
+tool 500 session warm
+tool 500 page30 dropped
+tool 500 page30 warm
+plain 2000 session dropped
+plain 2000 session warm
+plain 2000 page30 dropped
+plain 2000 page30 warm
+thinking 2000 session dropped
+thinking 2000 session warm
+thinking 2000 page30 dropped
+thinking 2000 page30 warm
+tool 2000 session dropped
+tool 2000 session warm
+tool 2000 page30 dropped
+tool 2000 page30 warm

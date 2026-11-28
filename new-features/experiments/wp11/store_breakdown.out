@@ -1,0 +1,9 @@
+plain    100   store    7.6  tuples    6.6  runs+json    1.9 runs raw    0.4
+thinking 100   store   11.4  tuples   10.0  runs+json    1.9 runs raw    0.4
+tool     100   store   13.0  tuples   11.5  runs+json    1.9 runs raw    0.4
+plain    500   store   41.8  tuples   37.6  runs+json   10.1 runs raw    2.0
+thinking 500   store   63.1  tuples   54.3  runs+json   10.1 runs raw    2.1
+tool     500   store   69.3  tuples   65.8  runs+json   10.0 runs raw    2.0
+plain    2000  store  184.1  tuples  168.4  runs+json   45.4 runs raw   11.9
+thinking 2000  store  265.7  tuples  239.7  runs+json   45.8 runs raw   11.9
+tool     2000  store  295.3  tuples  269.1  runs+json   45.8 runs raw   11.7

@@ -1,0 +1,104 @@
+# Source map
+
+Where today's code sits, and which part of the [development plan](README.md) changes it.
+
+Made on 2026-11-28 from the source at version 0.21.0, by a script that read each module's imports. Line counts are a rough guide to size. Check a module again before relying on a line here: the source moves as packages land.
+
+## Size
+
+| | Files | Lines |
+| --- | --- | --- |
+| `src/` | 87 Python modules | about 21,600 |
+| `tests/` | 53 files | about 18,100 |
+
+## The layers today
+
+The app already has a core with no widgets. `tests/test_architecture.py` keeps the list (`HEADLESS`) and fails if one of those modules imports Gtk, Adw or Gdk.
+
+| Layer | Modules | Imports GTK widgets | Fate |
+| --- | --- | --- | --- |
+| Entry | `main.py`, `startup.py`, `window.py` | yes | Kept. The window becomes a client. |
+| Context | `app_context.py`, `services.py`, `context.py` | no | Kept. It becomes the inside of the runtime. |
+| Providers | `providers/` (12 modules) | no (`Soup`, `Gio`, `GLib` only) | Unchanged. |
+| Request | `request_runner.py`, `session.py`, `records.py`, `structured.py`, `tool_calling.py` | no (`session.py` opens one dialog lazily) | `request_runner.py` kept. `session.py` and `records.py` are reshaped as request records. |
+| Controllers | `chat_controller.py`, `comparison.py`, `model_conversation.py`, `decision_run.py`, `image_run.py`, `decision.py`, `image_generation.py` | no | Each becomes a run kind. The callbacks into views go. |
+| Stores | `storage.py`, `database.py`, `connections.py`, `writer.py`, `store_common.py`, `history.py`, `library_repository.py` | no | Kept and extended. |
+| Per-type stores | `chat_store.py`, `decision_store.py`, `image_store.py`, `model_conversation_store.py`, `workspace_store.py` | no | Replaced by the run store. |
+| Knowledge | `knowledge.py`, `knowledge_store.py`, `collections_store.py`, `web_store.py`, `web_import.py`, `vectors.py` | no | Unchanged in step 1. Reached through calls in step 1b. |
+| Other core | `credentials.py`, `drafts.py`, `export.py`, `model_summary.py` | no (`export.py` opens one dialog lazily) | Kept. `export.py` reads the new store. |
+| Views | `tab.py`, `bubbles.py`, `markdown_view.py`, `math_render.py`, `host_manager.py`, `model_manager.py`, `image_files.py`, `widgets/` (27 modules) | yes | Each tab's view becomes a reader of events. |
+
+## What the core depends on that a daemon must supply
+
+| Need | Where it shows | Lines |
+| --- | --- | --- |
+| A GLib main loop | `request_runner.py` hands chunks back with `GLib.timeout_add` and finishes with `GLib.idle_add`. Fifteen core modules use `GLib.idle_add`. | |
+| `Gio.Cancellable` | `session.py` (`RequestState`), every provider call | |
+| libsoup | `providers/transport.py`, `providers/ollama.py`, `providers/openai.py`, `web_import.py` | |
+| libsecret | `credentials.py` | 80 |
+| One writer thread | `writer.py` (`OrderedWriter`), used by `storage.py` | 78 |
+| Worker pools | `services.py` (`WorkerPool`, `ModelUseRegistry`, the model catalogue) | 274 |
+
+None of these needs a display. The daemon runs a `GLib.MainLoop`, as the [overview](../architecture.md#runtime) says.
+
+## The five interaction types
+
+In the decided order of the move.
+
+| Type | Controller | Store | View | Tests |
+| --- | --- | --- | --- | --- |
+| Decision | `decision.py` (305), `decision_run.py` (185) | `decision_store.py` (106) | `widgets/decision_view.py` (490), `decision_form.py` (400), `decision_answers.py` (318), `decision_images.py` (140) | `test_decision*.py` (5 files) |
+| Image | `image_generation.py` (257), `image_run.py` (186) | `image_store.py` (154) | `widgets/image_view.py` (452), `image_results.py` (195), `image_settings.py` (113) | `test_image_*.py` (5 files) |
+| Comparison | `comparison.py` (126) and part of the widget | `workspace_store.py` (199) | `widgets/comparison_view.py` (360) | `test_workspace.py` |
+| Model-to-model conversation | `model_conversation.py` (314) | `model_conversation_store.py` (108) | `widgets/model_conversation_view.py` (439) | `test_model_conversation.py` |
+| Chat | `chat_controller.py` (463), `session.py` (259) | `chat_store.py` (275) | `tab.py` (481), `bubbles.py` (250), `widgets/message_list.py` (167), `chat_input.py` (601), `options_panel.py` (524) | `test_chat_controller.py`, `test_session.py`, `test_ui.py`, `test_tools.py` |
+
+Shared by all five: `request_runner.py`, `records.py`, `drafts.py`, `widgets/model_target.py`, `widgets/chat_input.py`.
+
+## Who touches the database
+
+Only the store modules run SQL. `tests/test_architecture.py` enforces it.
+
+| Module | SQL statements | Tables it owns |
+| --- | --- | --- |
+| `knowledge_store.py` | 54 | Collections' documents and chunks |
+| `workspace_store.py` | 41 | Comparison targets, workspace sessions |
+| `model_conversation_store.py` | 36 | Conversation runs and attempts |
+| `chat_store.py` | 31 | Sessions and `messages` |
+| `collections_store.py` | 28 | Collections |
+| `image_store.py`, `web_store.py` | 16 each | Image runs; web sources |
+| `vectors.py` | 15 | Vector tables |
+| `decision_store.py` | 13 | Decision runs |
+| `store_common.py` | 11 | Shared helpers |
+| `database.py` | 8 | Schema and migrations |
+| `history.py` | 5 | The sidebar's queries |
+| `connections.py` | 3 | Opening connections; `BUSY_TIMEOUT_MS` is 5000 since WP-02 (2026-11-28) |
+
+Views reach the database through `ChatStorage` (`storage.py`), which they hold through `AppContext`. In step 1b every one of those reads becomes a call ([C44](../decisions/engine-interface-and-protocol.md)).
+
+## Where orchestration sits in widgets
+
+These are the places the [overview](../architecture.md#re-architecting-the-existing-app) names. Each is moved by a groundwork package.
+
+| Place | What is there |
+| --- | --- |
+| `widgets/comparison_view.py` | Was part of running a comparison. Since WP-05 (2026-11-28) `ComparisonController` in `comparison.py` runs it whole (`start`, `stop`, `request`, and callbacks `changed`, `started`, `chunk`, `target_finished`, `finished`, `failed`); the widget only draws. |
+| `window.py` (`is_model_busy`) | Gone since WP-04 (2026-11-28). `services.models` (`ModelUseRegistry`) answers: a run claims its model from start to end (`claim`, the `ClaimedRequest` descriptor on the chat, decision and image controllers), and the knowledge service is a registered source.  |
+| `widgets/decision_images.py` | Was the only image converter. Since WP-03 (2026-11-28) the converter is `image_convert.py`, headless. `image_files.py` (`reduced_png`, used by `knowledge.py`) still imports `reduced` from this widget module and must move before the daemon shrinks images. |
+| `window.py` | Actions registered as `win.` actions. Since WP-06 (2026-11-28) `main.py` also has `app.` actions for each new tab and `app.open_session(s)`, which present the window and forward; with no window yet they wait in a queue until `_context_ready`. `TureenWindow.open_session(id)` opens a session of any kind. |
+
+## Things a builder trips on
+
+- **The run store (WP-11, 2026-11-28) is `storage.db.runs`, a `RunDatabase` in `src/run_store.py`.** Synchronous; callers put writes on the writer thread. `start_run`, `append_event(run_id, stretch_id, event, at, change=RunChange(...))`, `record_change(..., expected_generation=)`, `set_content`, `read_events(run_id, after)`, `read_session(session_id, limit, before)` (pages of whole runs from the end), `read_changes`, `runs_in_state`, `close_interrupted()` (the restart rule; nothing calls it yet, WP-22 does), and the function `replay(rows)`. Refusals: `SessionBusy`, `RunFinished`, `StaleGeneration`, `NotAStartEvent`. `_append` is where WP-14 adds the derived rows. The store keeps a caller's A2A change record as given and does not put `generation` in it; WP-20 decides who does. The restart rule writes `RUN_ERROR` with `code: "interrupted"` and an A2A `statusUpdate`; WP-20 aligns the shapes.
+
+- **Since WP-10 (2026-11-28) the database is at version 17.** `messages`, `drafts`, `title_search` and `message_search` are the run store's new tables (`src/run_store.py`, `SCHEMA`). Today's four of those names are `legacy_messages`, `legacy_drafts`, `legacy_title_search`, `legacy_message_search`; every old store's SQL uses the `legacy_` names. Migrations for versions 2 to 16 run first and keep the old names.
+- **`_init_db` only acts on a new database** (version 0).
+- **A test cannot seed an old database by cutting `MIGRATIONS` short and then writing through today's stores:** the stores write `legacy_messages`, which does not exist before version 17. Build a current database, write, then downgrade with `tests/legacy_schema.py` (`remove_runs` undoes version 17).
+- **A build from this branch upgrades whatever database it opens to version 17,** after which 0.21.0 refuses it. Agents never open the real one; a person trying the branch should use a copy or another data folder.
+
+- **`src/meson.build` lists every Python file by hand.** A new module that is not listed is not installed. A new package needs its own source list and `install_data` block.
+- **A new headless module belongs in `HEADLESS`** in `tests/test_architecture.py`.
+- **A new string needs a translation in all 14 catalogues,** and a new file that calls `_` must be in `po/POTFILES.in`, or `tests/test_i18n.py` fails.
+- **`tests/run_core.py` names its tests by hand.** It is the Python 3.11 job.
+- **`tests/legacy_schema.py`** holds old schemas for migration tests.
+- **GdkPixbuf decoding fails inside `flatpak build`** on the development machine; `Gdk.Texture.new_from_bytes` works there.

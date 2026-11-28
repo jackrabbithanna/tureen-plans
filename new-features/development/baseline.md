@@ -1,0 +1,80 @@
+# Baseline
+
+The result of the test suite, `ruff` and `mypy` on the unchanged source, before any [package](README.md) is built. A later failure that is not on this page is a regression.
+
+**Recorded on 2026-11-28** by WP-01, on branch `agentic-architecture` at commit `509bf72` (version 0.21.0), with a clean tree. Run by a test subagent; the figures below were checked against the raw output.
+
+## Result
+
+| Check | Result |
+| --- | --- |
+| Test suite | 852 tests ran in 246 s. **3 failed, 4 skipped, 0 errors.** |
+| `ruff check .` (0.17.6) | Clean, exit 0. |
+| `mypy` (2.4.1) | Clean, exit 0: "no issues found in 91 source files". One note, below. |
+| `meson compile -C _build` | Exit 0. One warning: `ziamath not found. Display equations will be shown as TeX source.` |
+
+## The three failing tests
+
+All three fail the same way: `AssertionError: Timed out waiting for GTK/background work`, raised by `pump_until` (`tests/test_ui.py:30`) from `ResponseLayoutTests.resize` (`tests/test_response_layout.py:28`), which waits for the window to reach a new width. A Broadway display never resizes the window. They need a real or Xvfb display.
+
+| Test | Fails at |
+| --- | --- |
+| `test_model_conversation.ConversationUITests.test_layout_resizes_and_long_settings_stay_scrollable` | `tests/test_model_conversation.py:446`, `resize(1050)` |
+| `test_response_layout.ResponseLayoutTests.test_chat_code_and_api_details_use_available_width_and_resize` | `tests/test_response_layout.py:45`, `self.resize(window, 1100)` |
+| `test_response_layout.ResponseLayoutTests.test_comparison_responses_fill_equal_columns_and_resize` | `tests/test_response_layout.py:84`, `self.resize(window, 1250)` |
+
+## The four skipped tests
+
+| Test | Reason given |
+| --- | --- |
+| `test_decision_providers.InferenceManagerTests.test_key_goes_with_the_request_and_is_kept_out_of_errors` | This type sends no key |
+| `test_decision_providers.OllamaTests.test_key_goes_with_the_request_and_is_kept_out_of_errors` | This type sends no key |
+| `test_markdown.MathWidgetTests.test_equation_is_drawn_at_its_own_size` | ziamath is not installed |
+| `test_markdown.MathWidgetTests.test_inline_equations_are_drawn_inside_the_text` | ziamath is not installed |
+
+The two `ziamath` tests have never run on this machine's build folder. A change to equation drawing is not covered here.
+
+## Noise in a passing run
+
+These lines appear in the log of a healthy run. They are not failures.
+
+- **`CRITICAL: Migration to Version N failed: ...`** with "injected failure", "Injected migration failure", "Stored vectors must be finite and nonzero. Rebuild this index.", "table decision_runs already exists", "table image_runs already exists", "Stored vector data is damaged. Rebuild this index." and "no such table: nonexistent" (the list was completed on 2026-11-28 from the baseline log: seven kinds, nine lines). Tests that inject a failing migration print them, and those tests pass.
+- **`Gdk-WARNING`**: "Duplicate call to gdk_frame_timings_submitted() with different values" and "gdk_frame_timings_submitted() called on submitted frame".
+- Many "Applying database migration" and "Migration succeeded" lines.
+
+## The one `mypy` note
+
+```text
+src/image_run.py:79: note: By default the bodies of untyped functions are not checked, consider using --check-untyped-defs  [annotation-unchecked]
+```
+
+## How it was run
+
+As the [agent brief](agent-brief.md#running-the-tests) says, on Broadway display `:84`, with `TUREEN_TEST_PATTERN` unset.
+
+| | Version |
+| --- | --- |
+| Machine | aarch64, Linux 7.0.0-1024-raspi |
+| In the sandbox | Python 3.14.9, GTK 4.24.1, libadwaita 1.10.0, PyGObject 3.58.1, Meson 1.12.0 |
+| `ruff` and `mypy` | A scratchpad virtual environment on the host's Python 3.14.4 |
+
+Two things differ from what the plans said:
+
+- **A full run takes about 250 seconds, not 100.** The suite itself reported 246 s. Why it is slower than the figure noted on 2026-11-23 was not looked into.
+- **`mypy` did not run exactly as in CI.** CI installs `PyGObject==3.50.0` beside it. That does not build on this machine: the gobject-introspection development files are missing, and nothing is installed on the host. The environment was made with `--system-site-packages` instead, so `mypy` saw the host's PyGObject 3.56.2. `pyproject.toml` skips `gi` imports, so the result should be the same, but that was not proved against CI.
+
+Both tools were given a cache folder in the scratchpad (`ruff check --no-cache .`, `mypy --cache-dir ...`) so that no cache is written into the repository.
+
+## Changes since
+
+Tests added by later packages, so the counts above are no longer the totals. The three failures stay the same.
+
+| Date | Package | Tests | Skips | Note |
+| --- | --- | --- | --- | --- |
+| 2026-11-28 | WP-02 | 853 | 4 | |
+| 2026-11-28 | WP-03 | 860 | 5 | New skip: `test_image_convert.ImageConvertTests.test_gdkpixbuf_converts_on_its_own`. GdkPixbuf's loaders cannot start inside `flatpak build` on this machine, so the GdkPixbuf path runs only on the host (it passed there) and in CI. The `Gdk.Texture` fallback is what runs in the sandbox. `mypy` now checks 92 files. |
+| 2026-11-28 | WP-04 | 867 | 5 | Line numbers in `tests/test_model_conversation.py` moved: the first baseline failure is now at line 487. The `mypy` note is at `image_run.py:83`. |
+| 2026-11-28 | WP-05 | 873 | 5 | New headless file `tests/test_comparison_run.py`, also in `tests/run_core.py` (191 tests, passing in the sandbox). |
+| 2026-11-28 | WP-06 | 883 | 5 | New `tests/test_app_actions.py`. A real D-Bus `ActivateAction` to a service with no window was not tested; the tests drive the same path in process. |
+| 2026-11-28 | WP-10 | 893 | 5 | Schema version 17. New `tests/test_run_schema.py`, also in the core list (201 tests). One more expected noise line: `CRITICAL: Migration to Version 17 failed: injected failure`. `mypy` checks 93 files. |
+| 2026-11-28 | WP-11 | 904 | 5 | New `tests/test_run_store.py`, also in the core list (212 tests). One of its assertions is skipped without `~/repos/ag-ui/spec/1.0/schema.json`, until WP-20 vendors the schema. |

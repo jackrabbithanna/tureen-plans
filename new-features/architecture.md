@@ -87,7 +87,7 @@ The module names are proposals. `src/meson.build` lists every Python file by han
 `AppContext` (`src/app_context.py`) already builds the credentials, storage, services, transport, providers and knowledge service without importing GTK. What a process without a window still lacks:
 
 - **A main loop.** `RequestRunner`, `StreamDelivery` and every controller hand results back with `GLib.idle_add` or `GLib.timeout_add`. A command or a server must run a `GLib.MainLoop`, as the tests do by pumping the main context.
-- **A busy timeout.** `connections.py` opens SQLite in WAL mode but sets no `busy_timeout`. With [one engine](#process-model) there is one writer, but the search provider reads beside it, and a reader should wait rather than fail.
+- **A busy timeout.** `connections.py` opens SQLite in WAL mode but sets no `busy_timeout`. (Corrected on 2026-11-28: Python's `sqlite3.connect` already gave each connection a 5-second timeout. WP-02 made it a named constant, `BUSY_TIMEOUT_MS`, and added the two-process test.) With [one engine](#process-model) there is one writer, but the search provider reads beside it, and a reader should wait rather than fail.
 - **Image conversion.** Decision and image hosts that need PNG or JPEG get a `convert` callback, and the only implementation is in `widgets/decision_images.py`, which uses Gdk. A GdkPixbuf version with no display is needed.
 - **Keys without a keyring.** `CredentialStore` reads libsecret. A command run over SSH or from cron may have no unlocked keyring. See [Command line](tureen-cli.md).
 
@@ -515,7 +515,7 @@ Smaller items that several features need:
 
 ## Build order
 
-Each plan has its own phases. This is the order across plans.
+Each plan has its own phases. This is the order across plans. How steps 1 and 1b are cut into packages for building is in the [development plan](development/README.md), proposed on 2026-11-28.
 
 | Step | What | From |
 | --- | --- | --- |

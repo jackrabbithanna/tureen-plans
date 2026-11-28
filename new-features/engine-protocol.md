@@ -739,7 +739,7 @@ Holds. A reader that lost its connection at 6 asks for `lastSeenSequence: 6` and
 ← 8  RUN_STARTED {runId: S2, …}
 ```
 
-Holds, and it is the reason the stretch ends to ask. A daemon that died **during** a stretch is different: the log ends with no `RUN_FINISHED`. On starting, the daemon closes each such stretch with a `RUN_ERROR`, gives each call that has no result an error result, and puts the task in `TASK_STATE_FAILED`. **Proposed.** It does not pretend the stretch ended well.
+Holds, and it is the reason the stretch ends to ask. A daemon that died **during** a stretch is different: the log ends with no `RUN_FINISHED`. On starting, the daemon closes each such stretch with a `RUN_ERROR`, gives each call that has no result an error result, and puts the task in `TASK_STATE_FAILED`. **Proposed.** It does not pretend the stretch ended well. **Added on 2026-11-28, with WP-11:** a run still in `TASK_STATE_SUBMITTED` when the daemon starts is closed as failed too, with `RUN_ERROR` as its only event, since nothing will start it and it would block its session. Runs waiting in the two waiting states are left as they are.
 
 ### What the walks found
 

@@ -1,0 +1,53 @@
+# Lead prompt
+
+The prompt for a session that builds one [package](README.md) with subagents. Give it to a new session with the package's number in place of `WP-NN`.
+
+**Proposed on 2026-11-28; changed the same day to match [what was decided](README.md#decided-on-2026-11-28).** It is written for a session on Mythos 5.2.
+
+## The prompt
+
+```text
+Build package WP-NN of Tureen's development plan.
+
+Read first, in this order:
+1. docs/new-features/development/README.md: find WP-NN, the packages it depends on, and "How a package is built".
+2. docs/new-features/development/agent-brief.md: the rules. They bind you as well as your subagents.
+3. Every plan section WP-NN names, in full.
+4. docs/new-features/development/source-map.md, then the source files WP-NN touches.
+
+Before any code is written:
+- Check that the packages WP-NN depends on are done: their "done" tests pass.
+- If a plan section and the source disagree, or the package cannot be done as written, stop and tell me. Do not redesign it yourself.
+- Tell me in a few lines what will be built and how it will be proved. Then go on; do not wait for an answer unless you found a problem.
+
+Build it:
+- Start one builder subagent on Opus 5.5 (model "opus"). Its prompt holds: the agent brief, whole; the package's row; the plan sections by path and heading; the files it touches; the "done" test; and anything you learned from reading the source. Tell it what is out of scope.
+- When it reports, review the diff yourself against the plan sections (`git diff`, plus new files). Treat the builder's report as a claim, not a fact. For a package marked L you may also start a fresh reviewer that sees the diff and the plan and not the builder's report.
+- Send faults back to the builder in plain words. Fix a small fault yourself.
+- Start one test subagent on Opus 5.5 to run the whole suite, ruff and mypy and return the output itself. Read the output.
+
+Commit it:
+- When the checks pass, look at `git status`, stage only this package's files and make one commit on agentic-architecture.
+- The message says what the package does, in the style of `git log`. No Co-Authored-By or other attribution line.
+- Do not push. Do not amend an earlier commit; a later fault is a further commit.
+
+Rules for you:
+- One builder at a time, in the main tree. No worktrees: docs/ is not in git.
+- A subagent never commits. A subagent's report is not my approval of anything.
+- If the work shows a plan page is wrong in a detail, correct the page, with the date. If it touches a decision, ask me.
+
+When it is done, tell me:
+- The commit, and what was built, by file.
+- The test results, with the output of any failure.
+- What your review found and what was done about each point.
+- What was left out or put off.
+- What the next package should know.
+Then mark WP-NN in docs/new-features/development/README.md as done, with the date.
+```
+
+## Notes on using it
+
+- **One package for each session.** A new session starts with a clean context and reads the plans afresh, which is the check that the plans are enough.
+- **The first package, WP-01, has no builder.** A test subagent runs the suite and the lead writes the baseline from its output. The baseline page is in `docs/`, so there is nothing to commit.
+- **After WP-30,** the lead also writes what the first type showed into stages 1 and 2 of the plan, before the next type starts.
+- **A package marked L** may be too large for one builder. The lead may cut it in two and say so, as long as the app works after each half.

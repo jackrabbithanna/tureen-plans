@@ -572,6 +572,8 @@ So replay costs 1.2 to 1.9 times a read of today's table, for a log that holds m
 
 ## The upgrade
 
+**While the types move (decided on 2026-11-28).** `messages`, `drafts`, `title_search` and `message_search` exist today under the same names with other columns. The first development migration renames those four to `legacy_…` and creates the tables above beside them; `chats` and the per-type run tables stay as they are. A type that has not moved reads and writes the legacy tables. Step 2 below then drops the `legacy_` tables in place of the four old names.
+
 One migration, the next schema version after today's 16. It is the one the major version carries.
 
 1. The existing upgrade step copies the database to a backup file first, as it does before every upgrade (`_prepare_upgrade` in `src/database.py`).
@@ -588,6 +590,8 @@ Decided on 2026-11-27:
 A later upgrade's backup copies the database only, as now. It would hold no artifact files. That matters only for a migration that changes the files, and none is planned.
 
 A database from a newer version is refused, as now. An older version of Tureen opening the new database is refused by the same check, which is what the warning is for.
+
+**Measured through the real store on 2026-11-28 (WP-11, [results](experiments/wp11/results.md)), same machine.** From the card with nothing cached the figures hold: 0.10–0.14 s, 0.42–0.64 s and 1.3–2.0 s for 100, 500 and 2,000 turns, 1.1 to 1.5 times D13. With the file in memory they do not: 17–23 ms, 49–83 ms and 181–304 ms, 2.7 to 5.6 times D13. About a third of that is the sandbox's Python; the rest is work D13's read did not do (each run's row and its `request` decoded, a dictionary for each event). The newest page of 30 runs, which is how a tab opens, takes 30–51 ms cold and 5–6 ms warm at any session length. Left as it is; if a whole-session read matters later, pass an event's stored JSON through without decoding it.
 
 ## Checking
 

@@ -1,0 +1,110 @@
+# Agent brief
+
+The rules every agent that builds or reviews a [package](README.md) is given. The lead session pastes this page, whole, into each subagent's prompt.
+
+**Proposed on 2026-11-28; the rules on commits were decided the same day.** Each rule comes from something that went wrong or was decided earlier.
+
+## The project
+
+- **Tureen** is a GTK4 and libadwaita app in Python, built with Meson and shipped as a Flatpak (`io.github.jackrabbithanna.Tureen`).
+- **The repository** is `/home/jackrabbithanna/Projects/tureen`. Source is in `src/`, tests in `tests/`, translations in `po/`.
+- **The plans** are in `docs/new-features/`. That folder is excluded from git, so `git status` does not show it.
+- **Python 3.11** is the minimum. No asyncio, no pydantic, no MCP or agent SDK in the app.
+- **The native Meson build is the baseline.** Do not design around a limit of the Flatpak.
+
+## What you may do
+
+- Edit files under `src/`, `tests/`, `po/` and `data/`, and the build files, as your package needs.
+- Run the tests, `ruff` and `mypy`.
+- Write temporary files only in the scratchpad folder you are given.
+
+## What you must not do
+
+**Git and releases**
+- Do not commit, push, create a branch, stash or reset. The lead session commits; a subagent never does.
+- Do not change the version number.
+
+**Processes and signals**
+- Never signal a process group, PID 0 or PID -1. No `kill -1`, `killall`, `pkill` or `os.killpg`.
+- Kill only a process you started, by its own PID.
+- Every process you start must end by itself at a deadline. A loop that waits for another process needs its own `timeout`; a `pgrep -f` pattern inside such a loop matches the loop itself and never ends (added on 2026-11-28, after WP-05 left one behind).
+
+**The machine**
+- No `sudo`. Install nothing on the host. No `flatpak override`.
+- Do not log out or end a session, change lingering, edit the crontab or SSH keys.
+- Do not install or load a model or a provider. Large models have ended the desktop session by using all the memory. If a test needs a model, stop and ask.
+
+**The user's data**
+- Never start Tureen against the user's real data, and never open the real `tureen.db`. Tests use a temporary folder.
+- Do not read the keyring.
+
+**Outside services**
+- Send nothing that names the user, their email address or this project to an outside service.
+- Do not call a paid provider.
+
+## How the code is kept
+
+- **`src/meson.build` lists every Python file by hand.** Add each new module. A new package needs its own source list and install block.
+- **Headless modules stay headless.** A module with no widgets goes in `HEADLESS` in `tests/test_architecture.py` and must not import Gtk, Adw or Gdk. Only store modules run SQL.
+- **Strings.** Every new string shown to a user is wrapped in `_()` and translated in all 14 catalogues in `po/`. A new file that calls `_` is added to `po/POTFILES.in`. Insert entries by hand next to related ones; do not regenerate `tureen.pot`. Match the wording of existing strings.
+- **Third-party code** is taken as a design by default. Code is copied only case by case, with its header kept and an entry in `THIRD-PARTY-NOTICES`. Ask first.
+- **Follow the style of the file you are in.** Short modules, few comments, a docstring that says what the thing is for.
+- **Remove what you replace.** A type that moves onto the engine loses its old path in the same package. No switch between old and new.
+
+## Running the tests
+
+The host Python lacks `sqlite_vec`, so the suite runs inside the Flatpak build folder, on a Broadway display:
+
+```sh
+flatpak build --share=network _flatpak sh -s -- 'test*.py' < script.sh
+```
+
+The script, run from the repository root inside the sandbox:
+
+1. `meson compile -C _build`
+2. Start `gtk4-broadwayd :NN &` on a display number nobody else is using, and note its PID.
+3. Export `GDK_BACKEND=broadway BROADWAY_DISPLAY=:NN TUREEN_REQUIRE_DISPLAY=1 PYTHONDONTWRITEBYTECODE=1`, and `TUREEN_TEST_PATTERN=$1` to run part of the suite.
+4. `dbus-run-session -- python3 tests/run.py "$PWD" "$PWD/_build/src/tureen.gresource"`
+5. Kill your own `broadwayd` by its PID.
+
+- The sandbox cannot see `/tmp`. Pass the script on standard input.
+- A full run takes about 250 seconds (corrected on 2026-11-28 from "about 100"; see the [baseline](baseline.md)). Give it a `timeout` of 15 minutes.
+- Three layout tests time out on Broadway whatever the change. They are in `development/baseline.md`. They are not regressions.
+- `ruff` and `mypy` are not installed. Put the versions pinned in `.github/workflows/validation.yml` into a scratchpad virtual environment, and run `ruff check .` and `mypy` from the repository root. `PyGObject` does not build there; make the environment with `--system-site-packages` and leave it out (added on 2026-11-28). Keep the caches out of the repository: `ruff check --no-cache .` and `mypy --cache-dir` set to a scratchpad folder.
+
+## What "done" means
+
+1. The package's own "done" test passes.
+2. The whole suite passes, apart from the baseline's failures.
+3. `ruff check .` and `mypy` are clean.
+4. No process of yours is still running.
+
+## What to report
+
+Say it plainly, in this order:
+
+1. What you built, by file.
+2. What the tests showed. Give the failing output if any test fails.
+3. What you could not do, and why.
+4. Where the plan did not fit the code. **If the plan is wrong, stop and say so. Do not build something else in its place.**
+5. Anything you did that was not asked.
+
+## For an agent that runs the tests
+
+- Run the whole suite, `ruff check .` and `mypy`, as above.
+- Return the output itself: the summary line, every failure with its traceback, and every `ruff` and `mypy` message. Do not say only that it passed.
+- Change no file.
+
+## For a reviewer
+
+The lead session reviews. When it gives a review to a fresh agent:
+
+- You are given the diff and the plan sections. You are not given the builder's report.
+- Look for: faults; a departure from the plan; an old path left beside the new one; a test that proves nothing; a missing translation or build entry; a headless module that now needs GTK.
+- Say what you checked and what you did not.
+
+## For the lead session
+
+- One commit for each package, on `agentic-architecture`, after the checks pass. The message says what the package does, in the style of the repository's history.
+- No attribution line on a commit. No push.
+- Stage only the package's files. Look at `git status` first.

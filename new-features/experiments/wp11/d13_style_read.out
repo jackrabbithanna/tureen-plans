@@ -1,0 +1,22 @@
+== host
+3.14.4 3.46.1
+plain    100   d13-style fetch    0.9 parse    1.6 total    2.5 ms
+thinking 100   d13-style fetch    1.6 parse    2.5 total    4.1 ms
+tool     100   d13-style fetch    1.9 parse    3.2 total    5.0 ms
+plain    500   d13-style fetch    4.8 parse    8.2 total   13.1 ms
+thinking 500   d13-style fetch   10.1 parse   13.4 total   23.5 ms
+tool     500   d13-style fetch   11.2 parse   17.3 total   28.6 ms
+plain    2000  d13-style fetch   23.7 parse   33.2 total   56.9 ms
+thinking 2000  d13-style fetch   41.3 parse   53.6 total   94.8 ms
+tool     2000  d13-style fetch   47.2 parse   66.5 total  113.8 ms
+== sandbox
+3.14.9 3.53.4
+plain    100   d13-style fetch    0.8 parse    2.5 total    3.3 ms
+thinking 100   d13-style fetch    1.6 parse    3.8 total    5.4 ms
+tool     100   d13-style fetch    2.1 parse    4.6 total    6.6 ms
+plain    500   d13-style fetch    5.4 parse   12.6 total   18.0 ms
+thinking 500   d13-style fetch   10.8 parse   19.3 total   30.2 ms
+tool     500   d13-style fetch   12.1 parse   23.4 total   35.6 ms
+plain    2000  d13-style fetch   24.1 parse   51.7 total   75.8 ms
+thinking 2000  d13-style fetch   44.8 parse   80.0 total  124.8 ms
+tool     2000  d13-style fetch   51.0 parse   94.4 total  145.5 ms
