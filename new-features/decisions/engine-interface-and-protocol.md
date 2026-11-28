@@ -136,7 +136,26 @@ Tureen's own calls take MCP's conventions: `noun/verb` method names, a cursor fo
 
 Answered on 2026-11-27 (C48): A2A's `SendMessage` is the request. Tureen's request record rides in its `metadata`. AG-UI's `RunAgentInput` is not sent by a client; the daemon builds it from the message and the record and echoes it on `RUN_STARTED`. See [Sending](../engine-protocol.md#sending-start-steer-answer).
 
-A question that changes the size of the work: **may a frontend read the database directly?** The search provider does; that much is settled. For the window it is open (C44). The daemon is the only writer either way.
+A question that changes the size of the work: **may a frontend read the database directly?** The search provider does; that much is settled. For the window it was open (C44). The daemon is the only writer either way.
+
+**Decided on 2026-11-27 (C44): calls only.**
+
+| | Decided |
+| --- | --- |
+| The window and the `tureen` command | Never open the database. Every list, search and session read is a call to the daemon. The schema is private to the daemon. |
+| The search provider | Stays the one process that reads the database without the daemon. It reads `PRAGMA user_version` first, never upgrades anything, and returns nothing while the version is not the one it was built for. |
+| Opening a long session | The newest part first, with a cursor; older parts as the user scrolls up. |
+| The socket's cost | Measured with the daemon skeleton (build order step 1): the session list, a search and a session's replay, beside [D13](../experiments/d13/results.md)'s direct figures. |
+
+Why: a daemon outlives windows across an update, so a window that read the tables would have to match the daemon's schema as well as its protocol; the rules for layered settings and for which messages are current stay in one place; and the calls are needed anyway for the command. Artifact bytes already come only through `artifacts/read`.
+
+What follows, my reading and not yet discussed:
+
+- **The search provider's queries are the only shape promised outside the daemon:** session titles, and the two search tables. A migration that changes them changes the provider in the same release.
+- **Pages are whole runs,** counted back from the end: `run_events` is keyed by session and run, so that is one range read. **Proposed.** Which call carries it (`sessions/get` with a cursor, or `events/subscribe` given a range of runs) is not chosen.
+- **Find in a session becomes a call,** since the window no longer holds all of a long session. `sessions/search` limited to one session would do. **Proposed.**
+- **The window's timeline must grow upwards** without losing its place. Not designed.
+- **A limit to measure against** is proposed as: a session opens within 200 ms with the file in memory. If the socket can't meet it, the fallback is the option not taken: the window reads `run_events` directly, and nothing else.
 
 ### EP3. Request records
 
@@ -490,7 +509,7 @@ Nothing here reopens the decision.
 4. Checking against the vendored schema with no new dependency (C49).
 5. The name "stretch" (C46).
 6. Where `--json` prints the run's id.
-7. Whether the window may read the database directly (C44).
+7. ~~Whether the window may read the database directly (C44).~~ Decided on 2026-11-27: calls only ([EP2](#ep2-the-calls)). Left: the call that pages a session from the end, and the socket's cost, measured with the daemon skeleton.
 
 Answered on 2026-11-27, with the specification's other questions: pausing is a call of Tureen's own (C51); bytes are fetched by artifact id (C52); A2A's own stream is built from the first version (C53); a reached limit is an interrupt (C47); `--json` prints bare events only (C50). All are in [its table](../engine-protocol.md#open-questions).
 

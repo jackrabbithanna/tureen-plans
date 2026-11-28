@@ -113,7 +113,7 @@ The server therefore works with the window closed. The bridge never opens the da
 
 ### HTTP
 
-Streamable HTTP on `127.0.0.1`, on a port set in Preferences. It is served by the daemon, from a `Gio.SocketService` thread, so no web framework is needed. The daemon is not started at login and exits when its last client has gone, so the listener is there only while something else is attached: the window, a command, or a `tureen mcp` bridge. A client that must reach Tureen at any time should use stdio, which starts the daemon itself.
+Streamable HTTP on `127.0.0.1`, on a port set in Preferences (7750 unless changed; decided on 2026-11-27). It is served by the daemon, from a `Gio.SocketService` thread, so no web framework is needed. The daemon is not started at login and exits when its last client has gone, so the listener is there only while something else is attached: the window, a command, or a `tureen mcp` bridge. A client that must reach Tureen at any time should use stdio, which starts the daemon itself.
 
 A server on localhost can be reached by any web page the user visits unless it refuses them, and Newelle's MCP server is the warning: no token by default, any origin accepted, and its command tool behind it. The rules here, which are also the SDK's defaults for a local server:
 

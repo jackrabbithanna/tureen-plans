@@ -64,7 +64,7 @@ Mostly dissolved. With one engine there are not two writers, there is one busy r
 | --- | --- |
 | Starting a second engine | Can't happen: the lock (PM4) is taken before the database is opened for writing. |
 | Migrations | Only the engine migrates, on starting, under the lock. No client opens the database for writing. **Proposed.** |
-| Readers beside the writer | The search provider reads the database read-only, in WAL mode, without the daemon. Whether the window may also read directly is [EP2's question](engine-interface-and-protocol.md#ep2-the-calls) (C44). A reader never migrates, and one that finds a schema newer than it knows gives no results rather than an error. **Proposed.** |
+| Readers beside the writer | The search provider reads the database read-only, in WAL mode, without the daemon. The window and the command do not: every read of theirs is a call (decided on 2026-11-27, [C44](engine-interface-and-protocol.md#ep2-the-calls)). The provider never migrates, and when the database's version is not the one it was built for it gives no results (decided the same day). |
 | `busy_timeout` | Still worth setting, for the readers. |
 
 The two-process write test the first analysis asked for is no longer needed. A test that a second engine can't start is.
@@ -119,7 +119,7 @@ The first analysis asked whether a caller of `RequestApproval` could be trusted,
 | Starting | **Decided.** The first client starts `tureen daemon` detached, with no input or output inherited, and waits for the socket to answer. D10 found this works in the Flatpak as an ordinary child process, and that the daemon outlives the client that started it. |
 | systemd | **Decided: optional, native only.** A `.socket` and a `.service` user unit. systemd then owns the socket, starts the daemon on the first connection, logs it and gives it the user manager's environment. The daemon uses the passed socket if there is one and binds its own if not, so no client knows which way it was started. Open: whether the units are enabled by default by a distribution package, and how the lock rule in PM4 reads when systemd holds the socket before any engine exists. |
 | Stopping | **Decided.** With no client attached: if runs are in progress, finish them, send a notification for each, and exit; if none, exit after a grace period of seconds, so that commands run one after another reuse one daemon. Open: the length of the grace period. |
-| A run that needs approval with nobody attached | **Proposed.** A desktop notification whose action opens the window on the approval card. If no answer comes within a time limit, the run is interrupted; the [stored log](../architecture.md#runs-and-events) lets it be picked up. With no notification service (SSH), it is interrupted at once. Since the [engine protocol](engine-interface-and-protocol.md) was decided, the waiting is a stored fact (the stretch ended with an interrupt) and the time limit is the interrupt's expiry. |
+| A run that needs approval with nobody attached | **Proposed.** A desktop notification whose action opens the window on the approval card. If no answer comes within a time limit (five minutes unless changed; decided on 2026-11-27), the run is interrupted; the [stored log](../architecture.md#runs-and-events) lets it be picked up. With no notification service (SSH), it is interrupted at once. Since the [engine protocol](engine-interface-and-protocol.md) was decided, the waiting is a stored fact (the stretch ended with an interrupt) and the time limit is the interrupt's expiry. |
 | Closing the window during a run | Follows from "stopping": the run carries on. The window should say so, and offer to stop it instead. See [GNOME item 5](../gnome-desktop-integration.md#5-background-running). |
 | Logout | Runs are interrupted; the stored log is what lets them be picked up. |
 | Upgrades | **Proposed.** A client and the daemon check each other's protocol version on attaching. A newer client asks an idle older daemon to exit and starts its own version. If the older daemon has a run in progress, the client says so and offers to wait or to stop the run. A daemon never serves a client newer than itself by guessing. The version exchange is the protocol's `initialize` call, which carries this binding's version and those of A2A and AG-UI ([specification](../engine-protocol.md#opening-a-connection)). |
@@ -137,9 +137,101 @@ D2 measured the contained case: with `/run` hidden, a socket under the runtime f
 
 The uncontained case is harder to state than the plans do. In "ask by rule" mode, or a Flatpak with host access and no sandbox, a command runs as the user. The plans say the secret, passed by environment, is then the only guard, and that the command's environment has Tureen's secrets removed. But a command with the user's full rights can also read the database, where remembered approval rules will live ([Settings storage](settings-storage.md#ss7-settings-the-agent-must-not-change)), and may be able to read other processes' memory or environment. D8 adds that an uncontained host command can't be stopped completely, and that one short line run with the user's rights (`kill -KILL -1`) ended the whole desktop session during the experiment. So the question for the uncontained case is not "how is the secret hidden" but "what is the secret expected to stop". An honest answer may be: accidents and unsophisticated misuse, and nothing more, and the approval card should say so when no sandbox is in use.
 
-Open, and new with the daemon: how a client proves it is a frontend and not a command the agent started. The socket's mode and the peer's user id show only that it is the same user.
+Open, and new with the daemon: how a client proves it is a frontend and not a command the agent started (C38). The socket's mode and the peer's user id show only that it is the same user. Worked through and decided [below](#c38-telling-a-frontend-from-a-command-the-agent-started), but for the Flatpak's host commands.
 
 This belongs to [Containment and the Flatpak](containment-and-flatpak.md) as much as here.
+
+#### C38: telling a frontend from a command the agent started
+
+**Worked through and decided on 2026-11-27,** but for one question ([Questions](#questions)). The mark was then measured ([D14](../experiments/d14/results.md)): it works natively, with one correction to its wording, and it does not reach a host command started from the Flatpak. See [What D14 found](#what-d14-found). It was taken up because [the layering rule](settings-storage.md#what-a-layer-may-do) rests on it: "only the user may loosen policy" means nothing if a command a model started can say it is the user.
+
+**What is being protected.** Three things a client of the daemon can do that a model's command must not:
+
+1. answer an approval, its own included;
+2. loosen a policy setting, add an "always allow" rule, or widen the allowed models;
+3. start a run under looser rules than the run it came from: `tureen chat` on a paid host, from an agent's shell.
+
+**The three cases.**
+
+| Case | Can the command reach the socket? | From |
+| --- | --- | --- |
+| Contained: bubblewrap natively, the Flatpak's inner sandbox, the host's bubblewrap from the Flatpak | No. Nor the bus, nor Tureen's data folder. | D2, D3, D8 |
+| Uncontained: "ask by rule", or Landlock alone | Yes. It is the user: the socket, the database file, the artifact files and the session bus. | D9, D10 |
+| An outside MCP client | Only through `tureen mcp` or the HTTP listener, under the `mcp` profile. | [MCP server](../mcp-server.md#policy-for-outside-clients) |
+
+So C38 is a question about the uncontained case only. Where commands are contained it does not arise, and containment is the default wherever a sandbox works.
+
+**What cannot be had.** An uncontained command has every right the user has. Whatever the daemon checks on its socket, such a command can also:
+
+- write `tureen.db` directly, and with it the rules, the allowed models and the record of how each arrived;
+- call anything the window offers on the session bus;
+- start any program the user could, and ask another service to start one for it.
+
+No check at the socket makes that a boundary. What a check can do is stop a model that tries the obvious thing, and stop accidents: a script that happens to call `tureen`, a model that reads `--help` and answers its own question. That is worth having, and it should be described as that. PM8 says as much above; this makes it the premise.
+
+**The options.**
+
+| | Option | For | Against |
+| --- | --- | --- | --- |
+| 1 | **Nothing more.** The socket's permissions, and the approval card says the command runs with the user's rights. | Honest. Nothing to build. | A model need only run `tureen` to approve itself. The obvious thing works. |
+| 2 | **A secret** frontends hold and commands don't. | Familiar. | Where does a second window, or a command on a terminal, get it? Any place they can read, a command with the user's rights can read: a file, the keyring, another process's environment. It adds a thing to manage and stops nothing option 3 doesn't. |
+| 3 | **Descent.** The daemon knows the processes it started for tool calls. When a client connects, the kernel says which process it is (`SO_PEERCRED`); the daemon walks up its parents. A client that descends from a tool call is marked as agent-started for the life of the connection. | No secret. Nothing for a frontend to do. The mark is the daemon's own knowledge, not a claim. | A process can shed its parents: a double fork leaves it adopted by another process. See option 4. Process ids are reused, so the check must hold the process open while it looks (`pidfd`). |
+| 4 | **The daemon adopts orphans.** Linux lets a process declare itself the adopter of its orphaned descendants (`PR_SET_CHILD_SUBREAPER`). With it, a double fork or `setsid` no longer sheds descent: the orphan's parent becomes the daemon. | Closes the plain way out of option 3 with one call. | Not a way out it closes: asking something else to start a process (`systemd-run --user`, a D-Bus service, `at`, a terminal emulator). That takes intent. The daemon must also reap what it adopts. |
+| 5 | **A cgroup or systemd scope for each command.** Membership is kept across forks and can be read from `/proc`. | Survives anything option 4 survives. systemd already puts a terminal's children in a scope of their own on this machine. | A user's processes can move themselves between cgroups the user owns, as far as I know; to be measured. Needs systemd or direct cgroup writes, and neither is in the Flatpak's sandbox. More to build than 4 for about the same strength. |
+| 6 | **In the Flatpak, the sandbox as the mark.** The daemon runs inside the app's sandbox; an uncontained host command runs outside it. If the kernel reports such a peer differently (no process id across the namespace), the daemon can tell. | A mark a host command can't forge from outside. | Unmeasured. And it would also catch a native `tureen` on a terminal attached to the Flatpak's daemon, which is a person. |
+| 7 | **Require a person,** for approvals and policy changes: answered only in a window, which on Wayland a command can't type into or click. | The only option that is about the person and not the process. | It is undone by any other door into the window. See the finding below. No answer over SSH or under X11, where another program can send keys. And a command on a terminal that asks "y/n" is a person too. |
+
+**A finding on the way: the session bus is a second approval channel.** The desktop plan has a notification with an **Approve** button, delivered as an application action ([Notifications](../gnome-desktop-integration.md#1-notifications)). An application action can be invoked by any program on the session bus, and D9 found an uncontained command reaches the bus. So a model's command could approve a paid call with one `gdbus` line, never touching the socket. The plan already keeps `write` and `execute` out of that button; `paid` is in it. Whatever is chosen for the socket, an action that approves must not be invocable with nothing but a run's id.
+
+**The decision.** Options 3 and 4 together, with the two honest statements around them (decided on 2026-11-27; point 2 confirmed natively and reworded by D14, below):
+
+1. **Containment is the boundary.** Nothing below is called protection.
+2. **The daemon adopts orphans, and marks a client by descent.** A connection from a process that descends from a tool call is agent-started, whatever it says in `initialize`.
+3. **An agent-started client may not** answer an approval, write a setting, a rule or the allowed models, or change a session's settings.
+4. **Nor may it start a run.** A marked client is read-only: it may list and read, and nothing else. A model that wants another model's answer has the tools for it, under the run's own limits and allowed models, and shelling out to `tureen` is a way round both. The other answer considered was yes, as a child of the run it came from, inheriting that run's limits; not chosen.
+5. **No action on the bus approves.** A notification's button opens the window on the card. This changes the desktop plan for `paid` calls.
+6. **The approval card says where a command will run,** as already planned, so that "with your full rights" is read before it is approved.
+
+Options 5 and 6 are held back until something is measured. Option 7 as a rule is not chosen: it would take approvals away from the terminal.
+
+**What this does not do,** to be said wherever it is described: it does not stop an uncontained command that writes the database, that asks another service to start a process, or that changes Tureen's own files. A user who lets a model run commands uncontained has given it the user's rights, and Tureen says so.
+
+##### What D14 found
+
+Run on 2026-11-27 by a subagent, on this one machine; I checked its main claims against its raw output. Full results: [D14](../experiments/d14/results.md).
+
+| Question | Found |
+| --- | --- |
+| Does a double fork with `setsid` come back to a daemon that adopts orphans? | **Yes, natively.** The orphan's parent became the server, from a double fork and from `setsid nohup … &` in a shell. Without adoption the same orphans went to `systemd --user` and descent was lost. |
+| Can the daemon tell which tool call it was? | **No.** An adopted orphan's parent is the server; the chain no longer passes the tool call's process. |
+| The ways round | A process started by `systemd-run --user`, or through the Flatpak's session helper over D-Bus, did not descend from the server. As expected. |
+| A peer seen from inside the Flatpak | **Process id 0, and nothing in `/proc`,** for a process on the host, for a second instance of the app, and for a host command the server itself started with `flatpak-spawn --host`. The three cannot be told apart. The server's own children inside its sandbox are seen normally. |
+| Can a process leave a cgroup scope? | Yes, into a sibling scope, with one write. A cgroup mark is no stronger than descent. |
+| Can a same-user process read the daemon? | Its environment, yes, descendant or not. Its memory, no (`ptrace_scope` 1). A server that made itself not dumpable closed the environment too. |
+| `SO_PEERPIDFD` from Python | Works by its number, 77. Python 3.14 has no name for it. |
+
+What that changes:
+
+1. **The mark is "descends from the daemon", not "descends from a tool call".** The rule the daemon must keep is that it starts nothing as a child that should be a full client. It never starts a frontend. What it does start are tool calls and outside MCP servers over stdio, and both should be read-only if they connect. So the wider wording is also the better rule.
+2. **A refusal can't name the run it came from.** The error says the connection comes from something the daemon started, no more.
+3. **In the Flatpak the mark reaches nothing that matters.** Commands there are never run in the app's own sandbox. A host command, the one uncontained case in the Flatpak, shows as process 0, exactly as a window in a second instance does. This answers P7: descent can't reach it, and neither can "the sandbox as the mark" (option 6), since a window is also outside the daemon's instance. Decided in consequence: the Flatpak always contains host commands ([Questions](#questions)).
+4. **Nothing secret goes in the daemon's environment,** since any process of the user can read it. Making the daemon not dumpable closes that; what else it costs (no core dumps, at least) was not looked at. Proposed, not discussed.
+5. **Option 5 is closed:** a cgroup adds nothing as a mark. (A scope is still used, where there is one, to stop an uncontained command: C36, decided on 2026-11-27. The adopter above is the other half of that.)
+
+Not measured: Tureen itself as the daemon; a daemon started on demand by a frontend; other machines.
+
+##### Questions
+
+Gone through on 2026-11-27.
+
+| | Question | Decided |
+| --- | --- | --- |
+| P1 | The premise: for an uncontained command the aim is to stop the obvious and the accidental, and to say that plainly; the boundary is containment. | **Yes.** |
+| P2 | How a connection is marked. | **By descent, with the daemon adopting its orphans.** No secret, no cgroup. Confirmed natively by D14, and reworded: descent from the daemon, since adoption hides which tool call it was. |
+| P3, P4 | What a marked client may do. | **Read only.** It may not answer an approval, write a setting, a rule, the allowed models or a session's settings, or start a run. |
+| P5 | The notification's Approve button, and actions on the session bus. | **Nothing on the bus approves.** The button opens the window on the card, for every risk class. |
+| P6 | When to measure. | **Now:** D14, written and run by a subagent. |
+| P7 | The Flatpak with host access and no sandbox, where the command is started by a host service and descent may not reach it. | **Measured: descent does not reach it.** A host command started from the Flatpak looks exactly like a window. **Decided on 2026-11-27: from the Flatpak, host commands are always contained** in the host's bubblewrap; an uncontained host command is not offered there at all. So C38 does not arise in the Flatpak. Where the host's bubblewrap can't start, the Flatpak offers no `shell`, and it offers no "run outside" for one command; a native install keeps "ask by rule". |
 
 ## Evidence
 
@@ -163,11 +255,11 @@ This belongs to [Containment and the Flatpak](containment-and-flatpak.md) as muc
 
 Nothing here reopens the decision. In rough order of how much rests on each:
 
-1. How a frontend is told from a command the agent started (PM8).
+1. How a frontend is told from a command the agent started (C38): [decided](#c38-telling-a-frontend-from-a-command-the-agent-started) on 2026-11-27 (marked by descent; a marked client is read-only), and measured in D14. In the Flatpak the mark can't reach a host command, so host commands there are always contained (decided the same day). Left: making the daemon not dumpable, proposed.
 2. Where the lock lives when there is no runtime folder (PM5), with D11.
 3. A run that needs approval with nobody attached (PM7).
 4. Upgrades: the rule proposed in PM7.
-5. Whether the window may read the database directly ([EP2](engine-interface-and-protocol.md#ep2-the-calls), C44).
+5. ~~Whether the window may read the database directly.~~ Decided on 2026-11-27: no, calls only ([EP2](engine-interface-and-protocol.md#ep2-the-calls), C44).
 6. The grace period, logging, and the systemd units' details (PM7).
 7. B5, scheduled recipes. It no longer bears on this page.
 

@@ -1,6 +1,6 @@
 # Storage schema for the re-architected app
 
-**Draft 2, 2026-11-27.** This is the design of the database that the [re-architecture](decisions/re-architecture-scope.md) starts from. Nothing here is built. The first draft's ten open questions were gone through the same day; the answers are in [Open questions](#open-questions) and worked into the text. Lines still marked **proposed** have not been discussed.
+**Draft 3, 2026-11-27.** This is the design of the database that the [re-architecture](decisions/re-architecture-scope.md) starts from. Nothing here is built. The first draft's ten open questions were gone through the same day; the answers are in [Open questions](#open-questions) and worked into the text. Lines still marked **proposed** have not been discussed. Draft 3 adds the columns of the [settings tables](#settings), all proposed.
 
 Jump to: [What is decided](#what-is-decided) · [The picture](#the-picture) · [Tables](#tables) · [How it is written](#how-it-is-written) · [How it is read](#how-it-is-read) · [The upgrade](#the-upgrade) · [Checking](#checking) · [Open questions](#open-questions)
 
@@ -71,7 +71,7 @@ CREATE INDEX sessions_recent ON sessions(is_pinned DESC, updated_at DESC, id);
 Decided on 2026-11-27: the table is `sessions`. "Session" is the word in the plans, the protocol and the interface, and the table holds more than chats.
 
 - `kind` is which section of the sidebar the session belongs to, as `chats.kind` is today. A run has a kind of its own; whether the two can differ is with [Sections, names and where tools run](decisions/sections-names-and-tools.md).
-- `settings` is the defaults for the session's next request: target, system prompt, options. It replaces `model`, `system_prompt`, `host_id` and `options`. It is not a record of any past request; each run keeps its own. It is the session's layer of [settings](#settings); its shape is settled with the layering rule there.
+- `settings` is the defaults for the session's next request: target, system prompt, options. It replaces `model`, `system_prompt`, `host_id` and `options`. It is not a record of any past request; each run keeps its own. It is the session's layer of [settings](#settings); its shape is decided in [the layering rule](decisions/settings-storage.md#a-sessions-settings).
 - Renaming, pinning and changing settings are ordinary updates. They are not events.
 
 ### `runs`
@@ -250,7 +250,7 @@ CREATE VIRTUAL TABLE title_search USING fts5(session_id UNINDEXED, title, tokeni
 CREATE VIRTUAL TABLE message_search USING fts5(session_id UNINDEXED, message_uid UNINDEXED, content, tokenize='unicode61');
 ```
 
-As today, with `chat_id` renamed. Only current messages are indexed. The engine keeps them in step in the same transaction that changes `messages` or a title.
+As today, with `chat_id` renamed. Only current messages are indexed. The search provider reads titles only unless `search.message_text` is on, and then only what the user and the model wrote: it joins to `messages` and leaves out tool results (decided on 2026-11-27). The engine keeps them in step in the same transaction that changes `messages` or a title.
 
 ### Drafts
 
@@ -275,18 +275,235 @@ CREATE TABLE draft_artifacts(
 
 ### Settings
 
-Decided on 2026-11-27 ([A5](decisions/settings-storage.md)): **settings are kept in the database, as tables.** The first of them is here, for single values:
+Decided on 2026-11-27 ([A5](decisions/settings-storage.md)): **settings are kept in the database, as tables.** Which tables was decided the same day from the [settings inventory](settings-inventory.md#the-tables-this-gives). **Their columns, below, were accepted the same day** as designed, with the answers in [Open questions](#open-questions).  The SQL was loaded and exercised like the rest ([Checking](#checking)).
+
+Secrets stay in the keyring. Window state (size, maximized) is not in the database: it is in GSettings, since only the window reads it ([SS8](decisions/settings-storage.md#ss8-is-anything-left-for-gsettings)).
+
+Three things are the same in every table here:
+
+- **A profile** is one of `tab`, `cli`, `mcp`, `agent` ([Policy](architecture.md#policy)).
+- **How a row arrived** is two columns. The first says by what: `preferences`, `approval` (an answer on an approval card or prompt), `command` (`tureen settings`), `import`, or `default` (written when the database was made). The second names it: for an approval, the run's id. This is the record [SS7](decisions/settings-storage.md#ss7-settings-the-agent-must-not-change) asks for.
+- **Only the daemon writes them.** A client changes a setting by asking it.
+
+#### `settings`: single values
 
 ```sql
 CREATE TABLE settings(
-    key TEXT PRIMARY KEY,
+    key TEXT NOT NULL,
+    profile TEXT NOT NULL DEFAULT '' CHECK(profile IN ('', 'tab', 'cli', 'mcp', 'agent')),
     value TEXT NOT NULL,
+    set_by TEXT NOT NULL CHECK(set_by IN ('preferences', 'approval', 'command', 'import', 'default')),
+    set_ref TEXT,
+    updated_at REAL NOT NULL,
+    PRIMARY KEY(key, profile)) WITHOUT ROWID;
+```
+
+- `value` is JSON.
+- `profile` empty means every profile. A row for one profile wins over it.
+- **A row exists only for what somebody set** (decided). Defaults are in the code, with each setting's description, so that changing a default in a later version reaches everyone who never touched it.
+
+A value is found in this order, first hit wins: the session's own override, where that setting allows one; the row for the profile; the row for every profile; the built-in default for the profile; the built-in default.
+
+The keys, from the inventory. Names and defaults are proposed; a default the plans give is marked.
+
+| Key | Value | Default | For each profile | A session may override |
+| --- | --- | --- | --- | --- |
+| `default_model` | A model's name, on the default host | none | | |
+| `limits.max_tool_calls` | Number | 20; 50 for `mcp` (plans) | Yes | Yes |
+| `limits.max_turns` | Number | 12 (plans) | Yes | Yes |
+| `limits.parallel_tool_calls` | 1 to 4 | 2 (plans) | Yes | Yes |
+| `limits.cost_budget` | Amount, or null | null (plans) | Yes | Yes |
+| `approval.paid`, `approval.read`, `approval.write`, `approval.execute`, `approval.network` | `never`, `once_per_run`, `always` | `paid`: always (plans). `read`: never inside the run's folders. `write`: once per run (plans). `execute`: always (plans). `network`: always. | Yes | Yes |
+| `approval.remember` | `call`, `run`, `always` | `call` (plans) | Yes | |
+| `approval.wait_seconds` | Number | 300: five minutes (decided on 2026-11-27) | | |
+| `agent.contain` | Switch | on | | |
+| `agent.hide_home` | Switch | on (plans) | | |
+| `agent.command_seconds`, `agent.command_seconds_max` | Number | 120 (plans); 3600 | | |
+| `agent.system_prompt`, `conductor.system_prompt` | Text | built in | | Yes |
+| `mcp_client.start_seconds`, `mcp_client.call_seconds` | Number | 60 (decided on 2026-11-27); 300 | | |
+| `mcp_client.check_packages` | Switch | off | | |
+| `mcp_server.http` | Switch | off (plans) | | |
+| `mcp_server.http_port` | Number | 7750 (decided on 2026-11-27) | | |
+| `notify.reply_finished` | Switch | off (plans) | | |
+| `search.message_text` | Switch | off: titles only (decided on 2026-11-27) | | |
+| `quick_ask.model` | Host and model, or null for the default | null | | |
+
+The default host stays where it is, `hosts.is_default`. `default_model` is cleared when the default host changes.
+
+#### `hosts`: whether a host is paid
+
+```sql
+ALTER TABLE hosts ADD COLUMN is_paid INTEGER;
+```
+
+Empty means "as the host's type says", which is the plans' default. 1 or 0 is the user's own answer.
+
+#### `allowed_models`
+
+```sql
+CREATE TABLE allowed_models(
+    id INTEGER PRIMARY KEY,
+    profile TEXT NOT NULL CHECK(profile IN ('tab', 'cli', 'mcp', 'agent')),
+    host_id TEXT REFERENCES hosts(id) ON DELETE CASCADE,
+    model TEXT,
+    added_by TEXT NOT NULL CHECK(added_by IN ('preferences', 'approval', 'command', 'import', 'default')),
+    added_ref TEXT,
+    added_at REAL NOT NULL,
+    CHECK(host_id IS NOT NULL OR model IS NULL));
+CREATE UNIQUE INDEX allowed_models_key ON allowed_models(profile, ifnull(host_id, ''), ifnull(model, ''));
+```
+
+| `host_id` | `model` | Means |
+| --- | --- | --- |
+| a host | a model | That model on that host. |
+| a host | empty | Any model on that host. |
+| empty | empty | Any configured host. |
+
+- **No rows for a profile means nothing is allowed** (decided). There is no row for "every profile" here: a model allowed in a tab must not become allowed to an outside MCP client by default.
+- When the database is made, an "any configured host" row is written for `tab`, `cli` and `agent`, marked `default`, and none for `mcp`. The plans give this for `tab` and `mcp`; `cli` and `agent` were decided on 2026-11-27.
+- A session's own list, where it has one, is in the session's settings. It can only narrow the profile's list, never widen it; a recipe's list likewise.
+- Deleting a host removes its rows.
+
+#### `roles`
+
+```sql
+CREATE TABLE roles(
+    name TEXT PRIMARY KEY,
+    kind TEXT NOT NULL CHECK(kind IN ('chat', 'decision', 'image', 'embedding')),
+    host_id TEXT REFERENCES hosts(id) ON DELETE SET NULL,
+    model TEXT,
+    is_builtin INTEGER NOT NULL DEFAULT 0,
     updated_at REAL NOT NULL) WITHOUT ROWID;
 ```
 
-`value` is JSON. This holds a default model, a port, a limit, a switch. It is created by the same migration, empty.
+- The four built-in roles (`writer`, `judge`, `illustrator`, `researcher`) are rows written when the database is made, unbound. A built-in role can be bound but not removed or renamed.
+- A role with no `host_id` is unbound, and a run that needs it asks. Deleting a host unbinds its roles; the model's name is left behind and means nothing without a host.
+- A tab's own bindings are in the session's settings and win over these.
+- Roles are not policy: a binding only chooses among allowed models. So no record of how one arrived.
 
-Lists the user edits a record at a time (MCP servers, roles, agent folders) and rules that pile up (remembered approvals, command prefixes, allowed models) do not fit one JSON value: two writers lose each other's change. **Proposed,** from [SS1](decisions/settings-storage.md#ss1-one-table-or-several): each is a table of its own, a row for each record, designed with the feature that owns it. Recipes and a Conductor tab's settings are designed with [Conductor](conductor.md#storage). Secrets stay in the keyring.
+#### `approval_rules`
+
+One table for the three kinds of remembered answer (decided), since one check reads them all.
+
+```sql
+CREATE TABLE approval_rules(
+    id INTEGER PRIMARY KEY,
+    kind TEXT NOT NULL CHECK(kind IN ('tool', 'mcp_tool', 'command')),
+    effect TEXT NOT NULL DEFAULT 'allow' CHECK(effect IN ('allow', 'deny')),
+    profile TEXT NOT NULL DEFAULT '' CHECK(profile IN ('', 'mcp')),
+    tool TEXT,
+    host_id TEXT REFERENCES hosts(id) ON DELETE CASCADE,
+    model TEXT,
+    server_id TEXT REFERENCES mcp_servers(id) ON DELETE CASCADE,
+    prefix TEXT,
+    added_by TEXT NOT NULL CHECK(added_by IN ('preferences', 'approval', 'command', 'import', 'default')),
+    added_ref TEXT,
+    added_profile TEXT,
+    added_at REAL NOT NULL,
+    last_used_at REAL,
+    CHECK((kind = 'tool' AND tool IS NOT NULL AND host_id IS NOT NULL AND model IS NOT NULL
+           AND server_id IS NULL AND prefix IS NULL)
+       OR (kind = 'mcp_tool' AND tool IS NOT NULL AND server_id IS NOT NULL
+           AND host_id IS NULL AND model IS NULL AND prefix IS NULL)
+       OR (kind = 'command' AND prefix IS NOT NULL
+           AND tool IS NULL AND host_id IS NULL AND model IS NULL AND server_id IS NULL)));
+CREATE UNIQUE INDEX approval_rules_key ON approval_rules(
+    profile, kind, ifnull(tool, ''), ifnull(host_id, ''), ifnull(model, ''), ifnull(server_id, ''), ifnull(prefix, ''));
+```
+
+| `kind` | Filled in | The plans' words |
+| --- | --- | --- |
+| `tool` | `tool`, `host_id`, `model` | "This tool and model, always." |
+| `mcp_tool` | `tool`, `server_id` | "Always allow" for an outside tool. |
+| `command` | `prefix` | "Always allow commands starting with." |
+
+- `prefix` is a JSON list of words (`["meson", "test"]`), compared word by word with the command as parsed. Not text compared from the left, which `meson testx` would pass.
+- `effect` is there because the protocol's answers include [`reject_always`](engine-protocol.md#the-answers-permitted) as well as `allow_always`. A `deny` wins over an `allow`.
+- `added_ref` is the run whose approval made the rule, and `added_profile` the profile it was answered in. `last_used_at` lets Preferences show a rule nobody has needed for a year.
+- Deleting a host or a server removes its rules.
+- **An outside MCP client is covered only by rules made for it** (decided on 2026-11-27). `profile` empty is a rule for the user's own work: tabs, commands and agent runs share those. `mcp` is a rule for MCP sessions. A rule answered in a tab never lets an outside client through.
+
+#### `agent_folders`
+
+```sql
+CREATE TABLE agent_folders(
+    id INTEGER PRIMARY KEY,
+    path TEXT NOT NULL UNIQUE,
+    trust TEXT NOT NULL DEFAULT 'ask' CHECK(trust IN ('read_only', 'ask', 'trusted')),
+    network INTEGER NOT NULL DEFAULT 0,
+    environment TEXT NOT NULL DEFAULT '[]',
+    added_by TEXT NOT NULL CHECK(added_by IN ('preferences', 'approval', 'command', 'import', 'default')),
+    added_ref TEXT,
+    added_at REAL NOT NULL);
+CREATE TABLE agent_folder_binds(
+    folder_id INTEGER NOT NULL REFERENCES agent_folders(id) ON DELETE CASCADE,
+    path TEXT NOT NULL,
+    PRIMARY KEY(folder_id, path)) WITHOUT ROWID;
+```
+
+- The plans say "a trust level per folder; the strictest folder named in the command applies" and do not name the levels. The three here were proposed on this page and accepted on 2026-11-27: `read_only` (nothing is written there), `ask` (writes ask once per run, as the plans' default), `trusted` (writes run unasked). No level lets a command run unasked; that is what `approval_rules` is for.
+- `agent_folder_binds` is the folders bound back into the sandbox read-only when this is the working folder: `~/.cargo`, `~/.nvm`. Tureen suggests them and the user confirms once (decided on 2026-11-27, C32).
+- `network` is whether contained commands in this folder have the network: off unless the user turns it on (decided the same day; the switch waits on a measurement). `environment` is a JSON list of the names of variables the user lets through to commands here, beyond the short fixed list (C35). Names only. Where a value then comes from is not settled: the daemon's own environment is that of whatever started it, so it is not a dependable source. Both columns are **proposed**.
+- `path` is as the daemon sees it. In the Flatpak that is a document-portal path, which is not the path a native install would store. The two keep separate databases, so they never meet.
+
+#### `mcp_servers` and `mcp_server_tools`
+
+```sql
+CREATE TABLE mcp_servers(
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    transport TEXT NOT NULL CHECK(transport IN ('stdio', 'http')),
+    command TEXT,
+    arguments TEXT NOT NULL DEFAULT '[]',
+    working_folder TEXT,
+    environment TEXT NOT NULL DEFAULT '{}',
+    url TEXT,
+    headers TEXT NOT NULL DEFAULT '{}',
+    is_enabled INTEGER NOT NULL DEFAULT 1,
+    trust TEXT NOT NULL DEFAULT 'ask' CHECK(trust IN ('ask', 'ask_writes', 'never_ask')),
+    start_seconds REAL,
+    call_seconds REAL,
+    protocol_form TEXT,
+    protocol_probed_at REAL,
+    added_by TEXT NOT NULL CHECK(added_by IN ('preferences', 'approval', 'command', 'import', 'default')),
+    added_ref TEXT,
+    added_at REAL NOT NULL,
+    updated_at REAL NOT NULL,
+    CHECK((transport = 'stdio' AND command IS NOT NULL AND url IS NULL)
+       OR (transport = 'http' AND url IS NOT NULL AND command IS NULL)));
+CREATE TABLE mcp_server_tools(
+    server_id TEXT NOT NULL REFERENCES mcp_servers(id) ON DELETE CASCADE,
+    tool TEXT NOT NULL,
+    is_enabled INTEGER NOT NULL DEFAULT 1,
+    trust TEXT CHECK(trust IN ('ask', 'ask_writes', 'never_ask')),
+    PRIMARY KEY(server_id, tool)) WITHOUT ROWID;
+```
+
+- `arguments` is a JSON list. `environment` and `headers` are JSON objects from name to value. A secret one has no value there: `{"secret": true}`, and the value is in the keyring under the server's id and the name.
+- `trust` is the plans' three levels, default "ask every call". A tool's own `trust`, when filled in, wins over its server's.
+- `start_seconds` and `call_seconds`, when empty, are the global values. Starting runs from launching the server to the end of its handshake, and is 60 seconds unless changed (decided on 2026-11-27): a first run through `npx` or `uvx` downloads a package first. It is shown as a long task that can be cancelled, and a server that runs out of time says so and offers to try again with longer.
+- `protocol_form` and `protocol_probed_at` are what [C57](open-questions-before-development.md) decided to keep: the form the server answered with, and when. Tureen writes them; the user does not.
+- A row in `mcp_server_tools` exists only for a tool the user changed. A tool the server offers with no row is on, at the server's trust level.
+- **Changing a server's `command`, `arguments` or `url` removes its rules and its tools' rows.** The rule "always allow this server's tool" was given to a particular program; a different program under the same name has not earned it. Decided on 2026-11-27.
+- Import and export as `mcpServers` JSON read and write these rows. A server that arrives by import is marked so, and arrives with `is_enabled` off. Decided on 2026-11-27.
+
+#### `model_settings`
+
+```sql
+CREATE TABLE model_settings(
+    host_id TEXT NOT NULL REFERENCES hosts(id) ON DELETE CASCADE,
+    model TEXT NOT NULL,
+    key TEXT NOT NULL,
+    value TEXT NOT NULL,
+    updated_at REAL NOT NULL,
+    PRIMARY KEY(host_id, model, key)) WITHOUT ROWID;
+```
+
+First key: `edit_format`, `"tool"` or `"block"`. A row exists only for a model set apart from the default.
+
+#### What the tables leave to the session
+
+The session layer is `sessions.settings`, a JSON object. It may hold only what the inventory lets a session override (decided): limits, allowed models (narrowing), role bindings, system prompts, approval; and the settings that are a session's alone, such as its working folder and tool set. Its shape is in [the layering rule](decisions/settings-storage.md#a-sessions-settings), decided on 2026-11-27: the next request's defaults, overrides by key, the session's narrowing of allowed models, and its role bindings.
 
 ## How it is written
 
@@ -316,9 +533,10 @@ The busy timeout and the two-process write test in the overview's [list](archite
 
 | Reader | Reads |
 | --- | --- |
-| A tab opening a session | `runs` of the session by `ordinal`, and the session's `run_events` in one scan, through the same reader as a live stream. |
+| A tab opening a session | `runs` of the session by `ordinal`, and the session's `run_events`, through the same reader as a live stream. The daemon does the reading: a tab asks through a call and never opens the database (decided on 2026-11-27, [C44](decisions/engine-interface-and-protocol.md#ep2-the-calls)). The newest part first, older parts as the user scrolls up; whole runs from the end are proposed as the pages. |
 | A frontend that lost touch | `run_events` after its last `sequence`, then the live feed. |
-| The sidebar | `sessions` by the recent index; search through the two FTS tables. |
+| The sidebar | `sessions` by the recent index; search through the two FTS tables. Through calls, as above. |
+| The search provider | Session titles and the two FTS tables, directly and read-only, after checking `PRAGMA user_version`. The one reader outside the daemon. |
 | A model's context | Current `messages` of the session by `position`, with `message_artifacts`. |
 | A list of runs (the decision and image tabs, `ListTasks`) | `runs`: `request`, `state`, `usage`, times. Results from `artifacts`. |
 | `SubscribeToTask` | `run_changes` after a `generation`. |
@@ -333,7 +551,7 @@ How long a long session takes to open by replay was not known when this was desi
 | 500 turns | 0.28 to 0.49 s | 14 to 28 ms | 0.18 to 0.40 s |
 | 2,000 turns | 1.0 to 1.9 s | 55 to 112 ms | 0.6 to 1.5 s |
 
-So replay costs 1.2 to 1.9 times a read of today's table, for a log that holds more. On that evidence no derived table for tabs is added. Drawing the session was not measured.
+So replay costs 1.2 to 1.9 times a read of today's table, for a log that holds more. On that evidence no derived table for tabs is added. Drawing the session was not measured, and nor was the cost of sending it over the socket, which every tab now pays (C44); that is measured with the daemon skeleton.
 
 ## The upgrade
 
@@ -360,12 +578,12 @@ A database from a newer version is refused, as now. An older version of Tureen o
 - **The guarantees.** Tests that a second open run in a session, a second current message at a place, and a repeated `sequence` are refused by the database itself.
 - **Deletion.** A test that deleting a session leaves no row anywhere that names it, the search tables included, and no file.
 - **Files in step.** A test that stops the daemon between writing a file and its row, and between deleting rows and files, and checks that the sweep leaves no stray and no row without a file.
-- **This page.** The SQL above was loaded into an in-memory SQLite 3.46 database, for both drafts. Checked there: the two partial unique indexes refuse what they should and allow the next run and a superseding message; reading the log after a number, and a whole session's log, use the primary key; deleting a session empties every table below it, through the two-column foreign key of `run_events` too, `draft_artifacts` included; a setting is stored and replaced. The FTS tables were loaded but not exercised. The upgrade steps and the file rules have not been run at all.
+- **This page.** The SQL above was loaded into an in-memory SQLite 3.46 database, for both drafts. Checked there: the two partial unique indexes refuse what they should and allow the next run and a superseding message; reading the log after a number, and a whole session's log, use the primary key; deleting a session empties every table below it, through the two-column foreign key of `run_events` too, `draft_artifacts` included. For the settings tables: a value set for a profile wins over the one for every profile; each `CHECK` refuses what it should (an unknown profile, a model with no host, a stdio server with a URL, a rule of one kind carrying another's fields, a repeated rule); deleting a host, a server or a folder removes what hangs from it and unbinds a role. The FTS tables were loaded but not exercised. The upgrade steps and the file rules have not been run at all.
 - **Replay speed.** [D13](experiments/d13/results.md).
 
 ## Open questions
 
-The first draft had ten. They were gone through on 2026-11-27, with two more that followed from S1.
+The first draft had ten. They were gone through on 2026-11-27, with two more that followed from S1, and those of the settings tables after them.
 
 ### Answered
 
@@ -383,6 +601,13 @@ The first draft had ten. They were gone through on 2026-11-27, with two more tha
 | S8 | How often `content` is written while a reply streams. | **About once a second, and at the end.** | [`run_events`](#run_events) |
 | S9 | `sessions`, not `chats`. | **Yes.** | [`sessions`](#sessions) |
 | S15 | The log keyed by session, ordinal and sequence, as D13 suggests. | **Yes.** | [`run_events`](#run_events) |
+| S12 | The columns of the settings tables, and the keys in `settings`. | **As designed.** | [Settings](#settings) |
+| S18 | Defaults in the code, or written as rows. | **In the code.** A row exists only for what somebody set. | [Settings](#settings-single-values) |
+| S19 | Does a remembered approval cover every profile? | **Not `mcp`.** Tabs, commands and agent runs share rules; an outside MCP client is covered only by rules made for it. | [`approval_rules`](#approval_rules) |
+| S20 | The folder trust levels. | **`read_only`, `ask`, `trusted`.** | [`agent_folders`](#agent_folders) |
+| S21 | Changing an MCP server's command or URL removes its rules; an imported server arrives off. | **Yes to both.** | [`mcp_servers`](#mcp_servers-and-mcp_server_tools) |
+| S22 | "Any configured host" written for `cli` and `agent` as well as `tab`. | **Yes.** | [`allowed_models`](#allowed_models) |
+| S23 | Four defaults in `settings`. | **An approval waits five minutes. The MCP server's port is 7750. An outside server has 60 seconds to start. The search provider reads titles only, with a switch for message text.** | [Settings](#settings-single-values) |
 | S10 | Where settings live. | **In the database, as tables.** This closes A5. | [Settings](#settings) |
 
 ### Still open
@@ -390,11 +615,6 @@ The first draft had ten. They were gone through on 2026-11-27, with two more tha
 | | Question | Leaning |
 | --- | --- | --- |
 | S11 | The artifact folder's layout, the `sha256` column, and how long an artifact nobody took is kept before the sweep removes it. | As written: two characters of the id as a sub-folder; a digest; a day. |
-| S12 | Lists and rules among the settings as tables of their own, one for each kind. | Yes, each designed with its feature. |
-| S13 | Whether backing up Tureen's data is something the app helps with, now that the database alone is not everything. | Say so in the documentation; nothing more for now. |
-| S14 | What D13 leaves unmeasured: drawing a replayed session in GTK. | When the first tab is moved. |
-| S16 | The log takes about 2.2 times its text on disk in a table of this kind (D13). A larger page size, or text kept apart from the event, might do better; neither was tried. | Leave it, and measure if the database grows large in use. |
-| S17 | A tab showing the end of a long session first and reading back as the user scrolls, which the new key makes one short scan. | Later, if drawing proves slow. |
 
 ## Related
 

@@ -1,0 +1,197 @@
+# Settings inventory
+
+**Draft 2, 2026-11-27.** Every setting the plans mention, with what kind of thing it is, where it would be kept and which layers it has. It is step 1 of [Settings storage](decisions/settings-storage.md#next-steps), which decided where settings are kept (the database, as tables; window state in GSettings) and left open which tables exist. The settings are the plans'; the sorting, the tables and the findings were proposed here and **accepted the same day**: the nine [open questions](#open-questions) are all decided. The columns of each table have a first design in the [storage schema](storage-schema.md#settings), not yet discussed.
+
+Jump to: [How to read](#how-to-read-the-tables) · [The inventory](#the-inventory) · [Not settings](#not-settings) · [The tables this gives](#the-tables-this-gives) · [Findings](#findings) · [Open questions](#open-questions)
+
+## How to read the tables
+
+**Kind**, from [SS1](decisions/settings-storage.md#ss1-one-table-or-several):
+
+| Kind | Means | Kept in |
+| --- | --- | --- |
+| Value | One value: a number, a switch, a choice. | A row of `settings`. |
+| List | Records the user adds, edits and removes one at a time. | A table of its own. |
+| Rule | Something that piles up as the user answers approvals. | A table of its own, with when and how each row arrived. |
+| Column | A fact about something that already has a table. | A column there. |
+| Window | Only the window reads it. | GSettings. |
+
+**Layers**, from [SS2](decisions/settings-storage.md#ss2-layers-and-which-wins), written as letters:
+
+| | Layer |
+| --- | --- |
+| G | A global value, set in Preferences. |
+| P | Differs by [policy profile](architecture.md#policy): `tab`, `cli`, `mcp`, `agent`. |
+| S | A session (a tab) may override it. A recipe may too, where the plans say so. |
+| C | A command's option or an environment variable may override it for one invocation. |
+
+Every run keeps a copy of what it started with, so that layer is not listed.
+
+**Policy** is marked where a setting decides what a model may do or spend. Those are the ones a command the agent runs must not be able to change ([SS7](decisions/settings-storage.md#ss7-settings-the-agent-must-not-change)).
+
+## The inventory
+
+### Hosts and models
+
+| Setting | Kind | Layers | Policy | From |
+| --- | --- | --- | --- | --- |
+| Default host | Column: `hosts.is_default`, which exists today | G, C | | [Command line](tureen-cli.md#conventions) |
+| Default model, for commands and quick ask | Value | G, C | | [Command line](tureen-cli.md#conventions), [Quick ask](gnome-desktop-integration.md#8-quick-ask) |
+| Whether a host is paid | Column on `hosts`; the default comes from the host's type | G | Yes | [Guardrails](conductor.md#guardrails) |
+| Allowed models: host and model pairs, or a whole host | List | G, P, S | Yes | [Roles and allowed models](conductor.md#roles-and-allowed-models), [MCP server](mcp-server.md#policy-for-outside-clients) |
+| Roles and what each is bound to (`writer`, `judge`, `illustrator`, `researcher`, and the user's own) | List | G, S | | [Roles and allowed models](conductor.md#roles-and-allowed-models) |
+| Edit format for a model (tool call, or search-and-replace block) | List, keyed by host and model | G | | [Edit format](os-agent-computer-tools-use.md#edit-format) |
+
+### Limits and approval
+
+The shared policy. Each has a default for every profile.
+
+| Setting | Kind | Layers | Policy | From |
+| --- | --- | --- | --- | --- |
+| Maximum tool calls (20 for a run; 50 for an MCP session) | Value | G, P, S | Yes | [Guardrails](conductor.md#guardrails), [MCP server](mcp-server.md#policy-for-outside-clients) |
+| Maximum orchestrator turns (12) | Value | G, P, S | Yes | [Guardrails](conductor.md#guardrails) |
+| Parallel tool calls (2) | Value | G, P, S | | [Guardrails](conductor.md#guardrails) |
+| Cost budget (none) | Value | G, P, S | Yes | [Guardrails](conductor.md#guardrails) |
+| When to ask, for each risk class: `paid`, `read`, `write`, `execute`, `network` | Value for each class | G, P, S, C (`--yes paid`) | Yes | [Policy](architecture.md#policy), [Command line](tureen-cli.md#approval) |
+| How long a remembered approval lasts by default (this call) | Value | G, P | Yes | [Guardrails](conductor.md#guardrails) |
+| How long a waiting approval is kept before the run is interrupted | Value | G | | [Policy](architecture.md#policy) |
+
+### Rules that pile up
+
+| Setting | Kind | Layers | Policy | From |
+| --- | --- | --- | --- | --- |
+| "This tool and model, always" | Rule | G | Yes | [Guardrails](conductor.md#guardrails) |
+| "Always allow" for an outside tool, by server and tool | Rule | G | Yes | [MCP client](mcp-client.md#what-others-do) |
+| "Always allow commands starting with" a prefix | Rule | G | Yes | [Approval](os-agent-computer-tools-use.md#approval) |
+
+### The agent and its commands
+
+| Setting | Kind | Layers | Policy | From |
+| --- | --- | --- | --- | --- |
+| Folders and the trust level of each | List | G | Yes | [Approval](os-agent-computer-tools-use.md#approval) |
+| Working folder and further allowed folders | Session setting, not global | S, C | Yes | [Working folder](os-agent-computer-tools-use.md#working-folder) |
+| Contain commands, or ask by rule | Value | G | Yes | [Containment and approval](os-agent-computer-tools-use.md#containment-and-approval) |
+| Hide the home folder in the sandbox (on) | Value | G | Yes | [Containment and approval](os-agent-computer-tools-use.md#what-was-measured-about-the-sandbox) |
+| Folders bound back into the sandbox read-only, for a project's tools; whether the network is on there; variable names let through (decided on 2026-11-27) | List, by working folder | G | Yes | [Open questions](os-agent-computer-tools-use.md#open-questions) |
+| Time limit for a command (two minutes), and the most a model may ask for | Value, two of them | G | | [Commands](os-agent-computer-tools-use.md#commands) |
+| System prompt for agent runs | Value | G, S | | [Phases](os-agent-computer-tools-use.md#phases) |
+| System prompt for the orchestrator, if editable | Value | G, S | | [Conductor](conductor.md#open-questions) |
+
+### Outside MCP servers
+
+| Setting | Kind | Layers | Policy | From |
+| --- | --- | --- | --- | --- |
+| The server list: name, transport, command and arguments or URL, folder, environment, headers, on or off | List | G | Yes | [Server configuration](mcp-client.md#server-configuration) |
+| A server's trust level (ask every call) | Column on the server | G | Yes | [Server configuration](mcp-client.md#server-configuration) |
+| For each tool of a server: on or off, and a trust level of its own | List, by server and tool | G | Yes | [Server configuration](mcp-client.md#server-configuration) |
+| Which servers and tools a run offers its model (none to begin with) | Session setting | S | | [Where the tools appear](mcp-client.md#where-the-tools-appear) |
+| The protocol form a server answered with, and when | Column on the server; kept by Tureen, not set by the user | | | [C57](open-questions-before-development.md) |
+| Time limits for starting a server (60 s, decided) and for one call | Value, two; a server may have its own | G | | [What others do](mcp-client.md#what-others-do) |
+| Look a package up in a malware database before starting it | Value | G | | [What others do](mcp-client.md#what-others-do) |
+| Secret environment values and headers | Not a setting: in the keyring, named from the server's row | | | [Server configuration](mcp-client.md#server-configuration) |
+
+### Tureen as an MCP server
+
+| Setting | Kind | Layers | Policy | From |
+| --- | --- | --- | --- | --- |
+| HTTP listener on or off (off) | Value | G | Yes | [HTTP](mcp-server.md#http) |
+| Its port | Value | G | | [HTTP](mcp-server.md#http) |
+| Its token | Not a setting: in the keyring | | | [HTTP](mcp-server.md#http) |
+| Allowed models for MCP (none) | The allowed-models list, for the `mcp` profile | P | Yes | [Policy for outside clients](mcp-server.md#policy-for-outside-clients) |
+
+### The desktop
+
+| Setting | Kind | Layers | Policy | From |
+| --- | --- | --- | --- | --- |
+| Notify when an ordinary reply finishes and the window is unfocused (off) | Value | G | | [Notifications](gnome-desktop-integration.md#1-notifications) |
+| Search provider: message text too, or titles only (titles only, decided) | Value | G | | [Search provider](gnome-desktop-integration.md#6-search-provider) |
+| Search provider on or off | Not Tureen's: GNOME's own Settings, Search | | | [Search provider](gnome-desktop-integration.md#6-search-provider) |
+| Quick ask's model, if not the default model | Value | G | | [Open questions](gnome-desktop-integration.md#open-questions) |
+| Whether a direct command saves its session | Value, if it becomes one; today's draft is an option, `--save` | G, C | | [Sessions](tureen-cli.md#sessions) |
+
+### The window
+
+| Setting | Kind | From |
+| --- | --- | --- |
+| Size, and whether maximized | Window (decided) | [SS8](decisions/settings-storage.md#ss8-is-anything-left-for-gsettings) |
+| Sidebar shown; the section last open | Window (proposed) | [SS8](decisions/settings-storage.md#ss8-is-anything-left-for-gsettings) |
+
+### A session's own settings
+
+What a tab keeps today and will keep: the host and model, the system prompt, the model's options (temperature, context size and the rest), thinking, tools, the knowledge collections and how they are searched, a comparison's targets, a conversation's participants and rounds, a decision's questions and state, an image request's options. To these the plans add, for a Conductor or agent tab: its orchestrator, role bindings, allowed models, limits, tool set and working folder.
+
+These are the session layer, kept as JSON on the session ([Storage schema](storage-schema.md#sessions)). They are not global settings and need no table.
+
+## Not settings
+
+Things the plans fix, which read like settings and should not become them. A value nobody would sensibly change is one more thing to test, translate and explain.
+
+| | Why not |
+| --- | --- |
+| The blocked commands (`rm -rf /`, `mkfs`, `dd` to a device) | "No rule or trust level lifts it." |
+| The programs run unasked (`ls`, `cat`, `git status`) and their per-program checks | Part of the code that judges a command. |
+| Interpreters and shells never offered "always allow" | The same. |
+| Environment variables a server may not be given; variables forced on a command (`TERM=dumb`, `PAGER=cat`) | Safety, not preference. |
+| The sandbox profile itself | Measured in D2 and D8. Two switches of it are settings, above. |
+| Size limits: an HTTP request body, an attachment sent inline, tool output shown to a model | Protocol and model facts. |
+| The daemon's grace period, the database's busy timeout, how often streamed text is written, how long an untaken artifact is kept | Internal. |
+| A key in an environment variable or `--key-file` | A layer for one invocation; nothing is stored. |
+| "This tool for this run", and a role binding chosen "for the rest of the run" | State of a run, kept with the run. |
+| Recipes | Documents the user writes, with [Conductor](conductor.md#storage). |
+
+## The tables this gives
+
+**Decided on 2026-11-27.** Eight places, of which two exist. Their columns are in the [storage schema](storage-schema.md#settings), as a first design.
+
+| Table | Holds | Notes |
+| --- | --- | --- |
+| `settings` | About twenty single values. | In the [storage schema](storage-schema.md#settings). A key needs room for a profile; see finding 1. |
+| `hosts` (exists) | Gains whether the host is paid, where the user overrides the type's default. | `is_default` is there already. |
+| `allowed_models` | Profile, host, model or "any model of this host". | See finding 2. |
+| `roles` | Name, kind, host, model. | Built-in roles are rows like any other, so they can be bound. |
+| `approval_rules` | What is allowed: a tool with a model, a server's tool, or a command prefix. When it was added, and by which approval. | One table for the three kinds of rule, since one check reads them all. |
+| `agent_folders` | Path, trust level, and the folders bound back for it. | |
+| `mcp_servers`, `mcp_server_tools` | The server list; each tool's switch and trust level. | The server's row also carries the protocol form it answered with. Secrets are in the keyring. |
+
+| `model_settings` | Host, model, and a setting of that model. First use: the edit format. | Decided: a small table, not a JSON value in `settings`. Other per-model facts can join it. |
+
+In `settings`, a policy value also records how it was last set (decided, I7), as a rule records how it arrived.
+
+## Findings
+
+1. **Profile has to be a layer in the store.** Seven settings are set for each profile. The plans give two of them different defaults already (tool calls: 20 for a run, 50 for an MCP session; allowed models: any host for a tab, none for MCP), and the MCP server's are meant to be set apart from a tab's. So a global value is not one row but up to one for each profile, with a row for "all profiles" beneath. This answers the first question of SS2: a profile is a layer of settings, not only a reader of them. Decided so.
+2. **"Empty" means opposite things in the two allowed-models lists.** For a tab, an empty list means any configured host. For MCP, it means nothing is allowed. A table can't tell "the user allowed nothing" from "the user has not chosen" by having no rows. Decided: "any configured host" is itself a row, written for the `tab` profile when the database is made, so that no rows always means nothing allowed.
+3. **Almost everything is policy.** Of the forty-three rows above, twenty decide what a model may do or spend. SS7's record of how each rule arrived therefore matters for the rule tables, and the policy values in `settings` deserve the same: who changed it, when.
+4. **Few settings can be overridden by a session.** Limits, allowed models, role bindings, system prompts and approval. Everything else is global only. That is a short enough list to mark each one, as SS2 asks, and not to allow override everywhere. Decided: only these may be overridden by a session.
+5. **Fewer settings than expected are plain values a person would type.** Most of the count is lists and rules. A Preferences dialog built from descriptors ([SS4](decisions/settings-storage.md#ss4-described-as-data)) covers the values; the lists each need a page of their own whatever is decided there.
+6. **Two things are already where they belong.** The default host is a column on `hosts` today, and a host being paid is a fact about a host. Neither needs a setting.
+7. **The search provider reads one setting on its own.** It opens the database read-only and must see whether message text may be searched. A row in `settings` serves it with no notice needed, as SS3 expected.
+8. **Nothing found argues for a file.** The one case where a file's form matters, the MCP server list as `mcpServers` JSON, is import and export.
+
+## Open questions
+
+The first draft had nine. All were decided on 2026-11-27, as the draft leaned.
+
+| | Question | Decided on 2026-11-27 |
+| --- | --- | --- |
+| I1 | The places settings are kept. | **As listed** in [The tables this gives](#the-tables-this-gives). |
+| I2 | A profile as a layer of the store. | **Yes.** |
+| I3 | "Any configured host" as a row, so that no rows means nothing allowed. | **Yes.** |
+| I4 | One `approval_rules` table for tool, server-tool and command-prefix rules, or three. | **One.** |
+| I5 | Where the per-model edit format lives. | **A small per-model table,** `model_settings`. |
+| I6 | Which settings a session may override. | **Only five groups:** limits, allowed models, role bindings, system prompts, approval. |
+| I7 | A record of who changed a policy value in `settings`. | **Yes:** a column for how it was last set. |
+| I8 | Is anything on the [not settings](#not-settings) list wanted as a setting? | **No.** The list stands. |
+| I9 | Settings the plans have not decided whether to have: an editable orchestrator prompt, the malware lookup, saving direct commands by default, a model picker in quick ask. | **Each is decided with its own plan,** not here. |
+
+Still to do, none of it a question yet:
+
+- Going through the columns, designed in the [storage schema](storage-schema.md#settings) on 2026-11-27 with questions of their own (S12, S18 to S23 there), all answered the same day.
+- [The layering rule](decisions/settings-storage.md#the-layering-rule) was written and decided on 2026-11-27. It leaves C38.
+- Descriptors and versions ([SS4](decisions/settings-storage.md#ss4-described-as-data), [SS5](decisions/settings-storage.md#ss5-versions-and-migration)).
+
+## Related
+
+- [Settings storage](decisions/settings-storage.md): the decision this inventory serves.
+- [Storage schema](storage-schema.md#settings): the `settings` table.
+- [Policy](architecture.md#policy): the profiles and risk classes.

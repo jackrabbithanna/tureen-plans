@@ -126,11 +126,21 @@ JSON-RPC's own codes, and A2A's, unchanged (**A2A**):
 | -32009 | `VersionNotSupportedError` |
 | -32010 | `TaskGenerationMismatchError` (**A2A 1.1**) |
 
-Codes for Tureen's own calls are outside the range JSON-RPC and A2A reserve, and are listed when those calls are specified.
+Codes for Tureen's own calls are outside the range JSON-RPC and A2A reserve, and are listed when those calls are specified. One is proposed already: `-32050`, `ClientNotPermittedError`, for a call refused to a marked connection ([Who may connect](#who-may-connect)).
 
 ### Who may connect
 
-The socket is in a folder only the user can enter, and is mode 600. The protocol defines no credential: AG-UI leaves authentication to the binding and names "ambient process identity" as one answer, and that is this binding's answer. It is not enough to tell a frontend from a command the agent started, and `clientInfo.kind` does not do it either, being only a claim. That is open as [C38](open-questions-before-development.md).
+The socket is in a folder only the user can enter, and is mode 600. The protocol defines no credential: AG-UI leaves authentication to the binding and names "ambient process identity" as one answer, and that is this binding's answer. It is not enough to tell a frontend from a command the agent started, and `clientInfo.kind` does not do it either, being only a claim.
+
+Decided on 2026-11-27 ([C38](decisions/process-model.md#c38-telling-a-frontend-from-a-command-the-agent-started)), and measured the same day ([D14](experiments/d14/results.md)): **the daemon marks a connection itself.** When a client connects, the daemon asks the kernel which process it is, and checks whether that process descends from the daemon: from a tool call, or from an outside MCP server it started. The daemon adopts its orphans, so a double fork does not shed descent. A connection so marked is **read-only** for its whole life, whatever its `initialize` said:
+
+| A marked client may | It may not |
+| --- | --- |
+| Call `initialize`, `GetTask`, `ListTasks`, `events/subscribe`, `SubscribeToTask`, `artifacts/read`, and the reading calls of Tureen's own. | Call `SendMessage` in any of its three uses (start, steer, answer), `CancelTask`, `runs/pause`, `artifacts/write`, or any call that writes a setting, a rule, the allowed models or a session. |
+
+A refused call gets a JSON-RPC error of Tureen's own, **proposed** as `-32050`, `ClientNotPermittedError`, saying that the connection comes from something the daemon started. It can't say which run: adoption hides that. It is told to nobody else and changes nothing.
+
+This is a guard against the obvious and the accidental, not a boundary. A command that runs uncontained has the user's rights and has other ways to the same ends; where commands are contained they cannot reach the socket at all. D14 also found the mark does nothing in the Flatpak for a host command, which the daemon sees exactly as it sees a window. So from the Flatpak host commands are always contained (decided on 2026-11-27).
 
 ## The outside view: a run as an A2A task
 
@@ -529,7 +539,7 @@ An approval with nobody able to answer is not left open for ever. When `expiresA
 
 ## Tureen's own calls
 
-No protocol read has calls for sessions, hosts, models, collections or settings. They are Tureen's, and this draft fixes only the rules they share and their names. Their parameters and results are written when each store is moved onto the engine ([Re-architecture scope](decisions/re-architecture-scope.md)), and depend on whether the window may read the database itself ([C44](open-questions-before-development.md)).
+No protocol read has calls for sessions, hosts, models, collections or settings. They are Tureen's, and this draft fixes only the rules they share and their names. Their parameters and results are written when each store is moved onto the engine ([Re-architecture scope](decisions/re-architecture-scope.md)). Decided on 2026-11-27 ([C44](decisions/engine-interface-and-protocol.md#ep2-the-calls)): the window and the command read nothing from the database themselves, so these calls carry every list, search and session read. A long session is read newest part first, with a cursor; which call does that is not chosen.
 
 Conventions, after **MCP**:
 
@@ -799,7 +809,7 @@ Two more came from the [storage schema](storage-schema.md#open-questions) and am
 | | Question | Leaning |
 | --- | --- | --- |
 | Q13 (E8) | To look again when A2A 1.1 is released: `generation` and its rules, `SendLiveMessage`'s JSON-RPC form, and the points where the branch's proto and its design record disagree. Looked at on 2026-11-27: not released, and the branch unchanged. The design record is narrower than the branch, not contrary to it, and its one extra, elicitations, went to an extension. `SendLiveMessage` has a JSON-RPC name but no binding entry. See [EP10](decisions/engine-interface-and-protocol.md#ep10-a2a-the-agent2agent-protocol). | Wait for the release. Nothing found changes the specification. |
-| Q15 (C38) | How a frontend is told from a command the agent started. `clientInfo.kind` is only a claim. | Something a client cannot simply state. Not for this page alone. |
+| Q15 (C38) | How a frontend is told from a command the agent started. `clientInfo.kind` is only a claim. **Decided on 2026-11-27,** and measured in D14: the daemon marks a connection by the peer's descent from the daemon, and a marked connection is read-only ([Who may connect](#who-may-connect)). From the Flatpak, where the mark can't reach a host command, host commands are always contained. | Something a client cannot simply state. Not for this page alone. |
 | Q16 | The names and parameters marked **proposed** above: `artifacts/read` and `artifacts/write` and where "large" begins; the binding's URI; `notifications/task/update`; the `origin` mark on an engine's tool call; what the daemon does with a stretch it died in. | As written. |
 | Q17 | Where `--json` prints the run's id, since the bare events of a failed stretch carry none. | A line on stderr. |
 | Q18 | The full shapes of [Tureen's own calls](#tureens-own-calls). | When each store is moved onto the engine. |

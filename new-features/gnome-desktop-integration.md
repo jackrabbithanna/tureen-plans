@@ -67,7 +67,7 @@ An item that can't work on GNOME 50 is either given a fallback or left out. Nati
 
 Buttons named as application actions are delivered through the standard `ActivateAction` call, with or without the notification portal, which is one more reason for the `app.` actions below. Newelle and Alpaca each send one kind of notification and neither gives it a button or opens the right chat when clicked.
 
-The **Approve** button answers through the same path as the card. For `write` and `execute` calls the notification offers only **Open**, since a diff or a command should be read before it is approved.
+The **Approve** button answers through the same path as the card. **Decided on 2026-11-27: there is no Approve button. The notification offers Open, for every risk class, and nothing on the session bus approves or changes policy:** no application action, no D-Bus method, no search result. An application action can be invoked by any program on the session bus, which an uncontained command reaches, so an approving action would let a model's command approve its own paid call. It costs one click ([C38](decisions/process-model.md#c38-telling-a-frontend-from-a-command-the-agent-started)). For `write` and `execute` calls the notification offers only **Open**, since a diff or a command should be read before it is approved.
 
 ### 2. Desktop actions and `app.` actions
 
@@ -90,7 +90,7 @@ What the window does:
 
 Open:
 
-- **A run that needs approval with no window.** Proposed: a notification whose action opens the window on the approval card, and a time limit after which the run is interrupted. See [Process model](decisions/process-model.md#pm7-the-daemons-life).
+- **A run that needs approval with no window.** Proposed: a notification whose action opens the window on the approval card, and a time limit after which the run is interrupted (five minutes unless changed; decided on 2026-11-27). See [Process model](decisions/process-model.md#pm7-the-daemons-life).
 - **Background Apps and the Background portal.** In the Flatpak the daemon is a process in one of the app's instances, which stays alive while it runs ([D10 results](experiments/d10/results.md)). Whether GNOME lists it under Background Apps, and whether the Background portal has to be asked, has not been measured (D12).
 
 Starting at login is not wanted. It would have served scheduled recipes and an HTTP [MCP server](mcp-server.md#http) that is always there; both now work only while Tureen is in use.
@@ -102,11 +102,11 @@ GNOME Shell calls `org.gnome.Shell.SearchProvider2` on a D-Bus object the app ex
 Two things to settle:
 
 - **Start time.** The Shell activates the provider over D-Bus to ask it, and expects an answer quickly. The provider reads the database itself, read-only, and does not start the daemon or build the window. Whether it is the app started through `--gapplication-service` or a small separate process is a matter of which starts faster.
-- **Privacy.** Message text would appear in the overview as the user types. The user can switch a provider off in Settings → Search; whether Tureen's is on by default, and whether it searches message text or only titles, is open.
+- **Privacy.** Message text would appear in the overview as the user types. The user can switch a provider off in Settings → Search; whether Tureen's is on by default is open. Decided on 2026-11-27: it searches titles only, with a switch in Preferences to search message text too. With the switch on it searches what the user and the model wrote, never tool results or thinking, and a result is the session's title with a short snippet beneath.
 
 A further result, "Ask Tureen: *query*", could open quick ask with the text filled in. Alpaca does this.
 
-Alpaca's provider is the one working example read, and shows what to avoid as well: it is a separate small process (good), but it returns nothing for the first letters typed and only answers once the query is refined, it starts the whole app in the background to list chats, and its fallback for opening a result uses an option the app doesn't have. A provider here reads the database directly, read-only, and answers the first query. It is the one reader beside the daemon's single writer; it never migrates the database, and gives no results if the schema is newer than it knows.
+Alpaca's provider is the one working example read, and shows what to avoid as well: it is a separate small process (good), but it returns nothing for the first letters typed and only answers once the query is refined, it starts the whole app in the background to list chats, and its fallback for opening a result uses an option the app doesn't have. A provider here reads the database directly, read-only, and answers the first query. Decided on 2026-11-27: it checks the database's version first and returns nothing when it is not the one it was built for. It is the one reader beside the daemon's single writer; it never migrates the database, and gives no results if the schema is newer than it knows.
 
 ### 7. D-Bus interface
 
@@ -159,7 +159,7 @@ Phase 1 is part of step 4 of the [build order](architecture.md#build-order); pha
 
 ## Open questions
 
-- **Search provider:** on by default? Titles only, or message text too?
+- **Search provider:** on by default? (Titles only unless switched, decided on 2026-11-27.)
 - **Approve from a notification:** allowed for paid calls, or always **Open** first?
 - **Start at login:** answered, no (B10).
 - **Quick ask:** one fixed default model, or a model picker in the small window?

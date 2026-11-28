@@ -27,6 +27,7 @@ Decided on 2026-11-27, while the [storage schema](../storage-schema.md#settings)
 | --- | --- |
 | Where | The database. One file under the existing backup and migration, open to any process, written by the daemon alone. |
 | Closed | A GSettings schema as the store. A file in `~/.config/tureen/` as the store. |
+| Window state | **In GSettings, and nothing else there** (decided the same day; [SS8](#ss8-is-anything-left-for-gsettings)). |
 | The first table | `settings`: a key, a JSON value, when it changed. For single values. Created, empty, by the re-architecture's migration. |
 | Secrets | In the keyring, as before. Never in the table. |
 | A session's own settings | A JSON column on the session: the defaults for its next request. |
@@ -34,9 +35,163 @@ Decided on 2026-11-27, while the [storage schema](../storage-schema.md#settings)
 
 Not decided by this, and not yet discussed:
 
-- **Lists and rules as tables of their own** ([SS1](#ss1-one-table-or-several)). Proposed: yes, each designed with the feature that owns it.
-- The layering rule (SS2), descriptors (SS4), versions of stored values (SS5), `tureen settings` and import and export (SS6).
-- Whether GSettings is used for anything at all (SS8). My reading is that the decision leaves nothing for it, but that was not said.
+- Descriptors (SS4), versions of stored values (SS5), `tureen settings` and import and export (SS6).
+
+Decided the same day, from the [settings inventory](../settings-inventory.md):
+
+| | |
+| --- | --- |
+| Lists and rules | Tables of their own: `allowed_models`, `roles`, `approval_rules` (one table for all three kinds of rule), `agent_folders`, `mcp_servers` with `mcp_server_tools`, `model_settings`. `hosts` gains whether a host is paid. |
+| Profiles | A layer of the store: a global value may be set for each profile. |
+| Session overrides | Only limits, allowed models, role bindings, system prompts and approval. |
+| Allowed models | "Any configured host" is a row, so no rows always means nothing allowed. |
+| Policy values | Each records how it was last set, as a rule records how it arrived. |
+| Not settings | The inventory's [list](../settings-inventory.md#not-settings) stands. |
+| The layering rule | [Below](#the-layering-rule): seven layers; above the session, policy can only be tightened; rules and lists are read live. |
+
+## The layering rule
+
+**Written and decided on 2026-11-27.** Its eight questions were gone through the same day; seven are answered as written, and the eighth is taken up as C38 ([Questions](#questions)). It finishes [SS2](#ss2-layers-and-which-wins). It says, once and for every setting, where a value comes from and what each layer is allowed to do.
+
+### The layers
+
+A value is looked for from the bottom of this table upwards. The first layer that has one supplies it.
+
+| | Layer | Kept in | Written by |
+| --- | --- | --- | --- |
+| 1 | Built-in default | The code, with the setting's description | Tureen |
+| 2 | Built-in default for the profile | The same | Tureen |
+| 3 | Global value | `settings`, profile empty | The user: Preferences, `tureen settings` |
+| 4 | Global value for the profile | `settings`, with a profile | The same |
+| 5 | The session | `sessions.settings` | The user, in the tab's own panel |
+| 6 | The recipe, when a run is made from one | The recipe | The recipe's author, who may be someone else |
+| 7 | The request | The request record | Whoever sent it: a tab, a command's options, an outside MCP client |
+
+Then the run begins, and what was found is written into its request record and echoed on its first event. Decided: a run keeps the values it started with.
+
+All seven layers and their order are decided.
+
+A recipe sits above the session because it is the thing being run: the tab is where it happens to run. A request sits above both because it is the most particular: one invocation.
+
+### What a layer may do
+
+Not every layer may set every setting. Two rules, and they are the heart of this.
+
+**Rule 1. Only some settings can be set above the global layers.** Decided, from the [inventory](../settings-inventory.md#findings): limits, allowed models, role bindings, system prompts, approval. A value for anything else in a session, a recipe or a request is refused, not ignored.
+
+**Rule 2. Above the session, policy can only be tightened.** A recipe may have been written by someone else, and a request may come from an outside client or from a command a model started. Neither is the user saying "I allow more".
+
+| Layer | May loosen policy? |
+| --- | --- |
+| Global (3, 4) | Yes. This is where the user says what is allowed. |
+| Session (5) | Yes. It is the user's own tab, set in its panel, and it reaches no other session. |
+| Recipe (6) | No. It may lower a limit, narrow the allowed models, ask more often. A looser value is refused when the recipe is loaded, with a message saying which: not clamped, and not quietly ignored, so that its author finds out. |
+| Request (7) | No, with one exception the [command line plan](../tureen-cli.md#approval) already makes: `--yes paid`, `--yes read`, `--yes write` and `--yes network` stop the asking for that class for one invocation. Never `execute`, and never for the `mcp` profile. The four classes were confirmed on 2026-11-27. |
+
+What "tighter" means, for each kind of policy setting:
+
+| Setting | Tighter is |
+| --- | --- |
+| A limit (`limits.max_tool_calls`, `limits.max_turns`) | A smaller number. |
+| `limits.cost_budget` | A smaller amount. No budget is the loosest. |
+| `approval.*` | Asking more: `never`, then `once_per_run`, then `always`. |
+| Allowed models | Fewer. See below. |
+
+A tightened limit does not trap the user. When a run reaches a limit it stops and asks, and the user can allow more ([specification](../engine-protocol.md#other-reasons-to-wait)). That answer is the user's, given to one run.
+
+Settings that are not policy (role bindings, system prompts, `limits.parallel_tool_calls`) are simply replaced by the nearest layer that has one.
+
+### How each kind combines
+
+| Kind | Rule |
+| --- | --- |
+| A single value | The nearest layer allowed to set it wins. |
+| Allowed models | **The intersection, never the union.** A model must be allowed by the profile's list, and by the session's if it has one, and by the recipe's if it has one. No layer adds a model the one below it lacks. Decided for the session and the recipe alike. |
+| Role bindings | The nearest binding of a role wins: request, recipe, session, then the global `roles` table. A binding to a model that is not allowed counts as no binding, and the run asks. |
+| A value on a thing | The nearer thing wins over the general value: a tool's trust level over its server's; a server's own time limits over the global ones; a host's `is_paid` over its type; a model's `model_settings` over the default. |
+
+### Rules and lists are read live
+
+A run keeps the **values** it started with. It does not keep a copy of the **rules and lists**: `approval_rules`, `allowed_models`, a server's or a tool's switch and trust level, an agent folder's trust level.
+
+- "Always allow", answered during a run, has to cover the next call of the same run.
+- Taking a model off the allowed list, removing a rule or switching a server off should bite at once, on a run that is already going. A user who sees an agent misbehave reaches for exactly these.
+
+So the same run can be refused something it was allowed a minute ago. That is intended, and decided.
+
+### The order of the check
+
+For one tool call, in this order. The first that settles it ends the check.
+
+1. **The fixed refusals:** the blocked commands; a tool or server switched off. Nothing lifts these.
+2. **Allowed models,** for a call that names or needs a model. Not allowed is a refusal the model can read.
+3. **A `deny` rule** that matches. Refused.
+4. **Limits.** Over one, the run stops and asks.
+5. **Whether to ask,** from the call's risk class and `approval.*`; for an outside tool, from its trust level instead (below). If the answer is "no need", it runs.
+6. **An `allow` rule** that matches. It runs unasked.
+7. **Ask.** With nobody to ask, refuse.
+
+Two points in that order were choices, both decided as written:
+
+- **A remembered "always allow" is honoured even where the setting says "always ask".** That is what remembering means, and Preferences lists the rules so that one can be removed. The other reading, that "always ask" silences every rule, would make the setting a way to suspend rules without deleting them.
+- **For an outside tool, the trust level stands in for `approval.*`.** It is the user's statement about that server or that tool, and nearer than a class. A server at "never ask" is not asked about even where `approval.network` is `always`. The limits, the allowed models and the rules apply to it like any other.
+
+### A session's settings
+
+`sessions.settings` is one JSON object with two parts:
+
+```json
+{
+  "request": {
+    "kind": "chat",
+    "target": {"hostId": "a41d", "model": "qwen3.5:0.8b"},
+    "system": "Answer briefly.",
+    "thinking": true,
+    "options": {"temperature": 0.2},
+    "knowledge": ["c7"]
+  },
+  "overrides": {
+    "limits.max_tool_calls": 40,
+    "approval.write": "always"
+  },
+  "allowedModels": [{"hostId": "a41d", "model": null}],
+  "roles": {"writer": {"hostId": "a41d", "model": "qwen3.5:0.8b"}}
+}
+```
+
+| Part | Holds |
+| --- | --- |
+| `request` | The defaults for the tab's next request, in the fields of the [request record](../engine-protocol.md#starting-a-run) for its kind. What a tab keeps today. |
+| `overrides` | Values for keys of `settings`, under the same names. Only keys Rule 1 allows. |
+| `allowedModels` | The session's narrowing of the list, in the shape of an `allowed_models` row. Absent means the profile's list as it is. |
+| `roles` | The session's own bindings, by role name. |
+
+The daemon checks it when it is written, and refuses a key it does not know or that a session may not set. A recipe's own values take the same three shapes. The shape is decided.
+
+### Seeing where a value comes from
+
+Asking the daemon for a setting returns the value and the layer that supplied it. Preferences and a tab's panel can then say "set for this tab" or "default" beside a value, and offer to clear it. This is the banner Newelle shows for its profiles, made part of the call.
+
+### What is left out
+
+- **Named settings profiles** (B8). They would be one more layer between 4 and 5. Nothing here rules them out.
+- **Environment variables as a layer.** None. `TUREEN_KEY_…` carries a key for one invocation and is not a setting.
+- **A hand-edited file.** Not read (SS6).
+
+### Questions
+
+Gone through on 2026-11-27.
+
+| | Question | Decided |
+| --- | --- | --- |
+| L1 | Which layers may loosen policy. | **The session may; a recipe and a request may not.** |
+| L2 | A recipe carrying a looser value. | **Refused when loaded.** |
+| L3 | Rules and lists read live by a running run; single values frozen. | **Yes.** |
+| L4 | A remembered "always allow" where the setting says "always ask". | **The rule is honoured.** |
+| L5 | An outside tool: its trust level, or the class setting. | **The trust level.** |
+| L6 | The classes `--yes` may wave through. | **`paid`, `read`, `write`, `network`.** Never `execute`, never for `mcp`. |
+| L7 | The shape of `sessions.settings`. | **As written.** |
+| L8 | Rule 2 rests on telling the user's own tab from a command a model started, which is C38. Until it is answered, a command the agent runs that reaches the daemon's socket could write a session's or a global value like any client. | **Not decided here: C38 was taken up next,** in [Process model](process-model.md#c38-telling-a-frontend-from-a-command-the-agent-started), and decided there the same day, then measured in D14 (it holds natively; in the Flatpak it does not reach a host command): a connection that descends from a tool call is read-only, so it cannot write a setting or a rule. |
 
 ## Where it stood
 
@@ -60,7 +215,7 @@ A first analysis, not yet discussed, written before the decision. None of it arg
 
 So the answer may be "the database, as tables", of which the key and value table is one. Is that still option one, or a refinement worth recording?
 
-2026-11-27: recorded as the decision's wording, "in the database, as tables". The key and value table is in the [storage schema](../storage-schema.md#settings). A table for each list and each kind of rule is still **proposed**.
+2026-11-27: recorded as the decision's wording, "in the database, as tables". The key and value table is in the [storage schema](../storage-schema.md#settings). A table for each list and each kind of rule was decided the same day, from the [inventory](../settings-inventory.md#the-tables-this-gives).
 
 ### SS2. Layers and which wins
 
@@ -73,7 +228,9 @@ A value can come from several places. The order needs stating once, for every se
 5. the run, which keeps a copy of what it started with
 6. for a command, an option or an environment variable
 
-Questions: are profiles a layer of settings or a separate thing that reads settings? Does every setting allow a per-session override, or only those marked so? Named settings profiles, as Newelle has (B8), would be one more layer between 2 and 3; the overview leaves them for later, and the layering should not rule them out.
+Questions: are profiles a layer of settings or a separate thing that reads settings? Does every setting allow a per-session override, or only those marked so?
+
+2026-11-27: both answered from the inventory. A profile is a layer of the store. Only five groups of settings may be overridden by a session. The rest is written out as [the layering rule](#the-layering-rule), decided the same day. Named settings profiles, as Newelle has (B8), would be one more layer between 2 and 3; the overview leaves them for later, and the layering should not rule them out.
 
 ### SS3. Telling others about a change
 
@@ -123,6 +280,17 @@ This does not choose between the three options; all three are files the user can
 
 A mixed design is possible: GSettings for what is purely about the window, the database for everything else. The app has no GSettings schema now. Adding one for a handful of values means a schema to install and compile, and a second place to look. Unless something needs GSettings' binding to widgets, probably not; listed so that it is a decision and not an omission.
 
+**Decided on 2026-11-27: GSettings is used for window state, and for nothing else.**
+
+| | |
+| --- | --- |
+| What goes there | The window's size and whether it is maximized. Proposed, not yet discussed: whether the sidebar is shown, and which section was last open. |
+| Why there | Only the window reads these. The daemon is the one writer of the database, so the window would have to ask it to save a width, and wait for it to start to learn its own size. They are flat values, bound straight to the window's properties, and losing them costs nothing. |
+| The rule | If only the window reads a setting and losing it does not matter, GSettings. Otherwise the database. Anything the engine or a command reads, any list, and anything that is policy never goes in GSettings. |
+| What it costs | A schema file installed and compiled by the Meson build and shipped in the Flatpak. A native install and the Flatpak keep separate values, which for window state is harmless. |
+| New for the app | Tureen does not remember its window's size today. Doing so is a small feature this brings. |
+| Not needed | A light or dark switch: libadwaita follows the system. |
+
 ## Evidence
 
 | Have | From |
@@ -132,28 +300,26 @@ A mixed design is possible: GSettings for what is purely about the window, the d
 
 | Missing | Id |
 | --- | --- |
-| A full inventory of settings across the plans, with type, layer and who reads it. | None yet |
+| A full inventory of settings across the plans, with type, layer and who reads it. | Collected on 2026-11-27: [Settings inventory](../settings-inventory.md) |
 | Whether dconf is usable in a session-less shell. Only matters if GSettings is reconsidered. | None |
 
 Nothing here needs measuring.
 
 ## Still open
 
-1. A table for each list and each kind of rule (SS1): proposed, not discussed.
-2. The layering rule (SS2), and the shape of a session's settings that follows from it.
-3. Descriptors and versions (SS4, SS5).
-4. `tureen settings`, and import and export (SS6).
-5. A record of how each policy rule arrived (SS7).
-6. Whether GSettings is used for anything (SS8).
-7. B8, named settings profiles: later, if wanted.
+1. Descriptors and versions (SS4, SS5).
+2. `tureen settings`, and import and export (SS6).
+3. What exactly the record of how a rule or policy value arrived holds (SS7; that there is one is decided, and its two columns are in the storage schema).
+4. Which window state beyond size and maximized is kept (SS8): the sidebar, the last section.
+5. B8, named settings profiles: later, if wanted.
+
+Settled since this list was first written, all on 2026-11-27: the tables and their columns ([storage schema](../storage-schema.md#settings)), [the layering rule](#the-layering-rule), and C38, which the layering rule rested on ([Process model](process-model.md#c38-telling-a-frontend-from-a-command-the-agent-started)).
 
 ## Next steps
 
-1. Collect the inventory: every setting the plans mention, with its kind (SS1), its layers (SS2) and who reads it. It no longer decides where settings are kept; it decides which tables exist.
-2. Write the layering rule.
-3. Decide SS4 and SS5 together.
-4. Add `tureen settings` to the command line plan, or decide against it.
-5. Revise the plans in the table above.
+1. Decide SS4 and SS5 together: descriptors and versions.
+2. Add `tureen settings` to the command line plan, or decide against it.
+3. Revise the plans in the table above.
 
 ## Related
 

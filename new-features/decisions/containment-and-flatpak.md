@@ -1,6 +1,6 @@
 # Decision: containment and the Flatpak
 
-Opened on 2026-11-27. **Open.** Listed as A7 and A8 in [Open questions](../open-questions-before-development.md), with C31 to C37, D2, D3, D8, D9 and D10. The overview has a short [Flatpak](../architecture.md#flatpak) section; the argument is in the OS agent plan, under [Containment and approval](../os-agent-computer-tools-use.md#containment-and-approval) and [Flatpak options](../os-agent-computer-tools-use.md#flatpak-options). This page holds the two decisions together and works through what is left. The other pages are listed in [Decisions](README.md).
+Opened on 2026-11-27. **Decided on 2026-11-27: commands are contained wherever a sandbox works, and the published Flatpak is unchanged.** Listed as A7 and A8 in [Open questions](../open-questions-before-development.md), with C31 to C37, D2, D3, D8, D9 and D10. The overview has a short [Flatpak](../architecture.md#flatpak) section; the argument is in the OS agent plan, under [Containment and approval](../os-agent-computer-tools-use.md#containment-and-approval) and [Flatpak options](../os-agent-computer-tools-use.md#flatpak-options). This page holds the two decisions together and works through what is left. The other pages are listed in [Decisions](README.md).
 
 **One project.** The agent is where these matter most, but they also decide whether the MCP client can start stdio servers, what the command is called, and how safe the daemon is. (The daemon is decided; see [Process model](process-model.md).)
 
@@ -24,7 +24,87 @@ The baseline is a native install. The Flatpak's limits are options to choose amo
 | [Settings storage](settings-storage.md#ss7-settings-the-agent-must-not-change) | Whether the agent's commands can change the policy. |
 | The store listing | What the Flatpak says it can do, and what Flathub accepts. |
 
-## Where it stands
+## The decision
+
+Decided on 2026-11-27, in five rounds of questions. The analysis further down is kept as the record of how it was reached.
+
+### A7: contain where a sandbox works
+
+**Commands run in a sandbox wherever one works, and the user is asked only about a command that needs to leave it.** Where bubblewrap can't start, a native install falls back to "ask by rule" and says so. The Flatpak does not fall back: it offers no `shell` there ([C38](process-model.md#what-d14-found)).
+
+### A8: the published Flatpak is unchanged
+
+**The manifest stays as it is** (option 1): network, display and GPU. Whatever more a user wants, the user grants with `flatpak override`, and Tureen detects it and explains it. **Contained commands are offered in every build** (option 4). Options 2 (the manifest grants host access), 3 (sandbox only) and 5 (say so by packaging) are closed. Option 6, commands over SSH, is not now.
+
+### Every build and mode, as decided
+
+| Build and mode | Offered? | What `shell` has | Who is confined |
+| --- | --- | --- | --- |
+| Native, bubblewrap | **Yes, the default** | The working folders; the system read-only; the host's tools | The commands |
+| Native, bubblewrap can't start | **Yes: "ask by rule", and said so** | Everything the user can | Nobody |
+| Native, Landlock beneath "ask by rule" | **Later**, when Landlock can refuse sockets | | |
+| Flatpak, nothing granted | **Yes: a workspace** in Tureen's data folder, in the inner sandbox | The runtime's tools: a shell and Python's standard library. No git, no compiler. | The commands and Tureen |
+| Flatpak, a folder granted | **Yes**, in the inner sandbox | The same tools, in that folder at its real path | The commands and Tureen |
+| Flatpak, host access granted | **Yes, always in the host's bubblewrap** | As native, in any folder, file-chooser folders included | The commands only. Tureen has the whole host. |
+| Flatpak, a host command with no sandbox | **Never.** Not as a fallback and not as "run outside" for one command | | |
+| Flatpak, a command in the app's own sandbox | **Never** (D3) | | |
+| Flatpak, a stdio MCP server | **Not for now.** HTTP servers only | | |
+
+```
+ The Flatpak, as published
+ │
+ ├─ Nothing granted
+ │    └─ File tools on folders picked in the file chooser.
+ │       Contained commands in a workspace inside Tureen's data folder.
+ │
+ ├─ A folder granted (flatpak override --filesystem=FOLDER)
+ │    └─ Contained commands in that folder. For an assistant that works on files.
+ │
+ └─ Host access granted (flatpak override --talk-name=org.freedesktop.Flatpak)
+      └─ Contained commands in the host's bubblewrap, with the host's tools, in any folder.
+         For a coding agent. The app is then, in effect, a native app packaged as a Flatpak.
+         Where the host's bubblewrap can't start: no shell.
+```
+
+### The details
+
+| | Question | Decided |
+| --- | --- | --- |
+| CF8 | Which override Tureen recommends. | **Both, by purpose.** A folder grant for an assistant that works on files; host access for a coding agent that builds and tests. With host access, the explanation says plainly that the app is in effect a native app packaged as a Flatpak. |
+| C34 | A workspace when nothing is granted. | **Yes.** The tab shows its files and offers to export them, since it is a folder no user would look in. |
+| C34 | Git shipped in the Flatpak. | **No.** The workspace and a granted folder have the runtime's tools only. Git needs host access. |
+| C31 | Git inside the sandbox. | **Only its hooks and configuration are read-only;** the rest of `.git` is writable, so `add`, `commit`, `branch` and `stash` work contained and unasked. |
+| C32 | Which folders under the hidden home folder a project's tools need. | **Tureen suggests, the user confirms once,** and the answer is kept with the folder. |
+| C33 | Hard links out of the working folder. | **Each such file is bound read-only,** and the agent is told. Above a limit Tureen warns instead. The cost on a large project is measured before this is relied on. |
+| C35 | A command's environment. | **A short fixed list** (`PATH`, `HOME`, `LANG`, `TERM=dumb` and the few a tool needs), **plus what the user adds** for a working folder. |
+| C36 | Stopping an uncontained command. | **The daemon adopts its orphans and ends each by its own id; a systemd scope as well where there is one.** The card still says such a command may not be fully stoppable. |
+| C37 | Landlock beneath "ask by rule". | **Later,** when Landlock can refuse Unix sockets by path (ABI 9, Linux 7.1), to be measured again then ([E10](../open-questions-before-development.md)). Not built now. |
+| CF3 | Where Tureen's own file tools run. | **In Tureen's process, with path checks.** The working folder is a rule for file tools and a boundary for commands. |
+| CF4 | Containing stdio MCP servers. | **Not at first.** Taken up when the MCP client is built. |
+| CF4 | Stdio MCP servers in the Flatpak. | **Not offered for now: the Flatpak has HTTP MCP servers only.** A stdio server could only be started on the host, and the Flatpak never runs a host program outside the host's bubblewrap. Stdio servers come to the Flatpak when a sandbox profile for them exists. A native install has both kinds. |
+| | The network in the sandbox. | **Off by default; on for a working folder.** The switch is built only after the profile with the network on has been measured. |
+| | Other systems. | **D2's, D3's and D8's scripts are run again on an x86 Ubuntu machine and on Fedora before the agent is released,** not before it is built. Elsewhere the start-up check decides. |
+| CF6 | What the user is told. | **Every approval card for a command says where it will run,** in plain words. Preferences shows which mode this installation is in, and why. |
+| | Portal paths. | **The real path everywhere.** Tureen maps between the portal's path and the real one in tool arguments and output. |
+| CF8 | The guard in Tureen's code, with host access. | **One function** calls the host-command service and always builds the bubblewrap arguments. **A test** fails if anything else calls it or if it can pass a bare command. |
+| CF7 | Older or untried Flatpak versions. | **The start-up check decides.** No stated minimum. |
+
+Two of these went against the leaning offered: git is not shipped, and Landlock waits.
+
+### What follows
+
+My reading of the answers, not yet discussed:
+
+- **Which paths are "hooks and configuration"** is proposed as `.git/hooks`, `.git/config`, `.git/info`, and the same inside each worktree and submodule. It needs checking against everything git can be made to run (a `config` can name a hooks folder, a filter, a pager, an editor). The profile D2 measured had all of `.git` read-only, so this narrower one is unmeasured.
+- **Without git in the Flatpak,** the folder-grant route is for working on files with a shell and Python's standard library. The words describing it should not suggest more.
+- **With Landlock left for later,** a native "ask by rule" command has the user's full rights and nothing beneath it. The card says so.
+- **In the Flatpak without host access, a run can edit a folder it can't run commands in:** file tools reach a file-chooser folder, contained commands don't. Said on the card, as CF3 found.
+- **A working folder needs three things kept with it:** the folders bound back, whether the network is on, and the names of environment variables the user added. The first is in the [storage schema](../storage-schema.md#agent_folders); the other two are added there as proposed columns.
+- **The adopter that C36 uses is the one the daemon already has** for marking connections ([C38](process-model.md#c38-telling-a-frontend-from-a-command-the-agent-started)).
+
+## Where it stood
+
+Written before the decision.
 
 **A7.** Provisional: contain where a sandbox is available, with rules governing what happens at its edge and everything where it isn't. D2 measured it on one machine (Ubuntu 26.04.1, aarch64): bubblewrap starts with no step by the user, from the distribution's `/usr/bin/bwrap` only, and the profile is a boundary once `/run` and the home folder are hidden, except for hard links that already exist. The leaning holds for a native install on that system. D8 added two things that apply natively too: binding each hard-linked file read-only closes the hard-link gap, and Tureen's own data folder must be hidden whenever the home folder is left visible. D9 then asked whether Landlock could stand in where bubblewrap can't start. On this kernel it can't: a Landlocked command still reaches the session bus and leaves through `systemd-run --user`. So the fallback stays "ask by rule", with Landlock at most as a seat belt beneath it (C37).
 
@@ -46,7 +126,7 @@ D9 closed the last idea for a user who grants nothing. Landlock in the app's own
 
 ## The decision in parts
 
-A first analysis, not yet discussed. See [what is new and what is not](README.md#what-a-page-holds).
+The analysis the decision was made from, kept as the record. What each part came to is in [The details](#the-details). A first analysis, as it stood before discussion. See [what is new and what is not](README.md#what-a-page-holds).
 
 ### CF1. Every build and mode in one table
 
@@ -75,6 +155,8 @@ Three things stand out.
 
 ### CF2. What is left of A7
 
+2026-11-27: every row below is decided ([The details](#the-details)), except that the profile with the network on, and the hard-link remedy's cost, are still to be measured.
+
 The principle is supported. The details that remain are each small and each visible to the user:
 
 | Matter | Question | Id |
@@ -92,6 +174,8 @@ The principle is supported. The details that remain are each small and each visi
 
 ### CF3. Tureen's own file tools
 
+2026-11-27: decided, the first way. In Tureen's process, with path checks.
+
 A question the plans touch but don't answer. `shell` runs a program, which can be started inside bubblewrap. `read`, `write`, `edit`, `grep`, `find` and `ls` are Tureen's own code. Where do they run?
 
 | Way | For | Against |
@@ -107,6 +191,8 @@ D8 resolves this for the host-access branch, at the cost of translation. A file-
 
 ### CF4. Outside MCP servers
 
+2026-11-27: decided, not at first. Taken up with the MCP client. In the Flatpak, HTTP servers only for now.
+
 A stdio MCP server is someone else's program, started by Tureen, running as the user. The [MCP client plan](../mcp-client.md#trust) limits its environment and treats its output as untrusted, but does not contain it. Should containment be offered for stdio servers as well as for `shell`, with the same sandbox? Many servers need the network and a package cache under the home folder, which is exactly what the agent's profile hides, so it would be a different profile. Not in any plan yet.
 
 D3 settles the Flatpak half of this: the inner sandbox has no `npx`, `uvx` or `docker`, so it can't run the usual stdio servers, contained or not. In the Flatpak a stdio server still needs host access. Only a server written in Python's standard library, or shipped with Tureen, could run contained there.
@@ -114,6 +200,8 @@ D3 settles the Flatpak half of this: the inner sandbox has no `npx`, `uvx` or `d
 With host access, D8's route could run a stdio server in the host's bubblewrap. It would need a profile of its own (the network on, and the folders its package manager uses), which has not been written or measured.
 
 ### CF5. The Flatpak, as a tree
+
+Decided on 2026-11-27 ([C38, P7](process-model.md#what-d14-found)): **from the Flatpak, a host command always runs in the host's bubblewrap. An uncontained host command is not offered from the Flatpak at all.** D14 found the Flatpak's daemon sees a host command it started exactly as it sees a window (process id 0), so nothing could stop such a command acting as a full client. Two things follow: where the start-up check fails, the Flatpak offers no `shell` and does not fall back to "ask by rule"; and an approved "run outside" for one command is not offered from the Flatpak either. A native install keeps both. The tree below was drawn before this; its line "'Ask by rule' only where the start-up check fails, or for an approved 'run outside'" no longer holds for the Flatpak.
 
 The six options are not all alternatives; several combine. D3 gave the tree a third branch that wasn't expected: the inner sandbox is a boundary, but only for folders the app holds through a mount.
 
@@ -151,9 +239,13 @@ Still to settle whichever branch it is:
 
 ### CF6. What the user is told
 
+2026-11-27: decided, the stronger form. Every card says where a command runs, and Preferences shows the mode.
+
 "No silent weakening" is already a rule: if the sandbox doesn't work, the user is told and the mode is "ask by rule". The table in CF1 suggests a stronger form: every approval card for a command says where the command will run, in the words of that table's first column, and Preferences shows which row the installation is in and why. Newelle labels its sandbox setting "virtual machine", which the plans already note as what not to do.
 
 ### CF7. What the Flatpak offers for commands
+
+2026-11-27: a workspace, yes; the folder grant, recommended for work on files; git, not shipped; the network, off by default; versions, by the start-up check. Calling the portal through Gio stays as written, unmeasured.
 
 New with D3. The inner sandbox works, with limits that are each a choice about what to offer.
 
@@ -168,6 +260,8 @@ New with D3. The inner sandbox works, with limits that are each a choice about w
 | File-chooser folders | Without host access, containment and file-chooser folders don't meet. With it they do (D8). Landlock in the app's own sandbox restricts but does not contain (D9): the command reaches the bus and gets an unconfined process from the portal. So for a user who grants nothing, the limit is accepted and said plainly, until a kernel with Landlock ABI 9 is common enough to measure again. |
 
 ### CF8. Whom the user trusts
+
+2026-11-27: both recommended, by purpose; the explanation is plain about host access; the guard is one function with a test.
 
 New with D8. In the Flatpak there are now two ways to contain commands, each behind one `flatpak override`, and they differ in who is confined.
 
@@ -214,20 +308,25 @@ Questions:
 | Flathub's policy on documented overrides. | None yet |
 | A snap of Tureen. | B13 |
 
-## What would settle it
+## Still open
 
-- **A7** is settled in principle once D2 is repeated on one more kind of machine. C31 to C33 are then design choices that can be made one at a time.
-- **A8** no longer waits on a measurement. D3 is written up, and what is left is a choice you make about what the Flatpak promises, with CF5 as the map and CF7 as the list of what to offer. D8 has shown the host-access branch can be contained; that changes what the branch is worth, not whether the manifest changes. CF8 is the new part of the choice.
+1. Which paths in `.git` are read-only, exactly (C31), and a measurement of the profile with them.
+2. The profile with the network on: unmeasured, and the switch waits for it.
+3. The hard-link remedy's cost on a large project, and the limit above which Tureen warns (C33).
+4. D2, D3 and D8 on an x86 Ubuntu machine and on Fedora, before release.
+5. The short fixed list of environment variables, name by name, and where the value of a variable the user adds comes from, given that the daemon's own environment is whatever started it (C35).
+6. How Tureen works out which home folders to suggest (C32).
+7. Stopping through the portal's own calls, from one D-Bus connection (CF7): documented, not measured.
+8. Containing stdio MCP servers (CF4): with the MCP client. Until a sandbox profile for them exists (the network on, a package manager's folders), the Flatpak offers HTTP servers only (decided on 2026-11-27).
+9. Landlock (C37): when ABI 9 is common enough to measure (E10).
+10. Flathub's policy on an app that documents an override: not looked up.
+11. The words: the first-run explanation of the two overrides, and what each card says.
 
-## Steps to a decision
+## Next steps
 
-1. ~~Write up D3.~~ Done, and CF1 and CF5 are filled in from it.
-2. ~~Measure bubblewrap on the host through `flatpak-spawn --host` (D8).~~ Done; CF1, CF5 and CF8 are filled in from it.
-3. Repeat D2's and D3's scripts on an x86 machine with Ubuntu's generic kernel, and on one other distribution if one matters.
-4. Decide CF3 and CF4, CF7 and CF8.
-5. Decide C31 to C37.
-6. ~~Decide whether Landlock is worth measuring (D9).~~ Measured: it restricts but does not contain, on ABI 8. The file-chooser limit for a user who grants nothing is accepted unless ABI 9 changes it (E10). Decide C37.
-7. Close A7, then A8, and revise the OS agent, MCP client and command line plans.
+1. Revise the OS agent plan's phases for the decisions: the three command runners (bubblewrap, the inner sandbox, the host's bubblewrap) behind one interface, and "ask by rule" natively.
+2. Write the measurements in items 1 to 3 as experiments, when the agent's turn comes in the build order.
+3. Draft the wording in item 11.
 
 ## Related
 

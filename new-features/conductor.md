@@ -356,7 +356,7 @@ The `$defs` for `ref` is `{"type": "object", "properties": {"ref": {"type": "str
 
 ## Guardrails
 
-These are the shared [policy](architecture.md#policy) as a Conductor tab uses it. Every setting has a global default in Preferences, which a tab and a recipe can override. Tureen has no Preferences dialog or global settings yet; both come with the [settings store](architecture.md#settings). The MCP server has [its own defaults](mcp-server.md#policy-for-outside-clients).
+These are the shared [policy](architecture.md#policy) as a Conductor tab uses it. Every setting has a global default in Preferences, which a tab and a recipe can override. Decided on 2026-11-27 ([the layering rule](decisions/settings-storage.md#what-a-layer-may-do)): a tab may set a value either way; a recipe may only tighten (a lower limit, fewer models, more asking), and a recipe with a looser value is refused when it is loaded. Tureen has no Preferences dialog or global settings yet; both come with the [settings store](architecture.md#settings). The MCP server has [its own defaults](mcp-server.md#policy-for-outside-clients).
 
 | Setting | Values | Default |
 | --- | --- | --- |

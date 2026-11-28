@@ -29,7 +29,7 @@ Today Tureen starts no other programs and has no tool execution at all; `documen
 | Transport | **stdio** (command, arguments, working folder, environment) or **HTTP** (URL, headers). |
 | Secrets | Environment values and headers marked secret are kept in libsecret through `CredentialStore`, not in the settings store. |
 | Enabled | Off keeps the entry without connecting. |
-| Trust level | Default **Ask every call**. |
+| Trust level | Default **Ask every call**. Decided on 2026-11-27: for an outside tool the trust level decides whether to ask, in place of the approval setting for its risk class ([the order of the check](decisions/settings-storage.md#the-order-of-the-check)). Limits, allowed models and remembered rules apply as to any tool. |
 | Tools | Per tool: on or off, and a trust level that overrides the server's. |
 
 Servers are added in a Preferences page, or imported from the `mcpServers` JSON that other programs use. The list is kept in the [settings store](architecture.md#settings-storage).
@@ -75,7 +75,7 @@ From Codex and goose ([Reference projects](references.md)); each is a candidate 
 | --- | --- | --- |
 | Approval per tool as one of: decide from the tool's hints, always ask, ask for writes, never ask. A tool with no hints is asked about. | Codex | The trust levels here, with one more step. |
 | Lists of tools to enable or disable per server, and a server marked *required*, whose failure to start fails the run. | Codex, goose | *Required* matters for recipes and scripts. |
-| Separate time limits for starting a server and for one call (goose: 300 seconds a call). | both | |
+| Separate time limits for starting a server and for one call (goose: 300 seconds a call). | both | Decided on 2026-11-27: 60 seconds to start, a server's own value winning; shown as a long task with cancel; a timeout says so and offers to try again with longer. |
 | A deny-list of environment variables a server may not be given: `PATH`, `LD_PRELOAD`, `PYTHONPATH`, `NODE_OPTIONS` and others. | goose | Stops a server entry from changing what program runs. |
 | Before starting an `npx` or `uvx` package, look it up in a public database of malicious packages and refuse a match. | goose | Sends the package name to an outside service; a setting. |
 | Repairing tool names a model gets slightly wrong (`server.tool` for `server__tool`). | goose | Cheap, and helps weak models. |
@@ -101,6 +101,8 @@ In the older protocol form a server can send requests back to the client; in the
 - **Chat tabs:** open. Today the tools panel in a chat is a manual playground (`widgets/tool_view.py`): the user writes definitions and types results. A second mode could run chosen tools for real. See [the shared open questions](architecture.md#open-questions).
 
 ## Flatpak
+
+Decided on 2026-11-27 ([CF4](decisions/containment-and-flatpak.md#the-details)): **the Flatpak offers HTTP MCP servers only, for now.** A stdio server could only be started on the host, and the Flatpak never runs a host program outside the host's bubblewrap, because the daemon can't tell such a process from a window ([C38](decisions/process-model.md#what-d14-found)). Stdio servers come to the Flatpak when a sandbox profile for them exists. A native install has both kinds, with stdio servers not contained at first. Preferences in the Flatpak says why the stdio choice is missing; an imported list keeps its stdio entries, switched off. What follows was written before the decision.
 
 Most stdio servers are started with `npx`, `uvx` or `docker`, none of which exist in the sandbox. HTTP servers work unchanged. The options for stdio are those in [OS agent: Flatpak options](os-agent-computer-tools-use.md#flatpak-options); in short, the server would be started on the host with `flatpak-spawn --host`, which needs a permission the manifest doesn't have. The Flatpak's inner sandbox ([D3](experiments/d3/results.md)) is no help here: it has none of those programs either. Newelle does exactly this, passing each variable across with `--env=` because the host process does not inherit the sandbox's environment. With host access, a stdio server could also be started in the host's bubblewrap ([D8](experiments/d8/results.md)), but it would need a profile of its own, with the network on and its package manager's folders; see [CF4](decisions/containment-and-flatpak.md#cf4-outside-mcp-servers).
 

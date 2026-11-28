@@ -69,7 +69,7 @@ The command line uses the `cli` profile of the shared [policy](architecture.md#p
 
 This is how the others behave. Codex's headless command rejects anything that needs a person and suggests a policy that doesn't; goose stops with "require an interactive terminal". Neither approves silently.
 
-`--yes paid`, `--yes write` and so on allow a risk class for one invocation. There is no option that allows everything, and none that allows `execute`: in aider, the switch that answers yes to every question answers no to running commands. `--trace` prints each tool call and result to stderr.
+`--yes paid`, `--yes write` and so on allow a risk class for one invocation. Decided on 2026-11-27: the classes are `paid`, `read`, `write` and `network`. There is no option that allows everything, and none that allows `execute`: in aider, the switch that answers yes to every question answers no to running commands. `--trace` prints each tool call and result to stderr.
 
 A direct command names its model on the command line, and that is the user's own choice, so the default for `cli` is to ask about nothing for the Tureen tools. Approval matters for `tureen run`, where a model chooses.
 
@@ -117,7 +117,13 @@ Hosts that need no key (Ollama, LM Studio) are unaffected.
 
 By default a direct command saves nothing: it is a question and an answer. `--save` records it as a session that appears in the window's history, and `--continue ID` adds to a saved chat. `tureen run` always saves its run, since a run without a record can't be inspected or reverted.
 
+### A command started by an agent
+
+Decided on 2026-11-27 ([C38](decisions/process-model.md#c38-telling-a-frontend-from-a-command-the-agent-started)): a `tureen` command that a run's own shell started is read-only. It can list and show, and it cannot start a run, answer an approval or change a setting; it exits with code 3 and a message saying why. The daemon tells by which process connected, not by anything the command says.
+
 ### Flatpak
+
+Decided on 2026-11-27: the published Flatpak's manifest is unchanged ([A8](decisions/containment-and-flatpak.md#the-decision)), so nothing here changes.
 
 The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The documentation would suggest a shell alias. The Flatpak's database is under `~/.var/app/`, so a Flatpak and a native install do not share hosts or sessions.
 
