@@ -741,6 +741,22 @@ Holds. A reader that lost its connection at 6 asks for `lastSeenSequence: 6` and
 
 Holds, and it is the reason the stretch ends to ask. A daemon that died **during** a stretch is different: the log ends with no `RUN_FINISHED`. On starting, the daemon closes each such stretch with a `RUN_ERROR`, gives each call that has no result an error result, and puts the task in `TASK_STATE_FAILED`. **Proposed.** It does not pretend the stretch ended well. **Added on 2026-11-28, with WP-11:** a run still in `TASK_STATE_SUBMITTED` when the daemon starts is closed as failed too, with `RUN_ERROR` as its only event, since nothing will start it and it would block its session. Runs waiting in the two waiting states are left as they are.
 
+**Corrected on 2026-11-28 (WP-14):** walk-through 6's "a retried turn is a new step with a new message" cannot supersede the first attempt inside the same run, since a run names what it replaces in its request record, fixed when it starts. Inside one run both attempts are current messages; replacing a message takes a new run. WP-33 decides which a retried turn is.
+
+**Corrected on 2026-11-28, when the records were built (WP-20).** The walk-throughs are now code, `tests/walkthroughs.py`, each event checked against AG-UI's schema and its ordering rules; where this page and that file differ, the file is right.
+
+- **Walk-through 5 broke an AG-UI rule.** `SUBAGENT_ERROR` ends the subagent's invocation, not its open message, and `RUN_FINISHED` with a message open is refused by AG-UI's verifier. The daemon writes `TEXT_MESSAGE_END` for `ma` before `SUBAGENT_ERROR`; the later events are numbered one higher.
+- **Walk-through 7's generations** (9, 10, 11) cannot arise from the run shown: the wait is at 4, then 5 and 6.
+- **Fields the walk-throughs leave out but AG-UI requires:** `threadId` and `runId` on `RUN_FINISHED`; `input.messages` on every `RUN_STARTED`, empty if need be; `id` on walk-through 9's `GetTask` result.
+- **`forwardedProps`** is `{"io.github.jackrabbithanna.Tureen": {"taskId": <run id>, "request": <request record>}}`.
+- **The request record.** Every kind may carry `supersedes`; the request's own settings layer as `overrides`, `allowedModels` and `roles`; and `settings`, the values the run started with and the layer each came from, which only the daemon writes. Per kind: chat `target`, `system`, `thinking`, `options`, `format`, `tools`, `knowledge`; comparison the same with `targets` (2 to 4) for `target`; conversation `participants` (2) and `rounds`; decision `target`, `questions`, `stateMode`; image `target`, `options`; agent `tools`, `folder`, `environment`; recipe `recipe`, `variables`; tool `name`, `arguments`. An unknown field is refused. Today's `keep_alive`, `logprobs` and `top_logprobs` have no place yet: the package that moves chat (WP-34) gives them one.
+- **`generation` in a stored change** is written by the store, which assigns the number, as an int64 string; a status or message update also gets its `timestamp` there.
+- **`cost`** is `{"amount": number, "currency": "USD"}`. **A `CUSTOM` event's name** begins with the app id.
+- **The envelope:** `sequence` is required on a stored event and refused on a passing one.
+- **A restated tool result** (walk-through 2, register entry 10) takes the `messageId` of the tool message given in the input: the one reuse of a message id.
+- **Tightened beyond AG-UI by the writer's checker** (`src/engine/ordering.py`): `pendingToolCallIds` equals the unanswered calls; one result for each call, after its end; an approval names a closed call with no result; a message id and a stretch id are used once.
+- **Parts:** a `url` part with no media type, or `raw` bytes that are not image, audio or video, become `document`; `filename` goes to the AG-UI part's `metadata.filename`.
+
 ### What the walks found
 
 - The composition holds for all nine. Nothing needed an event AG-UI lacks or a state A2A lacks.

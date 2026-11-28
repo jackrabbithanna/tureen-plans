@@ -110,6 +110,8 @@ Settings that are not policy (role bindings, system prompts, `limits.parallel_to
 | Role bindings | The nearest binding of a role wins: request, recipe, session, then the global `roles` table. A binding to a model that is not allowed counts as no binding, and the run asks. |
 | A value on a thing | The nearer thing wins over the general value: a tool's trust level over its server's; a server's own time limits over the global ones; a host's `is_paid` over its type; a model's `model_settings` over the default. |
 
+**Details settled while building it (WP-13, 2026-11-28).** A recipe's and a request's values take three parts, `overrides`, `allowedModels` and `roles`; only a session has `request`. A request's `allowedModels`, when given, narrows like a recipe's. The nearest binding of a role decides: if its model is not allowed the role is unbound, and a farther binding is not tried. For `approval.remember` the tighter value is the earlier one (`call`, `run`, `always`). An unknown host type counts as paid. Model names are compared exactly.
+
 ### Rules and lists are read live
 
 A run keeps the **values** it started with. It does not keep a copy of the **rules and lists**: `approval_rules`, `allowed_models`, a server's or a tool's switch and trust level, an agent folder's trust level.

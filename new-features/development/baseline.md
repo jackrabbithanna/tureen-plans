@@ -78,3 +78,8 @@ Tests added by later packages, so the counts above are no longer the totals. The
 | 2026-11-28 | WP-06 | 883 | 5 | New `tests/test_app_actions.py`. A real D-Bus `ActivateAction` to a service with no window was not tested; the tests drive the same path in process. |
 | 2026-11-28 | WP-10 | 893 | 5 | Schema version 17. New `tests/test_run_schema.py`, also in the core list (201 tests). One more expected noise line: `CRITICAL: Migration to Version 17 failed: injected failure`. `mypy` checks 93 files. |
 | 2026-11-28 | WP-11 | 904 | 5 | New `tests/test_run_store.py`, also in the core list (212 tests). One of its assertions is skipped without `~/repos/ag-ui/spec/1.0/schema.json`, until WP-20 vendors the schema. |
+| 2026-11-28 | WP-12 | 922 | 5 | New `tests/test_artifact_store.py`, also in the core list (230 tests). `mypy` checks 94 files. |
+| 2026-11-28 | WP-13 | 969 | 5 | Schema version 18. New `tests/test_settings_store.py`, also in the core list (277 tests). One more expected noise line: `CRITICAL: Migration to Version 18 failed: injected failure`. `mypy` checks 97 files. 47 new strings, in all 14 catalogues. |
+| 2026-11-28 | WP-14 | 989 | 5 | New `tests/test_run_derived.py`, also in the core list (297 tests). `mypy` checks 98 files. |
+| 2026-11-28 | WP-20 | 1025 | 5 | 276 s. New `tests/test_engine_records.py` and `tests/walkthroughs.py`; core list 333 tests. `mypy` checks 103 files. |
+| 2026-11-28 | WP-21 | 1035 | 5 | New `tests/test_runtime.py`; core list 342 tests. `mypy` checks 104 files. |

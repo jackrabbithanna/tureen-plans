@@ -213,6 +213,8 @@ What follows from files:
 - No client is given a path. Bytes still travel only by `artifacts/read` and `artifacts/write`, so a contained command, the Flatpak and a native command attached to the Flatpak's daemon are unaffected. The data folder is already hidden from contained commands ([D8](experiments/d8/results.md)).
 - **Nothing in the log holds bytes** (decided on 2026-11-27). An image a client sends small, inside its request, is stored as an artifact on arrival, and the echoed request names it by `url`. The [specification](engine-protocol.md#bytes) is amended to match.
 
+**Found on 2026-11-28 (WP-12):** deleting an artifact row scans `draft_artifacts` and `message_artifacts`, which have no index on `artifact_id`; `drafts` has none on `session_id`; and nothing in the database stops two artifacts of a session sharing a handle. The next schema version (WP-13's) adds the three indexes and a unique index on `artifacts(session_id, name)` where a name is set.
+
 ### `messages` and `message_artifacts`
 
 Derived, and lean.
@@ -253,6 +255,8 @@ CREATE VIRTUAL TABLE message_search USING fts5(session_id UNINDEXED, message_uid
 ```
 
 As today, with `chat_id` renamed. Only current messages are indexed. The search provider reads titles only unless `search.message_text` is on, and then only what the user and the model wrote: it joins to `messages` and leaves out tool results (decided on 2026-11-27). The engine keeps them in step in the same transaction that changes `messages` or a title.
+
+**Found on 2026-11-28 (WP-14).** Search entries are removed by `message_uid` or `session_id`, not by rowid: `messages` and `sessions` have text keys, so VACUUM may renumber their rowids. Those FTS columns are unindexed, so each removal reads the table; it happens on replace, rename, delete and rebuild, not on an ordinary turn. `messages` has no index on `session_id`, so the cascade from deleting a session scans it. Both are left for the upgrade's schema version (WP-40) to settle: an integer key on `messages` used as the FTS rowid, and the index. Tool results are kept out of `message_search` itself, which is stricter than the page's "joins to `messages`".
 
 ### Drafts
 

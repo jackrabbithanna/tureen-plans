@@ -149,7 +149,7 @@ Handles can also take a path to part of an artifact: `{{decision#3.answers.age_f
 
 Role binding and model choice combine three things:
 
-1. **Allowed models.** A list of host + model pairs, or a whole host ("any model on LM Studio"). Kept as a global default in the [settings store](architecture.md#settings), overridable per tab and per recipe. Empty means *any configured host*, which is not the default for the [MCP server](mcp-server.md#policy-for-outside-clients).
+1. **Allowed models.** A list of host + model pairs, or a whole host ("any model on LM Studio"). Kept as a global default in the [settings store](architecture.md#settings), overridable per tab and per recipe. Empty means *any configured host* (corrected on 2026-11-28: decided otherwise in the [settings inventory](settings-inventory.md#findings); no rows means nothing allowed, and "any configured host" is a row written by default for `tab`, `cli` and `agent`), which is not the default for the [MCP server](mcp-server.md#policy-for-outside-clients).
 2. **Roles.** The tab binds roles to an allowed model. The built-in roles are `writer`, `judge`, `illustrator` and `researcher` (embedding search), and users can add their own. Each tool takes `role`, which defaults to its natural one.
 3. **Models named in the prompt.** The orchestrator can call `list_models` (limited to the allowed models) and pass `model: {"host": "...", "name": "..."}` instead of a role. "Write with qwen3 on LM Studio" therefore works without binding anything, provided that model is allowed.
 
