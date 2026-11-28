@@ -255,13 +255,11 @@ Gone through on 2026-11-27.
 
 Nothing here reopens the decision. In rough order of how much rests on each:
 
-1. How a frontend is told from a command the agent started (C38): [decided](#c38-telling-a-frontend-from-a-command-the-agent-started) on 2026-11-27 (marked by descent; a marked client is read-only), and measured in D14. In the Flatpak the mark can't reach a host command, so host commands there are always contained (decided the same day). Left: making the daemon not dumpable, proposed.
-2. Where the lock lives when there is no runtime folder (PM5), with D11.
-3. A run that needs approval with nobody attached (PM7).
-4. Upgrades: the rule proposed in PM7.
-5. ~~Whether the window may read the database directly.~~ Decided on 2026-11-27: no, calls only ([EP2](engine-interface-and-protocol.md#ep2-the-calls), C44).
-6. ~~The grace period and logging (PM7).~~ Decided on 2026-11-27 (C42): about 30 seconds, the figure set after D5; the journal where there is one, a rotated file in the state folder otherwise. Left: the systemd units' details.
-7. B5, scheduled recipes. It no longer bears on this page.
+Answered on 2026-11-27, and no longer open: C38 (marked by descent, read-only, measured in D14); the daemon marks itself not dumpable; a run that needs approval with nobody attached sends a notification that opens the window, and waits five minutes (C40); the new version always takes over (C41); about 30 seconds' grace and the journal or a file (C42); the window never reads the database (C44); no scheduler (B5).
+
+1. Where the lock lives when there is no runtime folder (PM5, C39): a second lock in the data folder. [D11](../experiments/d11/results.md) supports it (2026-11-27): a cron job with nobody logged in has no runtime folder, by the PAM files read. It adds a rule, my reading: when `$XDG_RUNTIME_DIR` is unset a command uses `/run/user/<uid>` if it exists, is the user's own and is mode 700, or it would become a second engine beside a running daemon. Not measured: real SSH, real cron, lingering; the steps for you to run are in the results.
+2. The systemd units' details.
+3. The measurements: D5, D6, D11, D12.
 
 ## Next steps
 

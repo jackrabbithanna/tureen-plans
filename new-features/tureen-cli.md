@@ -143,7 +143,7 @@ Decided on 2026-11-27, when every open question was gone through:
 - **Interactive chat (C20):** none. The window is the place for conversations; `--continue` gives a follow-up.
 - **A bare question (C21):** an error that suggests `tureen ask`. A subcommand is always required.
 - **Saving (C22, C23):** every command is recorded in an activity list of its own, apart from the history. `--save` moves one into the history; `--no-log` and a setting switch recording off. This replaces "saves nothing unless asked" under [Sessions](#sessions).
-- **Hosts (C26):** `tureen hosts list` and `test`. Adding, changing and removing are done in the window. A short name for typing a host (C24) is not decided.
+- **Hosts (C26):** `tureen hosts list` and `test`. Adding, changing and removing are done in the window. `--host` takes a host's short unique name (C24), shown by `tureen hosts list` and editable in the window. `tureen settings list` and `get` exist too, read-only.
 - **Output (C25):** only `--json` is a stable format. Plain output is for people.
 - **Scheduling (B5):** a systemd timer or a cron line running `tureen run`, documented here when the command exists.
 

@@ -308,18 +308,33 @@ Questions:
 | Flathub's policy on documented overrides. | None yet |
 | A snap of Tureen. | B13 |
 
+## What D15 found
+
+Measured on 2026-11-27 on the same machine, natively, by a subagent ([D15](../experiments/d15/results.md)). It bears on three things decided here. **Two of the decisions can't stand as worded,** and are yours to revisit; I have not changed them.
+
+| Decided | What D15 measured | What it means |
+| --- | --- | --- |
+| C31: only git's hooks and configuration are read-only | **The three paths proposed are not a boundary.** A command can rename `.git` itself, since a folder above a mount point can be renamed, and make its own. Of 32 attempts to plant something that a later git command outside would run, 20 succeeded. A tightened profile (bind `.git` onto itself first; then `config`, `hooks`, `info`; the same for worktrees and submodules; the hooks folder a configuration names) cut that to 9. Git itself works under it: `add`, `commit`, `branch`, `stash`, `checkout`, `gc`, `rebase`, `worktree add`. | The decision holds only with the longer list, and even then not alone. Git that Tureen runs outside must pin its folders and pass options that switch off hooks, the file monitor, pager and editor, and ignore submodules: with those, 2 of 32 remain. A `git status` the user types afterwards stays exposed to a planted nested repository or worktree. Two cases nothing closed: a program in the work tree that the user's own configuration already names, and a planted rebase to-do list. |
+| C33: bind each hard-linked file read-only | **A bind per file does not scale.** bwrap refuses beyond about 2,990 binds, and start time grows with the square of the count: 82 ms at 100, 3.4 s at 1,000, 27 s at 2,950, for every command. Finding the linked files is cheap (294 ms for 50,000). | "Each file" can't be the rule. What worked: walk once, group into folders that hold only linked files, and merge upward to a budget of about 100 binds, which for a pnpm tree ends as one bind on `node_modules/.pnpm` (16 ms). An overlay on `node_modules` is the only remedy under which the command's write succeeds, with the real tree untouched. |
+| The network: off by default, on per folder, after measuring | **With `/run` hidden, name lookup fails;** binding the one file `/etc/resolv.conf` points to, read-only, fixes it and exposes nothing else. **With the network on, everything on localhost is reachable:** all 15 loopback listeners, the model server among them, and the host's abstract Unix sockets. The buses and `/run/user` stay out of reach. | The switch can be built. Its card must say that localhost services are in reach. Landlock under bwrap (ABI 8, no root) closed both gaps in a trial: abstract sockets scoped, and TCP allowed only to chosen ports. That is Landlock earning a place inside the sandbox, a different use from C37's. |
+
+Also found, in the profile D2 measured: a CUPS socket under `/var/snap` accepts a connection even with the network off. Hiding `/var/snap` removed it; what that breaks was not measured.
+
+Not measured: a real pnpm project (the trees were synthetic, on a tmpfs), the user's own global git configuration, these profiles through `flatpak-spawn --host`, and the checks after a run that the results propose.
+
 ## Still open
 
-1. Which paths in `.git` are read-only, exactly (C31), and a measurement of the profile with them.
-2. The profile with the network on: unmeasured, and the switch waits for it.
-3. The hard-link remedy's cost on a large project, and the limit above which Tureen warns (C33).
+1. **C31 to revisit after D15:** the three paths are not a boundary. Choose between the longer list with pinned, option-hardened git outside (and an accepted remainder), or going back to all of `.git` read-only.
+2. ~~The profile with the network on.~~ Measured (D15). Left: whether Landlock goes under the sandbox when the network is on, to keep localhost out of reach.
+3. **C33 to revisit after D15:** a bind per file fails near 3,000 files. Choose between folders merged to a budget of about 100 binds, and an overlay on `node_modules`. A real pnpm project is still unmeasured.
 4. D2, D3 and D8 on an x86 Ubuntu machine and on Fedora, before release.
-5. The short fixed list of environment variables, name by name, and where the value of a variable the user adds comes from, given that the daemon's own environment is whatever started it (C35).
-6. How Tureen works out which home folders to suggest (C32).
+5. The short fixed list of environment variables, name by name (C35). Decided on 2026-11-27: a variable the user adds is typed as a name and a value in the folder's settings and kept with the folder, a secret one in the keyring. Nothing comes from the daemon's or a client's environment.
+6. ~~How Tureen works out which home folders to suggest (C32).~~ Decided on 2026-11-27: a shipped table of toolchains, checked against the project's files, `PATH` and what exists on disk; and when a contained command isn't found, the card offers to add the folder that has it. The table's contents are not written.
 7. Stopping through the portal's own calls, from one D-Bus connection (CF7): documented, not measured.
 8. Containing stdio MCP servers (CF4): with the MCP client. Until a sandbox profile for them exists (the network on, a package manager's folders), the Flatpak offers HTTP servers only (decided on 2026-11-27).
-9. Landlock (C37): when ABI 9 is common enough to measure (E10).
-10. Flathub's policy on an app that documents an override: not looked up.
+9. Landlock (C37): when ABI 9 is common enough to measure (E10). Looked up on 2026-11-27 ([facts](../experiments/e-facts/pi-warty-a2a-landlock.md)): it is in Linux 7.1, so Ubuntu 26.10 and current Fedora have it and Ubuntu 26.04 does not yet. It can be measured on one of those, not on the development machine.
+10. ~~Flathub's policy on an app that documents an override.~~ Looked up on 2026-11-27 ([facts](../experiments/e-facts/gnome-portals-flathub.md#flathub-policy)), by a subagent; I have not read the pages myself. The documentation is silent on an app that tells users to run `flatpak override`, on running commands a model supplies, and on the sub-sandbox. Newelle is published that way, which shows the practice and not approval. Since 2026-10-26 a manifest's permissions get a moderator review of their own, which leaving the manifest unchanged avoids.
+12. **Flathub's Generative AI policy, reported by the same lookup and not asked for.** As quoted: a Flathub manifest must not contain AI-generated or AI-assisted content; AI-generated code and documentation in an app must be disclosed; AI tools must not open or automate Flathub submission pull requests or write their messages. It says new policies are not applied retroactively but later changes may trigger a re-review. What this means for Tureen's manifest and its listing is yours to judge and worth reading at the source before the major version is submitted.
 11. The words: the first-run explanation of the two overrides, and what each card says.
 
 ## Next steps

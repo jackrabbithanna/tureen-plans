@@ -141,8 +141,8 @@ What that settles here, and what it leaves:
 
 | Matter | Standing |
 | --- | --- |
-| The release that starts the new store | A major version. Its number is not chosen; today's is 0.21.0. |
-| Telling the user | Decided: they are warned. Where is **proposed, not yet discussed**: in the release notes and the metainfo's release description, which GNOME Software shows before an update, and once in the app on its first start after the upgrade. |
+| The release that starts the new store | A major version. Decided on 2026-11-27: nothing of the re-architecture is released before it; the work is on a branch and the old line gets fixes only. Its number is decided at release; today's is 0.21.0. |
+| Telling the user | Decided: they are warned. Decided on 2026-11-27: in the release notes, in the metainfo's release description, and once in the app on first start, naming the backup file; and the last release of the old line says the next one is coming and offers to export sessions. Before that, where was **proposed, not yet discussed**: in the release notes and the metainfo's release description, which GNOME Software shows before an update, and once in the app on its first start after the upgrade. |
 | Releases partway | **My reading, not yet discussed:** the move is still made one type at a time in development, in the decided order, but nothing of it is released until all five have moved, so the first release users see is the major one. A fix to the current version can still be released from the old code meanwhile. |
 | The old session rows | **Decided on 2026-11-27: deleted at the upgrade.** The upgrade's own backup file still holds them. Decided the same day: the backup is kept, and the warning names it and where it is ([Storage schema](../storage-schema.md#the-upgrade)). Old drafts are deleted too. |
 
@@ -168,11 +168,12 @@ The overview's list of smaller items is needed under every answer here and under
 
 Nothing here reopens the decision. Answered on 2026-11-27 and no longer here: the event log is the record and `messages` is derived (C58); old sessions are not migrated; deleting a session removes its log; the derived table marks which messages are current; regenerating, editing and branching are later features; starting fresh covers sessions only, and hosts, collections and keys are kept; the order is decision, image, comparison, conversation, chat; the per-type run tables go, `messages` is lean, and runs are ordered by an ordinal in their session; the shared tables are `runs`, `run_events` and `artifacts`; the re-architected version is a major version upgrade, with a warning; the old session rows are deleted at the upgrade.
 
-1. What is still open in the [storage schema](../storage-schema.md#open-questions), now at its second draft: the artifact folder's layout, and the settings tables beyond the first. Its ten questions were answered on 2026-11-27: bytes are files in the data folder; a session has one unfinished run at a time; old drafts are dropped.
-2. Drawing a replayed session in GTK, which [D13](../experiments/d13/results.md) did not measure.
-3. RA2's checklist of what "moved onto the engine" means, to be corrected against the specification.
-4. Whether anything of the re-architecture is released before the major version (RA5; my reading is no), where the warning is shown, and the version's number.
-5. Where the daemon falls in the build order (C45; proposed, straight after step 1).
+Answered on 2026-11-27, and no longer open: one release, when every type has moved; where the warning is shown; the daemon straight after step 1 (C45); the artifact folder's layout (S11).
+
+1. Drawing a replayed session in GTK. **Measured on 2026-11-28 by a subagent, as [D16](../experiments/d16/results.md),** with plain labels and no real display: a whole 2,000-turn session takes 3.1 s in a list view, and the newest 30 turns about 0.6 s. Still to do: the same with real rows on a real display.
+2. RA2's checklist of what "moved onto the engine" means, to be corrected against the specification.
+3. The version's number: at release.
+4. An export of old sessions in the last release of the old line: what form it takes. Not designed.
 
 ## Next steps
 

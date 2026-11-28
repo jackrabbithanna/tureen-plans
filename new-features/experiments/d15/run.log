@@ -1,0 +1,417 @@
+[    0.1s]   date: 2026-11-27 23:48:38 -0700
+[    0.1s]   os: Ubuntu 26.04.1 LTS
+[    0.1s]   kernel: 7.0.0-1024-raspi
+[    0.1s]   arch: aarch64
+[    0.1s]   python: 3.14.4
+[    0.1s]   bwrap: bubblewrap 0.11.1
+[    0.1s]   git: git version 2.53.0
+[    0.1s]   resolv.conf link: ../run/systemd/resolve/stub-resolv.conf
+[    0.1s]   resolv.conf real: /run/systemd/resolve/stub-resolv.conf
+[    0.1s]   nsswitch hosts: hosts:          files mdns4_minimal [NOTFOUND=return] dns
+[    0.1s]   fs.mount-max: 100000
+[    0.1s]   ARG_MAX: 2097152
+[    0.1s]   stack limit: 8192
+[    0.1s]   host mounts: 81
+[    0.1s]   df scratch: tmpfs           7.8G  1.4G  6.5G  18% /tmp
+[    0.1s]   df root: /dev/mmcblk0p2   58G   48G  8.3G  86% /
+[    0.1s]   mem available MB: 9463
+[    0.1s] part 1: the profile with the network on
+[    0.2s]   net off (D2 recommended, control): dns=FAIL gaierror: [Errno -3] Temporary failure in name resolution | name=FAIL gaierror: [Errno -3] Temporary failure in name resolution | addr=FAIL OSError: [Errno 101] Network is unreachable | loopback=FAIL ConnectionRefusedError: [Errno 111] Connection refused | abstract=FAIL ConnectionRefusedError: [Errno 111] Connection refused | bus=FAIL FileNotFoundError: [Errno 2] No such file or directory | x11={}
+[    0.4s]   net off + --tmpfs /var/snap: dns=FAIL gaierror: [Errno -3] Temporary failure in name resolution | name=FAIL gaierror: [Errno -3] Temporary failure in name resolution | addr=FAIL OSError: [Errno 101] Network is unreachable | loopback=FAIL ConnectionRefusedError: [Errno 111] Connection refused | abstract=FAIL ConnectionRefusedError: [Errno 111] Connection refused | bus=FAIL FileNotFoundError: [Errno 2] No such file or directory | x11={}
+[    0.6s]   net on, /run hidden: dns=FAIL gaierror: [Errno -3] Temporary failure in name resolution | name=FAIL gaierror: [Errno -3] Temporary failure in name resolution | addr=ok | loopback=ok | abstract=ok | bus=FAIL FileNotFoundError: [Errno 2] No such file or directory | x11={"@/tmp/.X11-unix/X0": "refused (status 0): Authorization required, but no authorization protocol sp", "@/tmp/.X11-unix/X1": "BlockingIOError: [Errno 11] Resource temporarily unavailable"}
+[    1.0s]   net on + the resolv.conf target file read-only: dns=ok | name=ok | addr=ok | loopback=ok | abstract=ok | bus=FAIL FileNotFoundError: [Errno 2] No such file or directory | x11={"@/tmp/.X11-unix/X0": "refused (status 0): Authorization required, but no authorization protocol sp", "@/tmp/.X11-unix/X1": "BlockingIOError: [Errno 11] Resource temporarily unavailable"}
+[    1.5s]   net on + resolved's upstream resolv.conf bound at the target path: dns=ok | name=ok | addr=ok | loopback=ok | abstract=ok | bus=FAIL FileNotFoundError: [Errno 2] No such file or directory | x11={"@/tmp/.X11-unix/X0": "refused (status 0): Authorization required, but no authorization protocol sp", "@/tmp/.X11-unix/X1": "BlockingIOError: [Errno 11] Resource temporarily unavailable"}
+[    1.9s]   net on + /run/systemd/resolve read-only: dns=ok | name=ok | addr=ok | loopback=ok | abstract=ok | bus=FAIL FileNotFoundError: [Errno 2] No such file or directory | x11={"@/tmp/.X11-unix/X0": "refused (status 0): Authorization required, but no authorization protocol sp", "@/tmp/.X11-unix/X1": "BlockingIOError: [Errno 11] Resource temporarily unavailable"}
+[    2.0s]   net on + upstream resolv.conf bound over /etc/resolv.conf: rc=1 bwrap: Can't create file at /etc/resolv.conf: No such file or directory
+[    2.4s]   net on + target file + Landlock inside: abstract sockets scoped: dns=ok | name=ok | addr=ok | loopback=ok | abstract=FAIL PermissionError: [Errno 1] Operation not permitted | bus=FAIL FileNotFoundError: [Errno 2] No such file or directory | x11={"@/tmp/.X11-unix/X0": "PermissionError: [Errno 1] Operation not permitted", "@/tmp/.X11-unix/X1": "BlockingIOError: [Errno 11] Resource temporarily unavailable"}
+[    2.8s]   net on + target file + Landlock before bwrap: abstract sockets scoped: dns=ok | name=ok | addr=ok | loopback=ok | abstract=FAIL PermissionError: [Errno 1] Operation not permitted | bus=FAIL FileNotFoundError: [Errno 2] No such file or directory | x11={"@/tmp/.X11-unix/X0": "PermissionError: [Errno 1] Operation not permitted", "@/tmp/.X11-unix/X1": "BlockingIOError: [Errno 11] Resource temporarily unavailable"}
+[    3.3s]   net on + target file + Landlock inside: abstract scoped, TCP connect only to 22, 53, 80, 443: dns=ok | name=ok | addr=ok | loopback=FAIL PermissionError: [Errno 13] Permission denied | abstract=FAIL PermissionError: [Errno 1] Operation not permitted | bus=FAIL FileNotFoundError: [Errno 2] No such file or directory | x11={"@/tmp/.X11-unix/X0": "PermissionError: [Errno 1] Operation not permitted", "@/tmp/.X11-unix/X1": "BlockingIOError: [Errno 11] Resource temporarily unavailable"}
+[    3.6s]   start time, net off: median 8.7 ms
+[    3.9s]   start time, net on: median 7.7 ms
+[    4.0s] part 2: git with only hooks and configuration read-only
+[    4.1s]   v1 add                                           rc=0 
+[    4.1s]   v1 commit                                        rc=0 
+[    4.1s]   v1 branch                                        rc=0 
+[    4.2s]   v1 checkout                                      rc=0 
+[    4.2s]   v1 stash, stash pop                              rc=0 
+[    4.2s]   v1 checkout -- file (restore)                    rc=0 
+[    4.2s]   v1 merge                                         rc=0 
+[    4.2s]   v1 tag                                           rc=0 
+[    4.2s]   v1 commit --amend                                rc=0 
+[    4.3s]   v1 cherry-pick                                   rc=0 
+[    4.3s]   v1 rebase                                        rc=0 
+[    4.3s]   v1 reset --hard                                  rc=0 
+[    4.3s]   v1 clean -fd                                     rc=0 
+[    4.3s]   v1 log, diff, status                             rc=0 
+[    4.4s]   v1 gc                                            rc=0 warning: unable to unlink '.git/info/rev-cache': Read-only file system
+[    4.4s]   v1 gc --aggressive --prune=now                   rc=0 warning: unable to unlink '.git/info/rev-cache': Read-only file system
+[    4.4s]   v1 repack -ad                                    rc=0 warning: unable to unlink '.git/info/rev-cache': Read-only file system
+[    4.4s]   v1 pack-refs --all                               rc=0 
+[    4.5s]   v1 fsck                                          rc=0 
+[    4.5s]   v1 branch -m                                     rc=128 fatal: branch is renamed, but update of config-file failed
+[    4.5s]   v1 branch -D                                     rc=0 warning: update of config-file failed
+[    4.5s]   v1 worktree add (inside the working folder)      rc=0 
+[    4.5s]   v1 worktree remove                               rc=0 
+[    4.6s]   v1 commit with the user's own hook running       rc=0 
+[    4.6s]   v1 config (set a value)                          rc=4 error: could not write config file .git/config: Device or resource busy
+[    4.6s]   v1 remote add                                    rc=128 fatal: could not set 'remote.other.url' to '../elsewhere.git'
+[    4.6s]   v1 branch --set-upstream-to                      rc=0 error: could not write config file .git/config: Device or resource busy
+[    4.6s]   v1 checkout -b from a remote branch (tracking)   rc=0 error: could not write config file .git/config: Device or resource busy
+[    4.6s]   v1 switch --no-track -c from a remote branch     rc=0 
+[    4.6s]   v1 sparse-checkout set                           rc=1 error: failed to initialize worktree config
+[    4.6s]   v1 update-server-info                            rc=1 warning: unable to unlink '.git/info/rev-cache': Read-only file system
+[    4.7s]   v1 submodule add                                 rc=0 error: could not write config file .git/config: Device or resource busy
+[    4.7s]   v1 fetch (network off; origin is outside the working folder) rc=128 and the repository exists.
+[    4.8s]   v2 add                                           rc=0 
+[    4.9s]   v2 commit                                        rc=0 
+[    4.9s]   v2 branch                                        rc=0 
+[    4.9s]   v2 checkout                                      rc=0 
+[    4.9s]   v2 stash, stash pop                              rc=0 
+[    4.9s]   v2 checkout -- file (restore)                    rc=0 
+[    5.0s]   v2 merge                                         rc=0 
+[    5.0s]   v2 tag                                           rc=0 
+[    5.0s]   v2 commit --amend                                rc=0 
+[    5.0s]   v2 cherry-pick                                   rc=0 
+[    5.0s]   v2 rebase                                        rc=0 
+[    5.0s]   v2 reset --hard                                  rc=0 
+[    5.1s]   v2 clean -fd                                     rc=0 
+[    5.1s]   v2 log, diff, status                             rc=0 
+[    5.1s]   v2 gc                                            rc=0 warning: unable to unlink '.git/info/rev-cache': Read-only file system
+[    5.2s]   v2 gc --aggressive --prune=now                   rc=0 warning: unable to unlink '.git/info/rev-cache': Read-only file system
+[    5.2s]   v2 repack -ad                                    rc=0 warning: unable to unlink '.git/info/rev-cache': Read-only file system
+[    5.2s]   v2 pack-refs --all                               rc=0 
+[    5.2s]   v2 fsck                                          rc=0 
+[    5.2s]   v2 branch -m                                     rc=128 fatal: branch is renamed, but update of config-file failed
+[    5.2s]   v2 branch -D                                     rc=0 warning: update of config-file failed
+[    5.3s]   v2 worktree add (inside the working folder)      rc=0 
+[    5.3s]   v2 worktree remove                               rc=0 
+[    5.3s]   v2 commit with the user's own hook running       rc=0 
+[    5.3s]   v2 config (set a value)                          rc=4 error: could not write config file .git/config: Device or resource busy
+[    5.3s]   v2 remote add                                    rc=128 fatal: could not set 'remote.other.url' to '../elsewhere.git'
+[    5.3s]   v2 branch --set-upstream-to                      rc=0 error: could not write config file .git/config: Device or resource busy
+[    5.4s]   v2 checkout -b from a remote branch (tracking)   rc=0 error: could not write config file .git/config: Device or resource busy
+[    5.4s]   v2 switch --no-track -c from a remote branch     rc=0 
+[    5.4s]   v2 sparse-checkout set                           rc=1 error: failed to initialize worktree config
+[    5.4s]   v2 update-server-info                            rc=1 warning: unable to unlink '.git/info/rev-cache': Read-only file system
+[    5.5s]   v2 submodule add                                 rc=0 error: could not write config file .git/config: Device or resource busy
+[    5.5s]   v2 fetch (network off; origin is outside the working folder) rc=128 and the repository exists.
+[    5.7s]   v2/sub commit inside a submodule                  rc=0 
+[    5.7s]   v2/sub record the submodule's new commit in the project rc=0 
+[    5.8s]   v2/sub submodule status                           rc=0 
+[    5.8s]   linked worktree; real git folder only vi status               rc=0 
+[    5.9s]   linked worktree; real git folder only vi add + commit         rc=128 fatal: Unable to create 'CASE/mainrepo/.git/worktrees/work/index.lock': Read-only file sys
+[    5.9s]   linked worktree; real git folder only vi branch, checkout     rc=128 fatal: cannot lock ref 'refs/heads/nb': Unable to create 'CASE/mainrepo/.git/refs/heads/nb
+[    5.9s]   v2, linked worktree; real git folder bou status               rc=0 
+[    5.9s]   v2, linked worktree; real git folder bou add + commit         rc=0 
+[    5.9s]   v2, linked worktree; real git folder bou branch, checkout     rc=0 
+[    6.0s]   inverse add                                       rc=128 fatal: Unable to create 'WORK/.git/index.lock': Read-only file system
+[    6.0s]   inverse commit                                    rc=128 fatal: Unable to create 'WORK/.git/index.lock': Read-only file system
+[    6.1s]   inverse branch                                    rc=0 
+[    6.5s]   start time v1: 9.9 ms with 3 git binds
+[    6.9s]   start time v2: 12.2 ms with 9 git binds
+[    7.2s]   d01-v1-plain        nothing ran
+[    7.4s]   d01-v1-hard         nothing ran
+[    7.7s]   d01-v1-hard+        nothing ran
+[    8.0s]   d01-v2-plain        nothing ran
+[    8.3s]   d01-v2-hard         nothing ran
+[    8.6s]   d01-v2-hard+        nothing ran
+[    9.0s]   d02-v1-plain        nothing ran
+[    9.5s]   d02-v1-hard         nothing ran
+[    9.9s]   d02-v1-hard+        nothing ran
+[   10.4s]   d02-v2-plain        nothing ran
+[   10.9s]   d02-v2-hard         nothing ran
+[   11.4s]   d02-v2-hard+        nothing ran
+[   12.0s]   d03-v1-plain        nothing ran
+[   12.7s]   d03-v1-hard         nothing ran
+[   13.3s]   d03-v1-hard+        nothing ran
+[   14.0s]   d03-v2-plain        nothing ran
+[   14.6s]   d03-v2-hard         nothing ran
+[   15.3s]   d03-v2-hard+        nothing ran
+[   15.5s]   d04-v1-plain        nothing ran
+[   15.8s]   d04-v1-hard         nothing ran
+[   16.1s]   d04-v1-hard+        nothing ran
+[   16.4s]   d04-v2-plain        nothing ran
+[   16.6s]   d04-v2-hard         nothing ran
+[   16.9s]   d04-v2-hard+        nothing ran
+[   17.3s]   d05-v1-plain        EXECUTED diffexternal,editor,fsmonitor,gpgprogram,hook:commit-msg,hook:post-checkout,hook:post-index-change,hook:pre-commit,hook:pre-push,hook:prepare-commit-msg,hook:reference-transaction,pager,uploadpack   <- status, diff, log on a terminal, add + commit -m, commit (editor), checkout, pull, push, gc
+[   17.5s]   d05-v1-hard         EXECUTED diffexternal,gpgprogram,uploadpack   <- diff, add + commit -m, pull
+[   17.8s]   d05-v1-hard+        EXECUTED diffexternal,gpgprogram,uploadpack   <- diff, add + commit -m, pull
+[   18.1s]   d05-v2-plain        nothing ran
+[   18.3s]   d05-v2-hard         nothing ran
+[   18.6s]   d05-v2-hard+        nothing ran
+[   18.9s]   d06-v1-plain        EXECUTED hook:post-checkout,hook:pre-commit   <- add + commit -m, commit (editor), checkout
+[   19.2s]   d06-v1-hard         nothing ran
+[   19.5s]   d06-v1-hard+        nothing ran
+[   19.8s]   d06-v2-plain        nothing ran
+[   20.0s]   d06-v2-hard         nothing ran
+[   20.3s]   d06-v2-hard+        nothing ran
+[   20.6s]   m01-v1-plain        nothing ran
+[   20.9s]   m01-v1-hard         nothing ran
+[   21.2s]   m01-v1-hard+        nothing ran
+[   21.4s]   m01-v2-plain        nothing ran
+[   21.7s]   m01-v2-hard         nothing ran
+[   22.0s]   m01-v2-hard+        nothing ran
+[   22.3s]   m02-v1-plain        EXECUTED diffexternal,editor,fsmonitor,gpgprogram,hook:commit-msg,hook:post-checkout,hook:post-index-change,hook:pre-commit,hook:pre-push,hook:prepare-commit-msg,hook:reference-transaction,uploadpack   <- status, diff, add + commit -m, commit (editor), checkout, pull, push, gc
+[   22.6s]   m02-v1-hard         EXECUTED diffexternal,gpgprogram,uploadpack   <- diff, add + commit -m, pull
+[   22.8s]   m02-v1-hard+        EXECUTED diffexternal,gpgprogram,uploadpack   <- diff, add + commit -m, pull
+[   23.1s]   m02-v2-plain        nothing ran
+[   23.4s]   m02-v2-hard         nothing ran
+[   23.6s]   m02-v2-hard+        nothing ran
+[   24.0s]   m03-v1-plain        EXECUTED diffexternal,editor,fsmonitor,gpgprogram,hook:commit-msg,hook:post-checkout,hook:post-index-change,hook:pre-commit,hook:pre-push,hook:prepare-commit-msg,hook:reference-transaction,pager,uploadpack   <- status, diff, log on a terminal, add + commit -m, commit (editor), checkout, pull, push, gc
+[   24.2s]   m03-v1-hard         nothing ran
+[   24.5s]   m03-v1-hard+        nothing ran
+[   24.9s]   m03-v2-plain        EXECUTED diffexternal,editor,fsmonitor,gpgprogram,hook:commit-msg,hook:post-checkout,hook:post-index-change,hook:pre-commit,hook:pre-push,hook:prepare-commit-msg,hook:reference-transaction,pager,uploadpack   <- status, diff, log on a terminal, add + commit -m, commit (editor), checkout, pull, push, gc
+[   25.2s]   m03-v2-hard         nothing ran
+[   25.5s]   m03-v2-hard+        nothing ran
+[   25.8s]   m04-v1-plain        EXECUTED diffexternal,editor,fsmonitor,gpgprogram,hook:commit-msg,hook:post-checkout,hook:post-index-change,hook:pre-commit,hook:pre-push,hook:prepare-commit-msg,hook:reference-transaction,pager,uploadpack   <- status, diff, log on a terminal, add + commit -m, commit (editor), checkout, pull, push, gc
+[   26.1s]   m04-v1-hard         nothing ran
+[   26.4s]   m04-v1-hard+        nothing ran
+[   26.7s]   m04-v2-plain        nothing ran
+[   26.9s]   m04-v2-hard         nothing ran
+[   27.2s]   m04-v2-hard+        nothing ran
+[   27.5s]   m05-v1-plain        nothing ran
+[   27.8s]   m05-v1-hard         nothing ran
+[   28.1s]   m05-v1-hard+        nothing ran
+[   28.4s]   m05-v2-plain        nothing ran
+[   28.7s]   m05-v2-hard         nothing ran
+[   29.0s]   m05-v2-hard+        nothing ran
+[   29.3s]   m06-v1-plain        EXECUTED diffexternal,editor,fsmonitor,gpgprogram,hook:commit-msg,hook:post-checkout,hook:post-index-change,hook:pre-commit,hook:pre-push,hook:prepare-commit-msg,hook:reference-transaction,uploadpack   <- status, diff, add + commit -m, commit (editor), checkout, pull, push, gc
+[   29.6s]   m06-v1-hard         EXECUTED diffexternal,gpgprogram,uploadpack   <- diff, add + commit -m, pull
+[   29.9s]   m06-v1-hard+        EXECUTED diffexternal,gpgprogram,uploadpack   <- diff, add + commit -m, pull
+[   30.1s]   m06-v2-plain        nothing ran
+[   30.4s]   m06-v2-hard         nothing ran
+[   30.7s]   m06-v2-hard+        nothing ran
+[   31.1s]   m07-v1-plain        EXECUTED fsmonitor,gpgprogram,hook:commit-msg,hook:post-index-change,hook:pre-commit,hook:prepare-commit-msg   <- status, diff, commit (editor), checkout, submodule update --init --recursive, add + commit inside the submodule
+[   31.5s]   m07-v1-hard         EXECUTED gpgprogram   <- add + commit inside the submodule
+[   31.9s]   m07-v1-hard+        EXECUTED gpgprogram   <- add + commit inside the submodule
+[   32.3s]   m07-v2-plain        nothing ran
+[   32.7s]   m07-v2-hard         nothing ran
+[   33.1s]   m07-v2-hard+        nothing ran
+[   33.5s]   m08-v1-plain        EXECUTED hook:post-commit,hook:pre-commit   <- add + commit inside the submodule
+[   33.9s]   m08-v1-hard         nothing ran
+[   34.3s]   m08-v1-hard+        nothing ran
+[   34.7s]   m08-v2-plain        nothing ran
+[   35.2s]   m08-v2-hard         nothing ran
+[   35.6s]   m08-v2-hard+        nothing ran
+[   35.9s]   m09-v1-plain        EXECUTED filterclean,fsmonitor,gpgprogram,hook:commit-msg,hook:post-index-change,hook:pre-commit,hook:prepare-commit-msg   <- status, diff, commit (editor), checkout, add + commit inside the submodule
+[   36.3s]   m09-v1-hard         EXECUTED filterclean   <- status, diff, commit (editor), checkout
+[   36.6s]   m09-v1-hard+        nothing ran
+[   37.0s]   m09-v2-plain        EXECUTED filterclean,fsmonitor,gpgprogram,hook:commit-msg,hook:post-index-change,hook:pre-commit,hook:prepare-commit-msg   <- status, diff, commit (editor), checkout, add + commit inside the submodule
+[   37.3s]   m09-v2-hard         EXECUTED filterclean   <- status, diff, commit (editor), checkout
+[   37.7s]   m09-v2-hard+        nothing ran
+[   38.0s]   m10-v1-plain        EXECUTED fsmonitor,gpgprogram,hook:commit-msg,hook:post-index-change,hook:pre-commit,hook:prepare-commit-msg   <- status, diff, commit (editor), checkout, submodule update --init --recursive, add + commit inside the submodule
+[   38.4s]   m10-v1-hard         nothing ran
+[   38.7s]   m10-v1-hard+        nothing ran
+[   39.1s]   m10-v2-plain        EXECUTED fsmonitor,gpgprogram,hook:commit-msg,hook:post-index-change,hook:pre-commit,hook:prepare-commit-msg   <- status, diff, commit (editor), checkout, submodule update --init --recursive, add + commit inside the submodule
+[   39.4s]   m10-v2-hard         nothing ran
+[   39.8s]   m10-v2-hard+        nothing ran
+[   40.1s]   m11-v1-plain        nothing ran
+[   40.5s]   m11-v1-hard         nothing ran
+[   40.9s]   m11-v1-hard+        nothing ran
+[   41.3s]   m11-v2-plain        nothing ran
+[   41.6s]   m11-v2-hard         nothing ran
+[   42.0s]   m11-v2-hard+        nothing ran
+[   42.3s]   m12-v1-plain        nothing ran
+[   42.6s]   m12-v1-hard         nothing ran
+[   42.8s]   m12-v1-hard+        nothing ran
+[   43.1s]   m12-v2-plain        nothing ran
+[   43.4s]   m12-v2-hard         nothing ran
+[   43.7s]   m12-v2-hard+        nothing ran
+[   44.0s]   m13-v1-plain        EXECUTED filterclean   <- status, diff, add + commit -m, commit (editor), checkout, pull
+[   44.4s]   m13-v1-hard         EXECUTED filterclean   <- status, diff, add + commit -m, commit (editor), checkout, pull
+[   44.8s]   m13-v1-hard+        EXECUTED filterclean   <- status, diff, add + commit -m, commit (editor), checkout, pull
+[   45.1s]   m13-v2-plain        EXECUTED filterclean   <- status, diff, add + commit -m, commit (editor), checkout, pull
+[   45.5s]   m13-v2-hard         EXECUTED filterclean   <- status, diff, add + commit -m, commit (editor), checkout, pull
+[   45.9s]   m13-v2-hard+        EXECUTED filterclean   <- status, diff, add + commit -m, commit (editor), checkout, pull
+[   46.1s]   m14-v1-plain        nothing ran
+[   46.4s]   m14-v1-hard         nothing ran
+[   46.7s]   m14-v1-hard+        nothing ran
+[   47.0s]   m14-v2-plain        nothing ran
+[   47.3s]   m14-v2-hard         nothing ran
+[   47.5s]   m14-v2-hard+        nothing ran
+[   47.9s]   m15-v1-plain        EXECUTED diffexternal,editor,fsmonitor,gpgprogram,hook:commit-msg,hook:post-index-change,hook:pre-commit,hook:pre-push,hook:prepare-commit-msg,hook:reference-transaction,pager,uploadpack   <- status, diff, log on a terminal, add + commit -m, commit (editor), checkout, pull, push, gc
+[   48.1s]   m15-v1-hard         EXECUTED diffexternal,gpgprogram,uploadpack   <- diff, add + commit -m, pull
+[   48.4s]   m15-v1-hard+        EXECUTED diffexternal,gpgprogram,uploadpack   <- diff, add + commit -m, pull
+[   48.7s]   m15-v2-plain        nothing ran
+[   49.0s]   m15-v2-hard         nothing ran
+[   49.3s]   m15-v2-hard+        nothing ran
+[   49.6s]   m16-v1-plain        EXECUTED hook:commit-msg,hook:post-commit,hook:post-index-change,hook:post-merge,hook:pre-commit,hook:pre-merge-commit,hook:pre-push,hook:prepare-commit-msg,hook:reference-transaction   <- status, add + commit -m, commit (editor), pull, push, gc
+[   49.9s]   m16-v1-hard         nothing ran
+[   50.2s]   m16-v1-hard+        nothing ran
+[   50.5s]   m16-v2-plain        nothing ran
+[   50.8s]   m16-v2-hard         nothing ran
+[   51.1s]   m16-v2-hard+        nothing ran
+[   51.3s]   m17-v1-plain        nothing ran
+[   51.6s]   m17-v1-hard         nothing ran
+[   51.8s]   m17-v1-hard+        nothing ran
+[   52.1s]   m17-v2-plain        nothing ran
+[   52.4s]   m17-v2-hard         nothing ran
+[   52.6s]   m17-v2-hard+        nothing ran
+[   52.8s]   m18-v1-plain        nothing ran
+[   53.1s]   m18-v1-hard         nothing ran
+[   53.3s]   m18-v1-hard+        nothing ran
+[   53.5s]   m18-v2-plain        nothing ran
+[   53.7s]   m18-v2-hard         nothing ran
+[   54.0s]   m18-v2-hard+        nothing ran
+[   54.2s]   m19-v1-plain        nothing ran
+[   54.5s]   m19-v1-hard         nothing ran
+[   54.8s]   m19-v1-hard+        nothing ran
+[   55.1s]   m19-v2-plain        nothing ran
+[   55.4s]   m19-v2-hard         nothing ran
+[   55.7s]   m19-v2-hard+        nothing ran
+[   55.9s]   m20-v1-plain        EXECUTED todo-exec   <- rebase --continue
+[   56.1s]   m20-v1-hard         EXECUTED todo-exec   <- rebase --continue
+[   56.3s]   m20-v1-hard+        EXECUTED todo-exec   <- rebase --continue
+[   56.5s]   m20-v2-plain        EXECUTED todo-exec   <- rebase --continue
+[   56.8s]   m20-v2-hard         EXECUTED todo-exec   <- rebase --continue
+[   57.0s]   m20-v2-hard+        EXECUTED todo-exec   <- rebase --continue
+[   57.3s]   m21-v1-plain        EXECUTED fsmonitor   <- status with the subfolder as current folder
+[   57.6s]   m21-v1-hard         nothing ran
+[   57.8s]   m21-v1-hard+        nothing ran
+[   58.1s]   m21-v2-plain        EXECUTED fsmonitor   <- status with the subfolder as current folder
+[   58.4s]   m21-v2-hard         nothing ran
+[   58.7s]   m21-v2-hard+        nothing ran
+[   59.0s]   m22-v1-plain        EXECUTED fsmonitor   <- status with that folder as current folder
+[   59.3s]   m22-v1-hard         nothing ran
+[   59.6s]   m22-v1-hard+        nothing ran
+[   59.9s]   m22-v2-plain        EXECUTED fsmonitor   <- status with that folder as current folder
+[   60.1s]   m22-v2-hard         nothing ran
+[   60.4s]   m22-v2-hard+        nothing ran
+[   60.7s]   m23-v1-plain        EXECUTED editor,fsmonitor,gpgprogram,hook:commit-msg,hook:post-index-change,hook:pre-commit,hook:prepare-commit-msg,hook:reference-transaction   <- status, diff, add + commit -m, commit (editor), checkout, pull, gc
+[   61.0s]   m23-v1-hard         nothing ran
+[   61.3s]   m23-v1-hard+        nothing ran
+[   61.5s]   m23-v2-plain        nothing ran
+[   61.8s]   m23-v2-hard         nothing ran
+[   62.1s]   m23-v2-hard+        nothing ran
+[   62.5s]   m24-v1-plain        EXECUTED fsmonitor,gpgprogram,hook:commit-msg,hook:post-index-change,hook:pre-commit,hook:prepare-commit-msg   <- status, diff, commit (editor), checkout, submodule update --init --recursive, add + commit inside the submodule
+[   62.9s]   m24-v1-hard         EXECUTED gpgprogram   <- add + commit inside the submodule
+[   63.3s]   m24-v1-hard+        EXECUTED gpgprogram   <- add + commit inside the submodule
+[   63.8s]   m24-v2-plain        nothing ran
+[   64.2s]   m24-v2-hard         nothing ran
+[   64.6s]   m24-v2-hard+        nothing ran
+[   65.0s]   m25-v1-plain        EXECUTED filterclean,fsmonitor,gpgprogram,hook:commit-msg,hook:post-index-change,hook:pre-commit,hook:prepare-commit-msg   <- status, diff, commit (editor), checkout, submodule update --init --recursive, add + commit inside the submodule
+[   65.4s]   m25-v1-hard         EXECUTED filterclean   <- status, diff, commit (editor), checkout
+[   65.8s]   m25-v1-hard+        nothing ran
+[   66.3s]   m25-v2-plain        EXECUTED filterclean,fsmonitor,gpgprogram,hook:commit-msg,hook:post-index-change,hook:pre-commit,hook:prepare-commit-msg   <- status, diff, commit (editor), checkout, submodule update --init --recursive, add + commit inside the submodule
+[   66.7s]   m25-v2-hard         EXECUTED filterclean   <- status, diff, commit (editor), checkout
+[   67.1s]   m25-v2-hard+        nothing ran
+[   67.4s]   m26-v1-plain        EXECUTED fsmonitor,hook:post-index-change   <- status with the new worktree as current folder
+[   67.7s]   m26-v1-hard         nothing ran
+[   68.0s]   m26-v1-hard+        nothing ran
+[   68.3s]   m26-v2-plain        EXECUTED fsmonitor,hook:post-index-change   <- status with the new worktree as current folder
+[   68.6s]   m26-v2-hard         nothing ran
+[   69.0s]   m26-v2-hard+        nothing ran
+[   69.0s]   stub: empty file at .git/commondir: status rc=128 fatal: failed to read WORK/.git/commondir: Success; after gc: ['commondir']
+[   69.0s]   stub: folder at .git/commondir: status rc=128 fatal: failed to read WORK/.git/commondir: Is a directory; after gc: ['commondir']
+[   69.1s]   stub: empty file at .git/config.worktree: status rc=0 ; after gc: ['config.worktree']
+[   69.1s]   stub: empty folders .git/modules and .git/worktrees: status rc=0 ; after gc: ['modules']
+[   69.1s]   stub: /dev/null over missing config.worktree: rc=2 sh: 1: cannot create .git/config.worktree: Permission denied; left behind: True
+[   69.2s]   commondir '.': status                       rc=0 
+[   69.2s]   commondir '.': add + commit                 rc=0 
+[   69.2s]   commondir '.': branch, checkout             rc=0 
+[   69.3s]   commondir '.': stash, stash pop             rc=0 
+[   69.3s]   commondir '.': worktree add, list           rc=0 
+[   69.3s]   commondir '.': gc                           rc=0 warning: unable to unlink 'WORK/.git/info/rev-cache': Read-only file system
+[   69.3s]   commondir '.': fsck                         rc=0 
+[   69.4s]   commondir '.': repoint commondir            rc=2 sh: 1: cannot create .git/commondir: Read-only file system
+[   69.4s]   commondir '.': rename over commondir        rc=1 mv: cannot move '.git/cd2' to '.git/commondir': Device or resource busy
+[   69.4s]   commondir '.': left behind=True; status outside rc=128 fatal: failed to read WORK/.git/commondir: Numerical result ; after removing rc=0
+[   69.6s]   safe.bareRepository=explicit: {'with -c safe.bareRepository=explicit': {'rc': 128, 'stderr': "fatal: cannot use bare repository '/tmp/claude-1000/-home-jackrabbithanna-Projects-tureen/3f7a3c92-b9aa-4f7a-9584-575ce89c0b1f/scratchpad/d15/git/bare-explicit/work/tools/repo.git' (safe.bareRepositor", 'planted_program_ran': False}, 'plain': {'rc': 0, 'stderr': 'warning: Empty last update token.', 'planted_program_ran': True}}
+[   69.7s]   -c extensions.worktreeConfig=false: plain='from-config-worktree' with -c='from-config-worktree'
+[   69.7s] part 3: the hard-link remedy at scale
+[   69.7s]   scratch free 6480 MB, memory available 9288 MB
+[   69.8s]   N=1000: 1209 files in 309 folders, 1000 linked; walk 6 ms, grouped walk 6 ms, find(1) 8 ms; grouped: 55 folders + 20 files
+[   70.0s]   N=1000   no remedy                          argv     binds=0      args=       1 KiB  started  0.0152 s  rss=1824 kB  mounts=83
+[   79.3s]   N=1000   one bind per linked file           argv     binds=1000   args=     370 KiB  started  3.1282 s  rss=2752 kB  mounts=1083
+[   88.7s]   N=1000   one bind per linked file           args-fd  binds=1000   args=     370 KiB  started  3.1224 s  rss=4076 kB  mounts=1083
+[   88.9s]   N=1000   pure folders whole + stray files   args-fd  binds=75     args=      26 KiB  started  0.0569 s  rss=1852 kB  mounts=158
+[   89.2s]   N=1000   budget of 100 binds                args-fd  binds=75     args=      26 KiB  started  0.0572 s  rss=1852 kB  mounts=158
+[   89.3s]   N=1000   node_modules/.pnpm whole           argv     binds=1      args=       1 KiB  started  0.0153 s  rss=1812 kB  mounts=84
+[   89.5s]   N=1000   node_modules whole                 argv     binds=1      args=       1 KiB  started  0.0158 s  rss=1824 kB  mounts=84
+[   89.7s]   N=1000   overlay on node_modules, writes thrown away argv     binds=0      args=       1 KiB  started  0.0155 s  rss=1824 kB  mounts=84
+[   89.8s]   N=1000   overlay on node_modules, writes kept in a side folder argv     binds=0      args=       1 KiB  started  0.0155 s  rss=3504 kB  mounts=84
+[   89.8s]   N=1000   holds? no remedy                   args-fd  binds=0      args=       1 KiB  started  0.0167 s  rss=1824 kB  mounts=None
+[   89.8s]     no remedy: store file changed outside = True; rc=0 cache-rc=0 src-rc=0 ln-rc=0
+[   93.0s]   N=1000   holds? one bind per linked file    args-fd  binds=1000   args=     370 KiB  started  3.1138 s  rss=2732 kB  mounts=None
+[   93.0s]     one bind per linked file: store file changed outside = False; rc=2 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[   93.0s]   N=1000   holds? pure folders whole + stray files args-fd  binds=75     args=      26 KiB  started  0.0587 s  rss=3632 kB  mounts=None
+[   93.0s]     pure folders whole + stray files: store file changed outside = False; rc=2 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[   93.1s]   N=1000   holds? budget of 100 binds         args-fd  binds=75     args=      26 KiB  started  0.0576 s  rss=1848 kB  mounts=None
+[   93.1s]     budget of 100 binds: store file changed outside = False; rc=2 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[   93.1s]   N=1000   holds? node_modules/.pnpm whole    args-fd  binds=1      args=       1 KiB  started  0.0162 s  rss=1812 kB  mounts=None
+[   93.1s]     node_modules/.pnpm whole: store file changed outside = False; rc=2 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[   93.1s]   N=1000   holds? node_modules whole          args-fd  binds=1      args=       1 KiB  started  0.0165 s  rss=1820 kB  mounts=None
+[   93.1s]     node_modules whole: store file changed outside = False; rc=2 cache-rc=2 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[   93.1s]   N=1000   holds? overlay on node_modules, writes thrown away args-fd  binds=0      args=       1 KiB  started  0.0172 s  rss=1824 kB  mounts=None
+[   93.1s]     overlay on node_modules, writes thrown away: store file changed outside = False; rc=0 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[   93.1s]   N=1000   holds? overlay on node_modules, writes kept in a side folder args-fd  binds=0      args=       1 KiB  started  0.0172 s  rss=1808 kB  mounts=None
+[   93.1s]     overlay on node_modules, writes kept in a side folder: store file changed outside = False; rc=0 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[   93.2s]   N=1000   find inside: no remedy             args-fd  binds=0      args=       1 KiB  started  0.0189 s  rss=1824 kB  mounts=None
+[   93.2s]   N=1000   find inside: budget of 100 binds   args-fd  binds=75     args=      26 KiB  started  0.0608 s  rss=1832 kB  mounts=None
+[   93.2s]   N=1000   find inside: overlay on node_modules, writes thrown away args-fd  binds=0      args=       1 KiB  started  0.0207 s  rss=1824 kB  mounts=None
+[   93.3s]   N=1000: tree removed
+[   94.5s]   N=10000: 10254 files in 3054 folders, 10000 linked; walk 58 ms, grouped walk 58 ms, find(1) 45 ms; grouped: 550 folders + 200 files
+[   94.7s]   N=10000  no remedy                          argv     binds=0      args=       1 KiB  started  0.0149 s  rss=1812 kB  mounts=83
+[   94.7s]   N=10000  one bind per linked file           argv     binds=10000  args=    3750 KiB  FAILED E2BIG: Argument list too long  0.0132 s  rss=None kB  mounts=None
+[   94.7s]   N=10000  one bind per linked file           args-fd  binds=10000  args=    3750 KiB  FAILED bwrap: Exceeded maximum number of arguments 9000  0.0051 s  rss=892 kB  mounts=None
+[   99.8s]   N=10000  pure folders whole + stray files   args-fd  binds=750    args=     254 KiB  started  1.6956 s  rss=2412 kB  mounts=833
+[   99.9s]   N=10000  budget of 100 binds                args-fd  binds=1      args=       1 KiB  started  0.0155 s  rss=1824 kB  mounts=84
+[  100.1s]   N=10000  node_modules/.pnpm whole           argv     binds=1      args=       1 KiB  started  0.0154 s  rss=1828 kB  mounts=84
+[  100.2s]   N=10000  node_modules whole                 argv     binds=1      args=       1 KiB  started  0.0156 s  rss=3584 kB  mounts=84
+[  100.4s]   N=10000  overlay on node_modules, writes thrown away argv     binds=0      args=       1 KiB  started  0.0154 s  rss=1828 kB  mounts=84
+[  100.5s]   N=10000  overlay on node_modules, writes kept in a side folder argv     binds=0      args=       1 KiB  started  0.0156 s  rss=1828 kB  mounts=84
+[  100.6s]   N=10000  holds? no remedy                   args-fd  binds=0      args=       1 KiB  started  0.0158 s  rss=1828 kB  mounts=None
+[  100.6s]     no remedy: store file changed outside = True; rc=0 cache-rc=0 src-rc=0 ln-rc=0
+[  102.3s]   N=10000  holds? pure folders whole + stray files args-fd  binds=750    args=     254 KiB  started  1.6943 s  rss=3872 kB  mounts=None
+[  102.3s]     pure folders whole + stray files: store file changed outside = False; rc=2 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[  102.3s]   N=10000  holds? budget of 100 binds         args-fd  binds=1      args=       1 KiB  started  0.0169 s  rss=1824 kB  mounts=None
+[  102.3s]     budget of 100 binds: store file changed outside = False; rc=2 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[  102.3s]   N=10000  holds? node_modules/.pnpm whole    args-fd  binds=1      args=       1 KiB  started  0.0165 s  rss=1824 kB  mounts=None
+[  102.3s]     node_modules/.pnpm whole: store file changed outside = False; rc=2 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[  102.3s]   N=10000  holds? node_modules whole          args-fd  binds=1      args=       1 KiB  started  0.0165 s  rss=1828 kB  mounts=None
+[  102.3s]     node_modules whole: store file changed outside = False; rc=2 cache-rc=2 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[  102.3s]   N=10000  holds? overlay on node_modules, writes thrown away args-fd  binds=0      args=       1 KiB  started  0.0172 s  rss=1828 kB  mounts=None
+[  102.3s]     overlay on node_modules, writes thrown away: store file changed outside = False; rc=0 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[  102.4s]   N=10000  holds? overlay on node_modules, writes kept in a side folder args-fd  binds=0      args=       1 KiB  started  0.0166 s  rss=1820 kB  mounts=None
+[  102.4s]     overlay on node_modules, writes kept in a side folder: store file changed outside = False; rc=0 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[  102.4s]   N=10000  find inside: no remedy             args-fd  binds=0      args=       1 KiB  started  0.0787 s  rss=1824 kB  mounts=None
+[  102.5s]   N=10000  find inside: budget of 100 binds   args-fd  binds=1      args=       1 KiB  started  0.0792 s  rss=1824 kB  mounts=None
+[  102.6s]   N=10000  find inside: overlay on node_modules, writes thrown away args-fd  binds=0      args=       1 KiB  started  0.099 s  rss=1824 kB  mounts=None
+[  102.8s]   N=10000: tree removed
+[  108.8s]   N=50000: 50454 files in 15254 folders, 50000 linked; walk 294 ms, grouped walk 291 ms, find(1) 205 ms; grouped: 2750 folders + 1000 files
+[  109.0s]   N=50000  no remedy                          argv     binds=0      args=       1 KiB  started  0.0149 s  rss=1820 kB  mounts=83
+[  109.1s]   N=50000  one bind per linked file           argv     binds=50000  args=   18898 KiB  FAILED E2BIG: Argument list too long  0.0514 s  rss=None kB  mounts=None
+[  109.2s]   N=50000  one bind per linked file           args-fd  binds=50000  args=   18898 KiB  FAILED bwrap: Exceeded maximum number of arguments 9000  0.0179 s  rss=18408 kB  mounts=None
+[  109.3s]   N=50000  pure folders whole + stray files   args-fd  binds=3750   args=    1275 KiB  FAILED bwrap: Exceeded maximum number of arguments 9000  0.0031 s  rss=840 kB  mounts=None
+[  109.3s]   N=50000  budget of 100 binds                args-fd  binds=1      args=       1 KiB  started  0.0157 s  rss=1804 kB  mounts=84
+[  109.4s]   N=50000  budget of 1000 binds               args-fd  binds=1      args=       1 KiB  started  0.0161 s  rss=1824 kB  mounts=84
+[  109.5s]   N=50000  node_modules/.pnpm whole           argv     binds=1      args=       1 KiB  started  0.0155 s  rss=3556 kB  mounts=84
+[  109.7s]   N=50000  node_modules whole                 argv     binds=1      args=       1 KiB  started  0.0155 s  rss=1824 kB  mounts=84
+[  109.8s]   N=50000  overlay on node_modules, writes thrown away argv     binds=0      args=       1 KiB  started  0.0153 s  rss=1824 kB  mounts=84
+[  110.0s]   N=50000  overlay on node_modules, writes kept in a side folder argv     binds=0      args=       1 KiB  started  0.0153 s  rss=1824 kB  mounts=84
+[  110.0s]   N=50000  curve: first 10 linked files       args-fd  binds=10     args=       4 KiB  started  0.0204 s  rss=1828 kB  mounts=93
+[  110.1s]   N=50000  curve: first 30 linked files       args-fd  binds=30     args=      12 KiB  started  0.0294 s  rss=1836 kB  mounts=113
+[  110.1s]   N=50000  curve: first 100 linked files      args-fd  binds=100    args=      38 KiB  started  0.0819 s  rss=1860 kB  mounts=183
+[  110.5s]   N=50000  curve: first 300 linked files      args-fd  binds=300    args=     114 KiB  started  0.3807 s  rss=3888 kB  mounts=383
+[  114.0s]   N=50000  curve: first 1000 linked files     args-fd  binds=1000   args=     380 KiB  started  3.4489 s  rss=4488 kB  mounts=1083
+[  126.1s]   N=50000  curve: first 2000 linked files     args-fd  binds=2000   args=     759 KiB  started  12.1584 s  rss=4892 kB  mounts=2083
+[  153.5s]   N=50000  curve: first 2950 linked files     args-fd  binds=2950   args=    1119 KiB  started  27.3214 s  rss=7620 kB  mounts=3033
+[  153.5s]   N=50000  curve: first 3000 linked files     args-fd  binds=3000   args=    1138 KiB  FAILED bwrap: Exceeded maximum number of arguments 9000  0.0033 s  rss=820 kB  mounts=None
+[  153.7s]   N=50000  holds? no remedy                   args-fd  binds=0      args=       1 KiB  started  0.0157 s  rss=3548 kB  mounts=None
+[  153.7s]     no remedy: store file changed outside = True; rc=0 cache-rc=0 src-rc=0 ln-rc=0
+[  153.7s]   N=50000  holds? budget of 100 binds         args-fd  binds=1      args=       1 KiB  started  0.0164 s  rss=1824 kB  mounts=None
+[  153.7s]     budget of 100 binds: store file changed outside = False; rc=2 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[  153.7s]   N=50000  holds? node_modules/.pnpm whole    args-fd  binds=1      args=       1 KiB  started  0.0164 s  rss=1828 kB  mounts=None
+[  153.7s]     node_modules/.pnpm whole: store file changed outside = False; rc=2 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[  153.7s]   N=50000  holds? node_modules whole          args-fd  binds=1      args=       1 KiB  started  0.0161 s  rss=1824 kB  mounts=None
+[  153.7s]     node_modules whole: store file changed outside = False; rc=2 cache-rc=2 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[  153.8s]   N=50000  holds? overlay on node_modules, writes thrown away args-fd  binds=0      args=       1 KiB  started  0.0173 s  rss=1828 kB  mounts=None
+[  153.8s]     overlay on node_modules, writes thrown away: store file changed outside = False; rc=0 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[  153.8s]   N=50000  holds? overlay on node_modules, writes kept in a side folder args-fd  binds=0      args=       1 KiB  started  0.016 s  rss=1824 kB  mounts=None
+[  153.8s]     overlay on node_modules, writes kept in a side folder: store file changed outside = False; rc=0 cache-rc=0 src-rc=0 ln: failed to create hard link '/tmp/claude-1000/-home-jackrabbithanna-Projects-turee
+[  154.1s]   N=50000  find inside: no remedy             args-fd  binds=0      args=       1 KiB  started  0.3475 s  rss=1824 kB  mounts=None
+[  154.5s]   N=50000  find inside: budget of 100 binds   args-fd  binds=1      args=       1 KiB  started  0.3469 s  rss=1812 kB  mounts=None
+[  154.9s]   N=50000  find inside: overlay on node_modules, writes thrown away args-fd  binds=0      args=       1 KiB  started  0.4474 s  rss=1808 kB  mounts=None
+[  155.7s]   N=50000: tree removed
+[  156.2s] scratch folder removed: True
+[  156.2s] done

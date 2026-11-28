@@ -244,6 +244,8 @@ This was harder before the [process model](process-model.md) was decided, when a
 
 ### SS4. Described as data
 
+Decided on 2026-11-27: **each part declares its own descriptors, and the store validates.** A provider, a tool source or a feature declares its settings beside its code; they are gathered into one registry when the daemon starts. The store refuses a value that fails its descriptor, whichever frontend sent it. Labels and help are ordinary translated strings.
+
 The overview adopts descriptors: each setting declared as data (type, default, label, help, choices), drawn by one builder, and used for the command line's help. To decide:
 
 - Who declares them: one central list, or each provider and tool source for its own?
@@ -252,9 +254,13 @@ The overview adopts descriptors: each setting declared as data (type, default, l
 
 ### SS5. Versions and migration
 
+Decided on 2026-11-27: **values are kept simple, and the schema's migrations rewrite them.** A value is a scalar or a flat list wherever possible; anything richer has a table of its own. No version inside a value.
+
 The database's migrations cover the shape of tables. They do not cover the shape of a JSON value inside a row. Newelle has no version for stored settings and it is on the list of things to avoid. Either each value carries a version, or the values are kept simple enough that a schema migration can rewrite them.
 
 ### SS6. Reading and editing without the window
+
+Decided on 2026-11-27: **`tureen settings list` and `get`, read-only, and export and import as JSON in the window,** the MCP server list in the `mcpServers` form included. No `set` from the command, and no hand-edited file.
 
 The table's stated weakness is that it is invisible to `gsettings` and can't be edited by hand. The answers on offer:
 
@@ -307,13 +313,10 @@ Nothing here needs measuring.
 
 ## Still open
 
-1. Descriptors and versions (SS4, SS5).
-2. `tureen settings`, and import and export (SS6).
-3. What exactly the record of how a rule or policy value arrived holds (SS7; that there is one is decided, and its two columns are in the storage schema).
-4. ~~Which window state beyond size and maximized is kept (SS8).~~ Decided on 2026-11-27: the sidebar's width and whether it is shown; nothing more.
-5. B8, named settings profiles: later, if wanted.
+All four of this list's questions were answered on 2026-11-27: descriptors (SS4), versions (SS5), access outside the window (SS6), and what the record of a rule's arrival holds (SS7: the session and run that asked, where there was one; an import's file name; nothing more for Preferences). Window state: the sidebar's width and whether it is shown, beside size and maximized.
 
-Settled since this list was first written, all on 2026-11-27: the tables and their columns ([storage schema](../storage-schema.md#settings)), [the layering rule](#the-layering-rule), and C38, which the layering rule rested on ([Process model](process-model.md#c38-telling-a-frontend-from-a-command-the-agent-started)).
+1. What the exported file looks like, and what an import does with a policy value or a secret. Not designed.
+2. B8, named settings profiles: later.
 
 ## Next steps
 

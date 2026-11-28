@@ -162,6 +162,16 @@ Phases 2 to 4 are independent of every other plan and could be built first, befo
 
 ## Open questions
 
+Measured on 2026-11-27 ([D7](experiments/d7/results.md)), on the Raspberry Pi with the two small chat models, one run. What a client must handle that a plain OpenAI-form server would not need:
+
+- **A model that can't call tools accepts `tools` and `tool_choice: "required"` without an error** and answers in text. Tureen can't learn tool support from the server; the model list carries no capabilities either.
+- **qwen3.5 thinks by default,** in `reasoning_content`. With a small token limit the whole reply was thinking and the content was empty. `chat_template_kwargs: {"enable_thinking": false}` turns it off.
+- **Memory adds up.** Each provider is its own server; asking a second model does not unload the first, there is no unload request, and each sleeps after 600 s idle. On this machine the 0.8b model took about 4.5 GiB.
+- **A cold load shows only as a slow first request:** 8.3 s for the 0.8b model here. There is no loading status.
+- **Ids are `provider/model`;** the bare name is a 404, and the reply names the bare one.
+- **Embeddings:** the chat providers answer 501. The installed embedding provider was not asked in this run.
+- **The Flatpak reaches it** on localhost with no override.
+
 Decided on 2026-11-27, when every open question was gone through:
 
 - **How much to lean on Ubuntu (B13):** the host type, yes. No snap for now.

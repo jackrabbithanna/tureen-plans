@@ -52,7 +52,7 @@ What follows from it, and how each open part now stands:
 
 **What it costs.** An estimated 1,500 to 3,000 lines for tools only, in two protocol forms, kept current as the protocol moves. OAuth, if ever wanted, is 1,500 to 1,900 lines more, or a move to the SDK for the client.
 
-**What would reopen it.** **Proposed.**
+**What would reopen it.** Accepted as written on 2026-11-27.
 
 - OAuth for remote servers is wanted soon. Then the client alone leans to the SDK.
 - The message handling proves much larger or more changeable than estimated. Then `mcp-types` is taken at run time. The transports are Tureen's either way, and D4 showed the cost is tolerable.
@@ -182,10 +182,9 @@ The client side is in the engine, which runs in the daemon, either way, so its i
 
 Nothing here reopens the decision. Answered on 2026-11-27 and no longer here: the bridge relays and the daemon parses (C54); the conformance suite runs in CI (C56); the outside-agent run (B6) speaks ACP with Tureen's own code on the same framing, not ACP's library, which needs asyncio and pydantic ([EP8](engine-interface-and-protocol.md#ep8-acps-two-roles)). Looked up the same day: most clients still send `initialize`, so that form is built and tested first (E3, [MCP server](../mcp-server.md#which-form-clients-send-e3)).
 
-1. Where the `mcp_types` tests run, and that they are skipped where it is absent (proposed above).
-2. Whether header tokens are enough for remote servers at first (C16), and when OAuth is wanted.
-3. The conditions that would reopen the decision (proposed above).
-4. How long the MCP client keeps the form a server answered before probing again. That it keeps it with the server's entry is decided (C57, 2026-11-27).
+Answered on 2026-11-27, and no longer open: the `mcp_types` tests run where the package is installed and are skipped elsewhere; header tokens first, with OAuth in a later phase (C16); the conditions that would reopen the decision stand; the MCP client keeps the form a server answered for 7 days, and probes again at once when the server's entry changes.
+
+1. When the OAuth phase falls in the order.
 
 ## Next steps
 

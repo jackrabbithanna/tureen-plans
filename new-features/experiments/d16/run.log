@@ -1,0 +1,152 @@
+database built
+B1 ['-I', '-S'] None
+B1 ['-I', '-S'] ping_min.py
+B1 ['-I', '-S'] ping_json.py
+B1 ['-I', '-S'] ping_cli.py
+B1 [] None
+B1 [] ping_min.py
+B1 [] ping_json.py
+B1 [] ping_cli.py
+B3 plain 100 direct all None
+B3 plain 100 socket all py
+B3 plain 100 socket all sql
+B3 plain 100 socket paged py
+B3 plain 100 direct page None
+B3 plain 100 socket page py
+B3 thinking 100 direct all None
+B3 thinking 100 socket all py
+B3 thinking 100 socket all sql
+B3 thinking 100 socket paged py
+B3 thinking 100 direct page None
+B3 thinking 100 socket page py
+B3 tool 100 direct all None
+B3 tool 100 socket all py
+B3 tool 100 socket all sql
+B3 tool 100 socket paged py
+B3 tool 100 direct page None
+B3 tool 100 socket page py
+B3 plain 500 direct all None
+B3 plain 500 socket all py
+B3 plain 500 socket all sql
+B3 plain 500 socket paged py
+B3 plain 500 direct page None
+B3 plain 500 socket page py
+B3 thinking 500 direct all None
+B3 thinking 500 socket all py
+B3 thinking 500 socket all sql
+B3 thinking 500 socket paged py
+B3 thinking 500 direct page None
+B3 thinking 500 socket page py
+B3 tool 500 direct all None
+B3 tool 500 socket all py
+B3 tool 500 socket all sql
+B3 tool 500 socket paged py
+B3 tool 500 direct page None
+B3 tool 500 socket page py
+B3 plain 2000 direct all None
+B3 plain 2000 socket all py
+B3 plain 2000 socket all sql
+B3 plain 2000 socket paged py
+B3 plain 2000 direct page None
+B3 plain 2000 socket page py
+B3 thinking 2000 direct all None
+B3 thinking 2000 socket all py
+B3 thinking 2000 socket all sql
+B3 thinking 2000 socket paged py
+B3 thinking 2000 direct page None
+B3 thinking 2000 socket page py
+B3 tool 2000 direct all None
+B3 tool 2000 socket all py
+B3 tool 2000 socket all sql
+B3 tool 2000 socket paged py
+B3 tool 2000 direct page None
+B3 tool 2000 socket page py
+B2 ['-I', '-S'] no database
+B2 ['-I', '-S'] opens the database
+B2 [] no database
+B2 [] opens the database
+A listview 100 end default True 2161.0
+A listview 100 end default True 2048.6
+A listview 100 end default True 2035.6
+A box 100 end default True 2124.3
+A box 100 end default True 2142.5
+A box 100 end default True 2133.1
+A box_chunked 100 end default True 664.7
+A box_chunked 100 end default True 668.6
+A box_chunked 100 end default True 667.2
+A listview_paged 100 end default True 673.3
+A listview_paged 100 end default True 666.8
+A listview_paged 100 end default True 664.7
+A box_chunked 100 up default True 663.4
+A listview_paged 100 up default True 668.8
+A listview 500 end default True 3016.9
+A listview 500 end default True 3036.4
+A listview 500 end default True 3053.6
+A box 500 end default True 10422.3
+A box 500 end default True 10336.2
+A box 500 end default True 10265.1
+A box_chunked 500 end default True 635.4
+A box_chunked 500 end default True 638.8
+A box_chunked 500 end default True 636.4
+A listview_paged 500 end default True 633.3
+A listview_paged 500 end default True 638.9
+A listview_paged 500 end default True 635.1
+A box_chunked 500 up default True 629.7
+A listview_paged 500 up default True 639.0
+A listview 2000 end default True 3058.1
+A listview 2000 end default True 3046.0
+A listview 2000 end default True 3061.6
+A box 2000 end default True 38716.1
+A box 2000 end default True 38700.7
+A box 2000 end default True 39014.1
+A box_chunked 2000 end default True 585.7
+A box_chunked 2000 end default True 572.1
+A box_chunked 2000 end default True 572.5
+A listview_paged 2000 end default True 577.7
+A listview_paged 2000 end default True 582.2
+A listview_paged 2000 end default True 578.0
+A box_chunked 2000 up default True 589.9
+A listview_paged 2000 up default True 576.6
+A listview 100 end width_chars True 599.0
+A listview 100 end width_chars True 601.8
+A listview 100 end width_chars True 598.5
+A box 100 end width_chars True 669.8
+A box 100 end width_chars True 675.5
+A box 100 end width_chars True 678.9
+A box_chunked 100 end width_chars True 251.3
+A box_chunked 100 end width_chars True 254.1
+A box_chunked 100 end width_chars True 257.4
+A listview_paged 100 end width_chars True 258.4
+A listview_paged 100 end width_chars True 261.1
+A listview_paged 100 end width_chars True 258.6
+A box_chunked 100 up width_chars True 256.4
+A listview_paged 100 up width_chars True 262.5
+A listview 500 end width_chars True 792.0
+A listview 500 end width_chars True 788.9
+A listview 500 end width_chars True 790.7
+A box 500 end width_chars True 3093.8
+A box 500 end width_chars True 3078.4
+A box 500 end width_chars True 3105.6
+A box_chunked 500 end width_chars True 223.0
+A box_chunked 500 end width_chars True 222.7
+A box_chunked 500 end width_chars True 225.7
+A listview_paged 500 end width_chars True 225.2
+A listview_paged 500 end width_chars True 226.6
+A listview_paged 500 end width_chars True 225.4
+A box_chunked 500 up width_chars True 222.1
+A listview_paged 500 up width_chars True 227.0
+A listview 2000 end width_chars True 802.4
+A listview 2000 end width_chars True 810.0
+A listview 2000 end width_chars True 800.7
+A box 2000 end width_chars True 11492.4
+A box 2000 end width_chars True 11535.5
+A box 2000 end width_chars True 11568.2
+A box_chunked 2000 end width_chars True 209.7
+A box_chunked 2000 end width_chars True 209.7
+A box_chunked 2000 end width_chars True 211.2
+A listview_paged 2000 end width_chars True 214.8
+A listview_paged 2000 end width_chars True 217.8
+A listview_paged 2000 end width_chars True 216.5
+A box_chunked 2000 up width_chars True 212.7
+A listview_paged 2000 up width_chars True 217.4
+exit 0

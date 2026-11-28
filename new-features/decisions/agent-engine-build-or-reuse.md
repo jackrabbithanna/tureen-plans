@@ -60,6 +60,8 @@ Nothing on the list is large on its own. The plans' own warning applies to the l
 
 ### AE2. What might be borrowed, and from whom
 
+Decided on 2026-11-27: **designs by default; code case by case, with notices.** Tureen's code is written from reading the designs. A piece of code is taken only when it is judged, at the time, to be worth more than a rewrite, and only from a project with a clear compatible licence (aider, Newelle, OpenHands, `llm`). A borrowed file says in its header where it came from and what was changed, and the project's notice goes in a `THIRD-PARTY-NOTICES` file at the top of the repository. Nothing from Tau or Pi. (Looked up the same day: Pi turns out to be MIT, so the reason for Pi is its language, not its licence; Tau still has no licence text.)
+
 Option 2 is "borrow where a piece is worth it". It was not settled with the decision, and need not be until a piece is being written. By licence, as recorded in [Reference projects](../references.md#what-was-read):
 
 | Project | Licence | Language | Can code be taken into GPL-3.0-or-later |
@@ -70,7 +72,7 @@ Option 2 is "borrow where a piece is worth it". It was not settled with the deci
 | `llm` | Apache-2.0 | Python | Yes, keeping its notices. |
 | Codex, goose | Apache-2.0 | Rust | Designs only. A port is a new work written from a reading; whether a close port needs the notice is worth being careful about. |
 | Tau | MIT declared; no licence text or copyright notice in the repository | Python, asyncio | Not safely. |
-| Pi | Not found | TypeScript | Unknown (E5). |
+| Pi | MIT (found on 2026-11-27, [facts](../experiments/e-facts/pi-warty-a2a-landlock.md): a licence file at the top of its repository; the copyright line changed on 2026-11-26) | TypeScript, Node.js | Designs, yes. A port keeps the MIT notice. Nothing can be taken as code into Python. |
 
 Which pieces are worth taking has not been looked at piece by piece. Candidates to examine, none yet judged: aider's search-and-replace parsing and matching, Newelle's command permission rules, OpenHands' stuck detector and secret registry. Anything written for asyncio or pydantic would be rewritten on the way in, which may leave little that reading the design would not have given.
 
@@ -82,7 +84,7 @@ Option 5, handing a run to an agent the user has installed, does not compete wit
 
 ### AE4. What would reopen it
 
-A decision this basic should say what would change it. Suggestions, **proposed**:
+A decision this basic should say what would change it. Accepted as written on 2026-11-27, as guides for a later review:
 
 - A small Python engine appears that is properly licensed, built for threads or easily bridged, and lets a host supply its own model providers, approval and event storage. None of the projects read is that.
 - Pi's code and licence turn out to allow more than its documentation suggested (E5).
@@ -104,12 +106,10 @@ A decision this basic should say what would change it. Suggestions, **proposed**
 
 ## Still open
 
-Nothing here reopens the decision.
+Nothing here reopens the decision. Answered on 2026-11-27: the list in [AE1](#ae1-what-native-means-writing) is the whole commitment; borrowing is by design first and code case by case ([AE2](#ae2-what-might-be-borrowed-and-from-whom)); the conditions in [AE4](#ae4-what-would-reopen-it) stand; outside agents over ACP are built after the OS agent, for native installs.
 
-1. Whether the list in [AE1](#ae1-what-native-means-writing) is the whole commitment.
-2. Borrowing, piece by piece ([AE2](#ae2-what-might-be-borrowed-and-from-whom)): which pieces, and where third-party notices are kept.
-3. The conditions that would reopen the decision ([AE4](#ae4-what-would-reopen-it)).
-4. When outside agents over ACP are built (B6 is answered yes; the timing is not set).
+1. Which pieces, if any, are in fact borrowed: judged as each is written.
+2. ~~Pi's code and licence (E5).~~ Found: MIT. It can be driven as an outside agent through its own JSON-lines mode, not ACP, and it does not ask before tool calls; what that means for driving it (B6) is not worked out.
 
 ## Next steps
 

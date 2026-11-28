@@ -159,6 +159,8 @@ Phase 1 is part of step 4 of the [build order](architecture.md#build-order); pha
 
 ## Open questions
 
+Looked up on 2026-11-27 ([facts](experiments/e-facts/gnome-portals-flathub.md)): on Ubuntu 26.04 with GNOME 50 the Notification portal is version 1. Buttons and a default action work. Categories, sound, markup and display hints do not, so nothing in this plan may depend on them. Global shortcuts, background status and the screen portals are present; GlobalShortcuts reports version 1 while offering a version 2 method, so test for the method, not the number.
+
 Decided on 2026-11-27, when every open question was gone through:
 
 - **Search provider (C27):** off until switched on in Tureen's Preferences; then titles only unless the second switch is on. The provider reads both switches from the database itself, since it runs without the daemon (my reading).

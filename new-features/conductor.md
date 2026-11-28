@@ -392,7 +392,11 @@ Decided on 2026-11-27, when every open question was gone through:
 - **One model in two roles (C4):** allowed within a run; the model stays loaded and takes one call at a time.
 - **Images (C5):** not shown to the orchestrator automatically. A `view_image` tool lets it look at one when it chooses, under the ordinary policy, so a paid host asks.
 - **Long runs (C6):** summarised, and the summary is an event in the log.
-- **The timeline (C7):** a list view first.
+- **The timeline (C7):** a list view first. [D16](experiments/d16/results.md), measured by a subagent on 2026-11-28 with plain labels, supports it and adds things the widget must handle. These are its findings, not yet discussed:
+  - A list view builds about 205 rows however small the view, so a short session is no faster than with one widget per row.
+  - Most of the drawing time was GTK finding each wrapping label's smallest width. A width hint (`width-chars`) on each label cut it by 2.5 to 3.8 times, with the same heights.
+  - `ListView.scroll_to` did nothing when the last row was taller than the view, or before the first layout. Moving the adjustment worked but took more frames.
+  - The list view's guess at the total height was far off (493,464 px against a real 1,219,200), so the scroll bar's size cannot be trusted in a long session.
 
 The questions as they stood:
 

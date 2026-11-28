@@ -62,6 +62,7 @@ CREATE TABLE sessions(
     kind TEXT NOT NULL,
     title TEXT NOT NULL,
     is_pinned INTEGER NOT NULL DEFAULT 0,
+    origin TEXT NOT NULL DEFAULT 'window' CHECK(origin IN ('window', 'cli', 'mcp')),
     settings TEXT NOT NULL DEFAULT '{}',
     created_at REAL NOT NULL,
     updated_at REAL NOT NULL);
@@ -72,6 +73,7 @@ Decided on 2026-11-27: the table is `sessions`. "Session" is the word in the pla
 
 - `kind` is which section of the sidebar the session belongs to, as `chats.kind` is today. A run has a kind of its own; whether the two can differ is with [Sections, names and where tools run](decisions/sections-names-and-tools.md).
 - `settings` is the defaults for the session's next request: target, system prompt, options. It replaces `model`, `system_prompt`, `host_id` and `options`. It is not a record of any past request; each run keeps its own. It is the session's layer of [settings](#settings); its shape is decided in [the layering rule](decisions/settings-storage.md#a-sessions-settings).
+- `origin` is where the session was started (decided on 2026-11-27). The history shows `window`; the activity list shows `cli` and `mcp`, which are removed after 30 days by default. `--save` on a command sets `window`. Whether the two lists need an index of their own is not looked at.
 - Renaming, pinning and changing settings are ordinary updates. They are not events.
 
 ### `runs`
@@ -334,6 +336,8 @@ The default host stays where it is, `hosts.is_default`. `default_model` is clear
 
 ```sql
 ALTER TABLE hosts ADD COLUMN is_paid INTEGER;
+ALTER TABLE hosts ADD COLUMN short_name TEXT;
+CREATE UNIQUE INDEX hosts_short_name ON hosts(short_name);
 ```
 
 Empty means "as the host's type says", which is the plans' default. 1 or 0 is the user's own answer.
@@ -431,7 +435,7 @@ CREATE TABLE agent_folders(
     path TEXT NOT NULL UNIQUE,
     trust TEXT NOT NULL DEFAULT 'ask' CHECK(trust IN ('read_only', 'ask', 'trusted')),
     network INTEGER NOT NULL DEFAULT 0,
-    environment TEXT NOT NULL DEFAULT '[]',
+    environment TEXT NOT NULL DEFAULT '{}',
     added_by TEXT NOT NULL CHECK(added_by IN ('preferences', 'approval', 'command', 'import', 'default')),
     added_ref TEXT,
     added_at REAL NOT NULL);
@@ -443,7 +447,7 @@ CREATE TABLE agent_folder_binds(
 
 - The plans say "a trust level per folder; the strictest folder named in the command applies" and do not name the levels. The three here were proposed on this page and accepted on 2026-11-27: `read_only` (nothing is written there), `ask` (writes ask once per run, as the plans' default), `trusted` (writes run unasked). No level lets a command run unasked; that is what `approval_rules` is for.
 - `agent_folder_binds` is the folders bound back into the sandbox read-only when this is the working folder: `~/.cargo`, `~/.nvm`. Tureen suggests them and the user confirms once (decided on 2026-11-27, C32).
-- `network` is whether contained commands in this folder have the network: off unless the user turns it on (decided the same day; the switch waits on a measurement). `environment` is a JSON list of the names of variables the user lets through to commands here, beyond the short fixed list (C35). Names only. Where a value then comes from is not settled: the daemon's own environment is that of whatever started it, so it is not a dependable source. Both columns are **proposed**.
+- `network` is whether contained commands in this folder have the network: off unless the user turns it on (decided the same day; the switch waits on a measurement). `environment` is a JSON object of the variables the user lets through to commands here, beyond the short fixed list: name and value, typed in the folder's settings, with a secret value held in the keyring and marked `{"secret": true}` as an MCP server's are (decided on 2026-11-27, C35). `network` is still a **proposed** column. `hosts.short_name` (decided the same day, C24) is the name typed after `--host`: made from the host's name, unique, editable in the window; the upgrade fills it in.
 - `path` is as the daemon sees it. In the Flatpak that is a document-portal path, which is not the path a native install would store. The two keep separate databases, so they never meet.
 
 #### `mcp_servers` and `mcp_server_tools`
@@ -551,7 +555,20 @@ How long a long session takes to open by replay was not known when this was desi
 | 500 turns | 0.28 to 0.49 s | 14 to 28 ms | 0.18 to 0.40 s |
 | 2,000 turns | 1.0 to 1.9 s | 55 to 112 ms | 0.6 to 1.5 s |
 
-So replay costs 1.2 to 1.9 times a read of today's table, for a log that holds more. On that evidence no derived table for tabs is added. Drawing the session was not measured, and nor was the cost of sending it over the socket, which every tab now pays (C44); that is measured with the daemon skeleton.
+So replay costs 1.2 to 1.9 times a read of today's table, for a log that holds more. On that evidence no derived table for tabs is added. Drawing the session was not measured, and nor was the cost of sending it over the socket, which every tab now pays (C44).
+
+**Both were measured on 2026-11-28, by a subagent, as [D16](experiments/d16/results.md).** Same machine, a toy server and plain wrapping labels, GTK on Broadway with no viewer. The figures are its own and I have not repeated them.
+
+| Session | Over the socket, file in memory | Read directly, same run | Newest 30 turns only |
+| --- | --- | --- | --- |
+| 100 turns | 4 to 8 ms | | 2 to 3 ms |
+| 500 turns | 17 to 33 ms | | 2 to 3 ms |
+| 2,000 turns | 64 to 126 ms in one request; 112 to 172 ms in pages of 30 | 58 to 112 ms | 2 to 3 ms |
+
+- **The socket adds 9 to 13%.** The 200 ms target is met for the data, with room.
+- **Drawing is the cost.** The newest 30 turns took about 0.6 s to the first frame, at any session length; 0.21 to 0.26 s when each label was given a width hint (`width-chars`). A whole 2,000-turn session took 3.1 s in a list view and 38.7 s as one widget per row.
+- **So the decided design holds:** open the newest part first, in a list view, and fill backwards. The older pages then cost a list view about 1.6 ms each, and its place did not move.
+- Real rows (markdown, cards, libadwaita) will cost more than a plain label, and no real display was measured.
 
 ## The upgrade
 
@@ -579,7 +596,7 @@ A database from a newer version is refused, as now. An older version of Tureen o
 - **Deletion.** A test that deleting a session leaves no row anywhere that names it, the search tables included, and no file.
 - **Files in step.** A test that stops the daemon between writing a file and its row, and between deleting rows and files, and checks that the sweep leaves no stray and no row without a file.
 - **This page.** The SQL above was loaded into an in-memory SQLite 3.46 database, for both drafts. Checked there: the two partial unique indexes refuse what they should and allow the next run and a superseding message; reading the log after a number, and a whole session's log, use the primary key; deleting a session empties every table below it, through the two-column foreign key of `run_events` too, `draft_artifacts` included. For the settings tables: a value set for a profile wins over the one for every profile; each `CHECK` refuses what it should (an unknown profile, a model with no host, a stdio server with a URL, a rule of one kind carrying another's fields, a repeated rule); deleting a host, a server or a folder removes what hangs from it and unbinds a role. The FTS tables were loaded but not exercised. The upgrade steps and the file rules have not been run at all.
-- **Replay speed.** [D13](experiments/d13/results.md).
+- **Replay speed.** [D13](experiments/d13/results.md), and [D16](experiments/d16/results.md) for the socket and drawing.
 
 ## Open questions
 
@@ -596,7 +613,7 @@ The first draft had ten. They were gone through on 2026-11-27, with two more tha
 | S3 | The upgrade's backup file, which holds the old sessions. | **Kept, and the warning says so.** | [The upgrade](#the-upgrade) |
 | S4 | Old drafts dropped with old sessions. | **Yes.** | [The upgrade](#the-upgrade) |
 | S5 | No bytes in the log; every attachment an artifact. | **Yes.** The specification is amended. | [`artifacts`](#artifacts) |
-| S6 | Is opening a long session by replay fast enough? | **Measured now,** as D13. With the first draft's key, no; with the log keyed by session, near enough. | [How it is read](#how-it-is-read) |
+| S6 | Is opening a long session by replay fast enough? | **Measured now,** as D13. With the first draft's key, no; with the log keyed by session, near enough. Over the socket it costs 9 to 13% more ([D16](experiments/d16/results.md)); drawing is the larger cost. | [How it is read](#how-it-is-read) |
 | S7 | How a message sent to a working run appears in the log. | **A text message with the role `user`.** | [`run_events`](#run_events) |
 | S8 | How often `content` is written while a reply streams. | **About once a second, and at the end.** | [`run_events`](#run_events) |
 | S9 | `sessions`, not `chats`. | **Yes.** | [`sessions`](#sessions) |
@@ -623,4 +640,5 @@ The first draft had ten. They were gone through on 2026-11-27, with two more tha
 - [Process model](decisions/process-model.md): one writer.
 - [Settings storage](decisions/settings-storage.md): what the settings tables are for.
 - [D13](experiments/d13/results.md): replay measured.
+- [D16](experiments/d16/results.md): the socket and drawing measured.
 - [Conductor: Storage](conductor.md#storage): the tables as first designed, now superseded in part.

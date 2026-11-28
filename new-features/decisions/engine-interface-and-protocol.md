@@ -154,8 +154,9 @@ What follows, my reading and not yet discussed:
 - **The search provider's queries are the only shape promised outside the daemon:** session titles, and the two search tables. A migration that changes them changes the provider in the same release.
 - **Pages are whole runs,** counted back from the end: `run_events` is keyed by session and run, so that is one range read. **Proposed.** Which call carries it (`sessions/get` with a cursor, or `events/subscribe` given a range of runs) is not chosen.
 - **Find in a session becomes a call,** since the window no longer holds all of a long session. `sessions/search` limited to one session would do. **Proposed.**
-- **The window's timeline must grow upwards** without losing its place. Not designed.
+- **The window's timeline must grow upwards** without losing its place. Not designed. [D16](../experiments/d16/results.md) tried it on 2026-11-28: a list view kept its place by itself as older pages were added; a box of widgets needed code to move the adjustment before each layout.
 - **A limit to measure against** is proposed as: a session opens within 200 ms with the file in memory. If the socket can't meet it, the fallback is the option not taken: the window reads `run_events` directly, and nothing else.
+- **Measured on 2026-11-28, by a subagent ([D16](../experiments/d16/results.md)), with a toy server: the socket meets it.** The newest 30 turns arrive in 2 to 3 ms at any session length. A whole 2,000-turn session takes 64 to 126 ms in one request and 112 to 172 ms in pages, 9 to 13% more than reading directly. The fallback is not needed on this evidence. Drawing does not meet 200 ms on that machine: about 0.6 s to the first frame for the newest 30 turns, 0.21 to 0.26 s with a width hint on each label. Whether the target covers drawing was never said; that is open.
 
 ### EP3. Request records
 
@@ -503,13 +504,12 @@ That last point is a real difference of design and was decided on purpose: the s
 
 Nothing here reopens the decision.
 
-1. How a frontend is told from a command the agent started (C38). `initialize` states the kind of client, and that is only a claim.
-2. Where Tureen's own figures go (C47, the part not yet discussed).
-3. The names and parameters still marked proposed in the specification.
-4. ~~Checking against the vendored schema with no new dependency (C49).~~ Decided on 2026-11-27: yes.
-5. ~~The name "stretch" (C46).~~ Decided on 2026-11-27: kept.
-6. Where `--json` prints the run's id.
-7. ~~Whether the window may read the database directly (C44).~~ Decided on 2026-11-27: calls only ([EP2](#ep2-the-calls)). Left: the call that pages a session from the end, and the socket's cost, measured with the daemon skeleton.
+Answered on 2026-11-27, and no longer open: how a frontend is told from a command the agent started (C38, by descent); Tureen's own figures travel in `metadata` under Tureen's key on the closing event, with no `CUSTOM` event (C47); the names and parameters marked proposed in the specification stand as written; `--json` prints the run's id as one line on standard error; the window reads nothing from the database itself (C44); "stretch" (C46); the vendored schema (C49).
+
+1. The call that pages a session from the end. The socket's cost was measured with a toy server ([D16](../experiments/d16/results.md)) and is small; it is confirmed with the daemon skeleton.
+1. Whether the 200 ms target is for the data or for the first frame drawn.
+2. The full shapes of Tureen's own calls, written as each store moves onto the engine.
+3. A2A 1.1, when it is released (E8).
 
 Answered on 2026-11-27, with the specification's other questions: pausing is a call of Tureen's own (C51); bytes are fetched by artifact id (C52); A2A's own stream is built from the first version (C53); a reached limit is an interrupt (C47); `--json` prints bare events only (C50). All are in [its table](../engine-protocol.md#open-questions).
 

@@ -38,9 +38,9 @@ Decided on 2026-11-27. The analysis further down is kept as the record.
 
 What follows, my reading and not yet discussed:
 
-- **The section itself needs a name** in the header, since Conductor and Agent are both inside it. Not chosen.
-- **A chat with real tools is a small loop.** What a chat tab shows of it (a card per call, with no timeline) is not designed. A read-only tool on a paid outside server still asks by the `paid` class.
-- **The activity list needs storage:** proposed as a mark on `sessions` saying where a session came from (`window`, `cli`, `mcp`), which the history and the activity list each filter by. How long activity records are kept was not asked.
+- **The section is called Agents** (decided on 2026-11-27). Before that: the section itself needs a name in the header, since Conductor and Agent are both inside it. Not chosen.
+- **A tool call in a chat is a compact card in the message flow** (decided on 2026-11-27): one collapsed line per call, expandable, the Agents section's card in its small form. No timeline. A chat with real tools is a small loop. What a chat tab shows of it (a card per call, with no timeline) is not designed. A read-only tool on a paid outside server still asks by the `paid` class.
+- **An activity record is a session with an origin mark** (decided on 2026-11-27): `sessions.origin` is `window`, `cli` or `mcp`, and `--save` changes it. **Records are kept 30 days by default, a setting.** Before that: the activity list needs storage: proposed as a mark on `sessions` saying where a session came from (`window`, `cli`, `mcp`), which the history and the activity list each filter by. How long activity records are kept was not asked.
 - **A tab can drift from its preset.** Recording the tool sources a session used, as UI1 asks, is what the history's filter reads.
 
 ## Where it stood
