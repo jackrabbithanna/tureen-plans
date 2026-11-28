@@ -125,7 +125,7 @@ The loop takes any tool set, so the OS agent uses it unchanged. Each step below 
 4. Apply the policy to each valid call: resolve the role and model, check them against the allowed models, then approve (see [Guardrails](#guardrails)). A call that is waiting for approval pauses the run: the stretch of events ends with an interrupt, and the run waits in A2A's state `TASK_STATE_AUTH_REQUIRED` until it is answered ([specification](engine-protocol.md#approvals-and-questions)).
 5. Run the approved calls. Independent calls in one round may run at the same time, up to the pool size. Store each result as an artifact.
 6. Build the tool messages with `tool_calling.result_messages`, append them, and go to step 2.
-7. Stop when the reply has no tool calls (status `complete`), a limit is reached (`limit`), the user stops it (`stopped`), or a request fails twice in a row (`failed`). On the wire these four are A2A's terminal states and AG-UI's endings; a reached limit is proposed as an interrupt the user may answer, not an ending (C47).
+7. Stop when the reply has no tool calls (status `complete`), a limit is reached (`limit`), the user stops it (`stopped`), or a request fails twice in a row (`failed`). On the wire these four are A2A's terminal states and AG-UI's endings; a reached limit is an interrupt the user may answer by raising it, not an ending (decided on 2026-11-27).
 
 Rules from other engines worth building into the loop from the start ([Reference projects](references.md)):
 

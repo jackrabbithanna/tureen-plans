@@ -1,6 +1,6 @@
 # Decision: engine interface and protocol
 
-Opened on 2026-11-27. **Decided on 2026-11-27: existing protocols, composed, with Tureen's own additions only where none of them reaches.** Listed as A2 in [Open questions](../open-questions-before-development.md), with B6, B7, B16, B17, E4, E8 and E9. This page holds the decision, the readings it rests on ([EP10](#ep10-a2a-the-agent2agent-protocol) for A2A, [EP11](#ep11-ag-ui-the-agentuser-interaction-protocol) for AG-UI, [the overview](../architecture.md#engine-protocol) for ACP), and what is still open inside it. The specification's first draft is [Engine protocol: specification](../engine-protocol.md), written the same day. Writing it corrected the decision as first recorded in three places; they are listed under [Settled with the specification](#settled-with-the-specification). The other pages are listed in [Decisions](README.md).
+Opened on 2026-11-27. **Decided on 2026-11-27: existing protocols, composed, with Tureen's own additions only where none of them reaches.** Listed as A2 in [Open questions](../open-questions-before-development.md), with B6, B7, B16, B17, E4, E8 and E9. This page holds the decision, the readings it rests on ([EP10](#ep10-a2a-the-agent2agent-protocol) for A2A, [EP11](#ep11-ag-ui-the-agentuser-interaction-protocol) for AG-UI, [the overview](../architecture.md#engine-protocol) for ACP), and what is still open inside it. The specification is [Engine protocol: specification](../engine-protocol.md), written the same day, with its open questions gone through. Writing it corrected the decision as first recorded in three places; they are listed under [Settled with the specification](#settled-with-the-specification). The other pages are listed in [Decisions](README.md).
 
 **One project.** Every frontend reads what is decided here. Revise it together with [Process model](process-model.md).
 
@@ -111,7 +111,7 @@ Settled by the precedence rule. The overview used to draw on three vocabularies 
 
 Not settled by the rule, and for the specification:
 
-- **`limit_reached`.** In the overview it is an event. AG-UI's lesson is that every way a run can end is named from version 1. Is reaching a limit an interrupt (the user may raise the limit and carry on), an error, or a `CUSTOM` event before an ordinary ending? **Proposed:** an interrupt, since the overview already lets a user extend a run. (C47)
+- **`limit_reached`.** Answered on 2026-11-27 (C47): an interrupt the user answers, by raising the limit or finishing. With nobody to ask it finishes.
 - **Which interrupted state.** Answered on 2026-11-27: as A2A has it. An approval is `TASK_STATE_AUTH_REQUIRED`, where A2A puts "human approval before a destructive action"; a question is `TASK_STATE_INPUT_REQUIRED`.
 - **Tureen's own kinds.** A decision, a comparison, an image and a search are tool calls in Conductor already, so they are `TOOL_CALL_*` events with parts in the result. What is left over (cost in money, an artifact's handle, which host answered) goes in metadata or a fenced `CUSTOM` event. **Proposed.** (C47)
 - **Deltas.** AG-UI's are increments to append. The overview followed Tau, where each delta carries the whole message so far. AG-UI's rule wins; the overview is revised.
@@ -433,7 +433,7 @@ That last point is a real difference of design and was decided on purpose: the s
 
 | Missing | Id |
 | --- | --- |
-| Discussion of the specification's first draft, and of its fourteen open questions. | [Engine protocol: specification](../engine-protocol.md#open-questions) |
+| The points of the specification still marked proposed. | [Engine protocol: specification](../engine-protocol.md#still-open) |
 | The full shapes of Tureen's own calls. | With [Re-architecture scope](re-architecture-scope.md) |
 | A check of the walk-throughs against the code of each interaction type, when it is moved. | Shared with [Re-architecture scope](re-architecture-scope.md#ra2-what-moved-onto-the-engine-means) |
 | The release of A2A 1.1 and whether it differs from the branch read; its Python SDK; what became of structured questions. | E8 |
@@ -444,21 +444,21 @@ That last point is a real difference of design and was decided on purpose: the s
 
 Nothing here reopens the decision.
 
-1. Pausing a model-to-model conversation, which neither protocol has (C51).
-2. How a reached limit is asked about (C47), and how image and file bytes reach a client (C52).
-3. Whether A2A's own stream is built in the first version (C53).
+1. How a frontend is told from a command the agent started (C38). `initialize` states the kind of client, and that is only a claim.
+2. Where Tureen's own figures go (C47, the part not yet discussed).
+3. The names and parameters still marked proposed in the specification.
 4. Checking against the vendored schema with no new dependency (C49).
 5. The name "stretch" (C46).
-6. Whether `--json` can also print the envelope (C50).
+6. Where `--json` prints the run's id.
 7. Whether the window may read the database directly (C44).
 
-The specification lists these and the smaller ones in [its own table](../engine-protocol.md#open-questions).
+Answered on 2026-11-27, with the specification's other questions: pausing is a call of Tureen's own (C51); bytes are fetched by artifact id (C52); A2A's own stream is built from the first version (C53); a reached limit is an interrupt (C47); `--json` prints bare events only (C50). All are in [its table](../engine-protocol.md#open-questions).
 
 ## Next steps
 
 1. Done on 2026-11-27: the specification's first draft, [Engine protocol: specification](../engine-protocol.md), written against the checkouts of AG-UI and A2A, with its examples checked against AG-UI's schema and A2A's proto.
-2. Done in it: ten walks by hand (each interaction type, an approval, a late joiner, a restart, two frontends answering). All held; three need a choice of Tureen's own, now open questions.
-3. Discuss the draft, and go through the lines marked **proposed** on this page and in it.
+2. Done in it: nine walks by hand (each interaction type, an approval, a late joiner, a restart, two frontends answering). All held; three need a choice of Tureen's own, now open questions.
+3. Done on 2026-11-27: the specification's fourteen open questions gone through. Left: the lines marked **proposed** on this page and in it.
 4. Look again when A2A 1.1 is released, and when ACP version 2 is final.
 5. Decide B6, B7, B16 and B17 whenever wanted: which ways in and out, and in what order.
 

@@ -198,7 +198,7 @@ The events are **AG-UI's, exactly** ([engine protocol](#engine-protocol), decide
 | `approval_wanted` | `RUN_FINISHED` with the outcome `interrupt`, carrying the approval as a record |
 | `approval_given` | a resume entry in the request that continues the run, echoed on the next `RUN_STARTED` |
 | `artifact` | a result's parts; the artifact itself is A2A's, seen from outside the run |
-| `limit_reached` | to be settled in the specification; proposed, an interrupt (C47) |
+| `limit_reached` | `RUN_FINISHED` with the outcome `interrupt`: the user may raise the limit and carry on, or finish (decided on 2026-11-27) |
 | `run_finished` | `RUN_FINISHED` with the outcome success or `cancelled`; `RUN_ERROR` |
 
 AG-UI adds what the earlier list lacked: reasoning, steps, events that say which of several models an item belongs to, and token usage.
@@ -346,7 +346,7 @@ A decision the reading uncovered. If the engine interface is a protocol, which p
 
 Where two sources name the same thing, the layer decides, and each keeps its own spelling. Approvals follow AG-UI and A2A together: the stream of events ends in order to ask, and the run stays open, waiting. Where Tureen must depart from a source (a request that does not resend the whole history; several readers on one run; a number on every stored event; calls for sessions, hosts, models, collections and settings) the departure is listed with its reason in a register, begun on [the decision page](decisions/engine-interface-and-protocol.md#the-decision) and now kept in the specification.
 
-**The specification** has a first draft, written on 2026-11-27 and not yet discussed: [Engine protocol: specification](engine-protocol.md). In short: everything a client sends is A2A (`SendMessage` starts, steers or answers a run); the inside of a run comes back as AG-UI events on one method of Tureen's own; an approval leaves the run in A2A's `TASK_STATE_AUTH_REQUIRED`; and there are two counters, A2A's `generation` for the run and Tureen's `sequence` for its events. Each interaction type was walked through it by hand.
+**The specification** was written on 2026-11-27 and its open questions gone through the same day: [Engine protocol: specification](engine-protocol.md). In short: everything a client sends is A2A (`SendMessage` starts, steers or answers a run); the inside of a run comes back as AG-UI events on one method of Tureen's own; an approval leaves the run in A2A's `TASK_STATE_AUTH_REQUIRED`; and there are two counters, A2A's `generation` for the run and Tureen's `sequence` for its events. Pausing a run and fetching an image's bytes are calls of Tureen's own, since no source has them. Each interaction type was walked through it by hand.
 
 The options as they were weighed, and the readings behind the decision, follow as the record.
 

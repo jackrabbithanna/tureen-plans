@@ -1,6 +1,6 @@
 # Engine protocol: specification
 
-**Draft 1, 2026-11-27. Not yet discussed.** This is the first written form of the protocol decided in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md). It says what the daemon and its clients send each other. Nothing here is built.
+**Draft 2, 2026-11-27.** This is the written form of the protocol decided in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md). It says what the daemon and its clients send each other. Nothing here is built. The first draft's open questions were gone through the same day; the answers are in [Open questions](#open-questions) and worked into the text. Lines still marked **proposed** have not been discussed.
 
 Jump to: [Sources](#sources) · [The picture](#the-picture) · [Transport](#transport) · [The outside view](#the-outside-view-a-run-as-an-a2a-task) · [Sending](#sending-start-steer-answer) · [The inside view](#the-inside-view-ag-ui-events) · [Approvals and questions](#approvals-and-questions) · [Tureen's own calls](#tureens-own-calls) · [Walk-throughs](#walk-throughs) · [Divergence register](#divergence-register) · [Checking](#checking) · [Open questions](#open-questions)
 
@@ -27,7 +27,7 @@ Where this page and a source disagree about the source's own material, the sourc
 | AG-UI | `~/repos/ag-ui`, commit `ed94ca4a` (2026-11-23). `spec/1.0/schema.json` for structure, `docs/spec/1.0/` for behaviour. | Every event inside a run; interrupts and resume entries; messages, content parts and tools as they appear in events; token usage; the rules for writing and reading a stream. |
 | A2A 1.0 | `~/repos/a2a`, tag `v1.0.1`. `specification/a2a.proto` is normative. | The task, its states, messages, parts and artifacts; the operations; the error codes. |
 | A2A 1.1 | The same checkout, branch `dev-1.1`, commit `9e2d7554` (2026-11-27). **Unreleased.** | `generation`; continuing a subscription after one; waiting on one; the guard against a stale answer; the timeline. |
-| ACP | Version 1, read on the web for the overview. **Not checked again for this draft.** | The four kinds of permission option. |
+| ACP | Version 1, read on the web for the overview. The option's fields were checked for this draft against a program that speaks it (goose's desktop client, `~/repos/goose`), not against ACP's own schema. | The four kinds of permission option, and an option's three fields. |
 | MCP | The SDK reading for [MCP: SDK or own code](decisions/mcp-sdk-or-own-code.md). | Conventions only: `initialize`, method names, paging, change notices, cancelling a request. |
 | JSON-RPC 2.0 | | Requests, responses, notifications, errors. |
 | Tureen | `src/` at 0.21.0. | What each interaction type takes and gives today. |
@@ -73,7 +73,7 @@ The first request on a connection is `initialize`. **MCP**'s convention; the con
 ```json a2a
 {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {
   "protocolVersion": "1",
-  "clientInfo": {"name": "tureen-window", "version": "0.22.0"},
+  "clientInfo": {"name": "tureen-window", "version": "0.22.0", "kind": "window"},
   "serviceParameters": {"A2A-Version": "1.1", "A2A-Extensions": "https://github.com/jackrabbithanna/tureen/protocol/engine/v1"},
   "agUiProtocolVersion": "1.0"
 }}
@@ -82,14 +82,21 @@ The first request on a connection is `initialize`. **MCP**'s convention; the con
 | Field | From | Meaning |
 | --- | --- | --- |
 | `protocolVersion` | **Tureen** | The version of this binding. Whole numbers; a client and a daemon that differ follow the [upgrade rule](decisions/process-model.md#pm7-the-daemons-life). |
+| `clientInfo` | **MCP** for the name and version; **Tureen** for `kind` | Who is connecting. `kind` is one of `window`, `command`, `mcp`, `notification`, `search`. It is **stated, never trusted** (decided on 2026-11-27): it is used for logs, for showing who is attached, and to choose the policy profile a request starts from. It grants nothing, since anything that can reach the socket could say `window`. |
 | `serviceParameters` | **A2A** | A2A's service parameters, which its HTTP binding sends as headers on every request. Here they are stated once for the connection. `A2A-Version` is `Major.Minor`. |
 | `agUiProtocolVersion` | **AG-UI** | The client's AG-UI version, mirrored here as AG-UI allows a transport to do. The declaration inside the stream, `protocolVersion` on `RUN_STARTED`, stays the authority. |
 
-The result carries the daemon's versions and its **Agent Card** (**A2A**), which A2A requires every server to make available and which has no well-known address on a socket. The card is the smallest A2A allows: `name`, `description`, `version`, `supportedInterfaces` (this binding, by its URI), `capabilities` (`streaming` true; this extension, marked required), `defaultInputModes`, `defaultOutputModes`, and one skill for each kind of run.
+The result carries the daemon's versions and its **Agent Card** (**A2A**), which A2A requires every server to make available and which has no well-known address on a socket. The card is the smallest A2A allows: `name`, `description`, `version`, `supportedInterfaces` (this binding, by its URI), `capabilities` (`streaming` true, since `SubscribeToTask` is built; this extension, marked required), `defaultInputModes`, `defaultOutputModes`, and one skill for each kind of run.
 
 A different major version of AG-UI or A2A is refused here, before anything else (**AG-UI**, **A2A**: `VersionNotSupportedError`). A newer minor version is served.
 
-Two URIs are needed and are **proposed**: one names this binding (A2A requires a custom binding to have one), one names Tureen's extension (the key under which Tureen's own data sits in A2A `metadata`). Below they are written `BINDING` and `EXT`. Tureen's key in AG-UI `metadata` is written `TUREEN` and is proposed as `io.github.jackrabbithanna.Tureen`.
+Two URIs are needed, and are under the GitHub repository (decided on 2026-11-27). They are identifiers, compared as strings, and lead to no page today.
+
+| Written below as | Value | Names |
+| --- | --- | --- |
+| `EXT` | `https://github.com/jackrabbithanna/tureen/protocol/engine/v1` | Tureen's extension: the key under which Tureen's own data sits in A2A `metadata`. |
+| `BINDING` | `https://github.com/jackrabbithanna/tureen/protocol/binding/unix-jsonrpc/v1` | This binding, which A2A requires a custom binding to name. The exact path is **proposed**. |
+| `TUREEN` | `io.github.jackrabbithanna.Tureen` | Tureen's key in AG-UI `metadata` and `forwardedProps`: the app id. |
 
 ### Streams
 
@@ -123,7 +130,7 @@ Codes for Tureen's own calls are outside the range JSON-RPC and A2A reserve, and
 
 ### Who may connect
 
-The socket is in a folder only the user can enter, and is mode 600. The protocol defines no credential: AG-UI leaves authentication to the binding and names "ambient process identity" as one answer, and that is this binding's answer. It is not enough to tell a frontend from a command the agent started; that is open as [C38](open-questions-before-development.md).
+The socket is in a folder only the user can enter, and is mode 600. The protocol defines no credential: AG-UI leaves authentication to the binding and names "ambient process identity" as one answer, and that is this binding's answer. It is not enough to tell a frontend from a command the agent started, and `clientInfo.kind` does not do it either, being only a claim. That is open as [C38](open-questions-before-development.md).
 
 ## The outside view: a run as an A2A task
 
@@ -137,12 +144,22 @@ The method names are A2A's, as its JSON-RPC binding spells them. Parameters and 
 | `GetTask` | Fetch a run. | With `currentGeneration` (**A2A 1.1**), the call waits until the run has moved past that number. |
 | `ListTasks` | List runs, by `contextId` and `status`, in pages. | Newest first by `createdAt` (**A2A 1.1**). |
 | `CancelTask` | Stop a run. | Stop takes effect at once: the provider call is cancelled through `Gio.Cancellable`. |
-| `SubscribeToTask` | Follow a run from outside. | A stream of A2A's own updates. With `lastSeenGeneration` (**A2A 1.1**) it continues after that number, or opens with the whole task; the reader tells which from the first item. |
+| `SubscribeToTask` | Follow a run from outside. | A stream of A2A's own updates, [below](#a2as-own-stream). Built in the first version (decided on 2026-11-27). |
 | `SendStreamingMessage` | — | Answers `UnsupportedOperationError`. Send, then subscribe. **Proposed.** |
 | The four push-notification calls | — | Answer `PushNotificationNotSupportedError`. |
 | `GetExtendedAgentCard` | — | Answers `ExtendedAgentCardNotConfiguredError`. The card comes with `initialize`. |
 
-Whether `SubscribeToTask` is built in the first version, or answers `UnsupportedOperationError` until something needs it, is open ([Q4](#open-questions)). A client that wants only the outside view can use `GetTask` with `currentGeneration` meanwhile.
+### A2A's own stream
+
+`SubscribeToTask` is built from the first version, though no frontend of Tureen's reads it: the outside view is then whole, and the A2A side is exercised by tests while changing it is cheap. **A2A**, except the framing.
+
+- Each item is A2A's `StreamResponse`, unchanged: exactly one of `task`, `statusUpdate`, `artifactUpdate`, `message`, `messageUpdate`. It arrives as `notifications/task/update` with `requestId` and `update` (the framing is **Tureen**, **proposed**; see [Streams](#streams)).
+- With no `lastSeenGeneration`, the first item is the whole `task`. With one (**A2A 1.1**), the stream continues after that number or opens with the whole task, and the reader tells which from the first item. The daemon keeps what it needs to continue.
+- Each update carries the `generation` after it.
+- A waiting state does not end the stream (**A2A 1.1**). A terminal state does.
+- A2A's stream error (`error`) is never an item here: a refusal goes to its caller alone, as a JSON-RPC error.
+
+What is in this stream is deliberately little: states, the messages sent to the run, and results. Text as it is written, tool calls and reasoning are on the inside view.
 
 ### States
 
@@ -179,7 +196,17 @@ The last four are terminal. A terminal run takes no further message (`Unsupporte
 - A `Message` has `messageId`, `role` (`ROLE_USER` or `ROLE_AGENT`), at least one part, and optionally `taskId`, `contextId`, `referenceTaskIds`, `metadata`.
 - A `Part` is exactly one of `text`, `raw` (bytes, as base64), `url`, or `data` (any JSON), with `mediaType` and `filename` beside it.
 - An `Artifact` is a result of the run: `artifactId`, `name`, `parts`. Tureen's handles (`text#1`, `image#3`) are the `name`; the `artifactId` is opaque.
-- A2A 1.1 also lets a client send artifacts of its own with a message (`artifactUpdates`), if the agent's card allows it. Not used in this draft; it may be the better home for a large attachment ([Q2](#open-questions)).
+- A2A 1.1 also lets a client send artifacts of its own with a message (`artifactUpdates`), if the agent's card allows it. Not used: the bytes would still ride in the request.
+
+### Bytes
+
+Decided on 2026-11-27: **an artifact's id and a call to fetch it.** Image and file bytes do not ride in the event stream.
+
+- Wherever an event or a part refers to stored bytes, it is a `url` of the form `tureen:artifact/<artifactId>`. **Tureen.**
+- `artifacts/read` returns an artifact's bytes over the socket, as base64, in pieces for a large one (`offset`, `length`). **Tureen**; the parameters are **proposed**.
+- A large attachment goes the same way in the other direction: `artifacts/write` stores it and returns an id, and the request that uses it names it by `url`. Small ones may stay `raw` in the request. Where "large" begins is **proposed** as 256 KiB.
+- No file path is given to a client. A path means something different to a native command attached to the Flatpak's daemon, nothing to a contained command, and nothing across machines.
+- On the outside view, `GetTask` returns an image artifact's part as the same `url`, not as `raw`. A plain A2A client must then know one call of Tureen's to get the bytes; that is the cost.
 
 What a run puts in its artifacts: the final text of a chat turn or an agent run; a decision's answers as a `data` part; each generated image as a part with its media type. So a client of the outside view gets the results without reading a single event.
 
@@ -230,7 +257,7 @@ The request record, **Tureen**. The fields are today's, from `ComposerInput`, `R
 Rules:
 
 - Tools in a record are AG-UI's `Tool`: `name`, `description`, `parameters` (a JSON Schema). **AG-UI.** Today's pasted definitions are in the OpenAI form and are converted on the way in.
-- A file or image is a part. Small ones are `raw`; anything large is a `url` naming a file the daemon can read, or something already stored ([Q2](#open-questions)).
+- A file or image is a part. Small ones are `raw`; a large one is stored first and named by `url` ([Bytes](#bytes)).
 - A record the daemon can't accept is refused with `InvalidParamsError` and no task is made. A request that is well formed but not allowed makes a task in `TASK_STATE_REJECTED`, so that the refusal is on record.
 - The settings a run used are kept with it: the daemon echoes the record on the first event ([below](#the-request-echoed)).
 
@@ -239,6 +266,15 @@ Rules:
 A message with the `taskId` of a run in `TASK_STATE_WORKING` is steering: more for the agent to take into account. The daemon accepts it or refuses it on its own; a refusal is the JSON-RPC error of that one call, changes nothing in the run and is told to nobody else. **A2A**; the refusal rule is **A2A 1.1**'s for a stream error.
 
 A2A 1.1 also has `SendLiveMessage` for this. It has no JSON-RPC form on the branch read, so it is not used ([register](#divergence-register), 7).
+
+### Pausing a run
+
+Neither A2A nor AG-UI has a pause. It is a call of Tureen's own, added as `events/subscribe` is (decided on 2026-11-27). **Tureen.**
+
+- `runs/pause` takes `taskId`. The run finishes what it is in the middle of (a conversation its current turn, an agent its current step), ends the stretch with an interrupt whose reason is `tureen:paused`, and waits in `TASK_STATE_INPUT_REQUIRED`.
+- The call returns when the request is taken, not when the run has paused. A run that is not working answers `UnsupportedOperationError`.
+- Carrying on is the ordinary answer to an interrupt, by `SendMessage`.
+- A message stays what A2A means by one: content for the agent. A command to the engine is never sent as a message.
 
 ### Answering a waiting run
 
@@ -279,7 +315,9 @@ A message with the `taskId` of a waiting run answers it. A2A says only that the 
 | `taskId` | The run to follow. |
 | `lastSeenSequence` | Optional. Continue after this number. Absent: from the run's first event. |
 
-The stream stays open across stretches, and across a wait. It ends when the run reaches a terminal state and its last event has been sent. Whether a whole session can be followed with one call is open ([Q5](#open-questions)).
+The stream stays open across stretches, and across a wait. It ends when the run reaches a terminal state and its last event has been sent.
+
+**A run at a time, plus a notice** (decided on 2026-11-27). A session is not followed with one call. When a run is added to a session, or a run's state changes, the daemon sends `notifications/tasks/list_changed` with the `contextId` and `taskId` to every connection. A frontend showing that session lists its runs with `ListTasks` and subscribes to the new one. This is how a chat tab shows a run that a command started. One numbering rule serves, and no order across overlapping runs has to be defined. **Tureen**, after **MCP**.
 
 ### The envelope
 
@@ -332,6 +370,8 @@ All from **AG-UI**, with its fields. Tureen uses the start, content and end form
 | `ACTIVITY_SNAPSHOT`, `ACTIVITY_DELTA` | Structured progress: an agent's plan, a collection being searched. |
 | `CUSTOM` | Only where nothing else fits. Names begin with `TUREEN`. None is defined in this draft. |
 
+**A search the engine makes.** A chat turn that uses a knowledge collection searches it before the model is asked. That search is written as a tool call, `search_collection`, with the passages found as its result, exactly as when an agent searches (decided on 2026-11-27). So a search is drawn one way everywhere and the passages are in the log. The model did not ask for this call, and the event says so: `metadata` under `TUREEN` on `TOOL_CALL_START` has `"origin": "engine"`. The field's name is **proposed**.
+
 Not emitted: `STATE_SNAPSHOT` and `STATE_DELTA` (Tureen has no shared state between application and agent), `RAW`, and the `_CHUNK` forms.
 
 ### Rules for the daemon, as writer
@@ -341,7 +381,7 @@ Not emitted: `STATE_SNAPSHOT` and `STATE_DELTA` (Tureen has no shared state betw
 - A stream begins with `RUN_STARTED`, or with `RUN_ERROR` if the stretch could not start.
 - Everything a stretch opened is closed before `RUN_FINISHED`: messages, tool calls, reasoning, steps, subagents. A stretch that ends in an interrupt closes them too.
 - A model's reply and its tool calls may interleave. Nothing acts on a tool call's arguments before `TOOL_CALL_END`. Closing a call means it is complete, not that it is valid: arguments that don't parse are a result given back to the model, not a broken stream.
-- Events of one model in a comparison carry its `subagentRunId`. One model failing is `SUBAGENT_ERROR`, not the end of the run.
+- Events of one model in a comparison carry its `subagentRunId`. One model failing is `SUBAGENT_ERROR`, not the end of the run. If every model fails, the stretch ends with `RUN_ERROR` and the run is `TASK_STATE_FAILED` (decided on 2026-11-27).
 - A `runId` is never used twice in a session. An absent field is left out, never sent as `null`.
 - A stopped stretch ends with `RUN_FINISHED` and the outcome `cancelled`, not with an error.
 - Every event is checked against AG-UI's schema before it is stored. An event that fails is a fault in the daemon. **Tureen.**
@@ -376,7 +416,7 @@ A request's parts are A2A's and an event's are AG-UI's. The conversion is fixed:
 | A2A part | AG-UI content part |
 | --- | --- |
 | `text` | `{"type": "text", "text": …}` |
-| `raw` with an image, audio, video or other `mediaType` | `image`, `audio`, `video` or `document`, with `source` `{"type": "data", "value": …, "mimeType": …}` |
+| `raw` with an image, audio, video or other `mediaType` | `image`, `audio`, `video` or `document`, with `source` `{"type": "data", "value": …, "mimeType": …}`. Only for what was sent small; stored bytes are a `url` ([Bytes](#bytes)). |
 | `url` | The same four, with `source` `{"type": "url", "value": …}` |
 | `data` | No equivalent. Carried as text holding the JSON, or kept out of `messages` when it is an answer and not content. |
 
@@ -416,7 +456,7 @@ AG-UI's `Interrupt`, with these uses. **AG-UI** for the fields.
 | Field | Use |
 | --- | --- |
 | `id` | Unique in the stretch. |
-| `reason` | An open string in AG-UI. Tureen's values (**proposed**): `tureen:approval`, `tureen:question`, `tureen:limit`, `tureen:paused`. |
+| `reason` | An open string in AG-UI. Tureen's values: `tureen:approval`, `tureen:question`, `tureen:limit`, `tureen:paused`. |
 | `message` | What to show the person. Translated. |
 | `toolCallId` | The call an approval concerns. |
 | `responseSchema` | A JSON Schema for the answer's `payload`. A frontend offers what it describes and nothing else. |
@@ -465,9 +505,9 @@ Each option has an id, a name to show, and a **kind**, and the kinds are ACP's f
 | Stop the run | — | Not an answer. It is `CancelTask`. |
 | Walk away | — | Not an answer either: the resume entry's `status` is `cancelled`. |
 
-"Approve with edits", where the answer carries replacement arguments, is a pattern AG-UI describes only on a concept page. It is not in this draft ([Q7](#open-questions)).
+"Approve with edits", where the answer carries replacement arguments, is **not in the first version** (decided on 2026-11-27). AG-UI describes it only on a concept page. "No, with a message to the model" gets the same result in one more model turn, and leaves the log showing exactly what the model asked for and what ran. Room is left: it would be one more option, with the edited arguments in the payload, and policy applied again to the edited call.
 
-The field names of an ACP option (`optionId`, `name`, `kind`) are from the earlier reading and were not checked again for this draft.
+An ACP option's fields (`optionId`, `name`, `kind`) were checked against goose's ACP client, which also shows ACP's own answer as `{"outcome": "selected", "optionId": …}` or cancelled. Tureen's payload carries the same `optionId`.
 
 ### Other reasons to wait
 
@@ -476,8 +516,8 @@ The same mechanism, with `TASK_STATE_INPUT_REQUIRED`:
 | Reason | Asked when | Answer |
 | --- | --- | --- |
 | `tureen:question` | A tool or a recipe needs a value from the person. | A payload that fits the schema. |
-| `tureen:limit` | A step, time or cost limit is reached. | Raise it and carry on, or finish here. **Proposed** ([Q6](#open-questions)). |
-| `tureen:paused` | A model-to-model conversation is paused. | Carry on. |
+| `tureen:limit` | A step, time or cost limit is reached. | Raise it and carry on, or finish here (decided on 2026-11-27). The run stays one run when extended. With nobody to ask, or after expiry, it finishes: `TASK_STATE_COMPLETED`, with the limit named in `metadata`. |
+| `tureen:paused` | A client called [`runs/pause`](#pausing-a-run). | Carry on. |
 | (no interrupt) | A chat's tool call is the user's to answer by hand. The stretch ends as success with `pendingToolCallIds`, which is AG-UI's pattern for tools the application runs. | Tool results. |
 
 ### Nobody to ask
@@ -505,7 +545,8 @@ Conventions, after **MCP**:
 | Tools | `tools/list`, in MCP's shape. Calling one is a run of kind `tool`. |
 | Settings | `settings/get`, `settings/set`; a change is `notifications/settings/changed` |
 | Long tasks | `jobs/list`, `jobs/cancel`; progress as `notifications/jobs/progress`. A model pull and a collection build are jobs today; either may turn out to be better as a run. |
-| Events | `events/subscribe`, above |
+| Runs | `events/subscribe`, `runs/pause`; a change is `notifications/tasks/list_changed`. All above. |
+| Artifacts | `artifacts/read`, `artifacts/write` ([Bytes](#bytes)) |
 
 ## Walk-throughs
 
@@ -556,7 +597,7 @@ Today's tool playground: the model calls a tool the user defined, and the user t
                                               task → COMPLETED
 ```
 
-Holds, and better than today: the two requests of a tool round are one run. One thing to settle: AG-UI has the application's tool result travel in the next request's messages, and does not say the agent then restates it as `TOOL_CALL_RESULT`. Event 8 is Tureen's addition, so that the log is complete without reading `input` ([Q8](#open-questions)).
+Holds, and better than today: the two requests of a tool round are one run. AG-UI has the application's tool result travel in the next request's messages, and does not say the agent then restates it as `TOOL_CALL_RESULT`. Event 8 is Tureen's addition (decided on 2026-11-27; register, 10): every tool call in the log has a result event after it, whoever supplied it.
 
 ### 3. A decision
 
@@ -583,12 +624,14 @@ Holds, with a wrinkle. A decision is a tool call in Conductor, so it is drawn as
 ← 2  TOOL_CALL_START {toolCallId: c1, toolCallName: generate_image} … 3 TOOL_CALL_END
 ← 4  TOOL_CALL_RESULT {messageId: t1, toolCallId: c1, content: [
         {type: text, text: "Here is the lighthouse."},
-        {type: image, source: {type: url, value: …, mimeType: image/png}}]}
+        {type: image, source: {type: url, value: "tureen:artifact/A1", mimeType: image/png}}]}
 ← 5  RUN_FINISHED {outcome: {type: success}, metadata[TUREEN]: {cost: …}}
-                                              artifact image#1 added
+                                              artifact image#1 (id A1) added
+→ artifacts/read {artifactId: A1}
+← result: the bytes
 ```
 
-Holds, except for one open point: what the `url` is. Image bytes should not ride in the event stream as base64. It must name something the client can fetch from the daemon, or a file ([Q2](#open-questions)). A Stop after the images arrived keeps them, as today: the stretch ends `cancelled` with the result already written.
+Holds. The bytes are stored before event 4 is written, and the event names them ([Bytes](#bytes)). A Stop after the images arrived keeps them, as today: the stretch ends `cancelled` with the result already written.
 
 ### 5. A comparison
 
@@ -608,7 +651,7 @@ Two to four models, each with its own stream, at once.
 ← 9  RUN_FINISHED {outcome: {type: success}, usage: [one entry for b]}
 ```
 
-Holds well; this is what AG-UI's subagent events are for. `SUBAGENT_ERROR` ended message `ma`, which was still open. One model failing is not the run failing. If every model fails, the run fails ([Q9](#open-questions)).
+Holds well; this is what AG-UI's subagent events are for. `SUBAGENT_ERROR` ended message `ma`, which was still open. One model failing is not the run failing. If every model fails, the run fails: `RUN_ERROR` in place of event 9.
 
 ### 6. A model-to-model conversation
 
@@ -621,7 +664,7 @@ Up to a hundred rounds, two participants taking turns; it can be paused, resumed
 ← 5  STEP_FINISHED {stepName: turn-1}
 ← 6  STEP_STARTED {stepName: turn-2}
 ← 7  TEXT_MESSAGE_START {messageId: m2, name: "B"} …
-→ SendMessage {taskId: T, parts: [a pause]}                      (see below)
+→ runs/pause {taskId: T}
 ← 8  TEXT_MESSAGE_END {messageId: m2}
 ← 9  STEP_FINISHED {stepName: turn-2}
 ← 10 RUN_FINISHED {outcome: {type: interrupt, interrupts: [{id: i1, reason: tureen:paused}]}}
@@ -631,7 +674,7 @@ Up to a hundred rounds, two participants taking turns; it can be paused, resumed
 ← 12 STEP_STARTED {stepName: turn-3} …
 ```
 
-Holds for the turns, and resuming is the ordinary mechanism. **Pausing does not fit cleanly.** Neither protocol has a pause. It is drawn here as a message to a working run that asks it to stop at the next turn, which needs a third kind of `data` part that is a command and not content. The alternative is a call of Tureen's own. A retried turn is a new step with a new message; the failed one stays in the log. Open ([Q1](#open-questions)).
+Holds. Neither protocol has a pause, so it is a call of Tureen's own, [`runs/pause`](#pausing-a-run); the turn in progress finishes first. Resuming is the ordinary mechanism. A retried turn is a new step with a new message; the failed one stays in the log.
 
 ### 7. An agent run with an approval
 
@@ -687,8 +730,8 @@ Holds, and it is the reason the stretch ends to ask. A daemon that died **during
 
 ### What the walks found
 
-- The composition holds for all ten. Nothing needed an event AG-UI lacks or a state A2A lacks.
-- Three places need a choice of Tureen's own, and are open below: pausing (6), where image bytes live (4), and whether a hand-typed tool result is restated as an event (2).
+- The composition holds for all nine. Nothing needed an event AG-UI lacks or a state A2A lacks.
+- Three places needed a choice of Tureen's own, since made: pausing (6) is `runs/pause`; image bytes (4) are fetched by artifact id; a hand-typed tool result (2) is restated as an event.
 - Structured results are awkward on the inside view (3), and fine on the outside. That is a reason to keep both views and not a fault in either.
 - A chat turn is five stored events and a few changes of `generation`. The two counters did not get in each other's way.
 
@@ -702,12 +745,12 @@ Every place this protocol departs from a source, and why. A source used as writt
 | 2 | Several readers of one run, and a run with no reader. | AG-UI says nothing either way. | The window and a command are both attached; a run finishes after its window closes. |
 | 3 | AG-UI events travel on a method of Tureen's, `events/subscribe`, beside A2A's stream and not in it. | A2A: its stream holds its own updates only, and an extension may not add to it. | A timeline can't be drawn from status and artifact updates. The extension rules allow a new method. |
 | 4 | Events travel in an envelope with a `sequence`. | AG-UI: a transport "SHOULD frame events exactly as the SSE binding does … rather than inventing a new envelope". | Rejoining by number. AG-UI allows sequence numbers for a transport of its own and has nowhere inside an event to put one. `--json` output has no envelope. |
-| 5 | Calls for sessions, hosts, models, collections, settings and jobs. | All: none has them. | Tureen's own subject matter. |
+| 5 | Calls for sessions, hosts, models, collections, settings and jobs; and three for runs that no source has: `runs/pause`, `artifacts/read`, `artifacts/write`. | All: none has them. | Tureen's own subject matter. Neither A2A nor AG-UI has a pause, and neither says how bytes are fetched apart from the stream. |
 | 6 | A2A's service parameters are sent once, in `initialize`, and the Agent Card is returned there. | A2A: parameters on every request as HTTP headers; the card at a well-known address. | There are no headers and no addresses on a socket. A2A requires a custom binding to say how it does this. |
 | 7 | Steering is `SendMessage` to a working run. | A2A 1.1's `SendLiveMessage`. | It has no JSON-RPC form on the branch read. To look again on release. |
-| 8 | A stream's items are notifications, and the response to the request marks its end. | A2A's JSON-RPC binding: several responses with one id, over Server-Sent Events. | One socket carries many streams, so the connection closing can't mark the end of one. |
+| 8 | A stream's items are notifications, and the response to the request marks its end. This holds for A2A's own stream too. | A2A's JSON-RPC binding: several responses with one id, over Server-Sent Events. | One socket carries many streams, so the connection closing can't mark the end of one. |
 | 9 | The daemon checks that an answer covers every open interrupt. | AG-UI: this is the consumer's rule, and "the producer is not asked to check". | With several frontends, no one consumer holds them all. |
-| 10 | A tool result the user supplied is restated as `TOOL_CALL_RESULT`. | AG-UI: it travels in the next request's messages only. | So that the stored log is whole. Open (Q8). |
+| 10 | A tool result the user supplied is restated as `TOOL_CALL_RESULT`. | AG-UI: it travels in the next request's messages only. | So that the stored log is whole: every call has a result event, whoever supplied it. |
 
 Corrected since the decision was recorded: entry 3 was "the stream a subscriber reads carries AG-UI events", which A2A's rules do not allow; entry 4 put A2A's `generation` on events, where it would have broken A2A's own rule that each change is one A2A event.
 
@@ -721,24 +764,35 @@ Corrected since the decision was recorded: entry 3 was "the stream a subscriber 
 
 ## Open questions
 
-Those marked C are also in [Open questions before development](open-questions-before-development.md).
+The first draft had fourteen. They were gone through on 2026-11-27. Those marked C are also in [Open questions before development](open-questions-before-development.md).
+
+### Answered
+
+| | Question | Decided on 2026-11-27 | Where |
+| --- | --- | --- | --- |
+| Q1 (C51) | Pausing a model-to-model conversation. | **A call of Tureen's own,** `runs/pause`. A message is never a command. | [Pausing a run](#pausing-a-run) |
+| Q2 (C52) | How image and file bytes travel. | **An artifact's id and a call to fetch it.** No file paths. | [Bytes](#bytes) |
+| Q3 | The two URIs and Tureen's metadata key. | **Under the GitHub repository;** the key is the app id. | [Opening a connection](#opening-a-connection) |
+| Q4 (C53) | Is A2A's own stream built in the first version? | **Yes, built now.** This went against the draft's leaning. | [A2A's own stream](#a2as-own-stream) |
+| Q5 | Following a session with one call. | **A run at a time, plus a change notice.** | [Following a run](#following-a-run) |
+| Q6 (C47) | A reached limit. | **An interrupt the user answers.** | [Other reasons to wait](#other-reasons-to-wait) |
+| Q7 | "Approve with edits". | **Later.** | [The answers permitted](#the-answers-permitted) |
+| Q8 | A hand-typed tool result restated as an event. | **Yes.** | [Walk-through 2](#2-a-chat-turn-whose-tool-call-the-user-answers) |
+| Q9 | A comparison in which every model fails. | **The run fails.** | [Rules for the daemon](#rules-for-the-daemon-as-writer) |
+| Q10 | Should `initialize` say what kind of client this is? | **Stated, never trusted.** Telling a real frontend from a command the agent started stays C38. | [Opening a connection](#opening-a-connection) |
+| Q11 (C50) | Should `--json` be able to print the envelope? | **Bare events only, for now.** An option can be added later without breaking anything. The run's id is printed apart from the events. | [The envelope](#the-envelope) |
+| Q12 | Knowledge retrieval before a chat turn. | **A tool call,** marked as the engine's. | [Events Tureen emits](#events-tureen-emits) |
+| Q14 | ACP's option fields. | Checked against goose's ACP client: `optionId`, `name`, `kind`. Not against ACP's own schema. | [The answers permitted](#the-answers-permitted) |
+
+### Still open
 
 | | Question | Leaning |
 | --- | --- | --- |
-| Q1 (C51) | Pausing a model-to-model conversation. Neither protocol has a pause. A message to the working run that is a command, or a call of Tureen's own? | None. |
-| Q2 (C52) | What a `url` to an image or a file is, so that bytes stay out of the event stream: an address the daemon serves over the socket, a file path, or an artifact's id with a call to fetch it. | An artifact's id and a call. A path is wrong for a sandboxed client. |
-| Q3 | The two URIs and Tureen's metadata key. | As written in [Opening a connection](#opening-a-connection). |
-| Q4 (C53) | Is A2A's own stream, `SubscribeToTask`, built in the first version? | No; `GetTask` with `currentGeneration` serves until something needs it. |
-| Q5 | Can a session be followed with one call, or only a run? | A run. A frontend following a session lists its runs and follows each. |
-| Q6 (C47) | A reached limit as an interrupt the user may answer by raising it. | Yes. |
-| Q7 | "Approve with edits". AG-UI has a capability flag for it and describes the payload only on a concept page. | Later. |
-| Q8 | A hand-typed tool result restated as `TOOL_CALL_RESULT` (register, 10). | Yes. |
-| Q9 | A comparison in which every model fails: `RUN_ERROR`, or success with nothing but errors in it? | `RUN_ERROR`. |
-| Q10 (C38) | Should `initialize` say what kind of client this is, and should the daemon believe it? | Bears on telling a frontend from a command the agent started. |
-| Q11 (C50) | `--json` prints bare events. Does a script ever need `sequence`? | An option to print the envelope. |
-| Q12 | Knowledge retrieval before a chat turn: a tool call (`search_collection`), or an activity? | A tool call, as in Conductor. |
 | Q13 (E8) | To look again when A2A 1.1 is released: `generation` and its rules, `SendLiveMessage`'s JSON-RPC form, and the points where the branch's proto and its design record disagree. | |
-| Q14 | ACP's option fields, to check against its specification. | |
+| Q15 (C38) | How a frontend is told from a command the agent started. `clientInfo.kind` is only a claim. | Something a client cannot simply state. Not for this page alone. |
+| Q16 | The names and parameters marked **proposed** above: `artifacts/read` and `artifacts/write` and where "large" begins; the binding's URI; `notifications/task/update`; the `origin` mark on an engine's tool call; what the daemon does with a stretch it died in. | As written. |
+| Q17 | Where `--json` prints the run's id, since the bare events of a failed stretch carry none. | A line on stderr. |
+| Q18 | The full shapes of [Tureen's own calls](#tureens-own-calls). | When each store is moved onto the engine. |
 
 ## Related
 
