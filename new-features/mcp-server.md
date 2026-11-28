@@ -79,6 +79,8 @@ From the Flatpak the command is `flatpak` with the arguments `run`, `io.github.j
 
 The server therefore works with the window closed. The bridge never opens the database, so there is no second writer. The daemon stays up for as long as the bridge is connected, which is as long as the MCP client keeps it running. stdout carries only protocol messages; everything else goes to stderr.
 
+**Start-up.** A client starts `tureen mcp` and waits for its answer to the first message. On the slowest machine Tureen supports, D4 measured a stand-in stdio server ([D4 results](experiments/d4/results.md#the-stand-in-tureen-mcp)). With `json` and hand-written checks it gave its first answer at 25 ms natively and at 145 ms in the Flatpak, almost all of which is `flatpak run`. Parsing every message with `mcp_types` moved that to 463 ms and 738 ms. If the daemon is not running, its start comes on top of either figure (D5). So where the messages are parsed matters more than which library parses them. **Proposed** (C54, [MC8](decisions/mcp-sdk-or-own-code.md#mc8-where-messages-are-parsed)): the bridge relays lines between stdio and the daemon's socket without parsing them, and the daemon parses and translates. With that design, the bridge needs only `json` and a socket, and the daemon pays any library's import once per start.
+
 ### HTTP
 
 Streamable HTTP on `127.0.0.1`, on a port set in Preferences. It is served by the daemon, from a `Gio.SocketService` thread, so no web framework is needed. The daemon is not started at login and exits when its last client has gone, so the listener is there only while something else is attached: the window, a command, or a `tureen mcp` bridge. A client that must reach Tureen at any time should use stdio, which starts the daemon itself.
@@ -120,6 +122,7 @@ Phase 1 needs steps 1 to 3 of the [build order](architecture.md#build-order). Ph
 ## Open questions
 
 - **HTTP with nothing attached.** The listener is down when the daemon is. Is that acceptable for HTTP clients, or should an HTTP listener that is switched on count as a reason for the daemon to stay? That would be background running, which B10 said no to.
+- **Does the bridge parse, or only relay?** Relaying keeps every `tureen mcp` start near the bare interpreter's time, and puts the parsing in the daemon (C54).
 - **Which protocol form do clients send today?** The SDK supports 2026-07-28; which clients use it was not checked. Both must be served either way, but it decides which is tested first.
 - **Who approves:** Tureen's user at Tureen's card, or the client's user through the client? They may be the same person at the same desk, or not.
 - **A token for stdio?** Any program running as the user can start `tureen mcp` and spend money on paid hosts. The empty allowed-models list and the approval default are the protection. Is that enough?

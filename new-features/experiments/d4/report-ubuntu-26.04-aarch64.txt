@@ -1,0 +1,678 @@
+# D4 report: ubuntu-26.04-aarch64.jsonl
+
+Run 2026-11-27 18:32:45; {"app": "io.github.jackrabbithanna.Tureen", "argv": ["d4.py", "run", "--parts", "all", "--runs", "30", "--sdk-clone", "/home/jackrabbithanna/repos/mcp-python-sdk"], "parts": "all", "runs": 30, "scratch_reused": false, "sdk_clone_given": true}
+
+## Part 1: facts
+
+| id | result |
+| --- | --- |
+| lock_conflict.host.types | none: resolves with every pin in requirements.lock as a constraint |
+| lock_conflict.host.sdk | none: resolves with every pin in requirements.lock as a constraint |
+| lock_conflict.flatpak.types | none: resolves with every pin in requirements.lock as a constraint |
+| lock_conflict.flatpak.sdk | none: resolves with every pin in requirements.lock as a constraint |
+| machine.distribution | Ubuntu 26.04.1 LTS |
+| machine.kernel | 7.0.0-1024-raspi |
+| machine.architecture | aarch64 |
+| machine.model | Raspberry Pi 5 Model B Rev 1.1 |
+| machine.memory | 15963 MB total, 8394 MB available, swap 1023 MB (25 MB free) |
+| machine.storage.scratch | /dev/mmcblk0p2 ext4 — mmcblk0: device type SD, name SR64G, rotational 0 (an SD card) |
+| machine.storage.flatpak_user_installation | /dev/mmcblk0p2 ext4 — mmcblk0: device type SD, name SR64G, rotational 0 (an SD card) |
+| host.python | 3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0] |
+| flatpak.version | Flatpak 1.16.6 |
+| flatpak.app | app/io.github.jackrabbithanna.Tureen/aarch64/master 0.20.0, runtime org.gnome.Platform/aarch64/51, installed 72.4 MB |
+| flatpak.python | 3.14.9 (main, Nov 10 2011, 15:00:00) [GCC 16.2.0] |
+| runtime.org.gnome.Platform.50 | Python 3.13; of the packages looked for: none |
+| runtime.org.gnome.Platform.51 | Python 3.14; of the packages looked for: none |
+| runtime.org.gnome.Sdk.50 | Python 3.13; of the packages looked for: none |
+| runtime.org.gnome.Sdk.51 | Python 3.14; of the packages looked for: none |
+| clone.mcp_types | v2.3.0-20-g77001c96 (77001c96f9507be0f4d009b83210a384a5e08bda 2026-11-05 11:45:39 +0100); Requires-Python >=3.11; 10046 lines of Python in 8 files |
+| clone.mcp | 15 requirement lines |
+| clone_vs_pypi.mcp_types | 3 files differ (315 lines added, 905 removed in the clone); only in wheel: []; only in clone: [] |
+| apt.policy | {"python3-pydantic": "2.12.5-2", "python3-pydantic-core": "2.41.5-2build1", "python3-typing-extensions": "4.15.0-2", "python3-annotated-types": "0.7.0-1", "python3-typing-inspection": "0.4.2-1", "python3-jsonschema": "4.19.2-6ubuntu2", "python3-anyio": "4.11.0-3", "python3-httpx": "0.28.1-1build1", "python3-starlette": "0.50.0-1", "python3-uvicorn": "0.38.0-1", "python3-jwt": "2.10.1-4ubuntu1.5",  |
+| apt.show | read |
+| apt.search_mcp | no MCP package for Python (24 names contain 'mcp', none Python) |
+| ubuntu.meets_mcp_types | pydantic>=2.12.0: Ubuntu has 2.12.5 (meets it); typing-extensions>=4.13.0: Ubuntu has 4.15.0 (meets it) |
+
+### Resolution (pip, wheels only, for each interpreter's tags)
+
+| id | result |
+| --- | --- |
+| resolve.host.types.with_lock | resolved: mcp-types==2.3.0, pydantic==2.14.4, pydantic-core==2.50.5, annotated-types==0.8.0, typing-extensions==4.16.0, typing-inspection==0.4.5 |
+| resolve.host.sdk.with_lock | resolved: mcp==2.3.0, mcp-types==2.3.0, anyio==4.16.0, httpx2==2.16.2, httpcore2==2.16.2, h11==0.16.0, idna==3.20, jsonschema==4.26.0, attrs==26.1.0, jsonschema-specifications==2025.9.1, opentelemetry-api==1.45.2, pydantic==2.14.4, pydantic-core==2.50.5, annotated-types==0.8.0, pyjwt==2.15.1, cryptography==50.0.2, cffi==2.1.1, python-multipart==0.0.34, referencing==0.37.0, rpds-py==2026.6.3, sse-starlette==3.7.1, starlette==1.10.0, truststore==0.10.5, typing-extensions==4.16.0, typing-inspection |
+| resolve.flatpak.types.with_lock | resolved: mcp-types==2.3.0, pydantic==2.14.4, pydantic-core==2.50.5, annotated-types==0.8.0, typing-extensions==4.16.0, typing-inspection==0.4.5 |
+| resolve.flatpak.sdk.with_lock | resolved: mcp==2.3.0, mcp-types==2.3.0, anyio==4.16.0, httpx2==2.16.2, httpcore2==2.16.2, h11==0.16.0, idna==3.20, jsonschema==4.26.0, attrs==26.1.0, jsonschema-specifications==2025.9.1, opentelemetry-api==1.45.2, pydantic==2.14.4, pydantic-core==2.50.5, annotated-types==0.8.0, pyjwt==2.15.1, cryptography==50.0.2, cffi==2.1.1, python-multipart==0.0.34, referencing==0.37.0, rpds-py==2026.6.3, sse-starlette==3.7.1, starlette==1.10.0, truststore==0.10.5, typing-extensions==4.16.0, typing-inspection |
+| resolve.host.ubuntu | resolved: pydantic==2.12.5, pydantic-core==2.41.5, typing-extensions==4.15.0, annotated-types==0.7.0, typing-inspection==0.4.2 |
+
+### Packages
+
+| package | version | Requires-Python | licence | pure | PyPI latest | Tureen pins | sets |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| annotated-types | 0.7.0 | >=3.8 | MIT License | pure | 0.8.0 |  | host.ubuntu |
+| annotated-types | 0.8.0 | >=3.10 | MIT | pure | 0.8.0 |  | flatpak.sdk, flatpak.types, host.sdk, host.types |
+| anyio | 4.16.0 | >=3.10 | MIT | pure | 4.16.0 |  | flatpak.sdk, host.sdk |
+| attrs | 26.1.0 | >=3.9 | MIT | pure | 26.1.0 | 26.1.0 | flatpak.sdk, host.sdk |
+| cffi | 2.1.1 | >=3.10 | MIT-0 | compiled | 2.1.1 |  | flatpak.sdk, host.sdk |
+| click | 8.5.1 | >=3.10 | BSD-3-Clause | pure | 8.5.1 |  | flatpak.sdk, host.sdk |
+| cryptography | 50.0.2 | >=3.9, !=3.9.0, !=3.9.1 | Apache-2.0 OR BSD-3-Clause | compiled | 50.0.2 |  | flatpak.sdk, host.sdk |
+| h11 | 0.16.0 | >=3.8 | MIT | pure | 0.16.0 |  | flatpak.sdk, host.sdk |
+| httpcore2 | 2.16.2 | >=3.11 | BSD-3-Clause | pure | 2.16.2 |  | flatpak.sdk, host.sdk |
+| httpx2 | 2.16.2 | >=3.11 | BSD-3-Clause | pure | 2.16.2 |  | flatpak.sdk, host.sdk |
+| idna | 3.20 | >=3.9 | BSD-3-Clause | pure | 3.20 |  | flatpak.sdk, host.sdk |
+| jsonschema | 4.26.0 | >=3.10 | MIT | pure | 4.26.0 | 4.26.0 | flatpak.sdk, host.sdk |
+| jsonschema-specifications | 2025.9.1 | >=3.9 | MIT | pure | 2025.9.1 | 2025.9.1 | flatpak.sdk, host.sdk |
+| mcp | 2.3.0 | >=3.10 | MIT | pure | 2.3.0 |  | flatpak.sdk, host.sdk |
+| mcp-types | 2.3.0 | >=3.10 | MIT | pure | 2.3.0 |  | flatpak.sdk, flatpak.types, host.sdk, host.types |
+| opentelemetry-api | 1.45.2 | >=3.10 | Apache-2.0 | pure | 1.45.2 |  | flatpak.sdk, host.sdk |
+| pycparser | 3.12 | >=3.11 | BSD-3-Clause | pure | 3.12 |  | flatpak.sdk, host.sdk |
+| pydantic | 2.12.5 | >=3.9 | MIT | pure | 2.14.4 |  | host.ubuntu |
+| pydantic | 2.14.4 | >=3.10 | MIT | pure | 2.14.4 |  | flatpak.sdk, flatpak.types, host.sdk, host.types |
+| pydantic-core | 2.41.5 | >=3.9 | MIT | compiled | 2.50.5 |  | host.ubuntu |
+| pydantic-core | 2.50.5 | >=3.10 | MIT | compiled | 2.50.5 |  | flatpak.sdk, flatpak.types, host.sdk, host.types |
+| pyjwt | 2.15.1 | >=3.9 | MIT | pure | 2.15.1 |  | flatpak.sdk, host.sdk |
+| python-multipart | 0.0.34 | >=3.11 | Apache-2.0 | pure | 0.0.34 |  | flatpak.sdk, host.sdk |
+| referencing | 0.37.0 | >=3.10 | MIT | pure | 0.37.0 | 0.37.0 | flatpak.sdk, host.sdk |
+| rpds-py | 2026.6.3 | >=3.11 | MIT | compiled | 2026.9.1 | 2026.6.3 | flatpak.sdk, host.sdk |
+| sse-starlette | 3.7.1 | >=3.11 | BSD-3-Clause | pure | 3.7.1 |  | flatpak.sdk, host.sdk |
+| starlette | 1.10.0 | >=3.11 | BSD-3-Clause | pure | 1.10.0 |  | flatpak.sdk, host.sdk |
+| truststore | 0.10.5 | >= 3.10 | MIT | pure | 0.10.5 |  | flatpak.sdk, host.sdk |
+| typing-extensions | 4.15.0 | >=3.9 | PSF-2.0 | pure | 4.16.0 | 4.16.0 | host.ubuntu |
+| typing-extensions | 4.16.0 | >=3.9 | PSF-2.0 | pure | 4.16.0 | 4.16.0 | flatpak.sdk, flatpak.types, host.sdk, host.types |
+| typing-inspection | 0.4.2 | >=3.9 | MIT | pure | 0.4.5 |  | host.ubuntu |
+| typing-inspection | 0.4.5 | >=3.10 | MIT | pure | 0.4.5 |  | flatpak.sdk, flatpak.types, host.sdk, host.types |
+| uvicorn | 0.54.0 | >=3.10 | BSD-3-Clause | pure | 0.54.0 |  | flatpak.sdk, host.sdk |
+
+### Wheels on PyPI for the compiled packages (manylinux; glibc needed; ok against the runtime's)
+
+| package | cp311-aarch64 | cp311-x86_64 | cp312-aarch64 | cp312-x86_64 | cp313-aarch64 | cp313-x86_64 | cp314-aarch64 | cp314-x86_64 | cp315-aarch64 | cp315-x86_64 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| cffi 2.1.1 | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok |
+| cryptography 50.0.2 | 2.17 ok abi3 | 2.17 ok abi3 | 2.17 ok abi3 | 2.17 ok abi3 | 2.17 ok abi3 | 2.17 ok abi3 | 2.17 ok abi3 | 2.17 ok abi3 | 2.17 ok abi3 | 2.17 ok abi3 |
+| pydantic-core 2.41.5 | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | — | — |
+| pydantic-core 2.50.5 | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok |
+| rpds-py 2026.6.3 | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok | 2.17 ok |
+
+### Downloads (61 files, 39.7 MB)
+
+| file | bytes | sha256 |
+| --- | --- | --- |
+| https://pypi.org/pypi/mcp-types/json | 22637 | e40365a615d93a83 |
+| https://pypi.org/pypi/mcp/json | 120104 | dbf6d84210b202e6 |
+| mcp_types-2.3.0-py3-none-any.whl | 69108 | 968efdbdaedfab06 |
+| pydantic-2.14.4-py3-none-any.whl | 494865 | 653a2ad9f6d88585 |
+| pydantic_core-2.50.5-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl | 2133839 | 27bc22dc8d50335b |
+| annotated_types-0.8.0-py3-none-any.whl | 13427 | f072f4d804ea359e |
+| typing_extensions-4.16.0-py3-none-any.whl | 45571 | 481caa481374e813 |
+| typing_inspection-0.4.5-py3-none-any.whl | 14874 | bc210535442b39e1 |
+| mcp-2.3.0-py3-none-any.whl | 368664 | dd0c44c089d16453 |
+| anyio-4.16.0-py3-none-any.whl | 134521 | c66ae634e0b82283 |
+| httpx2-2.16.2-py3-none-any.whl | 97893 | f05c13aade4c45db |
+| httpcore2-2.16.2-py3-none-any.whl | 85551 | 16051ae2a42f7760 |
+| h11-0.16.0-py3-none-any.whl | 37515 | 63cf8bbe7522de3b |
+| idna-3.20-py3-none-any.whl | 69583 | ab7ae71229745533 |
+| jsonschema-4.26.0-py3-none-any.whl | 90630 | d489f15263b8d200 |
+| attrs-26.1.0-py3-none-any.whl | 67548 | c647aa4a12dfbad9 |
+| jsonschema_specifications-2025.9.1-py3-none-any.whl | 18437 | 98802fee3a11ee76 |
+| opentelemetry_api-1.45.2-py3-none-any.whl | 60335 | 2cbd737377e710ee |
+| pyjwt-2.15.1-py3-none-any.whl | 33860 | 42d59d631f7768a1 |
+| cryptography-50.0.2-cp311-abi3-manylinux_2_34_aarch64.whl | 4737859 | 87e9ce85beb6b328 |
+| cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl | 222328 | 58acb8ab8e295e6c |
+| python_multipart-0.0.34-py3-none-any.whl | 32585 | ebacd224bd686eee |
+| referencing-0.37.0-py3-none-any.whl | 26766 | 381329a9f99628c9 |
+| rpds_py-2026.6.3-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl | 369454 | bcfbcf66006befb9 |
+| sse_starlette-3.7.1-py3-none-any.whl | 18969 | c1bb3af0508c6c24 |
+| starlette-1.10.0-py3-none-any.whl | 80571 | 478c0ab3b4ced6e8 |
+| truststore-0.10.5-py3-none-any.whl | 19017 | 9aaaedaefaf06d8b |
+| uvicorn-0.54.0-py3-none-any.whl | 87427 | 505bdb0f318731d4 |
+| click-8.5.1-py3-none-any.whl | 126163 | 8bb5376d20069503 |
+| pycparser-3.12-py3-none-any.whl | 62600 | a076f3f489b39b43 |
+| pydantic-2.12.5-py3-none-any.whl | 463580 | e561593fccf61e8a |
+| pydantic_core-2.41.5-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl | 1915040 | 25e1c2af0fce638d |
+| typing_extensions-4.15.0-py3-none-any.whl | 44614 | f0fa19c6845758ab |
+| annotated_types-0.7.0-py3-none-any.whl | 13643 | 1f02e8b43a8fbbc3 |
+| typing_inspection-0.4.2-py3-none-any.whl | 14611 | 4ed1cacbdc298c22 |
+| https://pypi.org/pypi/annotated-types/json | 31556 | bbe701554fc03915 |
+| https://pypi.org/pypi/anyio/json | 118762 | 00f4748f63a708c2 |
+| https://pypi.org/pypi/attrs/json | 67163 | 2e33bd2238670289 |
+| https://pypi.org/pypi/cffi/json | 1870503 | ea59a663b5779e4e |
+| https://pypi.org/pypi/click/json | 104041 | e509b359020b9623 |
+| https://pypi.org/pypi/cryptography/json | 3283477 | 32975256deff83cf |
+| https://pypi.org/pypi/h11/json | 30401 | 82edaa88c2cda516 |
+| https://pypi.org/pypi/httpcore2/json | 67963 | 47f96768540240bb |
+| https://pypi.org/pypi/httpx2/json | 48803 | 191d8e49ef2dc679 |
+| https://pypi.org/pypi/idna/json | 65706 | 724599748057193c |
+| https://pypi.org/pypi/jsonschema/json | 178092 | 697a0d4384e47946 |
+| https://pypi.org/pypi/jsonschema-specifications/json | 45472 | 325493907e2e79ab |
+| https://pypi.org/pypi/opentelemetry-api/json | 137031 | 3e6d2816055030c1 |
+| https://pypi.org/pypi/pycparser/json | 38199 | 670e730ae15d0c0f |
+| https://pypi.org/pypi/pydantic/json | 1899818 | b9ed8ebca6e552e1 |
+| https://pypi.org/pypi/pydantic-core/json | 13350200 | 823fae87dfc7abbd |
+| https://pypi.org/pypi/pyjwt/json | 112244 | f27b70fef1d687ac |
+| https://pypi.org/pypi/python-multipart/json | 60565 | af7bde200fa18d37 |
+| https://pypi.org/pypi/referencing/json | 172466 | 8cade92a4e786c19 |
+| https://pypi.org/pypi/rpds-py/json | 5016883 | eb5234052812c626 |
+| https://pypi.org/pypi/sse-starlette/json | 137387 | 9de15da329a24ec2 |
+| https://pypi.org/pypi/starlette/json | 245355 | b8a932130ab9a241 |
+| https://pypi.org/pypi/truststore/json | 33157 | 83132cf2db141b3c |
+| https://pypi.org/pypi/typing-extensions/json | 97612 | 2e567d7ca1b1c70a |
+| https://pypi.org/pypi/typing-inspection/json | 21970 | 2f0ccd72debc44bc |
+| https://pypi.org/pypi/uvicorn/json | 233426 | 4effd1bda1c885a4 |
+
+## Part 2: size
+
+### Each package (installed with `pip install --target --no-deps`, then compiled)
+
+| package | wheel MB | installed MB | files | with .pyc MB | files | zlib MB | xz MB |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| annotated-types 0.8.0 | 0.01 | 0.04 | 10 | 0.07 | 12 | 0.03 | 0.02 |
+| anyio 4.16.0 | 0.13 | 0.55 | 56 | 1.48 | 102 | 0.47 | 0.30 |
+| attrs 26.1.0 | 0.07 | 0.23 | 38 | 0.45 | 57 | 0.16 | 0.11 |
+| cffi 2.1.1 | 0.22 | 0.84 | 35 | 1.28 | 55 | 0.41 | 0.28 |
+| click 8.5.1 | 0.13 | 0.45 | 25 | 1.04 | 42 | 0.36 | 0.24 |
+| cryptography 50.0.2 | 4.74 | 14.22 | 123 | 14.94 | 201 | 4.96 | 3.40 |
+| h11 0.16.0 | 0.04 | 0.10 | 20 | 0.21 | 31 | 0.08 | 0.06 |
+| httpcore2 2.16.2 | 0.09 | 0.31 | 40 | 0.74 | 72 | 0.26 | 0.12 |
+| httpx2 2.16.2 | 0.10 | 0.41 | 41 | 0.98 | 72 | 0.31 | 0.21 |
+| idna 3.20 | 0.07 | 0.34 | 20 | 0.53 | 30 | 0.14 | 0.08 |
+| jsonschema 4.26.0 | 0.09 | 0.48 | 47 | 0.97 | 84 | 0.26 | 0.18 |
+| jsonschema-specifications 2025.9.1 | 0.02 | 0.05 | 31 | 0.05 | 35 | 0.02 | 0.01 |
+| mcp 2.3.0 | 0.37 | 1.21 | 134 | 2.76 | 258 | 1.05 | 0.62 |
+| mcp-types 2.3.0 | 0.07 | 0.36 | 16 | 0.65 | 24 | 0.16 | 0.09 |
+| opentelemetry-api 1.45.2 | 0.06 | 0.20 | 50 | 0.46 | 80 | 0.16 | 0.09 |
+| pycparser 3.12 | 0.06 | 0.26 | 16 | 0.60 | 23 | 0.17 | 0.13 |
+| pydantic 2.14.4 | 0.49 | 1.99 | 115 | 4.28 | 221 | 1.40 | 0.86 |
+| pydantic-core 2.50.5 | 2.13 | 4.91 | 14 | 5.11 | 16 | 2.09 | 1.45 |
+| pyjwt 2.15.1 | 0.03 | 0.12 | 22 | 0.27 | 34 | 0.09 | 0.07 |
+| python-multipart 0.0.34 | 0.03 | 0.11 | 16 | 0.21 | 24 | 0.07 | 0.05 |
+| referencing 0.37.0 | 0.03 | 0.12 | 22 | 0.28 | 35 | 0.08 | 0.06 |
+| rpds-py 2026.6.3 | 0.37 | 1.03 | 12 | 1.03 | 13 | 0.36 | 0.27 |
+| sse-starlette 3.7.1 | 0.02 | 0.05 | 14 | 0.09 | 18 | 0.04 | 0.03 |
+| starlette 1.10.0 | 0.08 | 0.28 | 44 | 0.75 | 80 | 0.28 | 0.18 |
+| truststore 0.10.5 | 0.02 | 0.06 | 14 | 0.14 | 20 | 0.05 | 0.04 |
+| typing-extensions 4.16.0 | 0.05 | 0.18 | 8 | 0.36 | 9 | 0.12 | 0.09 |
+| typing-inspection 0.4.5 | 0.01 | 0.06 | 12 | 0.10 | 15 | 0.03 | 0.02 |
+| uvicorn 0.54.0 | 0.09 | 0.30 | 55 | 0.74 | 100 | 0.27 | 0.15 |
+
+### Groups
+
+| group | wheels MB | installed MB | files | with .pyc MB | files | zlib MB |
+| --- | --- | --- | --- | --- | --- | --- |
+| mcp-types alone | 0.07 | 0.36 | 16 | 0.65 | 24 | 0.16 |
+| pydantic + pydantic-core | 2.63 | 6.90 | 129 | 9.39 | 237 | 3.48 |
+| pydantic stack (+ annotated-types, typing-inspection) | 2.66 | 7.00 | 151 | 9.56 | 264 | 3.54 |
+| mcp-types + pydantic stack | 2.73 | 7.35 | 167 | 10.20 | 288 | 3.69 |
+| mcp-types + pydantic stack + typing-extensions | 2.77 | 7.54 | 175 | 10.57 | 297 | 3.81 |
+| full SDK, all 28 packages | 9.62 | 29.26 | 1050 | 40.55 | 1763 | 13.85 |
+
+### What Tureen's Flatpak ships now
+
+| what | result |
+| --- | --- |
+| tureen.app_total | /app: 71.2 MB in 3697 files (670 .pyc) |
+| tureen.app.bin | 0.0 MB, 12 files |
+| tureen.app.lib | 70.0 MB, 3566 files |
+| tureen.app.share | 1.2 MB, 117 files |
+| tureen.site_packages | 32 distributions, 70.0 MB, 3566 files (5 with compiled code) |
+| tureen.app_compressed | /app zlib per file 24.9 MB; xz of a tar 15.3 MB |
+
+| distribution | version | MB (RECORD) | files | __pycache__ MB | compiled |
+| --- | --- | --- | --- | --- | --- |
+| babel | 2.18.0 | 31.51 | 1149 | 0.59 |  |
+| lxml | 6.1.3 | 12.43 | 205 | 0.34 | yes |
+| pypdf | 6.18.0 | 3.99 | 125 | 2.27 |  |
+| dateparser | 1.4.3 | 2.54 | 514 | 1.19 |  |
+| justext | 3.0.2 | 2.48 | 119 | 0.04 |  |
+| ziamath | 0.13 | 2.16 | 63 | 0.39 |  |
+| regex | 2026.9.10 | 1.94 | 16 | 0.59 | yes |
+| ziafont | 0.11 | 1.20 | 40 | 0.27 |  |
+| tld | 0.13.2 | 1.10 | 46 | 0.08 |  |
+| pytz | 2026.3.post1 | 1.10 | 624 | 0.09 |  |
+| charset-normalizer | 3.5.1 | 1.06 | 36 | 0.21 | yes |
+| trafilatura | 2.2.0 | 1.01 | 54 | 0.45 |  |
+| jsonschema | 4.26.0 | 0.97 | 83 | 0.49 |  |
+| urllib3 | 2.7.0 | 0.97 | 80 | 0.54 |  |
+| beautifulsoup4 | 4.15.0 | 0.85 | 38 | 0.44 |  |
+| python-dateutil | 2.9.0.post0 | 0.76 | 45 | 0.31 |  |
+| rpds-py | 2026.6.3 | 0.70 | 11 | 0.00 | yes |
+| attrs | 26.1.0 | 0.45 | 55 | 0.21 |  |
+| latex2mathml | 3.81.1 | 0.43 | 23 | 0.12 |  |
+| typing-extensions | 4.16.0 | 0.36 | 8 | 0.22 |  |
+| soupsieve | 2.9.2 | 0.34 | 21 | 0.19 |  |
+| referencing | 0.37.0 | 0.28 | 33 | 0.16 |  |
+| certifi | 2026.7.22 | 0.26 | 19 | 0.01 |  |
+| courlan | 1.4.0 | 0.19 | 32 | 0.10 |  |
+| cssselect | 1.5.0 | 0.19 | 14 | 0.11 |  |
+| htmldate | 1.10.0 | 0.18 | 26 | 0.09 |  |
+| sqlite-vec | 0.1.9 | 0.15 | 9 | 0.00 | yes |
+| tzlocal | 5.4.4 | 0.11 | 18 | 0.05 |  |
+| markdownify | 1.2.3 | 0.09 | 15 | 0.04 |  |
+| six | 1.17.0 | 0.08 | 9 | 0.22 |  |
+| lxml-html-clean | 0.4.5 | 0.07 | 14 | 0.03 |  |
+| jsonschema-specifications | 2025.9.1 | 0.05 | 33 | 0.00 |  |
+
+`flatpak remote-info`: Download: 71.3 MB / Installed: 72.4 MB
+
+### Estimate of what would be added (installed trees, compiled by the interpreter of that place)
+
+| place | set | packages | installed MB | files | new to Tureen | new: installed MB | new: on disk MB | new: files | new: zlib MB | new: xz MB | already shipped |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| flatpak | types | 6 | 10.57 | 297 | mcp-types==2.3.0, pydantic==2.14.4, pydantic-core==2.50.5, annotated-types==0.8.0, typing-inspection==0.4.5 | 10.20 | 10.86 | 288 | 3.70 | 2.42 | typing-extensions==4.16.0 |
+| flatpak | sdk | 28 | 40.55 | 1763 | mcp==2.3.0, mcp-types==2.3.0, anyio==4.16.0, httpx2==2.16.2, httpcore2==2.16.2, h11==0.16.0, idna==3.20, opentelemetry-api==1.45.2, pydantic==2.14.4, pydantic-core==2.50.5, annotated-types==0.8.0, pyjwt==2.15.1, cryptography==50.0.2, cffi==2.1.1, python-multipart==0.0.34, sse-starlette==3.7.1, starlette==1.10.0, truststore==0.10.5, typing-inspection==0.4.5, uvicorn==0.54.0, click==8.5.1, pycparser==3.12 | 37.41 | 40.97 | 1530 | 12.86 | 8.28 | jsonschema==4.26.0, attrs==26.1.0, jsonschema-specifications==2025.9.1, referencing==0.37.0, rpds-py==2026.6.3, typing-extensions==4.16.0 |
+| host | types | 6 | 10.57 | 297 | mcp-types==2.3.0, pydantic==2.14.4, pydantic-core==2.50.5, annotated-types==0.8.0, typing-inspection==0.4.5 | 10.20 | 10.86 | 288 | 3.69 | 2.42 | typing-extensions==4.16.0 |
+| host | sdk | 28 | 40.55 | 1763 | mcp==2.3.0, mcp-types==2.3.0, anyio==4.16.0, httpx2==2.16.2, httpcore2==2.16.2, h11==0.16.0, idna==3.20, opentelemetry-api==1.45.2, pydantic==2.14.4, pydantic-core==2.50.5, annotated-types==0.8.0, pyjwt==2.15.1, cryptography==50.0.2, cffi==2.1.1, python-multipart==0.0.34, sse-starlette==3.7.1, starlette==1.10.0, truststore==0.10.5, typing-inspection==0.4.5, uvicorn==0.54.0, click==8.5.1, pycparser==3.12 | 37.41 | 40.96 | 1530 | 12.86 | 8.28 | jsonschema==4.26.0, attrs==26.1.0, jsonschema-specifications==2025.9.1, referencing==0.37.0, rpds-py==2026.6.3, typing-extensions==4.16.0 |
+
+## Part 3: start-up (ms; .pyc already written)
+
+| place | what | first run | median | p95 | worst | best | n | attempts | load 1-min before | CPU busy % | rc |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| host | floor.python -c pass | 33 | 19 | 28 | 33 | 19 | 30 | 1 | 1.73 | 33.1 | 0 |
+| host | floor.python -I -S -c pass | 13 | 13 | 13 | 13 | 12 | 30 | 1 | 1.73 | 25.5 | 0 |
+| host | import json | 31 | 31 | 32 | 32 | 30 | 30 | 1 | 1.73 | 25.5 | 0 |
+| host | import jsonschema | 196 | 190 | 195 | 198 | 187 | 30 | 1 | 1.76 | 25.7 | 0 |
+| host | import pydantic | 96 | 97 | 98 | 100 | 96 | 30 | 1 | 1.7 | 25.5 | 0 |
+| host | from pydantic import BaseModel, TypeAdapter | 155 | 154 | 158 | 160 | 149 | 30 | 1 | 1.7 | 25.6 | 0 |
+| host | import mcp_types | 399 | 393 | 397 | 412 | 386 | 30 | 1 | 1.64 | 25.8 | 0 |
+| host | import mcp_types._v2025_11_25 | 523 | 513 | 534 | 637 | 502 | 30 | 1 | 1.58 | 27.4 | 0 |
+| host | import mcp_types._v2026_07_28 | 513 | 521 | 541 | 569 | 508 | 30 | 1 | 1.45 | 26.2 | 0 |
+| host | import mcp_types.methods (both forms) | 661 | 628 | 638 | 642 | 595 | 30 | 1 | 1.35 | 25.7 | 0 |
+| host | import mcp (full SDK) | 1134 | 1106 | 1133 | 1142 | 1063 | 30 | 1 | 1.25 | 25.9 | 0 |
+| host | tureen: gi with GLib and Gio (a bridge's socket and child process) | 200 | 163 | 165 | 167 | 159 | 30 | 1 | 1.24 | 25.6 | 0 |
+| host | tureen: import tureen.tool_calling | 222 | 194 | 210 | 216 | 181 | 30 | 1 | 1.22 | 27.1 | 0 |
+| host | tureen: import tureen.app_context (the whole runtime) | 322 | 315 | 322 | 327 | 308 | 30 | 1 | 1.2 | 25.9 | 0 |
+| flatpak | floor.python -c pass | 28 | 28 | 30 | 31 | 27 | 30 | 1 | 1.48 | 25.6 | 0 |
+| flatpak | floor.python -I -S -c pass | 15 | 15 | 16 | 16 | 14 | 30 | 1 | 1.48 | 25.8 | 0 |
+| flatpak | import json | 44 | 44 | 46 | 53 | 41 | 30 | 1 | 1.48 | 26.5 | 0 |
+| flatpak | import jsonschema | 210 | 198 | 205 | 212 | 190 | 30 | 1 | 1.48 | 25.6 | 0 |
+| flatpak | import pydantic | 134 | 130 | 135 | 138 | 127 | 30 | 1 | 1.41 | 25.6 | 0 |
+| flatpak | from pydantic import BaseModel, TypeAdapter | 192 | 199 | 205 | 212 | 191 | 30 | 1 | 1.41 | 25.8 | 0 |
+| flatpak | import mcp_types | 497 | 485 | 497 | 499 | 465 | 30 | 1 | 1.42 | 26.1 | 0 |
+| flatpak | import mcp_types._v2025_11_25 | 622 | 613 | 642 | 650 | 603 | 30 | 1 | 1.33 | 25.7 | 0 |
+| flatpak | import mcp_types._v2026_07_28 | 657 | 629 | 654 | 663 | 613 | 30 | 1 | 1.24 | 25.8 | 0 |
+| flatpak | import mcp_types.methods (both forms) | 768 | 775 | 810 | 830 | 762 | 30 | 1 | 1.17 | 26.1 | 0 |
+| flatpak | import mcp (full SDK) | 1337 | 1350 | 1370 | 1372 | 1318 | 30 | 1 | 1.45 | 25.8 | 0 |
+| flatpak | tureen: gi with GLib and Gio (a bridge's socket and child process) | 336 | 203 | 217 | 241 | 197 | 30 | 1 | 1.23 | 26.7 | 0 |
+| flatpak | tureen: import tureen.tool_calling | 263 | 212 | 224 | 262 | 199 | 30 | 1 | 1.29 | 27.4 | 0 |
+| flatpak | tureen: import tureen.app_context (the whole runtime) | 516 | 501 | 516 | 522 | 492 | 30 | 1 | 1.35 | 26.1 | 0 |
+| host → flatpak run | flatpak run --command=python3 APP -c pass | 139 | 144 | 149 | 151 | 138 | 30 | 1 | 1.27 | 28.1 | 0 |
+| host → flatpak run | flatpak run (+ --filesystem, --env=PYTHONPATH) -c pass | 144 | 142 | 150 | 155 | 135 | 30 | 1 | 1.25 | 28.2 | 0 |
+| host → flatpak run | flatpak run (+ --filesystem, --env=PYTHONPATH) -c 'import mcp_types.methods' | 881 | 891 | 910 | 935 | 869 | 30 | 1 | 1.55 | 26.5 | 0 |
+
+### Cold starts (pages dropped with posix_fadvise(DONTNEED) before each run)
+
+| place | what | runs (ms) | files | resident before → after drop (pages) |
+| --- | --- | --- | --- | --- |
+| host | cold (packages and interpreter dropped).python -c pass | 37, 35, 35 | 1328 | 100.0% → 100.0%; 100.0% → 100.0%; 100.0% → 100.0% |
+| host | cold (packages dropped).import mcp_types | 571, 495, 501 | 297 | 100.0% → 0.0%; 48.3% → 0.0%; 48.3% → 0.0% |
+| host | cold (packages and interpreter dropped).import mcp_types | 581, 587, 587 | 1625 | 92.4% → 85.3%; 92.4% → 85.3%; 92.4% → 85.3% |
+| host | cold (packages dropped).import mcp_types.methods | 726, 729, 737 | 297 | 48.3% → 0.0%; 50.2% → 0.0%; 50.2% → 0.0% |
+| host | cold (packages and interpreter dropped).import mcp_types.methods | 817, 835, 833 | 1625 | 92.7% → 85.3%; 92.7% → 85.3%; 92.7% → 85.3% |
+| flatpak | cold (packages and interpreter dropped).python -c pass | 67, 66, 68 | 4085 | 25.2% → 7.2%; 9.1% → 7.2%; 9.1% → 7.2% |
+| flatpak | cold (packages dropped).import mcp_types | 726, 600, 582 | 297 | 100.0% → 0.0%; 48.3% → 0.0%; 48.3% → 0.0% |
+| flatpak | cold (packages and interpreter dropped).import mcp_types | 763, 839, 759 | 4382 | 18.6% → 6.4%; 18.6% → 6.4%; 18.6% → 6.4% |
+| flatpak | cold (packages dropped).import mcp_types.methods | 890, 885, 924 | 297 | 48.3% → 0.0%; 50.1% → 0.0%; 50.1% → 0.0% |
+| flatpak | cold (packages and interpreter dropped).import mcp_types.methods | 1065, 1060, 1099 | 4382 | 18.8% → 6.4%; 18.8% → 6.4%; 18.8% → 6.4% |
+
+- host tureen: gi with GLib and Gio (a bridge's socket and child process): {"gtk": false, "modules": 189}
+- host tureen: import tureen.tool_calling: {"gtk": false, "adw": false, "modules": 227}
+- host tureen: import tureen.app_context (the whole runtime): {"gtk": false, "adw": false, "modules": 351}
+- flatpak tureen: gi with GLib and Gio (a bridge's socket and child process): {"gtk": false, "modules": 191}
+- flatpak tureen: import tureen.tool_calling: {"gtk": false, "adw": false, "modules": 190}
+- flatpak tureen: import tureen.app_context (the whole runtime): {"gtk": false, "adw": false, "modules": 324}
+
+### `-X importtime`: the ten most expensive imports (self time, ms)
+
+**host: importtime.mcp_types** (whole import 300 ms by its own count, 202 modules imported)
+
+| module | self ms | cumulative ms |
+| --- | --- | --- |
+| mcp_types._types | 149.2 | 299.3 |
+| mcp_types.jsonrpc | 19.0 | 19.4 |
+| pydantic_core.core_schema | 14.7 | 18.1 |
+| pydantic.types | 7.7 | 12.6 |
+| annotated_types | 7.6 | 7.6 |
+| pydantic._internal._generate_schema | 6.1 | 25.0 |
+| pydantic._internal._decorators | 4.2 | 5.7 |
+| pydantic.functional_validators | 4.1 | 4.1 |
+| enum | 3.6 | 3.6 |
+| pydantic.json_schema | 2.8 | 3.7 |
+
+**host: importtime.mcp_types.methods** (whole import 502 ms by its own count, 206 modules imported)
+
+| module | self ms | cumulative ms |
+| --- | --- | --- |
+| mcp_types._types | 147.9 | 318.2 |
+| mcp_types._v2025_11_25 | 95.4 | 95.9 |
+| mcp_types._v2026_07_28 | 86.5 | 86.5 |
+| pydantic_core.core_schema | 14.4 | 17.9 |
+| mcp_types.jsonrpc | 12.7 | 12.9 |
+| pydantic.types | 11.4 | 16.7 |
+| annotated_types | 7.8 | 7.8 |
+| pydantic._internal._decorators | 6.8 | 9.8 |
+| pydantic._internal._generate_schema | 6.1 | 25.0 |
+| pydantic.functional_validators | 4.3 | 4.3 |
+
+**host: importtime.mcp** (whole import 771 ms by its own count, 592 modules imported)
+
+| module | self ms | cumulative ms |
+| --- | --- | --- |
+| mcp_types._types | 122.2 | 268.3 |
+| mcp_types._v2025_11_25 | 95.2 | 95.7 |
+| mcp_types._v2026_07_28 | 86.2 | 86.2 |
+| queue | 24.5 | 25.0 |
+| mcp.client.extension | 15.9 | 15.9 |
+| pydantic_core.core_schema | 14.5 | 18.0 |
+| mcp_types.jsonrpc | 14.2 | 14.4 |
+| mcp.shared.auth | 8.8 | 8.8 |
+| pydantic.types | 8.1 | 13.5 |
+| annotated_types | 7.7 | 7.7 |
+
+**flatpak: importtime.mcp_types** (whole import 351 ms by its own count, 201 modules imported)
+
+| module | self ms | cumulative ms |
+| --- | --- | --- |
+| mcp_types._types | 161.9 | 349.5 |
+| pydantic_core.core_schema | 23.0 | 28.7 |
+| mcp_types.jsonrpc | 12.1 | 12.4 |
+| annotated_types | 11.3 | 11.3 |
+| pydantic.types | 10.1 | 16.6 |
+| pydantic._internal._namespace_utils | 7.7 | 8.3 |
+| pydantic._internal._decorators | 6.4 | 8.4 |
+| pydantic.functional_validators | 5.3 | 5.3 |
+| typing | 4.5 | 8.6 |
+| pydantic.json_schema | 3.6 | 5.2 |
+
+**flatpak: importtime.mcp_types.methods** (whole import 602 ms by its own count, 205 modules imported)
+
+| module | self ms | cumulative ms |
+| --- | --- | --- |
+| mcp_types._types | 158.8 | 350.0 |
+| mcp_types._v2026_07_28 | 130.6 | 130.6 |
+| mcp_types._v2025_11_25 | 118.9 | 119.5 |
+| pydantic_core.core_schema | 22.6 | 28.1 |
+| mcp_types.jsonrpc | 12.2 | 12.4 |
+| annotated_types | 11.3 | 11.3 |
+| pydantic.types | 10.7 | 18.2 |
+| pydantic._internal._namespace_utils | 7.7 | 8.3 |
+| pydantic._internal._decorators | 6.2 | 8.2 |
+| pydantic.functional_validators | 5.5 | 5.5 |
+
+**flatpak: importtime.mcp** (whole import 1043 ms by its own count, 592 modules imported)
+
+| module | self ms | cumulative ms |
+| --- | --- | --- |
+| mcp_types._types | 160.8 | 351.6 |
+| mcp_types._v2026_07_28 | 133.2 | 133.2 |
+| mcp_types._v2025_11_25 | 118.2 | 118.9 |
+| pydantic_core.core_schema | 22.5 | 27.9 |
+| click.core | 16.4 | 27.9 |
+| mcp.client.extension | 14.5 | 14.5 |
+| mcp_types.jsonrpc | 14.4 | 14.6 |
+| mcp.shared.auth | 12.3 | 12.3 |
+| annotated_types | 11.3 | 11.3 |
+| pydantic.types | 10.3 | 17.1 |
+
+### Stand-in `tureen mcp`: ms from start to each answer
+
+| place | server | first run: initialize / tools/list / tools/call 2026-07-28 | initialize: median (p95) | tools/list: median (p95) | tools/call 2026-07-28: median (p95) | exit median | ok | load before | attempt |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| host | json | 26 / 26 / 26 | 25 (26) | 26 (26) | 26 (26) | 34 | True | 1.38 | 1 |
+| flatpak | json | 145 / 145 / 145 | 145 (148) | 145 (148) | 145 (149) | 156 | True | 1.38 | 1 |
+| host | mcp_types | 466 / 467 / 468 | 463 (475) | 464 (476) | 465 (477) | 612 | True | 1.51 | 1 |
+| flatpak | mcp_types | 750 / 751 / 753 | 738 (771) | 739 (772) | 740 (773) | 890 | True | 1.36 | 1 |
+
+| place | server | cold runs: first answer ms | last answer ms |
+| --- | --- | --- | --- |
+| host | json | 52, 50, 51 | 52, 51, 51 |
+| flatpak | json | 196, 193, 199 | 196, 193, 200 |
+| host | mcp_types | 791, 661, 661 | 793, 663, 663 |
+| flatpak | mcp_types | 1050, 1077, 1034 | 1052, 1079, 1037 |
+
+## Part 4: memory and work per message
+
+| place | server | peak RSS MB (median of runs) | its own import time ms (median) |
+| --- | --- | --- | --- |
+| host | json | 12.3 | 8 |
+| flatpak | json | 13.4 | 12 |
+| host | mcp_types | 42.7 | 446 |
+| flatpak | mcp_types | 43.6 | 603 |
+
+| place | what | peak RSS MB (median of 3) | modules |
+| --- | --- | --- | --- |
+| host | mem.bare interpreter | 10.9 | 39 |
+| host | mem.import json | 12.2 | 62 |
+| host | mem.import pydantic; BaseModel | 22.1 | 157 |
+| host | mem.import mcp_types | 34.8 | 208 |
+| host | mem.import mcp_types.methods | 42.4 | 212 |
+| host | mem.import mcp | 69.3 | 592 |
+| flatpak | mem.bare interpreter | 12.0 | 48 |
+| flatpak | mem.import json | 13.2 | 69 |
+| flatpak | mem.import pydantic; BaseModel | 22.3 | 155 |
+| flatpak | mem.import mcp_types | 36.3 | 206 |
+| flatpak | mem.import mcp_types.methods | 42.0 | 210 |
+| flatpak | mem.import mcp | 71.1 | 591 |
+
+**Per message, host** (python 3.14.4, pydantic 2.14.4; tools/list 49639 bytes, tools/call 3907 bytes)
+
+| operation | best µs | median µs |
+| --- | --- | --- |
+| json: parse a tools/call request (loads + check) | 5.69 | 5.72 |
+| json: tools/call result (check + dumps) | 33.55 | 33.62 |
+| json: tools/list result, 50 tools (check + dumps) | 510.7 | 512.12 |
+| mcp_types: parse a tools/call request, 2026-07-28 | 21.36 | 21.39 |
+| mcp_types: tools/call result, 2025-11-25 | 41.6 | 41.62 |
+| mcp_types: tools/call result, 2026-07-28 | 42.83 | 42.85 |
+| mcp_types: tools/list result, 50 tools, 2025-11-25 | 983.68 | 984.21 |
+| mcp_types: tools/list result, 50 tools, 2026-07-28 | 730.08 | 732.11 |
+
+| first call (builds the TypeAdapter) | ms |
+| --- | --- |
+| parse tools/call 2026-07-28 | 0.658 |
+| tools/call 2025-11-25 | 0.088 |
+| tools/call 2026-07-28 | 0.401 |
+| tools/list 2025-11-25 | 1.619 |
+| tools/list 2026-07-28 | 0.718 |
+
+**Per message, flatpak** (python 3.14.9, pydantic 2.14.4; tools/list 49639 bytes, tools/call 3907 bytes)
+
+| operation | best µs | median µs |
+| --- | --- | --- |
+| json: parse a tools/call request (loads + check) | 8.85 | 8.93 |
+| json: tools/call result (check + dumps) | 47.07 | 47.14 |
+| json: tools/list result, 50 tools (check + dumps) | 712.74 | 714.55 |
+| mcp_types: parse a tools/call request, 2026-07-28 | 28.11 | 28.25 |
+| mcp_types: tools/call result, 2025-11-25 | 51.53 | 53.25 |
+| mcp_types: tools/call result, 2026-07-28 | 52.67 | 52.79 |
+| mcp_types: tools/list result, 50 tools, 2025-11-25 | 1337.09 | 1349.64 |
+| mcp_types: tools/list result, 50 tools, 2026-07-28 | 945.93 | 958.9 |
+
+| first call (builds the TypeAdapter) | ms |
+| --- | --- |
+| parse tools/call 2026-07-28 | 0.865 |
+| tools/call 2025-11-25 | 0.139 |
+| tools/call 2026-07-28 | 0.631 |
+| tools/list 2025-11-25 | 1.75 |
+| tools/list 2026-07-28 | 1.208 |
+
+**Per message, host venv, Ubuntu's versions from PyPI, mcp_types from the clone** (python 3.14.4, pydantic 2.12.5; tools/list 49639 bytes, tools/call 3907 bytes)
+
+| operation | best µs | median µs |
+| --- | --- | --- |
+| json: parse a tools/call request (loads + check) | 5.69 | 5.7 |
+| json: tools/call result (check + dumps) | 33.62 | 33.72 |
+| json: tools/list result, 50 tools (check + dumps) | 513.4 | 521.08 |
+| mcp_types: parse a tools/call request, 2026-07-28 | 21.59 | 21.61 |
+| mcp_types: tools/call result, 2025-11-25 | 43.35 | 43.41 |
+| mcp_types: tools/call result, 2026-07-28 | 44.55 | 44.59 |
+| mcp_types: tools/list result, 50 tools, 2025-11-25 | 1162.26 | 1165.41 |
+| mcp_types: tools/list result, 50 tools, 2026-07-28 | 871.01 | 871.72 |
+
+| first call (builds the TypeAdapter) | ms |
+| --- | --- |
+| parse tools/call 2026-07-28 | 1.051 |
+| tools/call 2025-11-25 | 0.09 |
+| tools/call 2026-07-28 | 0.802 |
+| tools/list 2025-11-25 | 1.46 |
+| tools/list 2026-07-28 | 0.786 |
+
+**Per message, host venv, Ubuntu's versions from PyPI, mcp_types from the pypi** (python 3.14.4, pydantic 2.12.5; tools/list 49639 bytes, tools/call 3907 bytes)
+
+| operation | best µs | median µs |
+| --- | --- | --- |
+| json: parse a tools/call request (loads + check) | 5.72 | 5.72 |
+| json: tools/call result (check + dumps) | 33.6 | 33.61 |
+| json: tools/list result, 50 tools (check + dumps) | 512.93 | 513.23 |
+| mcp_types: parse a tools/call request, 2026-07-28 | 21.55 | 21.59 |
+| mcp_types: tools/call result, 2025-11-25 | 43.58 | 43.73 |
+| mcp_types: tools/call result, 2026-07-28 | 44.9 | 44.97 |
+| mcp_types: tools/list result, 50 tools, 2025-11-25 | 1171.86 | 1174.19 |
+| mcp_types: tools/list result, 50 tools, 2026-07-28 | 880.79 | 880.81 |
+
+| first call (builds the TypeAdapter) | ms |
+| --- | --- |
+| parse tools/call 2026-07-28 | 1.042 |
+| tools/call 2025-11-25 | 0.083 |
+| tools/call 2026-07-28 | 0.844 |
+| tools/list 2025-11-25 | 1.655 |
+| tools/list 2026-07-28 | 0.803 |
+
+## Part 5: maintenance
+
+| package | releases (2 years) | median gap days | first cp313 wheels (aarch64 / x86_64) | first cp314 wheels (aarch64 / x86_64) | cp314 wheels after the first upload, last 12 releases × 2 arches (abi3 counts) |
+| --- | --- | --- | --- | --- | --- |
+| cffi | 3 | 164.5 | 1.17.0 2024-08-06 / 1.17.0 2024-08-06 | 2.0.0 2025-09-08 / 2.0.0 2025-09-08 | max 0.02 h; 18 of 24 release×arch without a cp314 wheel |
+| cryptography | 26 | 16.0 | 3.1 2020-08-27 / 2.2 2018-03-19 | 3.1 2020-08-27 / 2.2 2018-03-19 | max 0.01 h; 0 of 24 release×arch without a cp314 wheel |
+| pydantic-core | 48 | 8.0 | 2.20.0 2024-06-25 / 2.20.0 2024-06-25 | 2.35.0 2025-06-11 / 2.35.0 2025-06-11 | max 0.05 h; 1 of 24 release×arch without a cp314 wheel |
+| rpds-py | 17 | 33.0 | 0.1.0 2023-03-04 / 0.1.0 2023-03-04 | 0.1.0 2023-03-04 / 0.1.0 2023-03-04 | max 0.04 h; 6 of 24 release×arch without a cp314 wheel |
+
+| package (pure Python) | releases (2 years) | median gap days |
+| --- | --- | --- |
+| annotated-types | 1 | None |
+| anyio | 14 | 52.0 |
+| attrs | 6 | 46.0 |
+| click | 13 | 52.5 |
+| h11 | 2 | 0.0 |
+| httpcore2 | 23 | 6.0 |
+| httpx2 | 23 | 6.0 |
+| idna | 10 | 10.0 |
+| jsonschema | 5 | 41.5 |
+| jsonschema-specifications | 2 | 138.0 |
+| mcp | 63 | 7.0 |
+| mcp-types | 8 | 25.0 |
+| opentelemetry-api | 26 | 23.0 |
+| pycparser | 5 | 73.5 |
+| pydantic | 40 | 7.0 |
+| pyjwt | 8 | 41.0 |
+| python-multipart | 17 | 13.5 |
+| referencing | 4 | 8.0 |
+| sse-starlette | 40 | 12.0 |
+| starlette | 39 | 7.0 |
+| truststore | 4 | 172.0 |
+| typing-extensions | 7 | 42.0 |
+| typing-inspection | 11 | 5.5 |
+| uvicorn | 32 | 11.0 |
+
+pydantic-core, last releases:
+
+| version | first upload | cp314 aarch64 | cp314 x86_64 | cp315 aarch64 |
+| --- | --- | --- | --- | --- |
+| 2.46.3 | 2026-04-20T14:40:37 | 2026-04-20T14:41:49 | 2026-04-20T14:41:40 | — |
+| 2.46.4 | 2026-05-06T13:36:51 | 2026-05-06T13:37:39 | 2026-05-06T13:39:31 | — |
+| 2.47.0 | 2026-05-22T13:17:22 | 2026-05-22T13:19:15 | 2026-05-22T13:20:21 | — |
+| 2.48.0 | 2026-08-06T14:21:51 | 2026-08-06T14:23:45 | 2026-08-06T14:23:54 | 2026-08-06T14:25:01 |
+| 2.46.5 | 2026-08-28T09:57:35 | 2026-08-28T09:59:20 | 2026-08-28T09:59:29 | — |
+| 2.49.0 | 2026-09-09T21:25:29 | 2026-09-09T21:27:27 | 2026-09-09T21:27:36 | 2026-09-09T21:28:43 |
+| 2.50.0 | 2026-10-08T14:25:49 | 2026-10-08T14:27:43 | 2026-10-08T14:27:52 | 2026-10-08T14:28:56 |
+| 2.50.1 | 2026-10-11T18:31:38 | 2026-10-11T18:33:10 | 2026-10-11T18:33:17 | 2026-10-11T18:34:07 |
+| 2.50.2 | 2026-10-29T16:31:28 | 2026-10-29T16:33:02 | 2026-10-29T16:33:08 | 2026-10-29T16:33:47 |
+| 2.50.3 | 2026-11-04T21:37:57 | 2026-11-04T21:39:40 | — | — |
+| 2.50.4 | 2026-11-05T09:11:15 | 2026-11-05T09:13:00 | 2026-11-05T09:13:07 | 2026-11-05T09:13:59 |
+| 2.50.5 | 2026-11-19T12:53:19 | 2026-11-19T12:54:52 | 2026-11-19T12:54:58 | 2026-11-19T12:55:35 |
+
+### Ubuntu's pydantic with mcp-types
+
+| id | result |
+| --- | --- |
+| ubuntu_compat.venv | created |
+| ubuntu_compat.install | installed pydantic==2.12.5, pydantic-core==2.41.5, typing-extensions==4.15.0, annotated-types==0.7.0, typing-inspection==0.4.2 |
+| ubuntu_compat.wheel_tree | installed |
+| ubuntu_compat.compat.mcp_types_clone | pydantic 2.12.5, core 2.41.5, typing-extensions 4.15.0: 253 adapters built, 12/12 checks, 0 failures, 0 warnings |
+| ubuntu_compat.bench.mcp_types_clone | ran |
+| ubuntu_compat.standin.mcp_types_clone | three answers, all valid |
+| ubuntu_compat.compat.mcp_types_pypi | pydantic 2.12.5, core 2.41.5, typing-extensions 4.15.0: 253 adapters built, 12/12 checks, 0 failures, 0 warnings |
+| ubuntu_compat.bench.mcp_types_pypi | ran |
+| ubuntu_compat.standin.mcp_types_pypi | three answers, all valid |
+| compat.latest_pydantic.mcp_types_clone | pydantic 2.14.4: 12/12 checks, 0 failures, 0 warnings |
+
+
+**Per message, host venv, Ubuntu's versions from PyPI, mcp_types from the clone** (pydantic 2.12.5)
+
+| operation | best µs | median µs |
+| --- | --- | --- |
+| json: parse a tools/call request (loads + check) | 5.69 | 5.7 |
+| json: tools/call result (check + dumps) | 33.62 | 33.72 |
+| json: tools/list result, 50 tools (check + dumps) | 513.4 | 521.08 |
+| mcp_types: parse a tools/call request, 2026-07-28 | 21.59 | 21.61 |
+| mcp_types: tools/call result, 2025-11-25 | 43.35 | 43.41 |
+| mcp_types: tools/call result, 2026-07-28 | 44.55 | 44.59 |
+| mcp_types: tools/list result, 50 tools, 2025-11-25 | 1162.26 | 1165.41 |
+| mcp_types: tools/list result, 50 tools, 2026-07-28 | 871.01 | 871.72 |
+
+
+**Per message, host venv, Ubuntu's versions from PyPI, mcp_types from the pypi** (pydantic 2.12.5)
+
+| operation | best µs | median µs |
+| --- | --- | --- |
+| json: parse a tools/call request (loads + check) | 5.72 | 5.72 |
+| json: tools/call result (check + dumps) | 33.6 | 33.61 |
+| json: tools/list result, 50 tools (check + dumps) | 512.93 | 513.23 |
+| mcp_types: parse a tools/call request, 2026-07-28 | 21.55 | 21.59 |
+| mcp_types: tools/call result, 2025-11-25 | 43.58 | 43.73 |
+| mcp_types: tools/call result, 2026-07-28 | 44.9 | 44.97 |
+| mcp_types: tools/list result, 50 tools, 2025-11-25 | 1171.86 | 1174.19 |
+| mcp_types: tools/list result, 50 tools, 2026-07-28 | 880.79 | 880.81 |
+
+
+### Minimum Python of each package
+
+| package | version | Requires-Python | sets |
+| --- | --- | --- | --- |
+| annotated-types | 0.7.0 | >=3.8 | host.ubuntu |
+| annotated-types | 0.8.0 | >=3.10 | flatpak.sdk, flatpak.types, host.sdk, host.types |
+| anyio | 4.16.0 | >=3.10 | flatpak.sdk, host.sdk |
+| attrs | 26.1.0 | >=3.9 | flatpak.sdk, host.sdk |
+| cffi | 2.1.1 | >=3.10 | flatpak.sdk, host.sdk |
+| click | 8.5.1 | >=3.10 | flatpak.sdk, host.sdk |
+| cryptography | 50.0.2 | >=3.9, !=3.9.0, !=3.9.1 | flatpak.sdk, host.sdk |
+| h11 | 0.16.0 | >=3.8 | flatpak.sdk, host.sdk |
+| httpcore2 | 2.16.2 | >=3.11 | flatpak.sdk, host.sdk |
+| httpx2 | 2.16.2 | >=3.11 | flatpak.sdk, host.sdk |
+| idna | 3.20 | >=3.9 | flatpak.sdk, host.sdk |
+| jsonschema | 4.26.0 | >=3.10 | flatpak.sdk, host.sdk |
+| jsonschema-specifications | 2025.9.1 | >=3.9 | flatpak.sdk, host.sdk |
+| mcp | 2.3.0 | >=3.10 | flatpak.sdk, host.sdk |
+| mcp-types | 2.3.0 | >=3.10 | flatpak.sdk, flatpak.types, host.sdk, host.types |
+| opentelemetry-api | 1.45.2 | >=3.10 | flatpak.sdk, host.sdk |
+| pycparser | 3.12 | >=3.11 | flatpak.sdk, host.sdk |
+| pydantic | 2.12.5 | >=3.9 | host.ubuntu |
+| pydantic | 2.14.4 | >=3.10 | flatpak.sdk, flatpak.types, host.sdk, host.types |
+| pydantic-core | 2.41.5 | >=3.9 | host.ubuntu |
+| pydantic-core | 2.50.5 | >=3.10 | flatpak.sdk, flatpak.types, host.sdk, host.types |
+| pyjwt | 2.15.1 | >=3.9 | flatpak.sdk, host.sdk |
+| python-multipart | 0.0.34 | >=3.11 | flatpak.sdk, host.sdk |
+| referencing | 0.37.0 | >=3.10 | flatpak.sdk, host.sdk |
+| rpds-py | 2026.6.3 | >=3.11 | flatpak.sdk, host.sdk |
+| sse-starlette | 3.7.1 | >=3.11 | flatpak.sdk, host.sdk |
+| starlette | 1.10.0 | >=3.11 | flatpak.sdk, host.sdk |
+| truststore | 0.10.5 | >= 3.10 | flatpak.sdk, host.sdk |
+| typing-extensions | 4.15.0 | >=3.9 | host.ubuntu |
+| typing-extensions | 4.16.0 | >=3.9 | flatpak.sdk, flatpak.types, host.sdk, host.types |
+| typing-inspection | 0.4.2 | >=3.9 | host.ubuntu |
+| typing-inspection | 0.4.5 | >=3.10 | flatpak.sdk, flatpak.types, host.sdk, host.types |
+| uvicorn | 0.54.0 | >=3.10 | flatpak.sdk, host.sdk |
+
+## Clean-up
+
+| id | result |
+| --- | --- |
+| scratch.size | 327.5 MB on disk, 10929 files |
+| scratch.removed | removed |
+

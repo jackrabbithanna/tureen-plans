@@ -261,7 +261,7 @@ On Wayland the portal route is RemoteDesktop for input, which from version 2 off
 
 ## Build or reuse
 
-An agent loop with file and command tools has been built many times. Before writing another, the question is whether an existing one can be used, forked, or learned from. This is a decision for the whole project, not only this plan: an agent framework brings its own loop, tools, model providers, sessions and events, which are the layers every plan here shares. It is listed with the other [shared decisions](architecture.md#agent-engine-build-or-reuse), and what the provisional answer commits Tureen to is worked through in [Decisions: Agent engine, build or reuse](decisions/agent-engine-build-or-reuse.md).
+An agent loop with file and command tools has been built many times. Before writing another, the question is whether an existing one can be used, forked, or learned from. This is a decision for the whole project, not only this plan: an agent framework brings its own loop, tools, model providers, sessions and events, which are the layers every plan here shares. It is listed with the other [shared decisions](architecture.md#agent-engine-build-or-reuse), and was **decided on 2026-11-27: Tureen builds its own**. What that commits Tureen to is worked through in [Decisions: Agent engine, build or reuse](decisions/agent-engine-build-or-reuse.md).
 
 ### What was looked at
 
@@ -310,15 +310,15 @@ The layers a framework would replace are the ones Tureen is built around. The la
 | **5. An outside agent as an optional engine** | Native stays the default. A run can be handed to an agent the user has installed. For Pi that is `pi --mode rpc`. More generally it is ACP, the protocol goose and OpenHands use to drive Claude Code, Codex, Pi and others, and which carries the outside agent's permission requests back to the host. | A capable agent for those who want it, at no cost to those who don't. Can be added at any time. Over ACP, one integration covers many agents, and approvals can be shown in Tureen. | A second engine with different rules: Tureen's limits and tools don't apply inside it, and it uses its own models and keys. Its tool calls are reported, not run by Tureen. The stable transport is a process Tureen starts, which suits this use exactly. See [Engine protocol](architecture.md#engine-protocol). |
 | **6. Embed an agent as the engine** | Pi (with Node.js) or Tau is shipped with Tureen and every agent run goes through it. | The quickest route to a strong agent. | Hosts configured twice. Approval added from outside. The agent would not share the Conductor loop, so "one engine" is lost. |
 
-Provisional: **option 1, moving to 2 where a piece is worth taking**, with **5** open for later. The reasoning is in the fit table: what a framework replaces is what Tureen already does and must keep doing its own way, and what a framework is better at can be learned from its design. Tureen's task also differs from a coding agent's: its loop must run decisions, image generation and collection searches as first-class steps, under approval, shown in a GTK timeline and reachable over MCP.
+**Decided on 2026-11-27: option 1.** Options 3, 4 and 6 are closed. Option 2, borrowing a single piece, is judged piece by piece as each is built, and option 5 is wanted as well, beside the native engine (B6, answered yes on 2026-11-27; when it is built is not set). The reasoning is in the fit table: what a framework replaces is what Tureen already does and must keep doing its own way, and what a framework is better at can be learned from its design. Tureen's task also differs from a coding agent's: its loop must run decisions, image generation and collection searches as first-class steps, under approval, shown in a GTK timeline and reachable over MCP.
 
-Before this is settled:
+The readings behind it:
 
 - Tau's source has now been read. Its core loop is about 1,200 lines and readable; around it are 46,000 lines of coding agent in which the vendor's own features (policy sealing, PII, a reviewer model) are mixed. It has no step limit, loses a steering message that arrives while tools run, and its tolerant edit rewrites the whole file. This strengthens option 1 over 3 and 4.
 - Tau's licence can't be relied on for borrowing code: MIT is declared, but no licence text or copyright notice has ever been in the repository. Option 2 would draw on aider (Apache-2.0) and Newelle (GPL-3.0-or-later, the same as Tureen) before Tau.
 - Codex and goose have now been read. Both engines are Rust and can't be built on; their designs are the most mature seen, and are drawn on throughout this plan.
 - OpenHands' engine has been read. It is Python and MIT, with a blocking loop, but large and built on litellm, pydantic and asyncio libraries; see [Agent engine](architecture.md#agent-engine-build-or-reuse). On option 5 it is a caution: it drives outside agents over ACP in their permission-bypassing modes and answers every permission request by choosing the first option offered. Tureen would show those requests as approval cards instead.
-- Still to do: read Pi's own code and licence, and the ACP specification.
+- Not done, and no longer needed for this decision: reading Pi's own code and licence (E5).
 
 ## Flatpak options
 
@@ -406,4 +406,4 @@ Phase 1 needs steps 1, 2 and 4 of the [build order](architecture.md#build-order)
 - **Landlock beneath "ask by rule".** Apply it to every uncontained command as a seat belt, or keep the modes simple? It doesn't contain (D9), so it can't reduce what is asked. See C37.
 - **The Flatpak's commands.** A workspace inside Tureen's data folder, folders granted with `flatpak override --filesystem=`, or both? Is git shipped in the Flatpak? See [CF7](decisions/containment-and-flatpak.md#cf7-what-the-flatpak-offers-for-commands).
 - **Other systems.** Containment is measured on Ubuntu 26.04 only. Which other distributions are checked before it is relied on, and is a snap of Tureen among them?
-- **Which Flatpak option, and which [build or reuse](#build-or-reuse) option.** See [Containment and the Flatpak](decisions/containment-and-flatpak.md) and [Agent engine, build or reuse](decisions/agent-engine-build-or-reuse.md).
+- **Which Flatpak option.** [Build or reuse](#build-or-reuse) is decided: build. See [Containment and the Flatpak](decisions/containment-and-flatpak.md) and [Agent engine, build or reuse](decisions/agent-engine-build-or-reuse.md).

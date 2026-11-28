@@ -149,13 +149,14 @@ This belongs to [Containment and the Flatpak](containment-and-flatpak.md) as muc
 | A sandboxed command reaches every socket in the runtime folder unless `/run` is hidden. | [D2 results](../experiments/d2/results.md) |
 | Tureen's `AppContext` already builds without GTK. | The source; [Runtime](../architecture.md#runtime) |
 | Instances of the Flatpak share a folder for a socket, a lock file there detects a stale one, and a server started on demand outlives the client that started it. | [D10 results](../experiments/d10/results.md) |
+| Importing the runtime (`tureen.app_context`) without Gtk takes 0.3 s natively and 0.5 s in the Flatpak on a Raspberry Pi 5. If the daemon parses MCP with `mcp-types`, that is about 0.44 s and 0.6 s more (C54). `flatpak run` alone costs about 145 ms. Opening the database and providers was not measured. | [D4 results](../experiments/d4/results.md) |
 
 | Missing | Id |
 | --- | --- |
 | Start-up time of a client attaching to a running daemon, and of one that has to start it first. | D5 |
 | Whether the keyring can be read with no desktop session, by the daemon. | D6 |
 | What a session-less shell has: a runtime folder, a user systemd instance. | PM5; D11 |
-| How long importing and opening the engine takes today with no GTK. | Part of D5 |
+| How long opening the engine takes today with no GTK (the import was measured in D4). | Part of D5 |
 | What `flatpak kill`, an update and logout do to a running daemon. | PM7; D12 |
 
 ## Still open

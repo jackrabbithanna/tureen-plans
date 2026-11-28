@@ -1,6 +1,6 @@
 # Decision: agent engine, build or reuse
 
-Opened on 2026-11-27. **Open, and the nearest of the decisions to settled.** Listed as A3 in [Open questions](../open-questions-before-development.md), with E5. The summary is in [the overview](../architecture.md#agent-engine-build-or-reuse); the comparison of Pi and Tau, the layer-by-layer fit and the six options are in [OS agent: Build or reuse](../os-agent-computer-tools-use.md#build-or-reuse). This page gathers them and works out what the provisional answer commits Tureen to. The other pages are listed in [Decisions](README.md).
+Opened on 2026-11-27. **Decided on 2026-11-27: Tureen builds its own agent engine.** Listed as A3 in [Open questions](../open-questions-before-development.md), with E5. The summary is in [the overview](../architecture.md#agent-engine-build-or-reuse); the comparison of Pi and Tau, the layer-by-layer fit and the six options are in [OS agent: Build or reuse](../os-agent-computer-tools-use.md#build-or-reuse). This page holds the decision, what it commits Tureen to, and what is still open inside it. The other pages are listed in [Decisions](README.md).
 
 **One project.** An agent framework would replace the Tools, Policy and Runs layers that every plan shares, so this is decided for all of them.
 
@@ -12,19 +12,30 @@ Does Tureen write its own agent loop, tools, approval and events, or does it dep
 
 Whose loop runs a recipe or a prompt, whose file and command tools the OS agent has, whose registry outside tools join, whose tools the MCP server offers, what `tureen run` starts, and whose events become notifications. Every other page in this folder assumes the answer.
 
-## Where it stands
+## The decision
 
-Six options: native; native with borrowed code; depend on a framework; fork one; an outside agent as an optional engine; embed one as the engine. The provisional answer is **native, moving to borrowed code where a piece is worth taking, with an outside agent as an optional engine left open for later.** The reason is in the [fit table](../os-agent-computer-tools-use.md#how-well-each-layer-fits): what a framework would replace (providers, tools, approval, events, storage) is what Tureen is built around, and what a framework is better at (edit behaviour, output handling, long runs, prompts) is small in code and can be learned.
+**Decided on 2026-11-27: build our own.** The loop, the tools, approval, events and storage are Tureen's own code, on Tureen's own provider layer. No agent framework is depended on, forked or embedded.
+
+Of the six options (native; native with borrowed code; depend on a framework; fork one; an outside agent as an optional engine; embed one as the engine):
+
+| Option | After the decision |
+| --- | --- |
+| 1. Native | **Chosen.** |
+| 3. Depend on a framework; 4. fork one; 6. embed one as the engine | **Closed.** |
+| 2. Borrowing single pieces of code | Not part of what was decided. It does not change whose engine it is, so it is left to be judged piece by piece as each is built ([AE2](#ae2-what-might-be-borrowed-and-from-whom)). **My reading of the decision, not yet discussed.** |
+| 5. An outside agent as an optional engine | **Wanted: B6 was answered yes on 2026-11-27.** A second kind of run beside Tureen's engine, not instead of it ([AE3](#ae3-the-outside-agent-is-a-separate-question)). When it is built is not set. |
+
+The reason is in the [fit table](../os-agent-computer-tools-use.md#how-well-each-layer-fits): what a framework would replace (providers, tools, approval, events, storage) is what Tureen is built around, and what a framework is better at (edit behaviour, output handling, long runs, prompts) is small in code and can be learned.
 
 Since that was written, each reading has pointed the same way: Tau's source (a sound small loop inside a large product, no usable licence text), Codex and goose (Rust, so designs only), OpenHands' engine (Python and MIT, but about 160,000 lines on litellm, pydantic and Python 3.12), and the D1 measurement (the edit and tool-calling behaviour a framework would bring is small and now measured).
 
 ## The decision in parts
 
-A first analysis, not yet discussed. See [what is new and what is not](README.md#what-a-page-holds).
+A first analysis, not yet discussed, written before the decision. See [what is new and what is not](README.md#what-a-page-holds).
 
 ### AE1. What "native" means writing
 
-The provisional answer is a promise to write and keep these. Listing them makes the size visible, and shows where the learning comes from.
+The decision is a promise to write and keep these. Listing them makes the size visible, and shows where the learning comes from.
 
 | Piece | Where the design comes from | In the plans at |
 | --- | --- | --- |
@@ -49,7 +60,7 @@ Nothing on the list is large on its own. The plans' own warning applies to the l
 
 ### AE2. What might be borrowed, and from whom
 
-Option 2 is "borrow where a piece is worth it". By licence, as recorded in [Reference projects](../references.md#what-was-read):
+Option 2 is "borrow where a piece is worth it". It was not settled with the decision, and need not be until a piece is being written. By licence, as recorded in [Reference projects](../references.md#what-was-read):
 
 | Project | Licence | Language | Can code be taken into GPL-3.0-or-later |
 | --- | --- | --- | --- |
@@ -67,11 +78,11 @@ Two practical matters if anything is borrowed: where third-party notices are kep
 
 ### AE3. The outside agent is a separate question
 
-Option 5, handing a run to an agent the user has installed, does not compete with the native engine. It is a second kind of run with different rules: its own models and keys, its own tools, and tool calls that are reported to Tureen, not run by it. It is weighed with ACP in [Engine interface and protocol](engine-interface-and-protocol.md#ep8-acps-two-roles), as B6. Closing this decision does not close that one.
+Option 5, handing a run to an agent the user has installed, does not compete with the native engine. It is a second kind of run with different rules: its own models and keys, its own tools, and tool calls that are reported to Tureen, not run by it. It is weighed with ACP in [Engine interface and protocol](engine-interface-and-protocol.md#ep8-acps-two-roles), as B6, which was answered yes on 2026-11-27: Tureen should be able to drive outside agents. What that asks of the design is listed there.
 
 ### AE4. What would reopen it
 
-A decision this basic should say what would change it. Suggestions:
+A decision this basic should say what would change it. Suggestions, **proposed**:
 
 - A small Python engine appears that is properly licensed, built for threads or easily bridged, and lets a host supply its own model providers, approval and event storage. None of the projects read is that.
 - Pi's code and licence turn out to allow more than its documentation suggested (E5).
@@ -88,19 +99,23 @@ A decision this basic should say what would change it. Suggestions:
 
 | Missing | Id |
 | --- | --- |
-| Pi's own code and licence. | E5 |
+| Pi's own code and licence. Nothing rests on it now; it matters only to borrowing and to B6. | E5 |
 | A piece-by-piece look at what is worth borrowing. | AE2; no id yet |
 
-## What would settle it
+## Still open
 
-Little is left. E5 is the one outstanding reading, and nothing rests on it unless Pi turns out to be very different from its documentation. The decision could be closed as "native" now, with borrowing decided piece by piece as each piece is built.
+Nothing here reopens the decision.
 
-## Steps to a decision
+1. Whether the list in [AE1](#ae1-what-native-means-writing) is the whole commitment.
+2. Borrowing, piece by piece ([AE2](#ae2-what-might-be-borrowed-and-from-whom)): which pieces, and where third-party notices are kept.
+3. The conditions that would reopen the decision ([AE4](#ae4-what-would-reopen-it)).
+4. When outside agents over ACP are built (B6 is answered yes; the timing is not set).
 
-1. Go through AE1 and agree that the list is the commitment.
-2. Read Pi's repository for its licence and anything Tau's port left out (E5), or decide it is not needed.
-3. Agree the conditions in AE4.
-4. Close A3: record the answer in the overview's [ground rules](../architecture.md#ground-rules) and in [Open questions](../open-questions-before-development.md).
+## Next steps
+
+1. Go through AE1 when the loop is designed in detail.
+2. Look at borrowing only when a piece on AE2's list is about to be written.
+3. Read Pi's repository (E5), and settle whether ACP's Python library works without asyncio (E4), before the outside-agent run is designed.
 
 ## Related
 

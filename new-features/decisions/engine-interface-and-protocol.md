@@ -187,13 +187,26 @@ Unchanged in substance, and nearer than before. With the events AG-UI's and the 
 | Way in or out | What it gives | What it now costs |
 | --- | --- | --- |
 | ACP, in: an editor drives Tureen | Tureen's models and tools inside Zed or a JetBrains editor. | A translating frontend. The option kinds are already ACP's. |
-| ACP, out: Tureen drives an outside agent | Claude Code, Codex, goose or Pi as an optional engine ([option 5](../os-agent-computer-tools-use.md#options)). | Nothing in the engine protocol. |
+| ACP, out: Tureen drives an outside agent | Claude Code, Codex, goose or Pi as an optional engine ([option 5](../os-agent-computer-tools-use.md#options)). **Wanted: B6 was answered yes for this on 2026-11-27.** | Nothing in the engine protocol: one more `kind` of run. The cost is elsewhere, below. |
 | A2A, in: another program hands Tureen a piece of work | A run as a task, on the HTTP listener ([EP10](#ep10-a2a-the-agent2agent-protocol)). | The run calls are already A2A's operations; the stream is cut down to status and artifacts. |
 | A2A, out: Tureen delegates to an agent | A fourth tool source. | As before. |
 | AG-UI, out: an agent built on a framework, in a tab | Much like a provider ([EP11](#ep11-ag-ui-the-agentuser-interaction-protocol)). | Its events are already what the timeline reads. |
 | AG-UI, in: another application shows Tureen's runs | The weakest case. | The events are already AG-UI's; the application would have to accept that Tureen holds the history. |
 
-All are B6, B7, B16 and B17: later, if at all. None blocks the engine's own protocol. E4 (whether ACP's Python library works without asyncio) matters only when one is built.
+All are B6, B7, B16 and B17. **One is now wanted:** Tureen driving an outside agent (B6, answered yes on 2026-11-27). The rest are later, if at all, the editor half of B6 among them. None blocks the engine's own protocol. E4 (whether ACP's Python library works without asyncio) now matters for the one that is wanted.
+
+**What driving an outside agent asks of the design.** A first analysis, not yet discussed. It is a second kind of run with different rules, never a replacement for Tureen's engine ([Agent engine](agent-engine-build-or-reuse.md#ae3-the-outside-agent-is-a-separate-question)).
+
+| Matter | What follows |
+| --- | --- |
+| The adapter | An ACP client: start the agent as a child process, prompt it, read its updates, answer its permission requests. Its updates are translated into AG-UI events, so every frontend works unchanged. Small, and it reuses the framing module. |
+| A rule to hold from now on | **No native layer may assume that every tool call in a log was run by Tureen.** An outside agent's calls are reported, not made. The specification already marks a call's origin for the engine's own searches; an outside agent's calls take a third value. **Proposed.** |
+| Policy | Allowed models, step and cost limits, command rules and the sandbox profile do not reach inside. Tureen can contain only the whole agent process. The UI must say so plainly. |
+| Models, keys, cost | The agent's own. Token counts and cost are whatever it reports. |
+| Approvals | ACP asks in the middle of a stream and waits in memory. It is shown as an ordinary card, never answered automatically (OpenHands' practice of choosing the first option is the caution). But a waiting outside run does not survive a daemon restart, since the agent process dies with it. |
+| History | Tureen stores the events it saw. Resuming depends on whether that agent can load a session. |
+| The Flatpak | A host-installed agent is not visible in the sandbox; this needs host access there. With [Containment and the Flatpak](containment-and-flatpak.md). |
+| Moving targets | ACP version 2 is a preview, and each agent implements ACP a little differently. A test burden for each agent, not for the protocol. |
 
 ### EP9. What is left for D-Bus
 
@@ -460,7 +473,7 @@ Answered on 2026-11-27, with the specification's other questions: pausing is a c
 2. Done in it: nine walks by hand (each interaction type, an approval, a late joiner, a restart, two frontends answering). All held; three need a choice of Tureen's own, now open questions.
 3. Done on 2026-11-27: the specification's fourteen open questions gone through. Left: the lines marked **proposed** on this page and in it.
 4. Look again when A2A 1.1 is released, and when ACP version 2 is final.
-5. Decide B6, B7, B16 and B17 whenever wanted: which ways in and out, and in what order.
+5. B6 is answered yes for driving outside agents; when it is built is not set. Decide the rest of B6, and B7, B16 and B17, whenever wanted.
 
 ## Related
 
