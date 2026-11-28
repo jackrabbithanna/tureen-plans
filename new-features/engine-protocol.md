@@ -1,6 +1,6 @@
 # Engine protocol: specification
 
-**Draft 2, 2026-11-27.** This is the written form of the protocol decided in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md). It says what the daemon and its clients send each other. Nothing here is built. The first draft's open questions were gone through the same day; the answers are in [Open questions](#open-questions) and worked into the text. Lines still marked **proposed** have not been discussed.
+**Draft 2, 2026-11-27.** This is the written form of the protocol decided in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md). It says what the daemon and its clients send each other. Nothing here is built. The first draft's open questions were gone through the same day; the answers are in [Open questions](#open-questions) and worked into the text. Two amendments followed from the [storage schema](storage-schema.md), also that day: nothing in the event log is bytes, and a message sent to a working run is logged as a `user` text message. Lines still marked **proposed** have not been discussed.
 
 Jump to: [Sources](#sources) · [The picture](#the-picture) · [Transport](#transport) · [The outside view](#the-outside-view-a-run-as-an-a2a-task) · [Sending](#sending-start-steer-answer) · [The inside view](#the-inside-view-ag-ui-events) · [Approvals and questions](#approvals-and-questions) · [Tureen's own calls](#tureens-own-calls) · [Walk-throughs](#walk-throughs) · [Divergence register](#divergence-register) · [Checking](#checking) · [Open questions](#open-questions)
 
@@ -200,11 +200,11 @@ The last four are terminal. A terminal run takes no further message (`Unsupporte
 
 ### Bytes
 
-Decided on 2026-11-27: **an artifact's id and a call to fetch it.** Image and file bytes do not ride in the event stream.
+Decided on 2026-11-27: **an artifact's id and a call to fetch it.** Image and file bytes do not ride in the event stream, and none are kept in the event log: the daemon keeps them as files in its data folder ([Storage schema](storage-schema.md#artifacts)).
 
 - Wherever an event or a part refers to stored bytes, it is a `url` of the form `tureen:artifact/<artifactId>`. **Tureen.**
 - `artifacts/read` returns an artifact's bytes over the socket, as base64, in pieces for a large one (`offset`, `length`). **Tureen**; the parameters are **proposed**.
-- A large attachment goes the same way in the other direction: `artifacts/write` stores it and returns an id, and the request that uses it names it by `url`. Small ones may stay `raw` in the request. Where "large" begins is **proposed** as 256 KiB.
+- A large attachment goes the same way in the other direction: `artifacts/write` stores it and returns an id, and the request that uses it names it by `url`. A small one may be sent `raw` in the request, to save a call; the daemon stores it as an artifact on arrival, and from then on it is a `url` like any other (amended on 2026-11-27: before, a small one stayed inline in the echoed request). Where "large" begins is **proposed** as 256 KiB.
 - No file path is given to a client. A path means something different to a native command attached to the Flatpak's daemon, nothing to a contained command, and nothing across machines.
 - On the outside view, `GetTask` returns an image artifact's part as the same `url`, not as `raw`. A plain A2A client must then know one call of Tureen's to get the bytes; that is the cost.
 
@@ -257,13 +257,16 @@ The request record, **Tureen**. The fields are today's, from `ComposerInput`, `R
 Rules:
 
 - Tools in a record are AG-UI's `Tool`: `name`, `description`, `parameters` (a JSON Schema). **AG-UI.** Today's pasted definitions are in the OpenAI form and are converted on the way in.
-- A file or image is a part. Small ones are `raw`; a large one is stored first and named by `url` ([Bytes](#bytes)).
+- A file or image is a part. A small one may be sent `raw`; a large one is stored first and named by `url`. Either way the daemon echoes it as a `url` ([Bytes](#bytes)).
 - A record the daemon can't accept is refused with `InvalidParamsError` and no task is made. A request that is well formed but not allowed makes a task in `TASK_STATE_REJECTED`, so that the refusal is on record.
+- A run whose messages replace earlier ones names them in its record, so that which messages are current can be rebuilt from the log ([decided on 2026-11-27](decisions/re-architecture-scope.md#ra3-what-happens-to-stored-messages)). A retried turn of a conversation is the first use; regenerating and editing would be later ones. The field is **proposed** as `supersedes`, a list of message ids.
 - The settings a run used are kept with it: the daemon echoes the record on the first event ([below](#the-request-echoed)).
 
 ### Sending to a working run
 
 A message with the `taskId` of a run in `TASK_STATE_WORKING` is steering: more for the agent to take into account. The daemon accepts it or refuses it on its own; a refusal is the JSON-RPC error of that one call, changes nothing in the run and is told to nobody else. **A2A**; the refusal rule is **A2A 1.1**'s for a stream error.
+
+When the engine takes the message into account, it writes it into the stretch as a text message with the role `user`: `TEXT_MESSAGE_START`, the text, `TEXT_MESSAGE_END` (decided on 2026-11-27). So the log shows what the user said and where in the work it took effect, and any AG-UI reader draws it. When it arrived is on the outside view, where it raises `generation`. **AG-UI**: a streamed text message may have the role `user`. A message the engine never takes up, because the run ended first, is not in the event log; it stays on the outside view only.
 
 A2A 1.1 also has `SendLiveMessage` for this. On the branch read it has a JSON-RPC name, but no entry in the JSON-RPC binding, so it is not used ([register](#divergence-register), 7). Its rule for duplex transports may fit the socket; to look again on release.
 
@@ -361,7 +364,7 @@ All from **AG-UI**, with its fields. Tureen uses the start, content and end form
 | `RUN_FINISHED` | A stretch closes without failing. `outcome` is always present, never left to its default. `usage` is present when a provider reported any. |
 | `RUN_ERROR` | A stretch fails. Everything still open is ended by it. |
 | `STEP_STARTED`, `STEP_FINISHED` | One per step of an agent loop or a recipe, and one per turn of a model-to-model conversation. |
-| `TEXT_MESSAGE_START`, `_CONTENT`, `_END` | A model's reply. `_CONTENT` carries an increment to append. |
+| `TEXT_MESSAGE_START`, `_CONTENT`, `_END` | A model's reply. `_CONTENT` carries an increment to append. With the role `user`: a message sent to the working run, at the point the engine took it into account. |
 | `REASONING_START`, `REASONING_MESSAGE_START`, `_CONTENT`, `_END`, `REASONING_END` | A model's thinking, where the host gives it. |
 | `REASONING_ENCRYPTED_VALUE` | Provider material Tureen keeps and returns unread. |
 | `TOOL_CALL_START`, `_ARGS`, `_END` | A tool call. Today's providers give a call whole, at the end of the reply, so `_ARGS` comes once with all the arguments. |
@@ -416,7 +419,7 @@ A request's parts are A2A's and an event's are AG-UI's. The conversion is fixed:
 | A2A part | AG-UI content part |
 | --- | --- |
 | `text` | `{"type": "text", "text": …}` |
-| `raw` with an image, audio, video or other `mediaType` | `image`, `audio`, `video` or `document`, with `source` `{"type": "data", "value": …, "mimeType": …}`. Only for what was sent small; stored bytes are a `url` ([Bytes](#bytes)). |
+| `raw` with an image, audio, video or other `mediaType` | `image`, `audio`, `video` or `document`, with `source` `{"type": "url", "value": "tureen:artifact/<id>"}`: the daemon stores the bytes on arrival and no event carries them ([Bytes](#bytes)). AG-UI's `data` source is not used. |
 | `url` | The same four, with `source` `{"type": "url", "value": …}` |
 | `data` | No equivalent. Carried as text holding the JSON, or kept out of `messages` when it is an answer and not content. |
 
@@ -783,6 +786,13 @@ The first draft had fourteen. They were gone through on 2026-11-27. Those marked
 | Q11 (C50) | Should `--json` be able to print the envelope? | **Bare events only, for now.** An option can be added later without breaking anything. The run's id is printed apart from the events. | [The envelope](#the-envelope) |
 | Q12 | Knowledge retrieval before a chat turn. | **A tool call,** marked as the engine's. | [Events Tureen emits](#events-tureen-emits) |
 | Q14 | ACP's option fields. | Checked against goose's ACP client: `optionId`, `name`, `kind`. Not against ACP's own schema. | [The answers permitted](#the-answers-permitted) |
+
+Two more came from the [storage schema](storage-schema.md#open-questions) and amended this page:
+
+| | Question | Decided on 2026-11-27 | Where |
+| --- | --- | --- | --- |
+| S5 | May a small attachment stay inline in the echoed request? | **No.** Nothing in the log is bytes; every attachment is an artifact. | [Bytes](#bytes) |
+| S7 | How a message sent to a working run appears among the events. | **A text message with the role `user`.** | [Sending to a working run](#sending-to-a-working-run) |
 
 ### Still open
 

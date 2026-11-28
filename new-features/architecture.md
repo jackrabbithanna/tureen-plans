@@ -106,7 +106,7 @@ There is no Preferences dialog, no GSettings schema and no settings table. Every
 | Agent folders, shell rules | OS agent |
 | Default host and model for commands | command line, quick ask |
 
-Where they are kept is an [open decision](#settings-storage). Secrets stay in libsecret under the existing `CredentialStore`, whichever is chosen.
+Where they are kept was decided on 2026-11-27: [in the database, as tables](#settings-storage). Secrets stay in libsecret under the existing `CredentialStore`.
 
 Newelle, the app most like Tureen, has a large settings system. A second reading of it gave these, for the store and the Preferences dialog ([Reference projects](references.md)):
 
@@ -215,7 +215,7 @@ Each frontend is a reader of that stream:
 | `tureen ... --json` | one AG-UI event per line on stdout |
 | MCP server | `notifications/progress`, then the `tools/call` result |
 | GNOME | notifications for a stretch that ends in an interrupt, and for a run that reaches a terminal state |
-| Storage | rows in `conductor_runs` and `conductor_steps` |
+| Storage | the run's row and its numbered events, in tables shared by every interaction type ([Storage schema](storage-schema.md)) |
 
 How a frontend follows a run, including one it joined late or lost touch with. The design follows OpenHands and Codex; the numbering rule is A2A's, from its version 1.1. The exact form is in the [specification](engine-protocol.md#the-inside-view-ag-ui-events):
 
@@ -426,9 +426,9 @@ Worked through further in [Decisions: Agent engine, build or reuse](decisions/ag
 
 The two similar apps read are a caution about the alternatives: Newelle keeps every structured list as a JSON string in a GSettings key, 128 keys in all, with API keys among them in plain text; Alpaca keeps structured items as SQLite rows with a JSON column, which is closer to this table. Newelle's settings code also shows the cost of the JSON-string approach: every change rewrites a whole list, and two writers can lose each other's change.
 
-Provisional: the table, with import and export of the MCP server list as JSON.
+**Decided on 2026-11-27: the database, as tables.** A key and value table for single values is in the [storage schema](storage-schema.md#settings). Still proposed: a table of its own for each list and each kind of rule, and import and export of the MCP server list as JSON.
 
-Worked through further in [Decisions: Settings storage](decisions/settings-storage.md).
+The decision, and what is still open inside it, is in [Decisions: Settings storage](decisions/settings-storage.md).
 
 ### MCP SDK or own JSON-RPC
 
@@ -490,13 +490,13 @@ The new features are not added beside the existing app; the existing app moves o
 | `ChatController`, `ComparisonController`, `ModelConversationController`, `DecisionController` and `ImageController` each call back into their view through `GLib.idle_add`, each with its own callback shape | one engine interface; each interaction type is a run kind with the same events |
 | A view builds the request from its widgets (`ComposerInput`, draft controllers) | a view fills a plain request record; the engine validates and runs it |
 | Part of the orchestration is in widgets (`widgets/comparison_view.py`, `model_manager.py`, `host_manager.py`, `TureenWindow.is_model_busy`) | all of it in the engine; widgets only display and collect input |
-| Each tab type persists its own way through its store, all of them writing `messages` | runs are stored one way: a run's event log is the record, and `messages` is built from it (decided on 2026-11-27); the per-type stores hold only what is particular to the type |
+| Each tab type persists its own way through its store, all of them writing `messages` | runs are stored one way: a run's event log is the record, and `messages` is built from it (decided on 2026-11-27); the per-type run tables go entirely, replaced by one runs table, the event log and artifacts; drafts and session settings stay |
 | Tool calling is a manual playground | the playground remains as a mode; real execution uses the shared registry and policy |
 | Settings exist only per chat | a global settings store, with per-session overrides |
 
 What this buys: every interaction type works from the command line, over MCP and as a Conductor tool with no adapter code, because the tab and the tool are the same run. The engine can be moved into another process without touching a view. And the test suite can drive every feature through one interface without widgets.
 
-It is a large change to working code, so it is done one interaction type at a time, each behind the existing tests, starting with decisions and images, whose `prepare` and controller split is already closest to this shape. **Decided on 2026-11-27: all of it goes first.** Every existing interaction type moves onto the engine in the initial re-architecture, before any new feature is built. The storage is decided with it: the event log is the record, and old sessions are not migrated: the new store starts fresh. What is still open inside that is in [Decisions: Re-architecture scope](decisions/re-architecture-scope.md).
+It is a large change to working code, so it is done one interaction type at a time, each behind the existing tests, in the order decision, image, comparison, model-to-model conversation, chat (decided on 2026-11-27). Decisions and images come first because their `prepare` and controller split is already closest to this shape, and chat last because it is the hardest and the most used. The result is released as a major version upgrade, with a warning that earlier sessions are not carried over. **Decided on 2026-11-27: all of it goes first.** Every existing interaction type moves onto the engine in the initial re-architecture, before any new feature is built. The storage is decided with it: the event log is the record, and old sessions are not migrated: the new store starts fresh. What is still open inside that is in [Decisions: Re-architecture scope](decisions/re-architecture-scope.md).
 
 Smaller items that several features need:
 
@@ -551,9 +551,9 @@ The order follows what depends on what, not what is quickest. Step 1 is the larg
 
 ## Open questions
 
-- Two of the six decisions above: settings storage and the Flatpak. The agent engine is decided (build), and so is MCP (own code). The process model and the engine protocol are decided; what is still open inside each is listed on its page ([process model](decisions/process-model.md#still-open), [engine protocol](decisions/engine-interface-and-protocol.md#still-open)). Each has a working page under [Decisions](decisions/README.md).
+- One of the six decisions above: the Flatpak. Settings storage is decided (the database, as tables), the agent engine is decided (build), and so is MCP (own code). The process model and the engine protocol are decided; what is still open inside each is listed on its page ([process model](decisions/process-model.md#still-open), [engine protocol](decisions/engine-interface-and-protocol.md#still-open)). Each has a working page under [Decisions](decisions/README.md).
 - ACP as a client for outside agents is wanted (B6, answered yes on 2026-11-27); when is not set. ACP as a translating frontend, so that an editor drives Tureen: yes or no? And when: it is still moving (version 2 is a preview). With the engine protocol composed from these three, each is now a thin translation. The same two questions for A2A, and for AG-UI, where the way out (an agent built on a framework, shown in a tab) has the better case. See [Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep8-acps-two-roles).
-- Inside the re-architecture, whose scope is decided (every interaction type first) and whose storage is decided (the event log is the record, `messages` is derived from it; C58): what editing and regenerating become on a log that only appends, what starting fresh covers besides sessions, and the order among the five types. Old sessions are not migrated (decided on 2026-11-27). See [Re-architecture scope](decisions/re-architecture-scope.md#still-open).
+- Inside the re-architecture, whose scope is decided (every interaction type first) and whose storage is decided (the event log is the record, `messages` is derived from it; C58): and the new schema, which has a first draft in [Storage schema](storage-schema.md). Decided on 2026-11-27: the old session rows are deleted at the upgrade; the schema is whatever is best for the re-architected app, with the per-type run tables gone, shared tables named `runs`, `run_events` and `artifacts`, a lean derived `messages`, and tabs replaying the log; the re-architected version is released as a major version upgrade, with a warning to users; the order is decision, image, comparison, model-to-model conversation, chat; old sessions are not migrated, while hosts, collections and keys are kept; deleting a session removes its log; the derived table marks which messages are current, so a retry, and later a regeneration or an edit, is a new run that supersedes. See [Re-architecture scope](decisions/re-architecture-scope.md#still-open).
 - Does anything in use today need a version newer than GNOME 50 provides?
 - One section for all runs, or Conductor and Agent apart? This and the three questions below are worked through in [Sections, names and where tools run](decisions/sections-names-and-tools.md).
 - Should chat tabs be able to run tools for real (Tureen, MCP and OS tools) beside the manual playground, or do tools only run in Conductor and Agent tabs?

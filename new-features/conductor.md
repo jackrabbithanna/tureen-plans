@@ -221,7 +221,7 @@ A new schema version after 16, the current one, following `decision_store.py` / 
 
 Drafts use the existing `drafts.py` machinery.
 
-Two open decisions bear on these tables. If every interaction type becomes a run, they are the run tables for the whole app and their names should not say "conductor"; and whether agent runs share the `conductor` kind is undecided. See [Decisions: Re-architecture scope](decisions/re-architecture-scope.md#ra3-what-happens-to-stored-messages) and [Sections, names and where tools run](decisions/sections-names-and-tools.md#ui1-what-can-wait-and-what-must-not-be-assumed).
+These tables were designed before the re-architecture was decided, and are superseded in part. Decided on 2026-11-27: every interaction type is a run stored one way, so the run tables are shared by the whole app, the event log is the record, and the schema is designed fresh; they are named `runs`, `run_events` and `artifacts`, and a first design is in [Storage schema](storage-schema.md). Whether agent runs share the `conductor` kind is still undecided. See [Decisions: Re-architecture scope](decisions/re-architecture-scope.md#ra3-what-happens-to-stored-messages) and [Sections, names and where tools run](decisions/sections-names-and-tools.md#ui1-what-can-wait-and-what-must-not-be-assumed).
 
 ### UI
 

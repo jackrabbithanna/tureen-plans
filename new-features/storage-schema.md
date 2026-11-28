@@ -1,0 +1,406 @@
+# Storage schema for the re-architected app
+
+**Draft 2, 2026-11-27.** This is the design of the database that the [re-architecture](decisions/re-architecture-scope.md) starts from. Nothing here is built. The first draft's ten open questions were gone through the same day; the answers are in [Open questions](#open-questions) and worked into the text. Lines still marked **proposed** have not been discussed.
+
+Jump to: [What is decided](#what-is-decided) · [The picture](#the-picture) · [Tables](#tables) · [How it is written](#how-it-is-written) · [How it is read](#how-it-is-read) · [The upgrade](#the-upgrade) · [Checking](#checking) · [Open questions](#open-questions)
+
+## What is decided
+
+All on 2026-11-27, in [Re-architecture scope](decisions/re-architecture-scope.md#ra3-what-happens-to-stored-messages) (C58). This page designs within them.
+
+| Decided | |
+| --- | --- |
+| The record | A run's numbered event log. `messages` is derived from it. |
+| The schema | Whatever is best for the re-architected app; not adapted from today's tables. |
+| Shared tables | `runs`, `run_events`, `artifacts`. |
+| The per-type run tables | Gone: `decision_runs`, `image_runs`, `model_conversation_runs`, `model_conversation_attempts`, `comparison_targets`, `message_images`. |
+| `messages` | Lean: what search, export and a model's context need. A tab replays the log. |
+| Run order | An ordinal for each run in its session. |
+| Guarantees | The engine's to keep, as the only writer, with partial indexes behind the important ones. |
+| Current messages | The derived table marks which messages are current; a run may supersede earlier ones. |
+| Deleting a session | Removes its log, derived rows, artifacts and search entries. |
+| Old sessions | Not migrated. Their rows, and old drafts, are deleted at the upgrade. Hosts, collections and keys are kept. The upgrade's backup file is kept, and the warning says so. |
+| Bytes | Stored as artifacts and fetched by id ([specification](engine-protocol.md#bytes)). **Kept as files in the data folder,** not in the database. Nothing in the event log is bytes. |
+| One run at a time | A session has at most one unfinished run, and the database enforces it. |
+| The table's name | `sessions`, replacing `chats`. |
+| Settings | In the database, as tables ([Settings storage](decisions/settings-storage.md), A5). |
+
+## The picture
+
+One database, `tureen.db`, as today: SQLite in WAL mode, versioned by `PRAGMA user_version`, upgraded by the list of migrations in `src/database.py`. Beside it, new, a folder of artifact files. The daemon is the only writer of both ([process model](decisions/process-model.md)). The search provider reads the database read-only.
+
+```
+sessions ──< runs ──< run_events      the record of what happened inside a run
+              │  └──< run_changes     the record of what changed, seen from outside
+              ├──< artifacts ·· a file each, in the data folder
+              └──< messages ──< message_artifacts      derived
+sessions ──< drafts ──< draft_artifacts                not history
+title_search, message_search                           derived
+settings                                               not history
+```
+
+| Kind of table | Tables | Rule |
+| --- | --- | --- |
+| **Record** | `sessions`, `runs`, `run_events`, `run_changes`, `artifacts` and their files | The truth. Appended to; a row is not rewritten once its run has moved on. |
+| **Derived** | `messages`, `message_artifacts`, `title_search`, `message_search`, and the summary columns of `runs` | Can be dropped and rebuilt from the record. Never read to decide what happened. |
+| **Not history** | `drafts`, `draft_artifacts`, `settings` | Unsent input, and settings. Never logged. |
+| **Unchanged** | `hosts`, the knowledge and collection tables, the vector tables | Outside this design. |
+
+Conventions, kept from today: ids are text (UUIDs); times are seconds as `REAL`; structured values are JSON in `TEXT`; foreign keys are on, and deleting a parent deletes its children.
+
+## Tables
+
+The SQL below was loaded into SQLite 3.46 and exercised when each draft was written ([Checking](#checking)).
+
+### `sessions`
+
+Replaces `chats`. The id is the protocol's `contextId` and `threadId`.
+
+```sql
+CREATE TABLE sessions(
+    id TEXT PRIMARY KEY,
+    kind TEXT NOT NULL,
+    title TEXT NOT NULL,
+    is_pinned INTEGER NOT NULL DEFAULT 0,
+    settings TEXT NOT NULL DEFAULT '{}',
+    created_at REAL NOT NULL,
+    updated_at REAL NOT NULL);
+CREATE INDEX sessions_recent ON sessions(is_pinned DESC, updated_at DESC, id);
+```
+
+Decided on 2026-11-27: the table is `sessions`. "Session" is the word in the plans, the protocol and the interface, and the table holds more than chats.
+
+- `kind` is which section of the sidebar the session belongs to, as `chats.kind` is today. A run has a kind of its own; whether the two can differ is with [Sections, names and where tools run](decisions/sections-names-and-tools.md).
+- `settings` is the defaults for the session's next request: target, system prompt, options. It replaces `model`, `system_prompt`, `host_id` and `options`. It is not a record of any past request; each run keeps its own. It is the session's layer of [settings](#settings); its shape is settled with the layering rule there.
+- Renaming, pinning and changing settings are ordinary updates. They are not events.
+
+### `runs`
+
+One row for each run: the A2A task.
+
+```sql
+CREATE TABLE runs(
+    id TEXT PRIMARY KEY,
+    session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+    ordinal INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    state TEXT NOT NULL,
+    status_message TEXT,
+    generation INTEGER NOT NULL DEFAULT 1,
+    last_sequence INTEGER NOT NULL DEFAULT 0,
+    request TEXT NOT NULL,
+    usage TEXT,
+    created_at REAL NOT NULL,
+    updated_at REAL NOT NULL,
+    finished_at REAL,
+    UNIQUE(session_id, ordinal));
+CREATE UNIQUE INDEX runs_one_open ON runs(session_id)
+    WHERE state IN ('TASK_STATE_SUBMITTED','TASK_STATE_WORKING',
+                    'TASK_STATE_INPUT_REQUIRED','TASK_STATE_AUTH_REQUIRED');
+CREATE INDEX runs_by_state ON runs(state, created_at DESC);
+```
+
+| Column | Holds | Record or derived |
+| --- | --- | --- |
+| `ordinal` | The run's place in its session, from 1. Replaces `position`. | Record |
+| `kind` | `chat`, `comparison`, `conversation`, `decision`, `image`; later `agent`, `recipe`, `tool`. | Record |
+| `state` | A2A's state, spelled as on the wire. No mapping to maintain. | Record |
+| `status_message` | Why the run is waiting, for a person: A2A's `status.message`, as JSON. | Record |
+| `generation` | A2A's counter. | Record |
+| `last_sequence` | The number of the run's last stored event. | Derived |
+| `request` | The request record the run started from, as JSON. A copy of what the first event echoes, kept here so that a list of runs can show what was asked without reading the log. | Derived |
+| `usage` | Token counts and cost, added up from the run's closing events, as JSON. For lists. | Derived |
+
+Two guarantees are in the indexes:
+
+- **A run's place is unique in its session** (`UNIQUE(session_id, ordinal)`).
+- **A session has at most one run that is not finished** (`runs_one_open`). Decided on 2026-11-27. This replaces the old rule of one running attempt in a conversation, and widens it to every type. A second request to a session with a run in progress is steering for that run, or is refused. A comparison is one run with several models in it, so it is not affected. A session's history is a straight line.
+
+`runs_by_state` serves A2A's `ListTasks` by state, and the daemon's check at start for runs it died in.
+
+### `run_events`
+
+The log. One row for each stored AG-UI event.
+
+```sql
+CREATE TABLE run_events(
+    session_id TEXT NOT NULL,
+    ordinal INTEGER NOT NULL,
+    sequence INTEGER NOT NULL,
+    stretch_id TEXT NOT NULL,
+    type TEXT NOT NULL,
+    at REAL NOT NULL,
+    event TEXT NOT NULL,
+    content TEXT,
+    PRIMARY KEY(session_id, ordinal, sequence),
+    FOREIGN KEY(session_id, ordinal) REFERENCES runs(session_id, ordinal) ON DELETE CASCADE
+) WITHOUT ROWID;
+```
+
+**The key was changed after [D13](experiments/d13/results.md); decided on 2026-11-27.** The first draft keyed the log by run id and sequence. Run ids are random, so a session's runs lay scattered across the table, and reading a session from a cold SD card took six to seven times what today's `messages` takes. Keyed by the session and the run's place in it, a session's log lies together and reads three to five times faster. A run is still found by its id: `runs` gives its session and ordinal.
+
+| Column | Holds |
+| --- | --- |
+| `session_id`, `ordinal` | Which run: its session and its place there, as on `runs`. |
+| `sequence` | The event's number in the run, from 1, rising by exactly 1. |
+| `stretch_id` | AG-UI's `runId`. Needed because `RUN_ERROR` carries no ids. |
+| `type` | The event's type, copied out of it so that rows can be found without parsing JSON. |
+| `event` | The AG-UI event, exactly as it was checked against the schema and sent. |
+| `content` | Only on a start event (`TEXT_MESSAGE_START`, `REASONING_MESSAGE_START`, `TOOL_CALL_START`): the pieces that followed it, joined. |
+
+**Where the text itself is kept.** AG-UI's content events are passing: they have no number and are not stored one by one ([specification](engine-protocol.md#numbering-sequence)). But a message's end event carries no text, so the text has to be kept somewhere. It is kept in `content`, on the row of the start event it follows. While a message is being written, the daemon adds to that one value about once a second, and at the end event (decided on 2026-11-27), so that a crash loses at most the last second of text. Once the end event is stored, the value is not touched again. This is the one place a row of the log changes after it is written.
+
+On replay, a start event that has `content` is followed by one passing content event built from it. That is exactly what the specification promises a late joiner.
+
+**A message sent to a working run** is in the log as what it is: a text message with the role `user`, written when the engine takes it into account (decided on 2026-11-27; [specification](engine-protocol.md#sending-to-a-working-run)). Its text is in `content` like any other message's. When it arrived is in `run_changes`.
+
+The primary key serves every read of the log. A run after a number is `WHERE session_id = ? AND ordinal = ? AND sequence > ?`, and a whole session in order is `WHERE session_id = ?`; each is a single range scan.
+
+### `run_changes`
+
+The outside view's own history: one row each time `generation` rises.
+
+```sql
+CREATE TABLE run_changes(
+    run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+    generation INTEGER NOT NULL,
+    at REAL NOT NULL,
+    change TEXT NOT NULL,
+    PRIMARY KEY(run_id, generation)) WITHOUT ROWID;
+```
+
+`change` is the A2A update as it was sent on `SubscribeToTask`: a status update, an artifact update, or a message a client sent. It exists because that stream is built from the first version ([C53](open-questions-before-development.md)) and must continue after a `generation`, and because a message sent to a run is an A2A fact that an AG-UI event does not always record. It is small: a chat turn adds four or five rows.
+
+### `artifacts`
+
+Everything that is bytes: generated images, attached images and files, a draft's images, a decision's answers, a final text kept under a handle.
+
+```sql
+CREATE TABLE artifacts(
+    id TEXT PRIMARY KEY,
+    session_id TEXT REFERENCES sessions(id) ON DELETE CASCADE,
+    run_id TEXT REFERENCES runs(id) ON DELETE CASCADE,
+    name TEXT,
+    media_type TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    sha256 TEXT NOT NULL,
+    created_at REAL NOT NULL);
+CREATE INDEX artifacts_by_run ON artifacts(run_id);
+CREATE INDEX artifacts_by_session ON artifacts(session_id);
+```
+
+- `id` is what `tureen:artifact/<id>` names. `name` is the handle a person and a model see (`image#1`, `text#2`); an attachment has none.
+- `run_id` is empty for something not yet used by a run: a draft's image, or what a client stored with `artifacts/write` ahead of its request. It is filled in when a run takes it.
+- `sha256` is the digest of the file's bytes, so that a damaged or swapped file can be told. **Proposed.**
+
+**The bytes are files** (decided on 2026-11-27, against this page's first leaning). The row is in the database; the bytes are one file for each artifact in the data folder, **proposed** as `artifacts/<first two characters of the id>/<id>`, readable by the user only. The database stays small and a large image is not a large write to its log.
+
+A file and its row are written apart, so a crash can come between them. Decided on 2026-11-27: **the file first, then the row, and strays are swept.**
+
+| Step | Rule |
+| --- | --- |
+| Storing | The file is written under its id and synced. Then the row is inserted, in the transaction with the event that names it. |
+| After a crash | At worst there is a file with no row. A row never names a missing file. |
+| The sweep | When the daemon starts, it removes files that have no row. It also removes rows, with their files, that no run and no draft has taken within a time (**proposed:** a day). |
+| Deleting a session or a draft | The engine notes the artifact ids, deletes the rows, then removes the files. A crash in between leaves strays for the sweep. |
+
+What follows from files:
+
+- **A copy of the database is no longer a copy of everything.** The upgrade's backup, and anyone's own backup of `tureen.db`, hold no images. The folder has to be copied too.
+- **An image is no longer written in one transaction with its event.** The order above is what stands in for that.
+- No client is given a path. Bytes still travel only by `artifacts/read` and `artifacts/write`, so a contained command, the Flatpak and a native command attached to the Flatpak's daemon are unaffected. The data folder is already hidden from contained commands ([D8](experiments/d8/results.md)).
+- **Nothing in the log holds bytes** (decided on 2026-11-27). An image a client sends small, inside its request, is stored as an artifact on arrival, and the echoed request names it by `url`. The [specification](engine-protocol.md#bytes) is amended to match.
+
+### `messages` and `message_artifacts`
+
+Derived, and lean.
+
+```sql
+CREATE TABLE messages(
+    uid TEXT PRIMARY KEY,
+    session_id TEXT NOT NULL REFERENCES sessions(id) ON DELETE CASCADE,
+    run_id TEXT NOT NULL REFERENCES runs(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    is_current INTEGER NOT NULL DEFAULT 1,
+    role TEXT NOT NULL,
+    name TEXT,
+    content TEXT NOT NULL DEFAULT '',
+    tool_calls TEXT,
+    tool_call_id TEXT);
+CREATE UNIQUE INDEX messages_current ON messages(session_id, position) WHERE is_current;
+CREATE INDEX messages_by_run ON messages(run_id);
+CREATE TABLE message_artifacts(
+    message_uid TEXT NOT NULL REFERENCES messages(uid) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    artifact_id TEXT NOT NULL REFERENCES artifacts(id) ON DELETE CASCADE,
+    PRIMARY KEY(message_uid, position)) WITHOUT ROWID;
+```
+
+- `uid` is AG-UI's `messageId`.
+- `position` is the message's place in the conversation. **One current message at each place** (`messages_current`) replaces the old rule of one completed attempt for a turn. A run that supersedes a message clears `is_current` on the old one and puts its own at the same place. The log keeps both.
+- What is left out, on purpose: thinking, token counts, timings, log probabilities, the request as sent. A tab gets those from the log.
+- `message_artifacts` is the images and files of a message, in order, so that a model's context can be built without the log.
+
+Used by: building what is sent to a model (current messages of the session, in order); search; export; the sidebar's preview.
+
+### Search
+
+```sql
+CREATE VIRTUAL TABLE title_search USING fts5(session_id UNINDEXED, title, tokenize='unicode61');
+CREATE VIRTUAL TABLE message_search USING fts5(session_id UNINDEXED, message_uid UNINDEXED, content, tokenize='unicode61');
+```
+
+As today, with `chat_id` renamed. Only current messages are indexed. The engine keeps them in step in the same transaction that changes `messages` or a title.
+
+### Drafts
+
+```sql
+CREATE TABLE drafts(
+    id TEXT PRIMARY KEY,
+    mode TEXT NOT NULL,
+    session_id TEXT REFERENCES sessions(id) ON DELETE CASCADE,
+    text TEXT NOT NULL,
+    settings TEXT NOT NULL,
+    targets TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    updated_at REAL NOT NULL);
+CREATE TABLE draft_artifacts(
+    draft_id TEXT NOT NULL REFERENCES drafts(id) ON DELETE CASCADE,
+    position INTEGER NOT NULL,
+    artifact_id TEXT NOT NULL REFERENCES artifacts(id) ON DELETE CASCADE,
+    PRIMARY KEY(draft_id, position)) WITHOUT ROWID;
+```
+
+`drafts` keeps today's shape, with `chat_id` renamed. Decided on 2026-11-27: **a draft's images are artifacts with no run,** stored when they are added, and `draft_images` goes. Sending the draft hands the same artifacts to the run, with nothing copied, in the transaction that creates the run and consumes the draft. Discarding a draft removes its artifacts.
+
+### Settings
+
+Decided on 2026-11-27 ([A5](decisions/settings-storage.md)): **settings are kept in the database, as tables.** The first of them is here, for single values:
+
+```sql
+CREATE TABLE settings(
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at REAL NOT NULL) WITHOUT ROWID;
+```
+
+`value` is JSON. This holds a default model, a port, a limit, a switch. It is created by the same migration, empty.
+
+Lists the user edits a record at a time (MCP servers, roles, agent folders) and rules that pile up (remembered approvals, command prefixes, allowed models) do not fit one JSON value: two writers lose each other's change. **Proposed,** from [SS1](decisions/settings-storage.md#ss1-one-table-or-several): each is a table of its own, a row for each record, designed with the feature that owns it. Recipes and a Conductor tab's settings are designed with [Conductor](conductor.md#storage). Secrets stay in the keyring.
+
+## How it is written
+
+One rule: **an event and everything it implies are one transaction.** The daemon checks the event against AG-UI's schema, then in one transaction:
+
+1. inserts the row in `run_events` with the next `sequence`, and sets `runs.last_sequence`;
+2. if the event changes what A2A can see, raises `runs.generation`, updates `state`, and inserts the row in `run_changes`;
+3. updates what is derived: `messages`, search, `runs.usage`;
+
+and only after it commits, sends the event to subscribers. So a reader never sees an event that is not stored, and the derived tables never lag the log.
+
+| When | What is written |
+| --- | --- |
+| A request is accepted | `runs` (state submitted, the next `ordinal`), `run_changes`, the draft consumed and its artifacts given to the run, other attachments stored as artifacts. |
+| A stretch opens | `RUN_STARTED` in `run_events`; state working; the user's message in `messages`. |
+| A reply is written | Its start event; then `content` on that row, about once a second; its end event, with the row in `messages` and in search. |
+| A tool call and its result | Their events; `tool_calls` on the assistant's row in `messages`, and a row for the result. |
+| An image or a decision's answer | The file; then its `artifacts` row with the result event that names it. |
+| A message arrives for a working run | `run_changes` at once. When the engine takes it into account: a `user` text message in `run_events`, and its row in `messages`. |
+| A stretch closes | The closing event; `state`, `generation`, `usage`, `finished_at` if terminal. |
+| A run supersedes messages | `is_current` cleared on the old rows and their search entries removed, in the transaction that adds the new ones. |
+| A session is deleted | The `sessions` row; the other rows follow by cascade. The engine removes the search entries, and then the artifact files. |
+
+The busy timeout and the two-process write test in the overview's [list](architecture.md#re-architecting-the-existing-app) still stand, for the search provider reading while the daemon writes.
+
+## How it is read
+
+| Reader | Reads |
+| --- | --- |
+| A tab opening a session | `runs` of the session by `ordinal`, and the session's `run_events` in one scan, through the same reader as a live stream. |
+| A frontend that lost touch | `run_events` after its last `sequence`, then the live feed. |
+| The sidebar | `sessions` by the recent index; search through the two FTS tables. |
+| A model's context | Current `messages` of the session by `position`, with `message_artifacts`. |
+| A list of runs (the decision and image tabs, `ListTasks`) | `runs`: `request`, `state`, `usage`, times. Results from `artifacts`. |
+| `SubscribeToTask` | `run_changes` after a `generation`. |
+| Export | `messages`, or the log for a full export. |
+| The daemon on starting | `runs` not finished and in the working state: each is closed with `RUN_ERROR`, as the [specification](engine-protocol.md#9-the-daemon-restarts-while-a-run-waits) says. |
+
+How long a long session takes to open by replay was not known when this was designed. Text is stored joined, so a reply is three rows however long it is; a session of a few hundred turns is a few thousand rows. Measured on 2026-11-27, on a Raspberry Pi with the database on an SD card ([D13](experiments/d13/results.md)), with the key as it is now:
+
+| Session | From the card, nothing cached | File in memory | Today's `messages` shape, from the card |
+| --- | --- | --- | --- |
+| 100 turns | 0.06 to 0.11 s | 3 to 6 ms | 0.04 to 0.09 s |
+| 500 turns | 0.28 to 0.49 s | 14 to 28 ms | 0.18 to 0.40 s |
+| 2,000 turns | 1.0 to 1.9 s | 55 to 112 ms | 0.6 to 1.5 s |
+
+So replay costs 1.2 to 1.9 times a read of today's table, for a log that holds more. On that evidence no derived table for tabs is added. Drawing the session was not measured.
+
+## The upgrade
+
+One migration, the next schema version after today's 16. It is the one the major version carries.
+
+1. The existing upgrade step copies the database to a backup file first, as it does before every upgrade (`_prepare_upgrade` in `src/database.py`).
+2. In one transaction: drop `messages`, `message_images`, `chats`, `drafts`, `draft_images`, `comparison_targets`, `decision_runs`, `image_runs`, `model_conversation_runs`, `model_conversation_attempts`, `title_search` and `message_search`; create the tables above; set the version.
+3. Outside the transaction, `VACUUM`, to give back the space the old images took, and create the artifacts folder.
+
+`hosts`, the knowledge and collection tables and the vector tables are not touched. Keys stay in the keyring.
+
+Decided on 2026-11-27:
+
+- **The backup is kept, and the warning says so.** It is the upgrade's safety net, and it holds the old sessions. The warning names the file and where it is, so that someone who wants an old conversation back by hand can find it, and someone who wants the old data gone can remove it.
+- **Old drafts go too.** They are unsent input to sessions that no longer exist.
+
+A later upgrade's backup copies the database only, as now. It would hold no artifact files. That matters only for a migration that changes the files, and none is planned.
+
+A database from a newer version is refused, as now. An older version of Tureen opening the new database is refused by the same check, which is what the warning is for.
+
+## Checking
+
+- **Rebuild equals the record.** A routine rebuilds every derived table and column from `run_events`, `run_changes` and `artifacts`. A test runs each interaction type, rebuilds, and compares with what was written as it went. This is what makes "derived" true and not a hope.
+- **The guarantees.** Tests that a second open run in a session, a second current message at a place, and a repeated `sequence` are refused by the database itself.
+- **Deletion.** A test that deleting a session leaves no row anywhere that names it, the search tables included, and no file.
+- **Files in step.** A test that stops the daemon between writing a file and its row, and between deleting rows and files, and checks that the sweep leaves no stray and no row without a file.
+- **This page.** The SQL above was loaded into an in-memory SQLite 3.46 database, for both drafts. Checked there: the two partial unique indexes refuse what they should and allow the next run and a superseding message; reading the log after a number, and a whole session's log, use the primary key; deleting a session empties every table below it, through the two-column foreign key of `run_events` too, `draft_artifacts` included; a setting is stored and replaced. The FTS tables were loaded but not exercised. The upgrade steps and the file rules have not been run at all.
+- **Replay speed.** [D13](experiments/d13/results.md).
+
+## Open questions
+
+The first draft had ten. They were gone through on 2026-11-27, with two more that followed from S1.
+
+### Answered
+
+| | Question | Decided on 2026-11-27 | Where |
+| --- | --- | --- | --- |
+| S1 | Bytes in the database, or as files? | **Files in the data folder.** This went against the draft's leaning. | [`artifacts`](#artifacts) |
+| S1a | How a file and its row are kept in step. | **File first, then row; strays are swept.** | [`artifacts`](#artifacts) |
+| S1b | Draft images. | **Artifacts with no run.** `draft_images` goes. | [Drafts](#drafts) |
+| S2 | At most one unfinished run in a session, enforced by the database. | **Yes.** | [`runs`](#runs) |
+| S3 | The upgrade's backup file, which holds the old sessions. | **Kept, and the warning says so.** | [The upgrade](#the-upgrade) |
+| S4 | Old drafts dropped with old sessions. | **Yes.** | [The upgrade](#the-upgrade) |
+| S5 | No bytes in the log; every attachment an artifact. | **Yes.** The specification is amended. | [`artifacts`](#artifacts) |
+| S6 | Is opening a long session by replay fast enough? | **Measured now,** as D13. With the first draft's key, no; with the log keyed by session, near enough. | [How it is read](#how-it-is-read) |
+| S7 | How a message sent to a working run appears in the log. | **A text message with the role `user`.** | [`run_events`](#run_events) |
+| S8 | How often `content` is written while a reply streams. | **About once a second, and at the end.** | [`run_events`](#run_events) |
+| S9 | `sessions`, not `chats`. | **Yes.** | [`sessions`](#sessions) |
+| S15 | The log keyed by session, ordinal and sequence, as D13 suggests. | **Yes.** | [`run_events`](#run_events) |
+| S10 | Where settings live. | **In the database, as tables.** This closes A5. | [Settings](#settings) |
+
+### Still open
+
+| | Question | Leaning |
+| --- | --- | --- |
+| S11 | The artifact folder's layout, the `sha256` column, and how long an artifact nobody took is kept before the sweep removes it. | As written: two characters of the id as a sub-folder; a digest; a day. |
+| S12 | Lists and rules among the settings as tables of their own, one for each kind. | Yes, each designed with its feature. |
+| S13 | Whether backing up Tureen's data is something the app helps with, now that the database alone is not everything. | Say so in the documentation; nothing more for now. |
+| S14 | What D13 leaves unmeasured: drawing a replayed session in GTK. | When the first tab is moved. |
+| S16 | The log takes about 2.2 times its text on disk in a table of this kind (D13). A larger page size, or text kept apart from the event, might do better; neither was tried. | Leave it, and measure if the database grows large in use. |
+| S17 | A tab showing the end of a long session first and reading back as the user scrolls, which the new key makes one short scan. | Later, if drawing proves slow. |
+
+## Related
+
+- [Re-architecture scope](decisions/re-architecture-scope.md): the decisions this page designs within.
+- [Engine protocol: specification](engine-protocol.md): what an event, a run and an artifact are.
+- [Process model](decisions/process-model.md): one writer.
+- [Settings storage](decisions/settings-storage.md): what the settings tables are for.
+- [D13](experiments/d13/results.md): replay measured.
+- [Conductor: Storage](conductor.md#storage): the tables as first designed, now superseded in part.

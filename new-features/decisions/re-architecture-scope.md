@@ -33,7 +33,7 @@ What follows from it:
 
 Not decided with it, and still open:
 
-- **The order among the five.** The overview says one type at a time, each behind the existing tests, starting with decisions and images. Whether chat, the hardest, goes last is tied to RA3. **Proposed, not yet discussed:** decision, image, comparison, model-to-model conversation, chat.
+- **The order among the five** (since decided). The overview says one type at a time, each behind the existing tests, starting with decisions and images. Whether chat, the hardest, goes last is tied to RA3. **Decided on 2026-11-27:** decision, image, comparison, model-to-model conversation, chat.
 - **What happens to stored messages** ([RA3](#ra3-what-happens-to-stored-messages), C58). **Decided later on 2026-11-27: the event log is the record, and `messages` is derived from it.**
 - **Releases partway** ([RA5](#ra5-releases-partway)): whether a release may go out with some types moved and some not.
 
@@ -94,15 +94,25 @@ What the decision means, and what it leaves:
 | `messages` | Kept, as a table built from the log and rebuildable from it. Search, export and history may go on reading it. The engine is its only writer. |
 | It is not only chat | Read from the source on 2026-11-27: `decision_runs`, `image_runs` and `model_conversation_runs` all join to `messages` by `uid`, and the search index (`message_search`), export and history read it. So this is the stored content of every interaction type. |
 | Existing sessions | **Not migrated; start fresh** (decided on 2026-11-27). Sessions stored before the re-architecture are not carried into the new store, so no events are invented for old turns and no session has a history that begins with a snapshot. Every session in the new store has a complete log. |
-| What starting fresh covers | Open. The decision was about sessions. **Proposed, not yet discussed:** hosts, knowledge collections and their indexes, and keys in the keyring are kept, since none of them is a session and re-indexing a collection is slow. Also open: what becomes of the old session rows (deleted, or left in the old file unread), and whether the app says so once when it is first started after the change. The rebrand to Tureen is the precedent: no migration, old data deleted. |
-| Editing and regenerating | Open. Today they update and delete rows (`store_common.py`), and a log only appends. **Proposed:** an edit or a regeneration is a new run that supersedes earlier messages in the derived table; the log keeps both. |
-| The per-type run tables | `decision_runs`, `image_runs` and `model_conversation_runs` hold what the log would now hold. Which of their columns stay as "what is particular to the type" is to be worked out type by type. |
+| What starting fresh covers | **Decided on 2026-11-27: sessions only.** Hosts, knowledge collections and their indexes, and keys in the keyring are kept. None of them is a session, and re-indexing a collection is slow. The old session rows are deleted at the upgrade (decided the same day). Still open: whether the app says so once when it is first started after the change. The rebrand to Tureen is the precedent for dropping data: no migration, old data deleted. |
+| Deleting a session | **Decided on 2026-11-27: it removes the session's log.** Append-only is a rule within a session. Deleting a session deletes its log, its derived rows, its artifacts and its search entries together. No tombstone is kept. |
+| Which messages are current | **Decided on 2026-11-27: the "current" rule, from the start.** The log keeps everything that was sent and received. The derived table marks which messages are current. A run whose messages replace earlier ones makes its own current and the earlier ones not. The request record names what it replaces, so the choice is in the log and the table can be rebuilt from it. Used first by retries in a model-to-model conversation, where several attempts at a turn exist and one is shown. Only current messages are sent to a model, and search and export read current messages only. |
+| Regenerating, editing, branching | **Decided on 2026-11-27: later features, needing no storage change.** Tureen has none of them today. Regenerating a reply and editing a past message would each be a new run that supersedes, under the rule above. Branching, where both versions stay live, is larger and is not designed now; the rule does not block it. |
+| What is not in the log | Renaming or pinning a session and changing its settings are not events of a run. They stay ordinary updates on the session. |
+| What rewrites `messages` today | Read from the source on 2026-11-27, correcting an earlier line here that said editing and regenerating rewrite rows: Tureen has neither. What exists: a reply growing as it streams (`update_message`); the whole list saved and its tail deleted (`save_messages`, a way of saving and not a feature); a mock tool result changed before it is sent; numbered attempts at a conversation's turn (`model_conversation_attempts`); an unsent attempt's empty message deleted; runs left running by a crash marked interrupted. Each maps onto the log without a new idea: nothing is logged before it is sent, and a draft is not history. |
+| The schema as a whole | **Decided on 2026-11-27: whatever schema is best for the re-architected app.** It is designed for the new store, not adapted from today's tables; starting fresh makes that possible. |
+| The per-type run tables | **Decided on 2026-11-27: they go entirely.** `decision_runs`, `image_runs`, `model_conversation_runs`, `model_conversation_attempts`, `comparison_targets` and `message_images` are replaced by one runs table, the event log, an artifacts table and the derived `messages`. Read from their schemas, every column is one of four things with a home there: what was asked (the request record, echoed on the run's first event); where the run stands (its state, error and timestamps); what came back (result events and artifacts); and the order of runs. A conversation's `next_turn` and its attempts are read from the log's steps, with the current mark saying which attempt is shown. If a list later proves slow, a derived table is added for it then, rebuildable from the log like `messages`. |
+| The derived `messages` | **Decided on 2026-11-27: lean.** It holds what search, export and a model's context need: role, text, tool calls, which run, and the current mark. A tab opening a session replays the log through the same reader it uses live, so there is one way to draw a turn. |
+| Run order | **Decided on 2026-11-27:** an ordinal on the runs table, for each session. It replaces `position`, which the decision and image tabs depend on. |
+| What stays | Drafts (`drafts`, `draft_images`): unsent input is not history and is never logged. (Decided later the same day: a draft's images become artifacts with no run, and `draft_images` goes; old drafts are dropped at the upgrade.) Session settings on the session (`model`, `system_prompt`, `host_id`, `options`): the defaults for the next request, not a record of a past one; with [Settings storage](settings-storage.md). The title and message search indexes, built from the derived table. |
+| What the old tables guaranteed | Their unique indexes ensured one running attempt in a conversation, one completed attempt for a turn, and one run at a position. **Decided on 2026-11-27:** these become the engine's to keep, as the only writer, and a partial index on the runs table backs the important ones. |
+| Names | The shared tables are not called `conductor_runs` and the like, since they hold every type's runs. **Decided on 2026-11-27:** `runs`, `run_events`, `artifacts`. |
 
 **New on 2026-11-27, before the decision.** The [engine protocol](engine-interface-and-protocol.md) is decided, and the events of the log are AG-UI's. That gives the first option a known target: a stored chat turn is a `RUN_STARTED`, the messages, and a `RUN_FINISHED`, and AG-UI allows a stored stream to be compacted into snapshots, so an old chat need not be invented event by event. AG-UI also has a discipline for reading old shapes (translate, never invent, warn on loss) that is an alternative to migrating at all. Neither settles the choice.
 
 It has an id of its own in [Open questions](../open-questions-before-development.md) since the decision: C58. It bears on the work more than the choice of order does: under the first option, moving chat is a data migration as well as a code change, and is a reason to move chat last.
 
-It also bears on naming: tables for every type's runs should not be called `conductor_runs`. See [Sections, names and where tools run](sections-names-and-tools.md#ui1-what-can-wait-and-what-must-not-be-assumed).
+It also bears on naming: tables for every type's runs should not be called `conductor_runs` (the names are decided in the table above). See [Sections, names and where tools run](sections-names-and-tools.md#ui1-what-can-wait-and-what-must-not-be-assumed).
 
 ### RA4. The orders on offer
 
@@ -125,6 +135,17 @@ Moving one type at a time means the app spends a while with some types on the en
 - Is there a point where the old and new paths for the same type exist together, behind a switch? RA2's point 5 says no: a type moves and the old path goes. That keeps the code honest and makes each move larger.
 - Database migrations are one way only. If RA3's first option is chosen, a release that migrates chats can't be followed by a return to the older version. Since the decision not to migrate sessions (2026-11-27), the point is simpler: the release that starts the new store is the one after which old sessions are gone.
 
+**Decided on 2026-11-27: the re-architected version is released as a major version upgrade, with a warning to anyone who may be using Tureen.** The warning says what the upgrade does: sessions from earlier versions are not carried over, while hosts, collections and keys are.
+
+What that settles here, and what it leaves:
+
+| Matter | Standing |
+| --- | --- |
+| The release that starts the new store | A major version. Its number is not chosen; today's is 0.21.0. |
+| Telling the user | Decided: they are warned. Where is **proposed, not yet discussed**: in the release notes and the metainfo's release description, which GNOME Software shows before an update, and once in the app on its first start after the upgrade. |
+| Releases partway | **My reading, not yet discussed:** the move is still made one type at a time in development, in the decided order, but nothing of it is released until all five have moved, so the first release users see is the major one. A fix to the current version can still be released from the old code meanwhile. |
+| The old session rows | **Decided on 2026-11-27: deleted at the upgrade.** The upgrade's own backup file still holds them. Decided the same day: the backup is kept, and the warning names it and where it is ([Storage schema](../storage-schema.md#the-upgrade)). Old drafts are deleted too. |
+
 ### RA6. Work that waits on nothing
 
 The overview's list of smaller items is needed under every answer here and under every option on every other page: the busy timeout and a two-process write test, a GdkPixbuf image converter with no display, `app.` actions, one answer for "is this model busy" from `services.models`, and moving the rest of comparison out of its widget. They are listed here because they are separable, not because anything should start: the plans are still being revised, and there is no deadline.
@@ -145,19 +166,19 @@ The overview's list of smaller items is needed under every answer here and under
 
 ## Still open
 
-Nothing here reopens the decision. Answered on 2026-11-27 and no longer here: the event log is the record and `messages` is derived (C58); old sessions are not migrated.
+Nothing here reopens the decision. Answered on 2026-11-27 and no longer here: the event log is the record and `messages` is derived (C58); old sessions are not migrated; deleting a session removes its log; the derived table marks which messages are current; regenerating, editing and branching are later features; starting fresh covers sessions only, and hosts, collections and keys are kept; the order is decision, image, comparison, conversation, chat; the per-type run tables go, `messages` is lean, and runs are ordered by an ordinal in their session; the shared tables are `runs`, `run_events` and `artifacts`; the re-architected version is a major version upgrade, with a warning; the old session rows are deleted at the upgrade.
 
-1. Inside C58, now decided: what editing and regenerating become on an append-only log (proposed in [RA3](#ra3-what-happens-to-stored-messages)), and what starting fresh covers besides sessions (proposed there too).
-2. The order among the five types (proposed above).
+1. What is still open in the [storage schema](../storage-schema.md#open-questions), now at its second draft: the artifact folder's layout, and the settings tables beyond the first. Its ten questions were answered on 2026-11-27: bytes are files in the data folder; a session has one unfinished run at a time; old drafts are dropped.
+2. Drawing a replayed session in GTK, which [D13](../experiments/d13/results.md) did not measure.
 3. RA2's checklist of what "moved onto the engine" means, to be corrected against the specification.
-4. Whether a release may go out partway (RA5).
+4. Whether anything of the re-architecture is released before the major version (RA5; my reading is no), where the warning is shown, and the version's number.
 5. Where the daemon falls in the build order (C45; proposed, straight after step 1).
 
 ## Next steps
 
 1. List everything that reads and writes `messages`, and design the derived table (C58 is decided: the log is the record; old sessions are not migrated).
 2. Correct RA2's checklist, and walk a decision and a chat turn through it on paper, beside the specification's walk-throughs.
-3. Settle the order among the five.
+3. Go through what is still marked proposed in the [storage schema](../storage-schema.md).
 
 ## Related
 

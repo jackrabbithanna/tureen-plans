@@ -1,6 +1,6 @@
 # Decision: settings storage
 
-Opened on 2026-11-27. **Open.** Listed as A5 in [Open questions](../open-questions-before-development.md), with B8. The three options and the provisional answer are in [the overview](../architecture.md#settings-storage), and what the settings are for is in [Settings](../architecture.md#settings). This page is where the decision is worked through. The other pages are listed in [Decisions](README.md).
+Opened on 2026-11-27. **Decided on 2026-11-27: settings are kept in the database, as tables.** Listed as A5 in [Open questions](../open-questions-before-development.md), with B8. The three options and the provisional answer are in [the overview](../architecture.md#settings-storage), and what the settings are for is in [Settings](../architecture.md#settings). This page is where the decision was worked through; the analysis below is kept as the record, and most of its parts are still to go through. The other pages are listed in [Decisions](README.md).
 
 **One project.** Every plan that has a setting keeps it here.
 
@@ -19,7 +19,26 @@ Tureen has no global settings today: no Preferences dialog, no GSettings schema,
 | [Command line](../tureen-cli.md#conventions) | Default host and model. It must read settings with no session. |
 | All consumers | Approval rules that were remembered. |
 
-## Where it stands
+## The decision
+
+Decided on 2026-11-27, while the [storage schema](../storage-schema.md#settings) was gone through: **settings go into a table in `tureen.db`.**
+
+| | |
+| --- | --- |
+| Where | The database. One file under the existing backup and migration, open to any process, written by the daemon alone. |
+| Closed | A GSettings schema as the store. A file in `~/.config/tureen/` as the store. |
+| The first table | `settings`: a key, a JSON value, when it changed. For single values. Created, empty, by the re-architecture's migration. |
+| Secrets | In the keyring, as before. Never in the table. |
+| A session's own settings | A JSON column on the session: the defaults for its next request. |
+| A run's settings | Kept with the run, in its request record. Changing a setting does not change a run that has started. |
+
+Not decided by this, and not yet discussed:
+
+- **Lists and rules as tables of their own** ([SS1](#ss1-one-table-or-several)). Proposed: yes, each designed with the feature that owns it.
+- The layering rule (SS2), descriptors (SS4), versions of stored values (SS5), `tureen settings` and import and export (SS6).
+- Whether GSettings is used for anything at all (SS8). My reading is that the decision leaves nothing for it, but that was not said.
+
+## Where it stood
 
 Three options: a table in `tureen.db`, a GSettings schema, or a file in `~/.config/tureen/`. The provisional answer is **the table, with import and export of the MCP server list as JSON.** It is one file under the existing backup and migration, works in any process, and holds lists and nested values. Newelle's 128 GSettings keys with JSON strings inside are the caution against the second option. Secrets stay in libsecret whichever is chosen.
 
@@ -27,7 +46,7 @@ The overview also adopts four practices from Newelle (settings described as data
 
 ## The decision in parts
 
-A first analysis, not yet discussed. See [what is new and what is not](README.md#what-a-page-holds).
+A first analysis, not yet discussed, written before the decision. None of it argues against the table; SS1 to SS7 are what is left to settle inside it. See [what is new and what is not](README.md#what-a-page-holds).
 
 ### SS1. One table, or several
 
@@ -40,6 +59,8 @@ A first analysis, not yet discussed. See [what is new and what is not](README.md
 | Rules that accumulate | remembered approvals, command prefixes, allowed models | a table each, a row per rule, with when and how it was added |
 
 So the answer may be "the database, as tables", of which the key and value table is one. Is that still option one, or a refinement worth recording?
+
+2026-11-27: recorded as the decision's wording, "in the database, as tables". The key and value table is in the [storage schema](../storage-schema.md#settings). A table for each list and each kind of rule is still **proposed**.
 
 ### SS2. Layers and which wins
 
@@ -116,21 +137,27 @@ A mixed design is possible: GSettings for what is purely about the window, the d
 
 Nothing here needs measuring.
 
-## What would settle it
+## Still open
 
-An inventory. Listing every setting the plans mention, with its kind (SS1) and its layers (SS2), would show whether the table design holds or whether some awkward case argues for a file. The provisional answer is likely to survive it.
+1. A table for each list and each kind of rule (SS1): proposed, not discussed.
+2. The layering rule (SS2), and the shape of a session's settings that follows from it.
+3. Descriptors and versions (SS4, SS5).
+4. `tureen settings`, and import and export (SS6).
+5. A record of how each policy rule arrived (SS7).
+6. Whether GSettings is used for anything (SS8).
+7. B8, named settings profiles: later, if wanted.
 
-## Steps to a decision
+## Next steps
 
-1. Collect the inventory from the plans.
-2. Sort it by SS1 and agree the shape.
-3. Write the layering rule (SS2).
-4. Decide SS4 and SS5 together: descriptors and versions.
-5. Add `tureen settings` to the command line plan, or decide against it.
-6. Close A5 and revise the plans in the table above.
+1. Collect the inventory: every setting the plans mention, with its kind (SS1), its layers (SS2) and who reads it. It no longer decides where settings are kept; it decides which tables exist.
+2. Write the layering rule.
+3. Decide SS4 and SS5 together.
+4. Add `tureen settings` to the command line plan, or decide against it.
+5. Revise the plans in the table above.
 
 ## Related
 
 - [Process model](process-model.md): decided; the daemon is the one owner of the store.
+- [Storage schema](../storage-schema.md#settings): the `settings` table.
 - [Containment and the Flatpak](containment-and-flatpak.md): what the sandbox keeps read-only.
 - [MCP: SDK or own code](mcp-sdk-or-own-code.md): the server list's import and export.
