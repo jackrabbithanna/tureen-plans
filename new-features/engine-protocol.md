@@ -757,6 +757,22 @@ Holds, and it is the reason the stretch ends to ask. A daemon that died **during
 - **Tightened beyond AG-UI by the writer's checker** (`src/engine/ordering.py`): `pendingToolCallIds` equals the unanswered calls; one result for each call, after its end; an approval names a closed call with no result; a message id and a stretch id are used once.
 - **Parts:** a `url` part with no media type, or `raw` bytes that are not image, audio or video, become `document`; `filename` goes to the AG-UI part's `metadata.filename`.
 
+**Settled on 2026-11-28, when the engine was built (WP-22).**
+
+- **A reader that subscribes again drops what it holds of anything still open, then appends as always.** On joining after a number, a reader is first sent the whole text so far of each message, reasoning or call open at that number, as one piece. A reader that had already appended pieces of it would otherwise hold the text twice, and cannot tell the daemon how much it holds, since pieces have no numbers.
+- **Walk-through 8 left out the replayed reasoning text.** A late joiner gets every stored start followed by its text, the reasoning's included.
+- **A busy session** refuses a new run with `UnsupportedOperationError`, and no task is made. **An unknown kind** is `InvalidParamsError`. **An unknown `contextId`** makes a session with that id.
+- **Cancelling a run that is waiting or not yet started** writes a short stretch: `RUN_STARTED`, whose resume entries mark the open interrupts cancelled, then `RUN_FINISHED` with the outcome `cancelled`. Open subagents get `SUBAGENT_ERROR` with the code `cancelled`; calls with no result get a result saying the run was stopped.
+- **The earliest `expiresAt` abandons every open interrupt of the stretch at once.**
+- **Stopping the engine cancels working runs** (`TASK_STATE_CANCELED`). The restart rule's failed state is for a process that died. WP-57 decides what a takeover by a new version writes.
+- **An answered run waiting for a free worker shows `TASK_STATE_WORKING`,** with its `RUN_STARTED` stored; only a run not yet started waits in `TASK_STATE_SUBMITTED`. At most four runs work at once.
+- **An event and every change it implies are one transaction,** the closing event of a finished run with its artifact updates and `TASK_STATE_COMPLETED` included; so is accepting a request (session, run, first changes, attachment rows) and rejecting one. An answer is stored with the `RUN_STARTED` it opens, so a refused answer changes nothing.
+- **A cancel that arrives after the run finished** gets `TaskNotCancelableError`. **An answer that arrives after the expiry** gets `TaskGenerationMismatchError` or `UnsupportedOperationError`, by whether it read the task before or after the expiry was stored.
+- **An expiry that cannot be written is tried again** three times, two seconds apart; after that a restart expires it. **A kind that cannot list its tools** fails the run.
+- **A stream ends with a reason:** `finished`, `slow`, `unsubscribed`, `stopped`, `error`, or `unclosed` when the run could not be closed in storage and a restart will close it.
+- **Not built:** `GetTask` with `currentGeneration` (the long wait). `SubscribeToTask` serves.
+- **Nothing yet stops two processes opening one data folder;** the second would close the first's runs. The daemon's lock (WP-51) is what prevents it.
+
 ### What the walks found
 
 - The composition holds for all nine. Nothing needed an event AG-UI lacks or a state A2A lacks.
