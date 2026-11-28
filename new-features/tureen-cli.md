@@ -35,7 +35,7 @@ It is built early for that reason: it tests the tool layer with no interface and
 | `tureen run PROMPT` | An agent run. `--tools` chooses the tool set. | agent loop |
 | `tureen recipe list\|run NAME --var k=v` | Lists and replays recipes. | recipe player |
 | `tureen tools list\|call NAME --args JSON` | Any tool in the registry, by name. | registry |
-| `tureen mcp` | The stdio [MCP server](mcp-server.md). | MCP server |
+| `tureen mcp` | The stdio [MCP server](mcp-server.md). A bridge only: it relays lines between stdio and the daemon, which speaks the protocol (decided on 2026-11-27). | MCP server |
 | `tureen history list\|show\|export` | Reads saved sessions. | `ChatStorage` |
 
 The named commands are conveniences over `tureen tools call`; their options are the tool's schema properties.

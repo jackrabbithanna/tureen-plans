@@ -48,7 +48,7 @@ Servers are added in a Preferences page, or imported from the `mcpServers` JSON 
 ```
 
 - **stdio.** The server is started with `Gio.Subprocess`. Messages are one JSON object per line in UTF-8. A reader thread turns its stdout lines into messages; stderr goes to a log the user can open. The process ends when its connection closes (close its stdin, wait, terminate, then kill, as the SDK does), and all of them end at `AppContext.shutdown()`.
-- **Two protocol forms.** The client first tries the 2026-07-28 form (`server/discover`) and falls back to the `initialize` handshake of earlier revisions, as the official SDK's client does. See [MCP server: Protocol](mcp-server.md#protocol) for the differences.
+- **Two protocol forms.** The client first tries the 2026-07-28 form (`server/discover`) and falls back to the `initialize` handshake of earlier revisions, as the official SDK's client does. Claude Code and goose do the same. Over stdio, an old server may ignore the probe rather than refuse it. The client then waits out the probe's timeout before it falls back, so the probe's timeout is kept short, and the form a server answered is remembered for as long as its process runs, as the specification suggests (Claude Code keeps it for 7 days). How many servers answer only `initialize` is not known. Clients have been slow to move ([E3](mcp-server.md#which-form-clients-send-e3)), and servers built on the 1.x SDKs know nothing else. See [MCP server: Protocol](mcp-server.md#protocol) for the differences.
 - **HTTP.** Streamable HTTP through the existing `Transport`, which already streams lines and cancels with a `Gio.Cancellable`.
 - **Lifetime.** A connection is opened the first time a run needs one of its tools and closed after a time idle. It is kept between calls: Newelle opens a new session, and for stdio a new server process, for every call, which is slow and breaks servers that keep state. Connections belong to one process: a command and the window each open their own.
 - **Tool list.** `tools/list` is read once per connection, page by page, and cached; the cache is also kept on disk so the tool-set panel can show a server's tools before it is started. A list-change notice from the server refreshes it.
@@ -106,7 +106,7 @@ Most stdio servers are started with `npx`, `uvx` or `docker`, none of which exis
 
 ## Phases
 
-1. **Core:** `src/mcp/client.py`, both transports, `tools/mcp.py`, name mapping, result mapping. Tested against a scripted stdio server and the HTTP fixture in `tests/test_transport.py`. The HTTP transport is also tested in CI with the protocol's [conformance suite](decisions/mcp-sdk-or-own-code.md#mc5-knowing-our-own-code-is-right), which runs the client against its own test server at both revisions (C56, proposed).
+1. **Core:** `src/mcp/client.py`, both transports, `tools/mcp.py`, name mapping, result mapping. Tested against a scripted stdio server and the HTTP fixture in `tests/test_transport.py`. The HTTP transport is also tested in CI with the protocol's [conformance suite](decisions/mcp-sdk-or-own-code.md#mc5-knowing-our-own-code-is-right), which runs the client against its own test server at both revisions (C56, decided on 2026-11-27).
 2. **Settings and Preferences:** the server list, secrets, import from JSON, connection status, the tool list with switches and trust levels.
 3. **In runs:** the tool-set panel, outside results in the timeline, approval cards showing the server and tool.
 4. **Later:** resources, prompts, sampling, elicitation, roots, OAuth.

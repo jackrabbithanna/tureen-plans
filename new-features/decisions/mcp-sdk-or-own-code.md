@@ -36,9 +36,9 @@ What follows from it, and how each open part now stands:
 | MC1, one answer or two | **One.** The client and the server share the code and the answer. |
 | MC2, the weight of pydantic | No user pays it. D4's figures are now the cost that was avoided: five packages, 10 MB, 30 MB of memory, and 0.44 to 0.6 s of import. |
 | MC3, MC4 | Do not arise: one HTTP stack, no asyncio bridge. |
-| MC5, knowing the code is right | The heart of the decision. Three judges: a scripted peer in the unit tests; `mcp-types` in the unit tests; the protocol's conformance suite in CI, over HTTP (C56, proposed). |
+| MC5, knowing the code is right | The heart of the decision. Three judges: a scripted peer in the unit tests; `mcp-types` in the unit tests; the protocol's conformance suite in CI, over HTTP (C56, decided on 2026-11-27). |
 | MC7, OAuth | Not in the first version. The client sits behind an interface narrow enough that OAuth could later be written, or the client moved to the SDK. |
-| MC8, where messages are parsed | Still proposed that the bridge relays and the daemon parses (C54). The reason from D4, an import to pay once, is gone. The reason from the process model stands: the daemon owns the tool registry and the connections. |
+| MC8, where messages are parsed | **Decided on 2026-11-27 (C54): the bridge relays and the daemon parses.** `tureen mcp` passes lines between stdio and the daemon's socket and knows nothing of the protocol; even `initialize` is answered by the daemon. The reason from D4, an import to pay once, is gone. The reason that stands is from the process model: the daemon owns the tool registry and the connections. |
 | C55, how a native install gets `mcp-types` | Does not arise. It is a developer's and CI's package, not the app's. |
 
 **Where the judge runs.** **Proposed**, not yet discussed: the tests that use `mcp_types` are skipped when it can't be imported, so the Flatpak build needs none of pydantic's wheels. They run on a developer's machine and in the native CI job (`ubuntu-26.04` in `.github/workflows/validation.yml`), where it is installed with pip. The same job would run the conformance suite. A release is not made from a commit on which that job has not passed.
@@ -135,7 +135,7 @@ D4 produced a small instance of the risk. The experiment's hand-written stand-in
 - **Where it runs.** It needs Node and its npm packages, so it belongs in CI and on a developer's machine, not in `flatpak build`. That is also true of the inspector. Tureen's CI (`.github/workflows/validation.yml`) already has a native job on `ubuntu-26.04` beside the Flatpak job, and it could run the suite there. The unit tests stay the scripted peer, and optionally `mcp_types` as a judge.
 - **Pinning.** The SDK pins one version of the suite and keeps a file of expected failures, and CI fails both on a new failure and on an expected one that has started passing. Tureen could do the same. Then a new protocol revision shows up as new failing scenarios when the pin is raised.
 
-So the hand-written route has a real judge, at the cost of a Node step outside the Flatpak build. **Proposed: run the conformance suite against Tureen's server and client in CI, pinned, with an expected-failures file** (C56).
+So the hand-written route has a real judge, at the cost of a Node step outside the Flatpak build. **Proposed: run the conformance suite against Tureen's server and client in CI, pinned, with an expected-failures file** (C56). **Decided on 2026-11-27: yes.**
 
 ### MC6. How much the protocol moves
 
@@ -158,6 +158,8 @@ Raised by D4. `tureen mcp` is a bridge from stdio to the daemon ([process model]
 
 The client side is in the engine, which runs in the daemon, either way, so its import is paid once there. **Proposed: the bridge relays and the daemon parses** (C54), whether own code or `mcp-types` is chosen. With that design, D4's figure becomes part of the daemon's start (D5). It sits beside the 0.3 s (native) and 0.5 s (Flatpak) that importing Tureen's runtime already takes (`tureen.app_context`, also measured in D4), instead of being paid on every client connection. Not measured, since neither a bridge nor a daemon exists yet.
 
+**Accepted on 2026-11-27,** after the decision for own code. No import is left to place, so the paragraph above no longer gives the reason; the bridge relays because the daemon owns the tools.
+
 ## Evidence
 
 | Have | From |
@@ -169,31 +171,27 @@ The client side is in the engine, which runs in the daemon, either way, so its i
 | Ubuntu 26.04 packages pydantic 2.12.5, and it works with `mcp-types`. It packages neither `mcp` nor `mcp-types`. | [D4 results](../experiments/d4/results.md#the-facts) |
 | The minimum Python of `mcp-types` (3.10; 3.11 in the development version), of pydantic (3.10), and of the SDK's dependencies (3.11 at most). | [D4 results](../experiments/d4/results.md#maintenance-part-5) |
 | The protocol's maintainers publish a conformance suite for servers and clients, at both revisions, over HTTP only. The Python SDK passes it. | [Reference projects](../references.md#mcp); MC5 |
+| Which protocol form clients send today. Most send `initialize` at 2025-11-25 or earlier, and only Claude Code and goose try 2026-07-28 first. The shortest wait for a stdio server is 30 s. Looked up on 2026-11-27. | E3; [MCP server](../mcp-server.md#which-form-clients-send-e3) |
 
 | Missing | Id |
 | --- | --- |
 | How long the daemon takes to start. No longer bears on this decision, since nothing of MCP's is imported that Tureen did not write. | D5 |
-| Which protocol form the clients people use send today, and how long they wait for a stdio server before giving up. | E3 |
 | The minimum Python of ACP's library, and whether it needs asyncio. Matters only if the outside-agent run (B6) uses that library and not own code on the same framing. | E4 |
-| Where Tureen's CI would run the conformance suite, which needs Node. | C56 |
+| Setting up the conformance suite in the native CI job: Node, the pinned version, the expected-failures file. Decided (C56); not yet done. | C56 |
 
 ## Still open
 
-Nothing here reopens the decision.
+Nothing here reopens the decision. Answered on 2026-11-27 and no longer here: the bridge relays and the daemon parses (C54); the conformance suite runs in CI (C56). Looked up the same day: most clients still send `initialize`, so that form is built and tested first (E3, [MCP server](../mcp-server.md#which-form-clients-send-e3)).
 
-1. Whether the bridge relays and the daemon parses (C54, proposed).
-2. The conformance suite in CI, pinned, with an expected-failures file (C56, proposed).
-3. Where the `mcp_types` tests run, and that they are skipped where it is absent (proposed above).
-4. Which protocol form today's clients send, and so which is built and tested first (E3).
-5. Whether header tokens are enough for remote servers at first (C16), and when OAuth is wanted.
-6. The conditions that would reopen the decision (proposed above).
-7. Whether the outside-agent run (B6) speaks ACP with own code on the same framing, as this decision suggests, or with ACP's library (E4).
+1. Where the `mcp_types` tests run, and that they are skipped where it is absent (proposed above).
+2. Whether header tokens are enough for remote servers at first (C16), and when OAuth is wanted.
+3. The conditions that would reopen the decision (proposed above).
+4. Whether the outside-agent run (B6) speaks ACP with own code on the same framing, as this decision suggests, or with ACP's library (E4).
 
 ## Next steps
 
-1. Go through the proposals above.
-2. Look up E3.
-3. Revise the estimates in the [MCP client](../mcp-client.md) and [MCP server](../mcp-server.md) plans when the work is laid out in detail.
+1. Go through the two proposals above.
+2. Revise the estimates in the [MCP client](../mcp-client.md) and [MCP server](../mcp-server.md) plans when the work is laid out in detail.
 
 ## Related
 

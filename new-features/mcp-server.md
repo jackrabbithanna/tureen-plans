@@ -59,6 +59,36 @@ The registry gives each tool as `{name, title, description, inputSchema, outputS
 
 **Decided on 2026-11-27: this is Tureen's own code, and the official `mcp` Python SDK is not used.** The options are in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc) and the decision in [Decisions: MCP, the official SDK or our own code](decisions/mcp-sdk-or-own-code.md). The SDK's type package, `mcp-types`, is used in the tests only: every message the server writes, in both forms, is parsed with it. The first design chose own code because the SDK's dependencies are many and the part of the protocol needed is small. Two forms made that dearer, and what settled it is that the code can be judged: by those types, and by the protocol's conformance suite.
 
+### Which form clients send (E3)
+
+Looked up on 2026-11-27, four months after 2026-07-28 was released. **Most clients still open with `initialize`, at 2025-11-25 or earlier. Only Claude Code and goose try 2026-07-28 first.**
+
+| Client | What it sends to a stdio server by default | 2026-07-28 | How long it waits | How it was found |
+| --- | --- | --- | --- | --- |
+| Claude Code (2.1.332) | `server/discover` at 2026-07-28, falling back to `initialize`. Default for stdio since 2.1.292. `MCP_PROTOCOL_NEGOTIATION=legacy` opts out. | Yes, by default | 30 s (`MCP_TIMEOUT`) | Its changelog, read |
+| goose (`51f875e`) | `server/discover` at 2026-07-28, falling back to `initialize` at 2025-11-25 | Yes, by default | A setting per extension | Source: `crates/oi-kit-agent/src/mcp/client.rs` |
+| Codex (`9e51c74`) | `initialize` at 2025-06-18 | Behind the flag `mcp_2026_07_28`, "under development" and off by default | 30 s | Source: `codex-rs/rmcp-client/src/protocol_mode.rs`, `codex-rs/features/src/lib.rs` |
+| VS Code, Copilot | `initialize` at 2025-11-25 | No | No hard limit: it logs every 5 s while waiting | Source (`main`): `src/vs/platform/mcp/common/modelContextProtocol.ts` |
+| Zed | `initialize` at 2025-11-25 | No | 60 s, a setting per server | Source: `crates/context_server/` |
+| Cursor (3.21) | `initialize`, 2025-11-25 or earlier | No: "no timeline", from its forum | Not found | Forum, 2026-09 to 2026-11 |
+| Gemini CLI | `initialize` at 2025-11-25, through the TypeScript SDK 1.32 | No | 10 minutes, a setting per server | Source; the SDK version is inferred from its `package.json` |
+| Continue | `initialize`, through the TypeScript SDK 1.x | No (inferred) | Not found | Its `package.json` |
+| Newelle | `initialize`, through the Python SDK 1.25 | No | | Its Flatpak manifest |
+| Claude Desktop, Cline, Windsurf, JetBrains, LM Studio | Not found. Anthropic says 2026-07-28 is "being rolled out across Claude products". | Unknown | | |
+
+Behind the table:
+
+- **The TypeScript SDK**, on which most clients are built, supports 2026-07-28 in its stable 2.x releases (2.4.0, 2026-10-23). Its client still defaults to `'legacy'`: "the plain 2025 connect sequence". Probing `server/discover` must be turned on (`versionNegotiation: 'auto'`). Its 1.x line has no 2026-07-28 at all. `LATEST_PROTOCOL_VERSION` is `'2025-11-25'` in both lines.
+- **The specification** lets a 2026-07-28 server answer `initialize` as well, but doesn't require it. It says plainly that a server that doesn't answer `initialize` fails with every older client: "Legacy clients have no fall-forward mechanism." A dual-era client on stdio probes with `server/discover` and falls back on any error that isn't a modern one, or on a timeout.
+
+What this means for Tureen's server:
+
+- **`initialize` (2025-11-25) is built and tested first.** Every client in the table can reach a server that has it. A server with only 2026-07-28 would reach Claude Code and goose and no others.
+- **2026-07-28 is second, and still needed.** The two clients that probe fall back cleanly, but more will follow. The SDKs already have the code, and need only to change a default.
+- **The bridge must answer the probe at once.** A stdio server that ignores `server/discover`, or dies on it, costs a client its probe timeout before it falls back. Claude Code then pins that server to the old handshake for 7 days. Tureen answers both forms, so this only matters if the daemon is slow to start.
+- **The waits are long beside D4's figures.** The shortest limit found is 30 s, from Claude Code and Codex. Even with a daemon to start, `tureen mcp` answers well inside it.
+- **Claude Code 2.1.302 fixed** "MCP servers showing no tools … when the server negotiates protocol version 2026-07-28 but omits `resultType`, `ttlMs` or `cacheScope`". That is the slip D4's stand-in made, now seen in real servers. The conformance suite's `caching` scenario (C56) and the `mcp_types` tests check for it.
+
 ### Sessions, artifacts and runs
 
 Each MCP session gets its own artifact store, so a client can pass `{"ref": "text#1"}` from one call to the next. Each session is stored as a run titled "MCP: client name", so the timeline shows what outside clients did. A long call sends `notifications/progress` from the run's event stream, which is AG-UI's ([engine protocol](architecture.md#engine-protocol)): the bridge reads the same events as the timeline and cuts them down to what MCP can carry. `notifications/cancelled` cancels the request through the usual `Gio.Cancellable`.
@@ -79,7 +109,7 @@ From the Flatpak the command is `flatpak` with the arguments `run`, `io.github.j
 
 The server therefore works with the window closed. The bridge never opens the database, so there is no second writer. The daemon stays up for as long as the bridge is connected, which is as long as the MCP client keeps it running. stdout carries only protocol messages; everything else goes to stderr.
 
-**Start-up.** A client starts `tureen mcp` and waits for its answer to the first message. On the slowest machine Tureen supports, D4 measured a stand-in stdio server ([D4 results](experiments/d4/results.md#the-stand-in-tureen-mcp)). With `json` and hand-written checks it gave its first answer at 25 ms natively and at 145 ms in the Flatpak, almost all of which is `flatpak run`. Parsing every message with `mcp_types` moved that to 463 ms and 738 ms. If the daemon is not running, its start comes on top of either figure (D5). Since the decision for own code, the second pair of figures is a cost avoided: `mcp_types` is not imported by the app. **Proposed** (C54, [MC8](decisions/mcp-sdk-or-own-code.md#mc8-where-messages-are-parsed)): the bridge relays lines between stdio and the daemon's socket without parsing them, and the daemon parses and translates, because it owns the tool registry. The bridge then needs only `json` and a socket.
+**Start-up.** A client starts `tureen mcp` and waits for its answer to the first message. On the slowest machine Tureen supports, D4 measured a stand-in stdio server ([D4 results](experiments/d4/results.md#the-stand-in-tureen-mcp)). With `json` and hand-written checks it gave its first answer at 25 ms natively and at 145 ms in the Flatpak, almost all of which is `flatpak run`. Parsing every message with `mcp_types` moved that to 463 ms and 738 ms. If the daemon is not running, its start comes on top of either figure (D5). Since the decision for own code, the second pair of figures is a cost avoided: `mcp_types` is not imported by the app. **Decided on 2026-11-27** (C54, [MC8](decisions/mcp-sdk-or-own-code.md#mc8-where-messages-are-parsed)): the bridge relays lines between stdio and the daemon's socket without parsing them, and the daemon parses and translates, because it owns the tool registry. The bridge needs only `json` and a socket, and knows nothing of the protocol: even the first message is answered by the daemon.
 
 ### HTTP
 
@@ -112,8 +142,8 @@ The server uses the `mcp` profile of the shared [policy](architecture.md#policy)
 
 ## Phases
 
-1. **Core and stdio:** `src/mcp/jsonrpc.py`, `server.py`, the `tureen mcp` command, the `mcp` profile with its empty allowed-models list. Tested with a scripted client in the unit tests and with the MCP inspector.
-2. **HTTP:** the listener in the daemon, token and origin check, and the Preferences page (on or off, port, token, allowed models). From here the server is tested with the protocol's [conformance suite](decisions/mcp-sdk-or-own-code.md#mc5-knowing-our-own-code-is-right) in CI, at both revisions, including its `Host` and `Origin` check (C56, proposed). The suite does not test over stdio.
+1. **Core and stdio:** `src/mcp/jsonrpc.py`, `server.py`, the `tureen mcp` command, the `mcp` profile with its empty allowed-models list. The `initialize` form (2025-11-25) first, since most clients send only that ([E3](#which-form-clients-send-e3)), then 2026-07-28. Tested with a scripted client in the unit tests and with the MCP inspector.
+2. **HTTP:** the listener in the daemon, token and origin check, and the Preferences page (on or off, port, token, allowed models). From here the server is tested with the protocol's [conformance suite](decisions/mcp-sdk-or-own-code.md#mc5-knowing-our-own-code-is-right) in CI, at both revisions, including its `Host` and `Origin` check (C56, decided on 2026-11-27). The suite does not test over stdio.
 3. **In the window:** MCP sessions in the timeline, approval cards for outside calls, notifications.
 4. **Later:** resources for collections, prompts for recipes.
 
@@ -122,8 +152,7 @@ Phase 1 needs steps 1 to 3 of the [build order](architecture.md#build-order). Ph
 ## Open questions
 
 - **HTTP with nothing attached.** The listener is down when the daemon is. Is that acceptable for HTTP clients, or should an HTTP listener that is switched on count as a reason for the daemon to stay? That would be background running, which B10 said no to.
-- **Does the bridge parse, or only relay?** Relaying keeps the bridge to lines and a socket, and puts the protocol in the daemon, which owns the tools (C54, proposed).
-- **Which protocol form do clients send today?** The SDK supports 2026-07-28; which clients use it was not checked. Both must be served either way, but it decides which is tested first.
+- **Does the bridge parse, or only relay?** Answered on 2026-11-27: it only relays, and the protocol is in the daemon, which owns the tools (C54).
 - **Who approves:** Tureen's user at Tureen's card, or the client's user through the client? They may be the same person at the same desk, or not.
 - **A token for stdio?** Any program running as the user can start `tureen mcp` and spend money on paid hosts. The empty allowed-models list and the approval default are the protection. Is that enough?
 - **Image results:** inline base64 in `content`, which some clients limit in size, or a file path or resource link?
