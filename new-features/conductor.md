@@ -117,15 +117,15 @@ Busy models are reserved through `ModelUseRegistry.using` (`services.models`), a
 
 ### Agent loop: `src/agent/loop.py`
 
-The loop takes any tool set, so the OS agent uses it unchanged. Each step below is also sent as an event on the run's [event stream](architecture.md#runs-and-events), which the timeline reads.
+The loop takes any tool set, so the OS agent uses it unchanged. Each step below is also sent as an event on the run's [event stream](architecture.md#runs-and-events), which the timeline reads. The events are AG-UI's ([engine protocol](architecture.md#engine-protocol), decided on 2026-11-27): the orchestrator's text is a message, each call is a tool call with its result, and models answering side by side are told apart by AG-UI's subagent events.
 
 1. Build the messages: the orchestrator system prompt (the tool rules, the roles bound, the allowed models, the artifact handle syntax) and the user's prompt.
 2. Send them with `wire_tools()` to the orchestrator model through `Provider.chat`.
 3. When the reply has `tool_calls`, check them with `tool_calling.inspect_calls`. A malformed call, an unknown tool or a schema mismatch goes back to the model as an error result, so it can correct itself, and counts against the step limit.
-4. Apply the policy to each valid call: resolve the role and model, check them against the allowed models, then approve (see [Guardrails](#guardrails)). A call that is waiting for approval pauses the run.
+4. Apply the policy to each valid call: resolve the role and model, check them against the allowed models, then approve (see [Guardrails](#guardrails)). A call that is waiting for approval pauses the run: the stretch of events ends with an interrupt, and the run waits in A2A's state `TASK_STATE_AUTH_REQUIRED` until it is answered ([specification](engine-protocol.md#approvals-and-questions)).
 5. Run the approved calls. Independent calls in one round may run at the same time, up to the pool size. Store each result as an artifact.
 6. Build the tool messages with `tool_calling.result_messages`, append them, and go to step 2.
-7. Stop when the reply has no tool calls (status `complete`), a limit is reached (`limit`), the user stops it (`stopped`), or a request fails twice in a row (`failed`).
+7. Stop when the reply has no tool calls (status `complete`), a limit is reached (`limit`), the user stops it (`stopped`), or a request fails twice in a row (`failed`). On the wire these four are A2A's terminal states and AG-UI's endings; a reached limit is proposed as an interrupt the user may answer, not an ending (C47).
 
 Rules from other engines worth building into the loop from the start ([Reference projects](references.md)):
 

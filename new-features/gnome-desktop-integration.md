@@ -61,8 +61,8 @@ An item that can't work on GNOME 50 is either given a fallback or left out. Nati
 
 `Gio.Application.send_notification` with actions. Three events are worth one:
 
-- `approval_wanted`, when the tab is not in view. This matters most: a run waiting unseen for approval looks like a hang.
-- `run_finished`, for runs longer than a few seconds when the window is unfocused.
+- A run that is waiting for an approval (a stretch that ended with AG-UI's `interrupt` outcome), when the tab is not in view. This matters most: a run waiting unseen for approval looks like a hang.
+- A run that has finished (reached one of A2A's terminal states), for runs longer than a few seconds when the window is unfocused.
 - An ordinary chat, decision or image reply finishing while the window is unfocused. Optional, off by default.
 
 Buttons named as application actions are delivered through the standard `ActivateAction` call, with or without the notification portal, which is one more reason for the `app.` actions below. Newelle and Alpaca each send one kind of notification and neither gives it a button or opens the right chat when clicked.

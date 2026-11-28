@@ -61,7 +61,7 @@ Whether to use the official `mcp` Python SDK instead is weighed in [the shared a
 
 ### Sessions, artifacts and runs
 
-Each MCP session gets its own artifact store, so a client can pass `{"ref": "text#1"}` from one call to the next. Each session is stored as a run titled "MCP: client name", so the timeline shows what outside clients did. A long call sends `notifications/progress` from the run's event stream. `notifications/cancelled` cancels the request through the usual `Gio.Cancellable`.
+Each MCP session gets its own artifact store, so a client can pass `{"ref": "text#1"}` from one call to the next. Each session is stored as a run titled "MCP: client name", so the timeline shows what outside clients did. A long call sends `notifications/progress` from the run's event stream, which is AG-UI's ([engine protocol](architecture.md#engine-protocol)): the bridge reads the same events as the timeline and cuts them down to what MCP can carry. `notifications/cancelled` cancels the request through the usual `Gio.Cancellable`.
 
 ## Transports
 

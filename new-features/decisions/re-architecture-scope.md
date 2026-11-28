@@ -68,6 +68,8 @@ Today a chat's content is rows in `messages`, with full-text indexes over titles
 | **Messages stay the record; the log is kept beside them for runs** | A chat turn writes its message as now and also a run record. Old chats are untouched. | No migration. Search and export unchanged. | Two records of one conversation that must agree. "Stored one way" is not true for chat. |
 | **Messages stay for chat; only new run kinds use the log** | Chat's storage is not re-architected; its controller is. | The least change to data. | Chat is the exception for ever, and anything built on the log (rejoining a run, a daemon serving the window) needs a special case for the most used type. |
 
+**New on 2026-11-27.** The [engine protocol](engine-interface-and-protocol.md) is decided, and the events of the log are AG-UI's. That gives the first option a known target: a stored chat turn is a `RUN_STARTED`, the messages, and a `RUN_FINISHED`, and AG-UI allows a stored stream to be compacted into snapshots, so an old chat need not be invented event by event. AG-UI also has a discipline for reading old shapes (translate, never invent, warn on loss) that is an alternative to migrating at all. Neither settles the choice.
+
 This may deserve an id of its own in [Open questions](../open-questions-before-development.md). It bears on the scope more than the choice of order does: under the first option, moving chat is a data migration as well as a code change, and is a reason to move chat last.
 
 It also bears on naming: tables for every type's runs should not be called `conductor_runs`. See [Sections, names and where tools run](sections-names-and-tools.md#ui1-what-can-wait-and-what-must-not-be-assumed).

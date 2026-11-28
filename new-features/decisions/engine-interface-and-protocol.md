@@ -1,116 +1,199 @@
 # Decision: engine interface and protocol
 
-Opened on 2026-11-27. **Open.** Listed as A2 in [Open questions](../open-questions-before-development.md), with B6, B7, B16, E4 and E8. The options, the reading of ACP and the provisional answer are in [the overview](../architecture.md#engine-protocol); this page is where the decision is worked through. Two more protocols were read on the day the page was opened: A2A, in [EP10](#ep10-a2a-the-agent2agent-protocol), and AG-UI, in [EP11](#ep11-ag-ui-the-agentuser-interaction-protocol). The other pages are listed in [Decisions](README.md).
+Opened on 2026-11-27. **Decided on 2026-11-27: existing protocols, composed, with Tureen's own additions only where none of them reaches.** Listed as A2 in [Open questions](../open-questions-before-development.md), with B6, B7, B16, B17, E4, E8 and E9. This page holds the decision, the readings it rests on ([EP10](#ep10-a2a-the-agent2agent-protocol) for A2A, [EP11](#ep11-ag-ui-the-agentuser-interaction-protocol) for AG-UI, [the overview](../architecture.md#engine-protocol) for ACP), and what is still open inside it. The specification's first draft is [Engine protocol: specification](../engine-protocol.md), written the same day. Writing it corrected the decision as first recorded in three places; they are listed under [Settled with the specification](#settled-with-the-specification). The other pages are listed in [Decisions](README.md).
 
 **One project.** Every frontend reads what is decided here. Revise it together with [Process model](process-model.md).
 
 ## The question
 
-Two questions, one inside the other. What does the engine offer every frontend: which calls, which events, which records? And since that interface is to be a protocol, is it Tureen's own, ACP, or something else?
+Two questions, one inside the other. What does the engine offer every frontend: which calls, which events, which records? And since that interface is a protocol, spoken over the daemon's socket, is it Tureen's own, ACP, or something else?
 
 ## What rests on it
 
-| Plan | What changes |
+| Plan | What the decision means there |
 | --- | --- |
-| [Conductor](../conductor.md#ui) | The timeline is a reader of these events. |
-| [Command line](../tureen-cli.md#conventions) | `--json` prints these events, and the plan calls that "the stable interface for scripts". The event format is public from the first release of the command line. |
+| [Conductor](../conductor.md#ui) | The timeline is a reader of AG-UI events. |
+| [Command line](../tureen-cli.md#conventions) | `--json` prints AG-UI events, one per line. The format is public from the first release of the command line, and is someone else's published format, not one Tureen has to document from nothing. |
 | [MCP server](../mcp-server.md#sessions-artifacts-and-runs) | Progress notices and results are made from these events. |
-| [GNOME](../gnome-desktop-integration.md#7-d-bus-interface) | Notifications are made from these events; the D-Bus interface mirrors these calls, or is not needed. |
+| [GNOME](../gnome-desktop-integration.md#1-notifications) | Notifications are made from these events. |
 | Storage | The run log is these events, numbered. |
-| [Re-architecture](re-architecture-scope.md) | Each existing interaction type must be expressible as a request record and a stream of these events. |
+| [Re-architecture](re-architecture-scope.md) | Each existing interaction type must be expressible as a start request and a stream of AG-UI events. |
 
-## Where it stands
+## The decision
 
-The [process model](process-model.md) was decided on 2026-11-27: a daemon. So the protocol will run over a Unix socket between processes, and is not only an in-process interface that might be exposed one day. The in-process form (EP5) is still built first, and is still used by a command with no runtime folder. D-Bus is out as the engine's protocol (EP9).
+**The principle.** Tureen is free to build its own protocol, but uses existing protocols as much as possible and diverges only where necessary. Every divergence is written down with its reason.
 
-Three options for the protocol: Tureen's own, ACP, or D-Bus. The ACP specification was read and measured against what the engine needs. It lacks three things the daemon route depends on (several frontends on one run, rejoining by position, a socket transport), and version 2 is a preview that changes a great deal. The provisional answer: **Tureen's own protocol, shaped after Codex's and using ACP's names where the concepts match, with ACP as a translating frontend.** Look again when ACP version 2 and its socket transport are final.
+The earlier provisional answer was "Tureen's own protocol, with names taken from AG-UI, ACP and A2A". The principle goes further than borrowing names. Four answers were given with it:
 
-A2A, the Agent2Agent protocol, was read after that answer was written. It does not change it: A2A is made for agents that can't see inside each other, and has no typed approvals and no tool-call events. It does define two things ACP leaves to the agent, a run that outlives its frontend and several frontends on one run, and it is the better fit for one job ACP doesn't do, another program handing Tureen a whole piece of work. See [EP10](#ep10-a2a-the-agent2agent-protocol).
+| | Decided on 2026-11-27 |
+| --- | --- |
+| **Events inside a run** | **AG-UI 1.0 events, exactly.** Its type names (`TEXT_MESSAGE_CONTENT`, `TOOL_CALL_START`), its camelCase fields and its ordering rules, valid against its published JSON Schema. What Tureen adds goes in an envelope around the event, or in AG-UI's own extension points (`CUSTOM` events and metadata), never inside a standard event. |
+| **Approvals** | **The stream ends, the run waits.** A stretch of events closes with AG-UI's `interrupt` outcome, which carries the approval as a record. The Tureen run stays open, in one of A2A's two waiting states. An answer resumes it as the next stretch of the same run. The answers permitted are ACP's option kinds, carried in the interrupt's schema for the answer. |
+| **Moving sources** | **A2A 1.1 is adopted now,** from its development branch: `generation`, `last_seen_generation`, `if_generation_match`. It is unreleased, and that risk is accepted (see below). ACP is used at version 1. |
+| **Order of work** | The decision is recorded and the plans revised first. The specification is written next, against the sources. |
 
-AG-UI, the Agent–User Interaction protocol, was read third. It is aimed at the same edge as the engine's own protocol, an application and the agent its user talks to, and it has the fullest set of events inside a run, with a schema, written rules and a test corpus. It can't be the engine's protocol either: the application holds the conversation and sends it whole with each request, there is one reader per run, events have no numbers, and a run ends in order to ask for an approval. It changes where the vocabulary should come from, and suggests a form for the specification. See [EP11](#ep11-ag-ui-the-agentuser-interaction-protocol).
+### Settled with the specification
 
-The interface itself is described in three places in the overview: the four calls in [Runtime](../architecture.md#runtime) (start a run, read its events, answer an approval, stop it), the event list and the rules for following a run in [Runs and events](../architecture.md#runs-and-events), and the approval rules in [Policy](../architecture.md#policy).
+Four more answers were given on 2026-11-27, when the sources were read again for the [specification](../engine-protocol.md). The first three correct what this page said before.
+
+| | Decided on 2026-11-27 |
+| --- | --- |
+| **The way in** | **A2A in, AG-UI out.** Everything a client sends is A2A: `SendMessage` starts a run, sends to a working one, or answers a waiting one. Tureen's request record travels in the request's `metadata`, under an extension URI. The inside of a run comes back as AG-UI events on one method of Tureen's own, `events/subscribe`. No client sends AG-UI's `RunAgentInput`; the daemon builds it and echoes it on `RUN_STARTED`. This answers C48. The reason: A2A's stream holds its own updates only, and an extension may add a method but not a member of that stream. |
+| **Numbering** | **Two counters.** `generation` is A2A's and is used as written: it rises once for each change A2A can see (a state, a client's message, an artifact), and it guards an answer. Stored AG-UI events have a number of Tureen's own, `sequence`, in the envelope, with the same rules. Before, this page put `generation` on events; a reader of the plain A2A view would then have seen gaps, which A2A says mean missed events. |
+| **Waiting** | **As A2A has it.** `TASK_STATE_AUTH_REQUIRED` for an approval, `TASK_STATE_INPUT_REQUIRED` for a question, a reached limit, a tool call answered by hand. Before, this page said `input-required` for both. |
+| **Tureen's own calls** | Their shared conventions and their names are in the first draft. Their full shapes are written when each store is moved onto the engine. |
+
+Names on the wire are the sources' own: A2A's states are `TASK_STATE_WORKING`, `TASK_STATE_CANCELED` and so on, its fields are lowerCamelCase in JSON (`ifGenerationMatch`), and its 64-bit numbers, `generation` among them, are strings. Where this page writes `input-required` or `if_generation_match` in a reading, it is quoting A2A's prose or its proto.
+
+**The composition.** Each layer of the interface is taken from the protocol that was made for it:
+
+| Layer | Source | Why not the others |
+| --- | --- | --- |
+| Framing, ids, errors, cancellation | JSON-RPC 2.0, one message per line | It is what MCP, ACP and A2A's first binding all use. One module serves the engine and the MCP wire ([EP6](#ep6-framing)). |
+| Events inside a run | AG-UI 1.0 | The fullest account of what a run emits, with a schema, written rules and a test corpus. ACP has update notices only; A2A shows nothing inside a run, on principle. |
+| A run seen from outside: its states, listing, subscribing, numbering, artifacts, parts | A2A 1.0, with 1.1's additions | It defines the two things AG-UI and ACP leave out: a run that outlives its reader, and several readers on one run. |
+| The answers permitted to an approval | ACP version 1: `allow_once`, `allow_always`, `reject_once`, `reject_always` | AG-UI leaves the answer to a schema; A2A leaves it to prose. |
+| Tool definitions; listing and paging in the queries | MCP | Tureen's tools are already described the MCP way: a name, a description, a JSON Schema. |
+| Private additions | Each source's own extension point: AG-UI's `CUSTOM` and metadata, ACP's leading underscore and `_meta`, A2A's extensions | A named, fenced place, so that Tureen's own kinds don't become a second protocol. |
+
+**Precedence.** Where two sources have a word for the same thing, the layer decides, by the table above. Each layer keeps its source's names and spelling untouched: a stretch that was stopped has AG-UI's outcome `cancelled`; a run that was stopped is in A2A's state `canceled`. Nothing is renamed to make them agree.
+
+**Two units, two sources.** This is what lets both protocols be used as written:
+
+| Tureen | Is | Lives |
+| --- | --- | --- |
+| A session | an AG-UI thread; an A2A context | for as long as the user keeps it |
+| A **run** | an A2A task | from the start request to a terminal state, through any number of approvals |
+| A **stretch** | an AG-UI run | from `RUN_STARTED` to `RUN_FINISHED` or `RUN_ERROR`. A run with three approvals is four stretches. |
+
+"Stretch" is a working name, **proposed** and not yet discussed (C46).
+
+**The divergence register.** Where Tureen departs from a source, and why it must. These were the first entries. They have since been checked against the sources, and the register is now kept in [the specification](../engine-protocol.md#divergence-register), which has ten. Entries 3 and 4 below are as corrected.
+
+| | Divergence | From | Why it is necessary |
+| --- | --- | --- | --- |
+| 1 | A start request carries only the new input, not the whole conversation, and no client sends AG-UI's request object. | AG-UI, where the application holds the history and sends all of it each time. | The daemon holds the stored session; a frontend is thin, may arrive late, and may be one of several. Narrower than it looked: AG-UI allows an agent that keeps the history. |
+| 2 | Several readers on one run, and a run with no reader at all. | AG-UI, which has one reader for each request. | The window and a command are both attached whenever both are running, and a run finishes after its window closes ([Process model](process-model.md)). Taken from A2A, so it is a divergence from one source in favour of another. |
+| 3 | AG-UI events travel on a method of Tureen's own, beside A2A's stream and not in it. | A2A, whose stream carries status and artifact updates only and can't be added to. | A timeline can't be drawn without the tool calls. A2A is opaque by principle, and its extension rules allow a new method. |
+| 4 | A number on every stored event, `sequence`, in an envelope. | AG-UI, whose events have no numbers, and which asks a transport not to invent an envelope (a SHOULD). | Rejoining by position. AG-UI allows sequence numbers for a transport of its own. The rules are those A2A 1.1 gives `generation`, but it is a second counter. |
+| 5 | Calls for sessions, hosts, models, collections, settings and long tasks. | All of them: no protocol read covers these. | They are Tureen's own subject matter. Named and paged by MCP's conventions. |
+
+**Risks accepted with the decision.**
+
+- **A2A 1.1 is not released.** It was read from a development branch on 2026-11-27. Its changelog has no 1.1 entry and the design record behind most of it is marked "Proposed". If it changes before release, the envelope and the run calls change with it. To look again when 1.1 is released (E8).
+- **AG-UI is young and has one main carrier.** Version 1.0 is ten weeks old, no foundation or governance document was found, and most recent commits are from one company. In its favour: the specification is frozen, 1.1 as drafted adds two optional fields, and retired shapes are kept in a register with dates.
+- **A public format in someone else's style.** `--json` output will be upper-case type names and camelCase fields. That is the price of scripts and tools written for AG-UI working on Tureen's output.
+- **The readings were of specifications, not of running code.** No SDK was run. The specification pass is the first real test of whether the composition holds.
 
 ## The decision in parts
 
-A first analysis, not yet discussed. See [what is new and what is not](README.md#what-a-page-holds).
+What the decision makes of each matter. A line marked **proposed** is a consequence drawn while writing this page, not something discussed; see [what is new and what is not](README.md#what-a-page-holds).
 
 ### EP1. One vocabulary
 
-The overview draws on three vocabularies in three places, and they have not been put side by side:
+Settled by the precedence rule. The overview used to draw on three vocabularies (its own nine event names, Tau's, and Codex's with ACP's names); there is now one for each layer.
 
-- [Runs and events](../architecture.md#runs-and-events) lists nine event names: `run_started`, `text_delta`, `tool_call`, `approval_wanted`, `approval_given`, `tool_result`, `artifact`, `limit_reached`, `run_finished`.
-- [Threads, not asyncio](../architecture.md#threads-not-asyncio) says the vocabulary follows Tau's: paired start and end events around each message and each tool call, with deltas between them that each carry the whole message so far.
-- [Engine protocol](../architecture.md#engine-protocol) says the shape follows Codex's (thread, turn, item; item started, deltas, item completed) and the names follow ACP's.
+| Concept | Name and shape from | Was, in the overview |
+| --- | --- | --- |
+| A session | AG-UI `threadId`; A2A context | a row in `chats` |
+| A run | A2A task | — |
+| A stretch | AG-UI run | — |
+| A message, as it is written | AG-UI `TEXT_MESSAGE_START`, `_CONTENT`, `_END` | `text_delta` |
+| A tool call and its result | AG-UI `TOOL_CALL_START`, `_ARGS`, `_END`, then `TOOL_CALL_RESULT` | `tool_call`, `tool_result` |
+| Reasoning; steps; side-by-side models | AG-UI's reasoning events, `STEP_STARTED` and `STEP_FINISHED`, the subagent events | — |
+| An approval asked | AG-UI `RUN_FINISHED` with the `interrupt` outcome, carrying an `Interrupt` | `approval_wanted` |
+| An approval answered | An AG-UI resume entry in the next stretch's request, echoed on its `RUN_STARTED` | `approval_given` |
+| The answers permitted | ACP's four option kinds, inside the interrupt's schema for the answer | "the request carries its answers" |
+| A run's state | A2A: `submitted`, `working`; interrupted; terminal: `completed`, `failed`, `canceled`, `rejected` | "running, waiting for approval, finished" |
+| How a stretch ended | AG-UI: outcome success, interrupt or `cancelled`; `RUN_ERROR` | `run_finished` |
+| A result kept under a handle | A2A artifact, made of parts | `artifact` |
+| Token counts | AG-UI's usage accounting on the closing event | "cost and token counts are events" |
 
-These are compatible in spirit and differ in detail: the nine names have no start and end pairs, and no word for a message. A first mapping, to be checked against the sources before it is relied on:
+Not settled by the rule, and for the specification:
 
-| Tureen today | Proposed concept | Codex | ACP | A2A | AG-UI | Tau |
-| --- | --- | --- | --- | --- | --- | --- |
-| A session: a row in `chats` | session | thread | session | context | thread | session |
-| — | run | turn | one `session/prompt` | task | run | one agent loop |
-| A message; a Conductor step | item: a message, a tool call, a decision, an image | item | a `session/update` | a message, or an artifact; no tool calls | a message (text, reasoning, activity, tool result); a tool call | message; tool call |
-| — | `item_started`, delta, `item_completed` | item started, deltas, item completed | update notices | status and artifact update events; chunks with `append` and `last_chunk` | `*_START`, `*_CONTENT` or `_ARGS`, `*_END`; deltas are increments | `start`, `*_delta`, `*_end` |
-| — | approval request with its permitted answers | a request from the engine | `session/request_permission` | the `input-required` and `auth-required` states, in prose | an `Interrupt` with a schema for the answer; the run ends to ask | the `before_tool_call` hook |
-| — | a run's state | — | — | `submitted`, `working`, interrupted, terminal | active, closed, failed | — |
-| — | why a run ended | — | stop reasons: `end_turn`, `max_tokens`, `refusal`, `cancelled` | terminal states: `completed`, `failed`, `canceled`, `rejected` | outcomes: success, interrupt, `cancelled`; `RUN_ERROR` | `done`, `error` |
-
-The first piece of work on this page is a written specification that settles this table: every event, its fields, which are stored and which are only sent. AG-UI's own specification is a worked example of the form, and [EP11](#ep11-ag-ui-the-agentuser-interaction-protocol) suggests which source to follow for which rows.
+- **`limit_reached`.** In the overview it is an event. AG-UI's lesson is that every way a run can end is named from version 1. Is reaching a limit an interrupt (the user may raise the limit and carry on), an error, or a `CUSTOM` event before an ordinary ending? **Proposed:** an interrupt, since the overview already lets a user extend a run. (C47)
+- **Which interrupted state.** Answered on 2026-11-27: as A2A has it. An approval is `TASK_STATE_AUTH_REQUIRED`, where A2A puts "human approval before a destructive action"; a question is `TASK_STATE_INPUT_REQUIRED`.
+- **Tureen's own kinds.** A decision, a comparison, an image and a search are tool calls in Conductor already, so they are `TOOL_CALL_*` events with parts in the result. What is left over (cost in money, an artifact's handle, which host answered) goes in metadata or a fenced `CUSTOM` event. **Proposed.** (C47)
+- **Deltas.** AG-UI's are increments to append. The overview followed Tau, where each delta carries the whole message so far. AG-UI's rule wins; the overview is revised.
 
 ### EP2. The calls
 
-The overview names four run calls and "queries for hosts, models, sessions and settings". The run calls are small. The queries are the larger half and are not designed at all.
+Run calls follow A2A's operations wherever one exists. The names below are A2A's, and they are the JSON-RPC method names too ([specification](../engine-protocol.md#the-outside-view-a-run-as-an-a2a-task)).
 
-| Group | Calls | Note |
+| Group | Calls | Source |
 | --- | --- | --- |
-| Runs | start, events after a number, answer an approval, stop | In the overview. |
-| Steering | send a message to a running run; queue one for when it ends | From Tau; the OS agent plan wants it. |
-| Sessions | list, open, rename, pin, delete, export, search | Today each view calls its store directly. |
-| Hosts and models | list, add, edit, test, pull, delete, details | Today in `host_manager.py` and `model_manager.py`, partly in widgets. |
-| Collections | list, create, add, build, delete, search | Today `KnowledgeService`. |
-| Settings | get, set, watch | See [Settings storage](settings-storage.md). |
-| Long tasks | list, progress, cancel | The registry of long tasks the overview adopts from Newelle. |
+| Runs | start one, send to one or answer one (`SendMessage`); fetch, or wait for a change (`GetTask` with `currentGeneration`); list by session and state, paged (`ListTasks`); stop (`CancelTask`); follow from outside (`SubscribeToTask` with `lastSeenGeneration`) | A2A 1.0 and 1.1 |
+| Following the inside of a run | `events/subscribe`, continuing after a `sequence` | Tureen's own, as an A2A extension may add a method |
+| Answering an approval | AG-UI resume entries, `resolved` with a payload or `cancelled`, as a data part of a message to the waiting run, guarded by `ifGenerationMatch` | AG-UI for the entry; A2A 1.1 for the guard |
+| Steering | a message to a working run, accepted or refused on its own | A2A's `SendMessage`. A2A 1.1's `SendLiveMessage` is meant for this but has no JSON-RPC form on the branch read. |
+| Sessions | list, open, rename, pin, delete, export, search | Tureen's own (divergence 5) |
+| Hosts and models | list, add, edit, test, pull, delete, details | Tureen's own |
+| Collections | list, create, add, build, delete, search | Tureen's own |
+| Settings | get, set, watch | Tureen's own; see [Settings storage](settings-storage.md) |
+| Long tasks | list, progress, cancel | Tureen's own; a long task may turn out to be a run |
 
-A question that changes the size of the work: **may a frontend read the database directly?** The search provider is already planned to. If the window may too, read-only, the query half of the interface shrinks to writes and long tasks, and the schema becomes something frontends depend on. If it may not, every list and search in the window becomes a call, which is what a daemon in another process needs anyway. With the daemon decided, the daemon is the only writer either way, and the question is only about reading. The search provider reads directly; that much is settled. For the window it is open (C44).
+Tureen's own calls take MCP's conventions: `noun/verb` method names, a cursor for paging, a `list_changed` notice when a list changes. **Proposed.**
+
+Answered on 2026-11-27 (C48): A2A's `SendMessage` is the request. Tureen's request record rides in its `metadata`. AG-UI's `RunAgentInput` is not sent by a client; the daemon builds it from the message and the record and echoes it on `RUN_STARTED`. See [Sending](../engine-protocol.md#sending-start-steer-answer).
+
+A question that changes the size of the work: **may a frontend read the database directly?** The search provider does; that much is settled. For the window it is open (C44). The daemon is the only writer either way.
 
 ### EP3. Request records
 
-Each kind of run starts from a plain record a frontend fills in: a chat turn, a comparison, a model-to-model conversation, a decision, an image generation, an agent run, a recipe, one direct tool call. Each must be plain data that survives being written as JSON, since the same record crosses a socket, is printed by `--json`, and is stored with the run.
+Each kind of run starts from a plain record a frontend fills in: a chat turn, a comparison, a model-to-model conversation, a decision, an image generation, an agent run, a recipe, one direct tool call. It is the start request of EP2, and by AG-UI's rule it is echoed on the first event of the run, so the stored log begins with what was asked.
 
-- Attachments: images and files by handle or path, not as bytes inside the record. The overview notes images are a poor fit for D-Bus; the same care keeps a socket's messages small.
-- The settings a run used are recorded with it ([a run keeps the settings it started with](../architecture.md#settings)). Is that a field of the request, or the first event?
+- Attachments are A2A parts: text, bytes, a URL, or structured data, each with a media type. A file or image is the URL form, a handle or a path, not bytes inside the record.
+- The settings a run used are recorded with it ([a run keeps the settings it started with](../architecture.md#settings)). As part of the echoed request, they are in the first event.
 
 ### EP4. Stored and sent
 
-Is the event as stored the same as the event as sent? The overview says finished events are stored then sent, and typing is sent and never stored. That suggests one format with two classes of event. Both need a version: stored events outlive the code that wrote them, and sent events are read by `--json` scripts and by a window that may be a different version from the daemon.
+The stored event is the sent event: an AG-UI event in Tureen's envelope. AG-UI's rules for reading are adopted as written:
 
-- One version number for the whole format, or one per event type?
-- Unknown event types: a reader ignores them. Unknown fields: the same. Worth stating as a rule from the start, with ACP's convention that private additions begin with an underscore.
+- **Tolerant reader, strict writer.** Something unrecognised is dropped with a warning and the stream goes on. A known field with a bad value is fatal and is never repaired. Nothing the protocol already has a place for may travel only in an addition, since an older reader will drop it.
+- **The version is inside the exchange,** from both sides, so that a stored run says which version wrote it.
+- **Arrival order is the order.** Timestamps are information only. Ids are opaque strings. An absent field is absent, never `null`.
+- **The same checks on every path,** a live stream and a stored log read back alike.
+
+The envelope holds the run's id, the request the stream belongs to, and the event's `sequence`. A stored event has a `sequence`; a passing one (a piece of text as it is typed) has none and is not stored. A late reader gets the text so far as one piece, between the stored start and end. See [The inside view](../engine-protocol.md#the-inside-view-ag-ui-events).
+
+Checking is done against AG-UI's published schema, vendored, with the `jsonschema` package Tureen already requires. AG-UI's Python package would bring pydantic and is not needed. **Proposed;** it bears on A9. (C49)
 
 ### EP5. The in-process form
 
-"The in-process form is that protocol without a socket." Taken strictly, an event crossing the in-process boundary is the same plain data as on the wire, not a Python object with methods. Taken loosely, in-process callers get typed objects and a serialiser exists beside them, and the two drift.
+The in-process form is a transport, in AG-UI's sense: its specification names "in-process pipes" among the custom transports it allows, under a contract of four points (ordered and complete delivery, the request delivered first, an ending that can be told from a broken connection, a way to refuse a bad request). The in-process form and the socket form are two bindings of one protocol if both meet that contract.
 
-A cheap guard, whichever is chosen: a test mode in which the in-process boundary writes every message to JSON and reads it back, so the whole suite proves the wire form. With the daemon decided this guard matters more: the window will be developed against the in-process form first and must work unchanged over the socket.
+So what crosses the in-process boundary is the same plain data as on the wire, not a Python object with methods. The guard stands: a test mode in which the in-process boundary writes every message to JSON and reads it back, so that the whole suite proves the wire form. The window is developed against this form first and must work unchanged over the socket.
 
 ### EP6. Framing
 
-There is a socket, so the messages need framing, ids, errors and cancellation. The [MCP wire](../architecture.md#mcp-wire) layer needs exactly that for JSON-RPC 2.0, and ACP is JSON-RPC 2.0 as well. Using JSON-RPC for the engine protocol would mean one framing module for three purposes, and a thin ACP translation. Is there a reason not to?
+Answered: JSON-RPC 2.0, one JSON message per line, as MCP and ACP do over standard input and output. One framing module serves the engine protocol, the MCP client and the MCP server. AG-UI asks a custom transport to frame events as its own binding does, one bare event per frame, "rather than inventing a new envelope". That is a SHOULD, and the socket goes against it for the sake of the number; `--json` follows it. It is entry 4 of the register.
 
 ### EP7. Several frontends on one run
 
-Decided in outline in the overview: every attached frontend is asked for an approval and the first answer wins; a frontend catches up by number; a slow reader is dropped. With the daemon decided this is the ordinary case, not a refinement: the window and a command are both attached whenever both are running, and a window opened later finds runs already going. Left to specify: how a frontend learns which runs exist to attach to, and whether attaching to a run and attaching to a session are different things.
+A2A's rules, with 1.1's additions:
+
+- Each subscriber gets the same events in the same order, and closing one stream does not affect the others or the run.
+- A subscriber to a run's events with no position gets them from the first. One with a position asks to continue after a `sequence`; the daemon keeps its log and so always can. On A2A's own stream the position is a `generation`, and A2A lets a server answer with a snapshot instead; a reader must cope with either.
+- Both counters rise by exactly one, so a gap is proof of something missed: `sequence` for each stored event, `generation` for each change to the task.
+- An approval is answered against the `generation` the answerer last saw (`ifGenerationMatch`). An answer from a notification to a card that another frontend has already answered is refused by number, not by timing. This is what "the first answer wins" means.
+- A message that can't be taken just now is refused to its sender alone and is not an event of the run.
+
+Left to specify: how a frontend learns which runs exist (A2A's `ListTasks`), and whether following a session and following a run are different calls.
 
 ### EP8. ACP's two roles
 
-They are separate features and neither blocks the protocol if EP1 keeps the vocabulary close. A2A has the same two roles, for a different kind of partner; they are set beside these in [EP10](#ep10-a2a-the-agent2agent-protocol).
+Unchanged in substance, and nearer than before. With the events AG-UI's and the run A2A's, each way in or out is a thin translation and not a second design.
 
-| Role | What it gives | Depends on |
+| Way in or out | What it gives | What it now costs |
 | --- | --- | --- |
-| A translating frontend: an editor drives Tureen | Tureen's models and tools inside Zed or a JetBrains editor. | The engine protocol; whether Tureen's runs fit ACP's coding-shaped sessions. |
-| A client: Tureen drives an outside agent | Claude Code, Codex, goose or Pi as an optional engine ([option 5](../os-agent-computer-tools-use.md#options)). | Nothing in the engine protocol. ACP's stable transport, a process Tureen starts, suits it. |
+| ACP, in: an editor drives Tureen | Tureen's models and tools inside Zed or a JetBrains editor. | A translating frontend. The option kinds are already ACP's. |
+| ACP, out: Tureen drives an outside agent | Claude Code, Codex, goose or Pi as an optional engine ([option 5](../os-agent-computer-tools-use.md#options)). | Nothing in the engine protocol. |
+| A2A, in: another program hands Tureen a piece of work | A run as a task, on the HTTP listener ([EP10](#ep10-a2a-the-agent2agent-protocol)). | The run calls are already A2A's operations; the stream is cut down to status and artifacts. |
+| A2A, out: Tureen delegates to an agent | A fourth tool source. | As before. |
+| AG-UI, out: an agent built on a framework, in a tab | Much like a provider ([EP11](#ep11-ag-ui-the-agentuser-interaction-protocol)). | Its events are already what the timeline reads. |
+| AG-UI, in: another application shows Tureen's runs | The weakest case. | The events are already AG-UI's; the application would have to accept that Tureen holds the history. |
 
-Both are B6, "later, if at all". E4 (whether ACP's Python library works without asyncio) matters only when one is built. B7, the agent as an MCP tool, is the same idea over the other protocol.
+All are B6, B7, B16 and B17: later, if at all. None blocks the engine's own protocol. E4 (whether ACP's Python library works without asyncio) matters only when one is built.
 
 ### EP9. What is left for D-Bus
 
@@ -192,7 +275,7 @@ So 1.1 closes about half of the distance between A2A and what the engine needs, 
 | Another program or agent ↔ Tureen, for a whole piece of work | "Do this, tell me when it is done, give me the results." | A2A, or the agent as an MCP tool (B7) |
 | Tureen ↔ an agent somewhere else | The same, outwards. | A2A |
 
-So the provisional answer on the engine's own protocol stands, and A2A sharpens the reason for it. ACP leaves to the agent whether a run carries on with nobody attached and whether several frontends may share it; A2A defines both, and lacks the two things a timeline can't do without: typed approvals and sight of the tool calls. Neither has a stable local socket, and neither promises rejoining by position: ACP not at all, A2A from 1.1 only if the server chooses to keep the history. A protocol that satisfied the whole list would be A2A's task model and numbering with ACP's permission requests and sight of the tool calls, which is close to a description of what the overview proposes to write.
+So the provisional answer of the time stood, and A2A sharpened the reason for it. (The answer has since been decided, and A2A's part in it is the run seen from outside; see [The decision](#the-decision).) ACP leaves to the agent whether a run carries on with nobody attached and whether several frontends may share it; A2A defines both, and lacks the two things a timeline can't do without: typed approvals and sight of the tool calls. Neither has a stable local socket, and neither promises rejoining by position: ACP not at all, A2A from 1.1 only if the server chooses to keep the history. A protocol that satisfied the whole list would be A2A's task model and numbering with ACP's permission requests and sight of the tool calls, which is close to a description of what the overview proposes to write.
 
 **What is worth taking for the engine's own protocol.** A2A has thought hardest about the parts ACP leaves to the agent, so it is the better model for those:
 
@@ -213,7 +296,7 @@ So the provisional answer on the engine's own protocol stands, and A2A sharpens 
 | From 1.1: one input refused without ending the stream, told only to its sender, recorded nowhere. | A model for [steering](#ep2-the-calls): a message the engine can't take just now is not an event of the run. |
 | From 1.1: two-way exchange over HTTP as one open stream down and short calls up. | How any frontend on Tureen's libsoup transport would talk to a daemon over HTTP, if it ever did. |
 
-One conflict to settle in [EP1](#ep1-one-vocabulary): the overview says to use ACP's names where the concepts match. A2A names some of the same concepts differently, down to spelling (`canceled` against ACP's `cancelled`). Where both have a word, which wins? A suggestion: ACP's for what happens inside a run (permission options, tool-call statuses, stop reasons), A2A's for the run seen from outside (its states, artifacts and parts), since those are the halves each protocol was made for.
+One conflict, since settled by the precedence rule in [The decision](#the-decision): the overview said to use ACP's names where the concepts match. A2A names some of the same concepts differently, down to spelling (`canceled` against ACP's `cancelled`). Where both have a word, which wins? A suggestion: ACP's for what happens inside a run (permission options, tool-call statuses, stop reasons), A2A's for the run seen from outside (its states, artifacts and parts), since those are the halves each protocol was made for.
 
 **A2A as a way in: Tureen as an A2A agent.** Another agent hands Tureen a piece of work and gets a task back. This is what B7 asks for (the agent as an MCP tool), and A2A fits it better than MCP does: a `tools/call` result isn't streamed and has no life of its own, while a task can run for minutes, be cancelled, be listed and be watched. A Conductor run maps onto it with little strain:
 
@@ -324,9 +407,9 @@ The edge table of [EP10](#ep10-a2a-the-agent2agent-protocol), with the third pro
 | A transport contract of four points, and an in-process pipe counted as a transport. | The test for [EP5](#ep5-the-in-process-form) and [EP6](#ep6-framing): the in-process form and the socket form are two bindings of one protocol if both meet the same short contract. |
 | Tools the frontend offers and executes. | A possibility the plans don't have: a window offering "show this file" or "ask the user to pick a folder" as tools only it can run. Noted, not proposed. |
 
-**What this does to the provisional answer.** It says to use ACP's names inside a run and A2A's for a run seen from outside. For the events inside a run, AG-UI is the more complete source: ACP has update notices, AG-UI has the full set with ordering rules, a schema and a test corpus. A suggestion, for [EP1](#ep1-one-vocabulary): AG-UI's vocabulary for what a run emits (messages, tool calls, reasoning, steps, subagents, usage, endings); ACP's for the permitted answers to a permission request, which AG-UI leaves to a schema; A2A's for a run seen from outside and for numbering. What Tureen adds is what none of the three has together: a stored, numbered log that several frontends read and rejoin, and an approval answered while the run waits.
+**What this did to the provisional answer.** (Written before the decision, and the source of it.) It said to use ACP's names inside a run and A2A's for a run seen from outside. For the events inside a run, AG-UI is the more complete source: ACP has update notices, AG-UI has the full set with ordering rules, a schema and a test corpus. A suggestion, for [EP1](#ep1-one-vocabulary): AG-UI's vocabulary for what a run emits (messages, tool calls, reasoning, steps, subagents, usage, endings); ACP's for the permitted answers to a permission request, which AG-UI leaves to a schema; A2A's for a run seen from outside and for numbering. What Tureen adds is what none of the three has together: a stored, numbered log that several frontends read and rejoin, and an approval answered while the run waits.
 
-That last point is a real difference of design and should be decided on purpose. AG-UI ends the run to ask; ACP, Codex and the overview keep the run open and send a request. Ending the run makes the waiting state a stored fact and survives a restart without effort. Keeping it open is simpler for a tool call in the middle of several, and is what the overview's blocking worker thread does. The two can meet: the engine may keep the worker waiting while the log records an interruption that a restart can resume from.
+That last point is a real difference of design and was decided on purpose: the stream ends to ask, as AG-UI has it, and the run stays open, as A2A has it. AG-UI ends the run to ask; ACP, Codex and the overview keep the run open and send a request. Ending the run makes the waiting state a stored fact and survives a restart without effort. Keeping it open is simpler for a tool call in the middle of several, and is what the overview's blocking worker thread does. The two can meet: the engine may keep the worker waiting while the log records an interruption that a restart can resume from.
 
 **AG-UI as a way out: an agent as a provider.** A person who has built an agent on LangGraph, Pydantic AI or another bridged framework could give Tureen its address, and Tureen would be its application: send the history, draw the stream, show interrupts as approval cards. This is nearer to adding a provider type than to adding a tool source, since the request and the stream are the shape Tureen's providers already have and its libsoup transport already speaks. It differs from an A2A delegate, where Tureen sees nothing until the end, and from an ACP agent, which Tureen starts as a process. Trust is as for an [MCP server](../mcp-client.md#trust): everything in the stream is untrusted text, and the specification says as much ("model output is untrusted input"). The agent's own tools run on its side, outside Tureen's policy; only frontend tools and interrupts pass through Tureen. How Tureen would learn what such an agent can do is left open by the protocol: capabilities have a shape, and "retrieval is deliberately left to the implementation".
 
@@ -343,32 +426,41 @@ That last point is a real difference of design and should be decided on purpose.
 | Have | From |
 | --- | --- |
 | ACP versions 1 and 2 read against the engine's needs. | [Engine protocol](../architecture.md#engine-protocol) |
-| A2A's specification and proto read against the same needs. | [EP10](#ep10-a2a-the-agent2agent-protocol) |
+| A2A's specification and proto, at 1.0 and on the 1.1 development branch, read against the same needs. | [EP10](#ep10-a2a-the-agent2agent-protocol) |
 | AG-UI's 1.0 specification, schema and Python package read against the same needs. | [EP11](#ep11-ag-ui-the-agentuser-interaction-protocol) |
 | Codex's app-server protocol, goose's ACP server and OpenHands' session frames read. | [Reference projects](../references.md#where-to-look) |
-| Rules for following a run: stored then sent, rejoin by number, provisional and final. | [Runs and events](../architecture.md#runs-and-events) |
+| Rules for following a run: stored then sent, rejoin by number. | [Runs and events](../architecture.md#runs-and-events) |
 
 | Missing | Id |
 | --- | --- |
-| A specification of Tureen's calls and events. | None yet; EP1 and EP2 |
+| Discussion of the specification's first draft, and of its fourteen open questions. | [Engine protocol: specification](../engine-protocol.md#open-questions) |
+| The full shapes of Tureen's own calls. | With [Re-architecture scope](re-architecture-scope.md) |
+| A check of the walk-throughs against the code of each interaction type, when it is moved. | Shared with [Re-architecture scope](re-architecture-scope.md#ra2-what-moved-onto-the-engine-means) |
+| The release of A2A 1.1 and whether it differs from the branch read; its Python SDK; what became of structured questions. | E8 |
 | Whether ACP's Python library can be used without asyncio; the unread ACP proposals. | E4 |
-| A2A's Python SDK, the release of 1.1, what became of structured questions, and who speaks it. | E8 |
 | How attaching to a running AG-UI agent is done outside the protocol, and who speaks it. | E9 |
-| A walk through of each existing interaction type as a request record and events. | Shared with [Re-architecture scope](re-architecture-scope.md#ra2-what-moved-onto-the-engine-means) |
 
-## What would settle it
+## Still open
 
-The choice of protocol is close to settled by the three readings: none of ACP, A2A and AG-UI can be the engine's own protocol today. ACP and AG-UI leave out the stored, shared, numbered run; A2A leaves out the sight of what happens inside it. What is not settled is the interface itself, and that is settled by writing it down and testing it on paper against its five readers: the timeline, `--json`, MCP progress, storage, and a frontend that joins late.
+Nothing here reopens the decision.
 
-## Steps to a decision
+1. Pausing a model-to-model conversation, which neither protocol has (C51).
+2. How a reached limit is asked about (C47), and how image and file bytes reach a client (C52).
+3. Whether A2A's own stream is built in the first version (C53).
+4. Checking against the vendored schema with no new dependency (C49).
+5. The name "stretch" (C46).
+6. Whether `--json` can also print the envelope (C50).
+7. Whether the window may read the database directly (C44).
 
-1. Correct the mapping in EP1 against the sources.
-2. Write the event specification: names, fields, stored or sent, versioning. Decide first whether it takes AG-UI's form (a schema, prose rules per role, recorded streams as tests) and whether a run stays open or ends when it asks for an approval ([EP11](#ep11-ag-ui-the-agentuser-interaction-protocol)).
-3. Write the calls, after answering whether a frontend may read the database (EP2).
-4. Walk a decision, a chat turn and an agent run through both, by hand.
-5. Decide the framing (EP6) and what is left for D-Bus (EP9).
-6. Record a date to look at ACP again: when version 2 is final. And at A2A: when 1.1 is released, to see whether it changed from the branch read and whether structured questions arrived. And at AG-UI: when 1.1 is released, though as drafted it changes nothing for this decision.
-7. Decide B16 and B17 with B6 and B7: which of the ways in and out are wanted at all, and in what order. None of them blocks the engine's own protocol.
+The specification lists these and the smaller ones in [its own table](../engine-protocol.md#open-questions).
+
+## Next steps
+
+1. Done on 2026-11-27: the specification's first draft, [Engine protocol: specification](../engine-protocol.md), written against the checkouts of AG-UI and A2A, with its examples checked against AG-UI's schema and A2A's proto.
+2. Done in it: ten walks by hand (each interaction type, an approval, a late joiner, a restart, two frontends answering). All held; three need a choice of Tureen's own, now open questions.
+3. Discuss the draft, and go through the lines marked **proposed** on this page and in it.
+4. Look again when A2A 1.1 is released, and when ACP version 2 is final.
+5. Decide B6, B7, B16 and B17 whenever wanted: which ways in and out, and in what order.
 
 ## Related
 

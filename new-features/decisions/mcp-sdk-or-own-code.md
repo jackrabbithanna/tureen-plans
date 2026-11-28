@@ -16,7 +16,7 @@ Does Tureen speak MCP through the official Python SDK, through its own code, or 
 | [MCP server](../mcp-server.md#protocol) | All of it: both protocol forms, stdio and HTTP. |
 | [Command line](../tureen-cli.md) | What `tureen mcp` must import before it can answer. |
 | Packaging | New Python packages in the Flatpak manifest and in native packages. |
-| [Engine protocol](engine-interface-and-protocol.md#ep6-framing) | Whether one JSON-RPC module serves MCP and the engine. |
+| [Engine protocol](engine-interface-and-protocol.md#ep6-framing) | Answered from the engine's side on 2026-11-27: the engine protocol is JSON-RPC 2.0, one message per line, so one JSON-RPC module serves MCP and the engine. If the SDK's transports were used for MCP, the engine would still need its own. |
 
 ## Where it stands
 
@@ -127,6 +127,6 @@ C16 leans to header tokens first. If OAuth is wanted later, for remote servers, 
 
 ## Related
 
-- [Engine interface and protocol](engine-interface-and-protocol.md): one JSON-RPC module; ACP's library also needs pydantic.
+- [Engine interface and protocol](engine-interface-and-protocol.md): decided. One JSON-RPC module; AG-UI's events are checked against its schema with `jsonschema`, which Tureen already has, so the engine protocol does not bring pydantic. ACP's library would, if it is ever used.
 - [Containment and the Flatpak](containment-and-flatpak.md): stdio servers can't be started from the Flatpak as shipped.
 - [Settings storage](settings-storage.md): the server list.

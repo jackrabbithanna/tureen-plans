@@ -45,7 +45,7 @@ The named commands are conveniences over `tureen tools call`; their options are 
 - **Choosing a model.** `--host NAME --model NAME`, or `--role NAME` for a bound role. Host names can contain spaces and model names contain `:` and `/`, so they are two options, not one joined string. With neither, the default host and model from settings are used; with no default, the command fails and says how to set one.
 - **Input.** A prompt argument, stdin, or both. With both, the piped text comes first and the argument after it, as in `llm`, so that `cat notes.txt | tureen chat "Summarise this"` reads naturally to the model. `--image FILE` and `--file FILE` attach.
 - **Output.** Text streams to stdout as it arrives; `--no-stream` waits for the whole reply. Everything else (the model's reasoning, token counts, tool traces, approvals, warnings) goes to stderr, so a pipe gets only the answer.
-- **`--json`.** stdout becomes one JSON object per line: the run's [event stream](architecture.md#runs-and-events), ending with `run_finished`. This is the stable interface for scripts.
+- **`--json`.** stdout becomes one JSON object per line: the run's [event stream](architecture.md#runs-and-events). The events are AG-UI's, exactly as its specification gives them ([engine protocol](architecture.md#engine-protocol), decided on 2026-11-27), so the format is a published one and tools written for AG-UI can read it. The output ends with `RUN_FINISHED` or `RUN_ERROR`. A run that stopped to ask for an approval and was answered is more than one stretch, so its output is more than one `RUN_STARTED` … `RUN_FINISHED` sequence; the lines are bare events, without the envelope and the number the socket adds ([specification](engine-protocol.md#the-envelope)); an option to print those is open (C50). This is the stable interface for scripts.
 - **Files out.** Images are written to `-o` and their paths printed. Without `-o` on a terminal they go to the current folder.
 - **Structured replies.** `tureen chat --schema FILE` asks for JSON matching a schema and prints the validated JSON.
 - **Exit codes.** 0 done; 1 the request failed; 2 bad arguments; 3 refused by policy or approval; 4 a limit was reached; 130 stopped with Ctrl+C.
@@ -53,7 +53,7 @@ The named commands are conveniences over `tureen tools call`; their options are 
 
 ### What others do
 
-- **Output forms.** goose offers `text`, `json` (one object at the end, with messages, token counts and cost) and `stream-json` (one event per line). Codex's headless command emits one event per line with names such as `thread.started`, `item.started`, `item.completed` and `turn.completed`. Both shapes support `--json` here being the event stream; a final-summary form is worth adding for scripts that want one object.
+- **Output forms.** goose offers `text`, `json` (one object at the end, with messages, token counts and cost) and `stream-json` (one event per line). Codex's headless command emits one event per line with names such as `thread.started`, `item.started`, `item.completed` and `turn.completed`. Both shapes support `--json` here being the event stream, which in Tureen's case is AG-UI's; a final-summary form is worth adding for scripts that want one object.
 - **Looking before running.** goose has `--explain` (what a recipe does and needs) and `--render-recipe` (the recipe with variables filled in, not run). Both are cheap and useful for `tureen recipe`.
 - **One engine.** In both projects the command line runs the same engine as the desktop app, embedded in the command's own process. Tureen's commands run the same engine too, but as clients of the [daemon](#how-it-starts), not by embedding it. See [What other projects did](architecture.md#what-other-projects-did).
 
@@ -63,7 +63,7 @@ The command line uses the `cli` profile of the shared [policy](architecture.md#p
 
 | Where it runs | What happens when a call needs approval |
 | --- | --- |
-| On a terminal | A prompt on stderr: the tool, the host and model, whether it is paid; **y**, **n**, or **a** to remember for this run. |
+| On a terminal | A prompt on stderr: the tool, the host and model, whether it is paid; **y**, **n**, or **a** to remember for this run. Underneath, the stretch has ended with an interrupt, and the command's answer starts the next one. |
 | Not on a terminal, a window attached | The window shows the approval card and a notification. Nothing special is needed for this: the daemon asks every attached client, and the window is one. |
 | Not on a terminal, nobody to ask | Refused, exit code 3, with a message naming the option that would allow it. |
 
@@ -137,5 +137,5 @@ The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The docu
 - **A default command.** In `llm`, a bare prompt is a chat (`llm "question"`). For Tureen, `tureen` alone opens the window; should `tureen "question"` be `tureen chat "question"`, or is that too easy to trigger by mistake?
 - **Save by default?** Nothing saved unless asked (this draft), or everything logged unless switched off (`llm`)? Whether what is saved appears in the window's history is a separate question; see [Decisions: Sections, names and where tools run](decisions/sections-names-and-tools.md#ui5-calls-from-outside-the-window-c23).
 - **One-letter host names.** Should hosts get an optional short id for typing, beside their display name?
-- **Translated output.** Messages on stderr are translated; `--json` field names and values never are. Is plain stdout text for `decide` and `models` a stable format, or only `--json`?
+- **Translated output.** Messages on stderr are translated; `--json` field names and values never are; they are AG-UI's. Is plain stdout text for `decide` and `models` a stable format, or only `--json`?
 - **Managing hosts** (`hosts add`, setting keys) from the command line, or only in the window?

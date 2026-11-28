@@ -168,16 +168,16 @@ Conductor's guardrails become the policy for every consumer. Two things are adde
 How asking works, following the two best designs read ([Reference projects](references.md)):
 
 - **Checks first, in order.** For the calls of one turn, validation and approval happen one call at a time before any tool starts. Approved calls may then run together, and results go back in the order the calls were made. A refusal is a result the model reads, with the reason.
-- **A pending result with choices.** A tool that needs an answer returns at once with a question and labelled choices. The approver in use shows them, as buttons, a prompt, a notification, or a question passed to an MCP client's user. The tool does not know which.
-- **Never wait forever.** An approval with nobody able to answer is refused, not left pending, and every pending approval can be cancelled with its run. A run that carries on in the daemon after its window closed is the hard case: a notification that opens the window, and a time limit, are proposed in [Process model](decisions/process-model.md#pm7-the-daemons-life).
+- **A question with its permitted answers.** A tool that needs an answer returns at once. The stretch then ends with an AG-UI interrupt: a record with an id, a reason, a message for the person, the tool call it concerns, an expiry, and a schema for the answer. The approver in use shows it, as buttons, a prompt, a notification, or a question passed to an MCP client's user. The tool does not know which.
+- **Never wait forever.** An approval with nobody able to answer is refused, not left pending, and every pending approval can be cancelled with its run. The interrupt's expiry is the time limit, and AG-UI keeps abandoning a question apart from answering no. A run that carries on in the daemon after its window closed is the hard case: a notification that opens the window, and a time limit, are proposed in [Process model](decisions/process-model.md#pm7-the-daemons-life).
 - **One executor.** Every tool call from every frontend goes through one function below the interface. Nothing else starts a tool.
 
 Further rules, from Codex and goose:
 
 - **Two separate questions.** *Who decides* (ask, don't ask, per kind of action) and *what can be reached* (which folders are writable, whether the network is open) are set independently. Mixing them is what makes approval settings hard to reason about. See [Containment and approval](os-agent-computer-tools-use.md#containment-and-approval).
 - **Refusals hold in every mode.** In goose's automatic mode a tool the user marked "never allow" still runs, because the mode is checked first. Here block rules and "never" are checked before anything else.
-- **The request carries its answers.** An approval request lists the answers this call may be given: once, for this run, always for this command prefix, no and carry on, no with a message to the model, stop the run. A frontend shows those and no others.
-- **Every attached frontend is asked.** The first answer wins and the others withdraw the question.
+- **The request carries its answers.** The interrupt's schema lists the answers this call may be given. The kinds are ACP's: allow once, allow always, reject once, reject always. Tureen's finer ones (for this run, always for this command prefix, no with a message to the model, stop the run) are to be fitted to those four in the specification. A frontend shows what the schema offers and nothing else.
+- **Every attached frontend is asked.** The first answer wins, and that is decided by number, not by timing: an answer names the run's `generation` as its sender last saw it (A2A 1.1's `ifGenerationMatch`), and one that arrives after the run has moved on is refused. The other frontends see the answer as an event and withdraw the question.
 - **Risk has several judges.** OpenHands combines them: the model's own estimate, given as an extra argument on each call that isn't read-only; fixed patterns over the command; and structural checks on the parsed command. The highest answer wins, a judge that fails counts as high, and "unknown" asks. The model's estimate alone is a hint, not a control.
 
 A fourth approver follows from the second point: **the client's user**, for calls arriving through the [MCP server](mcp-server.md#policy-for-outside-clients), where the protocol lets a server ask a question through the client.
@@ -188,30 +188,45 @@ A **profile** is a named set of policy defaults: `tab`, `cli`, `mcp`, `agent`. T
 
 A **run** is one piece of work: an agent loop, a recipe, or a single tool call from a command or an MCP client. Every run produces the same stream of events:
 
-`run_started`, `text_delta`, `tool_call`, `approval_wanted`, `approval_given`, `tool_result`, `artifact`, `limit_reached`, `run_finished`
+The events are **AG-UI's, exactly** ([engine protocol](#engine-protocol), decided on 2026-11-27). An earlier draft had nine names of its own; what became of each:
+
+| Earlier draft | Now |
+| --- | --- |
+| `run_started` | `RUN_STARTED`, which also echoes the request |
+| `text_delta` | `TEXT_MESSAGE_START`, `TEXT_MESSAGE_CONTENT`, `TEXT_MESSAGE_END` |
+| `tool_call`, `tool_result` | `TOOL_CALL_START`, `TOOL_CALL_ARGS`, `TOOL_CALL_END`, then `TOOL_CALL_RESULT` |
+| `approval_wanted` | `RUN_FINISHED` with the outcome `interrupt`, carrying the approval as a record |
+| `approval_given` | a resume entry in the request that continues the run, echoed on the next `RUN_STARTED` |
+| `artifact` | a result's parts; the artifact itself is A2A's, seen from outside the run |
+| `limit_reached` | to be settled in the specification; proposed, an interrupt (C47) |
+| `run_finished` | `RUN_FINISHED` with the outcome success or `cancelled`; `RUN_ERROR` |
+
+AG-UI adds what the earlier list lacked: reasoning, steps, events that say which of several models an item belongs to, and token usage.
+
+**A run and its stretches.** A Tureen run is an A2A task: it lasts from the request to a terminal state. An AG-UI run is shorter: it ends whenever the agent needs an answer from outside. So one Tureen run is one or more AG-UI runs, here called **stretches** (a working name). A run with three approvals is four stretches.
 
 Each frontend is a reader of that stream:
 
 | Frontend | Reads the stream as |
 | --- | --- |
 | Conductor tab | the timeline |
-| `tureen ... --json` | one JSON object per line on stdout |
+| `tureen ... --json` | one AG-UI event per line on stdout |
 | MCP server | `notifications/progress`, then the `tools/call` result |
-| GNOME | notifications for `approval_wanted` and `run_finished`; D-Bus signals |
+| GNOME | notifications for a stretch that ends in an interrupt, and for a run that reaches a terminal state |
 | Storage | rows in `conductor_runs` and `conductor_steps` |
 
-How a frontend follows a run, including one it joined late or lost touch with, follows OpenHands and Codex:
+How a frontend follows a run, including one it joined late or lost touch with. The design follows OpenHands and Codex; the numbering rule is A2A's, from its version 1.1. The exact form is in the [specification](engine-protocol.md#the-inside-view-ag-ui-events):
 
-- **A stored log and a live feed.** Each finished event is written to the run's log, given the next number in the run, and only then sent. Text as it is being typed and progress ticks are sent too but never stored and never replayed.
-- **Catching up by number.** A frontend says "everything after 41" and gets the log from there, then the live feed. Not by time: OpenHands moved away from timestamps after they went wrong.
-- **Provisional and final.** Streaming text is announced with the id its finished event will have, so the frontend replaces the provisional text when the event with that id arrives.
-- **State is in the stream.** The run's status (running, waiting for approval, finished), its cost and its token counts are events. A frontend needs nothing but the log.
+- **A stored log and a live feed.** Each finished event is written to the run's log, given the run's next `sequence`, and only then sent. The number rises by exactly one each time, so a gap is proof of a missed event. Text as it is being typed and progress ticks are sent too, without a number, and are not stored piece by piece. There are two counters: `sequence` numbers a run's stored events and is Tureen's; `generation` is A2A's and counts changes to the run as seen from outside (its state, a message sent to it, a result).
+- **Catching up by number.** A frontend says "everything after 41" and gets the log from there, then the live feed. A frontend with no position gets the log from its first event. Not by time: OpenHands moved away from timestamps after they went wrong, and AG-UI and A2A both forbid ordering by them.
+- **Typing and the finished item.** Text arrives as increments to append, between a start and an end event that share the message's id. A frontend that joins in the middle is given the text so far as one piece, and then the increments as they come.
+- **State is in the stream and on the run.** Inside a stretch, AG-UI's events say what is happening, and the closing event carries the token counts. Seen from outside, the run has one of A2A's states: submitted, working, waiting for an approval (`TASK_STATE_AUTH_REQUIRED`), waiting for an answer (`TASK_STATE_INPUT_REQUIRED`), or a terminal one (completed, failed, canceled, rejected). A notification or a list of runs needs only the state; a timeline needs the log.
 - **Linked ids.** A tool result names the call it answers; calls made in one model reply share an id. A refusal is an event the model sees.
 - **Nothing is deleted.** When a long run is summarised for the model, an event records which earlier events the model no longer sees. The log, the timeline and exports stay whole.
-- **Pending work is read from the log, not held in memory.** A call waiting for approval is simply a call in the log with no result yet. Approving means "carry on", and the engine runs whatever has no result; refusing appends a refusal as the result. After a crash or restart the same rule applies, and a call that was interrupted gets an error result so the conversation stays well formed. This is OpenHands' design and the reason its approvals survive a restart.
+- **Pending work is read from the log, not held in memory.** A call waiting for approval is a call in the log with no result yet, and the stretch that asked has closed with an `interrupt` naming it. The waiting is therefore a stored fact. Answering starts the next stretch, and the engine runs whatever has no result; refusing appends a refusal as the result. After a crash or restart the same rule applies, and a call that was interrupted gets an error result so the conversation stays well formed. This is OpenHands' design and the reason its approvals survive a restart; it is also why AG-UI's way of asking, ending the stream, was chosen over a request sent in the middle of one.
 - **The interface only draws.** In Newelle the message widget finds tool calls by reading the model's text, runs them, and a second loop elsewhere does the same for scheduled tasks. Here the engine is the only thing that runs tools, calls arrive as typed events, and text is never searched for something that looks like a call.
 - **A slow reader is dropped, never waited for.** A frontend that can't keep up is disconnected and rejoins by number. The engine never blocks on a reader.
-- **A versioned format with plain names.** Stored events carry a format version and a type name that is not a class name. OpenHands tags each stored event with its Python class name and has no versions: a renamed class breaks old conversations, and a stored event loads only if the module defining it has been imported.
+- **A versioned format with plain names.** Stored events are AG-UI events, whose type names are not class names, and each stretch records the protocol version of both sides on its first event. OpenHands tags each stored event with its Python class name and has no versions: a renamed class breaks old conversations, and a stored event loads only if the module defining it has been imported.
 
 #### Threads, not asyncio
 
@@ -224,7 +239,7 @@ Tureen has no asyncio and its providers are blocking generators. OpenHands' engi
 
 For the two libraries that are asyncio-only (the MCP SDK, and ACP's), OpenHands uses one private event loop on a background thread per connection and calls into it from the blocking side with a time limit. If either library is used, that is the bridge.
 
-The vocabulary follows Tau's, which is the clearest read: paired start and end events around each message and each tool call, deltas between them that each carry the whole message so far, and an error as an event like any other, not an exception.
+The vocabulary is AG-UI's. An earlier draft followed Tau's, which is the clearest read and has the same shape: paired start and end events around each message and each tool call, deltas between them, and an error as an event like any other, not an exception. The one difference is that Tau's deltas each carry the whole message so far and AG-UI's are increments.
 
 ### MCP wire
 
@@ -243,7 +258,7 @@ The client and the server share `src/mcp/jsonrpc.py` (framing, ids, errors, canc
 
 ## Decisions that cut across features
 
-Each has options and a provisional recommendation. One is settled: the [process model](#process-model), decided on 2026-11-27. This page keeps the summary of each; the working is on its page under [Decisions](decisions/README.md), linked at the end of each section below. When a provisional answer changes, both are changed in the same pass.
+Each has options and a provisional recommendation. Two are settled, both on 2026-11-27: the [process model](#process-model) and the [engine protocol](#engine-protocol). This page keeps the summary of each; the working is on its page under [Decisions](decisions/README.md), linked at the end of each section below. When a provisional answer changes, both are changed in the same pass.
 
 ### How the decisions connect
 
@@ -252,7 +267,7 @@ Each has options and a provisional recommendation. One is settled: the [process 
 | [Process model](#process-model) (decided: a daemon) | a run in progress finishes after the window closes | the same; commands are children of the daemon | server connections are shared | `tureen mcp` is a bridge; HTTP listens in the daemon | a client; works without a display | D-Bus is application actions only; the search provider reads the database itself |
 | [Engine interface](#re-architecting-the-existing-app) | the tab is a reader of events | the same | — | `tools/call` is a run | `--json` is the event stream | notifications are made from the event stream |
 | [Agent engine: build or reuse](#agent-engine-build-or-reuse) | whose loop runs a recipe or a prompt | whose file and command tools | whose registry outside tools join | whose tools are served | what `tureen run` starts | whose events become notifications |
-| [Engine protocol](#engine-protocol) | the tab's events; a run as an A2A task | the same | A2A agents as a further tool source; an AG-UI agent as a kind of provider | a translating frontend; A2A beside it on the HTTP listener | `--json` output | not needed |
+| [Engine protocol](#engine-protocol) (decided: existing protocols, composed) | the timeline reads AG-UI events; a run is an A2A task | the same | A2A agents as a further tool source; an AG-UI agent as a kind of provider; both later | a translating frontend; A2A beside it on the HTTP listener, later | `--json` prints AG-UI events | notifications are made from the events |
 | [Settings storage](#settings-storage) | roles, allowed models, limits | folders, command rules | the server list | port, token, allowed models | default host and model | — |
 | [MCP SDK or own code](#mcp-sdk-or-own-json-rpc) | — | — | all of it | all of it | dependencies of `tureen mcp` | — |
 | [Flatpak](#flatpak) | — | what `shell` and files can reach | stdio servers | how a client starts `tureen mcp` | the command's name | which integrations work |
@@ -318,6 +333,23 @@ What this added, and what the decision made of each:
 
 A decision the reading uncovered. If the engine interface is a protocol, which protocol?
 
+**Decided on 2026-11-27.** The principle: Tureen is free to build its own protocol, but uses existing protocols as much as possible, and diverges only where necessary. So the protocol is a composition, each layer taken from the protocol made for it:
+
+| Layer | Source |
+| --- | --- |
+| Framing, ids, errors, cancellation | JSON-RPC 2.0, one message per line; one module shared with the [MCP wire](#mcp-wire) |
+| Events inside a run | AG-UI 1.0, exactly: its names, fields and rules, valid against its schema |
+| A run seen from outside: states, listing, numbering, artifacts, parts; and everything a client sends | A2A 1.0, with the additions of the unreleased 1.1 |
+| The answers permitted to an approval | ACP version 1's option kinds |
+| Tool definitions; listing and paging in Tureen's own calls | MCP |
+| Private additions | each source's own extension point |
+
+Where two sources name the same thing, the layer decides, and each keeps its own spelling. Approvals follow AG-UI and A2A together: the stream of events ends in order to ask, and the run stays open, waiting. Where Tureen must depart from a source (a request that does not resend the whole history; several readers on one run; a number on every stored event; calls for sessions, hosts, models, collections and settings) the departure is listed with its reason in a register, begun on [the decision page](decisions/engine-interface-and-protocol.md#the-decision) and now kept in the specification.
+
+**The specification** has a first draft, written on 2026-11-27 and not yet discussed: [Engine protocol: specification](engine-protocol.md). In short: everything a client sends is A2A (`SendMessage` starts, steers or answers a run); the inside of a run comes back as AG-UI events on one method of Tureen's own; an approval leaves the run in A2A's `TASK_STATE_AUTH_REQUIRED`; and there are two counters, A2A's `generation` for the run and Tureen's `sequence` for its events. Each interaction type was walked through it by hand.
+
+The options as they were weighed, and the readings behind the decision, follow as the record.
+
 | Option | For | Against |
 | --- | --- | --- |
 | **Tureen's own**, modelled on what works elsewhere | Fits exactly: decisions, images and collections are first-class, not squeezed into a coding agent's vocabulary. Codex's shape is a proven model: thread, turn, item; `item started`, deltas, `item completed`; approvals as requests from the engine with the list of answers allowed. | One more protocol in the world. Nothing outside Tureen speaks it. |
@@ -350,13 +382,13 @@ The [specification](https://agentclientprotocol.com/get-started/introduction) wa
 
 Two more things the reading showed. Version 2 changes a great deal (a prompt returns at once and the turn's end arrives as a state update; client-side file and terminal methods are removed; tool-call statuses gain `cancelled` and `paused`), so anything built on version 1 now will need reworking. And its extension rule is tidy and worth copying whatever is decided: private methods and values begin with an underscore, and extra data goes in a `_meta` field, never at the top level of a standard message.
 
-The conclusion holds and is firmer. The three things ACP lacks (several frontends, rejoining by position, a socket) are the three the daemon route depends on, so ACP can't be the engine's own protocol today. It fits well as a way in and out: a translating frontend so editors can drive Tureen, and a client so Tureen can drive outside agents. Where Tureen's own protocol has the same concept as ACP, use ACP's names and shapes (permission options and their kinds, tool-call statuses, stop reasons such as `end_turn`, `max_tokens`, `refusal`, `cancelled`), so the translation is thin and a later move toward ACP is cheap.
+The conclusion holds and is firmer. The three things ACP lacks (several frontends, rejoining by position, a socket) are the three the daemon route depends on, so ACP can't be the engine's own protocol today. It fits well as a way in and out: a translating frontend so editors can drive Tureen, and a client so Tureen can drive outside agents. Where Tureen's own protocol has the same concept as ACP, use ACP's names and shapes (permission options and their kinds, tool-call statuses, stop reasons such as `end_turn`, `max_tokens`, `refusal`, `cancelled`), so the translation is thin and a later move toward ACP is cheap. (As decided since: ACP's names are used for the permission options only. Tool-call statuses and the ways a run ends are AG-UI's and A2A's, by the precedence rule at the head of this section.)
 
 A2A's specification was read on 2026-11-27, after the above was written. It and ACP are not rivals for one place. ACP joins a frontend to an agent it is operating, and shows it every step; A2A joins two agents that keep their workings to themselves. Measured against the same needs, A2A defines the two things ACP leaves to the agent (a run that outlives its frontend, several frontends on one run) and lacks the two a timeline can't do without (approvals with permitted answers, and sight of the tool calls). Neither has a stable local socket. So it can't be the engine's own protocol either. Its unreleased version 1.1, read from the development branch, adds a counter raised by one on every change to a task, a way to ask for a stream to continue after a given number (which the server may answer with a snapshot instead), a guard against acting on a stale view, and two-way messages to a running task. That is much of what [Runs and events](#runs-and-events) proposes, arrived at independently, and its design record defers a full ordered event log to a version 2. It adds no typed approvals and no sight of tool calls. It is a better fit than MCP for one thing these plans left for later: another program handing Tureen a whole piece of work and watching it as a task. And its task model (working, interrupted and terminal states; the whole state first on subscribing; a finished task never reopened; and from 1.1 its numbering of changes) is worth taking where ACP leaves the matter to the agent. The full reading is in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep10-a2a-the-agent2agent-protocol).
 
-AG-UI was read the same day, third. It describes itself as the leg beside MCP (agent to tools) and A2A (agent to agents): agent to user. That is the edge the engine's own protocol serves, and AG-UI has the most complete account of what a run emits, with ordering rules, a JSON Schema and recorded streams as tests. Version 1.0 dates from 2026-09-17. It still can't be the engine's protocol, because it puts the conversation in the application: each request carries the whole history and state, one stream answers it, and the agent may remember nothing. So it has no numbered log, no second reader and no run without a reader, the same three things ACP leaves out. It also ends a run in order to ask for an approval and continues in a new one, where the design here keeps the run open; that difference should be decided on purpose. What it offers Tureen is a better source than ACP for the events inside a run, a form for the specification this plan still has to write, rules worth copying (every ending named from version 1; cancelled, failed and cut off kept apart; one accounting of tokens across providers), and one new way out: an agent someone built on a framework, used from a Tureen tab much as a provider is. The full reading is in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep11-ag-ui-the-agentuser-interaction-protocol).
+AG-UI was read the same day, third. It describes itself as the leg beside MCP (agent to tools) and A2A (agent to agents): agent to user. That is the edge the engine's own protocol serves, and AG-UI has the most complete account of what a run emits, with ordering rules, a JSON Schema and recorded streams as tests. Version 1.0 dates from 2026-09-17. It still can't be the engine's protocol, because it puts the conversation in the application: each request carries the whole history and state, one stream answers it, and the agent may remember nothing. So it has no numbered log, no second reader and no run without a reader, the same three things ACP leaves out. It also ends a run in order to ask for an approval and continues in a new one, where the design here keeps the run open; that difference was decided on purpose, for AG-UI's way. What it offers Tureen is a better source than ACP for the events inside a run, a form for the specification this plan still has to write, rules worth copying (every ending named from version 1; cancelled, failed and cut off kept apart; one accounting of tokens across providers), and one new way out: an agent someone built on a framework, used from a Tureen tab much as a provider is. The full reading is in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep11-ag-ui-the-agentuser-interaction-protocol).
 
-Provisional: Tureen's own protocol, shaped after Codex's and borrowing from each of the three what it was made for: AG-UI's vocabulary for what a run emits, ACP's for the permitted answers to a permission request, and A2A's for a run seen from outside and for numbering. ACP as a frontend that translates, in the way the [MCP server](mcp-server.md) is. A2A as a second such frontend and as a tool source for delegating to outside agents, and an AG-UI agent as something a tab can talk to, are candidates for later. Look again when ACP version 2 and its socket transport are final, when A2A 1.1 is released, and at AG-UI if it ever gains numbered events or a second reader; its drafted 1.1 adds two optional fields and neither of those.
+The provisional answer that these readings led to was "Tureen's own protocol, shaped after Codex's and borrowing from each of the three what it was made for". The decision at the head of this section goes further: it does not borrow names, it uses each protocol as written at its own layer. ACP as a frontend that translates, A2A as a second such frontend and as a tool source for delegating to outside agents, and an AG-UI agent as something a tab can talk to, remain candidates for later, and each is now a thin translation. Look again when A2A 1.1 is released, since the decision depends on it, and when ACP version 2 and its socket transport are final.
 
 Three questions that any choice had to answer, and the daemon's answers:
 
@@ -364,7 +396,7 @@ Three questions that any choice had to answer, and the daemon's answers:
 - How does the window learn that a command added a session? From the daemon's events, like any other client.
 - Is "model busy" shared between processes? There is one registry, in the daemon.
 
-Worked through further in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md). The three answers above are in [Process model](decisions/process-model.md#pm3-rules-for-engines-side-by-side).
+The decision and what is still open inside it are in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md). The three answers above are in [Process model](decisions/process-model.md#pm3-rules-for-engines-side-by-side).
 
 ### Agent engine: build or reuse
 
@@ -497,8 +529,11 @@ The order follows what depends on what, not what is quickest. Step 1 is the larg
 | Tool | One capability: a name, a description, a JSON Schema for its input, one result shape. |
 | Tool source | A module that supplies tools to the registry: Tureen, OS, MCP, desktop. |
 | Tool set | The tools one consumer is given for one run. |
-| Run | One piece of work and its record: steps, artifacts, cost, outcome. |
-| Event | One item in a run's stream; what every frontend reads. |
+| Run | One piece of work and its record: steps, artifacts, cost, outcome. An A2A task. |
+| Stretch | One AG-UI run inside a Tureen run: from its start, or from an answer, to its end or to the next question. A working name. |
+| Generation | A2A's counter on a run. It rises by one for each change seen from outside: a state, a message sent to the run, a result. An answer to an approval names it, so a late answer is refused. |
+| Sequence | Tureen's counter on a run's stored events. A frontend that lost touch asks for everything after a number. |
+| Event | One item in a run's stream; what every frontend reads. An AG-UI event. |
 | Artifact | A result kept in the run under a handle such as `text#1`. |
 | Risk class | What a call does: `read`, `write`, `execute`, `network`, `paid`. |
 | Approver | The way a run asks its user: card, terminal, or rules only. |
@@ -508,8 +543,8 @@ The order follows what depends on what, not what is quickest. Step 1 is the larg
 
 ## Open questions
 
-- Five of the six decisions above: engine protocol, agent engine, settings storage, MCP SDK, Flatpak. The process model is decided; what is still open inside it is listed on [its page](decisions/process-model.md#still-open). Each has a working page under [Decisions](decisions/README.md).
-- ACP as a translating frontend, as a client for outside agents, both, or neither? And when: it is still moving (version 2 is a preview). The same two questions for A2A, and for AG-UI, where the way out (an agent built on a framework, shown in a tab) has the better case. See [Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep8-acps-two-roles).
+- Four of the six decisions above: agent engine, settings storage, MCP SDK, Flatpak. The process model and the engine protocol are decided; what is still open inside each is listed on its page ([process model](decisions/process-model.md#still-open), [engine protocol](decisions/engine-interface-and-protocol.md#still-open)). Each has a working page under [Decisions](decisions/README.md).
+- ACP as a translating frontend, as a client for outside agents, both, or neither? And when: it is still moving (version 2 is a preview). With the engine protocol composed from these three, each is now a thin translation. The same two questions for A2A, and for AG-UI, where the way out (an agent built on a framework, shown in a tab) has the better case. See [Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep8-acps-two-roles).
 - How far the re-architecture goes in its first pass: every interaction type before any new feature, or decisions and images first with Conductor built alongside? See [Re-architecture scope](decisions/re-architecture-scope.md).
 - Does anything in use today need a version newer than GNOME 50 provides?
 - One section for all runs, or Conductor and Agent apart? This and the three questions below are worked through in [Sections, names and where tools run](decisions/sections-names-and-tools.md).

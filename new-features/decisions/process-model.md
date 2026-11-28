@@ -119,10 +119,10 @@ The first analysis asked whether a caller of `RequestApproval` could be trusted,
 | Starting | **Decided.** The first client starts `tureen daemon` detached, with no input or output inherited, and waits for the socket to answer. D10 found this works in the Flatpak as an ordinary child process, and that the daemon outlives the client that started it. |
 | systemd | **Decided: optional, native only.** A `.socket` and a `.service` user unit. systemd then owns the socket, starts the daemon on the first connection, logs it and gives it the user manager's environment. The daemon uses the passed socket if there is one and binds its own if not, so no client knows which way it was started. Open: whether the units are enabled by default by a distribution package, and how the lock rule in PM4 reads when systemd holds the socket before any engine exists. |
 | Stopping | **Decided.** With no client attached: if runs are in progress, finish them, send a notification for each, and exit; if none, exit after a grace period of seconds, so that commands run one after another reuse one daemon. Open: the length of the grace period. |
-| A run that needs approval with nobody attached | **Proposed.** A desktop notification whose action opens the window on the approval card. If no answer comes within a time limit, the run is interrupted; the [stored log](../architecture.md#runs-and-events) lets it be picked up. With no notification service (SSH), it is interrupted at once. |
+| A run that needs approval with nobody attached | **Proposed.** A desktop notification whose action opens the window on the approval card. If no answer comes within a time limit, the run is interrupted; the [stored log](../architecture.md#runs-and-events) lets it be picked up. With no notification service (SSH), it is interrupted at once. Since the [engine protocol](engine-interface-and-protocol.md) was decided, the waiting is a stored fact (the stretch ended with an interrupt) and the time limit is the interrupt's expiry. |
 | Closing the window during a run | Follows from "stopping": the run carries on. The window should say so, and offer to stop it instead. See [GNOME item 5](../gnome-desktop-integration.md#5-background-running). |
 | Logout | Runs are interrupted; the stored log is what lets them be picked up. |
-| Upgrades | **Proposed.** A client and the daemon check each other's protocol version on attaching. A newer client asks an idle older daemon to exit and starts its own version. If the older daemon has a run in progress, the client says so and offers to wait or to stop the run. A daemon never serves a client newer than itself by guessing. |
+| Upgrades | **Proposed.** A client and the daemon check each other's protocol version on attaching. A newer client asks an idle older daemon to exit and starts its own version. If the older daemon has a run in progress, the client says so and offers to wait or to stop the run. A daemon never serves a client newer than itself by guessing. The version exchange is the protocol's `initialize` call, which carries this binding's version and those of A2A and AG-UI ([specification](../engine-protocol.md#opening-a-connection)). |
 | Environment | A run started from a command carries its working folder and the variables that matter in the request, because the daemon's own environment is whichever client's happened to start it, or systemd's. |
 | Logging | Open. Under systemd, the journal. Otherwise a file Tureen keeps. |
 | The scheduler | In the daemon and nowhere else, if B5 is yes. |
@@ -174,7 +174,7 @@ Nothing here reopens the decision. In rough order of how much rests on each:
 
 1. Go through the lines marked **proposed** and accept or correct them.
 2. Run D5, D6 and D11. All three are scripts; none needs anything built.
-3. Settle the protocol's shape on [its own page](engine-interface-and-protocol.md). It is now needed on a socket, not only in process.
+3. The protocol's shape is decided on [its own page](engine-interface-and-protocol.md): existing protocols, composed. Its [specification](../engine-protocol.md) has a first draft.
 4. Run D12 once a daemon exists to try it on.
 
 ## Related
