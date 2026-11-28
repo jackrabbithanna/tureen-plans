@@ -75,19 +75,13 @@ The client's configuration is the usual one:
 
 From the Flatpak the command is `flatpak` with the arguments `run`, `io.github.jackrabbithanna.Tureen`, `mcp`.
 
-What `tureen mcp` is depends on the [process model](architecture.md#process-model):
+`tureen mcp` is a **bridge from stdio to the daemon** ([process model](architecture.md#process-model), decided on 2026-11-27). The MCP client starts it, as it expects to. The bridge connects to the daemon, starting it if none is running, and translates: a `tools/call` becomes a run, and the run's events become progress and the result.
 
-| Process model | `tureen mcp` is |
-| --- | --- |
-| A or D, standalone | a process with its own runtime, opening the same database and keyring as the app |
-| B, through the app | a bridge from stdio to the running app |
-| C, daemon | a bridge from stdio to the daemon |
-
-Under A and D the server works with the app closed. The database is SQLite in WAL mode (`connections.py`), which allows it, but there is no `busy_timeout` today, so two writers need that set and tested. stdout carries only protocol messages; everything else goes to stderr.
+The server therefore works with the window closed. The bridge never opens the database, so there is no second writer. The daemon stays up for as long as the bridge is connected, which is as long as the MCP client keeps it running. stdout carries only protocol messages; everything else goes to stderr.
 
 ### HTTP
 
-Streamable HTTP on `127.0.0.1`, on a port set in Preferences. It runs only while the app is open (or in the daemon, under process model C). It is served from a `Gio.SocketService` thread, so no web framework is needed.
+Streamable HTTP on `127.0.0.1`, on a port set in Preferences. It is served by the daemon, from a `Gio.SocketService` thread, so no web framework is needed. The daemon is not started at login and exits when its last client has gone, so the listener is there only while something else is attached: the window, a command, or a `tureen mcp` bridge. A client that must reach Tureen at any time should use stdio, which starts the daemon itself.
 
 A server on localhost can be reached by any web page the user visits unless it refuses them, and Newelle's MCP server is the warning: no token by default, any origin accepted, and its command tool behind it. The rules here, which are also the SDK's defaults for a local server:
 
@@ -102,7 +96,7 @@ A server on localhost can be reached by any web page the user visits unless it r
 The server uses the `mcp` profile of the shared [policy](architecture.md#policy).
 
 - **Allowed models** for MCP are a separate list that is **empty by default, meaning nothing is allowed**. The user opts models in.
-- **Approvals.** With the app open, a call that needs approval raises the same approval card as an agent run, with a notification, and the call waits. Where the client supports it, the question can instead be put to the client's own user through the protocol (elicitation in the older form, an "input required" result in the newer), as Newelle's server does; a client that supports neither gets the refusal. With nobody to ask, the call is refused with an error that says so; only calls covered by remembered rules run. Under process model D, `tureen mcp` asks the running app through the hand-off approver when it is there.
+- **Approvals.** With a window attached to the daemon, a call that needs approval raises the same approval card as an agent run, with a notification, and the call waits. Where the client supports it, the question can instead be put to the client's own user through the protocol (elicitation in the older form, an "input required" result in the newer), as Newelle's server does; a client that supports neither gets the refusal. With nobody to ask, the call is refused with an error that says so; only calls covered by remembered rules run.
 - **Limits** apply per MCP session.
 
 | Setting | Default for MCP |
@@ -117,7 +111,7 @@ The server uses the `mcp` profile of the shared [policy](architecture.md#policy)
 ## Phases
 
 1. **Core and stdio:** `src/mcp/jsonrpc.py`, `server.py`, the `tureen mcp` command, the `mcp` profile with its empty allowed-models list. Tested with a scripted client in the unit tests and with the MCP inspector.
-2. **HTTP:** the listener, token and origin check, and the Preferences page (on or off, port, token, allowed models).
+2. **HTTP:** the listener in the daemon, token and origin check, and the Preferences page (on or off, port, token, allowed models).
 3. **In the window:** MCP sessions in the timeline, approval cards for outside calls, notifications.
 4. **Later:** resources for collections, prompts for recipes.
 
@@ -125,10 +119,10 @@ Phase 1 needs steps 1 to 3 of the [build order](architecture.md#build-order). Ph
 
 ## Open questions
 
-- **stdio process:** standalone or a bridge. Follows the process-model decision; see [Decisions: Process model](decisions/process-model.md).
+- **HTTP with nothing attached.** The listener is down when the daemon is. Is that acceptable for HTTP clients, or should an HTTP listener that is switched on count as a reason for the daemon to stay? That would be background running, which B10 said no to.
 - **Which protocol form do clients send today?** The SDK supports 2026-07-28; which clients use it was not checked. Both must be served either way, but it decides which is tested first.
 - **Who approves:** Tureen's user at Tureen's card, or the client's user through the client? They may be the same person at the same desk, or not.
 - **A token for stdio?** Any program running as the user can start `tureen mcp` and spend money on paid hosts. The empty allowed-models list and the approval default are the protection. Is that enough?
 - **Image results:** inline base64 in `content`, which some clients limit in size, or a file path or resource link?
 - **Streaming text:** MCP tool results are not streamed. Is progress with partial text worth sending, or only a count?
-- **Should `tureen mcp` sessions appear in the window's history** when the window was closed while they ran? See [Decisions: Sections, names and where tools run](decisions/sections-names-and-tools.md#ui5-calls-from-outside-the-window-c23).
+- **Should `tureen mcp` sessions appear in the window's history** when no window was attached while they ran? See [Decisions: Sections, names and where tools run](decisions/sections-names-and-tools.md#ui5-calls-from-outside-the-window-c23).

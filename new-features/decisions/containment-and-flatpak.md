@@ -1,8 +1,8 @@
 # Decision: containment and the Flatpak
 
-Opened on 2026-11-27. **Open.** Listed as A7 and A8 in [Open questions](../open-questions-before-development.md), with C31 to C37, D2, D3, D8 and D9. The overview has a short [Flatpak](../architecture.md#flatpak) section; the argument is in the OS agent plan, under [Containment and approval](../os-agent-computer-tools-use.md#containment-and-approval) and [Flatpak options](../os-agent-computer-tools-use.md#flatpak-options). This page holds the two decisions together and works through what is left. The other pages are listed in [Decisions](README.md).
+Opened on 2026-11-27. **Open.** Listed as A7 and A8 in [Open questions](../open-questions-before-development.md), with C31 to C37, D2, D3, D8, D9 and D10. The overview has a short [Flatpak](../architecture.md#flatpak) section; the argument is in the OS agent plan, under [Containment and approval](../os-agent-computer-tools-use.md#containment-and-approval) and [Flatpak options](../os-agent-computer-tools-use.md#flatpak-options). This page holds the two decisions together and works through what is left. The other pages are listed in [Decisions](README.md).
 
-**One project.** The agent is where these matter most, but they also decide whether the MCP client can start stdio servers, what the command is called, and how safe a daemon is.
+**One project.** The agent is where these matter most, but they also decide whether the MCP client can start stdio servers, what the command is called, and how safe the daemon is. (The daemon is decided; see [Process model](process-model.md).)
 
 ## The question
 
@@ -20,7 +20,7 @@ The baseline is a native install. The Flatpak's limits are options to choose amo
 | [OS agent](../os-agent-computer-tools-use.md) | The approval settings, the number of prompts, what `shell` can reach in each build. |
 | [MCP client](../mcp-client.md#flatpak) | Whether stdio servers started with `npx`, `uvx` or `docker` work in the Flatpak. |
 | [Command line](../tureen-cli.md#flatpak) | The command's name in the Flatpak. |
-| [Process model](process-model.md#pm8-the-approval-channel) | Whether a daemon's approval channel is out of the agent's reach. |
+| [Process model](process-model.md#pm8-the-approval-channel) | Whether the daemon's socket, which is the approval channel, is out of the agent's reach. Contained: yes. Uncontained: no, and D10 adds that the Flatpak's socket is visible on the host. |
 | [Settings storage](settings-storage.md#ss7-settings-the-agent-must-not-change) | Whether the agent's commands can change the policy. |
 | The store listing | What the Flatpak says it can do, and what Flathub accepts. |
 
@@ -197,6 +197,7 @@ Questions:
 | The host's bubblewrap started from the Flatpak with host access, on the same machine: the boundary beside D2's (the same), file-chooser folders through `GetHostPaths`, the hard-link remedy, stopping, the cost, the start-up check. | [D8 results](../experiments/d8/results.md) |
 | The inner sandbox in the Flatpak, on the same machine: starting, folders, tools, the boundary beside D2's, stopping, the cost, the start-up check. | [D3 results](../experiments/d3/results.md) |
 | Landlock on the host and in the app's own sandbox, on the same machine (ABI 8): rulesets, the boundary beside D2 and D3, what runs, refusals, stopping, the cost, the start-up check. | [D9 results](../experiments/d9/results.md) |
+| Instances of the Flatpak share `$XDG_RUNTIME_DIR/app/<app id>/`, and the host sees it at the same path. A daemon started there by the first client outlives it. | [D10 results](../experiments/d10/results.md) |
 | Newelle's and Alpaca's manifests: one grants host access, one asks the user to. | [Flatpak options](../os-agent-computer-tools-use.md#flatpak-options) |
 
 | Missing | Id |
@@ -230,7 +231,7 @@ Questions:
 
 ## Related
 
-- [Process model](process-model.md): the approval channel.
+- [Process model](process-model.md): decided, a daemon; its socket is the approval channel.
 - [Settings storage](settings-storage.md): policy settings and who can write them.
 - [MCP: SDK or own code](mcp-sdk-or-own-code.md): stdio servers.
 - [OS agent](../os-agent-computer-tools-use.md): the full argument for both decisions.

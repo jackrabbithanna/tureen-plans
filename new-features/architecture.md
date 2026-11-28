@@ -51,7 +51,7 @@ These hold for every plan in this folder.
 - **It is one project.** The plans share an engine, so a choice in one is a choice for all: how the command line starts decides what `tureen mcp` is; how approvals work for Conductor decides what the OS agent can safely do. No plan is finished, or changed, on its own. [How the decisions connect](#how-the-decisions-connect) lists which decision touches which plan.
 - **The existing app may be re-architected.** The aim is the most robust and forward-looking design, not the smallest change to what exists. Where today's structure is in the way (controllers tied to views, one engine per window process, settings saved only per chat), the plan is to change it, and the cost in time is accepted. See [Re-architecting the existing app](#re-architecting-the-existing-app).
 - **What is best for Tureen decides.** Other projects are studied and learned from, and their code or libraries are used where that serves the application. Nothing is adopted because it exists, and nothing is written from scratch because it is ours. Where Tureen's needs differ enough, it writes its own. See [Agent engine: build or reuse](#agent-engine-build-or-reuse).
-- **Nothing is settled and there is no deadline.** These plans will be revised several times before any development starts. Every recommendation here is provisional, and none was chosen for being quicker to build.
+- **Nothing is settled and there is no deadline.** These plans will be revised several times before any development starts. Every recommendation here is provisional unless its section says it is decided, and none was chosen for being quicker to build.
 - **The baseline is a native install.** Tureen is designed as a program installed with Meson, running with the user's permissions. What the Flatpak sandbox allows is handled as [options](#flatpak), not as a limit on the design.
 - **GNOME 50 is the compatibility target.** The Flatpak manifest uses the GNOME 51 runtime, but the code must run on GNOME 50 so that it works on Ubuntu 26.04. No plan may rely on a library version, portal or Shell interface newer than GNOME 50 provides. The Meson minimums today are GTK 4.18 and libadwaita 1.9; check each against Ubuntu 26.04's packages before raising one, and test on a GNOME 50 system as well as in the Flatpak.
 
@@ -85,11 +85,11 @@ The module names are proposals. `src/meson.build` lists every Python file by han
 `AppContext` (`src/app_context.py`) already builds the credentials, storage, services, transport, providers and knowledge service without importing GTK. What a process without a window still lacks:
 
 - **A main loop.** `RequestRunner`, `StreamDelivery` and every controller hand results back with `GLib.idle_add` or `GLib.timeout_add`. A command or a server must run a `GLib.MainLoop`, as the tests do by pumping the main context.
-- **A busy timeout.** `connections.py` opens SQLite in WAL mode but sets no `busy_timeout`. A second process writing to the same database would fail at once instead of waiting.
+- **A busy timeout.** `connections.py` opens SQLite in WAL mode but sets no `busy_timeout`. With [one engine](#process-model) there is one writer, but the search provider reads beside it, and a reader should wait rather than fail.
 - **Image conversion.** Decision and image hosts that need PNG or JPEG get a `convert` callback, and the only implementation is in `widgets/decision_images.py`, which uses Gdk. A GdkPixbuf version with no display is needed.
 - **Keys without a keyring.** `CredentialStore` reads libsecret. A command run over SSH or from cron may have no unlocked keyring. See [Command line](tureen-cli.md).
 
-The runtime offers one small interface to every frontend: start a run, read its events, answer an approval, stop it. Keeping frontends to that interface is what keeps the [process model](#process-model) open.
+The runtime offers one small interface to every frontend: start a run, read its events, answer an approval, stop it. Every frontend keeps to that interface, which is what lets the engine move out of the window's process and into the [daemon](#process-model).
 
 ### Settings
 
@@ -157,20 +157,19 @@ What this does not cover: the same model on two servers, llama.cpp and vLLM, fil
 Conductor's guardrails become the policy for every consumer. Two things are added to what [Conductor](conductor.md#guardrails) describes:
 
 - **Risk class.** Conductor sorts calls into `local` and `paid`. Tools that touch the computer or an outside server need more: `read`, `write`, `execute`, `network`. Each tool states its class for a given call, and approval settings are per class.
-- **Approver.** Asking the user is an interface with four implementations:
+- **Approver.** Asking the user is an interface with three implementations. The engine is in the daemon, so each is a client answering a request the daemon sent it:
 
 | Approver | Used when | Behaviour |
 | --- | --- | --- |
-| Card | a run in a tab | the approval card in the timeline |
+| Card | a window is attached | the approval card in the timeline, and a notification. This is also what a command with no terminal gets while the window is open, since the daemon asks every attached client. |
 | Terminal | a command on a terminal | a prompt on stderr; `--yes` rules for scripts |
-| Hand-off | a process without a terminal, while the app is open | asks the running app over D-Bus, which shows the card and a notification |
 | Rules only | nobody to ask | runs what remembered rules allow and refuses the rest with an error saying so |
 
 How asking works, following the two best designs read ([Reference projects](references.md)):
 
 - **Checks first, in order.** For the calls of one turn, validation and approval happen one call at a time before any tool starts. Approved calls may then run together, and results go back in the order the calls were made. A refusal is a result the model reads, with the reason.
 - **A pending result with choices.** A tool that needs an answer returns at once with a question and labelled choices. The approver in use shows them, as buttons, a prompt, a notification, or a question passed to an MCP client's user. The tool does not know which.
-- **Never wait forever.** An approval with nobody able to answer is refused, not left pending, and every pending approval can be cancelled with its run.
+- **Never wait forever.** An approval with nobody able to answer is refused, not left pending, and every pending approval can be cancelled with its run. A run that carries on in the daemon after its window closed is the hard case: a notification that opens the window, and a time limit, are proposed in [Process model](decisions/process-model.md#pm7-the-daemons-life).
 - **One executor.** Every tool call from every frontend goes through one function below the interface. Nothing else starts a tool.
 
 Further rules, from Codex and goose:
@@ -181,7 +180,7 @@ Further rules, from Codex and goose:
 - **Every attached frontend is asked.** The first answer wins and the others withdraw the question.
 - **Risk has several judges.** OpenHands combines them: the model's own estimate, given as an extra argument on each call that isn't read-only; fixed patterns over the command; and structural checks on the parsed command. The highest answer wins, a judge that fails counts as high, and "unknown" asks. The model's estimate alone is a hint, not a control.
 
-A fifth approver follows from the second point: **the client's user**, for calls arriving through the [MCP server](mcp-server.md#policy-for-outside-clients), where the protocol lets a server ask a question through the client.
+A fourth approver follows from the second point: **the client's user**, for calls arriving through the [MCP server](mcp-server.md#policy-for-outside-clients), where the protocol lets a server ask a question through the client.
 
 A **profile** is a named set of policy defaults: `tab`, `cli`, `mcp`, `agent`. The MCP profile allows no models until the user adds some.
 
@@ -238,22 +237,22 @@ The client and the server share `src/mcp/jsonrpc.py` (framing, ids, errors, canc
 | Conductor | uses | roles, limits | Tureen tools | all | loop, recipes | — |
 | OS agent | uses | folders, rules | OS tools | risk classes | loop | — |
 | MCP client | subprocesses | server list | MCP tools | per server | — | client |
-| MCP server | own process or in app | port, token | Tureen tools | `mcp` profile | direct calls | server |
-| Command line | own process | defaults | any | terminal approver | direct calls, loop | — |
-| GNOME | D-Bus, background | — | desktop tools | hand-off approver | events | — |
+| MCP server | a bridge to the daemon; HTTP in the daemon | port, token | Tureen tools | `mcp` profile | direct calls | server |
+| Command line | a client of the daemon | defaults | any | terminal approver | direct calls, loop | — |
+| GNOME | application actions, notifications | — | desktop tools | card, from a notification | events | — |
 
 ## Decisions that cut across features
 
-Each has options, a provisional recommendation, and nothing settled. This page keeps the summary of each; the working is on its page under [Decisions](decisions/README.md), linked at the end of each section below. When a provisional answer changes, both are changed in the same pass.
+Each has options and a provisional recommendation. One is settled: the [process model](#process-model), decided on 2026-11-27. This page keeps the summary of each; the working is on its page under [Decisions](decisions/README.md), linked at the end of each section below. When a provisional answer changes, both are changed in the same pass.
 
 ### How the decisions connect
 
 | Decision | Conductor | OS agent | MCP client | MCP server | Command line | GNOME |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Process model](#process-model) | whether runs survive closing the window | the same; where commands run | whether server connections are shared | what `tureen mcp` is; where HTTP listens | own engine or thin client; works without a display or not | size of the D-Bus interface; search provider's home; background running |
-| [Engine interface](#re-architecting-the-existing-app) | the tab is a reader of events | the same | — | `tools/call` is a run | `--json` is the event stream | notifications and D-Bus signals are the event stream |
+| [Process model](#process-model) (decided: a daemon) | a run in progress finishes after the window closes | the same; commands are children of the daemon | server connections are shared | `tureen mcp` is a bridge; HTTP listens in the daemon | a client; works without a display | D-Bus is application actions only; the search provider reads the database itself |
+| [Engine interface](#re-architecting-the-existing-app) | the tab is a reader of events | the same | — | `tools/call` is a run | `--json` is the event stream | notifications are made from the event stream |
 | [Agent engine: build or reuse](#agent-engine-build-or-reuse) | whose loop runs a recipe or a prompt | whose file and command tools | whose registry outside tools join | whose tools are served | what `tureen run` starts | whose events become notifications |
-| [Engine protocol](#engine-protocol) | the tab's events; a run as an A2A task | the same | A2A agents as a further tool source; an AG-UI agent as a kind of provider | a translating frontend; A2A beside it on the HTTP listener | `--json` output | D-Bus signals, or not needed |
+| [Engine protocol](#engine-protocol) | the tab's events; a run as an A2A task | the same | A2A agents as a further tool source; an AG-UI agent as a kind of provider | a translating frontend; A2A beside it on the HTTP listener | `--json` output | not needed |
 | [Settings storage](#settings-storage) | roles, allowed models, limits | folders, command rules | the server list | port, token, allowed models | default host and model | — |
 | [MCP SDK or own code](#mcp-sdk-or-own-json-rpc) | — | — | all of it | all of it | dependencies of `tureen mcp` | — |
 | [Flatpak](#flatpak) | — | what `shell` and files can reach | stdio servers | how a client starts `tureen mcp` | the command's name | which integrations work |
@@ -267,23 +266,35 @@ When a decision is made or changed, each plan in its row is revised in the same 
 
 The command line, the stdio MCP server, the search provider and a D-Bus interface all need the engine without the window. Today `TureenApplication` is a single-instance `Adw.Application` with `DEFAULT_FLAGS` and no command-line options, each process has one storage writer thread (`OrderedWriter`), and `ModelUseRegistry` knows only about its own process.
 
+**Decided on 2026-11-27: option C, a background daemon.** The four options that were weighed are kept below as the record.
+
 | Option | How it works | For | Against |
 | --- | --- | --- | --- |
 | **A. Standalone core** | Every process that needs the engine starts its own runtime: the window, each `tureen` command, `tureen mcp`. | Works with the app closed, over SSH, in scripts and cron. No change to the app. An MCP client can start `tureen mcp` itself, as it expects to. A crash stays in one process. | Several processes write one database: needs the busy timeout, and a rule for who may migrate. "Model busy" and the model list cache are per process. No approval card unless a terminal is there. The window doesn't see a session made elsewhere until it reloads. |
 | **B. Through the running app** | The window process is the only engine. Commands and `tureen mcp` are thin clients that call it over D-Bus, starting it hidden if needed. | One writer, one busy registry. Approvals always have a card. New sessions appear at once. | Needs a graphical session, so no SSH, cron or CI. Needs a full D-Bus API with streaming before the first command works. A hung window stops everything. |
-| **C. Background daemon** | A `tureen-daemon` with no GTK owns the engine. The window, the commands, MCP and the search provider are all its clients. | The cleanest split. One writer. Runs carry on when the window closes. The HTTP MCP server and the search provider have a natural home. | The largest change by far: every controller calls `AppContext` in process today, with Python generators and callbacks, and all of that becomes IPC. Images over D-Bus need file descriptors. The daemon and window can be different versions after an upgrade. |
+| **C. Background daemon** | **Chosen.** A daemon with no GTK owns the engine. The window, the commands, MCP and the search provider are all its clients. | The cleanest split. One writer. Runs carry on when the window closes. The HTTP MCP server and the search provider have a natural home. | The largest change by far: every controller calls `AppContext` in process today, with Python generators and callbacks, and all of that becomes IPC. Images over D-Bus need file descriptors. The daemon and window can be different versions after an upgrade. |
 | **D. Standalone with hand-off** | A, plus a small D-Bus interface on the running app: ask for an approval, say that a session changed. | A's independence with B's approval card. The interface is three or four methods. It is a step towards C if C is ever wanted. | Two paths to test, with and without the app. Still several writers. |
 
-Provisional: **C as the destination, reached through the engine interface.** With re-architecture accepted, the argument against C (the size of the change) no longer decides it, and C is the only option where there is one writer, one view of which models are busy, runs that outlive the window, and an obvious home for the HTTP MCP server, the search provider and scheduled recipes. The route:
+With re-architecture accepted, the argument against C (the size of the change) no longer decided it, and C is the only option where there is one writer, one view of which models are busy, runs that can finish after the window closes, and an obvious home for the HTTP MCP server and shared MCP connections. What was decided with it:
+
+| | |
+| --- | --- |
+| **The engine** | `tureen daemon`, a subcommand of the one launcher, with no GTK in its process. |
+| **One engine, always** | The window, every command and `tureen mcp` are clients. One engine for each data folder, enforced by a lock file beside the socket. Nothing embeds a second engine beside a running one. Where no daemon can be started (no runtime folder), a command becomes the engine for its own lifetime, under the same lock. |
+| **Its life** | Never started at login. When the last client has gone it finishes the runs in progress, notifies, and exits; with none in progress it exits after a few seconds. |
+| **Starting** | The first client starts it as a detached child, on every kind of install. Native installs also ship optional systemd user units with socket activation. |
+| **Where it is found** | A socket and a lock file in `$XDG_RUNTIME_DIR/tureen/`, or `$XDG_RUNTIME_DIR/app/<app id>/` in the Flatpak, which every instance shares ([D10 results](experiments/d10/results.md)). No bus is needed. |
+
+The route is in two steps, and that order is decided too:
 
 1. Define the **engine interface**: start a run, read its events, answer an approval, stop it, plus queries for hosts, models, sessions and settings. Move every existing tab onto it, in process. This is the re-architecture, and it is worth doing under any option.
-2. Decide then, with the interface in hand, where the engine is hosted. In process is option A. Behind the interface in a separate process is option C. The frontends don't change.
+2. Move the engine behind that interface into the daemon. The window becomes a client like the others. The frontends don't change, because the in-process form of step 1 is the same protocol without a socket.
 
-Two things C must not lose, to be designed in from the start: commands must still work with no graphical session (the daemon is started on demand and reached over a socket in the user's runtime folder, not only over the session bus), and a single command must still be usable when no daemon can be started (the engine in process, as in A).
+Commands still work with no graphical session, because the daemon needs only a socket in the runtime folder and never the session bus. Where there is not even a runtime folder, the command is the engine itself, which is step 1's in-process form again.
 
-If C is not chosen, **D** is the fallback: A with a small hand-off interface on the running app.
+Option D's hand-off interface is not built. With one engine, an approval asked by a command reaches the window as an ordinary request from the daemon.
 
-Worked through further in [Decisions: Process model](decisions/process-model.md).
+The decision, what follows from it and what is still open inside it are in [Decisions: Process model](decisions/process-model.md).
 
 #### What other projects did
 
@@ -295,10 +306,10 @@ Three projects with a desktop app and a command line on one engine were read ([R
 | Codex | Every frontend is a client of one API layer. The terminal interface and the headless command embed that layer in process, through typed channels "with the same semantics as the wire protocol". A daemon is optional: the terminal interface attaches to one if it is running and otherwise falls back to its embedded copy. | Embedded and daemon can be one code path. Several clients can attach to one conversation; an approval request goes to all of them, the first answer wins, and the others are told to dismiss it. |
 | OpenHands | One long-lived server per machine. The interface, scheduled automations and remote clients are all its clients. | Reconnect and replay, several frontends, and runs that outlive the window all come from this. So do its recurring troubles: the interface and the engine drifting apart in version, and lock files left by a crash hiding conversations. |
 
-What this adds to the provisional route:
+What this added, and what the decision made of each:
 
 - **One protocol, two hostings.** The engine interface is not only an in-process API that could later be exposed; it is designed as the protocol from the start, and the in-process form is that protocol without a socket. Then "embedded" and "daemon" cannot drift.
-- **Attach if present, embed if not.** A command or the window uses a running daemon when there is one and its own engine when there isn't. This answers both conditions above.
+- **Attach if present, embed if not.** This is Codex's rule. Tureen's is stricter: attach if present, start the daemon if not, and never run a second engine beside one that is running. The embedded form is kept for one case only, a command with no runtime folder, and it holds the same lock.
 - **The approval channel must be out of the agent's reach.** In OpenHands the server's access key is in a file the agent's own shell can read, so a command the agent runs could call the server and, it appears, answer its own approval prompt. A daemon's socket and secret must be unreachable from inside wherever the agent's commands run. This ties the process model to [containment](os-agent-computer-tools-use.md#containment-and-approval). It was then measured ([D2 results](experiments/d2/results.md)): a bubblewrap sandbox with the network off still reaches every socket in the runtime folder, the session bus among them, unless `/run` is hidden from it. With `/run` hidden, a socket there is out of reach. Where commands run with no sandbox ("ask by rule", or a Flatpak with host access), nothing hides the socket, and the secret is the only guard.
 - **What a daemon costs in practice.** Clients inherit the environment the daemon started with, not their own (Codex documents this). Restarting it interrupts running work. Anything scheduled must run in exactly one process: goose starts a scheduler in each desktop server it spawns and nothing was found that stops duplicates. The window and the daemon must check each other's version.
 - **Local hardening, where a socket is used.** A Unix socket in a directory only the user can enter, in preference to a TCP port; a secret passed by environment, never on the command line; a readiness check; terminate, then kill.
@@ -347,13 +358,13 @@ AG-UI was read the same day, third. It describes itself as the leg beside MCP (a
 
 Provisional: Tureen's own protocol, shaped after Codex's and borrowing from each of the three what it was made for: AG-UI's vocabulary for what a run emits, ACP's for the permitted answers to a permission request, and A2A's for a run seen from outside and for numbering. ACP as a frontend that translates, in the way the [MCP server](mcp-server.md) is. A2A as a second such frontend and as a tool source for delegating to outside agents, and an AG-UI agent as something a tab can talk to, are candidates for later. Look again when ACP version 2 and its socket transport are final, when A2A 1.1 is released, and at AG-UI if it ever gains numbered events or a second reader; its drafted 1.1 adds two optional fields and neither of those.
 
-Questions any choice must answer:
+Three questions that any choice had to answer, and the daemon's answers:
 
-- Which process may run migrations? A command from a newer version must not upgrade the database under an older window.
-- How does the window learn that another process added a session: a D-Bus signal, or watching `PRAGMA data_version`?
-- Is "model busy" worth sharing between processes, or is it enough that the host queues requests?
+- Which process may run migrations? Only the engine, on starting. A client never does.
+- How does the window learn that a command added a session? From the daemon's events, like any other client.
+- Is "model busy" shared between processes? There is one registry, in the daemon.
 
-Worked through further in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md). The three questions above are taken up in [Process model](decisions/process-model.md#pm3-rules-for-engines-side-by-side).
+Worked through further in [Decisions: Engine interface and protocol](decisions/engine-interface-and-protocol.md). The three answers above are in [Process model](decisions/process-model.md#pm3-rules-for-engines-side-by-side).
 
 ### Agent engine: build or reuse
 
@@ -418,6 +429,8 @@ Measured ([D8 results](experiments/d8/results.md)): with host access, the host's
 
 Measured ([D9 results](experiments/d9/results.md)): Landlock is no fourth level. In the app's own sandbox it restricts a command to a file-chooser folder, but the command still reaches the session bus, and the Flatpak portal starts processes for it outside the restriction. So with nothing granted, commands can't be contained in a file-chooser folder on this kernel (Landlock ABI 8).
 
+Measured ([D10 results](experiments/d10/results.md)): every instance of the Flatpak shares `$XDG_RUNTIME_DIR/app/<app id>/`, so the daemon's socket and lock have a home there, and a daemon started by the first client outlives it. The host sees the same folder, so an uncontained host command can reach the Flatpak's daemon.
+
 Worked through further in [Decisions: Containment and the Flatpak](decisions/containment-and-flatpak.md).
 
 ### Where agent runs live
@@ -465,13 +478,14 @@ Each plan has its own phases. This is the order across plans.
 | Step | What | From |
 | --- | --- | --- |
 | 1 | The engine interface and event stream; existing tabs moved onto it one type at a time; runtime, settings store and Preferences, busy timeout, headless image conversion | this page |
+| 1b | The engine moves into `tureen daemon`: the socket and its lock, starting on demand, stopping when the last client has gone, the window as a client. Placed here because every command in step 3 is a client; the placement is proposed, not yet discussed. | [Process model](decisions/process-model.md) |
 | 2 | Tool types, registry, policy, the Tureen tools | Conductor phase 1 |
 | 3 | Direct commands: `chat`, `decide`, `image`, `search`, `models`, `tools call` | Command line phase 1 |
 | 4 | Agent loop, Conductor tab, run storage, approval and finished notifications | Conductor phases 2 and 3; GNOME phase 1 |
-| 5 | MCP server: stdio through `tureen mcp`, then HTTP in the app | MCP server |
+| 5 | MCP server: stdio through `tureen mcp`, then HTTP in the daemon | MCP server |
 | 6 | MCP client | MCP client |
 | 7 | OS tools: files and shell | OS agent phase 1 |
-| 8 | Search provider, D-Bus interface and hand-off, quick ask, background running | GNOME phases 2 and 3 |
+| 8 | Search provider, application actions over D-Bus, quick ask | GNOME phases 2 and 3 |
 | Later | Recipe branches and loops, screen and input tools, MCP resources and prompts, Pi as an optional outside engine | |
 
 The order follows what depends on what, not what is quickest. Step 1 is the largest and is not a preliminary to hurry through: it is the re-architecture. Steps 5, 6 and 7 don't depend on each other and can be reordered. Step 3 comes before the agent loop on purpose: commands exercise every tool with no orchestrator and no interface, which is the cheapest way to find what is wrong with the tool layer.
@@ -487,13 +501,14 @@ The order follows what depends on what, not what is quickest. Step 1 is the larg
 | Event | One item in a run's stream; what every frontend reads. |
 | Artifact | A result kept in the run under a handle such as `text#1`. |
 | Risk class | What a call does: `read`, `write`, `execute`, `network`, `paid`. |
-| Approver | The way a run asks its user: card, terminal, hand-off, or rules only. |
+| Approver | The way a run asks its user: card, terminal, or rules only. |
 | Profile | Named policy defaults: `tab`, `cli`, `mcp`, `agent`. |
 | Runtime | The engine started without a window. |
+| Daemon | The one process that runs the engine, started as `tureen daemon`. Everything else is its client. |
 
 ## Open questions
 
-- The six decisions above: process model, engine protocol, agent engine, settings storage, MCP SDK, Flatpak. Each has a working page under [Decisions](decisions/README.md).
+- Five of the six decisions above: engine protocol, agent engine, settings storage, MCP SDK, Flatpak. The process model is decided; what is still open inside it is listed on [its page](decisions/process-model.md#still-open). Each has a working page under [Decisions](decisions/README.md).
 - ACP as a translating frontend, as a client for outside agents, both, or neither? And when: it is still moving (version 2 is a preview). The same two questions for A2A, and for AG-UI, where the way out (an agent built on a framework, shown in a tab) has the better case. See [Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep8-acps-two-roles).
 - How far the re-architecture goes in its first pass: every interaction type before any new feature, or decisions and images first with Conductor built alongside? See [Re-architecture scope](decisions/re-architecture-scope.md).
 - Does anything in use today need a version newer than GNOME 50 provides?

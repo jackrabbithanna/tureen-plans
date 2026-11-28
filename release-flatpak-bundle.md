@@ -7,7 +7,7 @@ A bundle only runs on the architecture it was built on. This Raspberry Pi is **a
 Set the version once, from the repo root (`~/Projects/tureen`):
 
 ```sh
-VERSION=0.20.0
+VERSION=0.21.0
 git checkout "$VERSION"   # or confirm: git rev-parse HEAD "$VERSION" print the same commit
 ```
 

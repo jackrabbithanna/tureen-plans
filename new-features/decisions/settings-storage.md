@@ -58,11 +58,11 @@ Questions: are profiles a layer of settings or a separate thing that reads setti
 
 | Who needs to know | How |
 | --- | --- |
-| The rest of the same process | A change signal from the store. Reload only what the change affects. |
-| Another process with its own engine | The table gives no signal. Watch `PRAGMA data_version`, or a D-Bus signal, or accept that a command reads settings once at start. |
+| The rest of the daemon | A change signal from the store. Reload only what the change affects. |
+| A client: the window, a command, `tureen mcp` | An event from the daemon. A client changes a setting by asking the daemon, never by writing the table. |
 | A running run | Nothing: it keeps its copy. |
 
-The last row makes the second easier than it looks. Commands are short and read settings at start. The case that matters is the window and a long-lived `tureen mcp`, or a daemon. Under a daemon the daemon owns the settings and tells its clients. This follows from the [process model](process-model.md#pm3-rules-for-engines-side-by-side).
+This was harder before the [process model](process-model.md) was decided, when another process might have had its own engine and the table gave it no signal. With one engine the daemon owns the settings and tells its clients. What is left is the search provider, which reads the database on its own: it reads what it needs on each query and needs no notice.
 
 ### SS4. Described as data
 
@@ -131,6 +131,6 @@ An inventory. Listing every setting the plans mention, with its kind (SS1) and i
 
 ## Related
 
-- [Process model](process-model.md): several processes reading and writing one store.
+- [Process model](process-model.md): decided; the daemon is the one owner of the store.
 - [Containment and the Flatpak](containment-and-flatpak.md): what the sandbox keeps read-only.
 - [MCP: SDK or own code](mcp-sdk-or-own-code.md): the server list's import and export.

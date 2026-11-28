@@ -1,6 +1,6 @@
 # Decision: process model
 
-Opened on 2026-11-27. **Open.** Listed as A1 in [Open questions](../open-questions-before-development.md). The summary, the four options and what other projects did are in [the overview](../architecture.md#process-model); this page is where the decision is worked through. The other pages are listed in [Decisions](README.md).
+Opened on 2026-11-27. **Decided on 2026-11-27: a background daemon owns the engine.** Listed as A1 in [Open questions](../open-questions-before-development.md). The four options and what other projects did are in [the overview](../architecture.md#process-model); this page holds the decision, how it was reached, and what is still open inside it. The other pages are listed in [Decisions](README.md).
 
 **One project.** This decision changes every plan. Revise it together with [Engine interface and protocol](engine-interface-and-protocol.md), which is the other half of the same design.
 
@@ -10,121 +10,134 @@ When more than one thing wants Tureen's engine at once (the window, a `tureen` c
 
 ## What rests on it
 
-| Plan | What changes |
+| Plan | What the decision means there |
 | --- | --- |
-| [Command line](../tureen-cli.md#how-it-starts) | Own engine or thin client; whether a command works with no display; start-up time. |
-| [MCP server](../mcp-server.md#stdio-tureen-mcp) | What `tureen mcp` is; where the HTTP listener lives when the window is closed. |
-| [MCP client](../mcp-client.md#open-questions) | Whether one running stdio server is shared by the window and commands (C18). |
-| [Conductor](../conductor.md#two-kinds-of-recipe) | Whether runs survive closing the window; whether recipes can be scheduled (B5). |
-| [OS agent](../os-agent-computer-tools-use.md#containment-and-approval) | Where commands run, and whether they can reach the channel that approves them. |
-| [GNOME](../gnome-desktop-integration.md#7-d-bus-interface) | The size of the D-Bus interface; the search provider's home; background running (B10). |
+| [Command line](../tureen-cli.md#how-it-starts) | A command is a client. It starts the daemon if none is running. |
+| [MCP server](../mcp-server.md#stdio-tureen-mcp) | `tureen mcp` is a bridge from stdio to the daemon. The HTTP listener lives in the daemon. |
+| [MCP client](../mcp-client.md#open-questions) | The daemon owns the connections to MCP servers, so one running stdio server is shared by every client (C18). |
+| [Conductor](../conductor.md#two-kinds-of-recipe) | A run in progress finishes after the window closes. A scheduler, if recipes are scheduled (B5), has one home. |
+| [OS agent](../os-agent-computer-tools-use.md#containment-and-approval) | Commands are children of the daemon. The daemon's socket is the approval channel and must be out of their reach. |
+| [GNOME](../gnome-desktop-integration.md#7-d-bus-interface) | The D-Bus interface shrinks to application actions. The search provider reads the database itself. |
 
-## Where it stands
+## The decision
 
-Four options: **A** every process has its own engine; **B** everything goes through the running app; **C** a daemon owns the engine; **D** as A, with a small hand-off interface on the running app. The provisional answer is **C as the destination, reached through the engine interface**: define the interface, move every tab onto it in process, and only then choose where the engine is hosted. The reading of goose, Codex and OpenHands added three rules: the interface is designed as a protocol from the start, a client attaches to a daemon if one is running and embeds the engine if not, and the approval channel must be out of the agent's reach. **D** is the fallback.
+Of the four options (**A** every process has its own engine; **B** everything goes through the running app; **C** a daemon owns the engine; **D** as A, with a small hand-off interface on the running app), **C** is chosen. Five answers were given with it:
+
+| | Decided on 2026-11-27 |
+| --- | --- |
+| **The engine** | A daemon, started as `tureen daemon`: a subcommand of the one `tureen` launcher, not a second program, with no GTK loaded in its process. |
+| **One engine, always** | The window, every command and `tureen mcp` are clients. There is exactly one engine for each data folder, and a lock file beside the socket enforces it. No process embeds a second engine beside a running one. Where no daemon can be started, a command becomes the engine itself for its own lifetime, holding the same lock (PM5). |
+| **Its life** | Never started at login. When its last client has gone it finishes the runs in progress, notifies, and exits; with no run in progress it exits after a grace period of seconds. Nothing new is started with no client attached. |
+| **Starting** | The first client that needs it starts it, as a detached child. This is the way everywhere, the Flatpak included. Native installs also ship systemd user units with socket activation, which are optional: the daemon uses a socket it is handed, or binds its own. |
+| **Build order** | The route is unchanged. First the engine protocol, and every existing tab moved onto it inside the window's process. Then the engine moves into the daemon. |
+
+The lifetime answer refines B10, which was answered "no" earlier the same day. It still holds that Tureen does not start at login and that nothing lingers once work is done. What changed is that work already started is allowed to finish with no window.
 
 ## The decision in parts
 
-A first analysis, not yet discussed. See [what is new and what is not](README.md#what-a-page-holds).
+PM1 and PM2 record how the decision was reached and are now history. PM3 to PM8 say what the decision makes of each matter. A line marked **proposed** is a consequence drawn while writing this page, not something discussed; see [what is new and what is not](README.md#what-a-page-holds).
 
 ### PM1. What has to be decided before development, and what can wait
 
-The provisional route already defers the choice between A and C: step 1 (the interface, in process) is the same under both. Read that way, the decision splits in two.
-
-| Decide before development | Can wait until the interface exists |
-| --- | --- |
-| That the engine interface is a protocol, with an in-process form that is the same protocol without a socket. | Whether a daemon is built at all. |
-| That B is not the design. It can't work without a graphical session, which the command line needs. | How a daemon is started, found and stopped. |
-| The rules for several engines beside each other (PM3). They are needed under A, D, and C's embedded fallback, so under every option still standing. | Whether the window itself becomes a client of the daemon, or only commands do. |
-| What the hand-off interface is (PM6), since D is the fallback and may be the first thing shipped. | |
-
-If this split is right, A1 is less a choice among four options than a commitment to the left-hand column now and a dated question on the right.
+Superseded. The first analysis proposed committing only to a protocol-shaped interface and leaving the daemon as a dated question. The daemon is now decided, so the split no longer applies. What survives is the order of the work: the interface in process first, the daemon second.
 
 ### PM2. Is a daemon wanted at all
 
-The overview's case for C is one writer, one view of which models are busy, runs that outlive the window, and a home for the HTTP MCP server, the search provider and scheduled recipes. Taking each need in turn, against what the other plans already propose:
+Answered: yes. The table is kept because it shows what the daemon is for.
 
-| Need | Without a daemon | What a daemon adds |
+| Need | Without a daemon | What the daemon gives |
 | --- | --- | --- |
-| A run carries on when the window closes | [GNOME item 5](../gnome-desktop-integration.md#5-background-running) already gives this: the application holds itself open while a run is active. | Nothing, while the session lasts. |
-| Scheduled recipes (B5) | Only while the app is running, hidden or not. | Runs with the app never opened, and exactly one scheduler. |
-| HTTP MCP server with the window closed | Only while the app is held open. | A listener that is there whenever the user is logged in. |
-| The search provider | Reads the database directly, read-only, as [GNOME item 6](../gnome-desktop-integration.md#6-search-provider) proposes. | Nothing. |
-| One writer to the database | Not available. Several writers, with the rules in PM3. | One writer, if every process attaches. Not if any embeds. |
-| One view of busy models | Not available. See PM3. | The same condition. |
+| A run carries on when the window closes | The application would have to hold itself open. | The run finishes in the daemon, which then exits. A crash or hang of the window does not stop it. |
+| One writer to the database | Several writers, with rules for all of them. | One writer, as a guarantee, because nothing else runs an engine. |
+| One view of busy models | Each process knows only its own requests. | One registry. |
 | A shared stdio MCP server (C18) | Each process starts its own. | One connection for all. |
-| An engine with no GTK in its process | A command already has this. The window does not. | The window's crash or hang no longer stops runs. |
-
-So the things only a daemon gives are: work when the app has never been started in this session, a single scheduler, shared MCP connections, and runs that survive the window process dying. The first two depend on B5 and B10. If the answer to both is no, the case for building the daemon is much weaker, though the case for a protocol-shaped interface is untouched.
-
-Is that a fair reading, or does it undersell "one writer"?
+| An engine with no GTK in its process | A command has this; the window does not. | Everything has it. |
+| The HTTP MCP server | Only while the window is open. | While any client is attached. Not "whenever the user is logged in": that would be background running, and B10 is no. |
+| Scheduled recipes (B5) | Only while the app is open. | One scheduler. They still fire only while the daemon is up, since it is not started at login. B5 is open and no longer bears on this decision. |
+| The search provider | Reads the database directly, read-only. | Nothing. It stays a reader (PM3). |
 
 ### PM3. Rules for engines side by side
 
-These are needed whenever two processes each hold an engine: the window and a command today's way, or a daemon and a command that could not reach it.
+Mostly dissolved. With one engine there are not two writers, there is one busy registry and one model list cache, and a client learns of every change from the daemon's events. What is left:
 
-| Matter | Today, from the source | Needs deciding |
-| --- | --- | --- |
-| Two writers | `connections.py` sets WAL and no `busy_timeout`. Each process has one `OrderedWriter` thread. | The timeout, and a test with two processes writing. |
-| Migrations | `database.py` runs `_run_migrations` whenever storage is opened, in whichever process opens it. A database newer than the code is refused with an error. | Which processes may migrate. The command line plan says a command never does, and stops with a message. Does the daemon? Does the window, when a daemon is running an older version? |
-| Seeing another process's changes | Nothing. The window reads once and keeps what it read. | A D-Bus signal, watching `PRAGMA data_version`, or both. The first needs a session bus; the second works anywhere and must be polled. |
-| Busy models | `ModelUseRegistry` in `services.py` is a lock and two collections in memory. | Whether to share it at all. The host queues requests anyway; what is lost is the app's own "wait for the model operation to finish". |
-| The model list cache | Per process. | Probably nothing. |
-| A second engine starting | Nothing stops it. | Whether a starting engine first looks for another (PM4). |
+| Matter | Rule |
+| --- | --- |
+| Starting a second engine | Can't happen: the lock (PM4) is taken before the database is opened for writing. |
+| Migrations | Only the engine migrates, on starting, under the lock. No client opens the database for writing. **Proposed.** |
+| Readers beside the writer | The search provider reads the database read-only, in WAL mode, without the daemon. Whether the window may also read directly is [EP2's question](engine-interface-and-protocol.md#ep2-the-calls) (C44). A reader never migrates, and one that finds a schema newer than it knows gives no results rather than an error. **Proposed.** |
+| `busy_timeout` | Still worth setting, for the readers. |
+
+The two-process write test the first analysis asked for is no longer needed. A test that a second engine can't start is.
 
 ### PM4. Attach if present, embed if not: present how
 
-"Attach to a daemon if one is running" needs a way to know. And it raises a case the overview does not cover: the window is running with an embedded engine, no daemon exists, and a command starts. Does the command
+Replaced by the one-engine rule. "Embed if not" is gone: a client attaches, and if nothing is there it starts the daemon and attaches to that.
 
-1. embed a second engine (the rules in PM3 apply), or
-2. attach to the window's engine, which makes the window a server, and is option B arriving by another road?
+**Where the socket is.** The path is the discovery; no bus is needed.
 
-Codex's terminal interface attaches to a daemon and otherwise embeds; whether its embedded copy ever serves others was not recorded in the reading. A simple rule would be: only a daemon is attached to, and anything else embeds. Then the daemon is the only server, and case 1 is the answer.
+| Install | Folder |
+| --- | --- |
+| Native | `$XDG_RUNTIME_DIR/tureen/` |
+| Flatpak | `$XDG_RUNTIME_DIR/app/<app id>/`, which every instance of the app shares and the host also sees ([D10](../experiments/d10/results.md)) |
 
-How a running engine is found:
+A socket file, mode 600, and a lock file beside it. Never an abstract socket, which with `--share=network` any process on the host could connect to, and never `/tmp`, which does not reliably last in the Flatpak (both D10).
 
-| Way | For | Against |
-| --- | --- | --- |
-| A socket at a fixed path under `$XDG_RUNTIME_DIR` | Works with no session bus. The path is the discovery. Hidden from sandboxed commands by `--tmpfs /run` (D2). | A stale socket after a crash. No runtime folder in some session-less shells (PM5). |
-| A D-Bus name on the session bus | Activation and single ownership for free. | No bus over SSH or from cron. |
-| A systemd user unit with socket activation | Started on demand, restarted, logged. | Ties the design to systemd; not available inside the Flatpak. |
+**The lock is the rule.** The engine holds `flock` on the lock file for as long as it lives. So:
+
+- A client that connects is attached.
+- A client that can't connect, and finds the lock held, waits a moment and tries again: an engine is starting.
+- A client that can't connect, and could take the lock, knows any socket file there is stale. It starts the daemon, which takes the lock, removes the old socket and binds a new one. D10 measured each of these steps across instances of the Flatpak.
+
+**One daemon for each data folder.** A native install and the Flatpak keep their data in different places and so have different daemons and different sockets. D10 found the host can connect to the Flatpak's socket, so a native `tureen` could attach to the Flatpak's daemon; it does not, because it is looking in its own folder. **Proposed.**
+
+A systemd user unit with socket activation is the optional second way of creating the same socket, on native installs only; see PM7.
 
 ### PM5. With no session
 
-The overview requires that commands work with no graphical session. What a session-less shell actually has is not known:
+Commands must work with no graphical session. The daemon needs no bus and no display, only the runtime folder for its socket. What a session-less shell has is still not known:
 
 - Over SSH, is `$XDG_RUNTIME_DIR` set, and does a user's systemd instance run? Probably yes on Ubuntu, where a login session creates both; to check.
 - From cron, probably neither, unless lingering is switched on for the user; to check.
 - Whether the keyring can be read in either case is D6.
 
-If the runtime folder is missing, a command embeds. That is acceptable, and it means the embedded path is the one scripts and CI will mostly use, so it can never be the less tested of the two.
+**If there is no runtime folder,** no daemon can be reached or started, and the command becomes the engine itself: it takes the lock, runs the engine in its own process through the in-process form of the protocol, and exits when its work is done. This is the same code as the first step of the build order, so it stays tested.
+
+Open: the lock has to be somewhere both a daemon and such a command would look, and without a runtime folder that can't be the runtime folder. A lock file in the data folder, held as well as the one beside the socket, would cover it. **Proposed, and to be worked out with the check above.**
 
 ### PM6. The hand-off interface
 
-Under D, and as C's first step, the running app offers a few D-Bus methods. [GNOME item 7](../gnome-desktop-integration.md#7-d-bus-interface) lists them: `RequestApproval`, and a `SessionChanged` signal. Questions:
+Dropped. It belonged to option D: a command with its own engine asked the running app, over D-Bus, to show an approval card (`RequestApproval`) and told it when a session changed (`SessionChanged`). With one engine both are the daemon's ordinary work. An approval request goes to every attached client and the first answer wins; a client hears of a changed session as an event.
 
-- Is the caller trusted? Any program on the session bus can call it. `RequestApproval` only shows a card, so the user still decides, but a card that appears from nowhere is a way to ask for an approval the user did not start.
-- Does the answer return over D-Bus (the call waits, with a time limit), or does the app write the answer where the asking process reads it?
-- When a daemon exists, is this interface removed, or kept as the way a process that could not attach still gets a card?
+What D-Bus keeps is in [GNOME item 7](../gnome-desktop-integration.md#7-d-bus-interface): application actions, and nothing that mirrors the engine.
+
+The first analysis asked whether a caller of `RequestApproval` could be trusted, since any program on the session bus could call it. That question moves to the socket and is PM8.
 
 ### PM7. The daemon's life
 
-Only if PM2 says a daemon is wanted.
-
-| Matter | Question |
+| Matter | Decided, or proposed |
 | --- | --- |
-| Starting | By the first client that wants it, by socket activation, or at login? At login is B10. |
-| Stopping | After a time idle? Not while a run is waiting for approval? At logout, runs are interrupted; the [stored log](../architecture.md#runs-and-events) is what lets them be picked up. |
-| Upgrades | The window and the daemon can be different versions. Each checks the other's protocol version on attaching. Which one gives way: the daemon restarts (interrupting runs), or the newer window refuses? |
-| Environment | A daemon's clients get its environment, not their own (Codex documents this). A run started from a command must carry the working folder and the variables that matter. |
-| The scheduler | In the daemon and nowhere else. goose starts one per desktop server and nothing was found that prevents duplicates. |
-| A daemon in the Flatpak | Do two instances of the Flatpak share a runtime folder for a socket? Not looked at. |
+| Starting | **Decided.** The first client starts `tureen daemon` detached, with no input or output inherited, and waits for the socket to answer. D10 found this works in the Flatpak as an ordinary child process, and that the daemon outlives the client that started it. |
+| systemd | **Decided: optional, native only.** A `.socket` and a `.service` user unit. systemd then owns the socket, starts the daemon on the first connection, logs it and gives it the user manager's environment. The daemon uses the passed socket if there is one and binds its own if not, so no client knows which way it was started. Open: whether the units are enabled by default by a distribution package, and how the lock rule in PM4 reads when systemd holds the socket before any engine exists. |
+| Stopping | **Decided.** With no client attached: if runs are in progress, finish them, send a notification for each, and exit; if none, exit after a grace period of seconds, so that commands run one after another reuse one daemon. Open: the length of the grace period. |
+| A run that needs approval with nobody attached | **Proposed.** A desktop notification whose action opens the window on the approval card. If no answer comes within a time limit, the run is interrupted; the [stored log](../architecture.md#runs-and-events) lets it be picked up. With no notification service (SSH), it is interrupted at once. |
+| Closing the window during a run | Follows from "stopping": the run carries on. The window should say so, and offer to stop it instead. See [GNOME item 5](../gnome-desktop-integration.md#5-background-running). |
+| Logout | Runs are interrupted; the stored log is what lets them be picked up. |
+| Upgrades | **Proposed.** A client and the daemon check each other's protocol version on attaching. A newer client asks an idle older daemon to exit and starts its own version. If the older daemon has a run in progress, the client says so and offers to wait or to stop the run. A daemon never serves a client newer than itself by guessing. |
+| Environment | A run started from a command carries its working folder and the variables that matter in the request, because the daemon's own environment is whichever client's happened to start it, or systemd's. |
+| Logging | Open. Under systemd, the journal. Otherwise a file Tureen keeps. |
+| The scheduler | In the daemon and nowhere else, if B5 is yes. |
+| In the Flatpak | [D10](../experiments/d10/results.md): the socket and lock work across instances, and the instance that holds the daemon stays alive while it runs. Not measured: `flatpak kill`, an update of the app while the daemon runs, logout, and whether GNOME's background-apps list shows an instance kept alive only by the daemon. |
+| Output of a started daemon | A client must never wait for end of file on a pipe the daemon, or its sandbox, may hold. D8 and D10 were both caught by this. |
 
 ### PM8. The approval channel
 
-The approval channel must be out of reach of the commands the agent runs. D2 measured the contained case: with `/run` hidden, a socket under the runtime folder can't be reached from inside the sandbox. D3 measured the Flatpak's inner sandbox: no bus, no runtime folder and none of Tureen's data folder are visible in it, with no extra argument. A command run directly in the app's own sandbox reaches all three, so that is never done. D8 measured the Flatpak with host access: in the host's bubblewrap with D2's profile the bus, the runtime folder and `org.freedesktop.Flatpak` are out of reach, as natively. D9 measured Landlock on its own: it does **not** keep the bus out, so a socket in the runtime folder is in reach of a Landlocked command, which counts as uncontained here.
+Unchanged by the decision, and now certain to matter: the daemon's socket is the approval channel, and it must be out of reach of the commands the agent runs.
+
+D2 measured the contained case: with `/run` hidden, a socket under the runtime folder can't be reached from inside the sandbox. D3 measured the Flatpak's inner sandbox: no bus, no runtime folder and none of Tureen's data folder are visible in it, with no extra argument. A command run directly in the app's own sandbox reaches all three, so that is never done. D8 measured the Flatpak with host access: in the host's bubblewrap with D2's profile the bus, the runtime folder and `org.freedesktop.Flatpak` are out of reach, as natively. D9 measured Landlock on its own: it does **not** keep the bus out, so a socket in the runtime folder is in reach of a Landlocked command, which counts as uncontained here. D10 adds that the Flatpak's socket folder is visible on the host at the same path, so an uncontained host command reaches the Flatpak's daemon too.
 
 The uncontained case is harder to state than the plans do. In "ask by rule" mode, or a Flatpak with host access and no sandbox, a command runs as the user. The plans say the secret, passed by environment, is then the only guard, and that the command's environment has Tureen's secrets removed. But a command with the user's full rights can also read the database, where remembered approval rules will live ([Settings storage](settings-storage.md#ss7-settings-the-agent-must-not-change)), and may be able to read other processes' memory or environment. D8 adds that an uncontained host command can't be stopped completely, and that one short line run with the user's rights (`kill -KILL -1`) ended the whole desktop session during the experiment. So the question for the uncontained case is not "how is the secret hidden" but "what is the secret expected to stop". An honest answer may be: accidents and unsophisticated misuse, and nothing more, and the approval card should say so when no sandbox is in use.
+
+Open, and new with the daemon: how a client proves it is a frontend and not a command the agent started. The socket's mode and the peer's user id show only that it is the same user.
 
 This belongs to [Containment and the Flatpak](containment-and-flatpak.md) as much as here.
 
@@ -135,34 +148,38 @@ This belongs to [Containment and the Flatpak](containment-and-flatpak.md) as muc
 | Three projects with a desktop app and a command line on one engine all ended with one protocol and embedded or daemon hosting. | [What other projects did](../architecture.md#what-other-projects-did) |
 | A sandboxed command reaches every socket in the runtime folder unless `/run` is hidden. | [D2 results](../experiments/d2/results.md) |
 | Tureen's `AppContext` already builds without GTK. | The source; [Runtime](../architecture.md#runtime) |
+| Instances of the Flatpak share a folder for a socket, a lock file there detects a stale one, and a server started on demand outlives the client that started it. | [D10 results](../experiments/d10/results.md) |
 
 | Missing | Id |
 | --- | --- |
-| Start-up time of a command with the engine embedded, against attaching. | D5 |
-| Whether the keyring can be read with no desktop session. | D6 |
-| What a session-less shell has: a runtime folder, a user systemd instance. | PM5; no id yet |
+| Start-up time of a client attaching to a running daemon, and of one that has to start it first. | D5 |
+| Whether the keyring can be read with no desktop session, by the daemon. | D6 |
+| What a session-less shell has: a runtime folder, a user systemd instance. | PM5; D11 |
 | How long importing and opening the engine takes today with no GTK. | Part of D5 |
-| Whether two processes writing `tureen.db` with a busy timeout behave under load. | No id yet |
+| What `flatpak kill`, an update and logout do to a running daemon. | PM7; D12 |
 
-## What would settle it
+## Still open
 
-1. Your answers to B5 (scheduled recipes) and B10 (start at login and background running). They decide PM2.
-2. D5. If an embedded command starts in well under a second, start-up time is no argument for a daemon.
-3. Agreement on PM1: that what is decided now is the protocol-shaped interface, the side-by-side rules and the hand-off, and that the daemon is a dated question.
+Nothing here reopens the decision. In rough order of how much rests on each:
 
-## Steps to a decision
+1. How a frontend is told from a command the agent started (PM8).
+2. Where the lock lives when there is no runtime folder (PM5), with D11.
+3. A run that needs approval with nobody attached (PM7).
+4. Upgrades: the rule proposed in PM7.
+5. Whether the window may read the database directly ([EP2](engine-interface-and-protocol.md#ep2-the-calls), C44).
+6. The grace period, logging, and the systemd units' details (PM7).
+7. B5, scheduled recipes. It no longer bears on this page.
 
-1. Go through PM1 and PM2 together and correct them.
-2. Answer B5 and B10.
-3. Run D5 and D6. Both are scripts; neither needs anything built.
-4. Write the side-by-side rules (PM3) as a short specification, with the two-process test it implies.
-5. Settle the interface's shape on [its own page](engine-interface-and-protocol.md).
-6. Put a date or a condition on the daemon: "after build-order step 4", or "when scheduled recipes are wanted".
+## Next steps
+
+1. Go through the lines marked **proposed** and accept or correct them.
+2. Run D5, D6 and D11. All three are scripts; none needs anything built.
+3. Settle the protocol's shape on [its own page](engine-interface-and-protocol.md). It is now needed on a socket, not only in process.
+4. Run D12 once a daemon exists to try it on.
 
 ## Related
 
 - [Engine interface and protocol](engine-interface-and-protocol.md): what the processes say to each other.
 - [Containment and the Flatpak](containment-and-flatpak.md): PM8.
-- [Settings storage](settings-storage.md): how a change of settings crosses processes.
+- [Settings storage](settings-storage.md): the daemon is the one owner of settings.
 - [Re-architecture scope](re-architecture-scope.md): step 1 of the route is the re-architecture.
-- Plans to revise in the same pass: every one; see the table above.

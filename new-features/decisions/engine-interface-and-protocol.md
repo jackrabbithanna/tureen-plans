@@ -21,6 +21,8 @@ Two questions, one inside the other. What does the engine offer every frontend: 
 
 ## Where it stands
 
+The [process model](process-model.md) was decided on 2026-11-27: a daemon. So the protocol will run over a Unix socket between processes, and is not only an in-process interface that might be exposed one day. The in-process form (EP5) is still built first, and is still used by a command with no runtime folder. D-Bus is out as the engine's protocol (EP9).
+
 Three options for the protocol: Tureen's own, ACP, or D-Bus. The ACP specification was read and measured against what the engine needs. It lacks three things the daemon route depends on (several frontends on one run, rejoining by position, a socket transport), and version 2 is a preview that changes a great deal. The provisional answer: **Tureen's own protocol, shaped after Codex's and using ACP's names where the concepts match, with ACP as a translating frontend.** Look again when ACP version 2 and its socket transport are final.
 
 A2A, the Agent2Agent protocol, was read after that answer was written. It does not change it: A2A is made for agents that can't see inside each other, and has no typed approvals and no tool-call events. It does define two things ACP leaves to the agent, a run that outlives its frontend and several frontends on one run, and it is the better fit for one job ACP doesn't do, another program handing Tureen a whole piece of work. See [EP10](#ep10-a2a-the-agent2agent-protocol).
@@ -69,7 +71,7 @@ The overview names four run calls and "queries for hosts, models, sessions and s
 | Settings | get, set, watch | See [Settings storage](settings-storage.md). |
 | Long tasks | list, progress, cancel | The registry of long tasks the overview adopts from Newelle. |
 
-A question that changes the size of the work: **may a frontend read the database directly?** The search provider is already planned to. If the window may too, read-only, the query half of the interface shrinks to writes and long tasks, and the schema becomes something frontends depend on. If it may not, every list and search in the window becomes a call, which is what a daemon in another process needs anyway.
+A question that changes the size of the work: **may a frontend read the database directly?** The search provider is already planned to. If the window may too, read-only, the query half of the interface shrinks to writes and long tasks, and the schema becomes something frontends depend on. If it may not, every list and search in the window becomes a call, which is what a daemon in another process needs anyway. With the daemon decided, the daemon is the only writer either way, and the question is only about reading. The search provider reads directly; that much is settled. For the window it is open (C44).
 
 ### EP3. Request records
 
@@ -89,15 +91,15 @@ Is the event as stored the same as the event as sent? The overview says finished
 
 "The in-process form is that protocol without a socket." Taken strictly, an event crossing the in-process boundary is the same plain data as on the wire, not a Python object with methods. Taken loosely, in-process callers get typed objects and a serialiser exists beside them, and the two drift.
 
-A cheap guard, whichever is chosen: a test mode in which the in-process boundary writes every message to JSON and reads it back, so the whole suite proves the wire form.
+A cheap guard, whichever is chosen: a test mode in which the in-process boundary writes every message to JSON and reads it back, so the whole suite proves the wire form. With the daemon decided this guard matters more: the window will be developed against the in-process form first and must work unchanged over the socket.
 
 ### EP6. Framing
 
-If there is a socket, the messages need framing, ids, errors and cancellation. The [MCP wire](../architecture.md#mcp-wire) layer needs exactly that for JSON-RPC 2.0, and ACP is JSON-RPC 2.0 as well. Using JSON-RPC for the engine protocol would mean one framing module for three purposes, and a thin ACP translation. Is there a reason not to?
+There is a socket, so the messages need framing, ids, errors and cancellation. The [MCP wire](../architecture.md#mcp-wire) layer needs exactly that for JSON-RPC 2.0, and ACP is JSON-RPC 2.0 as well. Using JSON-RPC for the engine protocol would mean one framing module for three purposes, and a thin ACP translation. Is there a reason not to?
 
 ### EP7. Several frontends on one run
 
-Decided in outline in the overview: every attached frontend is asked for an approval and the first answer wins; a frontend catches up by number; a slow reader is dropped. Left to specify: how a frontend learns which runs exist to attach to, and whether attaching to a run and attaching to a session are different things.
+Decided in outline in the overview: every attached frontend is asked for an approval and the first answer wins; a frontend catches up by number; a slow reader is dropped. With the daemon decided this is the ordinary case, not a refinement: the window and a command are both attached whenever both are running, and a window opened later finds runs already going. Left to specify: how a frontend learns which runs exist to attach to, and whether attaching to a run and attaching to a session are different things.
 
 ### EP8. ACP's two roles
 
@@ -112,7 +114,9 @@ Both are B6, "later, if at all". E4 (whether ACP's Python library works without 
 
 ### EP9. What is left for D-Bus
 
-[GNOME item 7](../gnome-desktop-integration.md#7-d-bus-interface) describes a D-Bus interface that mirrors the engine: `StartRun`, a `RunEvent` signal, `AnswerApproval`, `StopRun`. If the engine protocol runs over a socket, that is a second way to do the same thing, over a transport the overview calls poor at streaming. The narrower use is: application actions, activation, the hand-off approver and a "something changed" signal. The overview's connection table already says "D-Bus signals, or not needed". This page should end with one answer, and the GNOME plan revised to match.
+**Answered on 2026-11-27, by the process model.** An earlier draft of [GNOME item 7](../gnome-desktop-integration.md#7-d-bus-interface) had a D-Bus interface that mirrored the engine: `StartRun`, a `RunEvent` signal, `AnswerApproval`, `StopRun`. With the engine protocol on the daemon's socket, that would be a second way to do the same thing, over a transport the overview calls poor at streaming. It is not built. Nor are the hand-off approver and the "something changed" signal, which existed for commands with an engine of their own.
+
+What is left for D-Bus: application actions and activation, which GApplication provides, and the search provider's own interface. The GNOME plan is revised to match.
 
 ### EP10. A2A, the Agent2Agent protocol
 

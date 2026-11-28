@@ -49,13 +49,13 @@ An item that can't work on GNOME 50 is either given a fallback or left out. Nati
 | 2 | **Desktop actions** | Right-click the launcher: New Chat, New Decision, New Image, New Conductor. | Low | `app.` actions |
 | 3 | **Open and share** | "Open with Tureen" for images, text and PDF files: a new chat with the file attached, or import into a collection. | Low | file handling in `TureenApplication` |
 | 4 | **Session links** | `tureen://session/ID` opens that session; used by notifications, search results and the command line. | Low | a URI handler |
-| 5 | **Background running** | Closing the window during a run keeps the run going; GNOME lists Tureen under Background Apps. | Medium | hold and release around runs |
+| 5 | **Background running** | Closing the window during a run lets the run finish, in the daemon; a notification says when it has. Nothing else runs with no window, and nothing starts at login. | Low for the window | the daemon |
 | 6 | **Search provider** | Typing in the Activities overview finds chats by title and content; Enter opens one. | Medium | a D-Bus object, fast start |
-| 7 | **D-Bus interface** | Other programs and scripts start work in the running app; also the approval hand-off. | Medium | the runtime's four calls |
+| 7 | **D-Bus interface** | Application actions other programs and scripts can invoke: new chat, quick ask, open a session. Not a way to drive the engine; that is the daemon's socket. | Low | `app.` actions |
 | 8 | **Quick ask** | A keyboard shortcut opens a small window: type, read the answer, dismiss or continue in a full chat. | Medium | the Global Shortcuts portal |
-| 9 | **Files extension** | "Ask Tureen about this file" in the Files context menu. | Medium, separate package | 3 or 7 |
+| 9 | **Files extension** | "Ask Tureen about this file" in the Files context menu. | Medium, separate package | 3 |
 | 10 | **Desktop tools** | The agent can notify, open a file or link, and read or set the clipboard. | Medium | the tool layer |
-| 11 | **Shell extension** | A panel indicator showing running work; quick ask from the panel. | High, separate project | 7 |
+| 11 | **Shell extension** | A panel indicator showing running work; quick ask from the panel. | High, separate project | a way to ask the daemon what is running |
 
 ### 1. Notifications
 
@@ -79,9 +79,21 @@ Desktop actions, notification buttons and D-Bus activation all invoke **applicat
 
 ### 5. Background running
 
-Runs can be long, and closing the window should not stop one. The application holds itself open while any run is active and releases when the last one ends, with a notification on completion. In the Flatpak the Background portal asks the user's permission. When the window is closed during a run, Alpaca's dialog is a good model: Cancel, Hide, or Close and stop the work. Its "background" is only a hidden window, though, with no hold on the application.
+**Settled on 2026-11-27,** by B10 and the [process model](architecture.md#process-model). Tureen does not start at login, and nothing lingers once work is done. But a run in progress is allowed to finish after the window closes.
 
-Whether Tureen should also start at login (for scheduled recipes, or the HTTP [MCP server](mcp-server.md)) is a later question; it leads towards the daemon in [process model C](architecture.md#process-model).
+The window does not have to hold itself open for this, as an earlier draft had it. The run is in the daemon, not in the window's process. When the window closes, the daemon has no client left; it finishes the runs in progress, sends a notification for each, and exits. With no run in progress it exits after a few seconds.
+
+What the window does:
+
+- **On closing during a run,** it says the run will carry on and offers to stop it instead. Alpaca's dialog is a good model: Cancel, Hide, or Close and stop the work. Here the middle choice is simply "Close": there is no hidden window.
+- **On opening,** it attaches to the daemon and shows any run still going, caught up from the run's stored events.
+
+Open:
+
+- **A run that needs approval with no window.** Proposed: a notification whose action opens the window on the approval card, and a time limit after which the run is interrupted. See [Process model](decisions/process-model.md#pm7-the-daemons-life).
+- **Background Apps and the Background portal.** In the Flatpak the daemon is a process in one of the app's instances, which stays alive while it runs ([D10 results](experiments/d10/results.md)). Whether GNOME lists it under Background Apps, and whether the Background portal has to be asked, has not been measured (D12).
+
+Starting at login is not wanted. It would have served scheduled recipes and an HTTP [MCP server](mcp-server.md#http) that is always there; both now work only while Tureen is in use.
 
 ### 6. Search provider
 
@@ -89,27 +101,23 @@ GNOME Shell calls `org.gnome.Shell.SearchProvider2` on a D-Bus object the app ex
 
 Two things to settle:
 
-- **Start time.** The Shell activates the app over D-Bus to ask it, and expects an answer quickly. Starting through `--gapplication-service` must reach the database without building the window. If that is too slow, the provider becomes a small separate process using the [runtime](architecture.md#runtime).
+- **Start time.** The Shell activates the provider over D-Bus to ask it, and expects an answer quickly. The provider reads the database itself, read-only, and does not start the daemon or build the window. Whether it is the app started through `--gapplication-service` or a small separate process is a matter of which starts faster.
 - **Privacy.** Message text would appear in the overview as the user types. The user can switch a provider off in Settings → Search; whether Tureen's is on by default, and whether it searches message text or only titles, is open.
 
 A further result, "Ask Tureen: *query*", could open quick ask with the text filled in. Alpaca does this.
 
-Alpaca's provider is the one working example read, and shows what to avoid as well: it is a separate small process (good), but it returns nothing for the first letters typed and only answers once the query is refined, it starts the whole app in the background to list chats, and its fallback for opening a result uses an option the app doesn't have. A provider here reads the database directly, read-only, and answers the first query.
+Alpaca's provider is the one working example read, and shows what to avoid as well: it is a separate small process (good), but it returns nothing for the first letters typed and only answers once the query is refined, it starts the whole app in the background to list chats, and its fallback for opening a result uses an option the app doesn't have. A provider here reads the database directly, read-only, and answers the first query. It is the one reader beside the daemon's single writer; it never migrates the database, and gives no results if the schema is newer than it knows.
 
 ### 7. D-Bus interface
 
-One interface on the existing name `io.github.jackrabbithanna.Tureen`, mirroring what the runtime offers every frontend:
+**Reduced on 2026-11-27 by the [process model](architecture.md#process-model).** An earlier draft had an interface on `io.github.jackrabbithanna.Tureen` that mirrored the engine (`StartRun`, a `RunEvent` signal, `AnswerApproval`, `StopRun`), plus a hand-off for commands with their own engine (`RequestApproval`, `SessionChanged`). None of it is built:
 
-| Member | Purpose |
-| --- | --- |
-| `StartRun(request) → run id` | Start a direct tool call or an agent run. |
-| `RunEvent(run id, event)` signal | The event stream. |
-| `AnswerApproval(run id, call id, answer)` | From a notification or another frontend. |
-| `StopRun(run id)` | |
-| `RequestApproval(description) → answer` | The hand-off approver: a `tureen` command or `tureen mcp` asks the running app to show a card. |
-| `SessionChanged(session id)` signal | Tells the window that another process wrote a session. |
+- The engine is in the daemon and is driven over the daemon's socket, by the window and by every other client. A second way in over D-Bus would be a second protocol to keep in step. D-Bus is also poor at streaming and at images.
+- The hand-off existed because a command had its own engine. It no longer has. An approval a command needs reaches the window as an ordinary request from the daemon, and a session a command wrote reaches it as an event.
 
-How much of this is built depends on the [process model](architecture.md#process-model), and on what is left for D-Bus once the engine has a protocol of its own; see [Decisions: Process model](decisions/process-model.md#pm6-the-hand-off-interface) and [Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep9-what-is-left-for-d-bus). Under option D only the last two are needed at first. Under B or C the whole interface is the product's backbone and needs versioning from the start.
+What D-Bus keeps is what GApplication gives for nothing: **application actions** on the existing name, invoked by desktop actions, notification buttons, a key binding, or `gapplication action`. They open things in the window (a new chat, quick ask, a session by id). They do not start runs.
+
+A program that wants to start work in Tureen uses the [command line](tureen-cli.md) or the [MCP server](mcp-server.md). See [Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep9-what-is-left-for-d-bus).
 
 ### 8. Quick ask
 
@@ -117,7 +125,7 @@ A small undecorated window with a prompt and a streamed answer, using the defaul
 
 ### 9 to 11. Separate packages and later work
 
-- A **Files extension** is a nautilus-python script installed outside the app. It can't ship in the Flatpak, so it would be a separate small package that calls item 3 or 7.
+- A **Files extension** is a nautilus-python script installed outside the app. It can't ship in the Flatpak, so it would be a separate small package that calls item 3.
 - **Desktop tools** are a tool source like any other (`tools/desktop.py`): `notify`, `open`, `clipboard`. They are useful to the [OS agent](os-agent-computer-tools-use.md) and safe by comparison with `shell`. Screenshots and input control are in that plan.
 - A **Shell extension** is JavaScript, reviewed and versioned for each GNOME Shell release. It is a project of its own and is listed for completeness.
 
@@ -127,24 +135,24 @@ From Newelle and Alpaca; file paths are in [Reference projects](references.md).
 
 - **Reaching the running app fast.** Newelle's launcher, before importing anything heavy, calls `ActivateAction` on the running instance over D-Bus and exits. A key bound to `tureen quick-ask` then responds at once. This needs only the `app.` actions, not a custom interface.
 - **Use what GApplication gives.** Alpaca runs with default flags, parses its arguments itself, and forwards them to the running instance through its own D-Bus service built on an unmaintained library. `HANDLES_COMMAND_LINE` and application actions do the same with nothing added. Newelle uses them.
-- **No custom interface until one is needed.** Newelle has none and gets by on actions. The interface in item 7 is for what actions can't carry: starting a run with arguments and streaming its events.
+- **No custom interface until one is needed.** Newelle has none and gets by on actions. This is now Tureen's position too: what actions can't carry, starting a run with arguments and streaming its events, goes over the daemon's socket and not over D-Bus.
 - **A whole app without a display.** Newelle has a headless mode: the same controller on a plain `GLib.MainLoop`, so code that delivers results through `GLib.idle_add` works unchanged. This is the [runtime](architecture.md#runtime) these plans propose, shown working.
 - **Portals from Python.** It calls the Screenshot and ScreenCast portals over plain Gio D-Bus, from a worker thread with its own main context. No helper library is needed.
 - **A quick window can borrow the main one's chat.** Its mini window moves the live chat panel out of the main window and back. For [quick ask](#8-quick-ask) that is an alternative to a second, simpler view.
 - **What it doesn't have.** No background running, no search provider, no notifications beyond "action required". Closing the window quits, after asking if work is still running. Its floating voice window uses layer-shell, which GNOME's compositor doesn't offer, so on GNOME it falls back to X11.
-- **A local control API is a liability.** Its optional HTTP interface for outside control has no token by default and accepts requests from any web origin, while offering the settings (keys included), answers to approval prompts, and extension upload. With it on, a web page in the user's browser could most likely read the keys and run code. This is the reader's conclusion from the source, not something tested. It is the case for D-Bus in [item 7](#7-d-bus-interface), and for the rules in [MCP server](mcp-server.md#transports).
+- **A local control API is a liability.** Its optional HTTP interface for outside control has no token by default and accepts requests from any web origin, while offering the settings (keys included), answers to approval prompts, and extension upload. With it on, a web page in the user's browser could most likely read the keys and run code. This is the reader's conclusion from the source, not something tested. It is the case for keeping the daemon's socket in a folder only the user can enter, and for the rules in [MCP server](mcp-server.md#transports).
 - **Translations and accessibility slip quietly.** About three quarters of its strings are missing from its translation template, and one accessible label is set in the whole app. Tureen's `test_i18n` guards the first; new custom widgets (timeline rows, approval cards) need accessible labels and a test for them.
 - **Neither app uses the Global Shortcuts portal.** Both leave the user to bind a command in Settings. That should be the documented baseline, and the portal an improvement where it works.
 
 ## Flatpak
 
-Notifications, desktop actions, file opening, the search provider and the application's own D-Bus name all work in the sandbox as it is. Background running and global shortcuts go through portals. The Files extension can't be in the Flatpak.
+Notifications, desktop actions, file opening, the search provider and the application's own D-Bus name all work in the sandbox as it is. Global shortcuts go through a portal. Whether the daemon finishing a run after the window closes needs the Background portal is not yet measured (D12). The Files extension can't be in the Flatpak.
 
 ## Phases
 
 1. **Base:** `app.` actions, notifications for approvals and finished runs, desktop actions, session links. Built with the Conductor tab, which needs the approval notification.
-2. **Files and search:** open with, the search provider, background running.
-3. **Interface:** the D-Bus interface (as much as the process model calls for), the hand-off approver, quick ask.
+2. **Files and search:** open with, the search provider, the window's part in background running (the closing dialog, attaching to a run still going).
+3. **Quick ask,** and any application actions it needs.
 4. **Later:** desktop tools, the Files extension, a Shell extension.
 
 Phase 1 is part of step 4 of the [build order](architecture.md#build-order); phases 2 and 3 are step 8.
@@ -153,6 +161,6 @@ Phase 1 is part of step 4 of the [build order](architecture.md#build-order); pha
 
 - **Search provider:** on by default? Titles only, or message text too?
 - **Approve from a notification:** allowed for paid calls, or always **Open** first?
-- **Start at login:** wanted at all?
+- **Start at login:** answered, no (B10).
 - **Quick ask:** one fixed default model, or a model picker in the small window?
 - **Other desktops.** Notifications, desktop actions and file opening are freedesktop standards and work elsewhere. The search provider and the Shell extension are GNOME only. Is KRunner or another launcher worth a later look?

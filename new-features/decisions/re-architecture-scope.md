@@ -81,6 +81,8 @@ It also bears on naming: tables for every type's runs should not be called `cond
 | **One thin slice first.** One type (decision) all the way: request record, run, events, storage, view as reader, and `tureen decide` on the command line. Then the rest in either order. | The whole stack end to end, including a second frontend, on the smallest case. | A command works early; the rest follows. | The slice may be too easy to show the hard problems (streaming text, attachments, long conversations). |
 | **The hardest first.** Chat first. | That the interface survives streaming, steering, attachments and stored history. | Later than the slice. | The largest change to the most used code comes first, before the pattern is practised. |
 
+**A constraint new on 2026-11-27.** The [process model](process-model.md) is decided: one engine, always, and a command is a client of the daemon. The daemon comes after every tab is on the interface. So a command built before that, such as the thin slice's `tureen decide`, can't run beside an open window, whose in-process engine holds the lock. Either the slice's command runs only with the window closed until the daemon exists, or the daemon is brought forward to follow the slice. Not yet discussed (C45).
+
 A blend that the overview's own build order suggests: the thin slice with decisions, then images, then the tools layer and direct commands (steps 2 and 3), then chat with what was learned, with comparison and conversation after it. The build order puts commands before the agent loop "on purpose", as the cheapest way to find what is wrong with the tool layer; the same argument puts one slice before five.
 
 ### RA5. Releases partway
@@ -126,6 +128,6 @@ The overview's list of smaller items is needed under every answer here and under
 ## Related
 
 - [Engine interface and protocol](engine-interface-and-protocol.md): what the tabs move onto.
-- [Process model](process-model.md): the re-architecture is step 1 of its route.
+- [Process model](process-model.md): decided, a daemon. The re-architecture is step 1 of its route, and the daemon is the step after.
 - [Sections, names and where tools run](sections-names-and-tools.md): names in storage.
 - [Conductor: Storage](../conductor.md#storage): the run tables as first designed.

@@ -142,6 +142,8 @@ Details worth taking from Codex:
 - **Edits inside the working folders run without asking but still inside the sandbox**, because a hard link can make a path inside the folder point outside it. The measurement below showed the sandbox alone doesn't close this: a hard link that already exists is written straight through. Binding each such file read-only does close it (D8).
 - **One path for every tool:** approve, run contained, and on a likely refusal offer once to run outside.
 
+**Where commands run, and the approval channel.** The engine is in the [daemon](architecture.md#process-model) (decided on 2026-11-27), so the agent's commands are started by the daemon, not by the window. The daemon's socket is also how an approval is answered, so it must be out of reach of those commands. Contained, it is: the socket is under the runtime folder, which the profile hides. Uncontained, it is not, natively or in the Flatpak, whose socket folder the host sees ([D10 results](experiments/d10/results.md)). How a frontend is then told from a command the agent started is open; see [Process model](decisions/process-model.md#pm8-the-approval-channel).
+
 For a Flatpak build, bubblewrap can't be started from inside the sandbox (confirmed below). `flatpak-spawn --sandbox` gives an inner sandbox that is as good a boundary, with limits on which folders and tools it has. Once the user has granted host access, the host's bubblewrap can be started instead, with this profile and the host's tools. See [Flatpak options](#flatpak-options).
 
 #### What was measured about the sandbox
@@ -216,10 +218,10 @@ So Landlock is not containment on this kernel, in either place: not for file-cho
 
 ### Commands
 
-- Started with `Gio.Subprocess` in the working folder, with no terminal and no input.
+- Started by the daemon with `Gio.Subprocess` in the run's working folder, with no terminal and no input. The working folder comes with the request, since the daemon's own is not the user's.
 - In the Flatpak the command is not Tureen's child and is stopped a different way (see [What was measured in the Flatpak](#what-was-measured-in-the-flatpak)). The two runners sit behind one interface.
 - A time limit per call (default two minutes). Stop and timeout end the whole process group. Inside the sandbox that ends everything; outside it a process that left the group survives and holds the output open (see [What was measured](#what-was-measured-about-the-sandbox)), so the runner never waits for end of file after a kill.
-- The environment is the user's, less anything Tureen holds as a secret. Both measurements put this in doubt: the user's environment carries tokens of its own, and in the Flatpak it is whatever started the app. A short fixed list may be the better default (C35).
+- The environment is the user's, less anything Tureen holds as a secret. Both measurements put this in doubt: the user's environment carries tokens of its own, and in the Flatpak it is whatever started the app. A short fixed list may be the better default (C35). The daemon makes the doubt larger: its environment is that of whichever client started it, or systemd's, so "the user's environment" has to be sent with the request or not relied on at all.
 - Long output is cut to its first and last lines for the model. The whole output is kept as an `output#n` artifact that `read` can page through.
 
 ### Undo

@@ -116,7 +116,7 @@ Each point is carried into the plan named, where it is weighed. This is the inde
 | Finding | From | Carried into |
 | --- | --- | --- |
 | A desktop app and a command line on one engine: goose embeds the engine in the command line and gives the desktop app a local server; it had two integration paths before and regretted it. | goose | [What other projects did](architecture.md#what-other-projects-did) |
-| Every frontend is a client of one API layer, embedded in process or reached over a socket with the same semantics; a daemon is optional and attached to if running. | Codex | [What other projects did](architecture.md#what-other-projects-did) |
+| Every frontend is a client of one API layer, embedded in process or reached over a socket with the same semantics; a daemon is optional and attached to if running. Tureen decided on the daemon, and is stricter: nothing embeds an engine beside a running one. | Codex | [What other projects did](architecture.md#what-other-projects-did) |
 | Several clients on one conversation; approval requests go to all, first answer wins, the rest are told. Pending requests are replayed to a client that reconnects. | Codex | [Policy](architecture.md#policy) |
 | Each event is stored and numbered before it is sent; live typing is sent but not stored; a client rejoins by number. | OpenHands | [Runs and events](architecture.md#runs-and-events) |
 | Summarising for the model is recorded as an event; nothing is deleted. | OpenHands | [Runs and events](architecture.md#runs-and-events) |

@@ -55,7 +55,7 @@ The named commands are conveniences over `tureen tools call`; their options are 
 
 - **Output forms.** goose offers `text`, `json` (one object at the end, with messages, token counts and cost) and `stream-json` (one event per line). Codex's headless command emits one event per line with names such as `thread.started`, `item.started`, `item.completed` and `turn.completed`. Both shapes support `--json` here being the event stream; a final-summary form is worth adding for scripts that want one object.
 - **Looking before running.** goose has `--explain` (what a recipe does and needs) and `--render-recipe` (the recipe with variables filled in, not run). Both are cheap and useful for `tureen recipe`.
-- **One engine.** In both projects the command line runs the same engine as the desktop app, embedded in the command's own process. See [What other projects did](architecture.md#what-other-projects-did).
+- **One engine.** In both projects the command line runs the same engine as the desktop app, embedded in the command's own process. Tureen's commands run the same engine too, but as clients of the [daemon](#how-it-starts), not by embedding it. See [What other projects did](architecture.md#what-other-projects-did).
 
 ## Approval
 
@@ -64,7 +64,7 @@ The command line uses the `cli` profile of the shared [policy](architecture.md#p
 | Where it runs | What happens when a call needs approval |
 | --- | --- |
 | On a terminal | A prompt on stderr: the tool, the host and model, whether it is paid; **y**, **n**, or **a** to remember for this run. |
-| Not on a terminal, app open | The running app shows the approval card and a notification (the hand-off approver, if [process model D](architecture.md#process-model) is chosen). |
+| Not on a terminal, a window attached | The window shows the approval card and a notification. Nothing special is needed for this: the daemon asks every attached client, and the window is one. |
 | Not on a terminal, nobody to ask | Refused, exit code 3, with a message naming the option that would allow it. |
 
 This is how the others behave. Codex's headless command rejects anything that needs a person and suggests a policy that doesn't; goose stops with "require an interactive terminal". Neither approves silently.
@@ -77,13 +77,24 @@ A direct command names its model on the command line, and that is the user's own
 
 `src/tureen.in` loads the resource bundle and calls `main.main`, which builds the `Adw.Application`. `TureenApplication` takes no command-line options today.
 
-With a subcommand, the launcher instead calls a `cli.main` that never imports Gtk or Adw: it starts the [runtime](architecture.md#runtime), runs a `GLib.MainLoop` until the run finishes, and exits. Not importing GTK keeps startup short and lets commands run with no display.
+With a subcommand, the launcher instead calls a `cli.main` that never imports Gtk or Adw. Not importing GTK keeps startup short and lets commands run with no display.
 
-Whether a command has its own runtime or talks to the running app is the **process model**, decided for all features together. The four options and their trade-offs are in [the shared architecture](architecture.md#process-model), and the decision is worked through in [Decisions: Process model](decisions/process-model.md). What the command line needs from that decision:
+A command is a **client of the daemon**. The [process model](architecture.md#process-model) was decided on 2026-11-27: one engine, in a background daemon, for the window and every command alike. The decision is recorded in [Decisions: Process model](decisions/process-model.md). For a command that means:
 
-- **To work with the app closed and with no display**, for SSH, cron and CI. Options A and D give this. B does not.
-- **To be safe beside the open app.** With its own runtime, a command is a second writer to `tureen.db`. That needs the busy timeout, and a command must never migrate the database: if the schema is older than the command expects, it stops and asks for the app to be opened once.
-- **To start quickly.** Opening the database and checking the schema on every invocation should stay well under a second. Under B or C a command would be a thin client and start faster.
+1. It connects to the daemon's socket in the runtime folder.
+2. If nothing answers, it starts `tureen daemon` as a detached child, waits for the socket, and connects.
+3. It sends its request, reads the run's events, and exits when the run ends. The daemon exits a few seconds after its last client has gone, so commands run one after another share one.
+
+`tureen daemon` is itself a subcommand of the same launcher. It starts the [runtime](architecture.md#runtime) and a `GLib.MainLoop`, and never imports Gtk or Adw either.
+
+What the command line needed from the decision, and how it is met:
+
+- **To work with the app closed and with no display**, for SSH, cron and CI. The daemon needs a socket and nothing else: no session bus and no display. Where there is no runtime folder at all, as may be the case from cron, the command runs the engine in its own process for its own lifetime, holding the daemon's lock so that it is still the only engine. What a session-less shell really has is still to be measured (D11).
+- **To be safe beside the open app.** There is one writer, the daemon. A command never opens the database for writing and never migrates it.
+- **To start quickly.** A command attaching to a running daemon opens no database and loads no providers. One that has to start the daemon first pays for that once. Both times are to be measured (D5).
+- **To carry its own surroundings.** The daemon's working folder and environment are not the command's, so a request carries the working folder and the variables that matter.
+
+A command and the daemon may be different versions just after an upgrade. They check on connecting; the rule proposed is in [Process model](decisions/process-model.md#pm7-the-daemons-life).
 
 ### Keys without a keyring
 
@@ -112,7 +123,7 @@ The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The docu
 
 ## Phases
 
-1. **Direct commands:** the launcher split, `cli.py`, `chat`, `decide`, `image`, `search`, `models`, `hosts`, `tools`, `--json`, exit codes, the terminal approver. Tests run commands against the fake hosts in `tests/provider_fixture.py`.
+1. **Direct commands:** the launcher split, `cli.py` as a client of the daemon, `chat`, `decide`, `image`, `search`, `models`, `hosts`, `tools`, `--json`, exit codes, the terminal approver. Tests run commands against the fake hosts in `tests/provider_fixture.py`.
 2. **Runs:** `run`, `recipe`, `history`; `--save` and `--continue`.
 3. **Collections:** `collections` subcommands, with progress for building.
 4. **Polish:** shell completion for bash, zsh and fish (hosts, models and collections completed from the database), a man page, `documentation/command-line.md`.
@@ -121,7 +132,7 @@ The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The docu
 
 ## Open questions
 
-- **The process model.** See [Decisions: Process model](decisions/process-model.md).
+- **Inside the process model,** which is decided: what a shell with no session has (D11), and the start-up times (D5). See [Decisions: Process model](decisions/process-model.md#still-open).
 - **Interactive chat** (`-i`): worth having, or is the window the place for conversations?
 - **A default command.** In `llm`, a bare prompt is a chat (`llm "question"`). For Tureen, `tureen` alone opens the window; should `tureen "question"` be `tureen chat "question"`, or is that too easy to trigger by mistake?
 - **Save by default?** Nothing saved unless asked (this draft), or everything logged unless switched off (`llm`)? Whether what is saved appears in the window's history is a separate question; see [Decisions: Sections, names and where tools run](decisions/sections-names-and-tools.md#ui5-calls-from-outside-the-window-c23).

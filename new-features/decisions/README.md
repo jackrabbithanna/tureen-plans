@@ -10,7 +10,7 @@ Opened on 2026-11-27. Nothing is built yet, and nothing here is settled.
 
 | Decision | Ids | Leaning today | Waits on |
 | --- | --- | --- | --- |
-| [Process model](process-model.md) | A1, C18, D5, D6 | A daemon as the destination, reached through one engine interface: attach if one is running, embed if not. | B5 and B10 (is a daemon wanted), D5, D6 |
+| [Process model](process-model.md) | A1, C18, C38 to C45, D5, D6, D10 to D12 | **Decided on 2026-11-27: a daemon.** One engine, always; clients start it on demand; it finishes runs in progress and exits when the last client has gone. | Nothing. Open inside it: C38 to C45, D5, D6, D11, D12 |
 | [Engine interface and protocol](engine-interface-and-protocol.md) | A2, B6, B7, B16, B17, E4, E8, E9 | Tureen's own protocol, shaped after Codex's, with names taken from AG-UI, ACP and A2A; ACP as a translating frontend. Holds the readings of A2A and AG-UI. | A written specification of calls and events |
 | [Agent engine: build or reuse](agent-engine-build-or-reuse.md) | A3, E5 | Build, learning from the projects read; borrow code only where a piece is worth it. | E5 (Pi's code and licence); otherwise close to settled |
 | [Re-architecture scope](re-architecture-scope.md) | A4 | None. | The engine interface; what happens to stored messages |
@@ -28,9 +28,9 @@ Not given a page: the GNOME 50 check (E1) is a fact to look up, and which opport
 ```
  Sections and names (B1 to B3) ── product; can wait, if storage stays neutral
           │
- Process model (A1) ◄──── is a daemon wanted? (B5, B10)
+ Process model (A1) ── DECIDED: a daemon, one engine always
           │        ▲
-          │        └──── Containment (A7): the approval channel must be out of the agent's reach
+          │        └──── Containment (A7): the daemon's socket is the approval channel and must be out of the agent's reach
           ▼
  Engine interface and protocol (A2) ──► Re-architecture scope (A4): what "moved onto the engine" means
           │
@@ -45,7 +45,7 @@ Not given a page: the GNOME 50 check (E1) is a fact to look up, and which opport
 A suggested order for working through them, which refines step 3 of [A suggested order](../open-questions-before-development.md#a-suggested-order):
 
 1. **Agent engine.** Nearest to settled, and every other page assumes its answer.
-2. **Process model with engine interface and protocol.** One conversation. The first asks where the engine runs, the second what it speaks, and "one protocol, two hostings" makes them the same design.
+2. **Engine interface and protocol.** The process model, its other half, is decided: a daemon. What the daemon and its clients say to each other is now the larger open design, and the lines marked "proposed" on the [process model page](process-model.md) want going through with it.
 3. **Containment and the Flatpak.** D3, D8 and D9 are written up, so nothing measured stands in the way. D9 found Landlock restricts but doesn't contain, so it changes no branch; it leaves C37, whether to use it as a seat belt.
 4. **Settings storage** and **MCP: SDK or own code.** Each is nearly independent once 2 is done.
 5. **Re-architecture scope.** It sets the first piece of work, so it is decided last of the engineering questions, with the interface in hand.
