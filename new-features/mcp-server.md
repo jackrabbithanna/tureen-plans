@@ -65,8 +65,8 @@ Looked up on 2026-11-27, four months after 2026-07-28 was released. **Most clien
 
 | Client | What it sends to a stdio server by default | 2026-07-28 | How long it waits | How it was found |
 | --- | --- | --- | --- | --- |
-| Claude Code (2.1.332) | `server/discover` at 2026-07-28, falling back to `initialize`. Default for stdio since 2.1.292. `MCP_PROTOCOL_NEGOTIATION=legacy` opts out. | Yes, by default | 30 s (`MCP_TIMEOUT`) | Its changelog, read |
-| goose (`51f875e`) | `server/discover` at 2026-07-28, falling back to `initialize` at 2025-11-25 | Yes, by default | A setting per extension | Source: `crates/oi-kit-agent/src/mcp/client.rs` |
+| Claude Code (2.1.332) | `server/discover` at 2026-07-28, falling back to `initialize`. Default for stdio since 2.1.292. `MCP_PROTOCOL_NEGOTIATION=legacy` opts out. | Yes, by default | 30 s (`MCP_TIMEOUT`); 3 s for the probe ([E11](experiments/e11/results.md)) | Its changelog, read; the probe measured |
+| goose (`51f875e`) | `server/discover` at 2026-07-28, falling back to `initialize` at 2025-11-25 | Yes, by default | A setting per extension; 10 s for the probe, from `rmcp` 3.11.0 ([E11](experiments/e11/results.md)) | Source: `crates/oi-kit-agent/src/mcp/client.rs` |
 | Codex (`9e51c74`) | `initialize` at 2025-06-18 | Behind the flag `mcp_2026_07_28`, "under development" and off by default | 30 s | Source: `codex-rs/rmcp-client/src/protocol_mode.rs`, `codex-rs/features/src/lib.rs` |
 | VS Code, Copilot | `initialize` at 2025-11-25 | No | No hard limit: it logs every 5 s while waiting | Source (`main`): `src/vs/platform/mcp/common/modelContextProtocol.ts` |
 | Zed | `initialize` at 2025-11-25 | No | 60 s, a setting per server | Source: `crates/context_server/` |
@@ -85,8 +85,8 @@ What this means for Tureen's server:
 
 - **`initialize` (2025-11-25) is built and tested first.** Every client in the table can reach a server that has it. A server with only 2026-07-28 would reach Claude Code and goose and no others.
 - **2026-07-28 is second, and still needed.** The two clients that probe fall back cleanly, but more will follow. The SDKs already have the code, and need only to change a default.
-- **The bridge must answer the probe at once.** A stdio server that ignores `server/discover`, or dies on it, costs a client its probe timeout before it falls back. Claude Code then pins that server to the old handshake for 7 days. Tureen answers both forms, so this only matters if the daemon is slow to start.
-- **The waits are long beside D4's figures.** The shortest limit found is 30 s, from Claude Code and Codex. Even with a daemon to start, `tureen mcp` answers well inside it.
+- **The bridge must answer the probe at once.** A stdio server that ignores `server/discover`, or dies on it, costs a client its probe timeout before it falls back. Claude Code then pins that server to the old handshake for 7 days. Tureen answers both forms, so this only matters if the daemon is slow to start. The probe's wait was measured on 2026-11-27 ([E11](experiments/e11/results.md)). Claude Code waits 3.0 s from starting the server, then sends `initialize` on the same pipe and keeps to it for 7 days. goose waits 10 s and remembers nothing. A server that refuses the probe with an error loses nothing. **So a cold start of `tureen mcp`, the daemon included, should answer within 3 s** on the slowest machine (D5). Later than that, it still works, through `initialize`.
+- **The waits are long beside D4's figures.** The shortest limit found for a whole connection is 30 s, from Claude Code and Codex. Even with a daemon to start, `tureen mcp` answers well inside it. The tighter limit is Claude Code's 3 s for the probe, above.
 - **Claude Code 2.1.302 fixed** "MCP servers showing no tools … when the server negotiates protocol version 2026-07-28 but omits `resultType`, `ttlMs` or `cacheScope`". That is the slip D4's stand-in made, now seen in real servers. The conformance suite's `caching` scenario (C56) and the `mcp_types` tests check for it.
 
 ### Sessions, artifacts and runs

@@ -13,7 +13,7 @@ Opened on 2026-11-27. Nothing is built yet, and nothing here is settled.
 | [Process model](process-model.md) | A1, C18, C38 to C45, D5, D6, D10 to D12 | **Decided on 2026-11-27: a daemon.** One engine, always; clients start it on demand; it finishes runs in progress and exits when the last client has gone. | Nothing. Open inside it: C38 to C45, D5, D6, D11, D12 |
 | [Engine interface and protocol](engine-interface-and-protocol.md) | A2, B6, B7, B16, B17, C46 to C53, E4, E8, E9 | **Decided on 2026-11-27: existing protocols, composed.** AG-UI's events exactly; a run is an A2A task, with 1.1's numbering; everything a client sends is A2A; ACP's option kinds; JSON-RPC framing. Tureen's own only where none reaches, each departure listed. Holds the readings of A2A and AG-UI. | Nothing. The [specification](../engine-protocol.md) is written and its open questions gone through. Open inside it: C38, C46, C49, and the release of A2A 1.1 (E8) |
 | [Agent engine: build or reuse](agent-engine-build-or-reuse.md) | A3, E5 | **Decided on 2026-11-27: build our own.** Learning from the projects read; no framework depended on, forked or embedded. | Nothing. Left inside it: borrowing single pieces, judged as each is built |
-| [Re-architecture scope](re-architecture-scope.md) | A4 | None. | The engine interface; what happens to stored messages |
+| [Re-architecture scope](re-architecture-scope.md) | A4, C45, C58 | **Decided on 2026-11-27: every existing interaction type moves onto the engine in the initial re-architecture, before any new feature.** | Nothing. Left inside it: what happens to stored messages (C58); the order among the five types |
 | [Settings storage](settings-storage.md) | A5, B8 | A table in the database. | An inventory of settings; the process model, for change notices |
 | [MCP: SDK or own code](mcp-sdk-or-own-code.md) | A6, A9, C16, C54 to C56, D4, E3 | **Decided on 2026-11-27: own code at run time, for client and server; `mcp-types` in tests only.** No SDK, asyncio or pydantic in the app; Python 3.11 stays. Judged by the SDK's types in the unit tests and the protocol's conformance suite in CI. | Nothing. C54 (the bridge relays) and C56 (the conformance suite in CI) are answered. E3 is looked up: most clients still send `initialize`, so that form is built first. Left inside it: when OAuth is wanted |
 | [Containment and the Flatpak](containment-and-flatpak.md) | A7, A8, C31 to C37, D2, D3, D8, D9 | Contain where a sandbox works, rules elsewhere; for the Flatpak, portals plus host access the user turns on, contained in the host's bubblewrap (D8), with a folder grant as a narrower step that also confines Tureen. | Your choice of what the Flatpak offers and whom it asks the user to trust; a second machine for D2, D3 and D8 |
@@ -32,7 +32,7 @@ Not given a page: the GNOME 50 check (E1) is a fact to look up, and which opport
           │        ▲
           │        └──── Containment (A7): the daemon's socket is the approval channel and must be out of the agent's reach
           ▼
- Engine interface and protocol (A2, DECIDED) ──► Re-architecture scope (A4): what "moved onto the engine" means
+ Engine interface and protocol (A2, DECIDED) ──► Re-architecture scope (A4, DECIDED): every type first; what "moved onto the engine" means
           │
           ├──► Settings storage (A5): who tells whom that a setting changed
           └──► MCP: SDK or own code (A6, A9, DECIDED): own code on the shared JSON-RPC framing; no pydantic
@@ -48,7 +48,7 @@ A suggested order for working through them, which refines step 3 of [A suggested
 2. **The specification of the engine protocol.** Both halves are decided: a daemon, speaking existing protocols composed. A [first draft](../engine-protocol.md) is written against the sources, with the interaction types walked through it. Its open questions were gone through on 2026-11-27. What is left is to go through the lines marked "proposed" on the [process model](process-model.md) and [engine protocol](engine-interface-and-protocol.md) pages.
 3. **Containment and the Flatpak.** D3, D8 and D9 are written up, so nothing measured stands in the way. D9 found Landlock restricts but doesn't contain, so it changes no branch; it leaves C37, whether to use it as a seat belt.
 4. **Settings storage.** Nearly independent once 2 is done. **MCP: SDK or own code** is decided (own code, 2026-11-27).
-5. **Re-architecture scope.** It sets the first piece of work, so it is decided last of the engineering questions, with the interface in hand.
+5. **Re-architecture scope.** Decided on 2026-11-27: every interaction type first. What is left is inside it: stored messages (C58) and the order among the five.
 6. **Sections, names and where tools run**, whenever you like. Nothing waits on it as long as the storage design doesn't assume an answer.
 
 ## What a page holds

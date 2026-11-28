@@ -1,6 +1,6 @@
 # Decision: how far the re-architecture goes first
 
-Opened on 2026-11-27. **Open.** Listed as A4 in [Open questions](../open-questions-before-development.md). What the re-architecture is, and why, is in [the overview](../architecture.md#re-architecting-the-existing-app); the question of its first pass is one line in its [open questions](../architecture.md#open-questions). This page is where it is worked through. The other pages are listed in [Decisions](README.md).
+Opened on 2026-11-27. **Decided on 2026-11-27: every existing interaction type moves onto the engine in the initial re-architecture, before any new feature.** Listed as A4 in [Open questions](../open-questions-before-development.md). What the re-architecture is, and why, is in [the overview](../architecture.md#re-architecting-the-existing-app). This page holds the decision, how it was reached, and what is still open inside it. The other pages are listed in [Decisions](README.md).
 
 **One project.** The re-architecture is step 1 of the [build order](../architecture.md#build-order) and the largest single piece of work in these plans. Its scope sets how long before anything new is visible.
 
@@ -17,13 +17,29 @@ That the re-architecture happens is not in question. It is a [ground rule](../ar
 - Whether a release can be made partway.
 - The order of everything in the [build order](../architecture.md#build-order) after step 1.
 
-## Where it stands
+## The decision
 
-Two options are named: every existing interaction type becomes a run before any new feature, or decisions and images first with Conductor built alongside. There is no leaning. The overview does say how it is done whichever is chosen: one interaction type at a time, each behind the existing tests, starting with decisions and images, whose `prepare` and controller split is already closest to the run shape.
+**Decided on 2026-11-27: every interaction type in the initial re-architecture.** A chat turn, a comparison, a model-to-model conversation, a decision and an image generation all become runs on the engine before any new feature is built. It is the first of the orders in [RA4](#ra4-the-orders-on-offer), "everything first".
+
+What follows from it:
+
+| Matter | After the decision |
+| --- | --- |
+| The build order | Step 1 as the [overview](../architecture.md#build-order) already has it: the interface, then every tab moved onto it. Nothing new is built beside a tab that has not moved. |
+| The process model | Fits as decided: the protocol in process first, every tab on it, then the daemon. |
+| The interface | Is proved against all five existing types before anything is built on it. The risk RA4 named, an interface designed against old features only, is met in part by the [specification](../engine-protocol.md#walk-throughs), which was also walked through an agent run with an approval, a late joiner and a restart. |
+| The thin slice's command (C45) | Does not arise. No command is built until every tab has moved, so none has to run beside a window whose in-process engine holds the lock. Where the daemon falls is still proposed: straight after step 1. |
+| The cost | The longest wait before anything new is visible. Accepted: there is no deadline. |
+
+Not decided with it, and still open:
+
+- **The order among the five.** The overview says one type at a time, each behind the existing tests, starting with decisions and images. Whether chat, the hardest, goes last is tied to RA3. **Proposed, not yet discussed:** decision, image, comparison, model-to-model conversation, chat.
+- **What happens to stored messages** ([RA3](#ra3-what-happens-to-stored-messages), now C58). It can no longer be put off behind a later phase: chat is in the first pass.
+- **Releases partway** ([RA5](#ra5-releases-partway)): whether a release may go out with some types moved and some not.
 
 ## The decision in parts
 
-A first analysis, not yet discussed. See [what is new and what is not](README.md#what-a-page-holds).
+A first analysis, written before the decision and not yet discussed. See [what is new and what is not](README.md#what-a-page-holds).
 
 ### RA1. What there is to move
 
@@ -70,7 +86,7 @@ Today a chat's content is rows in `messages`, with full-text indexes over titles
 
 **New on 2026-11-27.** The [engine protocol](engine-interface-and-protocol.md) is decided, and the events of the log are AG-UI's. That gives the first option a known target: a stored chat turn is a `RUN_STARTED`, the messages, and a `RUN_FINISHED`, and AG-UI allows a stored stream to be compacted into snapshots, so an old chat need not be invented event by event. AG-UI also has a discipline for reading old shapes (translate, never invent, warn on loss) that is an alternative to migrating at all. Neither settles the choice.
 
-This may deserve an id of its own in [Open questions](../open-questions-before-development.md). It bears on the scope more than the choice of order does: under the first option, moving chat is a data migration as well as a code change, and is a reason to move chat last.
+It has an id of its own in [Open questions](../open-questions-before-development.md) since the decision: C58. It bears on the work more than the choice of order does: under the first option, moving chat is a data migration as well as a code change, and is a reason to move chat last.
 
 It also bears on naming: tables for every type's runs should not be called `conductor_runs`. See [Sections, names and where tools run](sections-names-and-tools.md#ui1-what-can-wait-and-what-must-not-be-assumed).
 
@@ -78,12 +94,12 @@ It also bears on naming: tables for every type's runs should not be called `cond
 
 | Order | What it proves early | When something new is usable | Risk |
 | --- | --- | --- | --- |
-| **Everything first.** All five types, then new features. | That the interface fits every existing type before anything is built on it. | Last. | A long stretch with nothing new to show, and the interface designed against old features only. |
+| **Everything first.** All five types, then new features. **Chosen on 2026-11-27.** | That the interface fits every existing type before anything is built on it. | Last. | A long stretch with nothing new to show, and the interface designed against old features only. |
 | **Decisions and images first, Conductor alongside.** Chat, comparison and conversation move later. | The interface against two existing types and one new consumer at once. | Sooner. | The interface is fixed before chat, the hardest type, has been through it. The app has two ways of doing things for longer. |
 | **One thin slice first.** One type (decision) all the way: request record, run, events, storage, view as reader, and `tureen decide` on the command line. Then the rest in either order. | The whole stack end to end, including a second frontend, on the smallest case. | A command works early; the rest follows. | The slice may be too easy to show the hard problems (streaming text, attachments, long conversations). |
 | **The hardest first.** Chat first. | That the interface survives streaming, steering, attachments and stored history. | Later than the slice. | The largest change to the most used code comes first, before the pattern is practised. |
 
-**A constraint new on 2026-11-27.** The [process model](process-model.md) is decided: one engine, always, and a command is a client of the daemon. The daemon comes after every tab is on the interface. So a command built before that, such as the thin slice's `tureen decide`, can't run beside an open window, whose in-process engine holds the lock. Either the slice's command runs only with the window closed until the daemon exists, or the daemon is brought forward to follow the slice. Not yet discussed (C45).
+**A constraint new on 2026-11-27,** which the decision removes, since no command is built before every tab has moved. The [process model](process-model.md) is decided: one engine, always, and a command is a client of the daemon. The daemon comes after every tab is on the interface. So a command built before that, such as the thin slice's `tureen decide`, can't run beside an open window, whose in-process engine holds the lock. Either the slice's command runs only with the window closed until the daemon exists, or the daemon is brought forward to follow the slice. Not yet discussed (C45).
 
 A blend that the overview's own build order suggests: the thin slice with decisions, then images, then the tools layer and direct commands (steps 2 and 3), then chat with what was learned, with comparison and conversation after it. The build order puts commands before the agent loop "on purpose", as the cheapest way to find what is wrong with the tool layer; the same argument puts one slice before five.
 
@@ -109,23 +125,25 @@ The overview's list of smaller items is needed under every answer here and under
 
 | Missing | Id |
 | --- | --- |
-| The engine interface, written down. | [Engine interface and protocol](engine-interface-and-protocol.md) |
+| The full shapes of Tureen's own calls (sessions, hosts, models, collections, settings), written as each store is moved. The run side is written: the [specification](../engine-protocol.md). | [Tureen's own calls](../engine-protocol.md#tureens-own-calls) |
 | A reading of each view for how much orchestration it holds. The overview names `comparison_view.py`, `model_manager.py`, `host_manager.py` and `TureenWindow.is_model_busy`. | None yet |
-| What reads `messages` today: search, export, collections, the views. | RA3; none yet |
+| What reads `messages` today: search, export, collections, the views. | RA3; C58 |
 
-## What would settle it
+## Still open
 
-1. The engine interface on paper, and one type walked through RA2's checklist by hand. If decisions fit without strain, the slice is a safe start.
-2. An answer to RA3. It changes what moving chat costs, and so where chat goes in the order.
-3. How long you are content to go with nothing new visible. That is a preference, and the only thing that separates the first two orders.
+Nothing here reopens the decision.
 
-## Steps to a decision
+1. What happens to stored messages (RA3, C58).
+2. The order among the five types (proposed above).
+3. RA2's checklist of what "moved onto the engine" means, to be corrected against the specification.
+4. Whether a release may go out partway (RA5).
+5. Where the daemon falls in the build order (C45; proposed, straight after step 1).
 
-1. Finish the [engine interface](engine-interface-and-protocol.md) specification.
-2. Correct RA2's checklist.
-3. List what reads `messages`, and decide RA3.
-4. Walk a decision and a chat turn through the checklist on paper.
-5. Choose the order (RA4) and write it into step 1 of the [build order](../architecture.md#build-order).
+## Next steps
+
+1. List what reads `messages`, and decide C58.
+2. Correct RA2's checklist, and walk a decision and a chat turn through it on paper, beside the specification's walk-throughs.
+3. Settle the order among the five.
 
 ## Related
 

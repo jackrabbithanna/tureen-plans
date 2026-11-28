@@ -496,7 +496,7 @@ The new features are not added beside the existing app; the existing app moves o
 
 What this buys: every interaction type works from the command line, over MCP and as a Conductor tool with no adapter code, because the tab and the tool are the same run. The engine can be moved into another process without touching a view. And the test suite can drive every feature through one interface without widgets.
 
-It is a large change to working code, so it is done one interaction type at a time, each behind the existing tests, starting with decisions and images, whose `prepare` and controller split is already closest to this shape. How far it goes before any new feature is built is an open decision, worked through in [Decisions: Re-architecture scope](decisions/re-architecture-scope.md).
+It is a large change to working code, so it is done one interaction type at a time, each behind the existing tests, starting with decisions and images, whose `prepare` and controller split is already closest to this shape. **Decided on 2026-11-27: all of it goes first.** Every existing interaction type moves onto the engine in the initial re-architecture, before any new feature is built. What is still open inside that, above all what happens to stored chat messages, is in [Decisions: Re-architecture scope](decisions/re-architecture-scope.md).
 
 Smaller items that several features need:
 
@@ -517,7 +517,7 @@ Each plan has its own phases. This is the order across plans.
 
 | Step | What | From |
 | --- | --- | --- |
-| 1 | The engine interface and event stream; existing tabs moved onto it one type at a time; runtime, settings store and Preferences, busy timeout, headless image conversion | this page |
+| 1 | The engine interface and event stream; every existing tab moved onto it, one type at a time, before anything new is built (decided on 2026-11-27); runtime, settings store and Preferences, busy timeout, headless image conversion | this page |
 | 1b | The engine moves into `tureen daemon`: the socket and its lock, starting on demand, stopping when the last client has gone, the window as a client. Placed here because every command in step 3 is a client; the placement is proposed, not yet discussed. | [Process model](decisions/process-model.md) |
 | 2 | Tool types, registry, policy, the Tureen tools | Conductor phase 1 |
 | 3 | Direct commands: `chat`, `decide`, `image`, `search`, `models`, `tools call` | Command line phase 1 |
@@ -553,7 +553,7 @@ The order follows what depends on what, not what is quickest. Step 1 is the larg
 
 - Two of the six decisions above: settings storage and the Flatpak. The agent engine is decided (build), and so is MCP (own code). The process model and the engine protocol are decided; what is still open inside each is listed on its page ([process model](decisions/process-model.md#still-open), [engine protocol](decisions/engine-interface-and-protocol.md#still-open)). Each has a working page under [Decisions](decisions/README.md).
 - ACP as a client for outside agents is wanted (B6, answered yes on 2026-11-27); when is not set. ACP as a translating frontend, so that an editor drives Tureen: yes or no? And when: it is still moving (version 2 is a preview). With the engine protocol composed from these three, each is now a thin translation. The same two questions for A2A, and for AG-UI, where the way out (an agent built on a framework, shown in a tab) has the better case. See [Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep8-acps-two-roles).
-- How far the re-architecture goes in its first pass: every interaction type before any new feature, or decisions and images first with Conductor built alongside? See [Re-architecture scope](decisions/re-architecture-scope.md).
+- Inside the re-architecture, whose scope is decided (every interaction type first): what happens to stored chat messages when a chat turn becomes a run (C58), and the order among the five types. See [Re-architecture scope](decisions/re-architecture-scope.md#still-open).
 - Does anything in use today need a version newer than GNOME 50 provides?
 - One section for all runs, or Conductor and Agent apart? This and the three questions below are worked through in [Sections, names and where tools run](decisions/sections-names-and-tools.md).
 - Should chat tabs be able to run tools for real (Tureen, MCP and OS tools) beside the manual playground, or do tools only run in Conductor and Agent tabs?

@@ -265,7 +265,7 @@ Rules:
 
 A message with the `taskId` of a run in `TASK_STATE_WORKING` is steering: more for the agent to take into account. The daemon accepts it or refuses it on its own; a refusal is the JSON-RPC error of that one call, changes nothing in the run and is told to nobody else. **A2A**; the refusal rule is **A2A 1.1**'s for a stream error.
 
-A2A 1.1 also has `SendLiveMessage` for this. It has no JSON-RPC form on the branch read, so it is not used ([register](#divergence-register), 7).
+A2A 1.1 also has `SendLiveMessage` for this. On the branch read it has a JSON-RPC name, but no entry in the JSON-RPC binding, so it is not used ([register](#divergence-register), 7). Its rule for duplex transports may fit the socket; to look again on release.
 
 ### Pausing a run
 
@@ -747,7 +747,7 @@ Every place this protocol departs from a source, and why. A source used as writt
 | 4 | Events travel in an envelope with a `sequence`. | AG-UI: a transport "SHOULD frame events exactly as the SSE binding does … rather than inventing a new envelope". | Rejoining by number. AG-UI allows sequence numbers for a transport of its own and has nowhere inside an event to put one. `--json` output has no envelope. |
 | 5 | Calls for sessions, hosts, models, collections, settings and jobs; and three for runs that no source has: `runs/pause`, `artifacts/read`, `artifacts/write`. | All: none has them. | Tureen's own subject matter. Neither A2A nor AG-UI has a pause, and neither says how bytes are fetched apart from the stream. |
 | 6 | A2A's service parameters are sent once, in `initialize`, and the Agent Card is returned there. | A2A: parameters on every request as HTTP headers; the card at a well-known address. | There are no headers and no addresses on a socket. A2A requires a custom binding to say how it does this. |
-| 7 | Steering is `SendMessage` to a working run. | A2A 1.1's `SendLiveMessage`. | It has no JSON-RPC form on the branch read. To look again on release. |
+| 7 | Steering is `SendMessage` to a working run. | A2A 1.1's `SendLiveMessage`. | On the branch read, it is named in the method table but not written out in the JSON-RPC binding. Its rule for duplex transports (both directions on one connection) may suit the socket. To look again on release. |
 | 8 | A stream's items are notifications, and the response to the request marks its end. This holds for A2A's own stream too. | A2A's JSON-RPC binding: several responses with one id, over Server-Sent Events. | One socket carries many streams, so the connection closing can't mark the end of one. |
 | 9 | The daemon checks that an answer covers every open interrupt. | AG-UI: this is the consumer's rule, and "the producer is not asked to check". | With several frontends, no one consumer holds them all. |
 | 10 | A tool result the user supplied is restated as `TOOL_CALL_RESULT`. | AG-UI: it travels in the next request's messages only. | So that the stored log is whole: every call has a result event, whoever supplied it. |
@@ -788,7 +788,7 @@ The first draft had fourteen. They were gone through on 2026-11-27. Those marked
 
 | | Question | Leaning |
 | --- | --- | --- |
-| Q13 (E8) | To look again when A2A 1.1 is released: `generation` and its rules, `SendLiveMessage`'s JSON-RPC form, and the points where the branch's proto and its design record disagree. | |
+| Q13 (E8) | To look again when A2A 1.1 is released: `generation` and its rules, `SendLiveMessage`'s JSON-RPC form, and the points where the branch's proto and its design record disagree. Looked at on 2026-11-27: not released, and the branch unchanged. The design record is narrower than the branch, not contrary to it, and its one extra, elicitations, went to an extension. `SendLiveMessage` has a JSON-RPC name but no binding entry. See [EP10](decisions/engine-interface-and-protocol.md#ep10-a2a-the-agent2agent-protocol). | Wait for the release. Nothing found changes the specification. |
 | Q15 (C38) | How a frontend is told from a command the agent started. `clientInfo.kind` is only a claim. | Something a client cannot simply state. Not for this page alone. |
 | Q16 | The names and parameters marked **proposed** above: `artifacts/read` and `artifacts/write` and where "large" begins; the binding's URI; `notifications/task/update`; the `origin` mark on an engine's tool call; what the daemon does with a stretch it died in. | As written. |
 | Q17 | Where `--json` prints the run's id, since the bare events of a failed stretch carry none. | A line on stderr. |

@@ -176,17 +176,16 @@ The client side is in the engine, which runs in the daemon, either way, so its i
 | Missing | Id |
 | --- | --- |
 | How long the daemon takes to start. No longer bears on this decision, since nothing of MCP's is imported that Tureen did not write. | D5 |
-| The minimum Python of ACP's library, and whether it needs asyncio. Matters only if the outside-agent run (B6) uses that library and not own code on the same framing. | E4 |
 | Setting up the conformance suite in the native CI job: Node, the pinned version, the expected-failures file. Decided (C56); not yet done. | C56 |
 
 ## Still open
 
-Nothing here reopens the decision. Answered on 2026-11-27 and no longer here: the bridge relays and the daemon parses (C54); the conformance suite runs in CI (C56). Looked up the same day: most clients still send `initialize`, so that form is built and tested first (E3, [MCP server](../mcp-server.md#which-form-clients-send-e3)).
+Nothing here reopens the decision. Answered on 2026-11-27 and no longer here: the bridge relays and the daemon parses (C54); the conformance suite runs in CI (C56); the outside-agent run (B6) speaks ACP with Tureen's own code on the same framing, not ACP's library, which needs asyncio and pydantic ([EP8](engine-interface-and-protocol.md#ep8-acps-two-roles)). Looked up the same day: most clients still send `initialize`, so that form is built and tested first (E3, [MCP server](../mcp-server.md#which-form-clients-send-e3)).
 
 1. Where the `mcp_types` tests run, and that they are skipped where it is absent (proposed above).
 2. Whether header tokens are enough for remote servers at first (C16), and when OAuth is wanted.
 3. The conditions that would reopen the decision (proposed above).
-4. Whether the outside-agent run (B6) speaks ACP with own code on the same framing, as this decision suggests, or with ACP's library (E4).
+4. How long the MCP client keeps the form a server answered before probing again. That it keeps it with the server's entry is decided (C57, 2026-11-27).
 
 ## Next steps
 

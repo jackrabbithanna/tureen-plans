@@ -153,7 +153,7 @@ This belongs to [Containment and the Flatpak](containment-and-flatpak.md) as muc
 
 | Missing | Id |
 | --- | --- |
-| Start-up time of a client attaching to a running daemon, and of one that has to start it first. | D5 |
+| Start-up time of a client attaching to a running daemon, and of one that has to start it first. One target is known: `tureen mcp` with a daemon to start should answer its first message within 3 s, or Claude Code stops using the newer MCP form with it for 7 days ([E11](../experiments/e11/results.md)). | D5 |
 | Whether the keyring can be read with no desktop session, by the daemon. | D6 |
 | What a session-less shell has: a runtime folder, a user systemd instance. | PM5; D11 |
 | How long opening the engine takes today with no GTK (the import was measured in D4). | Part of D5 |

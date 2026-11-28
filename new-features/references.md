@@ -127,6 +127,7 @@ Each point is carried into the plan named, where it is weighed. This is the inde
 | A server whose key the agent's shell can read can be called by the agent. | OpenHands | [What other projects did](architecture.md#what-other-projects-did) |
 | A daemon's clients share its environment; restarting it interrupts work; a scheduler must live in one process. | Codex, goose | [What other projects did](architecture.md#what-other-projects-did) |
 | ACP, the Agent Client Protocol, connects engines to frontends and to outside agents. | goose, OpenHands | [Engine protocol](architecture.md#engine-protocol) |
+| ACP's Python library (`agent-client-protocol` 1.1.0, Apache-2.0, Python 3.10+) is asyncio for every connection, with pydantic models generated from the schema. The schema is published as JSON (`schema/v1/schema.json`, draft 2020-12) with a `meta.json` of method names. Read from the wheel and the protocol repository on 2026-11-27. | ACP library, ACP repository | [EP8](decisions/engine-interface-and-protocol.md#ep8-acps-two-roles) |
 | ACP has approval options that match ours, but no stable socket transport, no defined sharing of a session between clients, and no rejoining by position. Version 2 is a preview that changes much. | ACP specification | [Engine protocol](architecture.md#engine-protocol) |
 | A2A is for agents that can't see inside each other. A task outlives its streams and may have several; there are no tool-call events and no typed approvals, no rejoining by position at 1.0, and only HTTP bindings. | A2A specification | [Engine protocol](architecture.md#engine-protocol), [EP10](decisions/engine-interface-and-protocol.md#ep10-a2a-the-agent2agent-protocol) |
 | Task states in three classes (working, interrupted, terminal); the whole current state as a subscriber's first event; a finished task is never reopened, and a follow-up is a new task in the same context. | A2A specification | [EP10](decisions/engine-interface-and-protocol.md#ep10-a2a-the-agent2agent-protocol) |
@@ -231,11 +232,11 @@ Each point is carried into the plan named, where it is weighed. This is the inde
 
 ## Still unknown
 
-- ACP: the version 1 schema page was only partly readable, and several proposals were not read (proxy chains, MCP over ACP, session status). Whether the Python library can be used without asyncio is not stated on its page.
-- A2A: its Python SDK (asyncio or not, its dependencies), when 1.1 is released and whether it changes from the branch read, what became of the proposal for structured questions, whether real servers keep the history that resuming by number needs, and which programs speak it today.
+- ACP: looked up on 2026-11-27 (E4). The Python library needs asyncio for every connection, and pydantic. The schema is read as JSON, and the three proposals that were missing are read. See [EP8](decisions/engine-interface-and-protocol.md#ep8-acps-two-roles). Still not read: the other Draft proposals, and the 16 for version 2.
+- A2A: when 1.1 is released and whether it changes from the branch read, and whether real servers keep the history that resuming by number needs. Looked at on 2026-11-27 (E8, [EP10](decisions/engine-interface-and-protocol.md#ep10-a2a-the-agent2agent-protocol)). Not released, and the branch unchanged. The Python SDK (`a2a-sdk` 1.3.1) is asyncio throughout and speaks 1.0. Structured questions went to an extension. Only cloud and enterprise platforms were found speaking it.
 - AG-UI: how attaching to a running agent works in CopilotKit (the protocol leaves it out and the client's own method is unimplemented), who governs it, which programs speak it, and how faithful its framework bridges are.
 - Two things about Codex are from the reader's memory of older versions, not the current source: the old list of commands safe to run unasked, and Codex offered as an MCP server.
 
 - Which portals, at which versions, GNOME 50's backend implements, and which `xdg-desktop-portal` release Ubuntu 26.04 ships. Neither can be told from the frontend repository.
 - Pi's own code and licence. Only its documentation and Tau's port were read.
-- Whether the MCP 2026-07-28 revision is what the clients people use (Claude Desktop, editors) speak today. The SDK checkout supports it; which clients send it was not checked.
+- Which MCP form Claude Desktop, Cline, Windsurf, JetBrains and LM Studio send. The others were looked up on 2026-11-27 (E3, [MCP server](mcp-server.md#which-form-clients-send-e3)): most still send `initialize`.

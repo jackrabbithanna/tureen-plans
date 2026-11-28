@@ -80,7 +80,7 @@ Names on the wire are the sources' own: A2A's states are `TASK_STATE_WORKING`, `
 
 **Risks accepted with the decision.**
 
-- **A2A 1.1 is not released.** It was read from a development branch on 2026-11-27. Its changelog has no 1.1 entry and the design record behind most of it is marked "Proposed". If it changes before release, the envelope and the run calls change with it. To look again when 1.1 is released (E8).
+- **A2A 1.1 is not released.** It was read from a development branch on 2026-11-27. Its changelog has no 1.1 entry and the design record behind most of it is marked "Proposed". If it changes before release, the envelope and the run calls change with it. To look again when 1.1 is released (E8). Looked at again on 2026-11-27: still unreleased, its milestone a month overdue, and the branch unchanged since it was read (see [EP10](#ep10-a2a-the-agent2agent-protocol)).
 - **AG-UI is young and has one main carrier.** Version 1.0 is ten weeks old, no foundation or governance document was found, and most recent commits are from one company. In its favour: the specification is frozen, 1.1 as drafted adds two optional fields, and retired shapes are kept in a register with dates.
 - **A public format in someone else's style.** `--json` output will be upper-case type names and camelCase fields. That is the price of scripts and tools written for AG-UI working on Tureen's output.
 - **The readings were of specifications, not of running code.** No SDK was run. The specification pass is the first real test of whether the composition holds.
@@ -125,7 +125,7 @@ Run calls follow A2A's operations wherever one exists. The names below are A2A's
 | Runs | start one, send to one or answer one (`SendMessage`); fetch, or wait for a change (`GetTask` with `currentGeneration`); list by session and state, paged (`ListTasks`); stop (`CancelTask`); follow from outside (`SubscribeToTask` with `lastSeenGeneration`) | A2A 1.0 and 1.1 |
 | Following the inside of a run | `events/subscribe`, continuing after a `sequence` | Tureen's own, as an A2A extension may add a method |
 | Answering an approval | AG-UI resume entries, `resolved` with a payload or `cancelled`, as a data part of a message to the waiting run, guarded by `ifGenerationMatch` | AG-UI for the entry; A2A 1.1 for the guard |
-| Steering | a message to a working run, accepted or refused on its own | A2A's `SendMessage`. A2A 1.1's `SendLiveMessage` is meant for this but has no JSON-RPC form on the branch read. |
+| Steering | a message to a working run, accepted or refused on its own | A2A's `SendMessage`. A2A 1.1's `SendLiveMessage` is meant for this. Its JSON-RPC binding is not written out on the branch read (E8, EP10). |
 | Sessions | list, open, rename, pin, delete, export, search | Tureen's own (divergence 5) |
 | Hosts and models | list, add, edit, test, pull, delete, details | Tureen's own |
 | Collections | list, create, add, build, delete, search | Tureen's own |
@@ -193,13 +193,31 @@ Unchanged in substance, and nearer than before. With the events AG-UI's and the 
 | AG-UI, out: an agent built on a framework, in a tab | Much like a provider ([EP11](#ep11-ag-ui-the-agentuser-interaction-protocol)). | Its events are already what the timeline reads. |
 | AG-UI, in: another application shows Tureen's runs | The weakest case. | The events are already AG-UI's; the application would have to accept that Tureen holds the history. |
 
-All are B6, B7, B16 and B17. **One is now wanted:** Tureen driving an outside agent (B6, answered yes on 2026-11-27). The rest are later, if at all, the editor half of B6 among them. None blocks the engine's own protocol. E4 (whether ACP's Python library works without asyncio) now matters for the one that is wanted.
+All are B6, B7, B16 and B17. **One is now wanted:** Tureen driving an outside agent (B6, answered yes on 2026-11-27). The rest are later, if at all, the editor half of B6 among them. None blocks the engine's own protocol. E4 asked whether ACP's Python library works without asyncio, which matters for the one that is wanted. It was looked up on 2026-11-27; the answer is below.
+
+**ACP's Python library (E4).** Read from the wheel of `agent-client-protocol` 1.1.0 (PyPI, 2026-11-26; Apache-2.0; from `agentclientprotocol/python-sdk`). It is about 20,000 lines, 12,800 of them generated pydantic models: `acp/schema.py` for protocol version 1 (from schema 1.35.0) and `acp/experimental/v2/schema.py` for the preview. It needs pydantic 2.7 or later and Python 3.10 to 3.15. HTTP and WebSocket transports are an extra that brings `httpx2`, `websockets` and `starlette`.
+
+- **Its connections need asyncio.** Every piece that talks: the JSON-RPC connection, the stdio transport, the client and agent sides, and the HTTP and WebSocket transports. There is no blocking API. Its stdio reader is a thread that hands lines to an event loop. Using it would mean an asyncio loop on its own thread, the bridge to GLib that A6 declined for MCP.
+- **Its models don't**, but they are pydantic, which A6 kept out of the app.
+- **The schema is published as JSON** in the protocol's repository: `schema/v1/schema.json` (draft 2020-12, 203 definitions, 1.35.0 of 2026-11-23), with a `meta.json` listing every method's name, and an unstable schema beside it. Tureen's `jsonschema` 4.19 accepts it as a valid draft 2020-12 schema.
+
+So the library would bring both things A6 kept out, and nothing Tureen can't do on its own framing. **Decided on 2026-11-27: the outside-agent adapter is Tureen's own ACP client on the JSON-RPC module, with messages checked against ACP's published JSON Schema in the tests, as AG-UI's events are (C49).** ACP's Python library is not used. It is the same shape as A6: own code at run time, the protocol's own definitions as the judge. That leaves A9 as it was: no new runtime dependency.
+
+**The three proposals not read before**, all at the "Draft" stage of ACP's process (the stages are Draft, Preview and Completed; only Completed is a stability commitment):
+
+| Proposal | What it is | For Tureen |
+| --- | --- | --- |
+| Proxy chains (`proxy/initialize`, `proxy/successor`) | Components between a client and an agent that can change messages either way, run by a "conductor" through which every message passes. One protocol version for the whole chain. Implemented in the Rust SDK, behind `unstable_proxy_chains`. | Nothing for now. A chain would look like one agent to Tureen's adapter. |
+| MCP over ACP (`mcp/message`) | A client offers MCP tools to the agent over the ACP connection it already has, declared as an MCP server of `"type": "acp"`, with no second process or port. **MCP 2026-07-28 only**, with no `initialize`. | Worth watching. Tureen could offer its own tools to an outside agent this way, under its own policy. It would need the 2026-07-28 form, which Tureen's MCP server builds second ([E3](../mcp-server.md#which-form-clients-send-e3)). |
+| Session status (`session/status`) | A read-only question: is a session `open` (in memory), `saved` (can be resumed) or unknown (error `-32002`)? It never loads or changes a session. In v2 an open session also reports `running`, `idle` or `requires_action`. | Useful for resuming. After a daemon restart Tureen can ask whether the agent still knows a session before it offers to resume (the History row below). |
+
+The version 1 schema that was only partly readable before is now read as JSON, as above. Version 2 is still a preview: 16 proposals in "Preview" stage.
 
 **What driving an outside agent asks of the design.** A first analysis, not yet discussed. It is a second kind of run with different rules, never a replacement for Tureen's engine ([Agent engine](agent-engine-build-or-reuse.md#ae3-the-outside-agent-is-a-separate-question)).
 
 | Matter | What follows |
 | --- | --- |
-| The adapter | An ACP client: start the agent as a child process, prompt it, read its updates, answer its permission requests. Its updates are translated into AG-UI events, so every frontend works unchanged. Small, and it reuses the framing module. |
+| The adapter | An ACP client: start the agent as a child process, prompt it, read its updates, answer its permission requests. Its updates are translated into AG-UI events, so every frontend works unchanged. Small, and it reuses the framing module. Own code, not ACP's Python library, which needs asyncio and pydantic (E4; decided on 2026-11-27, above). Built against ACP version 1; version 2 is a preview. |
 | A rule to hold from now on | **No native layer may assume that every tool call in a log was run by Tureen.** An outside agent's calls are reported, not made. The specification already marks a call's origin for the engine's own searches; an outside agent's calls take a third value. **Proposed.** |
 | Policy | Allowed models, step and cost limits, command rules and the sandbox profile do not reach inside. Tureen can contain only the whole agent process. The UI must say so plainly. |
 | Models, keys, cost | The agent's own. Token counts and cost are whatever it reports. |
@@ -262,6 +280,15 @@ Measured against the same needs as ACP in [the overview](../architecture.md#engi
 | Discovery | A catalogue document at `/.well-known/ai-catalog.json` listing several agents' cards is now preferred to one card per host. |
 
 What the design record proposed and the branch does not have: an `elicitations` collection for structured questions. Nothing by that name is in the proto or the specification on this branch, so approvals with permitted answers are still not in A2A at 1.1.
+
+**Looked at again on 2026-11-27 (E8).** Read through GitHub's API, the protocol's PyPI entry and the checkout, the same day as the reading above.
+
+- **1.1 is not released.** The newest release is still 1.0.1 (2026-05-28), and the newest tag is `v1.1.0-rc` (2026-10-29). The `v1.1` milestone was due on 2026-10-22, with one issue still open: `excludeArtifacts` on `GetTask`, which is additive. `dev-1.1` has no commits after `9e2d7554`, the commit read. An open pull request adds conformance tests for 1.1 (#2468). So nothing differs yet from what was read. The release date is not known.
+- **Structured questions went to an extension.** The pull request that added `elicitations` (#2149, the design record's proposal) was closed unmerged on 2026-09-22: "agreed in TSC meeting this should rather be handled by an extension for now." No such extension was found in the protocol's repository. So approvals with permitted answers stay ACP's option kinds, as decided, and an A2A extension for them may come later. An "Agent Steering" extension proposal is open (#2125).
+- **The design record and the branch.** ADR-002 is still marked "Proposed", although the timeline and the artifact ranges it proposed were merged (#2129). Where they differ, the record is narrower, not contrary. It covers the timeline, `start_generation` and `end_generation`, and elicitations. `SendLiveMessage`, `TaskMessageUpdateEvent`, client-written artifacts, `last_seen_generation`, `if_generation_match` and `current_generation` came from other pull requests and are not in it. The one real difference is elicitations, settled above. The proto and the specification follow the same rules for `generation`: it starts at 1 and rises by exactly 1 on each change, and each event carries the new value. So the record is not needed to read `generation`.
+- **`SendLiveMessage` over JSON-RPC, corrected.** The specification's method table (5.3) does give it a JSON-RPC name, `SendLiveMessage`. What is missing is its entry in the JSON-RPC binding (section 9.4 lists every other method). The operation's own section (3.1.12) gives the rule for every transport. On HTTP, the first call's response is the stream back to the client, and more input goes in short calls to the same operation, each answered with the task's state. On "transports with native duplex", both directions share one connection. Tureen's socket is a duplex connection, so the second rule may fit it better than HTTP's does. Not decided; entry 7 of the [register](../engine-protocol.md#divergence-register) stays as it is until 1.1 is released.
+- **The Python SDK** is `a2a-sdk` 1.3.1 (2026-11-17, Apache-2.0, Python 3.10+). It is asyncio throughout: every client call is `async def`, and its servers are Starlette, FastAPI or gRPC. It needs pydantic, protobuf, `google-api-core`, httpx and `json-rpc`. Its types are generated from the proto, and it speaks protocol 1.0, with an adapter for 0.3. It has no `generation` and nothing of 1.1. So it is not usable by Tureen at run time, for the same reasons as ACP's library (E4). The proto in the checkout is the definition to check against.
+- **Who speaks it.** The Linux Foundation counts more than 150 supporting organisations. The products named are cloud and enterprise platforms, among them Google's, Microsoft's Azure AI Foundry and Copilot Studio, AWS, Salesforce, SAP and ServiceNow. No desktop application or local agent of the kind Tureen talks to was found speaking it. That bears on B7 (Tureen as an A2A agent), not on the engine protocol, which uses A2A's shapes on its own socket.
 
 The same record chose this additive design over an alternative it defers to a version 2: "model the task as an ordered event log" with messages and artifacts as one type. That deferred design is what Tureen's overview already proposes for its own engine.
 
@@ -330,7 +357,7 @@ It would sit beside the HTTP [MCP server](../mcp-server.md#http), on the same li
 
 **A name to keep straight.** A link in A2A's partner list is titled "ACP joins forces with A2A". That ACP is IBM's Agent Communication Protocol, not the Agent Client Protocol of these plans. The linked page was not read.
 
-**Not known.** Whether the Python SDK needs asyncio and what it depends on. When 1.1 will be released and whether it will change before then. What became of the proposal for structured questions. Whether the SDKs' servers keep per-generation history, which decides whether resuming by number works in practice. Which programs a Tureen user might run speak A2A today, as clients or as agents. One inconsistency in the 1.0 documents (the specification says a stream closes at a terminal state, its streaming topic page and its HTTP binding section say a terminal or an interrupted one) is settled on the 1.1 branch in favour of terminal only.
+**Not known.** When 1.1 will be released and whether it will change before then. Whether the SDKs' servers will keep per-generation history once they have `generation`, which decides whether resuming by number works in practice: the Python SDK at 1.3.1 has no `generation` yet. Which local programs a Tureen user might run speak A2A. None was found. Answered on 2026-11-27 (E8, above): the Python SDK needs asyncio, and structured questions went to an extension. One inconsistency in the 1.0 documents (the specification says a stream closes at a terminal state, its streaming topic page and its HTTP binding section say a terminal or an interrupted one) is settled on the 1.1 branch in favour of terminal only.
 
 ### EP11. AG-UI, the Agent–User Interaction protocol
 
@@ -439,6 +466,7 @@ That last point is a real difference of design and was decided on purpose: the s
 | Have | From |
 | --- | --- |
 | ACP versions 1 and 2 read against the engine's needs. | [Engine protocol](../architecture.md#engine-protocol) |
+| ACP's Python library needs asyncio for every connection and pydantic for its models; ACP's schema is published as JSON that `jsonschema` accepts; the proxy-chain, MCP-over-ACP and session-status proposals read. | E4, [EP8](#ep8-acps-two-roles) |
 | A2A's specification and proto, at 1.0 and on the 1.1 development branch, read against the same needs. | [EP10](#ep10-a2a-the-agent2agent-protocol) |
 | AG-UI's 1.0 specification, schema and Python package read against the same needs. | [EP11](#ep11-ag-ui-the-agentuser-interaction-protocol) |
 | Codex's app-server protocol, goose's ACP server and OpenHands' session frames read. | [Reference projects](../references.md#where-to-look) |
@@ -449,8 +477,7 @@ That last point is a real difference of design and was decided on purpose: the s
 | The points of the specification still marked proposed. | [Engine protocol: specification](../engine-protocol.md#still-open) |
 | The full shapes of Tureen's own calls. | With [Re-architecture scope](re-architecture-scope.md) |
 | A check of the walk-throughs against the code of each interaction type, when it is moved. | Shared with [Re-architecture scope](re-architecture-scope.md#ra2-what-moved-onto-the-engine-means) |
-| The release of A2A 1.1 and whether it differs from the branch read; its Python SDK; what became of structured questions. | E8 |
-| Whether ACP's Python library can be used without asyncio; the unread ACP proposals. | E4 |
+| The release of A2A 1.1, and whether it differs from the branch read. Looked at on 2026-11-27: not released, the branch unchanged. To look again on release. | E8 |
 | How attaching to a running AG-UI agent is done outside the protocol, and who speaks it. | E9 |
 
 ## Still open

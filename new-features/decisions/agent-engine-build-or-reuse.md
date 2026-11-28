@@ -115,7 +115,7 @@ Nothing here reopens the decision.
 
 1. Go through AE1 when the loop is designed in detail.
 2. Look at borrowing only when a piece on AE2's list is about to be written.
-3. Read Pi's repository (E5), and settle whether ACP's Python library works without asyncio (E4), before the outside-agent run is designed.
+3. Read Pi's repository (E5) before the outside-agent run is designed. E4 is looked up: ACP's Python library needs asyncio, so the adapter is Tureen's own code, decided on 2026-11-27 ([EP8](engine-interface-and-protocol.md#ep8-acps-two-roles)).
 
 ## Related
 
