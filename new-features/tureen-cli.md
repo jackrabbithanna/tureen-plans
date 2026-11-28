@@ -115,7 +115,7 @@ Hosts that need no key (Ollama, LM Studio) are unaffected.
 
 `llm` takes the opposite default to the one below: it logs every call to SQLite unless told not to, and `-c` continues the most recent conversation. That is worth weighing, since a log is what makes `-c` and later search possible; it is an [open question](#open-questions).
 
-By default a direct command saves nothing: it is a question and an answer. `--save` records it as a session that appears in the window's history, and `--continue ID` adds to a saved chat. `tureen run` always saves its run, since a run without a record can't be inspected or reverted.
+Decided on 2026-11-27 (C22): every command is recorded in the activity list, apart from the history, unless `--no-log` or the setting says otherwise; `--save` puts it in the history. The earlier plan follows. By default a direct command saves nothing: it is a question and an answer. `--save` records it as a session that appears in the window's history, and `--continue ID` adds to a saved chat. `tureen run` always saves its run, since a run without a record can't be inspected or reverted.
 
 ### A command started by an agent
 
@@ -137,6 +137,17 @@ The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The docu
 `tureen mcp` belongs to the [MCP server](mcp-server.md) plan. Phase 1 is step 3 of the [build order](architecture.md#build-order).
 
 ## Open questions
+
+Decided on 2026-11-27, when every open question was gone through:
+
+- **Interactive chat (C20):** none. The window is the place for conversations; `--continue` gives a follow-up.
+- **A bare question (C21):** an error that suggests `tureen ask`. A subcommand is always required.
+- **Saving (C22, C23):** every command is recorded in an activity list of its own, apart from the history. `--save` moves one into the history; `--no-log` and a setting switch recording off. This replaces "saves nothing unless asked" under [Sessions](#sessions).
+- **Hosts (C26):** `tureen hosts list` and `test`. Adding, changing and removing are done in the window. A short name for typing a host (C24) is not decided.
+- **Output (C25):** only `--json` is a stable format. Plain output is for people.
+- **Scheduling (B5):** a systemd timer or a cron line running `tureen run`, documented here when the command exists.
+
+The questions as they stood:
 
 - **Inside the process model,** which is decided: what a shell with no session has (D11), and the start-up times (D5). See [Decisions: Process model](decisions/process-model.md#still-open).
 - **Interactive chat** (`-i`): worth having, or is the window the place for conversations?

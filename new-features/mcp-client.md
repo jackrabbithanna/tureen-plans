@@ -117,6 +117,15 @@ Phase 1 needs steps 1 and 2 of the [build order](architecture.md#build-order).
 
 ## Open questions
 
+Decided on 2026-11-27, when every open question was gone through:
+
+- **OAuth (C16):** header tokens first; OAuth in a later phase. With the Flatpak limited to HTTP servers, hosted servers that need sign-in wait for that phase.
+- **Many tools (C17):** every chosen definition is sent up to a limit; beyond it the model gets a search tool. The limit is not set.
+- **Practices taken (C19):** the environment deny-list, tool name repair, required servers. Not taken: the package malware check.
+- **Tools in chat (B3):** a chat may run `read` and `network` class tools for real.
+
+The questions as they stood:
+
 - **SDK or own code.** Decided on 2026-11-27: own code, for the client as for the server ([Decisions: MCP](decisions/mcp-sdk-or-own-code.md#the-decision)). Wanting OAuth soon is what would reopen it for the client alone.
 - **How long the answered form is remembered.** Answered on 2026-11-27 (C57): with the server's entry, across daemon starts. Left: the length of time before probing again.
 - **OAuth.** Version 1 covers servers that take a token in a header. Is that enough to be useful with remote servers? The full flow is some eight steps (discovering the resource and its authorization server, registering a client, PKCE, token exchange, refresh) and 1,500 to 1,900 lines in the SDK; Newelle has it, with a local callback port and tokens in a file.

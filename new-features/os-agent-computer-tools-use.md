@@ -395,6 +395,18 @@ Phase 1 needs steps 1, 2 and 4 of the [build order](architecture.md#build-order)
 
 ## Open questions
 
+Decided on 2026-11-27, when every open question was gone through:
+
+- **One section or two (B1):** one section, with "New Agent" as a starting point. See [Sections, names and where tools run](decisions/sections-names-and-tools.md#the-decision).
+- **Edit format (C8):** the user chooses per model; after several failed edits in a run Tureen suggests the other format.
+- **Long runs (C6):** summarised, recorded as an event.
+- **Secrets in files (C9):** a `read` that matches a shipped list of patterns always asks, naming the host the content would go to, whatever the folder's trust. The user can add patterns. `grep` and `find` skip such files' content. A contained command can still read them inside the working folder, and the folder's card says so.
+- **Version control (C10):** warn once when a run starts in a folder with uncommitted changes; don't refuse.
+- **Long commands (C11):** ended at a time limit in the first version; commands that carry on in the background come later.
+- **Screen and input (B9):** later.
+
+The questions as they stood:
+
 - **One section or two.** Is the agent a Conductor tab with the OS tools switched on, or an **Agent** section with its own history and defaults? The engine is the same either way. See [Decisions: Sections, names and where tools run](decisions/sections-names-and-tools.md).
 - **Local models.** Measured; see [What was measured](#what-was-measured). What is left open: whether the edit format is chosen per model by the user, by a list Tureen ships, or by watching a model fail with A and offering B. Long files (over 400 lines) and long conversations were not measured.
 - **Long runs.** When the conversation outgrows the model's context, is it cut, summarised, or stopped with a message?

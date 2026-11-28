@@ -66,7 +66,7 @@ Names on the wire are the sources' own: A2A's states are `TASK_STATE_WORKING`, `
 | A **run** | an A2A task | from the start request to a terminal state, through any number of approvals |
 | A **stretch** | an AG-UI run | from `RUN_STARTED` to `RUN_FINISHED` or `RUN_ERROR`. A run with three approvals is four stretches. |
 
-"Stretch" is a working name, **proposed** and not yet discussed (C46).
+"Stretch" is the name (decided on 2026-11-27, C46).
 
 **The divergence register.** Where Tureen departs from a source, and why it must. These were the first entries. They have since been checked against the sources, and the register is now kept in [the specification](../engine-protocol.md#divergence-register), which has ten. Entries 3 and 4 below are as corrected.
 
@@ -506,8 +506,8 @@ Nothing here reopens the decision.
 1. How a frontend is told from a command the agent started (C38). `initialize` states the kind of client, and that is only a claim.
 2. Where Tureen's own figures go (C47, the part not yet discussed).
 3. The names and parameters still marked proposed in the specification.
-4. Checking against the vendored schema with no new dependency (C49).
-5. The name "stretch" (C46).
+4. ~~Checking against the vendored schema with no new dependency (C49).~~ Decided on 2026-11-27: yes.
+5. ~~The name "stretch" (C46).~~ Decided on 2026-11-27: kept.
 6. Where `--json` prints the run's id.
 7. ~~Whether the window may read the database directly (C44).~~ Decided on 2026-11-27: calls only ([EP2](#ep2-the-calls)). Left: the call that pages a session from the end, and the socket's cost, measured with the daemon skeleton.
 

@@ -162,6 +162,14 @@ Phases 2 to 4 are independent of every other plan and could be built first, befo
 
 ## Open questions
 
+Decided on 2026-11-27, when every open question was gone through:
+
+- **How much to lean on Ubuntu (B13):** the host type, yes. No snap for now.
+- **Quick ask (B14):** kept, small and late; looked at again when Warty's design is published.
+- **An OpenAI-form endpoint (B15):** later, after the MCP server.
+
+The questions as they stood:
+
 - **How much to lean on Ubuntu.** Tureen targets GNOME; these are Ubuntu-only. Is a host type that only exists on Ubuntu, and perhaps a snapd client, a fair price for being the desktop app for Ubuntu's own models?
 - **An OpenAI-form endpoint of Tureen's own,** so other programs can use the models Tureen has keys for. Wanted? It is the route to appearing inside Inference Manager, and a feature without it.
 - **A snap of Tureen.** Worth planning? It would be a third package to maintain beside the Meson install and the Flatpak.

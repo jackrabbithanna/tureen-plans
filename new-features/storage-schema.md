@@ -614,7 +614,7 @@ The first draft had ten. They were gone through on 2026-11-27, with two more tha
 
 | | Question | Leaning |
 | --- | --- | --- |
-| S11 | The artifact folder's layout, the `sha256` column, and how long an artifact nobody took is kept before the sweep removes it. | As written: two characters of the id as a sub-folder; a digest; a day. |
+| S11 | **Decided on 2026-11-27: as the leaning. Two characters of the id as a sub-folder, a digest, and a day before an artifact nothing took is removed.** The artifact folder's layout, the `sha256` column, and how long an artifact nobody took is kept before the sweep removes it. | As written: two characters of the id as a sub-folder; a digest; a day. |
 
 ## Related
 

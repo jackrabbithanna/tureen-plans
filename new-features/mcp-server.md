@@ -151,6 +151,24 @@ Phase 1 needs steps 1 to 3 of the [build order](architecture.md#build-order). Ph
 
 ## Open questions
 
+Decided on 2026-11-27, when every open question was gone through:
+
+- **Who approves (C12):** the client's user, through the client, by elicitation. Only within what Tureen's user set up for outside clients: the `mcp` profile's allowed models, empty until set, and its limits, both changed only in Tureen's window. A client without elicitation falls back to Tureen's card and the five-minute wait.
+- **A token for stdio (C13):** none.
+- **Images (C14):** inline up to a size limit, a resource link backed by the artifact above it. Never a path.
+- **Progress (C15):** a count and a short status; the text arrives once, as the result.
+- **The HTTP listener (C43):** up only while Tureen is in use. A client that wants Tureen at any time uses stdio.
+- **Calls in the history (C23):** recorded in an activity list of their own.
+- **The agent as a tool (B7), A2A (B16), an OpenAI-form endpoint (B15):** later.
+
+What follows from C12 and C13 together, my reading and not yet discussed:
+
+- A client driven by a model can answer its own question. So for an outside client the safeguards are the allowed-models list and the limits, not the approval. Anything on this page that names Tureen's card as the safeguard for stdio is superseded by this.
+- A client's "yes" covers one call. It makes no lasting rule and can't widen the list.
+- Whether paid calls should still come to Tureen's card was offered and not chosen.
+
+The questions as they stood:
+
 - **HTTP with nothing attached.** The listener is down when the daemon is. Is that acceptable for HTTP clients, or should an HTTP listener that is switched on count as a reason for the daemon to stay? That would be background running, which B10 said no to.
 - **Does the bridge parse, or only relay?** Answered on 2026-11-27: it only relays, and the protocol is in the daemon, which owns the tools (C54).
 - **Who approves:** Tureen's user at Tureen's card, or the client's user through the client? They may be the same person at the same desk, or not.

@@ -381,6 +381,21 @@ The [MCP server](mcp-server.md), the [MCP client](mcp-client.md) and the [OS too
 
 ## Open questions
 
+Decided on 2026-11-27, when every open question was gone through:
+
+- **Sections and name (B1, B2):** one section with several starting points; Conductor is one preset and Agent another. See [Sections, names and where tools run](decisions/sections-names-and-tools.md#the-decision).
+- **Recipes (B4):** one format holding both kinds: a prompt, fixed steps, or a prompt with some steps fixed.
+- **Scheduling (B5):** no scheduler in Tureen. `tureen run` under a systemd timer or cron is documented.
+- **System prompt (C1):** a shipped default per preset, editable per tab and kept with the session. The parts Tureen adds about tools and safety are not editable.
+- **Cost budget (C2):** offered, off by default.
+- **A tool's text (C3):** streamed into its card.
+- **One model in two roles (C4):** allowed within a run; the model stays loaded and takes one call at a time.
+- **Images (C5):** not shown to the orchestrator automatically. A `view_image` tool lets it look at one when it chooses, under the ordinary policy, so a paid host asks.
+- **Long runs (C6):** summarised, and the summary is an event in the log.
+- **The timeline (C7):** a list view first.
+
+The questions as they stood:
+
 - **One kind of recipe or two?** Replayed steps only (this design), prepared prompts as well (goose), or one file format holding both.
 - **Scheduled recipes:** wanted? They no longer decide whether there is a daemon; there is one. They would run only while the daemon is up, unless B10 is reopened. See [Decisions: Process model](decisions/process-model.md#pm2-is-a-daemon-wanted-at-all).
 - **Orchestrator quality on small local models.** Measured ([D1 results](experiments/d1/results.md)), and the answer is that no fallback is built now. Four of the five models tried, from 3.7B to 27B, made native calls correctly at least 80% of the time in one thinking setting or the other; the fifth (gemma-4-e2b, 4.6B) got 72 to 78%. None ever produced malformed JSON. The fallbacks (one JSON action per turn through `format`; calls written as text) helped one model, hurt one, and for gemma-4-e2b made little difference and broke its escaping. Cheaper repairs come first and are in [Architecture: Small local models](architecture.md#small-local-models). Two limits on this: the tasks used the OS agent's seven tools, not Conductor's five with their nested schemas (`decide`'s questions and options), and no conversation was longer than six replies. An orchestrator run against the real Tureen tools is still to be measured in phase 1.

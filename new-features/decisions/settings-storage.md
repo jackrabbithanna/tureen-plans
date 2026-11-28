@@ -284,7 +284,7 @@ A mixed design is possible: GSettings for what is purely about the window, the d
 
 | | |
 | --- | --- |
-| What goes there | The window's size and whether it is maximized. Proposed, not yet discussed: whether the sidebar is shown, and which section was last open. |
+| What goes there | The window's size and whether it is maximized. Decided on 2026-11-27: also the sidebar's width and whether it is shown. The last section and the open tabs are not remembered. |
 | Why there | Only the window reads these. The daemon is the one writer of the database, so the window would have to ask it to save a width, and wait for it to start to learn its own size. They are flat values, bound straight to the window's properties, and losing them costs nothing. |
 | The rule | If only the window reads a setting and losing it does not matter, GSettings. Otherwise the database. Anything the engine or a command reads, any list, and anything that is policy never goes in GSettings. |
 | What it costs | A schema file installed and compiled by the Meson build and shipped in the Flatpak. A native install and the Flatpak keep separate values, which for window state is harmless. |
@@ -310,7 +310,7 @@ Nothing here needs measuring.
 1. Descriptors and versions (SS4, SS5).
 2. `tureen settings`, and import and export (SS6).
 3. What exactly the record of how a rule or policy value arrived holds (SS7; that there is one is decided, and its two columns are in the storage schema).
-4. Which window state beyond size and maximized is kept (SS8): the sidebar, the last section.
+4. ~~Which window state beyond size and maximized is kept (SS8).~~ Decided on 2026-11-27: the sidebar's width and whether it is shown; nothing more.
 5. B8, named settings profiles: later, if wanted.
 
 Settled since this list was first written, all on 2026-11-27: the tables and their columns ([storage schema](../storage-schema.md#settings)), [the layering rule](#the-layering-rule), and C38, which the layering rule rested on ([Process model](process-model.md#c38-telling-a-frontend-from-a-command-the-agent-started)).

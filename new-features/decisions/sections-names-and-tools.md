@@ -1,6 +1,6 @@
 # Decision: sections, names and where tools run
 
-Opened on 2026-11-27. **Open.** Listed as B1, B2, B3 and C23 in [Open questions](../open-questions-before-development.md). The overview raises them under [Where agent runs live](../architecture.md#where-agent-runs-live) and in its [open questions](../architecture.md#open-questions). This page holds them together, because each is a question about how one engine is shown to the user. The other pages are listed in [Decisions](README.md).
+Opened on 2026-11-27. **Decided on 2026-11-27: one section with several starting points.** Listed as B1, B2, B3 and C23 in [Open questions](../open-questions-before-development.md). The overview raises them under [Where agent runs live](../architecture.md#where-agent-runs-live) and in its [open questions](../architecture.md#open-questions). This page holds them together, because each is a question about how one engine is shown to the user. The other pages are listed in [Decisions](README.md).
 
 **One project.** These are questions of product, not of engineering: the engine is the same whatever the answers. They are yours to answer. This page sets out what each answer would mean.
 
@@ -25,7 +25,27 @@ Four questions.
 | [GNOME](../gnome-desktop-integration.md#2-desktop-actions-and-app-actions) | Which desktop actions exist: New Conductor, New Agent. |
 | Storage | The `kind` of a session, and what the run tables are called. |
 
-## Where it stands
+## The decision
+
+Decided on 2026-11-27. The analysis further down is kept as the record.
+
+| | Question | Decided |
+| --- | --- | --- |
+| B1 | One section or two. | **One section, several starting points.** One kind of tab and one history. "New Conductor" and "New Agent" are presets that set the tool set, the policy profile and the system prompt. History can be filtered by what a run used. |
+| B2 | The name. | **Conductor is one feature and Agent is the other.** The engine has no name the user sees. |
+| B3 | Tools in chat tabs. | **Tools in the `read` and `network` classes run for real in a chat.** Anything that writes, executes or costs money needs a run. The playground stays. |
+| C23 | Calls from outside the window. | **Saved, in an activity list of their own.** With C22: every command is recorded there too. |
+
+What follows, my reading and not yet discussed:
+
+- **The section itself needs a name** in the header, since Conductor and Agent are both inside it. Not chosen.
+- **A chat with real tools is a small loop.** What a chat tab shows of it (a card per call, with no timeline) is not designed. A read-only tool on a paid outside server still asks by the `paid` class.
+- **The activity list needs storage:** proposed as a mark on `sessions` saying where a session came from (`window`, `cli`, `mcp`), which the history and the activity list each filter by. How long activity records are kept was not asked.
+- **A tab can drift from its preset.** Recording the tool sources a session used, as UI1 asks, is what the history's filter reads.
+
+## Where it stood
+
+Written before the decision.
 
 No leaning on any of the four. The overview's one firm statement is that an OS agent run and a Conductor run are the same thing with different tool sets.
 

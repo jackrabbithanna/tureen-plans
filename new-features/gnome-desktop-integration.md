@@ -102,7 +102,7 @@ GNOME Shell calls `org.gnome.Shell.SearchProvider2` on a D-Bus object the app ex
 Two things to settle:
 
 - **Start time.** The Shell activates the provider over D-Bus to ask it, and expects an answer quickly. The provider reads the database itself, read-only, and does not start the daemon or build the window. Whether it is the app started through `--gapplication-service` or a small separate process is a matter of which starts faster.
-- **Privacy.** Message text would appear in the overview as the user types. The user can switch a provider off in Settings → Search; whether Tureen's is on by default is open. Decided on 2026-11-27: it searches titles only, with a switch in Preferences to search message text too. With the switch on it searches what the user and the model wrote, never tool results or thinking, and a result is the session's title with a short snippet beneath.
+- **Privacy.** Message text would appear in the overview as the user types. The user can switch a provider off in Settings → Search; Tureen's is off until switched on in Tureen's Preferences (decided on 2026-11-27). Decided on 2026-11-27: it searches titles only, with a switch in Preferences to search message text too. With the switch on it searches what the user and the model wrote, never tool results or thinking, and a result is the session's title with a short snippet beneath.
 
 A further result, "Ask Tureen: *query*", could open quick ask with the text filled in. Alpaca does this.
 
@@ -159,7 +159,16 @@ Phase 1 is part of step 4 of the [build order](architecture.md#build-order); pha
 
 ## Open questions
 
-- **Search provider:** on by default? (Titles only unless switched, decided on 2026-11-27.)
+Decided on 2026-11-27, when every open question was gone through:
+
+- **Search provider (C27):** off until switched on in Tureen's Preferences; then titles only unless the second switch is on. The provider reads both switches from the database itself, since it runs without the daemon (my reading).
+- **Approving from a notification (C28):** no. The button opens the window on the card.
+- **Quick ask (B14, C29):** kept, small, late. The "quick" role's model with a small picker, in a slim view of its own, with a button that opens the exchange as a chat tab.
+- **Other desktops (B11):** GNOME only.
+
+The questions as they stood:
+
+- **Search provider:** on by default? Answered on 2026-11-27: off until switched on in Tureen. (Titles only unless switched, decided the same day.)
 - **Approve from a notification:** allowed for paid calls, or always **Open** first?
 - **Start at login:** answered, no (B10).
 - **Quick ask:** one fixed default model, or a model picker in the small window?

@@ -553,6 +553,16 @@ The order follows what depends on what, not what is quickest. Step 1 is the larg
 
 ## Open questions
 
+Decided on 2026-11-27, when every open question was gone through:
+
+- **Sections, names, tools in chat, outside calls (B1, B2, B3, C23):** see [Sections, names and where tools run](decisions/sections-names-and-tools.md#the-decision).
+- **What the build order favours (B12):** agent work. Conductor, then the OS agent, as the order stands.
+- **The daemon in the order (C45):** straight after step 1.
+- **Upgrades (C41):** a newer client's version always takes over from an older daemon.
+- **Later:** an editor driving Tureen over ACP, A2A, AG-UI agents in a tab, settings profiles, screen control, an OpenAI-form endpoint.
+
+The questions as they stood:
+
 - None of the six decisions above: all are decided. Containment and the Flatpak were decided on 2026-11-27 (contain where a sandbox works; the published Flatpak unchanged, with a workspace, a folder grant or host access, and host commands always in the host's bubblewrap); what is left is listed on [its page](decisions/containment-and-flatpak.md#still-open). Settings storage is decided (the database, as tables), the agent engine is decided (build), and so is MCP (own code). The process model and the engine protocol are decided; what is still open inside each is listed on its page ([process model](decisions/process-model.md#still-open), [engine protocol](decisions/engine-interface-and-protocol.md#still-open)). Each has a working page under [Decisions](decisions/README.md).
 - ACP as a client for outside agents is wanted (B6, answered yes on 2026-11-27); when is not set. ACP as a translating frontend, so that an editor drives Tureen: yes or no? And when: it is still moving (version 2 is a preview). With the engine protocol composed from these three, each is now a thin translation. The same two questions for A2A, and for AG-UI, where the way out (an agent built on a framework, shown in a tab) has the better case. See [Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep8-acps-two-roles).
 - Inside the re-architecture, whose scope is decided (every interaction type first) and whose storage is decided (the event log is the record, `messages` is derived from it; C58): and the new schema, which has a first draft in [Storage schema](storage-schema.md). Decided on 2026-11-27: the old session rows are deleted at the upgrade; the schema is whatever is best for the re-architected app, with the per-type run tables gone, shared tables named `runs`, `run_events` and `artifacts`, a lean derived `messages`, and tabs replaying the log; the re-architected version is released as a major version upgrade, with a warning to users; the order is decision, image, comparison, model-to-model conversation, chat; old sessions are not migrated, while hosts, collections and keys are kept; deleting a session removes its log; the derived table marks which messages are current, so a retry, and later a regeneration or an edit, is a new run that supersedes. See [Re-architecture scope](decisions/re-architecture-scope.md#still-open).
