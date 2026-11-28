@@ -51,6 +51,7 @@ These hold for every plan in this folder.
 - **It is one project.** The plans share an engine, so a choice in one is a choice for all: how the command line starts decides what `tureen mcp` is; how approvals work for Conductor decides what the OS agent can safely do. No plan is finished, or changed, on its own. [How the decisions connect](#how-the-decisions-connect) lists which decision touches which plan.
 - **The existing app may be re-architected.** The aim is the most robust and forward-looking design, not the smallest change to what exists. Where today's structure is in the way (controllers tied to views, one engine per window process, settings saved only per chat), the plan is to change it, and the cost in time is accepted. See [Re-architecting the existing app](#re-architecting-the-existing-app).
 - **Tureen builds its own agent engine** (decided on 2026-11-27). The loop, tools, approval, events and storage are Tureen's code; no agent framework is depended on, forked or embedded. See [Agent engine](#agent-engine-build-or-reuse).
+- **MCP is spoken with Tureen's own code** (decided on 2026-11-27). No SDK, no asyncio and no pydantic in the app; the SDK's type package and the protocol's conformance suite judge the code in tests. See [MCP SDK or own JSON-RPC](#mcp-sdk-or-own-json-rpc).
 - **What is best for Tureen decides.** Other projects are studied and learned from, and their code or libraries are used where that serves the application. Nothing is adopted because it exists, and nothing is written from scratch because it is ours. Where Tureen's needs differ enough, it writes its own. See [Agent engine: build or reuse](#agent-engine-build-or-reuse).
 - **Nothing is settled and there is no deadline.** These plans will be revised several times before any development starts. Every recommendation here is provisional unless its section says it is decided, and none was chosen for being quicker to build.
 - **The baseline is a native install.** Tureen is designed as a program installed with Meson, running with the user's permissions. What the Flatpak sandbox allows is handled as [options](#flatpak), not as a limit on the design.
@@ -244,7 +245,7 @@ The vocabulary is AG-UI's. An earlier draft followed Tau's, which is the cleares
 
 ### MCP wire
 
-The client and the server share `src/mcp/jsonrpc.py` (framing, ids, errors, cancellation) and the transports. Whether to write this or use the official SDK is an [open decision](#mcp-sdk-or-own-json-rpc).
+The client and the server share `src/mcp/jsonrpc.py` (framing, ids, errors, cancellation) and the transports. It is Tureen's own code, not the official SDK ([decided on 2026-11-27](#mcp-sdk-or-own-json-rpc)); the SDK's type package is used in the tests only.
 
 ## What each feature needs
 
@@ -270,7 +271,7 @@ Each has options and a provisional recommendation. Two are settled, both on 2026
 | [Agent engine: build or reuse](#agent-engine-build-or-reuse) (decided: build) | whose loop runs a recipe or a prompt | whose file and command tools | whose registry outside tools join | whose tools are served | what `tureen run` starts | whose events become notifications |
 | [Engine protocol](#engine-protocol) (decided: existing protocols, composed) | the timeline reads AG-UI events; a run is an A2A task | the same | A2A agents as a further tool source; an AG-UI agent as a kind of provider; both later | a translating frontend; A2A beside it on the HTTP listener, later | `--json` prints AG-UI events | notifications are made from the events |
 | [Settings storage](#settings-storage) | roles, allowed models, limits | folders, command rules | the server list | port, token, allowed models | default host and model | — |
-| [MCP SDK or own code](#mcp-sdk-or-own-json-rpc) | — | — | all of it | all of it | dependencies of `tureen mcp` | — |
+| [MCP SDK or own code](#mcp-sdk-or-own-json-rpc) (decided: own code) | — | — | all of it | all of it | dependencies of `tureen mcp` | — |
 | [Flatpak](#flatpak) | — | what `shell` and files can reach | stdio servers | how a client starts `tureen mcp` | the command's name | which integrations work |
 | Policy and risk classes | approval card | what may run unasked | trust levels | the `mcp` profile | terminal prompts, `--yes` | approve from a notification |
 | [One section or two](#where-agent-runs-live) | tab and history | tab and history | tool-set panel | how sessions are shown | `tureen run` options | desktop actions |
@@ -431,6 +432,8 @@ Worked through further in [Decisions: Settings storage](decisions/settings-stora
 
 ### MCP SDK or own JSON-RPC
 
+**Decided on 2026-11-27: Tureen's own code at run time, for the client and the server, with `mcp-types` in the tests only.** What follows is the question as it was weighed; the decision is at the end.
+
 The reading of the SDK (version 2.3; see [Reference projects](references.md)) changed what this decision is about. The protocol now has two forms. Revisions up to 2025-11-25 begin with an `initialize` handshake and keep a session. Revision 2026-07-28 has no handshake, no session and no `ping`; each request states its own version and capabilities, and servers no longer send requests to clients. A server must answer both forms, and a client must try the new one and fall back. That is roughly twice the protocol to write and to keep current.
 
 | Option | For | Against |
@@ -442,7 +445,9 @@ The reading of the SDK (version 2.3; see [Reference projects](references.md)) ch
 
 Newelle shows the SDK can be used from a GTK app: it runs each call in a new thread with a new event loop, a new session and, for stdio, a new server process. That is simple and safe, and too slow and stateless to copy; a real integration keeps one loop thread and long-lived sessions.
 
-Provisional: **open, leaning to own transports**, with `mcp-types` to be judged once its weight is known. This was "own code for both" before the reading; the two protocol forms make the hand-written route dearer than it looked, and the SDK's route no lighter. To settle it: find out which protocol form the clients people use actually send (E3). The weight of `mcp-types` and pydantic was measured on 2026-11-27 ([D4 results](experiments/d4/results.md)). Size, memory, work per message and the upkeep of pydantic-core's wheels are all small. Import time is the one real cost. It falls on every `tureen mcp` start only if the stdio bridge parses messages itself. If the bridge relays lines and the daemon parses them, the daemon pays the import once per start (proposed, C54). OAuth for remote servers, if wanted, is 1,500 to 1,900 lines in the SDK and would tip this towards using it for the client.
+The provisional answer was "open, leaning to own transports, with `mcp-types` to be judged once its weight is known". Its weight was measured on 2026-11-27 ([D4 results](experiments/d4/results.md)): small in size, memory, work per message and upkeep, with import time the one real cost, about 0.44 s natively and 0.6 s in the Flatpak on the slowest machine.
+
+**The decision** is a fifth option, not in the table: **own code for both, with the SDK's types as a judge in the tests.** At run time there is no SDK, no asyncio, no pydantic and one HTTP stack; Python 3.11 stays the minimum (A9). In the tests, every message Tureen writes is parsed with `mcp-types`, and the protocol's own conformance suite runs against the HTTP side of the client and the server in CI (proposed, C56; [MC5](decisions/mcp-sdk-or-own-code.md#mc5-knowing-our-own-code-is-right)). The reasons: the engine protocol and the agent engine are already Tureen's own on the same JSON-RPC module; the daemon does not linger, so the import would have been paid at the start of most MCP sessions; and a client that meets any server should read tolerantly and write strictly, which is what tests of its output check. The cost is the 1,500 to 3,000 lines and keeping them current. OAuth is not in the first version; the client is kept behind a narrow interface so that it could be written later or the client moved to the SDK. Still proposed: the stdio bridge relays lines and the daemon parses them (C54).
 
 Worked through further in [Decisions: MCP, the official SDK or our own code](decisions/mcp-sdk-or-own-code.md).
 
@@ -546,7 +551,7 @@ The order follows what depends on what, not what is quickest. Step 1 is the larg
 
 ## Open questions
 
-- Three of the six decisions above: settings storage, MCP SDK, Flatpak. The agent engine is decided (build). The process model and the engine protocol are decided; what is still open inside each is listed on its page ([process model](decisions/process-model.md#still-open), [engine protocol](decisions/engine-interface-and-protocol.md#still-open)). Each has a working page under [Decisions](decisions/README.md).
+- Two of the six decisions above: settings storage and the Flatpak. The agent engine is decided (build), and so is MCP (own code). The process model and the engine protocol are decided; what is still open inside each is listed on its page ([process model](decisions/process-model.md#still-open), [engine protocol](decisions/engine-interface-and-protocol.md#still-open)). Each has a working page under [Decisions](decisions/README.md).
 - ACP as a client for outside agents is wanted (B6, answered yes on 2026-11-27); when is not set. ACP as a translating frontend, so that an editor drives Tureen: yes or no? And when: it is still moving (version 2 is a preview). With the engine protocol composed from these three, each is now a thin translation. The same two questions for A2A, and for AG-UI, where the way out (an agent built on a framework, shown in a tab) has the better case. See [Engine interface and protocol](decisions/engine-interface-and-protocol.md#ep8-acps-two-roles).
 - How far the re-architecture goes in its first pass: every interaction type before any new feature, or decisions and images first with Conductor built alongside? See [Re-architecture scope](decisions/re-architecture-scope.md).
 - Does anything in use today need a version newer than GNOME 50 provides?

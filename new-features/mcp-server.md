@@ -57,7 +57,7 @@ The registry gives each tool as `{name, title, description, inputSchema, outputS
 | `structured` | `structuredContent` |
 | `error` | `isError: true`, with the words as text content |
 
-Whether to use the official `mcp` Python SDK instead is weighed in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc) and worked through in [Decisions: MCP, the official SDK or our own code](decisions/mcp-sdk-or-own-code.md). The first design chose not to, on the grounds that the SDK's dependencies are many and the part of the protocol needed is small. The second ground is weaker now that there are two forms to serve, and the decision is open again.
+**Decided on 2026-11-27: this is Tureen's own code, and the official `mcp` Python SDK is not used.** The options are in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc) and the decision in [Decisions: MCP, the official SDK or our own code](decisions/mcp-sdk-or-own-code.md). The SDK's type package, `mcp-types`, is used in the tests only: every message the server writes, in both forms, is parsed with it. The first design chose own code because the SDK's dependencies are many and the part of the protocol needed is small. Two forms made that dearer, and what settled it is that the code can be judged: by those types, and by the protocol's conformance suite.
 
 ### Sessions, artifacts and runs
 
@@ -79,7 +79,7 @@ From the Flatpak the command is `flatpak` with the arguments `run`, `io.github.j
 
 The server therefore works with the window closed. The bridge never opens the database, so there is no second writer. The daemon stays up for as long as the bridge is connected, which is as long as the MCP client keeps it running. stdout carries only protocol messages; everything else goes to stderr.
 
-**Start-up.** A client starts `tureen mcp` and waits for its answer to the first message. On the slowest machine Tureen supports, D4 measured a stand-in stdio server ([D4 results](experiments/d4/results.md#the-stand-in-tureen-mcp)). With `json` and hand-written checks it gave its first answer at 25 ms natively and at 145 ms in the Flatpak, almost all of which is `flatpak run`. Parsing every message with `mcp_types` moved that to 463 ms and 738 ms. If the daemon is not running, its start comes on top of either figure (D5). So where the messages are parsed matters more than which library parses them. **Proposed** (C54, [MC8](decisions/mcp-sdk-or-own-code.md#mc8-where-messages-are-parsed)): the bridge relays lines between stdio and the daemon's socket without parsing them, and the daemon parses and translates. With that design, the bridge needs only `json` and a socket, and the daemon pays any library's import once per start.
+**Start-up.** A client starts `tureen mcp` and waits for its answer to the first message. On the slowest machine Tureen supports, D4 measured a stand-in stdio server ([D4 results](experiments/d4/results.md#the-stand-in-tureen-mcp)). With `json` and hand-written checks it gave its first answer at 25 ms natively and at 145 ms in the Flatpak, almost all of which is `flatpak run`. Parsing every message with `mcp_types` moved that to 463 ms and 738 ms. If the daemon is not running, its start comes on top of either figure (D5). Since the decision for own code, the second pair of figures is a cost avoided: `mcp_types` is not imported by the app. **Proposed** (C54, [MC8](decisions/mcp-sdk-or-own-code.md#mc8-where-messages-are-parsed)): the bridge relays lines between stdio and the daemon's socket without parsing them, and the daemon parses and translates, because it owns the tool registry. The bridge then needs only `json` and a socket.
 
 ### HTTP
 
@@ -113,7 +113,7 @@ The server uses the `mcp` profile of the shared [policy](architecture.md#policy)
 ## Phases
 
 1. **Core and stdio:** `src/mcp/jsonrpc.py`, `server.py`, the `tureen mcp` command, the `mcp` profile with its empty allowed-models list. Tested with a scripted client in the unit tests and with the MCP inspector.
-2. **HTTP:** the listener in the daemon, token and origin check, and the Preferences page (on or off, port, token, allowed models).
+2. **HTTP:** the listener in the daemon, token and origin check, and the Preferences page (on or off, port, token, allowed models). From here the server is tested with the protocol's [conformance suite](decisions/mcp-sdk-or-own-code.md#mc5-knowing-our-own-code-is-right) in CI, at both revisions, including its `Host` and `Origin` check (C56, proposed). The suite does not test over stdio.
 3. **In the window:** MCP sessions in the timeline, approval cards for outside calls, notifications.
 4. **Later:** resources for collections, prompts for recipes.
 
@@ -122,7 +122,7 @@ Phase 1 needs steps 1 to 3 of the [build order](architecture.md#build-order). Ph
 ## Open questions
 
 - **HTTP with nothing attached.** The listener is down when the daemon is. Is that acceptable for HTTP clients, or should an HTTP listener that is switched on count as a reason for the daemon to stay? That would be background running, which B10 said no to.
-- **Does the bridge parse, or only relay?** Relaying keeps every `tureen mcp` start near the bare interpreter's time, and puts the parsing in the daemon (C54).
+- **Does the bridge parse, or only relay?** Relaying keeps the bridge to lines and a socket, and puts the protocol in the daemon, which owns the tools (C54, proposed).
 - **Which protocol form do clients send today?** The SDK supports 2026-07-28; which clients use it was not checked. Both must be served either way, but it decides which is tested first.
 - **Who approves:** Tureen's user at Tureen's card, or the client's user through the client? They may be the same person at the same desk, or not.
 - **A token for stdio?** Any program running as the user can start `tureen mcp` and spend money on paid hosts. The empty allowed-models list and the approval default are the protection. Is that enough?

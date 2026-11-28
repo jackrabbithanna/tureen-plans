@@ -15,7 +15,7 @@ Opened on 2026-11-27. Nothing is built yet, and nothing here is settled.
 | [Agent engine: build or reuse](agent-engine-build-or-reuse.md) | A3, E5 | **Decided on 2026-11-27: build our own.** Learning from the projects read; no framework depended on, forked or embedded. | Nothing. Left inside it: borrowing single pieces, judged as each is built |
 | [Re-architecture scope](re-architecture-scope.md) | A4 | None. | The engine interface; what happens to stored messages |
 | [Settings storage](settings-storage.md) | A5, B8 | A table in the database. | An inventory of settings; the process model, for change notices |
-| [MCP: SDK or own code](mcp-sdk-or-own-code.md) | A6, A9, C16, C54, C55, D4, E3 | Open, leaning to own transports, perhaps on the SDK's type package. D4 is measured: the type package is light except for its import time, which the daemon could pay once instead of every `tureen mcp` (C54, proposed). | E3; whether OAuth is wanted; how much start-up is too much, judged with D5 |
+| [MCP: SDK or own code](mcp-sdk-or-own-code.md) | A6, A9, C16, C54 to C56, D4, E3 | **Decided on 2026-11-27: own code at run time, for client and server; `mcp-types` in tests only.** No SDK, asyncio or pydantic in the app; Python 3.11 stays. Judged by the SDK's types in the unit tests and the protocol's conformance suite in CI. | Nothing. Left inside it: C54, C56, E3, when OAuth is wanted |
 | [Containment and the Flatpak](containment-and-flatpak.md) | A7, A8, C31 to C37, D2, D3, D8, D9 | Contain where a sandbox works, rules elsewhere; for the Flatpak, portals plus host access the user turns on, contained in the host's bubblewrap (D8), with a folder grant as a narrower step that also confines Tureen. | Your choice of what the Flatpak offers and whom it asks the user to trust; a second machine for D2, D3 and D8 |
 | [Sections, names and where tools run](sections-names-and-tools.md) | B1, B2, B3, C23 | None. | Your answer; the engine is the same either way |
 
@@ -35,7 +35,7 @@ Not given a page: the GNOME 50 check (E1) is a fact to look up, and which opport
  Engine interface and protocol (A2, DECIDED) ──► Re-architecture scope (A4): what "moved onto the engine" means
           │
           ├──► Settings storage (A5): who tells whom that a setting changed
-          └──► MCP: SDK or own code (A6, A9): shares the JSON-RPC framing; pydantic arrives with either library
+          └──► MCP: SDK or own code (A6, A9, DECIDED): own code on the shared JSON-RPC framing; no pydantic
 
  Agent engine: build or reuse (A3, DECIDED) ── stands alone; it decides whose layers all of the above are
 
@@ -47,7 +47,7 @@ A suggested order for working through them, which refines step 3 of [A suggested
 1. **Agent engine.** Decided on 2026-11-27: build. Every other page assumed this answer.
 2. **The specification of the engine protocol.** Both halves are decided: a daemon, speaking existing protocols composed. A [first draft](../engine-protocol.md) is written against the sources, with the interaction types walked through it. Its open questions were gone through on 2026-11-27. What is left is to go through the lines marked "proposed" on the [process model](process-model.md) and [engine protocol](engine-interface-and-protocol.md) pages.
 3. **Containment and the Flatpak.** D3, D8 and D9 are written up, so nothing measured stands in the way. D9 found Landlock restricts but doesn't contain, so it changes no branch; it leaves C37, whether to use it as a seat belt.
-4. **Settings storage** and **MCP: SDK or own code.** Each is nearly independent once 2 is done.
+4. **Settings storage.** Nearly independent once 2 is done. **MCP: SDK or own code** is decided (own code, 2026-11-27).
 5. **Re-architecture scope.** It sets the first piece of work, so it is decided last of the engineering questions, with the interface in hand.
 6. **Sections, names and where tools run**, whenever you like. Nothing waits on it as long as the storage design doesn't assume an answer.
 

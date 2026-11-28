@@ -1,6 +1,6 @@
 # Decision: MCP, the official SDK or our own code
 
-Opened on 2026-11-27. **Open.** Listed as A6 and A9 in [Open questions](../open-questions-before-development.md), with C16, C54, C55, D4 and E3. D4 was measured on 2026-11-27 ([D4 results](../experiments/d4/results.md)). The four options and the provisional answer are in [the overview](../architecture.md#mcp-sdk-or-own-json-rpc); this page is where the decision is worked through. The other pages are listed in [Decisions](README.md).
+Opened on 2026-11-27. **Decided on 2026-11-27: Tureen's own code at run time, for the client and the server; `mcp-types` in the tests only.** Listed as A6 and A9 in [Open questions](../open-questions-before-development.md), with C16, C54 to C56, D4 and E3. D4 was measured on 2026-11-27 ([D4 results](../experiments/d4/results.md)). The options as they were weighed are in [the overview](../architecture.md#mcp-sdk-or-own-json-rpc); this page holds the decision, how it was reached, and what is still open inside it. The other pages are listed in [Decisions](README.md).
 
 **One project.** The answer applies to the [MCP client](../mcp-client.md) and the [MCP server](../mcp-server.md), sets the dependencies of `tureen mcp`, and decides whether asyncio and pydantic come into the app.
 
@@ -18,15 +18,48 @@ Does Tureen speak MCP through the official Python SDK, through its own code, or 
 | Packaging | New Python packages in the Flatpak manifest and in native packages. |
 | [Engine protocol](engine-interface-and-protocol.md#ep6-framing) | Answered from the engine's side on 2026-11-27: the engine protocol is JSON-RPC 2.0, one message per line, so one JSON-RPC module serves MCP and the engine. If the SDK's transports were used for MCP, the engine would still need its own. |
 
-## Where it stands
+## The decision
 
-The reading of the SDK (version 2.3) changed the decision. MCP now has two forms: revisions up to 2025-11-25 with an `initialize` handshake and a session, and revision 2026-07-28 with neither. A server must answer both and a client must try the new one and fall back. Four options: own code for both; the SDK for both; own transports on the SDK's `mcp-types` package; own server with the SDK's client. The provisional answer is **open, leaning to own transports, with `mcp-types` to be judged once its weight is known.** OAuth for remote servers, if wanted, would tip the client towards the SDK.
+**Decided on 2026-11-27: own code at run time, `mcp-types` in tests only.** This is the fifth option, the one [MC5](#mc5-knowing-our-own-code-is-right) raised and the overview did not list.
 
-D4 measured that weight on 2026-11-27, on the slowest machine Tureen supports. `mcp-types` is light in size, memory, work per message and upkeep. Its one heavy cost is import time: about 0.44 s natively and 0.6 s in the Flatpak before a stdio server's first answer (MC2). A long-lived daemon would pay that once, rather than every `tureen mcp` start, if the bridge relays messages and the daemon parses them (MC8). No acceptable figure was set before measuring; it is still to be set, against D5.
+| | Decided on 2026-11-27 |
+| --- | --- |
+| **At run time** | Tureen's own code for all of MCP: framing, both transports, both protocol forms, probing and fallback, for the client and the server alike. It is built on the JSON-RPC module the [engine protocol](engine-interface-and-protocol.md#ep6-framing) already needs, with libsoup for HTTP, threads and `Gio.Cancellable`. |
+| **The official SDK** | Not used. No asyncio comes into the app, and no second HTTP stack. |
+| **`mcp-types`** | Not shipped and not imported by the app. It is used in the tests, as a judge: every message Tureen's code writes, in both protocol forms, is parsed with the reference types. |
+| **Dependencies (A9)** | MCP brings no new runtime dependency. pydantic stays out of the app, and Python 3.11 stays the minimum. |
+
+What follows from it, and how each open part now stands:
+
+| Part | After the decision |
+| --- | --- |
+| MC1, one answer or two | **One.** The client and the server share the code and the answer. |
+| MC2, the weight of pydantic | No user pays it. D4's figures are now the cost that was avoided: five packages, 10 MB, 30 MB of memory, and 0.44 to 0.6 s of import. |
+| MC3, MC4 | Do not arise: one HTTP stack, no asyncio bridge. |
+| MC5, knowing the code is right | The heart of the decision. Three judges: a scripted peer in the unit tests; `mcp-types` in the unit tests; the protocol's conformance suite in CI, over HTTP (C56, proposed). |
+| MC7, OAuth | Not in the first version. The client sits behind an interface narrow enough that OAuth could later be written, or the client moved to the SDK. |
+| MC8, where messages are parsed | Still proposed that the bridge relays and the daemon parses (C54). The reason from D4, an import to pay once, is gone. The reason from the process model stands: the daemon owns the tool registry and the connections. |
+| C55, how a native install gets `mcp-types` | Does not arise. It is a developer's and CI's package, not the app's. |
+
+**Where the judge runs.** **Proposed**, not yet discussed: the tests that use `mcp_types` are skipped when it can't be imported, so the Flatpak build needs none of pydantic's wheels. They run on a developer's machine and in the native CI job (`ubuntu-26.04` in `.github/workflows/validation.yml`), where it is installed with pip. The same job would run the conformance suite. A release is not made from a commit on which that job has not passed.
+
+**Why.** The reasons as they stood when the decision was made:
+
+- **The earlier decisions point this way.** The engine protocol is JSON-RPC on a module of Tureen's own, checked against a published schema with no pydantic. The agent engine is Tureen's own. Threads, not asyncio, is a ground rule. MCP on the same module is the same kind of work.
+- **The daemon does not linger.** D4's hope was that a long-lived daemon would pay `mcp-types`' import once. But the daemon exits when idle, so a typical `tureen mcp` start is also a daemon start, and a client would have waited for the import at the start of most sessions.
+- **Strict writer, tolerant reader.** The client meets any server anyone has written. Strict models on the receive path would refuse servers that are slightly off and that other clients accept. Strictness belongs on what Tureen writes, and that is what the tests judge.
+- **The hand-written route has real judges.** D4's stand-in left out a required field and `mcp_types` refused it at once. The conformance suite would have caught it too, and judges against the specification itself.
+
+**What it costs.** An estimated 1,500 to 3,000 lines for tools only, in two protocol forms, kept current as the protocol moves. OAuth, if ever wanted, is 1,500 to 1,900 lines more, or a move to the SDK for the client.
+
+**What would reopen it.** **Proposed.**
+
+- OAuth for remote servers is wanted soon. Then the client alone leans to the SDK.
+- The message handling proves much larger or more changeable than estimated. Then `mcp-types` is taken at run time. The transports are Tureen's either way, and D4 showed the cost is tolerable.
 
 ## The decision in parts
 
-A first analysis, not yet discussed. See [what is new and what is not](README.md#what-a-page-holds).
+A first analysis, written before the decision and kept as the record of how it was reached. Each part's standing now is in the table above. See [what is new and what is not](README.md#what-a-page-holds).
 
 ### MC1. The client and the server need not have one answer
 
@@ -89,11 +122,20 @@ The cost of own code is not only the 1,500 to 3,000 lines the overview estimates
 | A scripted peer in the unit tests | In both plans already. No dependency. | Proves agreement with Tureen's reading of the protocol, not with the protocol. |
 | The MCP inspector, by hand | In the server plan already. | Not automatic. |
 | The official SDK as a test-only peer | Tureen's client is tested against the SDK's server and its server against the SDK's client. Agreement with the reference, with nothing shipped. | The tests run inside the Flatpak build, so the SDK and its packages must be available there for testing even though the app does not ship them. |
-| A conformance suite, if the protocol's maintainers publish one | The best, if it exists. | Not looked for. |
+| The protocol's conformance suite, `modelcontextprotocol/conformance` | It exists, from the protocol's maintainers, and tests servers and clients against the specification itself, at 2025-11-25 and at 2026-07-28. Any implementation may run it, not only the official SDKs (SEP-2484). It keeps up: a Standards Track change cannot become Final without a test scenario here (SEP-2484). The Python SDK runs it on every change and passes every scenario at both revisions. | It runs only over HTTP: a server is tested at a URL, and a client is given the URL of the suite's test server. It does not test `tureen mcp` over stdio. It needs Node and npm packages, so it runs on a developer's machine or in CI, not inside the Flatpak build. Still an alpha (0.2.0-alpha.12). |
 
-The third row is a fifth option of a kind: own code at run time, the SDK as the judge. It is not in the overview.
+The third row is a fifth option of a kind: own code at run time, the SDK as the judge. It was not in the overview. **It is the option chosen,** with `mcp-types` alone as the judge in the unit tests and the conformance suite beside it.
 
-D4 produced a small instance of the risk. The experiment's hand-written stand-in server left `ttlMs` out of its 2026-07-28 `tools/list` result, although that form requires it. The hand-written checks passed the result, and `mcp_types` refused it at once. The fifth option also costs nothing at run time: with `mcp_types` only in the tests, no user pays its import. The caveat is the one in the third row: pydantic and `mcp-types` must be available where the tests run, which is inside the Flatpak build.
+D4 produced a small instance of the risk. The experiment's hand-written stand-in server left `ttlMs` out of its 2026-07-28 `tools/list` result, although that form requires it. The hand-written checks passed the result, and `mcp_types` refused it at once. The fifth option also costs nothing at run time: with `mcp_types` only in the tests, no user pays its import. The caveat is the one in the third row: pydantic and `mcp-types` must be available where the tests run. Proposed with the decision: those tests are skipped where it is absent, so the Flatpak build does not need it.
+
+**The conformance suite**, looked for and found on 2026-11-27 (cloned at `~/repos/conformance`; [Reference projects](../references.md#mcp)). It would have caught the `ttlMs` slip as well: its `caching` scenario checks that cacheable results carry `ttlMs` and `cacheScope`. Its `dns-rebinding` scenario checks that a local server validates `Host` or `Origin`, which the server plan requires. Of the four ways, it is the only one that judges against the specification itself and not against one implementation of it. Its limits decide how it fits:
+
+- **The HTTP transport** of both plans can be tested by it directly: the daemon's HTTP listener as a server, and the client's HTTP transport against the suite's test server.
+- **stdio** cannot. The protocol logic is the same behind either transport if the bridge only relays (MC8), so testing the daemon over HTTP covers most of what `tureen mcp` says. What is left for stdio is the bridge's framing, which the scripted peer covers.
+- **Where it runs.** It needs Node and its npm packages, so it belongs in CI and on a developer's machine, not in `flatpak build`. That is also true of the inspector. Tureen's CI (`.github/workflows/validation.yml`) already has a native job on `ubuntu-26.04` beside the Flatpak job, and it could run the suite there. The unit tests stay the scripted peer, and optionally `mcp_types` as a judge.
+- **Pinning.** The SDK pins one version of the suite and keeps a file of expected failures, and CI fails both on a new failure and on an expected one that has started passing. Tureen could do the same. Then a new protocol revision shows up as new failing scenarios when the pin is raised.
+
+So the hand-written route has a real judge, at the cost of a Node step outside the Flatpak build. **Proposed: run the conformance suite against Tureen's server and client in CI, pinned, with an expected-failures file** (C56).
 
 ### MC6. How much the protocol moves
 
@@ -126,36 +168,37 @@ The client side is in the engine, which runs in the daemon, either way, so its i
 | The weight of `mcp-types`, pydantic and the full SDK, on one machine (a Raspberry Pi 5 with an SD card): start-up, size, memory, work per message, and how pydantic-core's wheels keep up. | [D4 results](../experiments/d4/results.md) |
 | Ubuntu 26.04 packages pydantic 2.12.5, and it works with `mcp-types`. It packages neither `mcp` nor `mcp-types`. | [D4 results](../experiments/d4/results.md#the-facts) |
 | The minimum Python of `mcp-types` (3.10; 3.11 in the development version), of pydantic (3.10), and of the SDK's dependencies (3.11 at most). | [D4 results](../experiments/d4/results.md#maintenance-part-5) |
+| The protocol's maintainers publish a conformance suite for servers and clients, at both revisions, over HTTP only. The Python SDK passes it. | [Reference projects](../references.md#mcp); MC5 |
 
 | Missing | Id |
 | --- | --- |
-| How much start-up time for `tureen mcp` is too much. Deferred when D4 was run. | None yet |
-| How long the daemon takes to start, with and without `mcp-types` loaded. | D5 |
+| How long the daemon takes to start. No longer bears on this decision, since nothing of MCP's is imported that Tureen did not write. | D5 |
 | Which protocol form the clients people use send today, and how long they wait for a stdio server before giving up. | E3 |
-| The minimum Python of ACP's library. | None yet; part of A9 |
-| Whether a conformance suite exists. | None yet |
-| The Flatpak's exact download size with the new packages. That needs a build, which has not been done. | None yet |
+| The minimum Python of ACP's library, and whether it needs asyncio. Matters only if the outside-agent run (B6) uses that library and not own code on the same framing. | E4 |
+| Where Tureen's CI would run the conformance suite, which needs Node. | C56 |
 
-## What would settle it
+## Still open
 
-1. **D4 is measured** (MC2). What remains is the acceptable start-up figure, which was deferred when D4 was run, and where the cost is paid (MC8, C54). If the bridge relays, the figure to judge is the daemon's start (D5).
-2. The packaging facts in MC2 for a native install. **Answered by D4:** Ubuntu 26.04's pydantic is recent enough and works. `mcp-types` is not packaged, so it would be vendored or installed with pip (C55).
-3. Whether OAuth is wanted within the first year of the client. If yes, the client leans to the SDK from the start.
-4. Whether MC1 is accepted: two decisions, not one.
+Nothing here reopens the decision.
 
-## Steps to a decision
+1. Whether the bridge relays and the daemon parses (C54, proposed).
+2. The conformance suite in CI, pinned, with an expected-failures file (C56, proposed).
+3. Where the `mcp_types` tests run, and that they are skipped where it is absent (proposed above).
+4. Which protocol form today's clients send, and so which is built and tested first (E3).
+5. Whether header tokens are enough for remote servers at first (C16), and when OAuth is wanted.
+6. The conditions that would reopen the decision (proposed above).
+7. Whether the outside-agent run (B6) speaks ACP with own code on the same framing, as this decision suggests, or with ACP's library (E4).
 
-1. Decide MC1.
-2. Look up the packaging and Python-version facts (MC2) and E3. MC2's facts were gathered by D4; E3 is still to do.
-3. Run D4. Done on 2026-11-27.
-4. Decide MC8, where messages are parsed (C54), and set the start-up figure once D5 is measured.
-5. Decide how own code would be tested (MC5). If the SDK, or `mcp-types` alone, is practical as a test-only judge in the Flatpak build, the hand-written route is much safer.
-6. Close A6 and A9 together, and revise both MCP plans.
+## Next steps
+
+1. Go through the proposals above.
+2. Look up E3.
+3. Revise the estimates in the [MCP client](../mcp-client.md) and [MCP server](../mcp-server.md) plans when the work is laid out in detail.
 
 ## Related
 
 - [D4 results](../experiments/d4/results.md): the measurements behind MC2 and MC8, with the script and the stand-in servers.
 
-- [Engine interface and protocol](engine-interface-and-protocol.md): decided. One JSON-RPC module; AG-UI's events are checked against its schema with `jsonschema`, which Tureen already has, so the engine protocol does not bring pydantic. ACP's library would, if it is ever used.
+- [Engine interface and protocol](engine-interface-and-protocol.md): decided. One JSON-RPC module; AG-UI's events are checked against its schema with `jsonschema`, which Tureen already has, so the engine protocol does not bring pydantic. Neither does MCP, now. ACP's library would, if it is ever used.
 - [Containment and the Flatpak](containment-and-flatpak.md): stdio servers can't be started from the Flatpak as shipped.
 - [Settings storage](settings-storage.md): the server list.

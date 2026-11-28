@@ -55,7 +55,7 @@ Servers are added in a Preferences page, or imported from the `mcpServers` JSON 
 - **Names.** MCP allows tool names of up to 128 characters including `.`; providers limit function names to letters, digits, `_` and `-`, up to 64. `server__tool` is rewritten, cut and made unique to fit, and the registry keeps the real name for the call. The server prefix is not optional: Newelle keys tools by bare name, and two servers with a `search` tool collide.
 - **Results.** An MCP result maps onto `ToolResult`: `content` as it is, `structuredContent` to `structured`, `isError` to `error`. Text becomes a `text#n` artifact and images `image#n`, so later steps can refer to them by handle.
 
-Whether this is written by hand or with the official SDK is weighed in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc) and worked through in [Decisions: MCP, the official SDK or our own code](decisions/mcp-sdk-or-own-code.md). The client is the stronger case for the SDK: it meets every server's behaviour, and remote servers increasingly expect OAuth. D4 measured what that costs ([D4 results](experiments/d4/results.md)). The SDK brings 28 packages, 22 of them new to Tureen and three compiled. It adds 37 MB to the Flatpak, takes 1.1 to 1.35 s to import on the slowest machine, and uses 70 MB of memory. `mcp-types` alone adds 10 MB and 0.44 to 0.6 s. The client runs in the daemon, so either import is paid once per daemon start, not per connection. For the client, the SDK's cost is its size and the number of packages to keep current, more than its start-up.
+**Decided on 2026-11-27: this is written by hand, and the official SDK is not used.** The options are in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc) and the decision in [Decisions: MCP, the official SDK or our own code](decisions/mcp-sdk-or-own-code.md). The client was the stronger case for the SDK: it meets every server's behaviour, and remote servers increasingly expect OAuth. D4 measured what the SDK costs ([D4 results](experiments/d4/results.md)): 28 packages, 22 of them new to Tureen and three compiled, 37 MB in the Flatpak, 1.1 to 1.35 s to import on the slowest machine, 70 MB of memory, and a second HTTP stack and an asyncio bridge besides. What own code asks of this plan: the client reads tolerantly, since it meets any server, and writes strictly; what it writes is parsed with the SDK's type package, `mcp-types`, in the tests; and it sits behind an interface narrow enough that OAuth could later be written, or the client moved to the SDK, without touching the tools above it.
 
 ## Trust
 
@@ -80,7 +80,7 @@ From Codex and goose ([Reference projects](references.md)); each is a candidate 
 | Before starting an `npx` or `uvx` package, look it up in a public database of malicious packages and refuse a match. | goose | Sends the package name to an outside service; a setting. |
 | Repairing tool names a model gets slightly wrong (`server.tool` for `server__tool`). | goose | Cheap, and helps weak models. |
 | A "test" button that connects and lists the tools before the server is saved. | OpenHands | |
-| Using an asyncio MCP library from blocking code: one private event loop on a background thread per connection, called into with a time limit (30 seconds to list tools, 300 for a call). | OpenHands | The bridge to copy if the SDK is used; see [the SDK decision](architecture.md#mcp-sdk-or-own-json-rpc). |
+| Using an asyncio MCP library from blocking code: one private event loop on a background thread per connection, called into with a time limit (30 seconds to list tools, 300 for a call). | OpenHands | Not needed: the SDK is not used ([decided on 2026-11-27](architecture.md#mcp-sdk-or-own-json-rpc)). The bridge to copy if the client is ever moved to it. |
 | "Always allow" for an outside tool is saved against that server and tool in settings. | Codex | |
 
 ## What servers may ask of Tureen
@@ -106,7 +106,7 @@ Most stdio servers are started with `npx`, `uvx` or `docker`, none of which exis
 
 ## Phases
 
-1. **Core:** `src/mcp/client.py`, both transports, `tools/mcp.py`, name mapping, result mapping. Tested against a scripted stdio server and the HTTP fixture in `tests/test_transport.py`.
+1. **Core:** `src/mcp/client.py`, both transports, `tools/mcp.py`, name mapping, result mapping. Tested against a scripted stdio server and the HTTP fixture in `tests/test_transport.py`. The HTTP transport is also tested in CI with the protocol's [conformance suite](decisions/mcp-sdk-or-own-code.md#mc5-knowing-our-own-code-is-right), which runs the client against its own test server at both revisions (C56, proposed).
 2. **Settings and Preferences:** the server list, secrets, import from JSON, connection status, the tool list with switches and trust levels.
 3. **In runs:** the tool-set panel, outside results in the timeline, approval cards showing the server and tool.
 4. **Later:** resources, prompts, sampling, elicitation, roots, OAuth.
@@ -115,7 +115,7 @@ Phase 1 needs steps 1 and 2 of the [build order](architecture.md#build-order).
 
 ## Open questions
 
-- **SDK or own code** for the client in particular. [Decisions: MCP](decisions/mcp-sdk-or-own-code.md#mc1-the-client-and-the-server-need-not-have-one-answer) asks whether the client and the server need the same answer.
+- **SDK or own code.** Decided on 2026-11-27: own code, for the client as for the server ([Decisions: MCP](decisions/mcp-sdk-or-own-code.md#the-decision)). Wanting OAuth soon is what would reopen it for the client alone.
 - **OAuth.** Version 1 covers servers that take a token in a header. Is that enough to be useful with remote servers? The full flow is some eight steps (discovering the resource and its authorization server, registering a client, PKCE, token exchange, refresh) and 1,500 to 1,900 lines in the SDK; Newelle has it, with a local callback port and tokens in a file.
 - **Tool selection.** With many servers, should a run choose tools by search instead of sending every definition? Newelle does: outside tools are listed by name and one line, and the model calls `tool_search` for a schema before it may call the tool.
 - **Shared connections.** Answered by the [process model](decisions/process-model.md): the daemon owns every connection to an MCP server, so a stdio server is started once and used by the window and by commands alike. Still open inside that: when an idle server is stopped, and that all of them stop when the daemon exits.
