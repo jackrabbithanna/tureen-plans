@@ -573,6 +573,7 @@ So replay costs 1.2 to 1.9 times a read of today's table, for a log that holds m
 - **Drawing is the cost.** The newest 30 turns took about 0.6 s to the first frame, at any session length; 0.21 to 0.26 s when each label was given a width hint (`width-chars`). A whole 2,000-turn session took 3.1 s in a list view and 38.7 s as one widget per row.
 - **So the decided design holds:** open the newest part first, in a list view, and fill backwards. The older pages then cost a list view about 1.6 ms each, and its place did not move.
 - Real rows (markdown, cards, libadwaita) will cost more than a plain label, and no real display was measured.
+- **Decided on 2026-11-28:** the 200 ms target is for the data. The first frame has its own, 300 ms on this machine, to be measured with real rows on a real display.
 
 ## The upgrade
 

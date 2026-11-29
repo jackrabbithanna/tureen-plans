@@ -381,6 +381,8 @@ The [MCP server](mcp-server.md), the [MCP client](mcp-client.md) and the [OS too
 
 ## Open questions
 
+Decided on 2026-11-28: a chat's own small tool loop is limited to 8 rounds in a turn, under the ordinary policy. See [Sections, names and where tools run](decisions/sections-names-and-tools.md#the-decision).
+
 Decided on 2026-11-27, when every open question was gone through:
 
 - **Sections and name (B1, B2):** one section with several starting points; Conductor is one preset and Agent another. See [Sections, names and where tools run](decisions/sections-names-and-tools.md#the-decision).

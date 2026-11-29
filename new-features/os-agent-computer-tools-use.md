@@ -395,6 +395,13 @@ Phase 1 needs steps 1, 2 and 4 of the [build order](architecture.md#build-order)
 
 ## Open questions
 
+Decided on 2026-11-28, [after D15](decisions/containment-and-flatpak.md#decided-on-2026-11-28-after-d15). These replace what the page says above about `.git` and hard-linked files:
+
+- **Git (C31):** all of `.git` is read-only inside the sandbox. Git writes go through Tureen's own git tool, outside it, hardened. In the Flatpak the tool uses the host's git in a second contained profile; with no host access there is no git tool.
+- **Hard links (C33):** folders merged upward to about 100 read-only binds. No overlay.
+- **The network on:** Landlock under bubblewrap where the kernel has it, to keep localhost and abstract sockets out of reach; a warning on the folder's switch where not.
+- **`/var/snap`:** hidden; what that breaks is measured before this is built.
+
 Decided on 2026-11-27, when every open question was gone through:
 
 - **One section or two (B1):** one section, with "New Agent" as a starting point. See [Sections, names and where tools run](decisions/sections-names-and-tools.md#the-decision).

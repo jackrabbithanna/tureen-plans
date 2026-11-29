@@ -82,8 +82,8 @@ The interface has the shape of the [protocol's](../engine-protocol.md) calls fro
 | WP-20 | **Done on 2026-11-28.** The records: AG-UI events, the envelope, A2A tasks, states and parts, as plain records. The vendored AG-UI schema, checked with `jsonschema`. | [The inside view](../engine-protocol.md#the-inside-view-ag-ui-events), [The outside view](../engine-protocol.md#the-outside-view-a-run-as-an-a2a-task), [Divergence register](../engine-protocol.md#divergence-register) | New `engine/events.py`, `engine/records.py`, `engine/schema/` | Every event in the nine walk-throughs is built and passes the schema. | M |
 | WP-21 | **Done on 2026-11-28.** The runtime: starts and stops `AppContext`, the stores and the engine with no window. | [Runtime](../architecture.md#runtime) | New `runtime.py`; `main.py` uses it | The window starts through the runtime. A test starts and stops it with no display. | S |
 | WP-22 | The engine: start a run, write its events, follow a run live, join late, send to a run, stop it, answer an interrupt, close runs left open by a restart. One run kind for tests only. | [Sending](../engine-protocol.md#sending-start-steer-answer), [Following a run](../engine-protocol.md#following-a-run), [Rules for the daemon, as writer](../engine-protocol.md#rules-for-the-daemon-as-writer), [Approvals and questions](../engine-protocol.md#approvals-and-questions) | New `engine/engine.py`, `engine/run.py` | Walk-throughs 8 and 9 pass as tests with the test run kind. **Done on 2026-11-28.** | L |
-| WP-23 | The reader: turns a stream of events into what a view draws, with no widgets. One for live and for replay. | [Rules for a client, as reader](../engine-protocol.md#rules-for-a-client-as-reader) | New `engine/reader.py` | A test replays a stored run and a live run to the same result. | M |
-| WP-24 | The timeline widget: a list view over a reader, newest part first, filled backwards, keeping its place. | [Conductor: UI](../conductor.md#ui), [D16](../experiments/d16/results.md) | New `widgets/timeline.py` | A test fills 2,000 turns and the place does not move. D16's four findings are each handled or noted. | L |
+| WP-23 | The reader: turns a stream of events into what a view draws, with no widgets. One for live and for replay. | [Rules for a client, as reader](../engine-protocol.md#rules-for-a-client-as-reader) | New `engine/reader.py` | A test replays a stored run and a live run to the same result. **Done on 2026-11-28.** | M |
+| WP-24 | The timeline widget: a list view over a reader, newest part first, filled backwards, keeping its place. | [Conductor: UI](../conductor.md#ui), [D16](../experiments/d16/results.md) | New `widgets/timeline.py` | A test fills 2,000 turns and the place does not move. D16's four findings are each handled or noted. **Done on 2026-11-28.** | L |
 
 ### Stage 3. The types move
 
@@ -91,7 +91,7 @@ In the decided order. Each package meets the [checklist](../decisions/re-archite
 
 | Package | Type | Walk-through | Touches | Size |
 | --- | --- | --- | --- | --- |
-| WP-30 | Decision | [3](../engine-protocol.md#3-a-decision) | `decision_run.py`, `decision_store.py`, `widgets/decision_*.py` | L |
+| WP-30 | Decision | [3](../engine-protocol.md#3-a-decision) | `decision_run.py`, `decision_store.py`, `widgets/decision_*.py`. **Done on 2026-11-28.** | L |
 | WP-31 | Image | [4](../engine-protocol.md#4-an-image-generation) | `image_run.py`, `image_store.py`, `widgets/image_*.py` | L |
 | WP-32 | Comparison | [5](../engine-protocol.md#5-a-comparison) | `comparison.py`, `workspace_store.py`, `widgets/comparison_view.py` | L |
 | WP-33 | Model-to-model conversation | [6](../engine-protocol.md#6-a-model-to-model-conversation) | `model_conversation.py`, `model_conversation_store.py`, `widgets/model_conversation_view.py` | L |
@@ -102,6 +102,35 @@ In the decided order. Each package meets the [checklist](../decisions/re-archite
 **After WP-30, stop and look.** It is the first type through the whole stack. What it shows is written back into stages 1 and 2 before WP-31 starts.
 
 Drafts are moved with each type: a draft's images become artifacts with no run.
+
+#### What the first type showed
+
+Written on 2026-11-28, after WP-30 and before WP-31, as the stop above asks. The decision type went through the whole stack, was reviewed independently, and one real decision was run against a host (`typesafe/jev-1.14` on OpenRouter). Each gap below was closed in the stack in WP-30, not worked around in the view, so the next four types start from it. The details are in the [specification](../engine-protocol.md#what-the-walks-found) ("Settled on 2026-11-28, when the first type moved") and the [source map](source-map.md#things-a-builder-trips-on).
+
+| Layer | What fitted | What was missing, and what was done |
+| --- | --- | --- |
+| Stage 1: run store | The log, the derived rows, search entries, paging newest first. | **No way to write a draft.** `save_draft`, `get_draft`, `attach`, `delete_draft` were added. **A draft was consumed after the send, not with it:** `start_run(draft=, taken=)` now does it in the run's transaction. |
+| Stage 1: artifacts | Bytes as files, artifacts with no run, removal with a session. | **A message could not name an artifact already stored.** It can now; one another session or draft holds is refused before any byte is written. |
+| Stage 1: settings | The layering rule and allowed models applied to a request unchanged. | Nothing. |
+| Stage 2: records | The request record and `check_request` held a decision with no change. | The send gained the draft it consumes, in the message's metadata. Walk-through 3 had an invented shape and was corrected to the real one. |
+| Stage 2: engine | Start, cancel, the restart rule, the cancel hook reaching the HTTP request. | **Deleting a session under a working run** left a run writing into nothing: `delete_session` stops the runs first. **The engine titled every session its own way:** `RunKind.title`. **Views read the store directly:** `read_session`, `read_events`, `get_session`, `get_run` are engine calls. |
+| Stage 2: run kind | `tool_call`, `tool_result`, `finish`, `fail`, `on_cancel` mapped one to one. | **A kind needs the application's services.** Kinds are made from the context when the runtime starts (`runtime.APP_KINDS`), and read bytes through `RunContext.read_artifact`. |
+| Stage 2: reader | `fold`, `add_run`, `Follower` as written. | **A run with no events drew as running for ever** (a rejected run, a submitted run closed by a restart): the reader is told the task's state. `find`/`find_all` replace digging through trees by hand. |
+| The view | The layout stayed; one drawing path for live and reopened. | Faults a view repeats unless told: catch every exception around a send; keep the editor insensitive while a session loads; look hosts up on a worker; claim the model for the whole run. |
+| History, search, export | — | These move in WP-36. Until then `history.MOVED` names the moved kinds and the sidebar, search, rename, pin, delete, clear-all and export route by kind. A later type adds its name there. |
+
+Three things the tests did not catch and other checks did:
+
+- **A fault the builder's own suite run missed.** Clearing the history deleted the empty chat the window had just made, because the clear had moved to a worker and lost its place in the writer's queue. The independent test run found it. Anything that was queued on the writer in order must stay queued in order.
+- **Tests that pass alone and fail under load.** Five so far, all the same shape: the test waits for an early event and asserts on a later one. Each type's tests are run beside busy loops before the package is done.
+- **The walk-through proved the code against itself** once it had been rewritten to match. A real host's answer settled it. Each remaining type gets one real request after it moves.
+
+Left open, for the packages named:
+
+- **A rejected run's message** is in `run_changes` and nowhere a view reads, so a reopened session cannot show what a refused run asked. WP-36.
+- **Old sessions of a moved kind** are hidden, not deleted, until WP-40.
+- **The `decide` tool's `criteria`** is mapped to the form's instructions by a function in `decision_run.py`; conductor.md's schema and the form's question shape differ. The Conductor package.
+- **The whole suite takes about six minutes** on this machine, a sixth of it the timeline waiting on Broadway's frames.
 
 ### Stage 4. Closing step 1
 
@@ -129,7 +158,7 @@ WP-42 depends only on WP-13 and can be built any time after it.
 | WP-57 | A new version takes over: the old daemon exits and a run in progress is closed as interrupted. | [PM7](../decisions/process-model.md#pm7-the-daemons-life) | A test starts an old daemon, then a new client, and reads the interrupted run. | M |
 | WP-58 | The measurements: D5 in full, the 3 s probe, a session over the real socket, drawing on a real display. | [Open questions: D5](../open-questions-before-development.md) | The results are in `experiments/` and on the D5 row. | S |
 
-The full shapes of the calls in WP-53 to WP-55 are not yet written. The [decision](../decisions/engine-interface-and-protocol.md#still-open) leaves them to be written as each store moves; each package begins by writing its calls into the specification.
+The calls of WP-53 to WP-55 were written on 2026-11-28, as a draft to be reviewed: [the calls, written out](../engine-protocol.md#the-calls-written-out). Each package builds to them, writes a JSON Schema for each record, and names the functions the window still hands to the core's worker pools, which that pass could not list in full.
 
 ## Steps 2 to 8, in outline
 
@@ -142,7 +171,7 @@ Not yet cut into packages.
 | 4 | The agent loop, the Agents section, approvals, notifications | [Conductor](../conductor.md#phases), [GNOME phase 1](../gnome-desktop-integration.md#phases) | Nothing |
 | 5 | The MCP server | [MCP server](../mcp-server.md#phases) | Nothing |
 | 6 | The MCP client | [MCP client](../mcp-client.md#phases) | Nothing |
-| 7 | OS tools: files and shell | [OS agent](../os-agent-computer-tools-use.md#phases) | C31, C33, and Landlock with the network on ([what D15 found](../decisions/containment-and-flatpak.md#what-d15-found)) |
+| 7 | OS tools: files and shell | [OS agent](../os-agent-computer-tools-use.md#phases) | ~~C31, C33, and Landlock with the network on.~~ [Decided on 2026-11-28](../decisions/containment-and-flatpak.md#decided-on-2026-11-28-after-d15). Before it is built: a measurement of what hiding `/var/snap` breaks, of a real pnpm tree under merged binds, and of the git tool's second profile through `flatpak-spawn --host`. |
 | 8 | The search provider, D-Bus actions, quick ask | [GNOME phases 2 and 3](../gnome-desktop-integration.md#phases) | Nothing |
 
 ## Gates before a release
@@ -168,6 +197,6 @@ Not yet cut into packages.
 
 ## Still open in this plan
 
-1. The packages themselves, their order and their "done" tests have not been gone through one by one.
-2. The wording of the README's statement on how the code was written.
+1. The packages themselves, their order and their "done" tests have not been gone through one by one. Steps 2 to 8 are not yet cut into packages; that follows the review of [Tureen's own calls](../engine-protocol.md#tureens-own-calls), written on 2026-11-28.
+2. The wording of the README's statement on how the code was written. Decided on 2026-11-28: the lead drafts it after the user has read Flathub's policy, the user edits it, and it is committed as a small package of its own.
 3. The stop after WP-30, and the calls of WP-53 to WP-55 being written at the start of each package, are my choices and were not asked.

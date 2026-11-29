@@ -408,6 +408,29 @@ Not emitted: `STATE_SNAPSHOT` and `STATE_DELTA` (Tureen has no shared state betw
 - Arrival order is the order. `timestamp` is information only.
 - A stored log read back passes through the same checks as a live stream.
 
+**Settled on 2026-11-28, when the first type moved (WP-30).**
+
+- **A send names the draft it was written in,** in the message's own metadata: `message.metadata[EXT] = {"draft": {"id", "revision"}}`. The draft is consumed in the transaction that makes the run: the artifacts the run takes leave the draft, and the draft is deleted unless it has been saved again since. The log never holds it.
+- **A message may name an artifact already stored** (`tureen:artifact/<id>` in a `url` part): one of its own draft, or one no run has taken. One that another session or another draft holds is refused.
+- **A run kind titles the session it starts** (`RunKind.title`); the first line of the message is the fallback.
+- **Run kinds are made from the application's context** when the runtime starts, and read a run's bytes through `RunContext.read_artifact`.
+- **`delete_session`** refuses new runs in the session, stops its unfinished runs within one deadline, then removes the session's log, derived rows, artifacts, search entries and drafts together. Streams still open end with the reason `deleted`.
+- **A view never opens the store:** `read_session`, `read_events`, `get_session` and `get_run` are calls on the engine, and become socket calls with the daemon.
+- **The reader is told the task's state** (`know_task`), from the run's row when a session is read back and from `GetTask` when a run is followed. A run with no events is then drawn as what it is: rejected, failed or cancelled, with the status message as its error.
+- **A decision claims its model for the whole run,** from before its images are converted.
+- **Open:** a rejected run's message is in `run_changes` and nowhere a view reads, so a reopened session cannot show what a refused run asked.
+
+**Settled on 2026-11-28, when the reader was built (WP-23).**
+
+- **The reader is AG-UI's tolerant reader.** It enforces AG-UI's order rules and field values; the tighter rules Tureen's writer keeps (a `RUN_STARTED` always with `input`, an outcome always present) are the writer's, and a reader does not refuse a stream for them. An absent outcome reads as success.
+- **An unknown field is ignored at the top level of an event only.** Inside a nested value, such as `input` or an outcome, it fails the schema and is fatal.
+- **Warnings are bounded:** one per unknown type or field, 32 different ones per run at most.
+- **A number already taken is ignored, with the pieces that follow it. A gap stops the reader** until it subscribes again from its last number. A piece of something not open, in a numbered stream, is a gap too: its start was missed.
+- **`MESSAGES_SNAPSHOT` is dropped** like any event Tureen does not emit. Tureen never trims a log, so nothing sends it.
+- **`RUN_ERROR` after `RUN_FINISHED` is taken,** as AG-UI allows, and marks that stretch failed; a second in a row is fatal. **A `TOOL_CALL_RESULT` for a call never started is fatal.** A resume entry naming an unknown interrupt is ignored.
+- **AG-UI's 68 conformance streams: 63 agree.** The other five test `_CHUNK` events, which Tureen never emits and so drops with a warning where AG-UI expects a refusal.
+- **A client that reads the log and then subscribes from its last number is never refused for it:** the engine waits the moment it takes for an event just stored to reach its readers.
+
 ### The request, echoed
 
 `RUN_STARTED.input` is AG-UI's `RunAgentInput`. In AG-UI the application sends it; here no client does. The daemon builds it and puts it on the first event of every stretch, so the log begins with what was asked. **AG-UI** for the shape; **Tureen** for who writes it.
@@ -539,7 +562,7 @@ An approval with nobody able to answer is not left open for ever. When `expiresA
 
 ## Tureen's own calls
 
-No protocol read has calls for sessions, hosts, models, collections or settings. They are Tureen's, and this draft fixes only the rules they share and their names. Their parameters and results are written when each store is moved onto the engine ([Re-architecture scope](decisions/re-architecture-scope.md)). Decided on 2026-11-27 ([C44](decisions/engine-interface-and-protocol.md#ep2-the-calls)): the window and the command read nothing from the database themselves, so these calls carry every list, search and session read. A long session is read newest part first, with a cursor; which call does that is not chosen.
+No protocol read has calls for sessions, hosts, models, collections or settings. They are Tureen's, and this draft fixes only the rules they share and their names. Their parameters and results were to be written when each store is moved onto the engine ([Re-architecture scope](decisions/re-architecture-scope.md)); **decided on 2026-11-28: all written now, in one pass, [below](#the-calls-written-out).** Decided on 2026-11-27 ([C44](decisions/engine-interface-and-protocol.md#ep2-the-calls)): the window and the command read nothing from the database themselves, so these calls carry every list, search and session read. A long session is read newest part first, with a cursor; the call is `sessions/read`, built in WP-22.
 
 Conventions, after **MCP**:
 
@@ -560,6 +583,188 @@ Conventions, after **MCP**:
 | Long tasks | `jobs/list`, `jobs/cancel`; progress as `notifications/jobs/progress`. A model pull and a collection build are jobs today; either may turn out to be better as a run. |
 | Runs | `events/subscribe`, `runs/pause`; a change is `notifications/tasks/list_changed`. All above. |
 | Artifacts | `artifacts/read`, `artifacts/write` ([Bytes](#bytes)) |
+
+### The calls, written out
+
+**Written on 2026-11-28, in one pass, as decided that day. A draft to be reviewed: everything here is Tureen's and proposed.** It was made by listing every method of the core that a view module calls today (about 85, found by a search of the source, in `storage`, `storage.library`, `knowledge`, `services` and `providers`) and giving each a call. Five calls already exist in `src/engine/engine.py` and are marked **built**; their parameters are as built.
+
+#### Who may call what
+
+The [mark](#who-may-connect) gives two classes. A third is added here.
+
+| Class | Who | Calls |
+| --- | --- | --- |
+| **Read** | Anyone, a marked client included | Every call that only reads. |
+| **Write** | Any client that is not marked | Calls that change a session, a draft, a collection, a document or a job. |
+| **Window** | A client whose `clientInfo.kind` is `window` and that is not marked | Calls that change a host, a key, a setting, the allowed models, a role or a rule; that delete a model or every session; and that confirm an import. |
+
+The third class is how two decisions are kept: hosts are added and changed in the window only ([C24, C26](open-questions-before-development.md)), and an import's policy values are confirmed in the window only. `kind` is a claim, so this is a guard against a script's accident, not a boundary; a command the agent started is marked and can call none of them. A refused call gets `ClientNotPermittedError`.
+
+#### Rules they share, beyond the conventions above
+
+- **Every call answers within a time limit.** Anything that may take longer than about 10 seconds is a job, below.
+- **No call takes or returns a file path** ([Bytes](#bytes)). A file goes in through `artifacts/write` and is named by its id.
+- **No call returns a key.** A host says only whether it has one.
+- **A client never runs its own code in the daemon.** Today the window hands functions to `services.control.submit` and `storage.submit`, and waits with `storage.after_pending_writes`. Each such function becomes one named call. The daemon answers a call after its write is stored, so there is nothing to wait for.
+- **Times** are ISO 8601 in UTC, as in A2A. **Ids** are the stored ids, as text.
+- **A write names what it expected** where two clients could collide: `expectedRevision` on a draft, as today.
+
+#### Sessions
+
+| Call | Class | Parameters | Result | Then |
+| --- | --- | --- | --- | --- |
+| `sessions/overview` | Read | `query?`, `expanded?` (section names), `kinds?` | `sections`: each a name, a count and its first sessions. One read snapshot, so the sidebar's parts agree. | |
+| `sessions/list` | Read | `kinds?`, `pinned?`, `origin?`, `cursor?`, `limit?` | `sessions`, `nextCursor` | |
+| `sessions/get` **built** | Read | `contextId` | The session: `kind`, `title`, `isPinned`, `origin`, `settings`, times. Null for none. | |
+| `sessions/read` **built** | Read | `contextId`, `limit?`, `before?` | `runs`: a page from the end, oldest first, each with its `ordinal` and `events`. `before`: the cursor of the page before. | |
+| `sessions/search` | Read | `query`, `contextId?`, `cursor?` | `hits`: session, run, message, a snippet. With `contextId` it is find-in-session. | |
+| `sessions/update` | Write | `contextId`, any of `title`, `isPinned`, `settings` | The session | `notifications/sessions/list_changed` |
+| `sessions/delete` **built** | Write | `contextId` | | The same; its streams end `deleted` |
+| `sessions/deleteAll` | Window | `kinds?` | The count | The same |
+| `sessions/export` | Read | `contextId`, `format` (`markdown`, `json`) | `artifactId` of the exported text. Its images are named in it by artifact id. | |
+| `runs/get` **built** | Read | `taskId` | The run's row | |
+| `events/read` **built** | Read | `taskId`, `after?` | The stored events after a sequence | |
+
+- **There is no `sessions/create`.** A `SendMessage` with an unknown `contextId` makes the session, as built. A tab with nothing sent yet is a draft.
+- **Removing empty sessions** is the daemon's own tidying, not a call.
+- `sessions/overview` is new; the names fixed before had only `sessions/list`.
+
+#### Drafts
+
+| Call | Class | Parameters | Result |
+| --- | --- | --- | --- |
+| `drafts/list` | Read | `cursor?`, `limit?` | `drafts`, `nextCursor` |
+| `drafts/get` | Read | `id` | The draft: `mode`, `contextId?`, its text and settings, `attachments` as artifact ids, `revision`. Null for none. |
+| `drafts/save` | Write | The draft, `expectedRevision?` | `id`, `revision` |
+| `drafts/delete` | Write | `id`, `expectedRevision?` | |
+
+A draft's images are stored first with `artifacts/write`. Nothing is announced: a draft belongs to one tab.
+
+#### Artifacts
+
+As in [Bytes](#bytes). `artifacts/read` (Read): `artifactId`, `offset?`, `length?`; returns `mediaType`, `size`, `sha256` and `data` as base64. `artifacts/write` (Write): `mediaType`, `data`, `kind?`, and `contextId` or `draftId`; returns `artifactId` and its `url`. A missing or damaged file is an error of its own, since the store tells the two apart.
+
+#### Hosts
+
+| Call | Class | Parameters | Result | Then |
+| --- | --- | --- | --- | --- |
+| `hosts/list` | Read | | `hosts`: each `id`, `name`, `shortName`, `provider`, `url`, `isDefault`, `paid`, `hasKey`, `keyForSessionOnly`. And `keyring`: `available`, `locked` or `absent`. | |
+| `hosts/get` | Read | `id` | The host, with `capabilities`: what its type can be sent. | |
+| `hosts/test` | Read | `id`, or `provider`, `url` and `apiKey?` for one not yet saved | `ok`, `version?`, `error?` | |
+| `hosts/add` | Window | `name`, `url`, `provider`, `apiKey?`, `sessionOnly?`, `isDefault?`, `shortName?`, `paid?` | The host | `notifications/hosts/list_changed` |
+| `hosts/update` | Window | `id` and any of the same, or `clearKey` | The host | The same |
+| `hosts/delete` | Window | `id` | | The same |
+
+- **A key crosses the socket once, inwards,** in `hosts/add` or `hosts/update`. The socket is the user's alone and the daemon is not dumpable.
+- `hosts/test` with a key not yet saved is the one Read call that carries a secret. It stores nothing.
+
+#### Models
+
+| Call | Class | Parameters | Result | Then |
+| --- | --- | --- | --- | --- |
+| `models/list` | Read | `hostId`, `kind` (`chat`, `decision`, `image`, `embedding`), `refresh?` | `models`: the server's entries | |
+| `models/get` | Read | `hostId`, `model` | Its details, its `capabilities`, whether it is `busy`, and `usedBy`: the collections it has embedded | |
+| `models/running` | Read | `hostId` | The loaded models, each with `busy` | |
+| `models/unload` | Write | `hostId`, `model` | | `notifications/models/list_changed` |
+| `models/pull` | Write | `hostId`, `model`, `insecure?` | `jobId` | The job's notices, then the same |
+| `models/delete` | Window | `hostId`, `model`, `withEmbeddings?` | | The same |
+
+- **Reserving a model** before deleting or unloading it, which the window does today, is done inside the call. A busy model is refused with an error that says what is using it.
+- **The window keeps a copy** of what `models/get` returned, as `ModelCatalog` does today, and drops it on the notice.
+
+#### Collections, documents and indexes
+
+The names fixed before had `collections/` only. Two nouns are added, since documents and their indexes are read on their own.
+
+| Call | Class | Parameters | Result |
+| --- | --- | --- | --- |
+| `collections/list` | Read | | `collections`, each with its embedding model, host and counts |
+| `collections/get` | Read | `id` | The collection and its documents |
+| `collections/create` | Write | `name`, `hostId`, `model`, `config`, `chunkSize?`, `overlap?`, `documentIds?` | `id`, and `jobId` when there is something to build |
+| `collections/update` | Write | `id`, `name?`, `hostId?` | The collection |
+| `collections/add` | Write | `id`, `documentIds` | `jobId` |
+| `collections/remove` | Write | `id`, `documentId` | |
+| `collections/build` | Write | `id`, `documentIds?` | `jobId` |
+| `collections/delete` | Write | `id` | |
+| `collections/search` | Read | `options` (the collections, how many, the threshold), `query` | A retrieval snapshot: the hits, each with its text or its image's `mediaId` |
+| `documents/list` | Read | `collectionId?`, `ungrouped?`, `cursor?` | `documents`, `nextCursor` |
+| `documents/get` | Read | `id`, `page?` | The document, a page of its text, and the collections that hold it |
+| `documents/import` | Write | `artifactId`, `filename`, `collectionId?`, `caption?` | `jobId`. The file is read and split in the daemon. |
+| `documents/fetch` | Write | `url`, the selector options | `jobId`; the job's result is a preview: title, text, and what was there before |
+| `documents/saveWeb` | Write | The preview's id, `collectionId`, `expected?` | `id`, and `jobId` to index it |
+| `documents/update` | Write | `id`, `title?`, `caption?` | The document |
+| `documents/delete` | Write | `id` | |
+| `documents/media` | Read | `mediaId`, `offset?`, `length?` | Bytes, as `artifacts/read` |
+| `indexes/list` | Read | `documentId?`, `collectionId?` | `indexes`, each with its configuration and state |
+| `indexes/configs` | Read | | The embedding configurations in use |
+| `indexes/create` | Write | `documentId`, `hostId`, `model`, `config`, `chunkSize?`, `overlap?`, `replacing?` | `jobId` |
+| `indexes/delete` | Write | `id` | |
+| `indexes/chunks` | Read | `indexId`, `cursor?`, `limit?` | A page of chunks, and the count |
+| `indexes/vector` | Read | `chunkId` | The vector |
+
+Each write is followed by `notifications/collections/list_changed`, which stands for today's `knowledge.listeners`.
+
+**A document's image is not an artifact.** It is kept in the knowledge tables today and stays there, so it has a call of its own. Whether it should become an artifact is a question for after the move.
+
+#### Jobs
+
+A model pull, a build, an index, an import and a web fetch are jobs, as they are in `KnowledgeService.jobs` today. **Proposed: they stay jobs and do not become runs.** None talks to a model in turns, asks an approval or makes an artifact.
+
+| Call | Class | Parameters | Result |
+| --- | --- | --- | --- |
+| `jobs/list` | Read | | `jobs`: each `id`, `kind`, `title`, `state`, `done`, `total`, `hostId?`, `model?`, what it works on, `error?`, `result?`, `createdAt` |
+| `jobs/get` | Read | `id` | The job |
+| `jobs/cancel` | Write | `id` | |
+
+`notifications/jobs/progress` carries `id`, `done`, `total` and `state`, no oftener than every 100 ms. `notifications/jobs/list_changed` says one began or ended. A finished job is kept until the daemon stops. A job is not stored: a daemon that restarts has none, and a build begun is found unfinished by its index's state, as today.
+
+#### Settings
+
+The store is built (`src/settings_store.py`); these are its methods as calls.
+
+| Call | Class | Parameters | Result | Then |
+| --- | --- | --- | --- | --- |
+| `settings/describe` | Read | | The descriptors: every key, its type, default, layers and help | |
+| `settings/get` | Read | `key?`, `profile`, `contextId?` | For each key its `value` and the `layer` that supplied it | |
+| `settings/stored` | Read | `key?` | The stored rows, each with how and when it was last set | |
+| `settings/set` | Window | `key`, `value`, `profile?` | Whether it changed | `notifications/settings/changed` |
+| `settings/clear` | Window | `key`, `profile?` | | The same |
+| `settings/model` | Read | `hostId`, `model`, `key?` | A model's own values | |
+| `settings/setModel` | Window | `hostId`, `model`, `key`, `value` (null clears) | | The same |
+| `allowedModels/list` | Read | `profile` | The list | |
+| `allowedModels/add`, `allowedModels/remove` | Window | `profile`, `hostId?`, `model?` | | The same |
+| `roles/list` | Read | `profile?`, `contextId?` | Each role, its kind, its binding and the layer that bound it | |
+| `roles/add`, `roles/remove`, `roles/rename`, `roles/bind`, `roles/unbind` | Window | As the store's methods | | The same |
+| `settings/export` | Read | | `artifactId` of the JSON file ([decided on 2026-11-28](decisions/settings-storage.md#still-open)) | |
+| `settings/import` | Write | `artifactId`, `filename` | `applied`: the plain values set. `waiting`: the policy values not yet applied, each with what it would change. `importId`. | The same |
+| `settings/confirmImport` | Window | `importId`, `accept` (which of those waiting) | What was applied | The same |
+
+- **A session's own settings** are set with `sessions/update`, and checked by the store as it does today.
+- **A host's short name and whether it is paid** are set with `hosts/update`.
+- **Remembered approval rules** have no calls here. They are written with the tool policy, in step 2.
+- **A waiting import is kept until the daemon stops.** The window shows it when it next has focus.
+
+#### What is not a plain call
+
+| Today | Becomes |
+| --- | --- |
+| A function handed to `services.control.submit` or `storage.submit` | A named call. Each one in `model_manager.py`, `host_manager.py` and `widgets/knowledge_view.py` has to be found and named when its package is built; this pass named the ones that reach the stores. |
+| `storage.after_pending_writes` | Nothing. A call answers after its write. |
+| `knowledge.listeners`, `storage.hosts_changed` | Notices. |
+| `services.models.reserve` and `reserved` | Inside `models/delete` and `models/unload`. |
+| `catalog.cached_details`, read while drawing | The window's own copy of `models/get`. |
+| `credentials.has_session` | `keyForSessionOnly` on a host. |
+| `storage.create_chat`, `cleanup_empty_chats` | No call: a session is made by its first message. |
+| `storage.moved_session`, `moved_session_ids` | Gone with stage 4. |
+| The export dialog reading a snapshot and formatting it | `sessions/export`; the window saves the artifact where the user chose. |
+
+#### Not settled by this pass
+
+1. **Whether the Window class is wanted,** or whether Write is enough and the command simply offers no such subcommand.
+2. **Error codes.** Each group needs a few of its own (a busy model, a host that does not answer, a document too long for its model). They are numbered when the calls are built.
+3. **The exact fields of each record.** The tables name what a record holds, not its schema. A JSON Schema for each is written with its package and checked in tests, as the events are.
+4. **`sessions/overview` against `sessions/list`:** whether one call with grouping would do.
+5. **Whether retrieval (`collections/search`) is fast enough to be a call.** It embeds the query, which on a cold local model can take longer than 10 seconds.
 
 ## Walk-throughs
 
@@ -617,16 +822,30 @@ Holds, and better than today: the two requests of a tool round are one run. AG-U
 No streaming today: one call, one whole answer.
 
 ```
-→ SendMessage {message: "…text to judge…", metadata[EXT]: {kind: decision, target, questions: […]}}
-← 1  RUN_STARTED
+→ SendMessage {message: {parts: [text to judge, then each image as a url part naming its artifact]},
+               metadata[EXT]: {kind: decision, target: {hostId, model},
+                               questions: {polite: {type: noul, instructions: "…"}}, stateMode: text}}
+                                              task SUBMITTED; the message; task → WORKING
+← 1  RUN_STARTED {input: {messages: [the user's message], forwardedProps: …}}
 ← 2  TOOL_CALL_START {toolCallId: c1, toolCallName: decide}
-← .  TOOL_CALL_ARGS {toolCallId: c1, delta: "{\"questions\":[…]}"}
+← .  TOOL_CALL_ARGS {toolCallId: c1, delta: "{\"questions\":{…}}"}
 ← 3  TOOL_CALL_END {toolCallId: c1}
-← 4  TOOL_CALL_RESULT {messageId: t1, toolCallId: c1, content: "{\"answers\":[…]}"}
-← 5  RUN_FINISHED {outcome: {type: success}, usage: […], metadata[TUREEN]: {cost: …}}
+← 4  TOOL_CALL_RESULT {messageId: t1, toolCallId: c1,
+                       content: "{\"model\":…,\"answers\":{\"polite\":{\"type\":\"noul\",\"noul\":0.96}},\"usage\":{…}}"}
+← 5  RUN_FINISHED {outcome: {type: success}, usage: [{provider, model, inputTokens, outputTokens, totalTokens}],
+                   metadata[TUREEN]: {cost: {amount, currency}}}
                                               artifact decision#1 (a data part) added
                                               task → COMPLETED
 ```
+
+**Corrected on 2026-11-28, when the decision type moved (WP-30).** The first version of this walk invented a shape for the questions and the answers. It now shows what a decision sends and what a host answers, checked that day against a real answer from `typesafe/jev-1.14` on OpenRouter:
+
+- **Questions are an object keyed by name,** as the decision form builds them and System One takes them, with `stateMode` beside them. The text to judge is the message, not part of the record; images are parts of the message naming artifacts.
+- **The result is the host's whole answer,** as it came: `model`, `answers` keyed by question name, `usage`, and whatever else the host adds (OpenRouter adds `id`, `provider` and cost details). The artifact's data part is the same object. Nothing is trimmed, so a host's new field is not lost.
+- **`usage` names the model the host says answered** (`typesafe/jev-1.14-20261014`), which may be more exact than the one asked for. **The cost is there only when the host reports one.**
+- **The ids are the run's own.** `c1` and `t1` stand for them here.
+- **When it does not succeed.** Refused before the host is asked (a question that does not parse, a model with no decision capability): `RUN_STARTED`, `RUN_ERROR`. The host fails: the call's start and end, a `TOOL_CALL_RESULT` holding the error text, `RUN_ERROR`. Stopped: a `TOOL_CALL_RESULT` saying so, then `RUN_FINISHED` with the outcome `cancelled`. Rejected (the model is not allowed): no events; the task is made in `TASK_STATE_REJECTED` with the refusal as its status message.
+- **The handle `decision#1` is the artifact's name in the task,** the same for every decision run; it has no row in `artifacts`. Conductor's `decision#n` across a run's steps is that package's to settle.
 
 Holds, with a wrinkle. A decision is a tool call in Conductor, so it is drawn as one here too, even when it is the whole run. The answers are structured, and AG-UI's tool result is text or content parts with no part for JSON, so on the inside view they are a JSON string. The outside view has them properly, as a `data` part. A reader that wants the structure reads the artifact.
 

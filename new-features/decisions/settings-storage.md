@@ -317,7 +317,13 @@ Nothing here needs measuring.
 
 All four of this list's questions were answered on 2026-11-27: descriptors (SS4), versions (SS5), access outside the window (SS6), and what the record of a rule's arrival holds (SS7: the session and run that asked, where there was one; an import's file name; nothing more for Preferences). Window state: the sidebar's width and whether it is shown, beside size and maximized.
 
-1. What the exported file looks like, and what an import does with a policy value or a secret. Not designed.
+1. ~~What the exported file looks like, and what an import does with a policy value or a secret.~~ **Decided on 2026-11-28:**
+   - **The file** is one JSON document with a version number. It holds the global layers: settings, rules, allowed models, role bindings, hosts without their keys, MCP server entries and agent folders. A session's own settings are not exported.
+   - **A secret is never written.** In its place is a marker that names the keyring entry.
+   - **On import, plain values are applied.** Policy values (rules, allowed models, limits) are listed with what each would change and applied only when confirmed in Tureen's window, never from the command alone: a file could widen what a model may do.
+   - **A secret marker becomes an entry that asks for its key.**
+   - **The file's name is recorded** on every rule it brought (SS7).
+   - Not yet written: the file's exact keys, and what the command prints when policy values wait for confirmation.
 2. B8, named settings profiles: later.
 
 ## Next steps

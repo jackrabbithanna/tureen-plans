@@ -73,9 +73,9 @@ Decided on 2026-11-27, in five rounds of questions. The analysis further down is
 | CF8 | Which override Tureen recommends. | **Both, by purpose.** A folder grant for an assistant that works on files; host access for a coding agent that builds and tests. With host access, the explanation says plainly that the app is in effect a native app packaged as a Flatpak. |
 | C34 | A workspace when nothing is granted. | **Yes.** The tab shows its files and offers to export them, since it is a folder no user would look in. |
 | C34 | Git shipped in the Flatpak. | **No.** The workspace and a granted folder have the runtime's tools only. Git needs host access. |
-| C31 | Git inside the sandbox. | **Only its hooks and configuration are read-only;** the rest of `.git` is writable, so `add`, `commit`, `branch` and `stash` work contained and unasked. |
+| C31 | Git inside the sandbox. | **Changed on 2026-11-28, [after D15](#decided-on-2026-11-28-after-d15): all of `.git` is read-only, and git writes go through Tureen's git tool outside.** As first decided: **Only its hooks and configuration are read-only;** the rest of `.git` is writable, so `add`, `commit`, `branch` and `stash` work contained and unasked. |
 | C32 | Which folders under the hidden home folder a project's tools need. | **Tureen suggests, the user confirms once,** and the answer is kept with the folder. |
-| C33 | Hard links out of the working folder. | **Each such file is bound read-only,** and the agent is told. Above a limit Tureen warns instead. The cost on a large project is measured before this is relied on. |
+| C33 | Hard links out of the working folder. | **Changed on 2026-11-28, [after D15](#decided-on-2026-11-28-after-d15): folders merged upward to about 100 read-only binds.** As first decided: **Each such file is bound read-only,** and the agent is told. Above a limit Tureen warns instead. The cost on a large project is measured before this is relied on. |
 | C35 | A command's environment. | **A short fixed list** (`PATH`, `HOME`, `LANG`, `TERM=dumb` and the few a tool needs), **plus what the user adds** for a working folder. |
 | C36 | Stopping an uncontained command. | **The daemon adopts its orphans and ends each by its own id; a systemd scope as well where there is one.** The card still says such a command may not be fully stoppable. |
 | C37 | Landlock beneath "ask by rule". | **Later,** when Landlock can refuse Unix sockets by path (ABI 9, Linux 7.1), to be measured again then ([E10](../open-questions-before-development.md)). Not built now. |
@@ -322,11 +322,30 @@ Also found, in the profile D2 measured: a CUPS socket under `/var/snap` accepts 
 
 Not measured: a real pnpm project (the trees were synthetic, on a tmpfs), the user's own global git configuration, these profiles through `flatpak-spawn --host`, and the checks after a run that the results propose.
 
+## Decided on 2026-11-28, after D15
+
+| Matter | Decided |
+| --- | --- |
+| C31, `.git` | **All of `.git` is read-only inside the sandbox.** A contained command reads history and changes nothing in it. A script that runs `git commit` inside fails. |
+| Git writes | **Done by Tureen's own git tool, outside the sandbox,** with the folders pinned and git's hardening options set. |
+| The git tool in the Flatpak | **The host's git, through the host's bubblewrap, in a second fixed profile:** the working folder and `.git` writable, no network, hooks off. Nothing uncontained runs, so the rule that the Flatpak never runs an uncontained host command holds. With no host access there is no git tool, and the card says why. Git is still not shipped. |
+| C33, hard links | **Folders are merged upward until about 100 read-only binds cover the linked files.** For pnpm that ends as one bind on `node_modules/.pnpm`. A write there fails with a plain error. No overlay. |
+| Landlock with the network on | **Used under bubblewrap where the kernel has it** (Linux 7.1: Ubuntu 26.10, Fedora), so that a folder with the network on reaches the internet and not localhost or the host's abstract sockets. **Where the kernel lacks it** (Ubuntu 26.04), the folder's network switch warns that local services, the model server among them, are reachable. This is narrower than C37, which stays deferred. |
+| `/var/snap` | **Hidden in the profile.** What that breaks, such as a tool installed as a snap, is measured before the OS tools are built. |
+
+What follows, my reading and not yet discussed:
+
+- **The agent's git is a tool, not a shell command.** An agent that types `git commit` in the shell gets a refusal that names the tool. Which git operations the tool offers (`add`, `commit`, `branch`, `checkout`, `stash`; whether `rebase`, `fetch` and `push`) is not chosen. `fetch` and `push` need the network and the user's credentials, which the second profile does not have.
+- **The second profile's exact options** are to be written from D15's hardened set and measured through `flatpak-spawn --host`, which D15 did not do.
+- **The tool's own git is still exposed to what the user's global git configuration names.** D15 could not close that; the tool runs with the global configuration ignored.
+- **The start-up check gains a line:** whether Landlock can refuse these sockets on this kernel.
+- **D15's two findings that nothing closed** (a planted rebase to-do list, a nested repository met by a `git status` the user types) no longer arise from a contained command, since it cannot write `.git`. A nested repository planted in the working folder itself still can be made; the tool refuses to act on one it did not expect. **Proposed.**
+
 ## Still open
 
-1. **C31 to revisit after D15:** the three paths are not a boundary. Choose between the longer list with pinned, option-hardened git outside (and an accepted remainder), or going back to all of `.git` read-only.
-2. ~~The profile with the network on.~~ Measured (D15). Left: whether Landlock goes under the sandbox when the network is on, to keep localhost out of reach.
-3. **C33 to revisit after D15:** a bind per file fails near 3,000 files. Choose between folders merged to a budget of about 100 binds, and an overlay on `node_modules`. A real pnpm project is still unmeasured.
+1. ~~C31 to revisit after D15.~~ Decided on 2026-11-28, above. Left: the list of operations the git tool offers, and the second profile's options. Before: the three paths are not a boundary. Choose between the longer list with pinned, option-hardened git outside (and an accepted remainder), or going back to all of `.git` read-only.
+2. ~~The profile with the network on.~~ Measured (D15). ~~Whether Landlock goes under the sandbox when the network is on.~~ Decided on 2026-11-28: yes where the kernel has it, a warning where not. Left: measuring it on a 7.1 kernel, which the development machine does not have.
+3. ~~C33 to revisit after D15.~~ Decided on 2026-11-28: merged folders, about 100 binds. Left: a real pnpm project, and what hiding `/var/snap` breaks. Before: a bind per file fails near 3,000 files. Choose between folders merged to a budget of about 100 binds, and an overlay on `node_modules`. A real pnpm project is still unmeasured.
 4. D2, D3 and D8 on an x86 Ubuntu machine and on Fedora, before release.
 5. The short fixed list of environment variables, name by name (C35). Decided on 2026-11-27: a variable the user adds is typed as a name and a value in the folder's settings and kept with the folder, a secret one in the keyring. Nothing comes from the daemon's or a client's environment.
 6. ~~How Tureen works out which home folders to suggest (C32).~~ Decided on 2026-11-27: a shipped table of toolchains, checked against the project's files, `PATH` and what exists on disk; and when a contained command isn't found, the card offers to add the folder that has it. The table's contents are not written.

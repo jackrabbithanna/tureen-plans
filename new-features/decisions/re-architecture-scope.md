@@ -173,7 +173,7 @@ Answered on 2026-11-27, and no longer open: one release, when every type has mov
 1. Drawing a replayed session in GTK. **Measured on 2026-11-28 by a subagent, as [D16](../experiments/d16/results.md),** with plain labels and no real display: a whole 2,000-turn session takes 3.1 s in a list view, and the newest 30 turns about 0.6 s. Still to do: the same with real rows on a real display.
 2. RA2's checklist of what "moved onto the engine" means, to be corrected against the specification.
 3. The version's number: at release.
-4. An export of old sessions in the last release of the old line: what form it takes. Not designed.
+4. ~~An export of old sessions in the last release of the old line: what form it takes.~~ **Decided on 2026-11-28:** one button exports every session as a Markdown file and a JSON file, images beside them, into a folder the user chooses, through the existing `src/export.py`. Nothing reads them back; the upgrade's backup file remains as well. It is built on the old line, not on the branch.
 
 ## Next steps
 

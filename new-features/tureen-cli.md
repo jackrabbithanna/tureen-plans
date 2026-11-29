@@ -138,6 +138,8 @@ The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The docu
 
 ## Open questions
 
+Decided on 2026-11-28: `tureen settings import` applies plain values and leaves policy values waiting for confirmation in the window; the exported file holds no secrets. See [Settings storage](decisions/settings-storage.md#still-open).
+
 Decided on 2026-11-27, when every open question was gone through:
 
 - **Interactive chat (C20):** none. The window is the place for conversations; `--continue` gives a follow-up.
