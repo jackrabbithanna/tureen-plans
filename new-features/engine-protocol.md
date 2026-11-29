@@ -136,7 +136,7 @@ Decided on 2026-11-27 ([C38](decisions/process-model.md#c38-telling-a-frontend-f
 
 | A marked client may | It may not |
 | --- | --- |
-| Call `initialize`, `GetTask`, `ListTasks`, `events/subscribe`, `SubscribeToTask`, `artifacts/read`, and the reading calls of Tureen's own. | Call `SendMessage` in any of its three uses (start, steer, answer), `CancelTask`, `runs/pause`, `artifacts/write`, or any call that writes a setting, a rule, the allowed models or a session. |
+| Call `initialize`, `GetTask`, `ListTasks`, `events/subscribe`, `SubscribeToTask`, `artifacts/read`, and the reading calls of Tureen's own. | Call `SendMessage` in any of its three uses (start, steer, answer), `CancelTask`, `runs/pause`, `runs/stopSubagent`, `artifacts/write`, or any call that writes a setting, a rule, the allowed models or a session. |
 
 A refused call gets a JSON-RPC error of Tureen's own, **proposed** as `-32050`, `ClientNotPermittedError`, saying that the connection comes from something the daemon started. It can't say which run: adoption hides that. It is told to nobody else and changes nothing.
 
@@ -420,6 +420,48 @@ Not emitted: `STATE_SNAPSHOT` and `STATE_DELTA` (Tureen has no shared state betw
 - **A decision claims its model for the whole run,** from before its images are converted.
 - **Open:** a rejected run's message is in `run_changes` and nowhere a view reads, so a reopened session cannot show what a refused run asked.
 
+**Settled on 2026-11-28, when the image type moved (WP-31).**
+
+- **A hold.** `with context.keeping():` lets a kind keep what it already has though a stop is asked meanwhile: its writes are not refused, the cancel waits, and the stretch ends as the kind says. Taking it after the stop flag is set raises `Stopped`. An exception inside ends it. A stop with a deadline (the engine stopping, a session deleted) waits no longer than its deadline; `CancelTask` waits `HOLD_SECONDS` (30). Past the bound the hold is ended and later writes are dropped. A kind ends its stretch from inside the block.
+- **`RUN_ERROR` may carry `usage` and `metadata[TUREEN]`** (the cost), as `RUN_FINISHED` does; the reader reads both.
+- **A kind learns the handle of an artifact it stored** (`RunContext.handle`), to name the task's artifact by it.
+- **A tool result's text is searched when its content is a list of parts;** one given as a string (JSON, an error, "Stopped") is not.
+- **The reader joins a result's metadata to its call's,** the Tureen block by its own keys.
+
+**Settled on 2026-11-29, when the comparison type moved (WP-32).**
+
+<a id="stopping-one-subagent"></a>
+- **`runs/stopSubagent`** `{taskId, subagentRunId}` → `{}`. A call of Tureen's own, with `CancelTask` and `runs/pause` among the calls that write. It stops the named subagent and every working descendant; the kind ends each (`SUBAGENT_ERROR`, code `cancelled`) and the run goes on, the task still working. The answer comes once the stop is asked; asking again before the subagent has ended answers `{}` and calls nothing twice. Refused with `UnsupportedOperationError` when the task is not working, the subagent is not active in the open stretch (unknown, not yet announced, ended), the run is being stopped, or the kind gave no way to stop that subagent alone (`RunContext.on_cancel(hook, subagent=)`).
+- **What was spent so far.** `RunContext.spent(usage, metadata)` tells the engine the stretch's figures to date, from any thread; it replaces what was told before. Every end the kind does not write itself (a stop, a fault, an exception) carries them; an outcome that brings its own figures wins.
+- **A short hold.** `with context.holding():` is `keeping` for a part of a stretch: counted, taken by any number of threads, over when its block is left. A column uses it to write a last chunk whole though a stop lands with it.
+- **A kind may end its run cancelled** (`context.cancelled(usage=)`), written as a stop is.
+- **The request record** gained `keepAlive`, `logprobs` and `topLogprobs` for the chat kinds.
+
+**Settled on 2026-11-29, when the conversation type moved (WP-33).**
+
+- **Usage is a stretch's own.** What a kind tells with `spent`, and what a closing event carries, is what that stretch used. The run's total is the sum over its stretches: the reader adds them up, and the run's row holds the total after every kind of end, a waiting one included. A cancel of a waiting run adds nothing and wipes nothing.
+- **A kind reads the run so far** with `RunContext.tree()` (the stored rows folded, text included), once a stretch, to rebuild what it needs: it keeps nothing between stretches.
+- **A kind reads a run its message refers to** with `RunContext.references()` and `referenced(task_id)`: another run of the same session, by its record, state, first message and tree. A run of another session is refused.
+- **`continues`** in a request record names the run a new one carries on from; the message names it too, in `referenceTaskIds`.
+- **A waiting end keeps what was spent** (a pause, a question, calls left to the user), as every other end does.
+- **`RunContext.text(..., metadata=)`** puts a kind's own fields on a message's start.
+- **The timeline** takes a `labels` hook (a row's heading, footer and an expander from the type that owns the session), tells its owner of structural changes once a batch (`run-changed`), scrolls to a row (`show_row`) and redraws its labels (`relabel`).
+
+**Settled on 2026-11-29, when the chat run kind was built (WP-34).**
+
+- **A content piece may carry Tureen's metadata.** `TEXT_MESSAGE_CONTENT.metadata[TUREEN].logprobs` holds the token probabilities of the text in that piece; the piece is a passing event and is not stored. The message's end carries the whole list (a stopped message's end, what there was), and a reader replaces what it gathered from pieces with the end's list, so a live reader, a late joiner and a replay end the same. Stored size with twenty alternatives is about 1 to 2 kB a token; whether the full list should be an artifact named on the end is open (WP-35).
+- **Pieces are gathered.** A kind may ask for `text(batch=seconds)`: the first piece goes at once, later ones at most that often, and what is gathered goes by that deadline though nothing more is written (the engine's timer), before the end, and before the engine's own close on a stop or a pause. Taking and sending is one step under the run's lock. Chat uses 50 ms, as walk-through 1 says; the other types do not gather yet.
+- **A message the engine closes ends as its kind said.** A kind may give a stream the metadata (or a function giving it) that its end carries if the engine closes it on a stop or a pause: a stopped reply keeps its figures, its validation state, its probabilities so far and any tool calls that had arrived (`toolRound: incomplete`, never sent to a model again).
+- **A kind may refuse a steer or a pause** (`steerable`, `pausable`): the call is refused with the unsupported-operation error. Chat takes no steer; chat, decision, image and comparison take no pause.
+- **Results the engine writes say so** (`metadata[TUREEN].origin: engine` on the tool results of a stop or a restart); a client cannot write that mark.
+- **A chat's context is read in one read** (`context_details`): the session's current rows, the states and closing events of the runs that hold them, the stored thinking, and each tool call's host form. Nothing is folded. A turn whose host was never asked (its closing event says `asked: false`: a failed check, a stop during the search, Keep Draft) is left out of every later turn; a host failure after the request was sent keeps its user message, as before the move. A run's rows are kept together at the run's first position.
+- **A failed knowledge search is a question** (`tureen:question`, options `retry`, `without_knowledge`, `keep_draft`, a response schema that allows only those, no expiry). The search is written as the engine-origin call `search_collection`, started before the search and ended with its result or its error.
+- **A tool round may be cancelled in part:** the tool-results answer carries what the user gave and, for each other call, a result with `error: cancelled`; the run ends cancelled and the model is asked nothing, as before the move.
+- **A run may read an artifact of an earlier run of its own session** (earlier turns' images), and of no other session.
+- **A chat's record** has `editor` (the panel's state, bounded as the others), and the pasted tool definition is kept whole under the tool's Tureen metadata when AG-UI's `Tool` cannot say it. `supersedes` is honoured by the kind; no view offers regenerate or edit yet (RA3: later features).
+- **Starting a chat from a tool's arguments** follows `generate_text` in [conductor.md](conductor.md). The Conductor's package still has to return `structured` for a `schema` and to replace `{{handle}}` in a prompt.
+- **Walk-throughs 1 and 2 as built:** the reply's end carries the figures, status, metrics, context estimate and probabilities; the first stretch of a tool turn ends with its own usage; a reply that is only tool calls has an empty text message as their parent; a call's id is the engine's and the host's own id is kept in the call's metadata and sent back with the result.
+
 **Settled on 2026-11-28, when the reader was built (WP-23).**
 
 - **The reader is AG-UI's tolerant reader.** It enforces AG-UI's order rules and field values; the tighter rules Tureen's writer keeps (a `RUN_STARTED` always with `input`, an outcome always present) are the writer's, and a reader does not refuse a stream for them. An absent outcome reads as success.
@@ -581,7 +623,7 @@ Conventions, after **MCP**:
 | Tools | `tools/list`, in MCP's shape. Calling one is a run of kind `tool`. |
 | Settings | `settings/get`, `settings/set`; a change is `notifications/settings/changed` |
 | Long tasks | `jobs/list`, `jobs/cancel`; progress as `notifications/jobs/progress`. A model pull and a collection build are jobs today; either may turn out to be better as a run. |
-| Runs | `events/subscribe`, `runs/pause`; a change is `notifications/tasks/list_changed`. All above. |
+| Runs | `events/subscribe`, `runs/pause`, `runs/stopSubagent` (added 2026-11-29); a change is `notifications/tasks/list_changed`. All above. |
 | Artifacts | `artifacts/read`, `artifacts/write` ([Bytes](#bytes)) |
 
 ### The calls, written out
@@ -863,7 +905,17 @@ Holds, with a wrinkle. A decision is a tool call in Conductor, so it is drawn as
 ← result: the bytes
 ```
 
-Holds. The bytes are stored before event 4 is written, and the event names them ([Bytes](#bytes)). A Stop after the images arrived keeps them, as today: the stretch ends `cancelled` with the result already written.
+Holds. The bytes are stored before event 4 is written, and the event names them ([Bytes](#bytes)).
+
+**Corrected on 2026-11-28, when the image type moved (WP-31),** and checked that day against a real image from `recraft/recraft-v4.1-flash-v2` on OpenRouter:
+
+- **The request's `options`** use the names the form and the hosts use (`aspect_ratio`, `n`, `output_format`). The prompt is the message's text and each reference a `url` part naming an artifact.
+- **The call's arguments** are `{"prompt", "options"}`: the options as sent to the host, the model's defaults applied (PNG where the model lets the format be chosen), left out when there are none. They are what Tureen asked of the host, not conductor.md's `generate_image` input; a Conductor call becomes the request first.
+- **Event 4** also carries `metadata[TUREEN].extra`: what the host answered beside its images (its own usage block, for one). The text part is there only when the host wrote text. Each image is stored as the type its bytes show, which may not be the type the host named.
+- **Usage and cost** are on the closing event when the host reports them, and that event may be `RUN_ERROR`: a model that answers with text and no image has still been paid.
+- **The task's artifact** has its own id; its part's URL names the stored artifact, and its name is the stored artifact's handle (`image#1`, numbered in the session).
+- **A Stop after the host answered keeps the images, and the run ends completed,** as before the move. The kind takes a hold (`RunContext.keeping`) the moment the answer is in its hands; a cancel asked during the hold waits for it and finds the run finished. A Stop that set its flag before the hold was taken drops the answer: the request is cancelled then, and an answer that slips in between is not kept.
+- **When it does not succeed.** Refused before the host is asked: `RUN_STARTED`, `RUN_ERROR`. The model list cannot be had, or the model is not in it: the same, with that reason. The host fails: the call, a result holding the error text, `RUN_ERROR`. No image: the call, a result holding what the model wrote, `RUN_ERROR` with the cost. An image that cannot be decoded: nothing stored, `RUN_ERROR` with the cost.
 
 ### 5. A comparison
 
@@ -884,6 +936,18 @@ Two to four models, each with its own stream, at once.
 ```
 
 Holds well; this is what AG-UI's subagent events are for. `SUBAGENT_ERROR` ended message `ma`, which was still open. One model failing is not the run failing. If every model fails, the run fails: `RUN_ERROR` in place of event 9.
+
+**Corrected on 2026-11-29, when the comparison type moved (WP-32),** and checked that day with one real run across two hosts (LM Studio and OpenRouter):
+
+- **The request** has `targets` (two to four `{hostId, model}`), what every one is sent (`system`, `thinking`, `options`, `format`, `knowledge`, `keepAlive`, `logprobs`, `topLogprobs`), and `editor`: the form's state, kept so that Run Again can restore it. `editor` is the client's own; any other reader ignores it; it may hold at most 64 KiB. A tool cannot set it.
+- **Subagent ids are the run's own;** a name is the host's name and the whole model name.
+- **A message starts with its first piece,** so the starts are not together as events 4 and 5 show; a model that reasons first has `REASONING_*` events before its text.
+- **A finished answer's `TEXT_MESSAGE_END`** carries `metadata[TUREEN]`: `metrics`, `doneReason`, `firstTokenSeconds`, `elapsedSeconds`, and token probabilities where asked for. **`SUBAGENT_FINISHED` carries the column's usage,** and the closing event the list of them.
+- **A column that fails after streaming** has its message ended first, then `SUBAGENT_ERROR`: AG-UI's event ends the invocation, not the message. One refused at once writes no message.
+- **The task has one artifact for each column that answered** (`text#n`).
+- **How the run ends.** Any column answered: success. None answered and at least one failed: `RUN_ERROR` "Every model failed." None answered and every one was stopped: cancelled. Usage told so far is on the closing event however it ends.
+- **Stopping one column** is [`runs/stopSubagent`](#stopping-one-subagent). Stop All is `CancelTask`; text already streamed is kept.
+- **Token probabilities are shown when a column ends,** not while it streams as before the move: content events carry only the text. Left open for the chat type (WP-34), which meets the same.
 
 ### 6. A model-to-model conversation
 
@@ -907,6 +971,17 @@ Up to a hundred rounds, two participants taking turns; it can be paused, resumed
 ```
 
 Holds. Neither protocol has a pause, so it is a call of Tureen's own, [`runs/pause`](#pausing-a-run); the turn in progress finishes first. Resuming is the ordinary mechanism. A retried turn is a new step with a new message; the failed one stays in the log.
+
+**Corrected on 2026-11-29, when the conversation type moved (WP-33),** and checked that day with two real conversations across two hosts (one paused, steered and resumed; one stopped mid-turn, the app restarted, and continued):
+
+- **The request** is kind `conversation`: two `participants` (each a `target` and what it is sent: `system`, `thinking`, `options`, `keepAlive`, `logprobs`, `topLogprobs`, a `name`), `rounds`, and the client's own `editor` (at most 64 KiB). **A round is one answer from each model,** as the application has always said, so `rounds: 2` is four turns; the first version of this walk counted a round as a turn.
+- **A turn is a step,** `turn-N`. Its message starts with its first piece (reasoning events first where the model reasons), is named for its speaker, and carries `metadata[TUREEN]`: `participant`, `turn`, `attempt` at the start; at the end also `status`, timings, `metrics`, `usage`, `doneReason`, the context estimate and token probabilities.
+- **A pause** asked during a turn ends the stretch after it: `RUN_FINISHED` with one interrupt, reason `tureen:paused`, no `expiresAt` (a pause never expires). Asked before the first turn it ends the stretch with no step; asked during the last turn the run just completes. The client's answer carries `ifGenerationMatch`. An answer with the status `cancelled` ends the run cancelled.
+- **A failed turn** ends its message with the status `failed`, then its step, then the stretch with an interrupt of the same reason whose `message` is the error and whose one option is `retry`. A check that fails on a later stretch (the host still down) is the same interrupt again, never the end of the run. **The retry is a new stretch, a new step of the same name and a new message with `attempt` one higher. The failed attempt is not superseded:** it stays in the log and stays current, so search and export show it as they did before the move; it is never sent to a model. This is the choice the WP-14 note below left to this package. A reader tells the attempts apart by the message's `status`, which the derived `messages` rows do not yet carry (open, for WP-34 or WP-36).
+- **Steering.** A text message sent to the working task is taken at the next turn boundary, written as a user message between the steps, and given to both models as the user's. It is new with the move; the old view had no such control. One the engine took is drained before every end the kind writes, so it is in the log even when no turn follows.
+- **Continuing.** A conversation whose run ended before its rounds were done (stopped, failed, cut off by a quit or a crash) is continued by a **new run in the same session** whose record has `continues: <the old task>` and whose message names it in `referenceTaskIds`. The kind reads the referenced run (and what that one continued), leaves out a cut or failed turn, and carries on from the next unfinished turn; turn numbers and step names go on. The engine's rules are untouched: a terminal run is final.
+- **Closing its tab, or quitting, stops a working conversation at once** (`CancelTask`); the text so far is kept and it can be continued.
+- **Usage** on each `RUN_FINISHED` is that stretch's; the run's total is their sum.
 
 ### 7. An agent run with an approval
 
@@ -960,7 +1035,7 @@ Holds. A reader that lost its connection at 6 asks for `lastSeenSequence: 6` and
 
 Holds, and it is the reason the stretch ends to ask. A daemon that died **during** a stretch is different: the log ends with no `RUN_FINISHED`. On starting, the daemon closes each such stretch with a `RUN_ERROR`, gives each call that has no result an error result, and puts the task in `TASK_STATE_FAILED`. **Proposed.** It does not pretend the stretch ended well. **Added on 2026-11-28, with WP-11:** a run still in `TASK_STATE_SUBMITTED` when the daemon starts is closed as failed too, with `RUN_ERROR` as its only event, since nothing will start it and it would block its session. Runs waiting in the two waiting states are left as they are.
 
-**Corrected on 2026-11-28 (WP-14):** walk-through 6's "a retried turn is a new step with a new message" cannot supersede the first attempt inside the same run, since a run names what it replaces in its request record, fixed when it starts. Inside one run both attempts are current messages; replacing a message takes a new run. WP-33 decides which a retried turn is.
+**Corrected on 2026-11-28 (WP-14):** walk-through 6's "a retried turn is a new step with a new message" cannot supersede the first attempt inside the same run, since a run names what it replaces in its request record, fixed when it starts. Inside one run both attempts are current messages; replacing a message takes a new run. WP-33 decides which a retried turn is. **Decided on 2026-11-29: both attempts stay current; see walk-through 6.**
 
 **Corrected on 2026-11-28, when the records were built (WP-20).** The walk-throughs are now code, `tests/walkthroughs.py`, each event checked against AG-UI's schema and its ordering rules; where this page and that file differ, the file is right.
 

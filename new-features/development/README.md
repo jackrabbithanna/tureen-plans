@@ -92,10 +92,10 @@ In the decided order. Each package meets the [checklist](../decisions/re-archite
 | Package | Type | Walk-through | Touches | Size |
 | --- | --- | --- | --- | --- |
 | WP-30 | Decision | [3](../engine-protocol.md#3-a-decision) | `decision_run.py`, `decision_store.py`, `widgets/decision_*.py`. **Done on 2026-11-28.** | L |
-| WP-31 | Image | [4](../engine-protocol.md#4-an-image-generation) | `image_run.py`, `image_store.py`, `widgets/image_*.py` | L |
-| WP-32 | Comparison | [5](../engine-protocol.md#5-a-comparison) | `comparison.py`, `workspace_store.py`, `widgets/comparison_view.py` | L |
-| WP-33 | Model-to-model conversation | [6](../engine-protocol.md#6-a-model-to-model-conversation) | `model_conversation.py`, `model_conversation_store.py`, `widgets/model_conversation_view.py` | L |
-| WP-34 | Chat: the run kind. Streaming, thinking, knowledge sources, the tool playground. | [1](../engine-protocol.md#1-a-chat-turn-with-thinking), [2](../engine-protocol.md#2-a-chat-turn-whose-tool-call-the-user-answers) | `chat_controller.py`, `session.py`, `records.py` | L |
+| WP-31 | Image | [4](../engine-protocol.md#4-an-image-generation) | `image_run.py`, `image_store.py`, `widgets/image_*.py` **Done on 2026-11-29.** | L |
+| WP-32 | Comparison | [5](../engine-protocol.md#5-a-comparison) | `comparison.py`, `workspace_store.py`, `widgets/comparison_view.py` **Done on 2026-11-29.** | L |
+| WP-33 | Model-to-model conversation | [6](../engine-protocol.md#6-a-model-to-model-conversation) | `model_conversation.py`, `model_conversation_store.py`, `widgets/model_conversation_view.py` **Done on 2026-11-29.** | L |
+| WP-34 | Chat: the run kind. Streaming, thinking, knowledge sources, the tool playground. | [1](../engine-protocol.md#1-a-chat-turn-with-thinking), [2](../engine-protocol.md#2-a-chat-turn-whose-tool-call-the-user-answers) | `chat_controller.py`, `session.py`, `records.py` **Done on 2026-11-29.** | L |
 | WP-35 | Chat: the view as a reader, on the timeline widget. | | `tab.py`, `bubbles.py`, `widgets/message_list.py` | L |
 | WP-36 | History, search and export on the new store. | [How it is read](../storage-schema.md#how-it-is-read) | `history.py`, `export.py`, `widgets/history_sidebar.py` | M |
 
@@ -125,11 +125,30 @@ Three things the tests did not catch and other checks did:
 - **Tests that pass alone and fail under load.** Five so far, all the same shape: the test waits for an early event and asserts on a later one. Each type's tests are run beside busy loops before the package is done.
 - **The walk-through proved the code against itself** once it had been rewritten to match. A real host's answer settled it. Each remaining type gets one real request after it moves.
 
+After the second type (WP-31, 2026-11-29): the recipe held; image needed five more things of the stack (the hold, cost on a failed run, an artifact's handle, a tool result's text in search, a deeper metadata merge), listed in the specification. Its review found a paid answer dropped by a stop pressed while it was being stored, which no test of the builder's caught because the test had been rewritten to expect it: **a test rewritten to the opposite of the old one is read by the lead against the old behaviour.**
+
+After the third type (WP-32, 2026-11-29), the first to stream and the first with subagents: the engine gained `runs/stopSubagent`, `RunContext.spent`, a short hold (`holding`) and a cancelled outcome. Its review found the Stop All button hidden for the whole of a run, which every test missed by calling the handler from code: **a test of a control clicks the control, in a window, and checks it is mapped and sensitive.**
+
+After the fourth type (WP-33, 2026-11-29), the first with turns, pauses, steering and the timeline: the engine gained a kind's reading of its own run and of a run it refers to, `continues`, and the rule that usage is a stretch's own. Its review found that quitting hung until the conversation finished and that a crash or a quit ended a conversation for good where it had been resumable: **what the engine's rules make final, the type keeps resumable by a new run that reads the old one, and every way a run can end (quit, close, crash, stop, fail) is tried through the window before the package is done.** The builder added steering to both models, which the old view did not have; it was kept.
+
+After the chat run kind (WP-34, 2026-11-29), built headless with the view left on its old path: two reviews and three rounds. The first build agreed with itself and not with the old chat at the edges (a turn that never reached its host stayed in the context; saved tool results were lost on a cancel; the context was rebuilt by folding every earlier run, 840 ms at 300 turns against 30 ms after). **For a type whose old path still stands, one test drives the old controller and the new kind through the same turns and compares what the provider is given;** `test_chat_run.ParityTests` is the model. **A review of a fix round reads the shared stack hardest,** since every moved type runs on it. Regenerate and edit-and-resend are not features of the chat before the move: the kind honours `supersedes`, and no view offers them.
+
 Left open, for the packages named:
 
 - **A rejected run's message** is in `run_changes` and nowhere a view reads, so a reopened session cannot show what a refused run asked. WP-36.
 - **Old sessions of a moved kind** are hidden, not deleted, until WP-40.
 - **The `decide` tool's `criteria`** is mapped to the form's instructions by a function in `decision_run.py`; conductor.md's schema and the form's question shape differ. The Conductor package.
+- **Token probabilities are shown when an answer ends** in comparison: since WP-34 a content piece may carry them (see the specification), and chat does; comparison's view may be moved to it.
+- **A stop asked before a column's last chunk is read** may lose that chunk's token counts; no test pins it.
+- **Reopening a comparison session saves a default draft for it** once its target pickers settle; it looks older than the move. WP-36.
+- **`conductor.md` has no `compare` tool;** `comparison.request_from_arguments` takes the record's own shape. The Conductor package.
+- **The derived `messages` rows do not carry a message's status,** so a failed attempt or a cut turn is told from a good one only in the log. WP-34 needed no column: the chat kind reads each run's state and closing event beside the rows (`context_details`). WP-36 decides whether export or search needs one.
+- **A pause clicked in the last instant of a turn** is asked of the engine by a worker; if the turn ends first, one more turn runs after the label said it was pausing. **A steer that arrives as a stretch closes** is dropped (it stays in the task's history).
+- **A conversation's sessions are stored as kind `conversation`** and shown as `model_conversation` through a mapping in `history.py` and `storage.py`. WP-36 gives the type one name.
+- **WP-35, from the chat kind:** give a draft back to the composer when a turn never reached its host (the draft is consumed when the run starts; `chat_run.turn_of` has the prompt and attachments); draw the search question with Adjust Sources; keep tool results saved one at a time in the session's draft and send them with `cancel_rest` on Cancel; read the context estimate, omitted images, stopped figures and an incomplete tool round from the reply's end; restore the panel from `editor` (pasted tools and schema text that match what is sent are rebuilt, so their spacing is lost). A reply stopped or failed before any output has no message to draw.
+- **The single-response tab (`generate`) is not in the plan.** It runs on `ChatController`/`GenerationStrategy`/`RequestRunner`, so the old path cannot go while it does. Proposed for WP-35: a small `generate` kind of one stretch (no history, tools or knowledge), and `ComposerInput`, `ModelLimits`, `METRIC_KEYS`, `ViewRequests` moved out of the old modules. The user has been told.
+- **Whether a long answer's full token-probability list is stored on the message end** or as an artifact named there (about 2 to 3.6 MB for 2,000 tokens with twenty alternatives). WP-35.
+- **Comparison and the conversation do not gather pieces** (`batch=`); their gated tests depend on one event a chunk.
 - **The whole suite takes about six minutes** on this machine, a sixth of it the timeline waiting on Broadway's frames.
 
 ### Stage 4. Closing step 1
