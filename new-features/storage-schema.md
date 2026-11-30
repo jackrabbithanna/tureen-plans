@@ -587,6 +587,8 @@ One migration, the next schema version after today's 16. It is the one the major
 
 `hosts`, the knowledge and collection tables and the vector tables are not touched. Keys stay in the keyring.
 
+**As built on 2026-11-29 (WP-40), version 19.** Versions 17 and 18 had already made the new tables, so version 19 only drops: `message_images`, `decision_runs`, `image_runs`, `model_conversation_attempts`, `model_conversation_runs`, `comparison_targets`, `draft_images`, `legacy_drafts`, `legacy_messages`, `legacy_title_search`, `legacy_message_search` and `chats`, with their indexes and triggers, in the migration's one transaction with the version. The backup is `<database>.pre-v19-<time>.bak`. Afterwards `VACUUM` and a WAL checkpoint (without it the file does not shrink), then the artifacts folder; a failure of either is logged and the upgrade stands. No old store kept image files outside the database. The same migration renames drafts of mode `model_conversation`, written by development builds, to `conversation`. It also creates `removed_sessions_notice(backup_path TEXT)` and, for a database that existed before, inserts the backup's path there in the same transaction; the row is deleted when the user closes the first-start warning (WP-41).
+
 Decided on 2026-11-27:
 
 - **The backup is kept, and the warning says so.** It is the upgrade's safety net, and it holds the old sessions. The warning names the file and where it is, so that someone who wants an old conversation back by hand can find it, and someone who wants the old data gone can remove it.

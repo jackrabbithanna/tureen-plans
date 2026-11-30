@@ -254,6 +254,8 @@ The overview adopts descriptors: each setting declared as data (type, default, l
 - Do descriptors carry the validation, so the store refuses a bad value from any frontend?
 - Are labels and help translated strings? Then each new setting needs its translations in every catalogue, as any other string does.
 
+**As built on 2026-11-29 (WP-42).** `Descriptor` gained `group` (a `Group` on a `Page`, plain data with translated titles), `shown` (false unless said: declaring a setting never puts a control in Preferences) and `choice_labels`. One builder (`widgets/setting_rows.SettingRow`) makes the row: a switch and a choice write at once, a number 500 ms after the last change or as the dialog closes, a text or a nullable number on apply or Enter (empty is None). A refusal, the row's or the store's, shows on the row and leaves the stored value. A reset button shows only while the global layer holds a value (`SettingsDatabase.resolve_global`: layers 1 to 3). The dialog follows the store's changes while open. Values kept as columns (the default host) have rows of their own beside the built ones (`preferences.COLUMN_ROWS`). Writes go through the storage writer (`storage.set_setting`, `clear_setting`).
+
 ### SS5. Versions and migration
 
 Decided on 2026-11-27: **values are kept simple, and the schema's migrations rewrite them.** A value is a scalar or a flat list wherever possible; anything richer has a table of its own. No version inside a value.
@@ -338,3 +340,5 @@ All four of this list's questions were answered on 2026-11-27: descriptors (SS4)
 - [Storage schema](../storage-schema.md#settings): the `settings` table.
 - [Containment and the Flatpak](containment-and-flatpak.md): what the sandbox keeps read-only.
 - [MCP: SDK or own code](mcp-sdk-or-own-code.md): the server list's import and export.
+
+**As built on 2026-11-29 (WP-43).** Schema `io.github.jackrabbithanna.Tureen` with `window-width` (1000), `window-height` (800), `window-maximized` (false) and `sidebar-shown` (true), in `data/`, compiled by Meson. **The sidebar's width is not stored:** the sidebar is an `Adw.OverlaySplitView`, which the user cannot resize; its width is a quarter of the window's, kept between 220 and 300, so the window's size brings it back. A key can be added without a migration if the sidebar is made resizable. "Shown" is one value for the three sections and is the user's choice only while the window is wide; a narrow window hiding the sidebar is not saved. Without the schema installed the window opens at its defaults and saves nothing (`window_state.window_settings`). The test runner uses the memory backend, points `GSETTINGS_SCHEMA_DIR` at the build's `data` and resets the keys after each test.
