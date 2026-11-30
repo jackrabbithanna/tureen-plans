@@ -462,6 +462,24 @@ Not emitted: `STATE_SNAPSHOT` and `STATE_DELTA` (Tureen has no shared state betw
 - **Starting a chat from a tool's arguments** follows `generate_text` in [conductor.md](conductor.md). The Conductor's package still has to return `structured` for a `schema` and to replace `{{handle}}` in a prompt.
 - **Walk-throughs 1 and 2 as built:** the reply's end carries the figures, status, metrics, context estimate and probabilities; the first stretch of a tool turn ends with its own usage; a reply that is only tool calls has an empty text message as their parent; a call's id is the engine's and the host's own id is kept in the call's metadata and sent back with the result.
 
+**Settled on 2026-11-29, when the chat view moved to the timeline (WP-35).**
+
+- **The single-response tab is a run kind, `generate`** (`generate_run.py`): one stretch, no history, tools or knowledge; its record has `editor`. Its session lives while its tab is open: the tab deletes it on close and when a quit is certain, and start-up deletes one a crash left (`Runtime.delete_single_responses`, never one with a working run). Such sessions are listed, searched, pinned and exported nowhere; their drafts are in the run store's `drafts` with no session.
+- **A record's target may carry the host's name and address as sent** (`hostName`, `hostUrl`, optional). The chat and single-response views show them, so a reply keeps them through a rename or a removal. Comparison and the conversation do not record them yet.
+- **A stretch's closing figures may be given as a function** (`spend(metadata=callable)`), had as the stretch closes; one that raises is logged and dropped. Chat and `generate` give `asked`, `elapsedSeconds` (since the host was asked) and `historyImagesOmitted`, so a reply stopped or failed before any text is drawn from its stretch's end.
+- **A chat's `editor` keeps the panel as written:** sources switched off with their query, and the tools and schema texts exactly, dropped only when the editor is over its bound (this corrects the WP-34 note that their spacing is lost).
+- **A turn its host never saw is given back once.** The view puts the prompt and images before what is typed, marks the run in the session's draft (`given_back`), and does the same when the chat is next opened after a close, a quit or a crash during the search. A run the engine refused consumed no draft and gives nothing back.
+- **Continue after a tool round sends with the run's own record,** whatever the panel holds; the round's view names the model. Saved results are kept in the draft under their task and dropped when the round is no longer waiting.
+- **An answer names the generation the view read** (`ifGenerationMatch`); a mismatch leaves the round or the question answerable.
+- **The reader tells whether a run holds a message open** (`RunReader.holds_open`), and a follower may start on a run already under way (`Follower.start`). **A closed timeline follows nothing** until it is opened again; `show_row(focus=True)` focuses a search hit.
+- **Walk-throughs 1 and 2 as shown:** thinking is a row of its own; the failed-search question is a card; a cancelled round shows only its status; pages of an old chat arrive by themselves.
+
+**Settled on 2026-11-29, when history moved to the run store (WP-36).**
+
+- **The sidebar's questions are one function each** over the run store, taking plain arguments and giving plain data, ready to sit behind `sessions/overview`, `sessions/list`, `sessions/search` and `drafts/list`. **Title completions have no call yet:** either the overview returns them or a call is added.
+- **Deleting every session takes its list in the writer's order:** the sessions there were when it was asked, not one written after. `sessions/deleteAll` must keep that.
+- **A single response's session is never listed, found, pinned, cleared or exported.**
+
 **Settled on 2026-11-28, when the reader was built (WP-23).**
 
 - **The reader is AG-UI's tolerant reader.** It enforces AG-UI's order rules and field values; the tighter rules Tureen's writer keeps (a `RUN_STARTED` always with `input`, an outcome always present) are the writer's, and a reader does not refuse a stream for them. An absent outcome reads as success.
