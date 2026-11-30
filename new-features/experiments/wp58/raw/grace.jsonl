@@ -1,0 +1,18 @@
+{"phase": "grace", "case": "grace 30 s, idle", "rep": 0, "exit_after_client_exit_s": 30.09540750400629, "exit_after_answer_s": 30.178125475998968, "code": 0}
+{"phase": "grace", "case": "grace 30 s, idle", "rep": 1, "exit_after_client_exit_s": 30.073668299941346, "exit_after_answer_s": 30.15789707796648, "code": 0}
+{"phase": "grace", "case": "grace 30 s, idle", "rep": 2, "exit_after_client_exit_s": 30.073101462912746, "exit_after_answer_s": 30.15550056193024, "code": 0}
+{"phase": "grace", "case": "grace 30 s, idle", "rep": 3, "exit_after_client_exit_s": 30.073765392997302, "exit_after_answer_s": 30.15643136401195, "code": 0}
+{"phase": "grace", "case": "grace 30 s, idle", "rep": 4, "exit_after_client_exit_s": 30.073734967038035, "exit_after_answer_s": 30.15677936701104, "code": 0}
+{"phase": "grace", "case": "SIGTERM, idle, one client", "rep": 0, "exit_s": 0.1153601020341739, "stopped": {"how": "exited", "code": 0, "exited": 611415.796624455}}
+{"phase": "grace", "case": "SIGTERM, a run working", "rep": 0, "exit_s": 0.14782584097702056, "stopped": {"how": "exited", "code": 0, "exited": 611419.449051896}}
+{"phase": "grace", "case": "SIGTERM, idle, one client", "rep": 1, "exit_s": 0.11616332898847759, "stopped": {"how": "exited", "code": 0, "exited": 611420.022150785}}
+{"phase": "grace", "case": "SIGTERM, a run working", "rep": 1, "exit_s": 0.15081273205578327, "stopped": {"how": "exited", "code": 0, "exited": 611423.655510875}}
+{"phase": "grace", "case": "SIGTERM, idle, one client", "rep": 2, "exit_s": 0.12934041896369308, "stopped": {"how": "exited", "code": 0, "exited": 611424.241161386}}
+{"phase": "grace", "case": "SIGTERM, a run working", "rep": 2, "exit_s": 0.14944768499117345, "stopped": {"how": "exited", "code": 0, "exited": 611427.874764625}}
+{"phase": "grace", "case": "SIGTERM, idle, one client", "rep": 3, "exit_s": 0.1181893979664892, "stopped": {"how": "exited", "code": 0, "exited": 611428.45017203}}
+{"phase": "grace", "case": "SIGTERM, a run working", "rep": 3, "exit_s": 0.15192814695183188, "stopped": {"how": "exited", "code": 0, "exited": 611432.09705136}}
+{"phase": "grace", "case": "SIGTERM, idle, one client", "rep": 4, "exit_s": 0.1153999159578234, "stopped": {"how": "exited", "code": 0, "exited": 611432.669123427}}
+{"phase": "grace", "case": "SIGTERM, a run working", "rep": 4, "exit_s": 0.1539037530310452, "stopped": {"how": "exited", "code": 0, "exited": 611436.307391179}}
+{"phase": "grace", "case": "last client left while a run worked", "rep": 0, "exit_after_leaving_s": 4.1533952640602365, "exit_after_last_piece_s": 0.16787747805938125, "stopped": {"how": "exited", "code": 0, "exited": 611441.942253749}}
+{"phase": "grace", "case": "last client left while a run worked", "rep": 1, "exit_after_leaving_s": 4.14715214795433, "exit_after_last_piece_s": 0.16164145397488028, "stopped": {"how": "exited", "code": 0, "exited": 611447.570955592}}
+{"phase": "grace", "case": "last client left while a run worked", "rep": 2, "exit_after_leaving_s": 4.1555983170401305, "exit_after_last_piece_s": 0.17008041904773563, "stopped": {"how": "exited", "code": 0, "exited": 611453.208665644}}

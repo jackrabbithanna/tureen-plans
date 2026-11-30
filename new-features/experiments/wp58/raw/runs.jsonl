@@ -1,0 +1,11 @@
+{"phase": "setup", "reps": 10, "began": 1796067550.902675, "ended": 1796067613.7335408, "left": []}
+{"phase": "cold", "reps": 10, "began": 1796067622.373931, "ended": 1796067666.4691973, "left": []}
+{"phase": "warm", "reps": 10, "began": 1796067669.66902, "ended": 1796067681.496859, "left": []}
+{"phase": "window", "reps": 10, "began": 1796067828.4306784, "ended": 1796067874.4003048, "left": []}
+{"phase": "calls", "reps": 10, "began": 1796067876.943569, "ended": 1796067891.5760117, "left": []}
+{"phase": "memory", "reps": 3, "began": 1796067894.7492795, "ended": 1796067946.554767, "left": []}
+{"phase": "grace", "reps": 5, "began": 1796067950.6968079, "ended": 1796068143.6663654, "left": []}
+{"phase": "takeover", "reps": 5, "began": 1796068147.3523853, "ended": 1796068164.793056, "left": []}
+{"phase": "probe", "reps": 10, "began": 1796068169.1178186, "ended": 1796068235.8820403, "left": []}
+{"phase": "session", "reps": 5, "began": 1796068239.8835356, "ended": 1796068734.6586719, "left": []}
+{"phase": "clean", "reps": 10, "began": 1796068952.2951903, "ended": 1796068952.3844426, "left": []}

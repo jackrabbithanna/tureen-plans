@@ -105,3 +105,5 @@ Shorthand: **M** met, **MX** met with an exception, **N** not met. `checklist` m
 - **Malformed records** are already tested per type (`test_*_run.py` … `refused_when_malformed`, and chat's at `tests/test_chat_run.py:189`). The checklist's test overlaps those for five kinds. It is kept because it is generic, so a new kind gets it automatically, and because `generate` has no other.
 
 **Decided on 2026-11-29 (the user):** point 8 does not apply to single response. It is Ollama's own endpoint, which no other provider has, so it stays a tab's kind and `generate_text` makes a chat turn. The entry stays in `EXCEPTIONS`, worded so.
+
+**Closed on 2026-11-30 (WP-53):** chat's and single response's point 3. The context estimate is the call `sessions/context`, and no view reads the store for sessions, drafts or artifacts.

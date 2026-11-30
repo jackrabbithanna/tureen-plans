@@ -1,0 +1,22 @@
+{
+  "session": "1f5764ad-dced-49fb-a28e-f82f21d00316",
+  "turns": 500,
+  "reply_and_thinking_tokens": 145560,
+  "session_events": 2500,
+  "session_event_bytes": 2133740,
+  "all_events": 2500,
+  "sessions": 10001,
+  "documents": 10000,
+  "drafts": 1000,
+  "vectors": 50000,
+  "db_path": "tureen.db",
+  "db_bytes": 29290496,
+  "files": {
+    "engine.lock": 0,
+    "tureen.db": 29290496
+  },
+  "build_s": 58.04109340603463,
+  "rows_s": 1.09395518200472,
+  "turns_s": 53.17137412703596,
+  "vectors_s": 3.585302836028859
+}

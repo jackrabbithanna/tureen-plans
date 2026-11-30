@@ -142,6 +142,37 @@ A refused call gets a JSON-RPC error of Tureen's own, **proposed** as `-32050`, 
 
 This is a guard against the obvious and the accidental, not a boundary. A command that runs uncontained has the user's rights and has other ways to the same ends; where commands are contained they cannot reach the socket at all. D14 also found the mark does nothing in the Flatpak for a host command, which the daemon sees exactly as it sees a window. So from the Flatpak host commands are always contained (decided on 2026-11-27).
 
+### As built on 2026-11-30 (WP-50)
+
+The transport is `src/engine/`: `wire.py` (framing), `peer.py` (who is at the other end), `server.py` (the listener and the table of methods), `calls.py` (the engine's calls, `initialize`, the Agent Card), `connection.py` (the client half). What the building settled, where the text above was silent:
+
+| Matter | As built |
+| --- | --- |
+| Lines | The daemon reads lines of up to 16 MiB and writes up to 256 MiB, which is what a client reads. U+0085, U+2028 and U+2029 are escaped as well as the newline. A line that is not JSON gets -32700, a batch or a non-object -32600, both with a null id, and the connection goes on; a line over the limit is answered and the connection closed. An id is a string or a whole number. |
+| Before `initialize` | Any request gets -32600 and the connection goes on; a second `initialize` gets -32600. A connection that has not sent it in 10 s is closed. |
+| Versions | Checked before anything else in `initialize`. Another `protocolVersion`, another major or an unreadable `A2A-Version` or `agUiProtocolVersion`: -32009, with the daemon's versions in `data`. A missing `A2A-Version` is 0.3, as A2A says, and refused. A client that does not list `EXT` in `A2A-Extensions` gets -32008. |
+| `clientInfo.kind` | Chooses the profile: `window`, `notification` and `search` start from `tab`, `command` from `cli`, `mcp` from `mcp`. Another kind is -32602. |
+| `SendMessage` | Its result is A2A's `SendMessageResponse`, `{"task": …}`; the in-process call returns the task itself. That is the one difference between the two forms. |
+| A stream's end | The response is `{"reason": …}`. `finished`, `unsubscribed` (after a cancel, which is answered) and `deleted` are a clean end. `stopped`, `error` and `unclosed` are an interruption, which the client half reports apart from both an end and a truncation. |
+| Falling behind | Each connection has 8 MiB of outgoing lines. A reader for whom room does not come in 10 s, or whose socket takes nothing for 10 s, is closed with no response; so is one the engine drops at 2000 waiting items, and one for whom an item cannot be written. It joins again by number. |
+| Limits | 128 connections, 32 calls in flight and 256 open streams on each. |
+| Marking | Unreadable means marked: a `/proc` entry that cannot be read, a pidfd that cannot be had or no longer names the peer, or two walks that disagree. A peer of another user is closed. The subreaper is set by the daemon (WP-51), not by the server. |
+| The table | Each method states `read`, `write` or `window` (refused to a marked connection and to a kind other than `window`; none uses it yet), or it cannot be made. Later calls are added to the table and touch no transport code. |
+| Not built | `artifacts/read`, `artifacts/write`, `GetTask` with `currentGeneration`: the engine has none of them. `events/read` has no page size, and a run in `sessions/read` comes whole: an answer over 256 MiB is an internal error. A2A 1.1's shape for an error's `data` (the engine's is `{path}`). `SubscribeToTask` on a finished task sends the task and ends, where A2A says `UnsupportedOperationError`. |
+
+### As built on 2026-11-30 (WP-52): the client
+
+`src/engine/client.py`: `EngineClient` has the engine's fifteen calls with the same arguments, results and refusals, over a connection; `client.attached()` gets one through `attach()`. What it added to the binding:
+
+| Matter | As built |
+| --- | --- |
+| A stream is open | Once a stream's request is taken the daemon sends `notifications/stream/opened` with `{"requestId": …, "replayed": n}`: `n` items come first from the log, ahead of any live item. A refusal comes as the response instead. So a client's `subscribe` refuses as the engine's does, from the call. |
+| A reader's bound | A client holds at most 2000 live items for a subscription and then closes it `slow` and cancels its stream; the replay is not counted, as in the engine. |
+| `lost` | A reason only a client gives: the connection went. Every subscription and listener closes `lost`, a waiting call raises `ConnectionClosed`, and a follower shows the run as truncated. There is no reconnection: `on_lost` is the seam (WP-56, WP-57). |
+| Deadlines | `CancelTask` 60 s, `sessions/delete` 35 s, every other call and the opening of a stream 30 s. Past it the call raises `CallTimedOut`; the daemon may still have done it, and the late answer is dropped. |
+| What a client lacks | Starting and stopping the engine, `idle`, the kinds, the stores, `round_trip`: listed in `client.NOT_MIRRORED`, and a test fails when `Engine` gains a member that is neither mirrored nor listed. |
+| The proof | The engine's tests, the reader's and the six kinds' run tests each run twice, in process and through the client over a socket (`tests/engine_modes.py`). Seven engine tests do not apply over the socket and are listed in `test_engine.EXCLUDED` with why. |
+
 ## The outside view: a run as an A2A task
 
 ### Operations
@@ -647,6 +678,69 @@ Conventions, after **MCP**:
 ### The calls, written out
 
 **Written on 2026-11-28, in one pass, as decided that day. A draft to be reviewed: everything here is Tureen's and proposed.** It was made by listing every method of the core that a view module calls today (about 85, found by a search of the source, in `storage`, `storage.library`, `knowledge`, `services` and `providers`) and giving each a call. Five calls already exist in `src/engine/engine.py` and are marked **built**; their parameters are as built.
+
+#### As built on 2026-11-30 (WP-53): sessions, drafts, artifacts
+
+The tables below for Sessions, Drafts and Artifacts are the draft of 2026-11-28; this is what was built, in `src/engine/sessions.py`, `drafts.py`, `artifacts.py`, with a JSON Schema for each call's parameters and result in `src/engine/own.py` (`DEFS`). The window's sidebar and every tab use these and nothing of the stores (`tests/window_modes.py`: the `…NoDatabase` twins).
+
+| Call | Class | Parameters → result |
+| --- | --- | --- |
+| `sessions/get` | Read | `contextId` → the session in lowerCamelCase (`contextId`, `isPinned`, `createdAt`…), or null |
+| `sessions/overview` | Read | `query?`, `kinds?`, `modes?`, `expanded?` → `sections` (each `name`, `items`, `more`) and `suggestions` |
+| `sessions/list` | Read | `kinds?`, `pinned?`, `origin?`, `cursor?`, `limit` (100 at most) → `sessions`, `nextCursor?` |
+| `sessions/search` | Read | `query`, `contextId?`, `cursor?`, `limit` → `hits`, `nextCursor?` |
+| `sessions/context` | Read | `contextId` → `messages`: what a chat would send, for the context estimate. **New.** |
+| `sessions/export` | **Write** | `contextId`, `format` → `artifactId`, `mediaType`, `size`. Write, not Read as drafted: it stores a text. The text keeps its images inline, so a file is byte for byte what it was. It is removed when read to its end, after 5 minutes, at stop, or with its session. |
+| `sessions/update` | Write | `contextId` and one of `title`, `isPinned`, `settings` → the session |
+| `sessions/deleteAll` | Window | `kinds?`, `until?` (a time) → `deleted`. Sessions made at or before `until`: the window sends the moment the user confirmed. Each session's working runs get their own time to stop. The client waits 120 s; a history too large for that would need a job (not built). |
+| `drafts/list` | Read | `modes?`, `query?`, `cursor?`, `limit` → `drafts`, `nextCursor?` |
+| `drafts/get` | Read | `id` → the draft, its attachments as `artifactId` and `mediaType`, or null |
+| `drafts/save` | Write | `draft` (with its `revision` inside, and attachments by `artifactId`) → `id`, `revision`. An older revision than the stored one is refused. An untaken artifact held by another draft is refused. |
+| `drafts/delete` | Write | `id`, `expectedRevision?` → `deleted` |
+| `artifacts/read` | Read | `artifactId`, `offset?`, `length?` (8 MiB at most; a client reads 4 MiB pieces) → `mediaType`, `size`, `sha256`, `offset`, `data` |
+| `artifacts/write` | Write | First `mediaType`, `data`, `contextId?` or `draftId?`, `more?`; then `uploadId`, `data`, `more?` → `uploadId` and `size`, or at the end `artifactId`, `url`, `mediaType`, `size`, `sha256`. 64 MiB at most, 16 uploads at once; an abandoned one is swept by a timer and when its connection closes. The same bytes already held by that draft or session are not stored twice. |
+| `events/read` | Read | gains `limit`; a short page is the last, and the next is asked with `after` |
+
+- **Notices.** `notifications/sessions/list_changed` carries `{contextIds: […]}` after an update, a delete or a deleteAll (one notice for all it deleted). `notifications/tasks/list_changed` carries `{contextId, taskId}`. A `SendMessage` that makes a session sends both. Drafts and artifacts announce nothing. The window does not listen to the sessions notice yet (WP-56).
+- **Errors:** `SessionNotFoundError` -32051, `DraftConflictError` -32052 (with `data.revision`), `ArtifactNotFoundError` -32053, `ArtifactMissingError` -32054, `ArtifactDamagedError` -32055, `UploadNotFoundError` -32056.
+- **Drafts in the window** are saved by a thread of each tab's own, in order. A save that fails keeps the draft unsaved, shows "Changes could not be saved" and holds the quit, as the writer did.
+
+
+#### As built on 2026-11-30 (WP-54): hosts, models, jobs, settings
+
+- **Hosts:** `hosts/list` (Read) → `{hosts, keyring, types}`; `hosts/get` (Read); `hosts/test` (Read; a saved `{id}` or an unsaved `{url, provider, apiKey?}`, which stores nothing) → `{ok, message?, error?}`; `hosts/add`, `hosts/update`, `hosts/delete`, `hosts/address` (Window). A Host is `{id, name, shortName, provider, url, urlHasCredentials, isDefault, paid, hasKey, keyForSessionOnly}`. `url` leaves out a user and password; `hosts/address {id}` gives the address whole. Notice `notifications/hosts/list_changed {hostIds}`.
+- **Keys:** `apiKey` goes in with `hosts/add`, `hosts/update` or `hosts/test` and comes out in nothing: no answer, error, notice, job or log. A key for the session only is kept in the engine's memory. A keyring that refuses leaves the host as it was.
+- **Models:** `models/list {hostId, kind, refresh?}`, `models/get`, `models/running` (Read); `models/unload`, `models/pull` (Write); `models/delete` (Window). `models/get` gives `busy`, `unloading`, `usedBy`. Unload and delete reserve the model by server (type and address) inside the call and are refused with `ModelBusy` when it is in use. Notice `notifications/models/list_changed {hostId}`, sent after a pull's job has ended.
+- **Jobs:** `models/pull` answers `{jobId}` at once. `jobs/list`, `jobs/get` (Read), `jobs/cancel` (Write); `notifications/jobs/progress` (at most ten a second, always on a new status) and `notifications/jobs/list_changed`. States `queued`, `working`, `completed`, `failed`, `canceled`. Two pulls at a time; a second pull of the same model on the same host is the same job; the last 100 ended jobs are kept; a job at work keeps the daemon.
+- **Settings:** `settings/get {keys?, profile?}` (Read) → `{values: {key: {value, layer}}}`; `settings/set`, `settings/clear` (Window); `notifications/settings/changed {keys}`.
+- **Time:** a call to a host waits at most 20 s for its server's lane and then has 20 s of its own (`HostTimedOut`); unload and delete 60 s; an embedding list 120 s over all, each request within 20 s. The client's limits are above these (50, 90, 130 s; 120 s where the keyring may ask to be unlocked).
+- **Errors:** -32057 HostNotFound, -32058 HostError, -32059 HostTimedOut, -32060 CredentialRefused, -32061 ModelBusy, -32062 JobNotFound, -32063 SettingRefused.
+- **What a Read-class client can cause to be sent:** a saved key to its own host's saved address (`hosts/test {id}`, the model reads), and a request with no key to an address it names (`hosts/test {url, provider}`).
+
+#### As built on 2026-11-30 (WP-55): knowledge
+
+- **Collections:** `collections/list`, `get`, `check`, `search`, `cancelSearch` (Read); `create`, `update`, `build` (adds documents and prepares), `remove`, `delete` (Write). `create` and `build` answer `{jobId}`. `collections/list {documentId | indexId}` answers "the sources of".
+- **Documents:** `documents/list` (paged by cursor on created time and id), `get` (text in pieces of a million characters), `media`, `preview` (Read); `update`, `delete`, `extract`, `discard`, `import`, `saveWeb` (Write); `documents/fetch` (**Window**: it makes a request to an address the caller names).
+- **Indexes:** `indexes/list`, `chunks` (paged), `chunkIds`, `vector`, `check` (Read); `create`, `build`, `delete` (Write).
+- **Jobs:** index and collection builds, extraction, fetches and imports are jobs (`jobs/*`), limited to one embedding, one collection and two imports at a time. A job says what it is `about` (`collectionId`, `indexId`).
+- **Files and text:** a file crosses as an artifact upload (50 MiB at most) and `documents/extract` names it; a text over a million characters crosses the same way (`textArtifactId`). The artifact is removed once read.
+- **Previews:** what was fetched or extracted waits in the engine until it is added or skipped. A preview is its connection's alone: another gets NotFound. 64 at most, 16 for a connection that is not the window, with room for 16 kept for the window; 400 MiB held in all, text counted; let go after 6 hours, when its job is cancelled, and when its connection closes.
+- **Search:** `collections/search` and `indexes/check` take a `searchId` and are ended by `collections/cancelSearch` or when their connection closes; they wait in a lane of their own for the host, 120 s at most.
+- **Web import:** `web_import`'s rules hold inside the call (http and https, no user or password, each redirect checked, 50 MiB counted while it downloads, 60 s). There is no check against private addresses, as before.
+- **Notice:** `notifications/collections/list_changed`, after every write to the library and when a model is deleted.
+- **Errors:** -32064 KnowledgeNotFound, -32065 KnowledgeBusy, -32066 KnowledgeRefused (the library's own message).
+
+#### As built on 2026-11-30 (WP-56): the window's upkeep
+
+- `notices/get` (Window) → what a window must be told: `removedSessions` until settled, `upgraded {backupPath}` until a window has shown it, `storageFailed {message}` while the store holds writes it could not make. `notices/settle {notice}` (Window).
+- `storage/retry` (Window) tries the held writes again, waits up to 10 s and answers `{retried, written, message?}`. `notifications/storage/failed {message}` goes to connections that may write, not to marked ones.
+- A client chooses the `contextId` of a new session and each `messageId`; the engine refuses a `messageId` used before, so a send whose answer was lost cannot become two turns.
+- A window is counted by the daemon only once `initialize` is accepted and its version is the daemon's.
+
+#### As built on 2026-11-30 (WP-57): the take-over
+
+- `daemon/exit {version, reason}` (Window) → `{exiting, version, working}`; refused with -32004 `{reason: notLater, version}` to a version that is not later. `notifications/daemon/exiting {reason, version}` goes to every connection before they are closed. Both are fixed for every later release; fields a daemon does not know are passed over.
+- What a take-over writes for a run in progress: `RUN_ERROR` with code `interrupted` and the task failed, the reason in the message. A run waiting for an answer is not touched.
 
 #### Who may call what
 

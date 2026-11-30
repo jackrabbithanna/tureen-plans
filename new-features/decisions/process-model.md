@@ -129,6 +129,21 @@ The first analysis asked whether a caller of `RequestApproval` could be trusted,
 | In the Flatpak | [D10](../experiments/d10/results.md): the socket and lock work across instances, and the instance that holds the daemon stays alive while it runs. Not measured: `flatpak kill`, an update of the app while the daemon runs, logout, and whether GNOME's background-apps list shows an instance kept alive only by the daemon. |
 | Output of a started daemon | A client must never wait for end of file on a pipe the daemon, or its sandbox, may hold. D8 and D10 were both caught by this. |
 
+**As built on 2026-11-30 (WP-51).** `src/daemon.py`, with `engine/attach.py` (the client's side), `engine/lock.py` and `engine/reaper.py`.
+
+| Matter | As built |
+| --- | --- |
+| Files | `tureen.sock` and `tureen.lock` in the runtime folder (`$XDG_RUNTIME_DIR/tureen/`, or `app/$FLATPAK_ID/` in the Flatpak); `engine.lock` and `daemon.log` in the data folder. With no `XDG_RUNTIME_DIR` the daemon refuses: there is no fallback (the user's choice stands from the brief; a session-less command is step 3's). |
+| Two locks (PM5's proposal, built) | The daemon holds the lock beside the socket and then the data folder's. The window's own engine takes the data folder's lock as well, until WP-56: a window and a daemon on one folder refuse each other. The files are never deleted. |
+| Exit codes | 0 stopped; 1 failed; 2 usage; 3 no runtime folder; 4 another daemon holds the lock; 5 another engine holds the data folder; 6 something else listens on the socket. |
+| A client attaching (`attach`) | Connects, or waits while the lock is held, or starts the daemon when the connect failed for want of a listener and the lock is free: detached, its own session, nothing inherited, never read from. It waits 30 s for a daemon nobody is starting and up to 10 minutes while the lock is held (a migration). The daemon states the identity of its data folder in `initialize` (`dataFolder`), and a client of another folder refuses it. A daemon about to exit refuses `initialize` with -32004 and `{"reason": "stopping"}`, and the client tries again. |
+| Its life | Clients are counted from `initialize`; a marked connection is not one. With none: runs in progress are finished and it exits at once; otherwise it exits after the grace (30 s, `--grace`). A run that waits for an answer does not keep it: the run stays stored as waiting and the next daemon has it. The notice for each run finished alone is a seam (`finished_alone`), not built. |
+| Stopping | On SIGTERM or SIGINT, or its own decision: no new client, the engine stopped (working runs closed as cancelled, the engine's rule), the socket removed, the stores closed, the locks released; a watchdog ends it after 30 s. A daemon killed leaves its working runs to be closed as interrupted by the next. |
+| Hardening | Not dumpable from its first statement (`TUREEN_DAEMON_DUMPABLE=1` for development). Its own files are made private by explicit modes; the process umask is left. It sends no signal to anything. |
+| Children | It adopts orphans and reaps them by exact number. Code that starts a process uses `reaper.spawn` and `reaper.wait`, and a test fails for any other spawn in `src/` but the daemon's start in `attach`. |
+| Logging | The journal when stderr is the journal; otherwise `daemon.log`, 2 MiB and two kept, mode 600, opened only once both locks are held. |
+| systemd | The units are installed for a native prefix and enabled by nothing. A handed socket is used when `LISTEN_PID` is this process and it is the listening socket at the expected path; it is never shut down or unlinked. The lock rule with systemd: the daemon still takes both locks; a daemon not handed the socket refuses (6) when anything listens there, told from `/proc/net/unix` without connecting. |
+
 ### PM8. The approval channel
 
 Unchanged by the decision, and now certain to matter: the daemon's socket is the approval channel, and it must be out of reach of the commands the agent runs.
@@ -274,3 +289,20 @@ Answered on 2026-11-27, and no longer open: C38 (marked by descent, read-only, m
 - [Containment and the Flatpak](containment-and-flatpak.md): PM8.
 - [Settings storage](settings-storage.md): the daemon is the one owner of settings.
 - [Re-architecture scope](re-architecture-scope.md): step 1 of the route is the re-architecture.
+
+### As built (WP-56, 2026-11-30): the window as a client
+
+- Quitting with runs at work asks "Quit While Runs Are Working?": Cancel, Stop and Quit, Quit (the default, which leaves them to the daemon). With only runs waiting for an answer it says they wait. Stop and Quit stops this window's runs alone, within 15 s.
+- A lost connection is said in a banner; the window attaches again (a few tries, then Retry), tabs follow their runs again by sequence, and a draft written meanwhile holds the quit until stored, or until the user chooses Quit Anyway, which says what is lost.
+- The daemon says what it does while it opens (`start-status.json`) and why it could not (`start-failure.json`), beside the data lock.
+- A daemon that holds writes it could not make does not count itself idle: it retries each minute and, with no client for ten minutes, exits and logs what was lost.
+- Not built: the notice for runs finished alone; the five minutes for an answer. (The take-over was built in WP-57, below.)
+
+### As built (WP-57, 2026-11-30): a later version takes over
+
+- A window that finds an earlier daemon calls `daemon/exit {version, reason: "update"}` (Window class). The daemon grants it only to a version later than its own, by numbers (`attach.compare_versions`); the same numbers with different labels order nothing and are refused with a message.
+- The daemon then takes no client, tells every connection `notifications/daemon/exiting {reason, version}`, closes its working and submitted runs as the restart rule does (`RUN_ERROR`, code `interrupted`, the task failed) with the message "Interrupted by the update to Tureen X", leaves runs waiting for an answer as they wait, lets its writes be made, lets go of its locks and exits with code 7, all within its 30 s for a stop. It writes the record itself, so the new daemon's sweep finds nothing.
+- The window waits up to 40 s for the connection to close, then attaches as usual (a new daemon starts) and says "Runs interrupted by the update: N". A daemon that stays is said and left: nothing is signalled.
+- A window of the earlier version still open says "Tureen was updated… Close Tureen and start it again" and does not attach again.
+- A daemon later than the window is never taken over: the same message.
+
