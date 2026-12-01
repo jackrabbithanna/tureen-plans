@@ -144,7 +144,7 @@ Tool calling and file edits were measured on five models from 3.7B to 27B, on Ol
 
 | Finding | For Tureen |
 | --- | --- |
-| One model sent a lone string where the schema wants an array, in 13 of its 14 invalid calls. | `tool_calling.py` wraps a lone value into a one-item list where the schema says `array`, before validating. Other repairs are added only when measured. |
+| One model sent a lone string where the schema wants an array, in 13 of its 14 invalid calls. | The tool layer wraps a lone value into a one-item list where the schema says `array`, before validating (corrected on 2026-11-30: built in `src/tools/registry.py`, not `tool_calling.py`, so the playground checks as before). Other repairs are added only when measured. |
 | With thinking on, one model left its final answer in the reasoning and the content empty. | A reply with reasoning, no content and no call is not an answer. The loop asks again once, then reports it. |
 | Thinking never helped tool calling much, cost one model 9 of 54, and on Ollama led to replies that ran to the output cap. | Thinking is off by default for the loop, and a switch per run. |
 | Ollama's parsers act on the model's text: an edit call dropped with no error (an empty reply after tokens were spent), and a request ended with an error because plain text contained the model's own `<tool_call>` tag. | An empty reply with output tokens counted is an error event that names the server, not an empty message. Nothing Tureen writes in a prompt uses a model's own tool markers. |

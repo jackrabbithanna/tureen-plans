@@ -223,12 +223,12 @@ Cut into packages on 2026-11-30. Each package's detail (what it builds, the plan
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-60](step-2.md#wp-60-tool-types-and-registry) | Tool types and registry: `src/tools/`, the five risk classes, tool sets, definitions in two shapes. | Tests for registering, sets, both shapes and argument checks. | M |
-| [WP-61](step-2.md#wp-61-rule-store-and-its-calls) | Rule store and its calls: schema 20 with a rule for a site, `rules/list`, `rules/delete`. | Store tests for each kind; the calls pass in process and over the socket. | M |
-| [WP-62](step-2.md#wp-62-the-policy-check) | The policy check: the order of the check as one function with no side effects. | A table test with a row for every step, class, profile and rule kind. | M |
-| [WP-63](step-2.md#wp-63-the-executor-without-asking) | The executor, without asking: the one function every tool call goes through. | Engine tests with test tools of every class. | L |
-| [WP-64](step-2.md#wp-64-asking) | Asking: approvals, each answer, rules written, limits, expiry. | Walk-through 7 passes with the real executor. | L |
-| [WP-65](step-2.md#wp-65-the-tool-run-kind-and-toolslist) | The `tool` run kind and `tools/list`. | A `tool` run of a test tool passes in process and over the socket. | M |
+| [WP-60](step-2.md#wp-60-tool-types-and-registry) | Tool types and registry: `src/tools/`, the five risk classes, tool sets, definitions in two shapes. | Tests for registering, sets, both shapes and argument checks.  **Done on 2026-11-30** (`08c5790`). | M |
+| [WP-61](step-2.md#wp-61-rule-store-and-its-calls) | Rule store and its calls: schema 20 with a rule for a site, `rules/list`, `rules/delete`. | Store tests for each kind; the calls pass in process and over the socket.  **Done on 2026-11-30** (`808fc19`). | M |
+| [WP-62](step-2.md#wp-62-the-policy-check) | The policy check: the order of the check as one function with no side effects. | A table test with a row for every step, class, profile and rule kind.  **Done on 2026-11-30** (`808fc19`). | M |
+| [WP-63](step-2.md#wp-63-the-executor-without-asking) | The executor, without asking: the one function every tool call goes through. | Engine tests with test tools of every class.  **Done on 2026-11-30** (`808fc19`). | L |
+| [WP-64](step-2.md#wp-64-asking) | Asking: approvals, each answer, rules written, limits, expiry. | Walk-through 7 passes with the real executor.  **Done on 2026-12-01** (`808fc19`). | L |
+| [WP-65](step-2.md#wp-65-the-tool-run-kind-and-toolslist) | The `tool` run kind and `tools/list`. | A `tool` run of a test tool passes in process and over the socket.  **Done on 2026-12-01** (`808fc19`). | M |
 | | **Stop and look:** one tool end to end, before the real tools are written. | | |
 | [WP-66](step-2.md#wp-66-artifacts-and-handles) | Artifacts and handles. | Tests for each handle form. | M |
 | [WP-67](step-2.md#wp-67-the-lookup-tools) | The lookup tools: `search_collection`, `list_models`, `view_image`. | Each passes as a `tool` run. | M |

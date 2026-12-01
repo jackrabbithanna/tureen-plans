@@ -110,6 +110,8 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the suite p
 
 **Out of scope.** Any real tool. The policy. Handles in arguments (WP-66).
 
+**Done on 2026-11-30** (`08c5790`). As built: `ToolContext` is as proposed; `risk()` returns the class alone; the repair of a lone value is in `src/tools/registry.py` (`check_arguments`), and `tool_calling.py` gained only `mismatch_words`, so the playground checks as before ([architecture](../architecture.md#small-local-models) names `tool_calling.py` for the repair; corrected here). `ToolSet.check_call` and `ToolRegistry.names(source)` were added for WP-63 and WP-65.
+
 **Done when.** Tests cover registering, a duplicate name refused, a set by names, an unknown name, both shapes, and argument checks with the wrapping rule. A test tool of each class lives in the tests' folder for the next packages.
 
 ### WP-61. Rule store and its calls
@@ -130,6 +132,8 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the suite p
 **Reuses.** The settings store's `subscribe` and `SettingsChange` for the notice. The pattern of `engine/settings.py` for a call.
 
 **Out of scope.** Anything that decides with the rules (WP-62). Rules for commands and for outside tools are stored and matched here, since the table has them, but nothing makes one before steps 6 and 7.
+
+**Done on 2026-11-30** (`808fc19`). As built: a new `src/rule_store.py`, not `settings_store.py`; a `site` rule names its `tool` as well as its `site` (the lead's choice: an answer for one tool's fetches does not cover another network tool); a rule matches a call's host and model exactly; a rule added again with the other effect changes the row; `rules/delete` of an id not there answers `deleted: false`; the notice is `notifications/settings/changed` with `rules`. Details in [the schema](../storage-schema.md#approval_rules) and [the protocol](../engine-protocol.md#proposed-on-2026-11-30-for-step-2).
 
 **Done when.** Store tests cover each kind, the `deny`, S19, removing a host removing its rules, and an upgrade from version 19 with rows in the table. Both calls pass in process and over the socket; a marked client and a client that is not a window are refused `rules/delete`.
 
@@ -158,6 +162,16 @@ The order is [the order of the check](../decisions/settings-storage.md#the-order
 
 **Out of scope.** Asking, counting, writing rules. Trust levels of outside servers: the function takes a place for one, unused.
 
+**Done on 2026-11-30** (`808fc19`). Settled and built:
+
+- `risk()` returns the class, or `Risk(risk_class, always_ask, site)`.
+- An always-ask call passes the fixed refusals, allowed models, a `deny` rule and the limits like any call, and is then asked whatever `approval.*` says, `never` included; no `allow` rule and no answer of the run lets it through; it is offered `allow_once` and `reject_once`.
+- Whether anybody can be asked is a fact handed in (`can_ask`); with nobody, the verdict is a refusal.
+- `once_per_run` is met by any allowing answer to a call of the same class in the run, from any tool, one given to an always-ask call included.
+- "For this run" covers the same tool with the same host and model, and the same site. An earlier "always" covers later calls through the rule it wrote, read live.
+- The limit on tool calls counts this call as one more: at 20, the 21st is over. The budget stops a call once more than the budget is spent, for a call of any class; an unknown spend does not stop one. `limits.max_turns` is not read here.
+- A setting the run does not carry falls back to the built-in default for the profile. `approval.remember` is not read: it is the card's first choice.
+
 **Done when.** One table test has a row for each step of the order, each class, each profile, each rule kind, `once_per_run` before and after an answer, the chat rule, and the always-ask mark. A test proves the function touches no store.
 
 ### WP-63. The executor, without asking
@@ -179,6 +193,18 @@ A refusal is a result. A tool that raises gives an error result and does not end
 **Reuses.** `RunContext.tool_call`, `tool_result`, `on_cancel`, `check`, `stopping` (`engine/run.py`). `tests/engine_kind.py` (`ScriptedKind`) to drive it inside a real run. WP-60's test tools.
 
 **Out of scope.** Asking (WP-64). Handles (WP-66). Any change to how chat works.
+
+**Done on 2026-11-30** (`808fc19`). Built as written, with these additions and choices:
+
+- **The run's profile** was not recorded anywhere. The engine now writes it into the run's kept request record beside the settings (`profile`); a client that sends one is refused. A run kept before reads as `tab`. No schema change.
+- **A call's host and model** are given by the tool with its risk (`Risk.host_id`, `Risk.model`), and the executor checks allowed models and matches rules with them.
+- **Ids.** A call is written under a new id of the log's own, and the model's call is kept in the start's metadata under `call`, as the chat already writes its calls. Models reuse ids such as `call_0` every turn, and the chat's context is built across the session.
+- **All calls of a reply are checked before any tool starts,** as the order asks. So a rule changed while a reply's calls run bites from the next reply, not within it.
+- **The spend handed to the check** is what tools' results reported. A run's own model cost is added by the kind that knows it (WP-68, WP-70).
+- **`risk()` runs on the kind's thread with no cancel.** WP-69's must be quick or bounded.
+- **A tool that takes no notice of its cancel** is waited for 3 seconds after a stop and then left, with a line in the log.
+- **What counts toward `limits.max_tool_calls`:** a model's call the policy let run, whatever it then gave. Refused and unfit calls do not count.
+- For WP-70: a malformed call is in the log with an empty name or arguments that are not JSON; the chat's context builder must not replay it to a provider as it stands.
 
 **Done when.** Engine tests, in process and over the socket, show: an allowed call, a refused one, a bad argument, an unknown tool, a tool that raises, a cancel during a call, the limit reached, three calls with two at a time, and results in call order. The reader folds each into a tool-call item with the right state.
 
@@ -211,6 +237,21 @@ A refusal is a result. A tool that raises gives an error result and does not end
 
 **Out of scope.** Any card. The five minutes with no client attached and its notification ([PM7](../decisions/process-model.md#pm7-the-daemons-life)), which are step 4. The terminal's approver, step 3.
 
+**Done on 2026-12-01** (`808fc19`). Built as written; the shapes are in [the protocol](../engine-protocol.md#proposed-on-2026-11-30-for-step-2). What was settled:
+
+- **The facts of an asked call are kept in its interrupt** (tool, class, always-ask, site, host, model), so a later stretch and a restart read everything from the log.
+- **An answer that does not allow is applied first,** whatever else is true of the round. A review found a "No" lost when an earlier call of the reply met the limit; the refused call could then run.
+- **An allowed call is checked again when its answer arrives.** A `deny` rule, a model no longer allowed or a budget passed while it waited still stands. A call whose risk has changed since the card is asked again.
+- **"Always" and "never" write a rule only for the call the card showed.** "Never" writes a `deny` of the shape "always" would have had: a `site` rule for a call that reaches a site, else a `tool` rule with its host and model. An "always" never undoes a `deny`; a later "never" replaces an `allow`.
+- **A call asked about holds its place in the count,** so calls of its own reply cannot put it over the limit while it waits.
+- **A limit's question** offers as many calls again, or for the budget what is over plus the budget again, or to finish. With nobody to ask, or a limit of no calls, the calls are refused at once and the round tells the kind to finish.
+- **An approval's time to answer runs from when the stretch ends,** not from when the call was checked.
+- **Several answers in one stretch are taken in call order,** refusals first: a "never" on one of two like calls refuses the other, whichever came first.
+- **An allowing answer whose call then did not run** is still an answer of the run and meets `once_per_run` later.
+- **The option "Never Allow"** has that name, not "Never", which Preferences will want for "never ask".
+- **For WP-70.** The engine ends a stretch to ask or to leave calls to the user, never both, and the calls a stretch leaves to the user must have been started in it. So a round that mixes both runs Tureen's tools through the executor first, across as many stretches as its questions take, and writes the user's calls only then, in the stretch that ends `Pending`. A round with a question nobody answered says so (`Round.unanswered`): the chat ends its turn there.
+- **For WP-71.** The reader's interrupt item carries the question's facts (`metadata`). A call waiting on a limit shows as ended with no result; only a call waiting on an approval has the `approval` state.
+
 **Done when.** Walk-through 7 passes with the real executor in place of the script. Tests cover each answer, two calls asked in one reply, `once_per_run`, the limit raised and the limit refused, expiry, a restart while waiting, an answer from a marked client, and the rule rows that "always" and "never" write.
 
 ### WP-65. The `tool` run kind and `tools/list`
@@ -232,9 +273,40 @@ This is what step 3's `tureen tools call` and step 5's MCP server will use, and 
 
 **Done when.** A `tool` run of a test tool passes in process and over the socket and reads back as one tool-call item. With the `tab` profile a `network` test tool asks and runs when allowed; with the `cli` profile it is refused, there being nobody to ask. `tools/list` validates against MCP's tool shape.
 
+**Done on 2026-12-01** (`808fc19`). Built as written. What was settled:
+
+- **Before the run starts,** an unknown tool or arguments that do not fit reject the run in translated words, and nothing is written.
+- **A call that did not end `ok` fails the run** with the words of its result and one of seven fixed codes: `refused`, `nobody`, `rejected`, `unanswered`, `limit`, `invalid`, `error`. Step 3's command maps them to exit statuses. A limit fails a `tool` run too, since its one call did not run; a chat or an agent that reaches a limit completes, as the protocol says.
+- **The result** is one record, on `RUN_FINISHED.result` and as the task's one artifact (a data part, no name until WP-66 gives handles).
+- **`tool` sessions are listed nowhere,** and nothing deletes them yet. Step 3 or step 5 decides on a sweep.
+- **`tools/list`** reads the registry on the context the engine was made with; `contextId` is taken and changes nothing until step 4.
+
 ### Stop and look
 
-The lead writes here what WP-60 to WP-65 showed, and corrects the packages below before going on.
+**Written on 2026-12-01, after WP-60 to WP-65.** One test tool goes end to end: registered, listed, called as a run, checked by the policy, asked about, answered, run, and read back, in process and over the socket, across a restart. 2351 tests; the three layout failures only.
+
+**What the six packages showed.**
+
+- **The design holds.** One executor, a pure check, rules in a store, asking by ending the stretch and reading everything back from the log. No package needed a redesign.
+- **Asking was the hard part,** as expected. A fresh review of WP-64 found a person's "No" could be lost beside a limit, a question could expire before it was shown, and an "always" could undo a `deny`. All are fixed and tested. The later packages should keep the rule that came out of it: a refusal is applied first, and an allowing answer is checked again.
+- **Each L package needed its fresh reviewer.** WP-63 and WP-64 each took a second build round on what the reviews found.
+- **A run did not record its profile.** The engine now stamps it into the kept request record (WP-63).
+
+**Corrections to the packages below.**
+
+- **WP-66.** `Settled.result` is there only when the tool ran in this stretch; after a resume or a restart a kind has the log's copy, which drops parts with bytes and structured values over 16 KiB. The stored artifact must be the full result, and `ToolContext.store_artifact` is still None from the executor: WP-66 fills it. The `tool` run's artifact then gets its handle.
+- **WP-67.** The registry is on each runtime's context and starts empty. The product's tools must be registered in `Runtime.start` before `Engine.start()` re-arms waiting runs, or a run that waited across a restart finds its tool unknown.
+- **WP-68.** The count toward the cost budget is what tools report in `ToolResult.cost`; the cost of the model's own turns is added by WP-70. A tool's `risk()` names the host and model the call will use (`Risk.host_id`, `Risk.model`).
+- **WP-69.** `risk()` has no cancel and runs before any tool starts: it must be quick and must not reach the network. The site is `Risk.site`; a redirect to another site is a new fact the tool must refuse or return, not follow.
+- **WP-70.** The engine ends a stretch to ask or to leave calls to the user, never both: Tureen's tools go through the executor first, across as many stretches as their questions take, and the user's calls are written with `context.tool_call` only in the stretch that ends `Pending`. `resume` first in every later stretch; one asking `run_calls` a stretch; end the turn on `Round.unanswered`; complete with the limit named on `Round.limit`. The context builder must not replay a call that ended `invalid`.
+- **WP-71.** The reader's interrupt item carries the question's facts in `metadata`. A call waiting on a limit shows as ended with no result.
+- **WP-72.** Re-read the rules when hosts change: deleting a host removes its rules and sends no rules notice. Label the `never` setting so it cannot be read as the option "Never Allow".
+
+**For the user to decide, before step 3.**
+
+- **The `cli` profile.** [The command line's page](../tureen-cli.md#approval) says a terminal can be asked and that `cli` asks about nothing for the Tureen tools by default. As built, `cli` has nobody to ask and the `approval.*` defaults are the same for every profile, so a `network` call from `cli` is refused. That is what WP-65's own test asks for, and step 3 builds the terminal approver; but whether `cli` gets its own defaults is not decided anywhere in step 2.
+- **The `site` rule** names a tool and a site. A rule for a site whatever the tool was not built.
+- **A tool's name** is at most 64 characters, which may be tight for step 6's `server__tool`.
 
 ### WP-66. Artifacts and handles
 

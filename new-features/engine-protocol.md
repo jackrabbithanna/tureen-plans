@@ -908,6 +908,8 @@ The calls [step 2's packages](development/step-2.md) add. **Tureen. Proposed,** 
 | `rules/delete` | Window | `id` | | `notifications/settings/changed`, naming the rules |
 | `tools/list` | Read | `contextId?` | Tureen's tools in MCP's shape: `name`, `title`, `description`, `inputSchema` | |
 
+**As built (WP-61, 2026-11-30).** `rules/list` takes `kind?` and `profile?` (the stored `''` or `mcp`) and gives `rules`; a rule has `id` (text), `kind`, `effect`, `profile`, what its kind names (`tool` with `hostId` and `model`, either both or null; `tool` with `serverId`; `prefix`, a list of words; `tool` with `site`), `addedBy`, `addedRef`, `addedProfile`, `addedAt`, `lastUsedAt`. `rules/delete` gives `deleted`, false for an id not there. A change sends `notifications/settings/changed` with `rules` (ids) in place of `keys`; a notice has one or the other. Marking a rule used sends nothing.
+
 - **No call adds a rule.** A rule is made by an answer to an approval, by an import that the window confirms, or later by Preferences.
 - **A tool's class is not in `tools/list`,** since it is given for each call.
 - **Calling a tool** is a run of kind `tool`, started with `SendMessage` like any other; its request is `name` and `arguments`.
@@ -920,6 +922,16 @@ Two option ids are added to those [permitted](#the-answers-permitted):
 | Always, for this site | `allow_site` | `allow_always` | Writes a `site` rule. Offered by `fetch_url` only, and never for a private, local or link-local address, which is offered once or no. |
 
 In a chat tab "for this run" covers the turn, since a chat's run is one turn.
+
+**As built (WP-64, 2026-11-30): what the executor asks.**
+
+- **An approval** is an interrupt with the reason `tureen:approval` and the call's `toolCallId`. Under Tureen's key its metadata has `risk`, `options`, and the facts of the call asked about: `asker: "executor"`, `tool`, `alwaysAsk`, and `site`, `hostId`, `model` where the call has them. A later stretch takes the answer up from these, and a call whose risk, worked out again, no longer has them is asked again and not run.
+- **Option ids:** `allow_once`, `allow_run`, `allow_always` or (for a call that reaches a site) `allow_site`, `reject_once`, `reject_always`; an always-ask call is offered `allow_once` and `reject_once`. An answer outside the interrupt's schema is refused by the engine.
+- **A limit** is one interrupt with the reason `tureen:limit` and no `toolCallId`. Its metadata has `asker`, `options`, `limit` (`key`, `value`, `raised`, `over`, `raise`) and `calls`, the ids of the calls that wait on it. Its options are `limit_raise` (kind `allow_once`: the limit's value again in calls; for the budget, what is over plus the budget again) and `limit_finish` (kind `reject_once`). With nobody to ask, or a limit of no calls, nothing is asked and the calls are refused at once.
+- **A stretch may end with both:** an approval for each asked call, in call order, then the limit's. The run then waits in `TASK_STATE_AUTH_REQUIRED`.
+- **A result's metadata** says how its call ended: `ending` (`ok`, `error`, `refused`, `invalid`, `cancelled`), `code` (`deny`, `model`, `chat`, `nobody`, `switched_off`, `rejected`, `unanswered`, `limit`, `unknown`, `malformed`, `arguments`, `raised`, `not_a_result`, `risk`), `allowedBy` (`setting`, `rule`, `answer`), `answer` (the option chosen), `risk`, `site`, and what the tool gave (`structured` and `content` parts when small, `host`, `model`, `cost`, `elapsedSeconds`, `artifact`). The engine's own closing results say `cancelled` or `error` too.
+- **A call's start** has, under Tureen's key, `call` (the model's own call, as a chat keeps it) and `round` (a mark shared by the calls of one reply).
+- **The engine ends a stretch one way,** to ask or to leave calls to the user, never both. A chat that mixes Tureen's tools and the user's writes the user's calls only once the executor's round is complete (WP-70).
 
 #### What is not a plain call
 

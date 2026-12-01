@@ -420,9 +420,12 @@ CREATE UNIQUE INDEX approval_rules_key ON approval_rules(
     profile, kind, ifnull(tool, ''), ifnull(host_id, ''), ifnull(model, ''), ifnull(server_id, ''), ifnull(prefix, ''));
 ```
 
+**Rebuilt in version 20 (WP-61, 2026-11-30).** The SQL above is version 18's. Version 20 makes the table again, every row kept with its id, with: a fourth kind, `site`, and a column `site` (a host name in lower case, matched whole; the rule names its `tool` too, so it covers that tool's calls to that site and no other tool's); a `tool` rule whose `host_id` and `model` are both empty, for a tool that uses no model (both or neither, never one); `site` in the unique index. The SQL as built is `TABLE` and `INDEX` in `src/rule_store.py`. Matching (`RuleDatabase.matching`): a `tool` rule matches the same tool with exactly the same host and model, and never an outside server's tool of the same name. Adding a rule that is there with the other effect changes that row's effect; removing a host removes its rules by the cascade, with no notice of the rules.
+
 | `kind` | Filled in | The plans' words |
 | --- | --- | --- |
 | `tool` | `tool`, `host_id`, `model` | "This tool and model, always." |
+| `site` | `tool`, `site` | "This site, always" (version 20). |
 | `mcp_tool` | `tool`, `server_id` | "Always allow" for an outside tool. |
 | `command` | `prefix` | "Always allow commands starting with." |
 
