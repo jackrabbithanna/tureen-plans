@@ -2,11 +2,12 @@
 
 How the [architecture](../architecture.md) is built, in pieces small enough for one agent to finish and prove.
 
-**Proposed on 2026-11-28. The way of working was decided the same day** ([below](#decided-on-2026-11-28)). The cutting into packages and their order are still my proposal, not yet discussed package by package. Steps 1 and 1b of the [build order](../architecture.md#build-order) are in detail. Steps 2 to 8 are outlines, to be detailed when step 1 has landed and shown what it changes.
+**Proposed on 2026-11-28. The way of working was decided the same day** ([below](#decided-on-2026-11-28)). The cutting into packages and their order are still my proposal, not yet discussed package by package. Steps 1 and 1b of the [build order](../architecture.md#build-order) are in detail. Steps 2 to 8 are outlines, to be detailed when step 1 has landed and shown what it changes. **Step 2 was cut into packages on 2026-11-30,** on [its own page](step-2.md).
 
 | Page | What it holds |
 | --- | --- |
 | This page | The stages, the packages, what each needs and how it is proved |
+| [Step 2](step-2.md) | Step 2's packages, each in detail, and what was decided for them on 2026-11-30 |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
 | [Lead prompt](lead-prompt.md) | The prompt for the session that runs a package with subagents |
@@ -205,15 +206,39 @@ WP-42 depends only on WP-13 and can be built any time after it.
 
 The calls of WP-53 to WP-55 were written on 2026-11-28, as a draft to be reviewed: [the calls, written out](../engine-protocol.md#the-calls-written-out). Each package builds to them, writes a JSON Schema for each record, and names the functions the window still hands to the core's worker pools, which that pass could not list in full.
 
+## Step 2: tools, policy and the chat's loop
+
+Cut into packages on 2026-11-30. Each package's detail (what it builds, the plan sections it reads, the files it touches, what it reuses, what is out of scope and its "done" test) is on [the step's own page](step-2.md), with the [eight decisions](step-2.md#decided-on-2026-11-30) made for it. The cutting and the order are my proposal.
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-60](step-2.md#wp-60-tool-types-and-registry) | Tool types and registry: `src/tools/`, the five risk classes, tool sets, definitions in two shapes. | Tests for registering, sets, both shapes and argument checks. | M |
+| [WP-61](step-2.md#wp-61-rule-store-and-its-calls) | Rule store and its calls: schema 20 with a rule for a site, `rules/list`, `rules/delete`. | Store tests for each kind; the calls pass in process and over the socket. | M |
+| [WP-62](step-2.md#wp-62-the-policy-check) | The policy check: the order of the check as one function with no side effects. | A table test with a row for every step, class, profile and rule kind. | M |
+| [WP-63](step-2.md#wp-63-the-executor-without-asking) | The executor, without asking: the one function every tool call goes through. | Engine tests with test tools of every class. | L |
+| [WP-64](step-2.md#wp-64-asking) | Asking: approvals, each answer, rules written, limits, expiry. | Walk-through 7 passes with the real executor. | L |
+| [WP-65](step-2.md#wp-65-the-tool-run-kind-and-toolslist) | The `tool` run kind and `tools/list`. | A `tool` run of a test tool passes in process and over the socket. | M |
+| | **Stop and look:** one tool end to end, before the real tools are written. | | |
+| [WP-66](step-2.md#wp-66-artifacts-and-handles) | Artifacts and handles. | Tests for each handle form. | M |
+| [WP-67](step-2.md#wp-67-the-lookup-tools) | The lookup tools: `search_collection`, `list_models`, `view_image`. | Each passes as a `tool` run. | M |
+| [WP-68](step-2.md#wp-68-the-model-tools) | The model tools: `generate_text`, `decide`, `generate_image`. | Each passes as a `tool` run against the fake hosts. | L |
+| [WP-69](step-2.md#wp-69-fetch_url) | `fetch_url`. | Tests against a server on the loopback address; no request leaves the machine. | M |
+| [WP-70](step-2.md#wp-70-the-chats-loop-headless) | The chat's loop, headless. | A walk-through with a tool the engine runs passes. | L |
+| [WP-71](step-2.md#wp-71-the-chat-tab) | The chat tab: a switch for each tool, the compact card. | Tests click each switch and button in a window. | L |
+| [WP-72](step-2.md#wp-72-the-preferences-page) | The Preferences page: asking, limits, rules. | Tests change each row and remove a rule. | M |
+| [WP-73](step-2.md#wp-73-closing-step-2) | Closing step 2. | The pages say what was built; the suite is clean. | S |
+
+WP-61 and WP-62 do not depend on each other. WP-67, WP-68 and WP-69 do not depend on each other. WP-72 needs only WP-61 and WP-64.
+
 ## Steps 2 to 8, in outline
 
-Not yet cut into packages.
+Step 2 is cut into packages, [above](#step-2-tools-policy-and-the-chats-loop). Steps 3 to 8 are not yet.
 
 | Step | What | Plan | Needs deciding first |
 | --- | --- | --- | --- |
-| 2 | Tool types, the registry, policy, the Tureen tools | [Conductor phase 1](../conductor.md#phases) | Nothing |
+| 2 | Tool types, the registry, policy, the Tureen tools, and (decided on 2026-11-30) the chat's own loop | [Conductor phase 1](../conductor.md#phases), without the agent loop; [step 2's page](step-2.md) | Nothing |
 | 3 | Direct commands | [Command line](../tureen-cli.md#phases) | D11's cases with no session, if commands are to work there |
-| 4 | The agent loop, the Agents section, approvals, notifications | [Conductor](../conductor.md#phases), [GNOME phase 1](../gnome-desktop-integration.md#phases) | Nothing |
+| 4 | The agent loop, the Agents section, approvals (the large card and the notification; the policy, the rules and the chat's card are step 2), notifications | [Conductor](../conductor.md#phases), [GNOME phase 1](../gnome-desktop-integration.md#phases) | Nothing |
 | 5 | The MCP server | [MCP server](../mcp-server.md#phases) | Nothing |
 | 6 | The MCP client | [MCP client](../mcp-client.md#phases) | Nothing |
 | 7 | OS tools: files and shell | [OS agent](../os-agent-computer-tools-use.md#phases) | ~~C31, C33, and Landlock with the network on.~~ [Decided on 2026-11-28](../decisions/containment-and-flatpak.md#decided-on-2026-11-28-after-d15). Before it is built: a measurement of what hiding `/var/snap` breaks, of a real pnpm tree under merged binds, and of the git tool's second profile through `flatpak-spawn --host`. |
@@ -240,8 +265,12 @@ Not yet cut into packages.
 | 8 | Which model does what? | **Mythos 5.2 orchestrates and reviews. Opus 5.5 subagents build and run the test suites.** |
 | 9 | Four new tables have the names of tables the app uses today (`messages`, `drafts`, `title_search`, `message_search`), so they cannot sit beside them. Found while reading for WP-10. | **The old four are renamed out of the way now,** to `legacy_messages`, `legacy_drafts`, `legacy_title_search` and `legacy_message_search`, in WP-10's migration. They are kept, as the old tables are, until stage 4 drops them. The new tables have their final names and shape from the first day. `chats` keeps its name: `sessions` is new and does not collide. The prefix `legacy_` is the lead's choice. |
 
+## Decided on 2026-11-30
+
+Eight questions on step 2 were asked and answered: where the step ends, how a tool states its risk, which tools a chat may call, a tool that fetches a web page and its rules, where the policy is shown, and how a chat chooses its tools. They are in [a table on step 2's page](step-2.md#decided-on-2026-11-30).
+
 ## Still open in this plan
 
-1. The packages themselves, their order and their "done" tests have not been gone through one by one. Steps 2 to 8 are not yet cut into packages; that follows the review of [Tureen's own calls](../engine-protocol.md#tureens-own-calls), written on 2026-11-28.
+1. The packages themselves, their order and their "done" tests have not been gone through one by one. Steps 2 to 8 are not yet cut into packages; that follows the review of [Tureen's own calls](../engine-protocol.md#tureens-own-calls), written on 2026-11-28. **On 2026-11-30 step 2 was cut** ([its page](step-2.md)); its packages have not been gone through one by one either, and what it leaves open is [listed there](step-2.md#left-open). Steps 3 to 8 are still outlines.
 2. The wording of the README's statement on how the code was written. Decided on 2026-11-28: the lead drafts it after the user has read Flathub's policy, the user edits it, and it is committed as a small package of its own.
 3. The stop after WP-30, and the calls of WP-53 to WP-55 being written at the start of each package, are my choices and were not asked.

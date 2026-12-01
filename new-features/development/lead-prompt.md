@@ -47,6 +47,7 @@ Then mark WP-NN in docs/new-features/development/README.md as done, with the dat
 
 ## Notes on using it
 
+- **A package of step 2** (WP-60 to WP-73) has its detail on [step 2's page](step-2.md), not in the README's table. The lead reads its section there, and the decisions at the head of that page, as part of point 1 (added on 2026-11-30).
 - **One package for each session.** A new session starts with a clean context and reads the plans afresh, which is the check that the plans are enough.
 - **The first package, WP-01, has no builder.** A test subagent runs the suite and the lead writes the baseline from its output. The baseline page is in `docs/`, so there is nothing to commit.
 - **After WP-30,** the lead also writes what the first type showed into stages 1 and 2 of the plan, before the next type starts.

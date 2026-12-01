@@ -95,6 +95,8 @@ class ToolResult:
     error: str | None             # the words of a ProviderError/ValueError; is_error in MCP
 ```
 
+**Changed on 2026-11-30.** `cost_class` goes away. A tool has `risk(args, ctx)`, which gives one of the five classes for a call: `read`, `write`, `execute`, `network`, `paid`. The class above is kept as the record.
+
 The orchestrator gets `summary` plus `structured`. The timeline reads `content`. MCP clients get `content`, `structuredContent` and `isError`.
 
 The registry gives the definitions in two shapes from one source:
@@ -354,7 +356,52 @@ Returns the allowed models of that kind, with host name, model name, the roles b
 
 The `$defs` for `ref` is `{"type": "object", "properties": {"ref": {"type": "string", "pattern": "^[a-z]+#[0-9]+$"}}, "required": ["ref"]}`.
 
+### `view_image`
+
+**Proposed on 2026-11-30;** C5 decided the tool and gave it no schema.
+
+```json
+{
+  "type": "object",
+  "properties": {"image": {"$ref": "#/$defs/ref"}},
+  "required": ["image"],
+  "additionalProperties": false
+}
+```
+
+The result's `content` is the image, which the model is sent as an image with the tool's result. `summary` is its size and kind. For a model that cannot see, the result is an error saying so. It takes no `role` or `model`: the one looking is the model that called it.
+
+### `fetch_url`
+
+**Decided on 2026-11-30 that the tool exists;** the schema is proposed.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "url": {"type": "string", "description": "An http or https address."},
+    "max_chars": {"type": "integer", "minimum": 1000, "maximum": 200000}
+  },
+  "required": ["url"],
+  "additionalProperties": false
+}
+```
+
+Returns the page's text, by the extraction the library's web import has, cut at `max_chars` (default 50,000, my figure). `structured` holds the final address, the title and whether the text was cut. It takes no `role` or `model`. A private, local or link-local address asks every time; "always" remembers the site. Both were decided on 2026-11-30 and are in [step 2's page](development/step-2.md#decided-on-2026-11-30).
+
+### The class of each tool
+
+Decided on 2026-11-30.
+
+| Tool | Class |
+| --- | --- |
+| `search_collection`, `list_models`, `view_image` | `read` |
+| `generate_text`, `decide`, `generate_image` | `read` on a local host, `paid` on a paid one |
+| `fetch_url` | `network` |
+
 ## Guardrails
+
+**Noted on 2026-11-30.** The Approval row below (Never, Paid calls, Every call) is older than the settings as built, which ask for each risk class (`approval.read`, `approval.write`, `approval.execute`, `approval.network`, `approval.paid`). The built keys stand; a Conductor tab's own control is step 4's to design over them.
 
 These are the shared [policy](architecture.md#policy) as a Conductor tab uses it. Every setting has a global default in Preferences, which a tab and a recipe can override. Decided on 2026-11-27 ([the layering rule](decisions/settings-storage.md#what-a-layer-may-do)): a tab may set a value either way; a recipe may only tighten (a lower limit, fewer models, more asking), and a recipe with a looser value is refused when it is loaded. Tureen has no Preferences dialog or global settings yet; both come with the [settings store](architecture.md#settings). The MCP server has [its own defaults](mcp-server.md#policy-for-outside-clients).
 
@@ -377,7 +424,7 @@ A tool call that would go over a limit is not sent. The run pauses with **Allow 
 3. **Storage and recipes:** the schema migration, session sidebar, save-as-recipe, recipe mode with variables, open step as session, export and import.
 4. **Later:** recipe branches on decision answers and bounded loops / for-each; `converse` and `compare` tools.
 
-The [MCP server](mcp-server.md), the [MCP client](mcp-client.md) and the [OS tools](os-agent-computer-tools-use.md) have their own plans. Where these phases fall among them is in the shared [build order](architecture.md#build-order): phase 1 is step 2 there, phases 2 and 3 are step 4.
+The [MCP server](mcp-server.md), the [MCP client](mcp-client.md) and the [OS tools](os-agent-computer-tools-use.md) have their own plans. Where these phases fall among them is in the shared [build order](architecture.md#build-order): phase 1 is step 2 there, phases 2 and 3 are step 4. **Changed on 2026-11-30:** the agent loop of phase 1 is built in step 4 with the tab. Step 2 builds the rest of phase 1, and a chat tab's own small loop; its [packages](development/step-2.md) are written.
 
 ## Open questions
 

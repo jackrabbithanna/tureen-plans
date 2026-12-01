@@ -318,6 +318,7 @@ The keys, from the inventory. Names and defaults are proposed; a default the pla
 | `limits.max_tool_calls` | Number | 20; 50 for `mcp` (plans) | Yes | Yes |
 | `limits.max_turns` | Number | 12 (plans) | Yes | Yes |
 | `limits.parallel_tool_calls` | 1 to 4 | 2 (plans) | Yes | Yes |
+| `limits.chat_tool_rounds` (proposed on 2026-11-30 in place of `chat.toolRounds`, to match the keys as built) | 1 to 50 (my range) | 8 (decided), for `tab` | Yes | Yes |
 | `limits.cost_budget` | Amount, or null | null (plans) | Yes | Yes |
 | `approval.paid`, `approval.read`, `approval.write`, `approval.execute`, `approval.network` | `never`, `once_per_run`, `always` | `paid`: always (plans). `read`: never inside the run's folders. `write`: once per run (plans). `execute`: always (plans). `network`: always. | Yes | Yes |
 | `approval.remember` | `call`, `run`, `always` | `call` (plans) | Yes | |
@@ -429,6 +430,7 @@ CREATE UNIQUE INDEX approval_rules_key ON approval_rules(
 - `effect` is there because the protocol's answers include [`reject_always`](engine-protocol.md#the-answers-permitted) as well as `allow_always`. A `deny` wins over an `allow`.
 - `added_ref` is the run whose approval made the rule, and `added_profile` the profile it was answered in. `last_used_at` lets Preferences show a rule nobody has needed for a year.
 - Deleting a host or a server removes its rules.
+- **Version 20, for step 2** (2026-11-30). Decided: a fourth kind, `site`, for "always allow fetching from this site", holding the site's host name. Proposed, mine: the column is `site`, lower case, matched whole; and the `tool` kind may have `host_id` and `model` both empty, for a tool that uses no model (`search_collection`, `list_models`, `view_image`), which the table above cannot store. The table is rebuilt in the migration, since SQLite cannot change a `CHECK`. Built in [WP-61](development/step-2.md#wp-61-rule-store-and-its-calls).
 - **An outside MCP client is covered only by rules made for it** (decided on 2026-11-27). `profile` empty is a rule for the user's own work: tabs, commands and agent runs share those. `mcp` is a rule for MCP sessions. A rule answered in a tab never lets an outside client through.
 
 #### `agent_folders`

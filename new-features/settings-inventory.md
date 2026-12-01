@@ -168,7 +168,7 @@ In `settings`, a policy value also records how it was last set (decided, I7), as
 7. **The search provider reads one setting on its own.** It opens the database read-only and must see whether message text may be searched. A row in `settings` serves it with no notice needed, as SS3 expected.
 8. **Nothing found argues for a file.** The one case where a file's form matters, the MCP server list as `mcpServers` JSON, is import and export.
 
-**Added on 2026-11-28.** One more setting: the most rounds of tool calls in one chat turn, 8 by default, for the `tab` profile. Its name, `chat.toolRounds`, is proposed. It is a limit, so a session may lower it.
+**Added on 2026-11-28.** One more setting: the most rounds of tool calls in one chat turn, 8 by default, for the `tab` profile. Its name, `chat.toolRounds`, is proposed. It is a limit, so a session may lower it. **On 2026-11-30** the name `limits.chat_tool_rounds` was proposed in its place, since the keys as built are written that way; settled when [WP-70](development/step-2.md#wp-70-the-chats-loop-headless) is built. The same day a fourth kind of remembered rule was decided: a site that `fetch_url` may always fetch from.
 
 ## Open questions
 

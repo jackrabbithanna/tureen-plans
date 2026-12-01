@@ -44,6 +44,23 @@ What follows, my reading and not yet discussed:
 - **An activity record is a session with an origin mark** (decided on 2026-11-27): `sessions.origin` is `window`, `cli` or `mcp`, and `--save` changes it. **Records are kept 30 days by default, a setting.** Before that: the activity list needs storage: proposed as a mark on `sessions` saying where a session came from (`window`, `cli`, `mcp`), which the history and the activity list each filter by. How long activity records are kept was not asked.
 - **A tab can drift from its preset.** Recording the tool sources a session used, as UI1 asks, is what the history's filter reads.
 
+### Proposed on 2026-11-30: tools in a chat tab
+
+Four things were decided that day, in the questions for [step 2](../development/step-2.md#decided-on-2026-11-30):
+
+- **A chat's model may call all of Tureen's tools,** `fetch_url` among them. This widens B3: a call that costs money may be made from a chat when the user allows it on the card. A tool in the `write` or `execute` class is still refused, with a pointer to Agents.
+- **A switch for each tool** in the options panel, off by default, saved with the session.
+- **The playground stays,** below the switches, and both may be on in one chat.
+- **The step-2 build includes the loop and the card.**
+
+The card, my proposal and not yet discussed:
+
+- **One line for each call** in the message flow, between the model's words before the call and after it: the tool's title, a word for its state (running, done, refused, failed), and an arrow that opens the arguments and the result.
+- **An approval is on the same line:** the question in words ("Fetch example.org?"), and buttons for once, for this reply, always, and no. A destructive style for "no" only.
+- **A result is shown by its kind:** an image as an image, passages as a short list, a fetched page as its title and address.
+- **A call the user must answer by hand** (the playground) keeps the form it has today.
+- **Nothing else of a run is shown:** no steps, no timeline, no count of rounds. The note at the round limit is a line of its own.
+
 ## Where it stood
 
 Written before the decision.

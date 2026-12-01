@@ -895,8 +895,31 @@ The store is built (`src/settings_store.py`); these are its methods as calls.
 
 - **A session's own settings** are set with `sessions/update`, and checked by the store as it does today.
 - **A host's short name and whether it is paid** are set with `hosts/update`.
-- **Remembered approval rules** have no calls here. They are written with the tool policy, in step 2.
+- **Remembered approval rules** have no calls here. They are written with the tool policy, in step 2. Written on 2026-11-30, [below](#proposed-on-2026-11-30-for-step-2).
 - **A waiting import is kept until the daemon stops.** The window shows it when it next has focus.
+
+#### Proposed on 2026-11-30, for step 2
+
+The calls [step 2's packages](development/step-2.md) add. **Tureen. Proposed,** mine; the user decided that rules are shown and removable in Preferences, and that a site can be remembered.
+
+| Call | Class | Parameters | Result | Then |
+| --- | --- | --- | --- | --- |
+| `rules/list` | Read | `kind?`, `profile?` | Each rule: `id`, `kind`, `effect`, `profile`, what it names (`tool` with `hostId` and `model`, or `serverId`, or `prefix`, or `site`), how it arrived, when it was added and last used | |
+| `rules/delete` | Window | `id` | | `notifications/settings/changed`, naming the rules |
+| `tools/list` | Read | `contextId?` | Tureen's tools in MCP's shape: `name`, `title`, `description`, `inputSchema` | |
+
+- **No call adds a rule.** A rule is made by an answer to an approval, by an import that the window confirms, or later by Preferences.
+- **A tool's class is not in `tools/list`,** since it is given for each call.
+- **Calling a tool** is a run of kind `tool`, started with `SendMessage` like any other; its request is `name` and `arguments`.
+
+Two option ids are added to those [permitted](#the-answers-permitted):
+
+| Tureen's answer | Id | Kind | Notes |
+| --- | --- | --- | --- |
+| Always, for this tool and model | `allow_always` | `allow_always` | Writes a `tool` rule. |
+| Always, for this site | `allow_site` | `allow_always` | Writes a `site` rule. Offered by `fetch_url` only, and never for a private, local or link-local address, which is offered once or no. |
+
+In a chat tab "for this run" covers the turn, since a chat's run is one turn.
 
 #### What is not a plain call
 
@@ -1259,3 +1282,10 @@ Two more came from the [storage schema](storage-schema.md#open-questions) and am
 - [Runs and events](architecture.md#runs-and-events) and [Policy](architecture.md#policy) in the overview.
 - [Command line](tureen-cli.md#conventions): `--json`.
 - [Re-architecture scope](decisions/re-architecture-scope.md): moving each interaction type onto this.
+
+### As built: a line's depth (2026-11-30, after CI)
+
+The socket refuses a line nested too deep with `-32700`, by a bound of its own (`wire.DEPTH_LIMIT` 128): a line
+is always read to 64 levels of arrays and objects and never past 128; between the two it may be refused. Before,
+the depth read was whatever the reading thread's stack held, which differed between machines (a line 100000 deep
+was read on GitHub's runner and refused here). A client reads its own daemon's answers without the bound.

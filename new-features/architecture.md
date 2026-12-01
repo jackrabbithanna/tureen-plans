@@ -134,6 +134,8 @@ The `Tool` class and `ToolResult` shape are those in [Conductor](conductor.md#to
 | `tools/mcp.py` | one tool per tool of each connected server, named `server__tool` | [MCP client](mcp-client.md) |
 | `tools/desktop.py` | `notify`, `open`, `clipboard`; later | [GNOME integration](gnome-desktop-integration.md) |
 
+**Decided on 2026-11-30:** step 2 adds `view_image` to `tools/tureen.py` and a source `tools/web.py` with one tool, `fetch_url`. Each tool gives one risk class for each call; see [Conductor](conductor.md#the-class-of-each-tool).
+
 A consumer never gets the whole registry. It gets a **tool set**: the sources and tools chosen for that tab, command or MCP session. `tool_calling.py` keeps its present job of checking definitions and calls and building `role: tool` messages.
 
 #### Small local models
@@ -521,7 +523,7 @@ Each plan has its own phases. This is the order across plans. How steps 1 and 1b
 | --- | --- | --- |
 | 1 | The engine interface and event stream; every existing tab moved onto it, one type at a time, before anything new is built (decided on 2026-11-27); runtime, settings store and Preferences, busy timeout, headless image conversion | this page |
 | 1b | The engine moves into `tureen daemon`: the socket and its lock, starting on demand, stopping when the last client has gone, the window as a client. Placed here because every command in step 3 is a client; the placement is proposed, not yet discussed. | [Process model](decisions/process-model.md) |
-| 2 | Tool types, registry, policy, the Tureen tools | Conductor phase 1 |
+| 2 | Tool types, registry, policy, the Tureen tools; and (decided on 2026-11-30) the chat's own tool loop, its card, and the policy's page in Preferences. The agent loop is step 4. | Conductor phase 1, without the agent loop; [the packages](development/step-2.md) |
 | 3 | Direct commands: `chat`, `decide`, `image`, `search`, `models`, `tools call` | Command line phase 1 |
 | 4 | Agent loop, Conductor tab, run storage, approval and finished notifications | Conductor phases 2 and 3; GNOME phase 1 |
 | 5 | MCP server: stdio through `tureen mcp`, then HTTP in the daemon | MCP server |
