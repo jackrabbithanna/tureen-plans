@@ -206,6 +206,17 @@ WP-42 depends only on WP-13 and can be built any time after it.
 
 The calls of WP-53 to WP-55 were written on 2026-11-28, as a draft to be reviewed: [the calls, written out](../engine-protocol.md#the-calls-written-out). Each package builds to them, writes a JSON Schema for each record, and names the functions the window still hands to the core's worker pools, which that pass could not list in full.
 
+**After step 1b, before step 2 (2026-11-30): CI and manual testing.** GitHub CI passed on `2200621` (the user's word), and the user's manual testing was good so far. Seven commits after WP-57, none a package:
+
+- `e37a35b`: the daemon finds GLib's signal watch under either name (`GLibUnix.signal_add`, else `GLib.unix_signal_add`; CI pairs PyGObject 3.50 with a newer GLib); an HTTP status is taken as a number; the suite's meson timeout is 1800 s.
+- `4d7a9e3`: the timeline ignores an event that arrives as `None`.
+- `c8ea0b0`: the socket refuses a line nested too deep by its own bound (`wire.DEPTH_LIMIT` 128, always read to 64); a client does not bound its daemon's answers.
+- `875d569`, `467768f`: a sweep for tests that read the window before a notice arrived, with [a delay aid](tools/README.md). One product fault: a storage-failure notice read after the Retry that fixed it put the dialog back; the window now asks the engine what stands (`_storage_noticed`), and a quit asks once before it goes on (`_ask_store`). `pump_until` returns only when nothing is left for the main loop.
+- `ba6744c`: the Add URLs dialog shows the next page after a save or skip and closes after the last, unless a saved page has a warning.
+- `2200621`: the same-behaviour socket test sets aside what depends on timing.
+
+The suite is 2125 tests; the three Broadway layout failures stand. Left: `test_edits_made_while_the_writer_holds_an_error_are_stored_after_retry` failed once in five delayed runs and never again (not explained). The CI `core` job runs Python 3.11 with PyGObject 3.50 and no GTK; nothing here can run that pair, so a core-list change is proved only by a push.
+
 ## Step 2: tools, policy and the chat's loop
 
 Cut into packages on 2026-11-30. Each package's detail (what it builds, the plan sections it reads, the files it touches, what it reuses, what is out of scope and its "done" test) is on [the step's own page](step-2.md), with the [eight decisions](step-2.md#decided-on-2026-11-30) made for it. The cutting and the order are my proposal.
