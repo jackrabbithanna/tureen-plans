@@ -933,6 +933,22 @@ In a chat tab "for this run" covers the turn, since a chat's run is one turn.
 - **A call's start** has, under Tureen's key, `call` (the model's own call, as a chat keeps it) and `round` (a mark shared by the calls of one reply).
 - **The engine ends a stretch one way,** to ask or to leave calls to the user, never both. A chat that mixes Tureen's tools and the user's writes the user's calls only once the executor's round is complete (WP-70).
 
+#### Proposed on 2026-12-01, for step 3
+
+What [step 3's packages](development/step-3.md) add. **Tureen. Proposed,** mine; the behaviour each serves was decided by the user that day.
+
+| What | Where | Rule |
+| --- | --- | --- |
+| `canAnswer` | A field of any request record | True says a person at a terminal will answer this run's approvals. Taken only from a client of kind `command`; refused from any other. Without it the `cli` profile has nobody to ask, as built. |
+| `yes` | A field of any request record | A list of risk classes not to ask about in this run: `paid`, `read`, `write`, `network`. Taken only from a client of kind `command`. Any other class rejects the request. |
+| The typed call | Nothing is sent | The daemon marks the one call of a `tool` run that an unmarked `command` client started. The policy does not ask about it. Fixed refusals, allowed models, `deny` rules and limits hold; an always-ask call still asks. Not so for the `mcp` profile. |
+| `daemon/exit` from a command | The call as built, Window class | Also granted to an unmarked `command` client of a later version when no other client counts and no run is working or waiting. A refusal says which held. |
+| `origin` in `sessions/update` | Write | Only from `cli` to `window`. This is `--save`. |
+| `sessions/list` with `origin: "cli"` | Read | Lists `tool` sessions too, which no other listing shows. |
+| The sweep | No call | At its start and once a day the daemon deletes sessions of origin `cli` or `mcp`, and `tool` sessions, older than `activity.keep_days`. Never one with a run working or waiting. Clients are told as for any deletion. |
+
+A terminal's answers use the option ids as built: `allow_once`, `allow_run`, `reject_once`. It sends no `allow_always` and no `reject_always`.
+
 #### What is not a plain call
 
 | Today | Becomes |

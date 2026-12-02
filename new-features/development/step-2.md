@@ -325,7 +325,7 @@ This is what step 3's `tureen tools call` and step 5's MCP server will use, and 
 - Handles in arguments are replaced before a tool runs: `{{text#1}}` inside text, `{"ref": "image#2"}` as a value, and a path into an artifact (`{{decision#3.answers.age_fit.answer}}`).
 - An unknown handle, or a path that leads nowhere, is an argument error the model reads.
 
-**Reads.** [Artifacts and handles](../conductor.md#artifacts-and-handles), [`artifacts`](../storage-schema.md#artifacts), [Chat's exceptions](checklist-walk.md#chat-5-m-3-mx).
+**Reads.** [Artifacts and handles](../conductor.md#artifacts-and-handles), [`artifacts`](../storage-schema.md#artifacts), [Chat's exceptions](checklist-walk.md#chat-6-m-2-mx).
 
 **Touches.** New `src/tools/handles.py`. `src/tools/executor.py`. Perhaps `src/artifact_store.py`, if a handle needs a column or a lookup; say what, and whether the schema changes. New `tests/test_tool_handles.py`.
 
@@ -452,7 +452,7 @@ Each resolves `role` or `model` to a host and model ([the four steps](../conduct
 - A reply with reasoning and nothing else gets one retry. An empty reply with output tokens is an error ([small local models](../architecture.md#small-local-models)).
 - `limits.max_tool_calls` counts in a chat as well.
 
-**Reads.** [UI4](../decisions/sections-names-and-tools.md#ui4-tools-in-chat-tabs-b3) and the decision above it, [Walk-through 2](../engine-protocol.md#2-a-chat-turn-whose-tool-call-the-user-answers), [Other reasons to wait](../engine-protocol.md#other-reasons-to-wait), [Small local models](../architecture.md#small-local-models), [Chat's row of the walk](checklist-walk.md#chat-5-m-3-mx).
+**Reads.** [UI4](../decisions/sections-names-and-tools.md#ui4-tools-in-chat-tabs-b3) and the decision above it, [Walk-through 2](../engine-protocol.md#2-a-chat-turn-whose-tool-call-the-user-answers), [Other reasons to wait](../engine-protocol.md#other-reasons-to-wait), [Small local models](../architecture.md#small-local-models), [Chat's row of the walk](checklist-walk.md#chat-6-m-2-mx).
 
 **Touches.** `src/chat_run.py`. `src/engine/records.py` (the chat's record). `src/settings_policy.py` (the new key). `po/`. `tests/test_chat_run.py`, `tests/walkthroughs.py`.
 
@@ -567,15 +567,15 @@ One real request for each tool, with the user's word, against LM Studio and its 
 | | What | Where it goes |
 | --- | --- | --- |
 | 1 | ~~Whether the library's web import checks addresses as `fetch_url` does.~~ **Closed on 2026-12-01:** the import keeps its behaviour. | Closed. |
-| 2 | A command of a later version meeting an earlier daemon (WP-57's note names step 2; it is a command's matter). | Step 3. |
-| 3 | Compiled files in the Flatpak, for a fast `tureen mcp` start, and `attach` polling every 50 ms (WP-58's notes b and c). | Step 3 for the polling, step 5 for the files. |
+| 2 | A command of a later version meeting an earlier daemon (WP-57's note names step 2; it is a command's matter). | Step 3: [WP-81](step-3.md#wp-81-an-older-daemon). |
+| 3 | Compiled files in the Flatpak, for a fast `tureen mcp` start, and `attach` polling every 50 ms (WP-58's notes b and c). | Step 3 for the polling ([WP-81](step-3.md#wp-81-an-older-daemon)), step 5 for the files. |
 | 4 | `compare`, `converse` and collection management as tools. | Later, as [Conductor](../conductor.md#phases) has it. |
 | 5 | ~~A small local model driving the real tools.~~ **Tried on 2026-12-01** (WP-73) with `google/gemma-4-e2b` on LM Studio: it called `fetch_url` and `view_image` with correct arguments and used the results, but only when told plainly to call the tool (two softer phrasings got no call), and its reasoning ate a 200-token limit. Not measured beyond that: one model, a handful of turns. | A measurement over several models, with the user's word, when Conductor's phase 1 needs it. |
 | 6 | The picker for a role with no binding, and the approval notification with no window open. | Step 4. |
 | 8 | The cost of a chat model's reply: providers report tokens and no cost on the chat path, so `generate_text` reports none and the cost budget does not see it (WP-68). | Provider work; step 4, where the budget gets its reader. |
 | 7 | ~~The names and shapes marked **proposed**.~~ **Closed on 2026-12-01:** each was settled in its package's "Done on" note. | Closed. |
-| 9 | The `cli` profile's defaults: step 2 refuses where the policy would ask. Decided by the user on 2026-12-01 to settle in step 3. | Step 3. |
-| 10 | `tool` sessions are never deleted, and are in no history list. | Step 3 or 5, a sweep. |
+| 9 | The `cli` profile's defaults: step 2 refuses where the policy would ask. Decided by the user on 2026-12-01 to settle in step 3. **Settled the same day:** the call the user typed is not asked about; a call a model chooses is asked on the terminal. | Step 3: [WP-82](step-3.md#wp-82-the-cli-profile-in-the-engine). |
+| 10 | `tool` sessions are never deleted, and are in no history list. | Step 3: [WP-88](step-3.md#wp-88-the-activity-record). |
 | 11 | A tool name is at most 64 characters, which a prefixed MCP tool name may pass. | Step 6. |
 | 12 | `fetch_url` uses no proxy, so it fails where only a proxy reaches the web. | When someone needs it. |
 | 13 | `decide` sends its request even when the named model is not one of the host's decision models; the host then refuses it (seen in WP-73: LM Studio's 400 named another model to use). A check before sending would say so sooner. | With the role picker, step 4. |

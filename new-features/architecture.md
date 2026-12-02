@@ -524,7 +524,7 @@ Each plan has its own phases. This is the order across plans. How steps 1 and 1b
 | 1 | The engine interface and event stream; every existing tab moved onto it, one type at a time, before anything new is built (decided on 2026-11-27); runtime, settings store and Preferences, busy timeout, headless image conversion | this page |
 | 1b | The engine moves into `tureen daemon`: the socket and its lock, starting on demand, stopping when the last client has gone, the window as a client. Placed here because every command in step 3 is a client; the placement is proposed, not yet discussed. | [Process model](decisions/process-model.md) |
 | 2 | Tool types, registry, policy, the Tureen tools; and (decided on 2026-11-30) the chat's own tool loop, its card, and the policy's page in Preferences. The agent loop is step 4. | Conductor phase 1, without the agent loop; [the packages](development/step-2.md) |
-| 3 | Direct commands: `chat`, `decide`, `image`, `search`, `models`, `tools call` | Command line phase 1 |
+| 3 | Direct commands: `chat`, `decide`, `image`, `search`, `models`, `tools call`; and (decided on 2026-12-01) `hosts`, `history`, `collections`, `settings`, `rules`, the activity record and completion | Command line, all phases but `run` and `recipe`; [the packages](development/step-3.md) |
 | 4 | Agent loop, Conductor tab, run storage, approval and finished notifications | Conductor phases 2 and 3; GNOME phase 1 |
 | 5 | MCP server: stdio through `tureen mcp`, then HTTP in the daemon | MCP server |
 | 6 | MCP client | MCP client |

@@ -319,6 +319,8 @@ The keys, from the inventory. Names and defaults are proposed; a default the pla
 | `limits.max_turns` | Number | 12 (plans) | Yes | Yes |
 | `limits.parallel_tool_calls` | 1 to 4 | 2 (plans) | Yes | Yes |
 | `limits.chat_tool_rounds` (proposed on 2026-11-30 in place of `chat.toolRounds`, to match the keys as built) | 1 to 50 (my range) | 8 (decided), for `tab` | Yes | Yes |
+| `activity.keep_days` (proposed on 2026-12-01) | 0 to 3650 (my range); 0 keeps for ever | 30 (decided) | No | No |
+| `activity.record_commands` (proposed on 2026-12-01) | on or off | on (decided, C22) | No | No |
 | `limits.cost_budget` | Amount, or null | null (plans) | Yes | Yes |
 | `approval.paid`, `approval.read`, `approval.write`, `approval.execute`, `approval.network` | `never`, `once_per_run`, `always` | `paid`: always (plans). `read`: never inside the run's folders. `write`: once per run (plans). `execute`: always (plans). `network`: always. | Yes | Yes |
 | `approval.remember` | `call`, `run`, `always` | `call` (plans) | Yes | |

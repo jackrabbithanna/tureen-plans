@@ -22,6 +22,12 @@ It is built early for that reason: it tests the tool layer with no interface and
 
 ## Commands
 
+**Changed on 2026-12-01,** in the questions for [step 3](development/step-3.md#decided-on-2026-12-01). The table below is kept as the record; where it differs:
+
+- **`tureen chat` is a run of kind `chat`,** not a call of `generate_text`. `decide`, `image`, `search` and `models` are single tool calls.
+- **Step 3 builds every command here but `run`, `recipe` and `mcp`,** and adds `tureen settings list|get` and `tureen rules list`.
+- **The third column is older than the daemon.** Every command is a client: `hosts`, `history` and `collections` use the daemon's calls, not `ChatStorage` or `KnowledgeService`.
+
 | Command | Does | Tool or layer |
 | --- | --- | --- |
 | `tureen` | Opens the window, as now. | — |
@@ -49,7 +55,23 @@ The named commands are conveniences over `tureen tools call`; their options are 
 - **Files out.** Images are written to `-o` and their paths printed. Without `-o` on a terminal they go to the current folder.
 - **Structured replies.** `tureen chat --schema FILE` asks for JSON matching a schema and prints the validated JSON.
 - **Exit codes.** 0 done; 1 the request failed; 2 bad arguments; 3 refused by policy or approval; 4 a limit was reached; 130 stopped with Ctrl+C.
-- **Stop.** Ctrl+C cancels through the same `Gio.Cancellable` path as the Stop button.
+- **Stop.** Ctrl+C cancels through the same `Gio.Cancellable` path as the Stop button. As the command is a client, that is `CancelTask` (noted on 2026-12-01).
+
+### Exit statuses, proposed on 2026-12-01
+
+Mine, for [WP-83](development/step-3.md#wp-83-running-a-run-from-a-command); the six above are kept and one is added.
+
+| Status | When | A `tool` run's ending |
+| --- | --- | --- |
+| 0 | Done. | |
+| 1 | The request failed: the host, the model, a tool that raised, a reply that does not fit its schema. | `error` |
+| 2 | Bad arguments, found by the command or by the daemon before the run starts. | `invalid` |
+| 3 | Refused: by the policy, by an answer, by nobody being there to ask, or because the command was started by an agent. | `refused`, `nobody`, `rejected`, `unanswered` |
+| 4 | A limit was reached. | `limit` |
+| 5 | **New.** The background service could not be reached, started or taken over: no runtime folder, another version busy, a start that failed. | |
+| 130 | Stopped with Ctrl+C. | |
+
+`tureen daemon` has statuses of its own with some of the same numbers; they are another program's and are not changed.
 
 ### What others do
 
@@ -71,7 +93,7 @@ This is how the others behave. Codex's headless command rejects anything that ne
 
 `--yes paid`, `--yes write` and so on allow a risk class for one invocation. Decided on 2026-11-27: the classes are `paid`, `read`, `write` and `network`. There is no option that allows everything, and none that allows `execute`: in aider, the switch that answers yes to every question answers no to running commands. `--trace` prints each tool call and result to stderr.
 
-A direct command names its model on the command line, and that is the user's own choice, so the default for `cli` is to ask about nothing for the Tureen tools. Approval matters for `tureen run`, where a model chooses.
+**Decided on 2026-12-01:** the call the user typed is not asked about, paid or network; refusals, `deny` rules, allowed models and limits hold, and a private address still asks. A call a model chooses (a chat's tool, later `tureen run`) goes to the terminal's prompt. With no terminal it is refused at once, exit 3; the table's middle row, asking in the window, is step 4's. A terminal's answers are yes, no and for this run, and write no rule (my reading, not asked). The sentence that follows is the earlier wording. A direct command names its model on the command line, and that is the user's own choice, so the default for `cli` is to ask about nothing for the Tureen tools. Approval matters for `tureen run`, where a model chooses.
 
 ## How it starts
 
@@ -98,6 +120,8 @@ A command and the daemon may be different versions just after an upgrade. They c
 
 ### Keys without a keyring
 
+**Decided on 2026-12-01:** step 3 offers none of the ways below. A locked or absent keyring is an error that says which it is. A key by variable or file is a later package, after D6 is measured on a real headless login.
+
 API keys are in libsecret. Over SSH or from cron there may be no unlocked keyring, and the lookup fails. Options:
 
 | Option | Notes |
@@ -112,6 +136,8 @@ Whichever are offered, the order is fixed and documented, as `llm` does: the opt
 Hosts that need no key (Ollama, LM Studio) are unaffected.
 
 ### Sessions
+
+**Decided on 2026-12-01,** for step 3: a command's session is marked `cli`, kept out of the window's sidebar, listed by `tureen history list --activity`, and removed after 30 days (a setting) along with old tool runs. `--save` moves it to the history; `--no-log` removes it when the command ends. The window's own activity list is step 4. Built in [WP-88](development/step-3.md#wp-88-the-activity-record).
 
 `llm` takes the opposite default to the one below: it logs every call to SQLite unless told not to, and `-c` continues the most recent conversation. That is worth weighing, since a log is what makes `-c` and later search possible; it is an [open question](#open-questions).
 
@@ -134,16 +160,18 @@ The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The docu
 3. **Collections:** `collections` subcommands, with progress for building.
 4. **Polish:** shell completion for bash, zsh and fish (hosts, models and collections completed from the database), a man page, `documentation/command-line.md`.
 
-`tureen mcp` belongs to the [MCP server](mcp-server.md) plan. Phase 1 is step 3 of the [build order](architecture.md#build-order).
+`tureen mcp` belongs to the [MCP server](mcp-server.md) plan. Phase 1 is step 3 of the [build order](architecture.md#build-order). **Changed on 2026-12-01:** step 3 is all four phases without `run` and `recipe`, cut into [packages](development/step-3.md). Phase 4's completion asks the daemon for names and never reads the database.
 
 ## Open questions
+
+**Decided on 2026-12-01:** with no runtime folder a command looks for `/run/user/<uid>` and otherwise stops with a message; it never runs the engine itself, which sets aside the "No display" point under [How it starts](#how-it-starts). A newer command takes over only an idle older daemon. `tureen settings import` and `export` are not in step 3: their calls are not built.
 
 Decided on 2026-11-28: `tureen settings import` applies plain values and leaves policy values waiting for confirmation in the window; the exported file holds no secrets. See [Settings storage](decisions/settings-storage.md#still-open).
 
 Decided on 2026-11-27, when every open question was gone through:
 
 - **Interactive chat (C20):** none. The window is the place for conversations; `--continue` gives a follow-up.
-- **A bare question (C21):** an error that suggests `tureen ask`. A subcommand is always required.
+- **A bare question (C21):** an error that suggests `tureen ask`. A subcommand is always required. Noted on 2026-12-01: the command is `tureen chat`, so that is what the error names.
 - **Saving (C22, C23):** every command is recorded in an activity list of its own, apart from the history. `--save` moves one into the history; `--no-log` and a setting switch recording off. This replaces "saves nothing unless asked" under [Sessions](#sessions).
 - **Hosts (C26):** `tureen hosts list` and `test`. Adding, changing and removing are done in the window. `--host` takes a host's short unique name (C24), shown by `tureen hosts list` and editable in the window. `tureen settings list` and `get` exist too, read-only.
 - **Output (C25):** only `--json` is a stable format. Plain output is for people.

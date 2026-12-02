@@ -100,6 +100,8 @@ Commands must work with no graphical session. The daemon needs no bus and no dis
 - From cron, probably neither, unless lingering is switched on for the user; to check.
 - Whether the keyring can be read in either case is D6.
 
+**Decided on 2026-12-01:** this is not built. With `XDG_RUNTIME_DIR` unset a command uses `/run/user/<uid>` when it exists, is the user's own and is mode 700; otherwise it stops with a message. The command never runs the engine itself. To look at again when real SSH and cron are measured. The paragraph below is kept as the record.
+
 **If there is no runtime folder,** no daemon can be reached or started, and the command becomes the engine itself: it takes the lock, runs the engine in its own process through the in-process form of the protocol, and exits when its work is done. This is the same code as the first step of the build order, so it stays tested.
 
 Open: the lock has to be somewhere both a daemon and such a command would look, and without a runtime folder that can't be the runtime folder. A lock file in the data folder, held as well as the one beside the socket, would cover it. **Proposed, and to be worked out with the check above.**
@@ -299,6 +301,8 @@ Answered on 2026-11-27, and no longer open: C38 (marked by descent, read-only, m
 - Not built: the notice for runs finished alone; the five minutes for an answer. (The take-over was built in WP-57, below.)
 
 ### As built (WP-57, 2026-11-30): a later version takes over
+
+**Decided on 2026-12-01, for step 3:** a command of a later version may take over too, but only an idle daemon: no other client, no run working or waiting. Otherwise it stops and says so. Built in [WP-81](../development/step-3.md#wp-81-an-older-daemon).
 
 - A window that finds an earlier daemon calls `daemon/exit {version, reason: "update"}` (Window class). The daemon grants it only to a version later than its own, by numbers (`attach.compare_versions`); the same numbers with different labels order nothing and are refused with a message.
 - The daemon then takes no client, tells every connection `notifications/daemon/exiting {reason, version}`, closes its working and submitted runs as the restart rule does (`RUN_ERROR`, code `interrupted`, the task failed) with the message "Interrupted by the update to Tureen X", leaves runs waiting for an answer as they wait, lets its writes be made, lets go of its locks and exits with code 7, all within its 30 s for a stop. It writes the record itself, so the new daemon's sweep finds nothing.
