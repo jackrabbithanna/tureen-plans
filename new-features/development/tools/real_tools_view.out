@@ -1,0 +1,95 @@
+Database migration needed: current version 0, target version 20
+Applying database migration to Version 2...
+Migration to Version 2 succeeded.
+Applying database migration to Version 3...
+Migration to Version 3 succeeded.
+Applying database migration to Version 4...
+Migration to Version 4 succeeded.
+Applying database migration to Version 5...
+Migration to Version 5 succeeded.
+Applying database migration to Version 6...
+Migration to Version 6 succeeded.
+Applying database migration to Version 7...
+Migration to Version 7 succeeded.
+Applying database migration to Version 8...
+Migration to Version 8 succeeded.
+Applying database migration to Version 9...
+Migration to Version 9 succeeded.
+Applying database migration to Version 10...
+Migration to Version 10 succeeded.
+Applying database migration to Version 11...
+Migration to Version 11 succeeded.
+Applying database migration to Version 12...
+Migration to Version 12 succeeded.
+Applying database migration to Version 13...
+Migration to Version 13 succeeded.
+Applying database migration to Version 14...
+Migration to Version 14 succeeded.
+Applying database migration to Version 15...
+Migration to Version 15 succeeded.
+Applying database migration to Version 16...
+Migration to Version 16 succeeded.
+Applying database migration to Version 17...
+Migration to Version 17 succeeded.
+Applying database migration to Version 18...
+Migration to Version 18 succeeded.
+Applying database migration to Version 19...
+Migration to Version 19 succeeded.
+Applying database migration to Version 20...
+Migration to Version 20 succeeded.
+
+=== 0. one host of the LM Studio type at http://10.0.0.136:1234, no key; only google/gemma-4-e2b allowed for the tab profile
+    host: {"hasKey": false, "id": "765fff7b-1071-4bfb-8a07-717fe4fb2d8b", "name": "Local", "paid": false, "provider": "lmstudio"}
+    allowed models (tab): [["765fff7b-1071-4bfb-8a07-717fe4fb2d8b", "google/gemma-4-e2b"]]
+    limits.chat_tool_rounds: 2
+
+=== 1. list_models (a tool run)
+--> SKIPPED: not run this time (skip=)
+
+=== 2. generate_text naming the host and model, then with a JSON schema
+--> SKIPPED: not run this time (skip=)
+
+=== 3. decide naming the host and model
+--> SKIPPED: not run this time (skip=)
+
+=== 4. view_image in a chat turn: a red PNG stored in the session, the model asked its colour
+    stored by kit_store: image#1: a 4x4 PNG of red (220, 20, 20), 73 bytes
+      [request GET /api/v1/models]
+      [request GET /api/v1/models]
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+    state: TASK_STATE_COMPLETED
+    events: ["RUN_STARTED", "REASONING_START", "REASONING_MESSAGE_START", "REASONING_MESSAGE_END", "REASONING_END", "TEXT_MESSAGE_START", "TEXT_MESSAGE_END", "TOOL_CALL_START", "TOOL_CALL_END", "TOOL_CALL_RESULT", "REASONING_START", "REASONING_MESSAGE_START", "REASONING_MESSAGE_END", "REASONING_END", "TEXT_MESSAGE_START", "TEXT_MESSAGE_END", "RUN_FINISHED"]
+    tool calls: [{"arguments": "{\"image\": {\"ref\": \"image#1\"}}", "ending": "ok", "name": "view_image", "result": "image#1: a image/png image of 73 bytes.", "state": "answered"}]
+    reasoning: 303 characters: 'The user wants me to perform two actions:\n1. Call the `view_image` tool with `{"image": {"ref": "image#1"}}` to view the image that was previously referenced (which is stored as `stored image#1`).\n2. '
+    assistant said: ''
+    reasoning: 1090 characters: 'Thinking Process:\n\n1.  **Analyze the Request:** The user is asking for the color of `image#1` and has provided an image snippet as context in the prompt (implied by "The image image#1, from view_image'
+    assistant said: 'Red'
+--> PASS: view_image ran and the model said: 'Red'
+
+=== 5. fetch_url on this script's own page at 127.0.0.1
+--> SKIPPED: not run this time (skip=)
+
+=== 6. a chat turn with fetch_url and list_models switched on
+--> SKIPPED: not run this time (skip=)
+
+=== not run
+.
+----------------------------------------------------------------------
+Ran 1 test in 3.639s
+
+OK
+--> SKIPPED: search_collection: it needs an embedding model, which LM Studio would load
+--> SKIPPED: generate_image: no image model on the server
+
+=== summary
+SKIPPED  1. list_models (a tool run)
+SKIPPED  2. generate_text naming the host and model, then with a JSON schema
+SKIPPED  3. decide naming the host and model
+PASS     4. view_image in a chat turn: a red PNG stored in the session, the model asked its colour
+SKIPPED  5. fetch_url on this script's own page at 127.0.0.1
+SKIPPED  6. a chat turn with fetch_url and list_models switched on
+SKIPPED  search_collection
+SKIPPED  generate_image
+requests to the server: 4, of them naming a model: 2 (['google/gemma-4-e2b'])
+requests by path: [('GET', '/api/v1/models'), ('POST', '/v1/chat/completions')]

@@ -230,14 +230,14 @@ Cut into packages on 2026-11-30. Each package's detail (what it builds, the plan
 | [WP-64](step-2.md#wp-64-asking) | Asking: approvals, each answer, rules written, limits, expiry. | Walk-through 7 passes with the real executor.  **Done on 2026-12-01** (`808fc19`). | L |
 | [WP-65](step-2.md#wp-65-the-tool-run-kind-and-toolslist) | The `tool` run kind and `tools/list`. | A `tool` run of a test tool passes in process and over the socket.  **Done on 2026-12-01** (`808fc19`). | M |
 | | **Stop and look:** one tool end to end, before the real tools are written. | | |
-| [WP-66](step-2.md#wp-66-artifacts-and-handles) | Artifacts and handles. | Tests for each handle form. | M |
-| [WP-67](step-2.md#wp-67-the-lookup-tools) | The lookup tools: `search_collection`, `list_models`, `view_image`. | Each passes as a `tool` run. | M |
-| [WP-68](step-2.md#wp-68-the-model-tools) | The model tools: `generate_text`, `decide`, `generate_image`. | Each passes as a `tool` run against the fake hosts. | L |
-| [WP-69](step-2.md#wp-69-fetch_url) | `fetch_url`. | Tests against a server on the loopback address; no request leaves the machine. | M |
-| [WP-70](step-2.md#wp-70-the-chats-loop-headless) | The chat's loop, headless. | A walk-through with a tool the engine runs passes. | L |
-| [WP-71](step-2.md#wp-71-the-chat-tab) | The chat tab: a switch for each tool, the compact card. | Tests click each switch and button in a window. | L |
-| [WP-72](step-2.md#wp-72-the-preferences-page) | The Preferences page: asking, limits, rules. | Tests change each row and remove a rule. | M |
-| [WP-73](step-2.md#wp-73-closing-step-2) | Closing step 2. | The pages say what was built; the suite is clean. | S |
+| [WP-66](step-2.md#wp-66-artifacts-and-handles) | Artifacts and handles. | Tests for each handle form. **Done on 2026-12-01** (`b81424b`). | M |
+| [WP-67](step-2.md#wp-67-the-lookup-tools) | The lookup tools: `search_collection`, `list_models`, `view_image`. | Each passes as a `tool` run. **Done on 2026-12-01** (`b81424b`). | M |
+| [WP-68](step-2.md#wp-68-the-model-tools) | The model tools: `generate_text`, `decide`, `generate_image`. | Each passes as a `tool` run against the fake hosts. **Done on 2026-12-01** (`b81424b`). | L |
+| [WP-69](step-2.md#wp-69-fetch_url) | `fetch_url`. | Tests against a server on the loopback address; no request leaves the machine. **Done on 2026-12-01** (`b81424b`). | M |
+| [WP-70](step-2.md#wp-70-the-chats-loop-headless) | The chat's loop, headless. | A walk-through with a tool the engine runs passes. **Done on 2026-12-01** (`b81424b`). | L |
+| [WP-71](step-2.md#wp-71-the-chat-tab) | The chat tab: a switch for each tool, the compact card. | Tests click each switch and button in a window. **Done on 2026-12-01** (`b81424b`). | L |
+| [WP-72](step-2.md#wp-72-the-preferences-page) | The Preferences page: asking, limits, rules. | Tests change each row and remove a rule. **Done on 2026-12-01** (`b81424b`). | M |
+| [WP-73](step-2.md#wp-73-closing-step-2) | Closing step 2. | The pages say what was built; the suite is clean. **Done on 2026-12-01** (`b81424b`): step 2 is built. | S |
 
 WP-61 and WP-62 do not depend on each other. WP-67, WP-68 and WP-69 do not depend on each other. WP-72 needs only WP-61 and WP-64.
 

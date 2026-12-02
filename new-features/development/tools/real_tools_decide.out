@@ -1,0 +1,86 @@
+Database migration needed: current version 0, target version 20
+Applying database migration to Version 2...
+Migration to Version 2 succeeded.
+Applying database migration to Version 3...
+Migration to Version 3 succeeded.
+Applying database migration to Version 4...
+Migration to Version 4 succeeded.
+Applying database migration to Version 5...
+Migration to Version 5 succeeded.
+Applying database migration to Version 6...
+Migration to Version 6 succeeded.
+Applying database migration to Version 7...
+Migration to Version 7 succeeded.
+Applying database migration to Version 8...
+Migration to Version 8 succeeded.
+Applying database migration to Version 9...
+Migration to Version 9 succeeded.
+Applying database migration to Version 10...
+Migration to Version 10 succeeded.
+Applying database migration to Version 11...
+Migration to Version 11 succeeded.
+Applying database migration to Version 12...
+Migration to Version 12 succeeded.
+Applying database migration to Version 13...
+Migration to Version 13 succeeded.
+Applying database migration to Version 14...
+Migration to Version 14 succeeded.
+Applying database migration to Version 15...
+Migration to Version 15 succeeded.
+Applying database migration to Version 16...
+Migration to Version 16 succeeded.
+Applying database migration to Version 17...
+Migration to Version 17 succeeded.
+Applying database migration to Version 18...
+Migration to Version 18 succeeded.
+Applying database migration to Version 19...
+Migration to Version 19 succeeded.
+Applying database migration to Version 20...
+Migration to Version 20 succeeded.
+
+=== 0. one host of the LM Studio type at http://10.0.0.136:1234, no key; only google/gemma-4-e2b allowed for the tab profile
+    host: {"hasKey": false, "id": "bdcfa412-776b-41ae-b0aa-2ab01e376205", "name": "Local", "paid": false, "provider": "lmstudio"}
+    allowed models (tab): [["bdcfa412-776b-41ae-b0aa-2ab01e376205", "google/gemma-4-e2b"], ["bdcfa412-776b-41ae-b0aa-2ab01e376205", "elephant-1-decision"]]
+    limits.chat_tool_rounds: 2
+
+=== 1. list_models (a tool run)
+--> SKIPPED: not run this time (skip=)
+
+=== 2. generate_text naming the host and model, then with a JSON schema
+--> SKIPPED: not run this time (skip=)
+
+=== 3. decide naming the host and model
+      [request GET /api/v1/models]
+      [request POST /v1/systemone model=elephant-1-decision]
+    run: {"result": {"artifact": "decision#1", "artifactUrl": "tureen:artifact/a91f2e1d-05dc-41a8-b1fe-c7d6eb7d511a", "elapsedSeconds": 13.865048633073457, "host": "bdcfa412-776b-41ae-b0aa-2ab01e376205", "model": "elephant-1-decision", "structured": {"answers": {"is_city": {"answer": "yes", "confidence": 0.9466181141181522, "probabilities": {"no": 0.02669094294092401, "yes": 0.9733090570590761}, "type": "choice"}}, "model": "elephant-1-decision"}, "text": "elephant-1-decision on Local answered 1 question, stored as decision#1.\n{\"answers\":{\"is_city\":{\"type\":\"choice\",\"answer\":\"yes\",\"confidence\":0.9466181141181522,\"probabilities\":{\"yes\":0.9733090570590761,\"no\":0.02669094294092401}}},\"model\":\"elephant-1-decision\"}", "tool": "decide", "usage": {"inputTokens": 81, "model": "elephant-1-decision", "outputTokens": 0, "provider": "lmstudio", "totalTokens": 81}}, "state": "TASK_STATE_COMPLETED"}
+--> PASS: answered yes
+
+=== 4. view_image in a chat turn: a red PNG stored in the session, the model asked its colour
+--> SKIPPED: not run this time (skip=)
+
+=== 5. fetch_url on this script's own page at 127.0.0.1
+--> SKIPPED: not run this time (skip=)
+
+=== 6. a chat turn with fetch_url and list_models switched on
+--> SKIPPED: not run this time (skip=)
+
+=== not run
+.
+----------------------------------------------------------------------
+Ran 1 test in 14.157s
+
+OK
+--> SKIPPED: search_collection: it needs an embedding model, which LM Studio would load
+--> SKIPPED: generate_image: no image model on the server
+
+=== summary
+SKIPPED  1. list_models (a tool run)
+SKIPPED  2. generate_text naming the host and model, then with a JSON schema
+PASS     3. decide naming the host and model
+SKIPPED  4. view_image in a chat turn: a red PNG stored in the session, the model asked its colour
+SKIPPED  5. fetch_url on this script's own page at 127.0.0.1
+SKIPPED  6. a chat turn with fetch_url and list_models switched on
+SKIPPED  search_collection
+SKIPPED  generate_image
+requests to the server: 2, of them naming a model: 1 (['elephant-1-decision'])
+requests by path: [('GET', '/api/v1/models'), ('POST', '/v1/systemone')]

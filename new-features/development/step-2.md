@@ -285,6 +285,8 @@ This is what step 3's `tureen tools call` and step 5's MCP server will use, and 
 
 **Written on 2026-12-01, after WP-60 to WP-65.** One test tool goes end to end: registered, listed, called as a run, checked by the policy, asked about, answered, run, and read back, in process and over the socket, across a restart. 2351 tests; the three layout failures only.
 
+**The walk.** [`tools/walk_tool.py`](tools/README.md#walk_toolpy-one-test-tool-end-to-end) runs the whole story with one test tool and prints each step; its page says how to run it.
+
 **What the six packages showed.**
 
 - **The design holds.** One executor, a pure check, rules in a store, asking by ending the stretch and reading everything back from the log. No package needed a redesign.
@@ -302,7 +304,14 @@ This is what step 3's `tureen tools call` and step 5's MCP server will use, and 
 - **WP-71.** The reader's interrupt item carries the question's facts in `metadata`. A call waiting on a limit shows as ended with no result.
 - **WP-72.** Re-read the rules when hosts change: deleting a host removes its rules and sends no rules notice. Label the `never` setting so it cannot be read as the option "Never Allow".
 
-**For the user to decide, before step 3.**
+**Decided by the user on 2026-12-01.**
+
+- **The library's web import keeps its behaviour.** It does not ask about private addresses: the user types its address. Extraction and limits are shared; the fetch is not (corrected on 2026-12-01). "Left open" item 1 is closed.
+- **A `site` rule names a tool and a site,** as built.
+- **The `cli` profile's defaults are step 3's to decide.** Step 2 stays as built: `cli` is refused where the policy would ask.
+- **WP-73's real requests** use the LM Studio server at 10.0.0.136 with whatever model is loaded there, a temporary HOME and no keys. No model is loaded for it; with none loaded the step is skipped and said so.
+
+**Asked of the user on 2026-12-01 (now answered above; kept for the record).**
 
 - **The `cli` profile.** [The command line's page](../tureen-cli.md#approval) says a terminal can be asked and that `cli` asks about nothing for the Tureen tools by default. As built, `cli` has nobody to ask and the `approval.*` defaults are the same for every profile, so a `network` call from `cli` is refused. That is what WP-65's own test asks for, and step 3 builds the terminal approver; but whether `cli` gets its own defaults is not decided anywhere in step 2.
 - **The `site` rule** names a tool and a site. A rule for a site whatever the tool was not built.
@@ -326,6 +335,16 @@ This is what step 3's `tureen tools call` and step 5's MCP server will use, and 
 
 **Done when.** Tests cover each of the three forms, a handle from an earlier run of the same session, an unknown handle, and a bad path. The walk's exception on `{{handle}}` is closed in `checklist-walk.md`.
 
+**Done on 2026-12-01** (`b81424b`). What was settled:
+
+- **Where the number is kept:** the store already keeps it. `artifacts.name` is the handle, the next of its kind in the session, under the unique index of schema 13. No schema change. Generated images share the sequence; uploads and attachments have no kind and no handle.
+- **The order:** handles in text are replaced, then the schema is checked (with the repair), then `{"ref"}` values are replaced, since a tool's schema describes the ref as written. The risk and the policy see the call as the tool gets it. The log, the request and the approval keep the arguments as the model wrote them, and a later stretch replaces again.
+- **A ref a tool receives** is `{ref, artifactId, url, mediaType, size}`; the tool reads the bytes with `ctx.read_artifact`.
+- **Braces that hold no handle** are left as they are. A handle that parses and names nothing of the session is an argument error.
+- **The executor stores nothing by itself.** A tool stores its own result; WP-67 and WP-68 store any result that may pass the log's bound or carries bytes.
+- **A `tool` run's task artifact** points at the stored artifact and has its handle as its name.
+- **The walk's exception:** the `{{handle}}` half is closed; the `structured` half waits for WP-68.
+
 **To settle in the package.** Where a handle's number is kept. Conductor's page does not say. **Proposed:** it is counted from the session's artifacts of that kind in order, with no new column. The builder says if that does not hold.
 
 ### WP-67. The lookup tools
@@ -348,6 +367,14 @@ The search the app makes before a chat turn (`ChatKind._search`) and before a co
 
 **Done when.** Each passes as a `tool` run against the test fixtures. The chat and comparison tests of the search before a turn pass unchanged. Titles are translated in all 14 catalogues.
 
+**Done on 2026-12-01** (`b81424b`). Built as written. What was settled:
+
+- **Schemas** are Conductor's, `view_image`'s as proposed (`{"image": {"ref": …}}`).
+- **Nothing found** is an `ok` result with no hits and no artifact.
+- **`list_models`** lists chat models when no kind is given, keeps only what `is_allowed` allows (profile, session and request lists), and with no allow-list rows says no models are allowed and asks no host. A model is named `{host, hostId, name}`.
+- **The calling model** reaches a tool as `ToolContext.caller`, which the kind passes to the executor. A `tool` run has none, and `view_image` then returns the image.
+- **For WP-70.** `view_image`'s image is only in `Settled.result.content`, never in the log: after a wait the chat reads it again from the artifact the result names.
+
 ### WP-68. The model tools
 
 **Builds.** In `src/tools/tureen.py`, three tools that ask another model:
@@ -367,6 +394,19 @@ Each resolves `role` or `model` to a host and model ([the four steps](../conduct
 **Out of scope.** `compare` and `converse`. The picker for an unbound role. A cost budget beyond what `limits.cost_budget` already means to the check.
 
 **Done when.** Each passes as a `tool` run against the fake hosts: by role, by model, with a model not allowed, with a role unbound, on a paid host (asks) and on a local one (does not). `generate_text` with a `schema` returns `structured`; the walk's exception on it is closed.
+
+**Done on 2026-12-01** (`b81424b`). What was settled:
+
+- **A tool's model call is flat in the log:** the call and its result, whose metadata names the host, the model, the tokens (`usage`) and the cost. No subagent events and no streaming of the inner text: a subagent's reply would be replayed as the chat's own turn.
+- **What runs is what was checked.** `risk()` resolves the model from the stores alone; the policy checks it; the tool is handed that risk and never resolves again. A binding changed while an approval waits is asked again.
+- **A named model that is not allowed** is the policy's refusal. A role with no binding the run may use is an error the model reads, pointing to `list_models`.
+- **`model.host`** is a host id, else a name, else a short name. `ToolResult.host` is the id.
+- **`generate_text` reports no cost,** since the chat path parses none: the cost budget does not see it. A paid host is still asked about by its class. Provider work, left open.
+- **Results:** a non-object JSON reply is `{"value": …}`; `decide` stores `{"answers": …, "model"}`; several images give the first handle as the artifact and all in `structured.images`.
+- **A host's failure** reaches a model as its kind, never its address, and at most 500 characters; the full error is in the daemon's log. A fresh review found an address could leak.
+- **An answer that cannot be stored** keeps its cost and usage. A result that arrives after a stop is not logged; the engine closes the call as cancelled.
+- **A structured result past 16 KiB** is not given to the model whole: the model reads the summary and the handle.
+- **For WP-70.** Add `executor.spent_by(round)` to the stretch's figures before returning, also when the stretch ends to ask. `generate_image` returns handles and no image content.
 
 **To settle in the package.** How a tool's model call appears in the log: as a subagent under the call, as the other kinds' engine-made calls do, or flat. The builder proposes and the lead decides before code.
 
@@ -389,6 +429,16 @@ Each resolves `role` or `model` to a host and model ([the four steps](../conduct
 
 **Done when.** Tests against a server the test starts on the loopback address cover: a page fetched and cut at the limit; a private address asking even with a `site` rule and an answer for the run; a redirect to a private address; a `site` rule covering the next call and not another site; a timeout; a cancel. **No test sends a request off the machine.**
 
+**Done on 2026-12-01** (`b81424b`). What was settled, and where the build differs from the text above:
+
+- **libsoup can do it.** A `Gio.NetworkAddress` subclass keeps the name as the server's identity (SNI, `Host`, the certificate) and hands back only the checked addresses; it is the session's `remote-connectable`. Proxies are switched off: a proxy would resolve the name itself. On a network where only a proxy reaches the web, the tool fails.
+- **No lookup before the policy allows the call.** As first built, the name was resolved while the risk was worked out, so a refused call had already sent a lookup: a page could have a model leak data in a host name. Now `risk()` never reaches the network, and a tool may `confirm` a risk the policy allowed; the policy is then checked again. A name that turns out local is asked about a second time, saying so. Lookups are bounded by the limit on tool calls.
+- **A redirect** is followed only within the site and never from https to http. Any other target is not followed: the result names it (not when it is local), and the model calls again, which is checked as any call is. This is how "stops and asks" was built.
+- **A site** is the host name for the scheme's own port and `host:port` otherwise. IP literals are canonical; decimal, octal, hex and short numeric hosts are refused; a name with no dot is local.
+- **Bounds:** 10 MiB of body after decompression, 2 MiB of HTML, 20,000 elements, 100 PDF pages, 30 s of extraction, 5 s to resolve, 5 redirects, 2000 characters of address. Measured first: 1 MiB of small tags took 9.6 s and 250 MiB to extract.
+- **The result:** the model reads the text cut at `max_chars`; the whole text is the `text` artifact; `structured` is `{url, title, truncated, contentType}`.
+- **The library's import** keeps its own fetch and checks no address, as the user decided. Extraction, address rules and limits are shared.
+
 **To settle in the package.** Whether libsoup lets the fetch connect to a checked address while sending the right host name and checking the right certificate. If it cannot, the builder stops and says so; resolving twice is not an answer, since the second answer can differ.
 
 ### WP-70. The chat's loop, headless
@@ -409,6 +459,18 @@ Each resolves `role` or `model` to a host and model ([the four steps](../conduct
 **Reuses.** The executor. `ChatCase` and its `call()`, `piece()` and `script` helpers. `tool_calling.inspect_calls` for the playground's half.
 
 **Out of scope.** The window. The agent loop: this loop is the chat's own and is not the start of `src/agent/`.
+
+**Done on 2026-12-01** (`b81424b`). Built as written; [the protocol's page](../engine-protocol.md#10-a-chat-turn-whose-tool-call-tureen-runs) has walk-through 10 and what a chat with tools writes. What was settled:
+
+- **The setting** is `limits.chat_tool_rounds`, default 8, 1 to 50, which a session may lower. **The record's field** is `toolNames`.
+- **A turn that ends early** (the round limit, a limit nobody raised, a question nobody answered) completes with the last reply and a note a person reads.
+- **What the model is sent again is decided from each call's result in the log,** not from the model's own call. A review found a call the executor had run replayed as "could not be read", with a page's text in a user-role message.
+- **No call is ever sent without an answer.** A restart closes every unanswered call of the run, where it closed only the open stretch's; a review found a session could be left unable to send.
+- **Notes for the model** (a call that could not be read, an image a tool showed) are joined to a neighbouring user message, so two user messages never stand side by side.
+- **Small local models:** "empty" means no text at all, and a reply cut for length is not asked again.
+- **A host that cannot call tools** is refused for Tureen's tools as for the playground's. There is no check by model, for either.
+- **The cost of the chat model's own turns** is not known (no pricing for chat replies), so the budget counts tools only.
+- **For WP-71.** Send the names with `send_params(..., tool_names=)`; read a session's with `tool_names_in(trees)`. Draw calls from call starts only, never from `manualCalls`. A reply of reasoning alone that was asked again shows as an empty completed reply before the real one. The window's own context estimate must count the switched-on tools.
 
 <a id="wp-70s-setting"></a>**The setting's name.** `chat.toolRounds` was proposed on 2026-11-28. The keys as built are written `limits.max_tool_calls`. **Proposed now:** `limits.chat_tool_rounds`, default 8, for the `tab` profile, which a session may lower. The lead settles the name before the builder starts.
 
@@ -432,6 +494,18 @@ Each resolves `role` or `model` to a host and model ([the four steps](../conduct
 
 **Done when.** Tests click each switch and each button in a window, with no database behind it: allow once, for this chat run, always, no, and stop. Every way a run can end is tried with a call open: quit, close the tab, stop, fail, the daemon gone. A session saved with tools on opens with them on. All 14 catalogues have the strings.
 
+**Done on 2026-12-01** (`b81424b`). Built as written, with these settled:
+
+- **The card shows the call's arguments while it asks,** cut for length, the whole behind an arrow. A review found a person would otherwise approve a fetch seeing only the site, not the path and query a model wrote.
+- **Answers of one reply go together.** The engine wants every question of a stretch answered in one message, so a press records a choice, marked on its button and changeable, and the last one sends them all.
+- **Buttons are live** only for the tab's newest run, while it waits, is followed and has its generation read. A lost connection's mark is cleared when the run is followed again.
+- **Text from a model or a server** is plain, with control and direction marks replaced; an address is never a link.
+- **Words:** "Manual Tools" for the playground, "N Tools" in the options' summary; states Done, Failed, Not run, Not answered, Refused, Cancelled, Stopped, Interrupted, Running, Waiting, Waiting for approval.
+- **A reply of calls alone has no bubble,** nor has one of reasoning that was asked again; the turn's note stands after its last row.
+- **A turn is not sent** while tools are switched on and the list could not be read.
+- **Not done:** only the first image of `generate_image` is shown (the result names one `artifactUrl`); every unanswered call of a working run says Running, since the log does not say which have started; switches grey by host, not by model. Run Again and editing a turn are not in the view yet.
+- **Found, older than this package, left:** a tab closed after its connection was lost does not stop its run; image views decode an image whole before reducing it, with no bound on pixels.
+
 ### WP-72. The Preferences page
 
 **Builds.** A page, **proposed** name "Tools":
@@ -452,6 +526,14 @@ The global layer only. A value for one profile is not edited here yet.
 
 **Done when.** Tests change each row and see the stored value, remove a rule and see it gone, and see a rule appear when another client's answer makes one. No database is behind the window. All 14 catalogues have the strings.
 
+**Done on 2026-12-01** (`b81424b`). Built as written, except:
+
+- **"What is remembered by default" is not shown.** Nothing reads `approval.remember`: a card makes no answer the default. It waits for a reader.
+- **`never` is worded "Allow Without Asking"** (it means never ask), beside "Ask Once per Run" and "Ask Every Time", so it cannot be read as the answer "Never Allow".
+- **`approval.read` is named "Reading",** not "Reading files": the read tools today search, list and view.
+- **A rule says where it came from** when that was not a tab, and "For MCP clients only" for a rule of that profile. Words exist for command and outside-server rules, which nothing makes yet.
+- **Not done:** the rules are not read again after the window attaches to a daemon again; nor are the settings rows.
+
 ### WP-73. Closing step 2
 
 **Builds.**
@@ -464,19 +546,47 @@ The global layer only. A value for one profile is not edited here yet.
 
 **Done when.** The import time is written down, before and after. The suite, `ruff` and `mypy` are clean. Every item in "Left open" below is either closed or still listed.
 
+**Done on 2026-12-01** (`b81424b`). The client's imports: 268.8 ms before, 129.6 ms after (median of 15 fresh interpreters, in the sandbox, warm cache; 319 modules before, 213 after), by moving the names the client shares to `src/engine/names.py` and importing `jsonschema` at the first check. What is left is mostly `gi` (through `feed`). The window's own start gains nothing: it imports the rest by other paths.
+
+One real request for each tool, with the user's word, against LM Studio and its one loaded model, `google/gemma-4-e2b`, which stayed the only one loaded (`tools/real_tools.py`, output in `tools/real_tools.out` and `real_tools_view.out`):
+
+| Tool | Result |
+| --- | --- |
+| `list_models` | Passed. No address or key in the listing. It says `vision: null` for a model whose details nobody had read yet. |
+| `generate_text` | Passed, plain and with a schema. At 60 tokens it failed as "empty": the reasoning used the limit (Left open 14). |
+| `decide` | Passed, run afterwards at the user's word with `elephant-1-decision`, which the server loaded for it: asked whether "Paris" is a city, it answered `yes` with probabilities, stored as `decision#1` (`tools/real_tools_decide.out`). With the chat model named it is refused by the server (Left open 13). |
+| `view_image` | Passed: in a chat turn the model called it, was shown the image and said "Red". At 200 tokens its second reply was reasoning cut for length, which rightly was not asked again. |
+| `fetch_url` | Passed against the script's own page on 127.0.0.1: asked with the local-address words and two options, allowed once, text stored. |
+| A chat turn with tools on | Passed on the third phrasing: the call, the approval, the result, and a reply naming the page's word. The first two phrasings got no call. |
+| `search_collection`, `generate_image` | Not run: each needs a model the server would have had to load. |
+
 ---
 
 ## Left open
 
 | | What | Where it goes |
 | --- | --- | --- |
-| 1 | Whether the library's web import checks addresses as `fetch_url` does. The tool's rule was decided; the import's was not. | To ask before WP-69 is committed. |
+| 1 | ~~Whether the library's web import checks addresses as `fetch_url` does.~~ **Closed on 2026-12-01:** the import keeps its behaviour. | Closed. |
 | 2 | A command of a later version meeting an earlier daemon (WP-57's note names step 2; it is a command's matter). | Step 3. |
 | 3 | Compiled files in the Flatpak, for a fast `tureen mcp` start, and `attach` polling every 50 ms (WP-58's notes b and c). | Step 3 for the polling, step 5 for the files. |
 | 4 | `compare`, `converse` and collection management as tools. | Later, as [Conductor](../conductor.md#phases) has it. |
-| 5 | A small local model driving the real tools, measured. [Conductor](../conductor.md#open-questions) asks for it in phase 1. | With the user's word, in WP-73 or after. |
+| 5 | ~~A small local model driving the real tools.~~ **Tried on 2026-12-01** (WP-73) with `google/gemma-4-e2b` on LM Studio: it called `fetch_url` and `view_image` with correct arguments and used the results, but only when told plainly to call the tool (two softer phrasings got no call), and its reasoning ate a 200-token limit. Not measured beyond that: one model, a handful of turns. | A measurement over several models, with the user's word, when Conductor's phase 1 needs it. |
 | 6 | The picker for a role with no binding, and the approval notification with no window open. | Step 4. |
-| 7 | The names and shapes marked **proposed** on this page and on the pages it links to. | Settled by the lead at the start of the package that needs each. |
+| 8 | The cost of a chat model's reply: providers report tokens and no cost on the chat path, so `generate_text` reports none and the cost budget does not see it (WP-68). | Provider work; step 4, where the budget gets its reader. |
+| 7 | ~~The names and shapes marked **proposed**.~~ **Closed on 2026-12-01:** each was settled in its package's "Done on" note. | Closed. |
+| 9 | The `cli` profile's defaults: step 2 refuses where the policy would ask. Decided by the user on 2026-12-01 to settle in step 3. | Step 3. |
+| 10 | `tool` sessions are never deleted, and are in no history list. | Step 3 or 5, a sweep. |
+| 11 | A tool name is at most 64 characters, which a prefixed MCP tool name may pass. | Step 6. |
+| 12 | `fetch_url` uses no proxy, so it fails where only a proxy reaches the web. | When someone needs it. |
+| 13 | `decide` sends its request even when the named model is not one of the host's decision models; the host then refuses it (seen in WP-73: LM Studio's 400 named another model to use). A check before sending would say so sooner. | With the role picker, step 4. |
+| 14 | `generate_text` whose reply was cut at `max_tokens` while reasoning says "gave an empty reply", not that it was cut (seen in WP-73 at 60 tokens). | A small fix, any time. |
+| 15 | `generate_image` shows only its first image in a chat card: the result names one `artifactUrl`. | With the next change to the executor's results. |
+| 16 | Every unanswered call of a working run says Running: the log does not say which have started. | If it confuses; an event at a call's start would be a protocol change. |
+| 17 | Switches for tools grey by host, not by model; there is no check by model for the playground either. | With model capabilities work. |
+| 18 | `approval.remember` has no reader and no row. | When a card preselects an answer, if ever. |
+| 19 | Older than step 2, found in WP-71: a tab closed after its connection was lost does not stop its run; image views decode an image whole, with no bound on pixels, and a tool's image may come from a host. | The first to the user to decide; the second a shared change to `decision_images.load`. |
+| 20 | Rules and settings rows in Preferences are not read again after the window attaches to a daemon again. | With the next Preferences work. |
+| 21 | Run Again and editing a turn are not in the chat view; `regenerate_params` and `edit_params` keep `toolNames` for when they are. | Their own package. |
 
 ## Related
 

@@ -1,0 +1,253 @@
+# real_tools.py, WP-73, 2026-12-01. Two runs; 14 requests naming a model in all (8 + 6), every one google/gemma-4-e2b.
+# Run 1: every step, the script as first written. Its chat steps printed no assistant text: it read TEXT_MESSAGE_CONTENT events, which the log does not keep (a start event's row keeps its text joined); fixed before run 2. generate_text had max_tokens 60.
+# Run 2: budget=7 skip=decide phrasings=3, generate_text with max_tokens 400.
+
+########## RUN 1: python3 real_tools.py ROOT
+BEFORE: 2026-12-01T18:45:42-07:00 loaded: ['google/gemma-4-e2b']
+Database migration needed: current version 0, target version 20
+Applying database migration to Version 2...
+Migration to Version 2 succeeded.
+Applying database migration to Version 3...
+Migration to Version 3 succeeded.
+Applying database migration to Version 4...
+Migration to Version 4 succeeded.
+Applying database migration to Version 5...
+Migration to Version 5 succeeded.
+Applying database migration to Version 6...
+Migration to Version 6 succeeded.
+Applying database migration to Version 7...
+Migration to Version 7 succeeded.
+Applying database migration to Version 8...
+Migration to Version 8 succeeded.
+Applying database migration to Version 9...
+Migration to Version 9 succeeded.
+Applying database migration to Version 10...
+Migration to Version 10 succeeded.
+Applying database migration to Version 11...
+Migration to Version 11 succeeded.
+Applying database migration to Version 12...
+Migration to Version 12 succeeded.
+Applying database migration to Version 13...
+Migration to Version 13 succeeded.
+Applying database migration to Version 14...
+Migration to Version 14 succeeded.
+Applying database migration to Version 15...
+Migration to Version 15 succeeded.
+Applying database migration to Version 16...
+Migration to Version 16 succeeded.
+Applying database migration to Version 17...
+Migration to Version 17 succeeded.
+Applying database migration to Version 18...
+Migration to Version 18 succeeded.
+Applying database migration to Version 19...
+Migration to Version 19 succeeded.
+Applying database migration to Version 20...
+Migration to Version 20 succeeded.
+
+=== 0. one host of the LM Studio type at http://10.0.0.136:1234, no key; only google/gemma-4-e2b allowed for the tab profile
+    host: {"hasKey": false, "id": "2cc9f157-735f-43e6-93cd-73eac82bf69c", "name": "Local", "paid": false, "provider": "lmstudio"}
+    allowed models (tab): [["2cc9f157-735f-43e6-93cd-73eac82bf69c", "google/gemma-4-e2b"]]
+    limits.chat_tool_rounds: 2
+
+=== 1. list_models (a tool run)
+      [request GET /api/v1/models]
+    run: {"result": {"elapsedSeconds": 0.13041760795749724, "structured": {"kind": "chat", "models": [{"host": "Local", "hostId": "2cc9f157-735f-43e6-93cd-73eac82bf69c", "name": "google/gemma-4-e2b", "paid": false, "roles": [], "structuredOutput": true, "tools": true, "vision": null}]}, "text": "1 chat model may be used.\n{\"kind\":\"chat\",\"models\":[{\"host\":\"Local\",\"hostId\":\"2cc9f157-735f-43e6-93cd-73eac82bf69c\",\"name\":\"google/gemma-4-e2b\",\"paid\":false,\"roles\":[],\"vision\":null,\"tools\":true,\"structuredOutput\":true}]}", "tool": "list_models"}, "state": "TASK_STATE_COMPLETED"}
+--> PASS: 1 model(s) listed, google/gemma-4-e2b among them; no address or key in the result
+
+=== 2. generate_text naming the host and model, then with a JSON schema
+      [request GET /api/v1/models]
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+    run (plain): {"code": "error", "error": "google/gemma-4-e2b on Local gave an empty reply.", "state": "TASK_STATE_FAILED"}
+--> FAILED: plain: {'state': 'TASK_STATE_FAILED', 'error': 'google/gemma-4-e2b on Local gave an empty reply.', 'code': 'error'}
+
+=== 3. decide naming the host and model
+      [request GET /api/v1/models]
+      [request POST /v1/systemone model=google/gemma-4-e2b]
+google/gemma-4-e2b on Local: Invalid model identifier "google/gemma-4-e2b". Please specify a valid downloaded model (e.g., elephant-1-decision).
+    run: {"code": "error", "error": "google/gemma-4-e2b on Local failed: The host refused the request with status 400: Invalid model identifier \"google/gemma-4-e2b\". Please specify a valid downloaded model (e.g., elephant-1-decision).", "state": "TASK_STATE_FAILED"}
+--> SKIPPED: google/gemma-4-e2b is not a decision model; the tool said: google/gemma-4-e2b on Local failed: The host refused the request with status 400: Invalid model identifier "google/gemma-4-e2b". Please specify a valid downloaded model (e.g., elephant-1-decision).
+
+=== 4. view_image in a chat turn: a red PNG stored in the session, the model asked its colour
+    stored by kit_store: image#1: a 4x4 PNG of red (220, 20, 20), 73 bytes
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+    state: TASK_STATE_COMPLETED
+    events: ["RUN_STARTED", "REASONING_START", "REASONING_MESSAGE_START", "REASONING_MESSAGE_END", "REASONING_END", "TEXT_MESSAGE_START", "TEXT_MESSAGE_END", "TOOL_CALL_START", "TOOL_CALL_END", "TOOL_CALL_RESULT", "REASONING_START", "REASONING_MESSAGE_START", "REASONING_MESSAGE_END", "REASONING_END", "TEXT_MESSAGE_START", "TEXT_MESSAGE_END", "RUN_FINISHED"]
+    tool calls: [{"arguments": "{\"image\": {\"ref\": \"image#1\"}}", "ending": "ok", "name": "view_image", "result": "image#1: a image/png image of 73 bytes.", "state": "answered"}]
+--> FAILED: view_image ran (1 call(s)), but the reply does not say red: ''
+
+=== 5. fetch_url on this script's own page at 127.0.0.1
+    state: TASK_STATE_AUTH_REQUIRED
+    question: Allow Fetch Web Page to reach 127.0.0.1:41553? This address is on this computer or your local network.
+    options: ["allow_once = Allow Once", "reject_once = No"]
+    facts kept: {"alwaysAsk": true, "asker": "executor", "risk": "network", "site": "127.0.0.1:41553", "tool": "fetch_url"}
+    run: {"result": {"artifact": "text#1", "artifactUrl": "tureen:artifact/fb0b56d1-c716-459a-9446-f31aed305e6b", "elapsedSeconds": 0.9494501729495823, "structured": {"contentType": "text/html", "title": "Garden notes", "truncated": false, "url": "http://127.0.0.1:41553/note"}, "text": "Garden notes\nhttp://127.0.0.1:41553/note (text/html, 253 characters, stored as text#1)\n\n# Garden notes\n\nThe secret word on this page is marmalade. Remember it, for it is asked about later.\n\nThe tomatoes were planted in May and the beans in June. The weather was mild, with rain on most Tuesdays, and the soil stayed moist through the summer.\n{\"url\":\"http://127.0.0.1:41553/note\",\"title\":\"Garden notes\",\"truncated\":false,\"contentType\":\"text/html\"}", "tool": "fetch_url"}, "state": "TASK_STATE_COMPLETED"}
+--> PASS: asked about 127.0.0.1:41553, allowed once, the text read, stored as text#1; served ['/note']
+
+=== 6. a chat turn with fetch_url and list_models switched on
+    phrasing 1: Use the fetch_url tool to read http://127.0.0.1:41553/note and tell me the secret word written on that page.
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+    state: TASK_STATE_COMPLETED
+    events: ["RUN_STARTED", "REASONING_START", "REASONING_MESSAGE_START", "REASONING_MESSAGE_END", "REASONING_END", "TEXT_MESSAGE_START", "TEXT_MESSAGE_END", "RUN_FINISHED"]
+    tool calls: []
+    phrasing 2: Call fetch_url with {"url": "http://127.0.0.1:41553/note"}. Then reply with the secret word the page gives.
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+    state: TASK_STATE_COMPLETED
+    events: ["RUN_STARTED", "REASONING_START", "REASONING_MESSAGE_START", "REASONING_MESSAGE_END", "REASONING_END", "TEXT_MESSAGE_START", "TEXT_MESSAGE_END", "RUN_FINISHED"]
+    tool calls: []
+    phrasing 3: You must call the tool fetch_url on the address http://127.0.0.1:41553/note before answering. What is the secret word on that page?
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+    state: TASK_STATE_AUTH_REQUIRED
+    question: {"facts": {"alwaysAsk": true, "asker": "executor", "risk": "network", "site": "127.0.0.1:41553", "tool": "fetch_url"}, "message": "Allow Fetch Web Page to reach 127.0.0.1:41553? This address is on this computer or your local network.", "options": ["allow_once", "reject_once"]}
+    answered: allow_once
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+    state: TASK_STATE_COMPLETED
+    events: ["RUN_STARTED", "REASONING_START", "REASONING_MESSAGE_START", "REASONING_MESSAGE_END", "REASONING_END", "TEXT_MESSAGE_START", "TEXT_MESSAGE_END", "TOOL_CALL_START", "TOOL_CALL_END", "RUN_FINISHED", "RUN_STARTED", "TOOL_CALL_RESULT", "REASONING_START", "REASONING_MESSAGE_START", "REASONING_MESSAGE_END", "REASONING_END", "TEXT_MESSAGE_START", "TEXT_MESSAGE_END", "RUN_FINISHED"]
+    tool calls: [{"arguments": "{\"url\": \"http://127.0.0.1:41553/note\"}", "ending": "ok", "name": "fetch_url", "result": "Garden notes\nhttp://127.0.0.1:41553/note (text/html, 253 characters, stored as text#1)\n\n# Garden notes\n\nThe secret word on this page is marmalade. Remember it, for it is asked about later.\n\nThe tomatoes were planted in May and the beans in June. The weather was mild, with rain on most Tuesdays, and ", "state": "answered"}]
+--> FAILED: phrasing 1: calls [], said '', state TASK_STATE_COMPLETED; phrasing 2: calls [], said '', state TASK_STATE_COMPLETED; phrasing 3: calls [('fetch_url', 'ok')], said '', state TASK_STATE_COMPLETED
+
+=== not run
+.
+----------------------------------------------------------------------
+Ran 1 test in 14.088s
+
+OK
+--> SKIPPED: search_collection: it needs an embedding model, which LM Studio would load
+--> SKIPPED: generate_image: no image model on the server
+
+=== summary
+PASS     1. list_models (a tool run)
+FAILED   2. generate_text naming the host and model, then with a JSON schema
+SKIPPED  3. decide naming the host and model
+FAILED   4. view_image in a chat turn: a red PNG stored in the session, the model asked its colour
+PASS     5. fetch_url on this script's own page at 127.0.0.1
+FAILED   6. a chat turn with fetch_url and list_models switched on
+SKIPPED  search_collection
+SKIPPED  generate_image
+requests to the server: 11, of them naming a model: 8 (['google/gemma-4-e2b'])
+requests by path: [('GET', '/api/v1/models'), ('POST', '/v1/chat/completions'), ('POST', '/v1/systemone')]
+EXIT 0
+AFTER: 2026-12-01T18:45:58-07:00 loaded: ['google/gemma-4-e2b']
+
+########## RUN 2: python3 real_tools.py ROOT budget=7 skip=decide phrasings=3
+BEFORE: 2026-12-01T18:46:38-07:00 loaded: ['google/gemma-4-e2b']
+Database migration needed: current version 0, target version 20
+Applying database migration to Version 2...
+Migration to Version 2 succeeded.
+Applying database migration to Version 3...
+Migration to Version 3 succeeded.
+Applying database migration to Version 4...
+Migration to Version 4 succeeded.
+Applying database migration to Version 5...
+Migration to Version 5 succeeded.
+Applying database migration to Version 6...
+Migration to Version 6 succeeded.
+Applying database migration to Version 7...
+Migration to Version 7 succeeded.
+Applying database migration to Version 8...
+Migration to Version 8 succeeded.
+Applying database migration to Version 9...
+Migration to Version 9 succeeded.
+Applying database migration to Version 10...
+Migration to Version 10 succeeded.
+Applying database migration to Version 11...
+Migration to Version 11 succeeded.
+Applying database migration to Version 12...
+Migration to Version 12 succeeded.
+Applying database migration to Version 13...
+Migration to Version 13 succeeded.
+Applying database migration to Version 14...
+Migration to Version 14 succeeded.
+Applying database migration to Version 15...
+Migration to Version 15 succeeded.
+Applying database migration to Version 16...
+Migration to Version 16 succeeded.
+Applying database migration to Version 17...
+Migration to Version 17 succeeded.
+Applying database migration to Version 18...
+Migration to Version 18 succeeded.
+Applying database migration to Version 19...
+Migration to Version 19 succeeded.
+Applying database migration to Version 20...
+Migration to Version 20 succeeded.
+
+=== 0. one host of the LM Studio type at http://10.0.0.136:1234, no key; only google/gemma-4-e2b allowed for the tab profile
+    host: {"hasKey": false, "id": "5d350350-74d3-40d9-8598-93ac23a91f4a", "name": "Local", "paid": false, "provider": "lmstudio"}
+    allowed models (tab): [["5d350350-74d3-40d9-8598-93ac23a91f4a", "google/gemma-4-e2b"]]
+    limits.chat_tool_rounds: 2
+
+=== 1. list_models (a tool run)
+      [request GET /api/v1/models]
+    run: {"result": {"elapsedSeconds": 0.0535423340043053, "structured": {"kind": "chat", "models": [{"host": "Local", "hostId": "5d350350-74d3-40d9-8598-93ac23a91f4a", "name": "google/gemma-4-e2b", "paid": false, "roles": [], "structuredOutput": true, "tools": true, "vision": null}]}, "text": "1 chat model may be used.\n{\"kind\":\"chat\",\"models\":[{\"host\":\"Local\",\"hostId\":\"5d350350-74d3-40d9-8598-93ac23a91f4a\",\"name\":\"google/gemma-4-e2b\",\"paid\":false,\"roles\":[],\"vision\":null,\"tools\":true,\"structuredOutput\":true}]}", "tool": "list_models"}, "state": "TASK_STATE_COMPLETED"}
+--> PASS: 1 model(s) listed, google/gemma-4-e2b among them; no address or key in the result
+
+=== 2. generate_text naming the host and model, then with a JSON schema
+      [request GET /api/v1/models]
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+    run (plain): {"result": {"artifact": "text#1", "artifactUrl": "tureen:artifact/d208e3dc-97d1-440c-9231-e749024d54ab", "elapsedSeconds": 1.325880596996285, "host": "5d350350-74d3-40d9-8598-93ac23a91f4a", "model": "google/gemma-4-e2b", "text": "google/gemma-4-e2b on Local replied, stored as text#1:\nThe capital of France is Paris.", "tool": "generate_text", "usage": {"inputTokens": 29, "model": "google/gemma-4-e2b", "outputTokens": 140, "provider": "lmstudio", "totalTokens": 169}}, "state": "TASK_STATE_COMPLETED"}
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+    run (schema): {"result": {"artifact": "text#1", "artifactUrl": "tureen:artifact/6d176e6a-e187-4900-9575-46e1a0365fe9", "content": [{"text": "{\n  \"city\": \"Paris\"\n}", "type": "text"}], "elapsedSeconds": 1.3671468090033159, "host": "5d350350-74d3-40d9-8598-93ac23a91f4a", "model": "google/gemma-4-e2b", "structured": {"city": "Paris"}, "text": "google/gemma-4-e2b on Local replied with JSON that matches the schema, stored as text#1.\n{\"city\":\"Paris\"}", "tool": "generate_text", "usage": {"inputTokens": 28, "model": "google/gemma-4-e2b", "outputTokens": 152, "provider": "lmstudio", "totalTokens": 180}}, "state": "TASK_STATE_COMPLETED"}
+--> PASS: plain: text#1, host and model named, usage {'provider': 'lmstudio', 'model': 'google/gemma-4-e2b', 'inputTokens': 29, 'outputTokens': 140, 'totalTokens': 169}; schema: {'city': 'Paris'} validates
+
+=== 3. decide naming the host and model
+--> SKIPPED: not run this time (skip=)
+
+=== 4. view_image in a chat turn: a red PNG stored in the session, the model asked its colour
+    stored by kit_store: image#1: a 4x4 PNG of red (220, 20, 20), 73 bytes
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+    state: TASK_STATE_COMPLETED
+    events: ["RUN_STARTED", "REASONING_START", "REASONING_MESSAGE_START", "REASONING_MESSAGE_END", "REASONING_END", "TEXT_MESSAGE_START", "TEXT_MESSAGE_END", "TOOL_CALL_START", "TOOL_CALL_END", "TOOL_CALL_RESULT", "REASONING_START", "REASONING_MESSAGE_START", "REASONING_MESSAGE_END", "REASONING_END", "TEXT_MESSAGE_START", "TEXT_MESSAGE_END", "RUN_FINISHED"]
+    tool calls: [{"arguments": "{\"image\": {\"ref\": \"image#1\"}}", "ending": "ok", "name": "view_image", "result": "image#1: a image/png image of 73 bytes.", "state": "answered"}]
+    reasoning: 574 characters: 'The user wants me to perform two actions:\n1.  Call the `view_image` tool with the reference `image#1`.\n2.  Based on the result of viewing the image, tell the user its color in one word.\n\nI have alread'
+    assistant said: ''
+    reasoning: 778 characters: 'The user is asking me to look at the image `image#1` again and tell them its color in one word.\nIn the previous turn, I called `view_image` for `image#1` and received a response: `image#1: a image/png'
+    assistant said: ''
+--> FAILED: view_image ran (1 call(s)), but the reply does not say red: ' '
+
+=== 5. fetch_url on this script's own page at 127.0.0.1
+    state: TASK_STATE_AUTH_REQUIRED
+    question: Allow Fetch Web Page to reach 127.0.0.1:38537? This address is on this computer or your local network.
+    options: ["allow_once = Allow Once", "reject_once = No"]
+    facts kept: {"alwaysAsk": true, "asker": "executor", "risk": "network", "site": "127.0.0.1:38537", "tool": "fetch_url"}
+    run: {"result": {"artifact": "text#1", "artifactUrl": "tureen:artifact/795bb389-738c-4861-98eb-d802d50a046f", "elapsedSeconds": 0.9414026910671964, "structured": {"contentType": "text/html", "title": "Garden notes", "truncated": false, "url": "http://127.0.0.1:38537/note"}, "text": "Garden notes\nhttp://127.0.0.1:38537/note (text/html, 253 characters, stored as text#1)\n\n# Garden notes\n\nThe secret word on this page is marmalade. Remember it, for it is asked about later.\n\nThe tomatoes were planted in May and the beans in June. The weather was mild, with rain on most Tuesdays, and the soil stayed moist through the summer.\n{\"url\":\"http://127.0.0.1:38537/note\",\"title\":\"Garden notes\",\"truncated\":false,\"contentType\":\"text/html\"}", "tool": "fetch_url"}, "state": "TASK_STATE_COMPLETED"}
+--> PASS: asked about 127.0.0.1:38537, allowed once, the text read, stored as text#1; served ['/note']
+
+=== 6. a chat turn with fetch_url and list_models switched on
+    phrasing 3: You must call the tool fetch_url on the address http://127.0.0.1:38537/note before answering. What is the secret word on that page?
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+    state: TASK_STATE_AUTH_REQUIRED
+    question: {"facts": {"alwaysAsk": true, "asker": "executor", "risk": "network", "site": "127.0.0.1:38537", "tool": "fetch_url"}, "message": "Allow Fetch Web Page to reach 127.0.0.1:38537? This address is on this computer or your local network.", "options": ["allow_once", "reject_once"]}
+    answered: allow_once
+      [request POST /v1/chat/completions model=google/gemma-4-e2b]
+    state: TASK_STATE_COMPLETED
+    events: ["RUN_STARTED", "REASONING_START", "REASONING_MESSAGE_START", "REASONING_MESSAGE_END", "REASONING_END", "TEXT_MESSAGE_START", "TEXT_MESSAGE_END", "TOOL_CALL_START", "TOOL_CALL_END", "RUN_FINISHED", "RUN_STARTED", "TOOL_CALL_RESULT", "REASONING_START", "REASONING_MESSAGE_START", "REASONING_MESSAGE_END", "REASONING_END", "TEXT_MESSAGE_START", "TEXT_MESSAGE_END", "RUN_FINISHED"]
+    tool calls: [{"arguments": "{\"url\": \"http://127.0.0.1:38537/note\"}", "ending": "ok", "name": "fetch_url", "result": "Garden notes\nhttp://127.0.0.1:38537/note (text/html, 253 characters, stored as text#1)\n\n# Garden notes\n\nThe secret word on this page is marmalade. Remember it, for it is asked about later.\n\nThe tomatoes were planted in May and the beans in June. The weather was mild, with rain on most Tuesdays, and ", "state": "answered"}]
+    reasoning: 887 characters: 'The user is asking me to find a "secret word" on a specific URL (`http://127.0.0.1:38537/note`) and explicitly instructs me to call the `fetch_url` tool first.\n\n1.  **Analyze the request:** The core t'
+    assistant said: ''
+    reasoning: 860 characters: 'The user wants me to find the secret word on the page I just fetched using the `fetch_url` tool.\nI have the content from the previous tool call.\n\nThe content is:\n```\nGarden notes\nhttp://127.0.0.1:3853'
+    assistant said: 'The secret word on that page is **marmalade**.'
+--> PASS: phrasing 3: the model called ['fetch_url'], the call was approved, and its reply names the word: 'The secret word on that page is **marmalade**.'
+
+=== not run
+.
+----------------------------------------------------------------------
+Ran 1 test in 11.455s
+
+OK
+--> SKIPPED: search_collection: it needs an embedding model, which LM Studio would load
+--> SKIPPED: generate_image: no image model on the server
+
+=== summary
+PASS     1. list_models (a tool run)
+PASS     2. generate_text naming the host and model, then with a JSON schema
+SKIPPED  3. decide naming the host and model
+FAILED   4. view_image in a chat turn: a red PNG stored in the session, the model asked its colour
+PASS     5. fetch_url on this script's own page at 127.0.0.1
+PASS     6. a chat turn with fetch_url and list_models switched on
+SKIPPED  search_collection
+SKIPPED  generate_image
+requests to the server: 8, of them naming a model: 6 (['google/gemma-4-e2b'])
+requests by path: [('GET', '/api/v1/models'), ('POST', '/v1/chat/completions')]
+EXIT 0
+AFTER: 2026-12-01T18:46:51-07:00 loaded: ['google/gemma-4-e2b']

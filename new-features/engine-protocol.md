@@ -1182,6 +1182,37 @@ Holds. A reader that lost its connection at 6 asks for `lastSeenSequence: 6` and
 
 Holds, and it is the reason the stretch ends to ask. A daemon that died **during** a stretch is different: the log ends with no `RUN_FINISHED`. On starting, the daemon closes each such stretch with a `RUN_ERROR`, gives each call that has no result an error result, and puts the task in `TASK_STATE_FAILED`. **Proposed.** It does not pretend the stretch ended well. **Added on 2026-11-28, with WP-11:** a run still in `TASK_STATE_SUBMITTED` when the daemon starts is closed as failed too, with `RUN_ERROR` as its only event, since nothing will start it and it would block its session. Runs waiting in the two waiting states are left as they are.
 
+### 10. A chat turn whose tool call Tureen runs
+
+**Added on 2026-12-01 (WP-70);** it is `engine_tool_call()` in `tests/walkthroughs.py`. The chat's record names the tool in `toolNames`, and the stretch's `input.tools` lists it. The call is `network`, so the policy asks; a `read` call would run inside the first stretch with no question.
+
+```
+← 1  RUN_STARTED {runId: S1, input: {tools: [kit_network], …}}
+← 2… TEXT_MESSAGE_START / CONTENT / END {messageId: m1}      "Let me fetch it."
+← 5  TOOL_CALL_START {toolCallId: c1, toolCallName: kit_network, parentMessageId: m1}
+← 6  TOOL_CALL_ARGS  {toolCallId: c1, delta: "{\"url\":\"https://example.org\"}"}
+← 7  TOOL_CALL_END   {toolCallId: c1}
+← 8  RUN_FINISHED {outcome: {type: interrupt, interrupts: [{id: i1, reason: tureen:approval,
+        toolCallId: c1, message: "Allow Fetch to run?", …five options…}]}}    task → AUTH_REQUIRED
+→ SendMessage {taskId: T, resume: [{interruptId: i1, status: resolved, payload: {optionId: allow_once}}]}
+← 9  RUN_STARTED {runId: S2, resume: […]}
+← 10 TOOL_CALL_RESULT {toolCallId: c1, content: "kit_network ran …"}
+← 11… TEXT_MESSAGE_START / CONTENT / END {messageId: m2}     "It says hello, in a page."
+← 14 RUN_FINISHED {outcome: {type: success}}                 artifact text#1, task → COMPLETED
+```
+
+Unlike walk-through 2, the result is the executor's, written in the stretch the answer starts, and the model is asked again in that same stretch. A turn may go round like this up to `limits.chat_tool_rounds` times.
+
+**As built (WP-70, 2026-12-01): what a chat with tools writes.**
+
+- **`toolNames`** in the chat's request record: the names of Tureen's tools switched on. The playground's definitions stay in `tools`. An unregistered name, or one a manual tool also has, rejects the run.
+- **A round** is a reply that called at least one of Tureen's tools; rounds are counted from the distinct `round` marks on the run's call starts. A reply over the limit has each of its calls written with a refused result, code `rounds`.
+- **A mixed round** runs Tureen's tools first. The playground's calls are kept on the reply's `TEXT_MESSAGE_END` as `manualCalls` (the kind's own store; no view draws from it) and are written, each start carrying `check`, in the stretch where the executor's round completes, which then ends leaving them to the user.
+- **How a turn may end early,** each `TASK_STATE_COMPLETED` with the last reply as `text#1` and, under Tureen's key on the closing event: at the round limit `limit` and `note`; at a limit of the executor nobody raised `limit` and `note`; when an approval went unanswered `unanswered: true` and `note`. Playground calls a mixed round still kept are then written with a refused result, code `rounds` or `ended`.
+- **What the model is sent again** is built from the log: each call that has a result as the assistant's call with its tool message, whatever its ending, except one that ended `invalid` with code `malformed`, for which the model reads fixed words instead. A call with no result is answered "This call has no result." `view_image`'s image follows the reply's tool messages as a user-role image, read again from its artifact. These notes are sent only; they are not messages of the log.
+- **A restart** closes every call of the run that has no result, not only those of the open stretch.
+- **Small local models:** a reply of reasoning alone is asked again once, unless it was cut for length; a reply of nothing at all that counted output tokens fails the run.
+
 **Corrected on 2026-11-28 (WP-14):** walk-through 6's "a retried turn is a new step with a new message" cannot supersede the first attempt inside the same run, since a run names what it replaces in its request record, fixed when it starts. Inside one run both attempts are current messages; replacing a message takes a new run. WP-33 decides which a retried turn is. **Decided on 2026-11-29: both attempts stay current; see walk-through 6.**
 
 **Corrected on 2026-11-28, when the records were built (WP-20).** The walk-throughs are now code, `tests/walkthroughs.py`, each event checked against AG-UI's schema and its ordering rules; where this page and that file differ, the file is right.

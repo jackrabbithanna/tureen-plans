@@ -399,6 +399,8 @@ Decided on 2026-11-30.
 | `generate_text`, `decide`, `generate_image` | `read` on a local host, `paid` on a paid one |
 | `fetch_url` | `network` |
 
+**As built on 2026-12-01 (step 2, WP-60 to WP-73).** Seven of these tools exist and a chat's model may call them: `search_collection`, `list_models`, `view_image`, `generate_text`, `decide`, `generate_image` and `fetch_url`; `compare`, `converse` and collection management are later. Where the build differs from the schemas above, [step 2's page](development/step-2.md) says how in each package's "Done on" note. In short: a tool stores what it made and returns a handle (`text#1`, `image#2`); a handle in a later call's arguments is replaced before the tool runs; a tool that asks a model names it by role or by host and name, and the policy checks that model against the run's allowed models; `fetch_url` asks about a site by host name, and always about an address on this computer or the local network; every call goes through one executor, which asks a person where the settings say to and remembers "always" as a rule. A small local model was tried once (`google/gemma-4-e2b`): it called the tools correctly when told plainly to.
+
 ## Guardrails
 
 **Noted on 2026-11-30.** The Approval row below (Never, Paid calls, Every call) is older than the settings as built, which ask for each risk class (`approval.read`, `approval.write`, `approval.execute`, `approval.network`, `approval.paid`). The built keys stand; a Conductor tab's own control is step 4's to design over them.
