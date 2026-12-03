@@ -194,6 +194,8 @@ Still to do, none of it a question yet:
 - [The layering rule](decisions/settings-storage.md#the-layering-rule) was written and decided on 2026-11-27. It leaves C38.
 - Descriptors and versions ([SS4](decisions/settings-storage.md#ss4-described-as-data), [SS5](decisions/settings-storage.md#ss5-versions-and-migration)).
 
+**Added on 2026-12-02,** for [step 4](development/step-4.md): the role `orchestrator`; `notify.approval` and `notify.run_finished`; `agent.system_prompt` as the one editable prompt; `approval.remember` removed (proposed). Recipes stay "not settings": they are documents in a table of their own, and a recipe's values are the recipe layer.
+
 ## Related
 
 - [Settings storage](decisions/settings-storage.md): the decision this inventory serves.

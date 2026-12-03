@@ -9,6 +9,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | This page | The stages, the packages, what each needs and how it is proved |
 | [Step 2](step-2.md) | Step 2's packages, each in detail, and what was decided for them on 2026-11-30 |
 | [Step 3](step-3.md) | Step 3's packages, each in detail, and what was decided for them on 2026-12-01 |
+| [Step 4](step-4.md) | Step 4's packages, each in detail, and what was decided for them on 2026-12-02 |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
 | [Lead prompt](lead-prompt.md) | The prompt for the session that runs a package with subagents |
@@ -265,15 +266,45 @@ Cut into packages on 2026-12-01. Each package's detail is on [the step's own pag
 
 WP-81 and WP-82 need only WP-80. WP-85, WP-86 and WP-87 need WP-84 and not each other. WP-89 needs WP-88. WP-90 needs only WP-83.
 
+## Step 4: the agent loop, the Agents section and recipes
+
+Cut into packages on 2026-12-02. Each package's detail is on [the step's own page](step-4.md), with the [twelve decisions](step-4.md#decided-on-2026-12-02) made for it. The cutting and the order are my proposal.
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-100](step-4.md#wp-100-the-loop) | The loop: `src/agent/`, an `AgentKind`, turns, the `agent` profile, the `orchestrator` role. | A scripted-host test for each ending; an approval answered across a restart. | L |
+| [WP-101](step-4.md#wp-101-stuck-loops-steering-and-pause) | Stuck loops, steering and pause. | A test for each of the four rules; a steered and a paused run. | M |
+| [WP-102](step-4.md#wp-102-the-session-and-its-tool-set) | The session and its tool set: kind `agent`, the preset recorded, a switch applied by the executor. | A session's set limits what is offered and what runs. | M |
+| [WP-103](step-4.md#wp-103-the-agents-section-and-its-tab) | The Agents section and its tab. | A scripted run draws its steps; a reopened session draws the same. | L |
+| [WP-104](step-4.md#wp-104-the-large-card) | The large card: approval and limit. | Each option, two frontends, expiry. | M |
+| | **Stop and look** | | |
+| [WP-105](step-4.md#wp-105-roles-allowed-models-and-guardrails) | Roles, allowed models and guardrails: the calls, the panel, the picker. | An unbound role pauses and resumes with the choice. | L |
+| [WP-106](step-4.md#wp-106-cost-and-context) | Cost and context: the budget sees a model's replies; the context size; thinking off. | A priced fake host; a request that will not fit is not sent. | M |
+| [WP-107](step-4.md#wp-107-summarising) | Summarising a long run. | The model's messages shrink, the log does not. | L |
+| [WP-108](step-4.md#wp-108-who-answers-and-waiting-alone) | Who answers, and waiting alone; `--ask-window`. | Another command refused; the daemon ends the wait at its expiry. | M |
+| [WP-109](step-4.md#wp-109-notifications) | Notifications. | Each sent in its case against a fake service; none when the card is in view. | M |
+| [WP-110](step-4.md#wp-110-desktop-actions-and-session-links) | Desktop actions and session links. | The desktop file validates; a link opens its session. | M |
+| [WP-111](step-4.md#wp-111-tureen-run) | `tureen run`. | Words and JSON, each ending's status, `--no-log` refused. | M |
+| [WP-112](step-4.md#wp-112-the-activity-window) | The Activity window. | A waiting command's run is answered from its card. | M |
+| | **Stop and look** | | |
+| [WP-113](step-4.md#wp-113-recipes-the-format-and-the-store) | Recipes: the format and the store (schema 21). | A test for each check and call; a migration test. | L |
+| [WP-114](step-4.md#wp-114-the-recipe-player) | The recipe player: fixed steps, and a prompt. | A replay equals the saved run's calls. | L |
+| [WP-115](step-4.md#wp-115-recipes-in-the-window) | Recipes in the window: save, list, run with variables, export and import. | A bad file is refused with its reason. | L |
+| [WP-116](step-4.md#wp-116-tureen-recipe) | `tureen recipe`, and cron and systemd documented. | Each command passes; `--explain` starts no run. | M |
+| [WP-117](step-4.md#wp-117-decides-criteria) | `decide`'s criteria. | A criteria reaches the host as criteria. | S |
+| [WP-118](step-4.md#wp-118-closing-step-4) | Closing step 4: a measurement on real models with the user's go-ahead; documentation. | The measurement and the pages are written. | S |
+
+WP-101 and WP-102 need only WP-100. WP-105, WP-106 and WP-107 need WP-104 and not each other. WP-109 and WP-111 need WP-108. WP-113 needs only WP-102. WP-116 needs WP-114 and WP-111. No package loads a real model before WP-118.
+
 ## Steps 2 to 8, in outline
 
-Steps 2 and 3 are cut into packages, [above](#step-2-tools-policy-and-the-chats-loop). Steps 4 to 8 are not yet.
+Steps 2 and 3 are cut into packages, [above](#step-2-tools-policy-and-the-chats-loop). Steps 4 to 8 are not yet. **On 2026-12-02 step 4 was cut too;** steps 5 to 8 are not yet.
 
 | Step | What | Plan | Needs deciding first |
 | --- | --- | --- | --- |
 | 2 | Tool types, the registry, policy, the Tureen tools, and (decided on 2026-11-30) the chat's own loop | [Conductor phase 1](../conductor.md#phases), without the agent loop; [step 2's page](step-2.md) | Nothing |
 | 3 | Direct commands, and (decided on 2026-12-01) `history`, `collections`, `settings` and `rules` commands, the activity record, completion and the documentation | [Command line](../tureen-cli.md#phases), all phases but `run` and `recipe`; [step 3's page](step-3.md) | ~~D11's cases with no session, if commands are to work there.~~ Decided on 2026-12-01: a command looks for `/run/user/<uid>` and otherwise fails clearly. |
-| 4 | The agent loop, the Agents section, approvals (the large card and the notification; the policy, the rules and the chat's card are step 2), notifications | [Conductor](../conductor.md#phases), [GNOME phase 1](../gnome-desktop-integration.md#phases) | Nothing |
+| 4 | The agent loop, the Agents section, approvals (the large card and the notification; the policy, the rules and the chat's card are step 2), notifications | [Conductor](../conductor.md#phases), [GNOME phase 1](../gnome-desktop-integration.md#phases) | Nothing **Decided on 2026-12-02:** recipes, `tureen run` and `tureen recipe`, the Activity window and all of GNOME phase 1 are in this step; see [step 4's page](step-4.md). |
 | 5 | The MCP server | [MCP server](../mcp-server.md#phases) | Nothing |
 | 6 | The MCP client | [MCP client](../mcp-client.md#phases) | Nothing |
 | 7 | OS tools: files and shell | [OS agent](../os-agent-computer-tools-use.md#phases) | ~~C31, C33, and Landlock with the network on.~~ [Decided on 2026-11-28](../decisions/containment-and-flatpak.md#decided-on-2026-11-28-after-d15). Before it is built: a measurement of what hiding `/var/snap` breaks, of a real pnpm tree under merged binds, and of the git tool's second profile through `flatpak-spawn --host`. |
@@ -308,8 +339,12 @@ Eight questions on step 2 were asked and answered: where the step ends, how a to
 
 Eight questions on step 3 were asked and answered: how much the step holds, what `tureen chat` is underneath, what a command's own call needs, the activity record, a command with no runtime folder, keys without a keyring, a newer command meeting an older daemon, and approval with no terminal. They are in [a table on step 3's page](step-3.md#decided-on-2026-12-01).
 
+## Decided on 2026-12-02
+
+Twelve questions on step 4 were asked and answered: how the step is cut, the presets, what the loop has, a command with no terminal, where recipes live, which forms of recipe, how much of GNOME phase 1, where the activity list is shown, a run that waits with nobody attached, the loop's model, `tureen run`'s record, and who may answer a waiting run. They are in [a table on step 4's page](step-4.md#decided-on-2026-12-02).
+
 ## Still open in this plan
 
-1. The packages themselves, their order and their "done" tests have not been gone through one by one. Steps 2 to 8 are not yet cut into packages; that follows the review of [Tureen's own calls](../engine-protocol.md#tureens-own-calls), written on 2026-11-28. **On 2026-11-30 step 2 was cut** ([its page](step-2.md)); its packages have not been gone through one by one either, and what it leaves open is [listed there](step-2.md#left-open). Steps 3 to 8 are still outlines. **On 2026-12-01 step 3 was cut** ([its page](step-3.md)), with what it leaves open [listed there](step-3.md#left-open). Steps 4 to 8 are still outlines.
+1. The packages themselves, their order and their "done" tests have not been gone through one by one. Steps 2 to 8 are not yet cut into packages; that follows the review of [Tureen's own calls](../engine-protocol.md#tureens-own-calls), written on 2026-11-28. **On 2026-11-30 step 2 was cut** ([its page](step-2.md)); its packages have not been gone through one by one either, and what it leaves open is [listed there](step-2.md#left-open). Steps 3 to 8 are still outlines. **On 2026-12-01 step 3 was cut** ([its page](step-3.md)), with what it leaves open [listed there](step-3.md#left-open). Steps 4 to 8 are still outlines. **On 2026-12-02 step 4 was cut** ([its page](step-4.md)), with what it leaves open [listed there](step-4.md#left-open). Steps 5 to 8 are still outlines.
 2. The wording of the README's statement on how the code was written. Decided on 2026-11-28: the lead drafts it after the user has read Flathub's policy, the user edits it, and it is committed as a small package of its own.
 3. The stop after WP-30, and the calls of WP-53 to WP-55 being written at the start of each package, are my choices and were not asked.

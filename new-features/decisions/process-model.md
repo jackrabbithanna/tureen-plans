@@ -116,6 +116,8 @@ The first analysis asked whether a caller of `RequestApproval` could be trusted,
 
 ### PM7. The daemon's life
 
+**Decided on 2026-12-02,** for [step 4](../development/step-4.md#wp-108-who-answers-and-waiting-alone): a run that waits for an answer keeps the daemon up until the question's expiry (`approval.wait_seconds`, five minutes), with a notification; the question is then closed as unanswered. With no notification service it is closed at once. As built until then, a waiting run does not keep the daemon. The same day: an answer is taken only from a window or from the connection that started the run.
+
 | Matter | Decided, or proposed |
 | --- | --- |
 | Starting | **Decided.** The first client starts `tureen daemon` detached, with no input or output inherited, and waits for the socket to answer. D10 found this works in the Flatpak as an ordinary child process, and that the daemon outlives the client that started it. |

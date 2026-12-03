@@ -961,6 +961,26 @@ A terminal's answers use the option ids as built: `allow_once`, `allow_run`, `re
 
 **Built in step 3** as the rows say, with the differences marked; a field the table does not have, `keep`, came with WP-88. What was built is gathered in [As built in step 3](#as-built-in-step-3-2026-12-02-the-command-line) and the two sections before it.
 
+#### Proposed on 2026-12-02, for step 4
+
+What [step 4's packages](development/step-4.md) add. **Tureen. Proposed,** mine; the behaviour each serves was decided by the user that day, except where a row says "not asked".
+
+| What | Proposed | Package |
+| --- | --- | --- |
+| A run's profile | A run of kind `agent` or `recipe` from a `window` client has the profile `agent`; from a `command` client, `cli`. The daemon sets it; a client cannot. Not asked. | WP-100 |
+| Turns | `limits.max_turns` counts requests to the orchestrator. Reaching it is a `tureen:limit` interrupt with the built options. | WP-100 |
+| A stuck run | Ends completed, with `stuck` and the rule named in its metadata, as a limit that is not raised does. | WP-101 |
+| `tools/list` with `contextId` | Lists that session's tool set. | WP-102 |
+| A role with no binding | A `tureen:question` interrupt; the answer is a host, a model and whether to remember it for the run or the session. | WP-105 |
+| `roles/list`, `roles/set`, `roles/clear`, `allowedModels/list`, `allowedModels/set` | Listing is Read. Setting a profile's value is Window; a session's own is Write. | WP-105 |
+| A summary | A `CUSTOM` event named `tureen:summary`, with the summary and the range of `sequence` numbers the model no longer sees. | WP-107 |
+| Who may answer | An answer to a waiting run is taken from a `window` client or from the connection that started the run. Decided. | WP-108 |
+| `askWindow` | A request field taken from a `command` client only: a run with no terminal waits for a window's answer until the question's expiry. | WP-108 |
+| The daemon's life | An open question that has not expired keeps the daemon up. Decided. | WP-108 |
+| `recipes/list`, `recipes/get`, `recipes/check` | Read. | WP-113 |
+| `recipes/put`, `recipes/delete`, `recipes/import` | Write. | WP-113 |
+| A `recipe` request | Names a stored recipe or carries a checked document, with the variables' values; a file variable is sent as bytes. | WP-114 |
+
 #### What is not a plain call
 
 | Today | Becomes |

@@ -11,7 +11,11 @@ from urllib.parse import urlsplit
 
 ROOT = Path(sys.argv[1])
 sys.path[:0] = [str(ROOT), str(ROOT / 'tests')]
-SERVER, MODEL, BUDGET, LIFE = 'http://10.0.0.136:1234', 'google/gemma-4-e2b', 12, 420
+SERVER = os.environ.get('REAL_SERVER', 'http://10.0.0.136:1234')
+PROVIDER = os.environ.get('REAL_PROVIDER', 'lmstudio')
+MODELS = os.environ.get('REAL_MODELS', 'google/gemma-4-e2b').split(',')
+KEY_FILE = os.environ.get('REAL_KEY_FILE')  # read here alone, at the time, and never printed
+BUDGET, LIFE = 12, 420
 
 from host_kit import MemoryKeys  # noqa: E402
 from src import daemon  # noqa: E402
@@ -33,7 +37,7 @@ def guard():
         model = data.get('model') if isinstance(data, dict) else None
         if where.netloc != allowed:
             raise ProviderError(f'guard: {where.netloc} is not the test server')
-        if data is not None and model != MODEL:
+        if data is not None and model not in MODELS:
             raise ProviderError(f'guard: a request naming {model!r} was not sent')
         if model is not None and sum(1 for s in sent if s[2]) >= BUDGET:
             raise ProviderError('guard: the budget of model requests is spent')
@@ -57,10 +61,15 @@ def with_the_host(self):
     if not any(host['name'] == 'Local' for host in engine.list_hosts()['hosts']):
         for host in engine.list_hosts()['hosts']:
             engine.delete_host({'id': host['id']})
-        host = engine.add_host({'name': 'Local', 'url': SERVER, 'provider': 'lmstudio'})
+        record = {'name': 'Local', 'url': SERVER, 'provider': PROVIDER}
+        if KEY_FILE:
+            with open(KEY_FILE, encoding='utf-8') as file:
+                record['apiKey'] = file.read().strip()
+        host = engine.add_host(record)
         for row in settings.allowed_models('cli'):
             settings.remove_allowed_model('cli', row['host_id'], row['model'])
-        settings.add_allowed_model('cli', host['id'], MODEL)
+        for model in MODELS:
+            settings.add_allowed_model('cli', host['id'], model)
     return self
 
 

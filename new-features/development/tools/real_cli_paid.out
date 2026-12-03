@@ -1,0 +1,99 @@
+
+$ tureen hosts list
+  status 0 in 0.9 s
+  out: Local	local	OpenRouter	No	Yes	Yes	https://openrouter.ai/api
+
+$ tureen hosts test
+  status 0 in 0.8 s
+  out: Local	Yes	Connected Available models: 437
+
+$ tureen models --kind decision
+  status 0 in 0.5 s
+  out: Local	perplexity/pplx-decider-flash-v1.3:free	Yes		images, noul, choice, score, box
+
+$ tureen models --kind image
+  status 0 in 0.2 s
+  out: Local	recraft/recraft-v4.1-flash-v2	Yes		
+
+$ tureen models --kind embedding
+  status 0 in 0.4 s
+  out: Local	perplexity/pplx-embed-v2-context-0.6b	Yes
+       Local	perplexity/pplx-embed-v2-context-9b	Yes
+       Local	cohere/embed-5-fast	Yes
+       Local	cohere/embed-5-pro	Yes
+       Local	amazon/titan-embed-image-v1	Yes
+       Local	amazon/titan-embed-text-v1	Yes
+       Local	amazon/titan-embed-text-v2	Yes
+       Local	nvidia/nemotron-3.5-embed-1b: …
+
+$ tureen decide --host Local --model perplexity/pplx-decider-flash-v1.3:free --state The parcel arrived torn and wet. --question damaged=noul --question tone=choice:calm,annoyed,angry
+  status 1 in 0.3 s
+  err: tureen: perplexity/pplx-decider-flash-v1.3:free on Local failed: The host refused the request with status 400: Noul question must have criteria or instructions
+
+$ tureen image --host Local --model recraft/recraft-v4.1-flash-v2 -o /tmp/tureen-real-cli-ez7902jd/pictures/ A plain red circle on a white background
+  status 0 in 2.6 s
+  out: /tmp/tureen-real-cli-ez7902jd/pictures/tureen-image-20261202-202156.webp
+  written: tureen-image-20261202-202156.webp, 120976 bytes, begins b'RIFF\x88\xd8\x01\x00WEBP'
+
+$ tureen collections create handbook --host Local --model nvidia/nemotron-3.5-embed-1b:free
+  status 0 in 0.5 s
+  out: 823ed0c2-53c6-46b0-ae9e-3c78baec278c
+
+$ tureen collections add handbook /tmp/tureen-real-cli-ez7902jd/guide.md
+  status 0 in 0.5 s
+  out: b4a6b78a-65ac-40d8-a881-a58a9200ecc7
+  err: tureen: Reading /tmp/tureen-real-cli-ez7902jd/guide.md…
+       tureen: Added /tmp/tureen-real-cli-ez7902jd/guide.md.
+
+$ tureen collections build handbook
+  status 0 in 1.1 s
+  err: tureen: Documents ready: 0 of 1
+       tureen: Documents ready: 1 of 1
+
+$ tureen collections list
+  status 0 in 0.0 s
+  out: handbook	1	1	nvidia/nemotron-3.5-embed-1b:free	823ed0c2-53c6-46b0-ae9e-3c78baec278c
+
+$ tureen search handbook When is the maintenance window?
+  status 0 in 1.9 s
+  out: [1] guide.md
+         # Operations guide
+       
+         The maintenance window is Sunday from 02:00 to 04:00 UTC.
+       
+         Backups are written every night at 23:30 and kept for fourteen days.
+
+$ tureen history list --activity
+  status 0 in 0.0 s
+  out: 45086281-d621-458a-bfe7-9ba46d152ef8	2026-12-02 20:21	tool	Search Collection
+       f067cd31-d208-4db8-9c6a-1bfde30af9a4	2026-12-02 20:21	tool	Generate Image
+       8056ff49-a5d6-4d4c-89e0-f5f9eaf7ad71	2026-12-02 20:21	tool	Decide
+       24f0ecba-9e15-4666-9d68-79884791432a	2026-12-02 20:21	tool	List Models
+       a087e042-a6ff-415e-a4aa-757667df118c	2026-12-02 20:21	tool	List Models
+
+$ tureen collections delete handbook --yes-delete
+  status 0 in 0.0 s
+  err: tureen: Deleted the collection “handbook”.
+
+$ tureen collections list
+  status 0 in 0.0 s
+  err: tureen: The library has no collection. Make one with tureen collections create.
+
+=== summary
+as expected  0 (expected 0)  hosts list
+as expected  0 (expected 0)  hosts test
+as expected  0 (expected 0)  models --kind decision
+as expected  0 (expected 0)  models --kind image
+as expected  0 (expected 0)  models --kind embedding
+NOT EXPECTED 1 (expected 0)  decide --host Local --model perplexity/pplx-decider-flash-v1.3:free --
+as expected  0 (expected 0)  image --host Local --model recraft/recraft-v4.1-flash-v2 -o /tmp/turee
+as expected  0 (expected 0)  collections create handbook --host Local --model nvidia/nemotron-3.5-e
+as expected  0 (expected 0)  collections add handbook /tmp/tureen-real-cli-ez7902jd/guide.md
+as expected  0 (expected 0)  collections build handbook
+as expected  0 (expected 0)  collections list
+as expected  0 (expected 0)  search handbook When is the maintenance window?
+as expected  0 (expected 0)  history list --activity
+as expected  0 (expected 0)  collections delete handbook --yes-delete
+as expected  0 (expected 0)  collections list
+requests to the server: 15, naming a model: 4 (['nvidia/nemotron-3.5-embed-1b:free', 'perplexity/pplx-decider-flash-v1.3:free', 'recraft/recraft-v4.1-flash-v2']); paths [('GET', '/api/v1/embeddings/models'), ('GET', '/api/v1/images/models'), ('GET', '/api/v1/models'), ('POST', '/api/v1/embeddings'), ('POST', '/api/v1/images'), ('POST', '/api/v1/systemone')]
+processes left: []

@@ -1,0 +1,17 @@
+
+$ tureen decide --host Local --model perplexity/pplx-decider-flash-v1.3:free --state The parcel arrived torn and wet. --question tone=choice:calm,annoyed,angry
+  status 0 in 1.6 s
+  out: tone: angry
+
+$ tureen decide --host Local --model perplexity/pplx-decider-flash-v1.3:free --state The parcel arrived torn and wet. --question severity=score:low,medium,high --json
+  status 0 in 0.3 s
+  out: {"type": "RUN_STARTED", "threadId": "a7f950c3-5fdc-4d4d-a07b-4fa22dadf2fb", "runId": "bed57663-2ab3-4657-b70a-75eef726a128", "protocolVersion": "1.0", "input": {"threadId": "a7f950c3-5fdc-4d4d-a07b-4fa22dadf2fb", "runId": "bed57663-2ab3-4657-b70a-75eef726a128", "messages": [{"id": "4a5724e4-b174-4c14-b286-4e3528580a67", "role": "user", "content": [{"type": "text", "text": "decide"}]}], "forwardedProps": {"io.github.jackrabbithanna.Tureen": {"taskId": "8e61c333-ef4f-45a3-ad3c-3c29ee13078b", "request": {"kind": "tool", "name": "decide", "arguments": {"state": "The parcel arrived torn and wet.", "questions": {"severity": {"type": "score", "levels": ["low", "medium", "high"]}}, "model": {"host": "Local", "name": "perplexity/pplx-decider-flash-v1.3:free"}}, "keep": "activity", "settings": {"limits.max_tool_calls": {"value": 20, "layer": "default"}, "limits.max_turns": {"value": 12, "layer": "default"}, "limits.parallel_tool_calls": {"value": 2, "layer": "default"}, "limits.cost_budget": {"value": null, "layer": "default"}, "limits.chat_tool_rounds": {"value": 8, "layer": "default"}, "approval.paid": {"value": "always", "layer": "default"}, "approval.read": {"value": "never", "layer": "default"}, "approval.write": {"value": "once_per_run", "layer": "default"}, "approval.execute": {"value": "always", "layer": "default"}, "approval.network": {"value": "always", "layer": "default"}, "approval.remember": {"value": "call", "layer": "default"}, "approval.wait_seconds": {"value": 300, "layer": "default"}, "default_model": {"value": null, "layer": "default"}, "activity.record_commands": {"value": true, "layer": "default"}, "activity.keep_days": {"value": 30, "layer": "default"}}, "profile": "cli", "typed": true}}}}}
+       {"type": "TOOL_CALL_START", "toolCallId": "84efdee0-9214-4b0f-acba-ecea1f8e0131", "toolCallName": "decide", "metadata": {"io.github.jackrabbithanna.Tureen": {"call": {"function": {"name": "decide", "arguments": {"state": "The parcel arrived torn and wet.", "questions": {"severity": {"type": "score", "levels": ["low", "medium", "high"]}}, "model": {"host": "Local", "name": "perplexity/pplx-decider-flash-v1.3:free"}}}}, "round": "6c990ca8-8f8a-4fa3-a582-a203f567e64d"}}}
+       {"type": "TOOL_CALL_ARGS", "toolCallId": "84efdee0-9214-4b0f-acba-ecea1f8e0131", "delta": "{\"state\": \"The parcel arrived torn and wet.\", \"questions\": {\"severity\": {\"type\": \"score\", \"levels\": [\"low\", \"medium\", \"high\"]}}, \"model\": {\"host\": \"Local\", \"name\": \"perplexity …
+  err: tureen: run 8e61c333-ef4f-45a3-ad3c-3c29ee13078b
+
+=== summary
+as expected  0 (expected 0)  decide --host Local --model perplexity/pplx-decider-flash-v1.3:free --
+as expected  0 (expected 0)  decide --host Local --model perplexity/pplx-decider-flash-v1.3:free --
+requests to the server: 3, naming a model: 2 (['perplexity/pplx-decider-flash-v1.3:free']); paths [('GET', '/api/v1/models'), ('POST', '/api/v1/systemone')]
+processes left: []

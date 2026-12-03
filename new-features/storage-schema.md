@@ -54,6 +54,8 @@ The SQL below was loaded into SQLite 3.46 and exercised when each draft was writ
 
 ### `sessions`
 
+**Decided on 2026-12-02:** agent sessions have the kind `agent` ([step 4](development/step-4.md#wp-102-the-session-and-its-tool-set)); a recipe's run lives in an `agent` session too (my reading, not asked). The preset, the tool set and the system prompt are among the session's settings.
+
 Replaces `chats`. The id is the protocol's `contextId` and `threadId`.
 
 ```sql
@@ -337,6 +339,8 @@ The keys, from the inventory. Names and defaults are proposed; a default the pla
 | `search.message_text` | Switch | off: titles only (decided on 2026-11-27) | | |
 | `quick_ask.model` | Host and model, or null for the default | null | | |
 
+**Proposed on 2026-12-02,** for step 4: `notify.approval` and `notify.run_finished` (switches, on) beside `notify.reply_finished`; `agent.system_prompt` is the editable part of the loop's prompt and `conductor.system_prompt` is not built, the preset's prompt being recorded with the session; `approval.remember` is removed. `limits.max_turns` gets its reader in WP-100 and its row in WP-105.
+
 The default host stays where it is, `hosts.is_default`. `default_model` is cleared when the default host changes.
 
 #### `hosts`: whether a host is paid
@@ -376,6 +380,8 @@ CREATE UNIQUE INDEX allowed_models_key ON allowed_models(profile, ifnull(host_id
 - Deleting a host removes its rows.
 
 #### `roles`
+
+**Decided on 2026-12-02:** a fifth built-in role, `orchestrator`, of the chat kind: the model that runs an agent's loop when none is named.
 
 ```sql
 CREATE TABLE roles(
@@ -519,6 +525,21 @@ First key: `edit_format`, `"tool"` or `"block"`. A row exists only for a model s
 #### What the tables leave to the session
 
 The session layer is `sessions.settings`, a JSON object. It may hold only what the inventory lets a session override (decided): limits, allowed models (narrowing), role bindings, system prompts, approval; and the settings that are a session's alone, such as its working folder and tool set. Its shape is in [the layering rule](decisions/settings-storage.md#a-sessions-settings), decided on 2026-11-27: the next request's defaults, overrides by key, the session's narrowing of allowed models, and its role bindings.
+
+### `recipes`
+
+**Decided on 2026-12-02:** recipes are in the database. **Proposed,** for [WP-113](development/step-4.md#wp-113-recipes-the-format-and-the-store), where the schema moves to version 21:
+
+```sql
+CREATE TABLE recipes(
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    document TEXT NOT NULL,          -- JSON, checked when stored
+    format INTEGER NOT NULL,         -- the document's format version, 1
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+```
 
 ## How it is written
 

@@ -8,6 +8,8 @@ The 2026-11-25 revision moved the MCP server to [its own plan](mcp-server.md) an
 
 ## Summary
 
+**Changed on 2026-12-02,** for [step 4](development/step-4.md#decided-on-2026-12-02). The section is called **Agents** and Conductor is a preset in it; there is one session kind and one run kind, `agent`. The model that runs the loop has a role of its own, `orchestrator`. Where this page says "Conductor section" or "Conductor tab", read the Agents section's tab. The wording below is kept as the record.
+
 A Conductor run takes one prompt and chains Tureen's interaction types together. "Write a short fairy tale, check that it suits a six-year-old, and illustrate its three key scenes" becomes a text generation, a decision, and three image generations. Each step's output feeds the next.
 
 Two modes share one engine:
@@ -187,6 +189,8 @@ A recipe is built from a run, or by hand:
 
 ### Two kinds of recipe
 
+**Decided on 2026-12-02:** step 4 builds two forms of the one format: fixed steps, replayed with no model, and a prompt with variables that starts an agent run under the recipe's limits, tools and roles. The mixed form waits. Variables are typed and a recipe is checked when loaded. Of goose's parts, sub-recipes, success checks and trust on first use wait; "what to do with nobody there" is `refuse` or `fail` and never `allow`, since a recipe may only tighten (my reading, not asked). The document is **proposed** in [WP-113](development/step-4.md#wp-113-recipes-the-format-and-the-store).
+
 goose has recipes too, and they are a different thing ([Reference projects](references.md)).
 
 | | **Replayed steps** (this design) | **A prepared prompt** (goose) |
@@ -212,6 +216,8 @@ Scheduled recipes need a scheduler in exactly one process, and the [daemon](arch
 
 ### Storage
 
+**Decided on 2026-12-02:** recipes are in the database, in a `recipes` table, each one JSON document with a format version; the `conductor_recipes` table below is not built. Agent sessions have the kind `agent`; whether they share a `conductor` kind is no longer open.
+
 A new schema version after 16, the current one, following `decision_store.py` / `image_store.py`:
 
 | Table | Holds |
@@ -228,6 +234,8 @@ Drafts use the existing `drafts.py` machinery.
 These tables were designed before the re-architecture was decided, and are superseded in part. Decided on 2026-11-27: every interaction type is a run stored one way, so the run tables are shared by the whole app, the event log is the record, and the schema is designed fresh; they are named `runs`, `run_events` and `artifacts`, and a first design is in [Storage schema](storage-schema.md). Whether agent runs share the `conductor` kind is still undecided. See [Decisions: Re-architecture scope](decisions/re-architecture-scope.md#ra3-what-happens-to-stored-messages) and [Sections, names and where tools run](decisions/sections-names-and-tools.md#ui1-what-can-wait-and-what-must-not-be-assumed).
 
 ### UI
+
+**Read with these, noted on 2026-12-02:** the section is Agents. The approval card shows the arguments read-only and offers the built answers (once, for this run, always, no, never) and Stop run; editable JSON was set aside on 2026-11-27 and "Skip" is the answer "no". A tool's text is not streamed into its card, and models side by side are not shown as subagents: as built in step 2 a tool's model call is flat in the log. The details are in [WP-103](development/step-4.md#wp-103-the-agents-section-and-its-tab) and [WP-104](development/step-4.md#wp-104-the-large-card).
 
 - **Conductor section** in the header, with an icon in `src/icons/scalable/actions/` (`tureen-conductor-symbolic.svg`). The keyboard shortcut is still to be chosen.
 - **Timeline:** orchestrator text in the AI bubble (`bubbles.py`). Each tool step is a card with its title, role, host and model, collapsed arguments, then the result in its own widget: `widgets/decision_answers.py` for decisions, the image run widgets for images, passage lists as in the RAG view.
@@ -405,6 +413,8 @@ Decided on 2026-11-30.
 
 ## Guardrails
 
+**Proposed on 2026-12-02,** for [WP-105](development/step-4.md#wp-105-roles-allowed-models-and-guardrails): a tab has no approval control of its own; it shows and may set the per-class `approval.*` values for its session. "Never, Paid calls, Every call" and "Remember approval" below are not built, and `approval.remember` is removed.
+
 **Noted on 2026-11-30.** The Approval row below (Never, Paid calls, Every call) is older than the settings as built, which ask for each risk class (`approval.read`, `approval.write`, `approval.execute`, `approval.network`, `approval.paid`). The built keys stand; a Conductor tab's own control is step 4's to design over them.
 
 These are the shared [policy](architecture.md#policy) as a Conductor tab uses it. Every setting has a global default in Preferences, which a tab and a recipe can override. Decided on 2026-11-27 ([the layering rule](decisions/settings-storage.md#what-a-layer-may-do)): a tab may set a value either way; a recipe may only tighten (a lower limit, fewer models, more asking), and a recipe with a looser value is refused when it is loaded. Tureen has no Preferences dialog or global settings yet; both come with the [settings store](architecture.md#settings). The MCP server has [its own defaults](mcp-server.md#policy-for-outside-clients).
@@ -422,6 +432,8 @@ These are the shared [policy](architecture.md#policy) as a Conductor tab uses it
 A tool call that would go over a limit is not sent. The run pauses with **Allow N more** and **Stop**.
 
 ## Phases
+
+**Cut on 2026-12-02:** phases 2 and 3, with the loop of phase 1, are [step 4's packages](development/step-4.md), WP-100 to WP-118.
 
 1. **Engine:** `src/tools/` and `src/agent/` with the registry, the four tool adapters plus `list_models`, artifacts and handles, role and allowed-model resolution, the agent loop and approval policy, all headless. Unit tests run the loop against a fake provider that replays scripted tool calls, and test each adapter against the fake hosts in `tests/provider_fixture.py`.
 2. **Conductor tab:** the section, timeline, approval card, roles and allowed-models panel, and guardrails in preferences. Translations into all 14 po files.

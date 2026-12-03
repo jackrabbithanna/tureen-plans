@@ -547,6 +547,10 @@ Each prints a table for people, and with `--json` the events (the two tool comma
   - **Not run:** `decide` (the decision model is not loaded), `image` (no image model), `search` and `collections create`, `add`, `build` (an embedding model would be loaded), a question asked on a terminal with a real model, and `chat --file` (the script named no host; the refusal was the right one).
   - **Seen:** `list_models` gives `vision: null` for a model until something has asked the host about it, and `true` after.
 
+- **Real requests against OpenRouter, with the user's go-ahead of 2026-12-02** ("a few paid calls is ok"), for the commands LM Studio could not serve. `development/tools/real_cli_paid.py` and `real_cli_decide.py`, the same guarded daemon with a host of the OpenRouter type, its key read from the user's key file at the time and never printed. Models: `perplexity/pplx-decider-flash-v1.3:free`, `nvidia/nemotron-3.5-embed-1b:free`, and the paid `recraft/recraft-v4.1-flash-v2` for one image (about $0.007, the only paid request). Output: `real_cli_paid.out`, `real_cli_decide.out`.
+  - **Answered as they should:** `models --kind decision`, `image` and `embedding`; `image -o` (one WebP of 121 KB under the command's own name); `collections create`, `add`, `build` (1 of 1 ready), `list`, `delete --yes-delete`; `search` (the passage, under its source); `decide` with a `choice` question (`tone: angry`) and a `score` question with `--json`.
+  - **A fault found:** `decide --question NAME=noul` was refused by the host with status 400, "Noul question must have criteria or instructions", and the command ended with status 1 and those words. The `decide` tool takes `criteria`; the command has no place to give it (row 13 below, WP-117), so a yes or no question cannot be asked of this model from the command line until then. `~typesafe/jev-latest` refused the same question in the same words (`real_cli_jev.out`; a fraction of a cent), so it is the host's rule for a `noul` question and not one model's.
+
 ---
 
 ## Left open
@@ -555,24 +559,24 @@ Each prints a table for people, and with `--json` the events (the two tool comma
 
 | | What | Where it goes | After step 3 |
 | --- | --- | --- | --- |
-| 1 | `tureen run` and `tureen recipe`. | Step 4. | Still open. |
+| 1 | `tureen run` and `tureen recipe`. | Step 4. | Still open. **Cut on 2026-12-02:** [WP-111](step-4.md#wp-111-tureen-run) and [WP-116](step-4.md#wp-116-tureen-recipe). |
 | 2 | `tureen settings export` and `import`. Their calls are not built, and confirming an import's policy values is the window's. | With the window's export and import, not yet placed in a step. | Still open. |
 | 3 | A key by environment variable or `--key-file`; real SSH, cron and lingering (D6, D11). | Measured first; then a package of its own. | Still open. |
-| 4 | Approval in the window, and a notification, for a command's run with no terminal. | Step 4. | Still open. |
-| 5 | The window's activity list. | Step 4. | Still open. |
+| 4 | Approval in the window, and a notification, for a command's run with no terminal. | Step 4. | Still open. **Decided on 2026-12-02:** only when the command asks for it (`--ask-window`); [WP-108](step-4.md#wp-108-who-answers-and-waiting-alone), [WP-109](step-4.md#wp-109-notifications), [WP-112](step-4.md#wp-112-the-activity-window). |
+| 5 | The window's activity list. | Step 4. | Still open. **Decided on 2026-12-02:** its own window; [WP-112](step-4.md#wp-112-the-activity-window). |
 | 6 | A summary form of `--json` (one object at the end), which the plan calls worth adding. Not asked. | When a script wants it. | Still open. |
 | 7 | Compiled files in the Flatpak for a fast `tureen mcp` start (WP-58's note b). | Step 5. | Still open. WP-92 measured a first `tools list` with nothing compiled at 2.9 s. |
 | 8 | `--collection` on `tureen chat`; deleting a session from a command; adding a web page to a collection from a command. | Not asked; each when wanted. | Still open: none was built. |
 | 9 | The names and shapes marked **proposed** on this page and on the pages it links to. | Settled by the lead at the start of the package that needs each. | Closed by WP-80 to WP-91: each package's "Done on" note says how its proposals were settled. Proposals on the linked pages that step 3 did not need stay where they are. |
-| 10 | Any unmarked client may answer any waiting run, an `mcp` client included, so a terminal's question can be answered from elsewhere; and a client's kind is its own claim (WP-82, Stop and look). | Before step 5's MCP bridge; the user's. | Still open. |
-| 11 | A send given up on is not stopped: a command interrupted while its request is in flight says the run may have started and names its message. The daemon does not stop a run whose command has gone (WP-83, WP-88). | A decision for the user. | Still open. |
+| 10 | Any unmarked client may answer any waiting run, an `mcp` client included, so a terminal's question can be answered from elsewhere; and a client's kind is its own claim (WP-82, Stop and look). | Before step 5's MCP bridge; the user's. | Still open. **Decided on 2026-12-02:** a window or the starter may answer ([WP-108](step-4.md#wp-108-who-answers-and-waiting-alone)); proving a client is the window stays step 5's. |
+| 11 | A send given up on is not stopped: a command interrupted while its request is in flight says the run may have started and names its message. The daemon does not stop a run whose command has gone (WP-83, WP-88). | A decision for the user. | Still open. **Proposed on 2026-12-02** in [WP-108](step-4.md#wp-108-who-answers-and-waiting-alone): the run carries on, as built. Not asked. |
 | 12 | `default_model` has no row in Preferences and no command can set it, so a command with no model option cannot say how to set a default (WP-85). | With Preferences, when wanted. | Still open. |
-| 13 | `decide` cannot give a question's criteria: the form has no place for it (WP-86). | When wanted. | Still open. |
+| 13 | `decide` cannot give a question's criteria: the form has no place for it (WP-86). A real host refuses a `noul` question without one (WP-92, OpenRouter, 2026-12-02). | When wanted. | Still open. **Cut on 2026-12-02:** [WP-117](step-4.md#wp-117-decides-criteria). |
 | 14 | `decide --image` does not check that the bytes are an image (WP-87). | When wanted. | Still open. |
 | 15 | The daemon checks a schema (`format`) as a schema for the `chat` kind only, not `generate` (WP-87). | When wanted. | Still open. |
 | 16 | Nothing checks before sending that a model can see images: `chat --image` to one that cannot is sent all the same (WP-87). | When wanted. | Still open. |
 | 17 | Whether a model may pass on what a person attached: `attachment#k` names nothing in a chat or any kind but `tool` (WP-86, WP-87). | Not decided; the user's. | Still open. |
-| 18 | No Read call lists roles, so completion offers each command's built-in role and not the user's (WP-91). | When a Read call lists roles. | Still open. |
+| 18 | No Read call lists roles, so completion offers each command's built-in role and not the user's (WP-91). | When a Read call lists roles. | Still open. **Cut on 2026-12-02:** [WP-105](step-4.md#wp-105-roles-allowed-models-and-guardrails). |
 | 19 | Model names are not completed: `models/list` may make the daemon ask the host (WP-91). | When wanted. | Still open. |
 | 20 | The completion helper's small race: a daemon that exits between the look at its lock and the connect lets `tureen.socket` start one (WP-91). | When it is seen. | Still open. |
 | 21 | `history list` asks one page; there is no option for the next beyond `--json`'s `nextCursor` (WP-89). | When wanted. | Still open. |

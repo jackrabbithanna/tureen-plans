@@ -22,6 +22,8 @@ It is built early for that reason: it tests the tool layer with no interface and
 
 ## Commands
 
+**Cut on 2026-12-02:** `tureen run` is [WP-111](development/step-4.md#wp-111-tureen-run) and `tureen recipe` is [WP-116](development/step-4.md#wp-116-tureen-recipe); their options are **proposed** there. With no model named, `run` uses the role `orchestrator`.
+
 **Corrected on 2026-12-02 to the commands as built** (`src/cli/`, one module a command, `names.COMMANDS` the one list). The design's table of 2026-11-25 is kept under [As built](#the-designs-table-2026-11-25). Every command is a client of the daemon: a run it starts, or plain calls.
 
 | Command | Does | Underneath |
@@ -86,6 +88,8 @@ Proposed on 2026-12-01 for [WP-83](development/step-3.md#wp-83-running-a-run-fro
 
 ## Approval
 
+**Decided on 2026-12-02,** for [step 4](development/step-4.md#wp-108-who-answers-and-waiting-alone): the table's middle row happens only when the command asks for it, with an option **proposed** as `--ask-window`. Without it a command with no terminal is refused at once, as built. With it the run waits for the window, or a notification, for `approval.wait_seconds`. An answer is taken from a window or from the command that started the run, and from no other client.
+
 The command line uses the `cli` profile of the shared [policy](architecture.md#policy).
 
 | Where it runs | What happens when a call needs approval |
@@ -144,6 +148,8 @@ Hosts that need no key (Ollama, LM Studio) are unaffected.
 
 ### Sessions
 
+**Decided on 2026-12-02:** `tureen run` and `tureen recipe run` are recorded in the activity record like every command; `--save` puts the run in the Agents history, and `--no-log` is refused for both, so a run can always be looked at. This replaces "`tureen run` always saves its run" below. The window shows the record in an [Activity window](development/step-4.md#wp-112-the-activity-window).
+
 **Decided on 2026-12-01,** for step 3: a command's session is marked `cli`, kept out of the window's sidebar, listed by `tureen history list --activity`, and removed after 30 days (a setting) along with old tool runs. `--save` moves it to the history; `--no-log` removes it when the command ends. The window's own activity list is step 4. Built in [WP-88](development/step-3.md#wp-88-the-activity-record), with two differences: `--no-log` and `--save` are the request's `keep` (`none`, `history`), carried out by the daemon, and an unkept session is deleted once its run has ended **and** the command's connection has closed (or at the daemon's next start); and the sweep spares a session saved to the history and one with a run working or waiting. The settings are `activity.record_commands` and `activity.keep_days`, under "Command Line" in Preferences.
 
 `llm` takes the opposite default to the one below: it logs every call to SQLite unless told not to, and `-c` continues the most recent conversation. That is worth weighing, since a log is what makes `-c` and later search possible; it is an [open question](#open-questions).
@@ -187,7 +193,7 @@ The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The docu
 - **C25, the stable form:** settled as built. `--json` is the one stable form: a run's events one a line, a plain call's result as one object (WP-83, WP-85).
 - **C26, managing hosts:** settled as built. `hosts list` and `hosts test` only; `settings list` and `get` and `rules list` read; nothing writes a host, a setting or a rule.
 - **C38, a command the agent started:** settled as built: marked by descent and refused every call but the Read class, with `data.reason` `marked` and status 3 (WP-89). Two things the build left are listed in [step 3's left open](development/step-3.md#left-open): a marked command can still have the daemon ask the hosts, and `clientInfo.kind` is still the client's own claim.
-- **B5, scheduling:** still open: `tureen run` is step 4's.
+- **B5, scheduling:** still open: `tureen run` is step 4's. **On 2026-12-02:** B5 itself was decided on 2026-11-27 (no scheduler); what was open is the documentation of cron and systemd timers, which is [WP-116](development/step-4.md#wp-116-tureen-recipe).
 - **Inside the process model:** D5's start-up times for a command are now measured on one machine ([WP-92](experiments/wp92/results.md)); D11's real SSH, cron and lingering cases are still open.
 - **Translated output:** settled as built. Everything on standard error and `--help` is translated; `--json`'s names and values are not; `argparse`'s own messages, most of the engine's refusals of a request or a call, and a tool's words stay English.
 

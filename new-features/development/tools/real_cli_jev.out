@@ -1,0 +1,14 @@
+
+$ tureen models --kind decision
+  status 0 in 1.1 s
+  out: Local	~typesafe/jev-latest	Yes		images, noul, choice, score, box
+
+$ tureen decide --host Local --model ~typesafe/jev-latest --state The parcel arrived torn and wet. --question damaged=noul --question tone=choice:calm,annoyed,angry
+  status 1 in 0.5 s
+  err: tureen: ~typesafe/jev-latest on Local failed: The host refused the request with status 400: Noul question must have criteria or instructions: damaged
+
+=== summary
+as expected  0 (expected 0)  models --kind decision
+NOT EXPECTED 1 (expected 0)  decide --host Local --model ~typesafe/jev-latest --state The parcel ar
+requests to the server: 2, naming a model: 1 (['~typesafe/jev-latest']); paths [('GET', '/api/v1/models'), ('POST', '/api/v1/systemone')]
+processes left: []

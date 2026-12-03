@@ -157,6 +157,8 @@ Notifications, desktop actions, file opening, the search provider and the applic
 
 Phase 1 is part of step 4 of the [build order](architecture.md#build-order); phases 2 and 3 are step 8.
 
+**Decided on 2026-12-02:** all of phase 1 is in step 4: [WP-109](development/step-4.md#wp-109-notifications) and [WP-110](development/step-4.md#wp-110-desktop-actions-and-session-links). A notification offers Open and no Approve, as decided on 2026-11-27; the Approve button in the candidates' table is the older wording.
+
 ## Open questions
 
 Looked up on 2026-11-27 ([facts](experiments/e-facts/gnome-portals-flathub.md)): on Ubuntu 26.04 with GNOME 50 the Notification portal is version 1. Buttons and a default action work. Categories, sound, markup and display hints do not, so nothing in this plan may depend on them. Global shortcuts, background status and the screen portals are present; GlobalShortcuts reports version 1 while offering a version 2 method, so test for the method, not the number.

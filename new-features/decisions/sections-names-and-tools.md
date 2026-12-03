@@ -29,6 +29,8 @@ Four questions.
 
 Decided on 2026-11-27. The analysis further down is kept as the record.
 
+**Decided on 2026-12-02,** for [step 4](../development/step-4.md#decided-on-2026-12-02): the section ships with the Conductor preset only; "New Agent" is added in step 7 with its tools. Agent sessions have one kind in storage, `agent`, and the preset and tool set are recorded with each session. The activity list is a window of its own, opened from the main menu.
+
 | | Question | Decided |
 | --- | --- | --- |
 | B1 | One section or two. | **One section, several starting points.** One kind of tab and one history. "New Conductor" and "New Agent" are presets that set the tool set, the policy profile and the system prompt. History can be filtered by what a run used. |
