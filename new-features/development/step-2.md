@@ -133,7 +133,7 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the suite p
 
 **Out of scope.** Anything that decides with the rules (WP-62). Rules for commands and for outside tools are stored and matched here, since the table has them, but nothing makes one before steps 6 and 7.
 
-**Done on 2026-11-30** (`808fc19`). As built: a new `src/rule_store.py`, not `settings_store.py`; a `site` rule names its `tool` as well as its `site` (the lead's choice: an answer for one tool's fetches does not cover another network tool); a rule matches a call's host and model exactly; a rule added again with the other effect changes the row; `rules/delete` of an id not there answers `deleted: false`; the notice is `notifications/settings/changed` with `rules`. Details in [the schema](../storage-schema.md#approval_rules) and [the protocol](../engine-protocol.md#proposed-on-2026-11-30-for-step-2).
+**Done on 2026-11-30** (`78ccd6e`). As built: a new `src/rule_store.py`, not `settings_store.py`; a `site` rule names its `tool` as well as its `site` (the lead's choice: an answer for one tool's fetches does not cover another network tool); a rule matches a call's host and model exactly; a rule added again with the other effect changes the row; `rules/delete` of an id not there answers `deleted: false`; the notice is `notifications/settings/changed` with `rules`. Details in [the schema](../storage-schema.md#approval_rules) and [the protocol](../engine-protocol.md#proposed-on-2026-11-30-for-step-2).
 
 **Done when.** Store tests cover each kind, the `deny`, S19, removing a host removing its rules, and an upgrade from version 19 with rows in the table. Both calls pass in process and over the socket; a marked client and a client that is not a window are refused `rules/delete`.
 
@@ -162,7 +162,7 @@ The order is [the order of the check](../decisions/settings-storage.md#the-order
 
 **Out of scope.** Asking, counting, writing rules. Trust levels of outside servers: the function takes a place for one, unused.
 
-**Done on 2026-11-30** (`808fc19`). Settled and built:
+**Done on 2026-11-30** (`845956e`). Settled and built:
 
 - `risk()` returns the class, or `Risk(risk_class, always_ask, site)`.
 - An always-ask call passes the fixed refusals, allowed models, a `deny` rule and the limits like any call, and is then asked whatever `approval.*` says, `never` included; no `allow` rule and no answer of the run lets it through; it is offered `allow_once` and `reject_once`.
@@ -194,7 +194,7 @@ A refusal is a result. A tool that raises gives an error result and does not end
 
 **Out of scope.** Asking (WP-64). Handles (WP-66). Any change to how chat works.
 
-**Done on 2026-11-30** (`808fc19`). Built as written, with these additions and choices:
+**Done on 2026-11-30** (`fafa13b`). Built as written, with these additions and choices:
 
 - **The run's profile** was not recorded anywhere. The engine now writes it into the run's kept request record beside the settings (`profile`); a client that sends one is refused. A run kept before reads as `tab`. No schema change.
 - **A call's host and model** are given by the tool with its risk (`Risk.host_id`, `Risk.model`), and the executor checks allowed models and matches rules with them.
@@ -237,7 +237,7 @@ A refusal is a result. A tool that raises gives an error result and does not end
 
 **Out of scope.** Any card. The five minutes with no client attached and its notification ([PM7](../decisions/process-model.md#pm7-the-daemons-life)), which are step 4. The terminal's approver, step 3.
 
-**Done on 2026-12-01** (`808fc19`). Built as written; the shapes are in [the protocol](../engine-protocol.md#proposed-on-2026-11-30-for-step-2). What was settled:
+**Done on 2026-12-01** (`4c11286`). Built as written; the shapes are in [the protocol](../engine-protocol.md#proposed-on-2026-11-30-for-step-2). What was settled:
 
 - **The facts of an asked call are kept in its interrupt** (tool, class, always-ask, site, host, model), so a later stretch and a restart read everything from the log.
 - **An answer that does not allow is applied first,** whatever else is true of the round. A review found a "No" lost when an earlier call of the reply met the limit; the refused call could then run.
@@ -273,7 +273,7 @@ This is what step 3's `tureen tools call` and step 5's MCP server will use, and 
 
 **Done when.** A `tool` run of a test tool passes in process and over the socket and reads back as one tool-call item. With the `tab` profile a `network` test tool asks and runs when allowed; with the `cli` profile it is refused, there being nobody to ask. `tools/list` validates against MCP's tool shape.
 
-**Done on 2026-12-01** (`808fc19`). Built as written. What was settled:
+**Done on 2026-12-01** (`db23189`). Built as written. What was settled:
 
 - **Before the run starts,** an unknown tool or arguments that do not fit reject the run in translated words, and nothing is written.
 - **A call that did not end `ok` fails the run** with the words of its result and one of seven fixed codes: `refused`, `nobody`, `rejected`, `unanswered`, `limit`, `invalid`, `error`. Step 3's command maps them to exit statuses. A limit fails a `tool` run too, since its one call did not run; a chat or an agent that reaches a limit completes, as the protocol says.
@@ -335,7 +335,7 @@ This is what step 3's `tureen tools call` and step 5's MCP server will use, and 
 
 **Done when.** Tests cover each of the three forms, a handle from an earlier run of the same session, an unknown handle, and a bad path. The walk's exception on `{{handle}}` is closed in `checklist-walk.md`.
 
-**Done on 2026-12-01** (`b81424b`). What was settled:
+**Done on 2026-12-01** (`a4686c4`). What was settled:
 
 - **Where the number is kept:** the store already keeps it. `artifacts.name` is the handle, the next of its kind in the session, under the unique index of schema 13. No schema change. Generated images share the sequence; uploads and attachments have no kind and no handle.
 - **The order:** handles in text are replaced, then the schema is checked (with the repair), then `{"ref"}` values are replaced, since a tool's schema describes the ref as written. The risk and the policy see the call as the tool gets it. The log, the request and the approval keep the arguments as the model wrote them, and a later stretch replaces again.
@@ -367,7 +367,7 @@ The search the app makes before a chat turn (`ChatKind._search`) and before a co
 
 **Done when.** Each passes as a `tool` run against the test fixtures. The chat and comparison tests of the search before a turn pass unchanged. Titles are translated in all 14 catalogues.
 
-**Done on 2026-12-01** (`b81424b`). Built as written. What was settled:
+**Done on 2026-12-01** (`2380a7b`). Built as written. What was settled:
 
 - **Schemas** are Conductor's, `view_image`'s as proposed (`{"image": {"ref": …}}`).
 - **Nothing found** is an `ok` result with no hits and no artifact.
@@ -395,7 +395,7 @@ Each resolves `role` or `model` to a host and model ([the four steps](../conduct
 
 **Done when.** Each passes as a `tool` run against the fake hosts: by role, by model, with a model not allowed, with a role unbound, on a paid host (asks) and on a local one (does not). `generate_text` with a `schema` returns `structured`; the walk's exception on it is closed.
 
-**Done on 2026-12-01** (`b81424b`). What was settled:
+**Done on 2026-12-01** (`73d2771`). What was settled:
 
 - **A tool's model call is flat in the log:** the call and its result, whose metadata names the host, the model, the tokens (`usage`) and the cost. No subagent events and no streaming of the inner text: a subagent's reply would be replayed as the chat's own turn.
 - **What runs is what was checked.** `risk()` resolves the model from the stores alone; the policy checks it; the tool is handed that risk and never resolves again. A binding changed while an approval waits is asked again.
@@ -429,7 +429,7 @@ Each resolves `role` or `model` to a host and model ([the four steps](../conduct
 
 **Done when.** Tests against a server the test starts on the loopback address cover: a page fetched and cut at the limit; a private address asking even with a `site` rule and an answer for the run; a redirect to a private address; a `site` rule covering the next call and not another site; a timeout; a cancel. **No test sends a request off the machine.**
 
-**Done on 2026-12-01** (`b81424b`). What was settled, and where the build differs from the text above:
+**Done on 2026-12-01** (`e73be0c`). What was settled, and where the build differs from the text above:
 
 - **libsoup can do it.** A `Gio.NetworkAddress` subclass keeps the name as the server's identity (SNI, `Host`, the certificate) and hands back only the checked addresses; it is the session's `remote-connectable`. Proxies are switched off: a proxy would resolve the name itself. On a network where only a proxy reaches the web, the tool fails.
 - **No lookup before the policy allows the call.** As first built, the name was resolved while the risk was worked out, so a refused call had already sent a lookup: a page could have a model leak data in a host name. Now `risk()` never reaches the network, and a tool may `confirm` a risk the policy allowed; the policy is then checked again. A name that turns out local is asked about a second time, saying so. Lookups are bounded by the limit on tool calls.
@@ -460,7 +460,7 @@ Each resolves `role` or `model` to a host and model ([the four steps](../conduct
 
 **Out of scope.** The window. The agent loop: this loop is the chat's own and is not the start of `src/agent/`.
 
-**Done on 2026-12-01** (`b81424b`). Built as written; [the protocol's page](../engine-protocol.md#10-a-chat-turn-whose-tool-call-tureen-runs) has walk-through 10 and what a chat with tools writes. What was settled:
+**Done on 2026-12-01** (`cee05c9`). Built as written; [the protocol's page](../engine-protocol.md#10-a-chat-turn-whose-tool-call-tureen-runs) has walk-through 10 and what a chat with tools writes. What was settled:
 
 - **The setting** is `limits.chat_tool_rounds`, default 8, 1 to 50, which a session may lower. **The record's field** is `toolNames`.
 - **A turn that ends early** (the round limit, a limit nobody raised, a question nobody answered) completes with the last reply and a note a person reads.
@@ -494,7 +494,7 @@ Each resolves `role` or `model` to a host and model ([the four steps](../conduct
 
 **Done when.** Tests click each switch and each button in a window, with no database behind it: allow once, for this chat run, always, no, and stop. Every way a run can end is tried with a call open: quit, close the tab, stop, fail, the daemon gone. A session saved with tools on opens with them on. All 14 catalogues have the strings.
 
-**Done on 2026-12-01** (`b81424b`). Built as written, with these settled:
+**Done on 2026-12-01** (`4d5632d`). Built as written, with these settled:
 
 - **The card shows the call's arguments while it asks,** cut for length, the whole behind an arrow. A review found a person would otherwise approve a fetch seeing only the site, not the path and query a model wrote.
 - **Answers of one reply go together.** The engine wants every question of a stretch answered in one message, so a press records a choice, marked on its button and changeable, and the last one sends them all.
@@ -526,7 +526,7 @@ The global layer only. A value for one profile is not edited here yet.
 
 **Done when.** Tests change each row and see the stored value, remove a rule and see it gone, and see a rule appear when another client's answer makes one. No database is behind the window. All 14 catalogues have the strings.
 
-**Done on 2026-12-01** (`b81424b`). Built as written, except:
+**Done on 2026-12-01** (`487f2fb`). Built as written, except:
 
 - **"What is remembered by default" is not shown.** Nothing reads `approval.remember`: a card makes no answer the default. It waits for a reader.
 - **`never` is worded "Allow Without Asking"** (it means never ask), beside "Ask Once per Run" and "Ask Every Time", so it cannot be read as the answer "Never Allow".
@@ -546,7 +546,7 @@ The global layer only. A value for one profile is not edited here yet.
 
 **Done when.** The import time is written down, before and after. The suite, `ruff` and `mypy` are clean. Every item in "Left open" below is either closed or still listed.
 
-**Done on 2026-12-01** (`b81424b`). The client's imports: 268.8 ms before, 129.6 ms after (median of 15 fresh interpreters, in the sandbox, warm cache; 319 modules before, 213 after), by moving the names the client shares to `src/engine/names.py` and importing `jsonschema` at the first check. What is left is mostly `gi` (through `feed`). The window's own start gains nothing: it imports the rest by other paths.
+**Done on 2026-12-01** (`3d0e4ac`). The client's imports: 268.8 ms before, 129.6 ms after (median of 15 fresh interpreters, in the sandbox, warm cache; 319 modules before, 213 after), by moving the names the client shares to `src/engine/names.py` and importing `jsonschema` at the first check. What is left is mostly `gi` (through `feed`). The window's own start gains nothing: it imports the rest by other paths.
 
 One real request for each tool, with the user's word, against LM Studio and its one loaded model, `google/gemma-4-e2b`, which stayed the only one loaded (`tools/real_tools.py`, output in `tools/real_tools.out` and `real_tools_view.out`):
 

@@ -147,6 +147,8 @@ Every tool result is stored in the run under the next handle of its kind (`text#
 
 Handles can also take a path to part of an artifact: `{{decision#3.answers.age_fit.answer}}`, `{{passages#4.hits[0].text}}`. An unknown handle is an argument error returned to the model. The orchestrator only ever sees `summary` plus the handle, never base64, so a run stays cheap in tokens even with many images.
 
+**As built on 2026-12-02 (WP-86).** In a `tool` run, the call the run was started with may also name what was attached to the run's starting message: `attachment#k` is the k-th `tureen:artifact/` part of that message, counted from 1 in the message's order, as a value (`{"ref": "attachment#1"}`) or in text (`{{attachment#1}}`); in any other kind of run, where a call is a model's, it is an unknown handle. A `tool` run's result lists the URL of every artifact its tool stored as `artifactUrls`.
+
 ### Roles and allowed models
 
 Role binding and model choice combine three things:

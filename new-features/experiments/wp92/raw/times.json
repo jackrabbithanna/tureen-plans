@@ -1,0 +1,734 @@
+{
+ "machine": {
+  "uname": {
+   "system": "Linux",
+   "node": "jackrabbithanna",
+   "release": "7.0.0-1024-raspi",
+   "version": "#24-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 17:46:38 UTC 2026",
+   "machine": "aarch64",
+   "processor": ""
+  },
+  "python": "3.14.9 (main, Nov 10 2011, 15:00:00) [GCC 16.2.0]",
+  "model": null,
+  "cpus": 4,
+  "FLATPAK_ID": "io.github.jackrabbithanna.Gnollama"
+ },
+ "uncached_cold_tools_list": {
+  "ms": 2941.2,
+  "status": 0
+ },
+ "version": {
+  "argv": [
+   "--version"
+  ],
+  "n": 15,
+  "median": 134.5641060033813,
+  "min": 132.95242690946907,
+  "max": 141.96913898922503,
+  "times": [
+   139.1,
+   139.9,
+   134.6,
+   137.8,
+   133.1,
+   134.1,
+   133.0,
+   134.5,
+   139.6,
+   142.0,
+   133.5,
+   134.2,
+   135.2,
+   135.0,
+   133.7
+  ],
+  "out_head": "tureen 0.92-test\n"
+ },
+ "cold_tools_list": {
+  "argv": [
+   "tools",
+   "list"
+  ],
+  "n": 10,
+  "median": 866.6823815437965,
+  "min": 862.1256089536473,
+  "max": 882.8061970416456,
+  "times": [
+   864.9,
+   866.3,
+   862.1,
+   863.4,
+   869.4,
+   874.0,
+   881.3,
+   882.8,
+   866.2,
+   867.1
+  ],
+  "out_head": "search_collection\tSearch Collection\tSearch a collection of the knowledge library for passages relevant to a query. The passages are stored as passages#n: write {{passages#n}} in a later call to put th"
+ },
+ "cold_tools_call": {
+  "argv": [
+   "tools",
+   "call",
+   "kit_read",
+   "--args",
+   "{\"key\": \"a\"}"
+  ],
+  "n": 10,
+  "median": 1023.0219259974547,
+  "min": 1017.754990956746,
+  "max": 1038.0290020257235,
+  "times": [
+   1017.8,
+   1024.5,
+   1023.5,
+   1022.2,
+   1038.0,
+   1022.9,
+   1023.1,
+   1022.9,
+   1023.5,
+   1019.5
+  ],
+  "out_head": "kit_read ran\n{\"tool\":\"kit_read\",\"arguments\":{\"key\":\"a\"}}\n"
+ },
+ "complete_none": {
+  "argv": [
+   "complete",
+   "tools"
+  ],
+  "n": 15,
+  "median": 145.7062199478969,
+  "min": 142.92916399426758,
+  "max": 148.2265159720555,
+  "times": [
+   146.3,
+   144.9,
+   147.5,
+   143.5,
+   146.0,
+   145.9,
+   148.0,
+   145.7,
+   148.2,
+   146.8,
+   143.3,
+   145.6,
+   142.9,
+   145.5,
+   142.9
+  ],
+  "out_head": ""
+ },
+ "imports_version": {
+  "argv": [
+   "--version"
+  ],
+  "status": 0,
+  "modules": 118,
+  "tureen_modules": 9,
+  "tureen": [
+   "tureen",
+   "tureen.cli",
+   "tureen.cli.files",
+   "tureen.cli.main",
+   "tureen.cli.model_options",
+   "tureen.cli.names",
+   "tureen.cli.options",
+   "tureen.cli.output",
+   "tureen.cli.statuses"
+  ],
+  "gi": false,
+  "GLib": false,
+  "gi_repository_GLib": false,
+  "Gio": false,
+  "Gtk": false,
+  "jsonschema": false,
+  "asyncio": false,
+  "providers": false,
+  "import_ms": 80.8,
+  "heavy_ms": [
+   [
+    23.3,
+    "_colorize"
+   ],
+   [
+    15.0,
+    "tureen.cli.main"
+   ],
+   [
+    9.9,
+    "site"
+   ],
+   [
+    7.9,
+    "shutil"
+   ],
+   [
+    7.2,
+    "tureen.cli.files"
+   ],
+   [
+    4.6,
+    "locale"
+   ],
+   [
+    3.5,
+    "signal"
+   ],
+   [
+    2.7,
+    "encodings"
+   ]
+  ],
+  "who_imports_gi": null
+ },
+ "imports_complete_none": {
+  "argv": [
+   "complete",
+   "tools"
+  ],
+  "status": 0,
+  "modules": 148,
+  "tureen_modules": 21,
+  "tureen": [
+   "tureen",
+   "tureen.cli",
+   "tureen.cli.complete",
+   "tureen.cli.main",
+   "tureen.cli.names",
+   "tureen.cli.output",
+   "tureen.cli.statuses",
+   "tureen.engine",
+   "tureen.engine.attach",
+   "tureen.engine.connection",
+   "tureen.engine.errors",
+   "tureen.engine.events",
+   "tureen.engine.lock",
+   "tureen.engine.names",
+   "tureen.engine.peer",
+   "tureen.engine.records",
+   "tureen.engine.schema",
+   "tureen.engine.server",
+   "tureen.engine.wire",
+   "tureen.settings_descriptors",
+   "tureen.settings_policy"
+  ],
+  "gi": false,
+  "GLib": false,
+  "gi_repository_GLib": false,
+  "Gio": false,
+  "Gtk": false,
+  "jsonschema": false,
+  "asyncio": false,
+  "providers": false,
+  "import_ms": 110.1,
+  "heavy_ms": [
+   [
+    69.7,
+    "tureen.engine.attach"
+   ],
+   [
+    16.1,
+    "tureen.cli.main"
+   ],
+   [
+    9.8,
+    "site"
+   ],
+   [
+    4.5,
+    "locale"
+   ],
+   [
+    3.4,
+    "signal"
+   ],
+   [
+    2.2,
+    "encodings"
+   ],
+   [
+    1.6,
+    "_frozen_importlib_external"
+   ],
+   [
+    0.5,
+    "tureen.cli"
+   ]
+  ],
+  "who_imports_gi": null
+ },
+ "imports_cold_tools_list": {
+  "argv": [
+   "tools",
+   "list"
+  ],
+  "status": 0,
+  "modules": 233,
+  "tureen_modules": 27,
+  "tureen": [
+   "tureen",
+   "tureen.attach_failure",
+   "tureen.cli",
+   "tureen.cli.files",
+   "tureen.cli.main",
+   "tureen.cli.model_options",
+   "tureen.cli.names",
+   "tureen.cli.options",
+   "tureen.cli.output",
+   "tureen.cli.service",
+   "tureen.cli.statuses",
+   "tureen.engine",
+   "tureen.engine.attach",
+   "tureen.engine.client",
+   "tureen.engine.connection",
+   "tureen.engine.errors",
+   "tureen.engine.events",
+   "tureen.engine.feed",
+   "tureen.engine.lock",
+   "tureen.engine.names",
+   "tureen.engine.peer",
+   "tureen.engine.records",
+   "tureen.engine.schema",
+   "tureen.engine.server",
+   "tureen.engine.wire",
+   "tureen.settings_descriptors",
+   "tureen.settings_policy"
+  ],
+  "gi": true,
+  "GLib": true,
+  "gi_repository_GLib": true,
+  "Gio": false,
+  "Gtk": false,
+  "jsonschema": false,
+  "asyncio": true,
+  "providers": false,
+  "import_ms": 175.0,
+  "heavy_ms": [
+   [
+    95.5,
+    "tureen.cli.service"
+   ],
+   [
+    23.1,
+    "_colorize"
+   ],
+   [
+    15.6,
+    "tureen.cli.main"
+   ],
+   [
+    9.9,
+    "site"
+   ],
+   [
+    7.6,
+    "shutil"
+   ],
+   [
+    7.3,
+    "tureen.cli.files"
+   ],
+   [
+    4.7,
+    "locale"
+   ],
+   [
+    3.6,
+    "signal"
+   ]
+  ],
+  "who_imports_gi": [
+   "gi",
+   "gi.repository",
+   "tureen.engine.feed",
+   "tureen.engine.client",
+   "tureen.cli.service"
+  ]
+ },
+ "folders": [
+  "/home/jackrabbithanna/Projects/tureen/_build/wp92/b/r/app/io.github.jackrabbithanna.Gnollama",
+  "/home/jackrabbithanna/Projects/tureen/_build/wp92/b/d/tureen"
+ ],
+ "warm_daemon_pid": 663,
+ "warm_tools_list": {
+  "argv": [
+   "tools",
+   "list"
+  ],
+  "n": 15,
+  "median": 257.2916659992188,
+  "min": 253.47449106629938,
+  "max": 275.487756007351,
+  "times": [
+   256.4,
+   257.8,
+   253.5,
+   256.1,
+   257.3,
+   257.9,
+   256.2,
+   260.6,
+   255.3,
+   275.5,
+   259.2,
+   261.1,
+   257.2,
+   255.7,
+   260.5
+  ],
+  "out_head": "search_collection\tSearch Collection\tSearch a collection of the knowledge library for passages relevant to a query. The passages are stored as passages#n: write {{passages#n}} in a later call to put th"
+ },
+ "warm_tools_list_json": {
+  "argv": [
+   "tools",
+   "list",
+   "--json"
+  ],
+  "n": 15,
+  "median": 259.801072999835,
+  "min": 254.2354220058769,
+  "max": 269.49778792914003,
+  "times": [
+   262.2,
+   260.2,
+   269.5,
+   259.4,
+   259.8,
+   262.2,
+   256.2,
+   256.9,
+   261.6,
+   257.6,
+   266.0,
+   261.3,
+   254.2,
+   258.0,
+   256.1
+  ],
+  "out_head": "{\"tools\": [{\"name\": \"search_collection\", \"title\": \"Search Collection\", \"description\": \"Search a collection of the knowledge library for passages relevant to a query. The passages are stored as passage"
+ },
+ "complete_running": {
+  "argv": [
+   "complete",
+   "tools"
+  ],
+  "n": 15,
+  "median": 149.5312099577859,
+  "min": 148.46825797576457,
+  "max": 159.2786479741335,
+  "times": [
+   148.8,
+   149.4,
+   148.9,
+   150.9,
+   148.6,
+   150.9,
+   159.3,
+   148.5,
+   148.8,
+   151.0,
+   152.6,
+   149.5,
+   151.9,
+   149.7,
+   149.5
+  ],
+  "out_head": "search_collection\nlist_models\nview_image\ngenerate_text\ndecide\ngenerate_image\nfetch_url\nkit_read\nkit_write\nkit_execute\nkit_network\nkit_paid\nkit_raise\nkit_wait\nkit_choose\nkit_site\nkit_stubborn\nkit_price"
+ },
+ "warm_tools_call": {
+  "argv": [
+   "tools",
+   "call",
+   "kit_read",
+   "--args",
+   "{\"key\": \"a\"}"
+  ],
+  "n": 15,
+  "median": 409.78697093669325,
+  "min": 400.7302039535716,
+  "max": 594.7682429105043,
+  "times": [
+   406.1,
+   419.0,
+   403.8,
+   413.1,
+   409.8,
+   411.3,
+   401.7,
+   400.7,
+   427.8,
+   405.6,
+   410.5,
+   413.9,
+   401.8,
+   406.2,
+   594.8
+  ],
+  "out_head": "kit_read ran\n{\"tool\":\"kit_read\",\"arguments\":{\"key\":\"a\"}}\n"
+ },
+ "warm_only_one_daemon": true,
+ "imports_warm_tools_list": {
+  "argv": [
+   "tools",
+   "list"
+  ],
+  "status": 0,
+  "modules": 233,
+  "tureen_modules": 27,
+  "tureen": [
+   "tureen",
+   "tureen.attach_failure",
+   "tureen.cli",
+   "tureen.cli.files",
+   "tureen.cli.main",
+   "tureen.cli.model_options",
+   "tureen.cli.names",
+   "tureen.cli.options",
+   "tureen.cli.output",
+   "tureen.cli.service",
+   "tureen.cli.statuses",
+   "tureen.engine",
+   "tureen.engine.attach",
+   "tureen.engine.client",
+   "tureen.engine.connection",
+   "tureen.engine.errors",
+   "tureen.engine.events",
+   "tureen.engine.feed",
+   "tureen.engine.lock",
+   "tureen.engine.names",
+   "tureen.engine.peer",
+   "tureen.engine.records",
+   "tureen.engine.schema",
+   "tureen.engine.server",
+   "tureen.engine.wire",
+   "tureen.settings_descriptors",
+   "tureen.settings_policy"
+  ],
+  "gi": true,
+  "GLib": true,
+  "gi_repository_GLib": true,
+  "Gio": false,
+  "Gtk": false,
+  "jsonschema": false,
+  "asyncio": true,
+  "providers": false,
+  "import_ms": 175.5,
+  "heavy_ms": [
+   [
+    95.0,
+    "tureen.cli.service"
+   ],
+   [
+    23.4,
+    "_colorize"
+   ],
+   [
+    15.2,
+    "tureen.cli.main"
+   ],
+   [
+    10.1,
+    "site"
+   ],
+   [
+    7.7,
+    "shutil"
+   ],
+   [
+    7.2,
+    "tureen.cli.files"
+   ],
+   [
+    5.2,
+    "locale"
+   ],
+   [
+    3.7,
+    "signal"
+   ]
+  ],
+  "who_imports_gi": [
+   "gi",
+   "gi.repository",
+   "tureen.engine.feed",
+   "tureen.engine.client",
+   "tureen.cli.service"
+  ]
+ },
+ "imports_complete_running": {
+  "argv": [
+   "complete",
+   "tools"
+  ],
+  "status": 0,
+  "modules": 148,
+  "tureen_modules": 21,
+  "tureen": [
+   "tureen",
+   "tureen.cli",
+   "tureen.cli.complete",
+   "tureen.cli.main",
+   "tureen.cli.names",
+   "tureen.cli.output",
+   "tureen.cli.statuses",
+   "tureen.engine",
+   "tureen.engine.attach",
+   "tureen.engine.connection",
+   "tureen.engine.errors",
+   "tureen.engine.events",
+   "tureen.engine.lock",
+   "tureen.engine.names",
+   "tureen.engine.peer",
+   "tureen.engine.records",
+   "tureen.engine.schema",
+   "tureen.engine.server",
+   "tureen.engine.wire",
+   "tureen.settings_descriptors",
+   "tureen.settings_policy"
+  ],
+  "gi": false,
+  "GLib": false,
+  "gi_repository_GLib": false,
+  "Gio": false,
+  "Gtk": false,
+  "jsonschema": false,
+  "asyncio": false,
+  "providers": false,
+  "import_ms": 109.0,
+  "heavy_ms": [
+   [
+    69.8,
+    "tureen.engine.attach"
+   ],
+   [
+    14.6,
+    "tureen.cli.main"
+   ],
+   [
+    10.0,
+    "site"
+   ],
+   [
+    4.5,
+    "locale"
+   ],
+   [
+    3.5,
+    "signal"
+   ],
+   [
+    2.3,
+    "encodings"
+   ],
+   [
+    1.6,
+    "_frozen_importlib_external"
+   ],
+   [
+    0.5,
+    "tureen.cli"
+   ]
+  ],
+  "who_imports_gi": null
+ },
+ "imports_warm_tools_call": {
+  "argv": [
+   "tools",
+   "call",
+   "kit_read",
+   "--args",
+   "{\"key\": \"a\"}"
+  ],
+  "status": 0,
+  "modules": 316,
+  "tureen_modules": 31,
+  "tureen": [
+   "tureen",
+   "tureen.artifact_ids",
+   "tureen.attach_failure",
+   "tureen.cli",
+   "tureen.cli.approver",
+   "tureen.cli.files",
+   "tureen.cli.main",
+   "tureen.cli.model_options",
+   "tureen.cli.names",
+   "tureen.cli.options",
+   "tureen.cli.output",
+   "tureen.cli.runner",
+   "tureen.cli.service",
+   "tureen.cli.statuses",
+   "tureen.engine",
+   "tureen.engine.attach",
+   "tureen.engine.client",
+   "tureen.engine.connection",
+   "tureen.engine.errors",
+   "tureen.engine.events",
+   "tureen.engine.feed",
+   "tureen.engine.lock",
+   "tureen.engine.names",
+   "tureen.engine.peer",
+   "tureen.engine.reader",
+   "tureen.engine.records",
+   "tureen.engine.schema",
+   "tureen.engine.server",
+   "tureen.engine.wire",
+   "tureen.settings_descriptors",
+   "tureen.settings_policy"
+  ],
+  "gi": true,
+  "GLib": true,
+  "gi_repository_GLib": true,
+  "Gio": false,
+  "Gtk": false,
+  "jsonschema": true,
+  "asyncio": true,
+  "providers": false,
+  "import_ms": 271.1,
+  "heavy_ms": [
+   [
+    94.4,
+    "tureen.cli.service"
+   ],
+   [
+    87.0,
+    "jsonschema.exceptions"
+   ],
+   [
+    23.0,
+    "_colorize"
+   ],
+   [
+    15.6,
+    "tureen.cli.main"
+   ],
+   [
+    9.8,
+    "site"
+   ],
+   [
+    8.6,
+    "tureen.cli.runner"
+   ],
+   [
+    8.1,
+    "shutil"
+   ],
+   [
+    7.3,
+    "tureen.cli.files"
+   ]
+  ],
+  "who_imports_gi": [
+   "gi",
+   "gi.repository",
+   "tureen.engine.feed",
+   "tureen.engine.client",
+   "tureen.cli.service"
+  ]
+ },
+ "warm_daemon_exit": 0,
+ "left_at_end": []
+}

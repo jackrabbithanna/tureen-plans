@@ -225,20 +225,20 @@ Cut into packages on 2026-11-30. Each package's detail (what it builds, the plan
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
 | [WP-60](step-2.md#wp-60-tool-types-and-registry) | Tool types and registry: `src/tools/`, the five risk classes, tool sets, definitions in two shapes. | Tests for registering, sets, both shapes and argument checks.  **Done on 2026-11-30** (`08c5790`). | M |
-| [WP-61](step-2.md#wp-61-rule-store-and-its-calls) | Rule store and its calls: schema 20 with a rule for a site, `rules/list`, `rules/delete`. | Store tests for each kind; the calls pass in process and over the socket.  **Done on 2026-11-30** (`808fc19`). | M |
-| [WP-62](step-2.md#wp-62-the-policy-check) | The policy check: the order of the check as one function with no side effects. | A table test with a row for every step, class, profile and rule kind.  **Done on 2026-11-30** (`808fc19`). | M |
-| [WP-63](step-2.md#wp-63-the-executor-without-asking) | The executor, without asking: the one function every tool call goes through. | Engine tests with test tools of every class.  **Done on 2026-11-30** (`808fc19`). | L |
-| [WP-64](step-2.md#wp-64-asking) | Asking: approvals, each answer, rules written, limits, expiry. | Walk-through 7 passes with the real executor.  **Done on 2026-12-01** (`808fc19`). | L |
-| [WP-65](step-2.md#wp-65-the-tool-run-kind-and-toolslist) | The `tool` run kind and `tools/list`. | A `tool` run of a test tool passes in process and over the socket.  **Done on 2026-12-01** (`808fc19`). | M |
+| [WP-61](step-2.md#wp-61-rule-store-and-its-calls) | Rule store and its calls: schema 20 with a rule for a site, `rules/list`, `rules/delete`. | Store tests for each kind; the calls pass in process and over the socket.  **Done on 2026-11-30** (`78ccd6e`). | M |
+| [WP-62](step-2.md#wp-62-the-policy-check) | The policy check: the order of the check as one function with no side effects. | A table test with a row for every step, class, profile and rule kind.  **Done on 2026-11-30** (`845956e`). | M |
+| [WP-63](step-2.md#wp-63-the-executor-without-asking) | The executor, without asking: the one function every tool call goes through. | Engine tests with test tools of every class.  **Done on 2026-11-30** (`fafa13b`). | L |
+| [WP-64](step-2.md#wp-64-asking) | Asking: approvals, each answer, rules written, limits, expiry. | Walk-through 7 passes with the real executor.  **Done on 2026-12-01** (`4c11286`). | L |
+| [WP-65](step-2.md#wp-65-the-tool-run-kind-and-toolslist) | The `tool` run kind and `tools/list`. | A `tool` run of a test tool passes in process and over the socket.  **Done on 2026-12-01** (`db23189`). | M |
 | | **Stop and look:** one tool end to end, before the real tools are written. | | |
-| [WP-66](step-2.md#wp-66-artifacts-and-handles) | Artifacts and handles. | Tests for each handle form. **Done on 2026-12-01** (`b81424b`). | M |
-| [WP-67](step-2.md#wp-67-the-lookup-tools) | The lookup tools: `search_collection`, `list_models`, `view_image`. | Each passes as a `tool` run. **Done on 2026-12-01** (`b81424b`). | M |
-| [WP-68](step-2.md#wp-68-the-model-tools) | The model tools: `generate_text`, `decide`, `generate_image`. | Each passes as a `tool` run against the fake hosts. **Done on 2026-12-01** (`b81424b`). | L |
-| [WP-69](step-2.md#wp-69-fetch_url) | `fetch_url`. | Tests against a server on the loopback address; no request leaves the machine. **Done on 2026-12-01** (`b81424b`). | M |
-| [WP-70](step-2.md#wp-70-the-chats-loop-headless) | The chat's loop, headless. | A walk-through with a tool the engine runs passes. **Done on 2026-12-01** (`b81424b`). | L |
-| [WP-71](step-2.md#wp-71-the-chat-tab) | The chat tab: a switch for each tool, the compact card. | Tests click each switch and button in a window. **Done on 2026-12-01** (`b81424b`). | L |
-| [WP-72](step-2.md#wp-72-the-preferences-page) | The Preferences page: asking, limits, rules. | Tests change each row and remove a rule. **Done on 2026-12-01** (`b81424b`). | M |
-| [WP-73](step-2.md#wp-73-closing-step-2) | Closing step 2. | The pages say what was built; the suite is clean. **Done on 2026-12-01** (`b81424b`): step 2 is built. | S |
+| [WP-66](step-2.md#wp-66-artifacts-and-handles) | Artifacts and handles. | Tests for each handle form. **Done on 2026-12-01** (`a4686c4`). | M |
+| [WP-67](step-2.md#wp-67-the-lookup-tools) | The lookup tools: `search_collection`, `list_models`, `view_image`. | Each passes as a `tool` run. **Done on 2026-12-01** (`2380a7b`). | M |
+| [WP-68](step-2.md#wp-68-the-model-tools) | The model tools: `generate_text`, `decide`, `generate_image`. | Each passes as a `tool` run against the fake hosts. **Done on 2026-12-01** (`73d2771`). | L |
+| [WP-69](step-2.md#wp-69-fetch_url) | `fetch_url`. | Tests against a server on the loopback address; no request leaves the machine. **Done on 2026-12-01** (`e73be0c`). | M |
+| [WP-70](step-2.md#wp-70-the-chats-loop-headless) | The chat's loop, headless. | A walk-through with a tool the engine runs passes. **Done on 2026-12-01** (`cee05c9`). | L |
+| [WP-71](step-2.md#wp-71-the-chat-tab) | The chat tab: a switch for each tool, the compact card. | Tests click each switch and button in a window. **Done on 2026-12-01** (`4d5632d`). | L |
+| [WP-72](step-2.md#wp-72-the-preferences-page) | The Preferences page: asking, limits, rules. | Tests change each row and remove a rule. **Done on 2026-12-01** (`487f2fb`). | M |
+| [WP-73](step-2.md#wp-73-closing-step-2) | Closing step 2. | The pages say what was built; the suite is clean. **Done on 2026-12-01** (`3d0e4ac`): step 2 is built. | S |
 
 WP-61 and WP-62 do not depend on each other. WP-67, WP-68 and WP-69 do not depend on each other. WP-72 needs only WP-61 and WP-64.
 
@@ -248,20 +248,20 @@ Cut into packages on 2026-12-01. Each package's detail is on [the step's own pag
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-80](step-3.md#wp-80-the-launcher-and-the-skeleton) | The launcher and the skeleton: a subcommand goes to a headless `src/cli/`; `tureen tools list`. | A test runs `tureen tools list` through the real launcher; the command's imports are held to a list. | M |
-| [WP-81](step-3.md#wp-81-an-older-daemon) | An older daemon: taken over only when idle. | Tests for idle, a window attached, a run working, a run waiting. | M |
-| [WP-82](step-3.md#wp-82-the-cli-profile-in-the-engine) | The `cli` profile in the engine: a terminal can answer, `--yes`, the typed call not asked about. | Policy and executor tests for each. | M |
-| [WP-83](step-3.md#wp-83-running-a-run-from-a-command) | Running a run from a command: follow, print, `--json`, Ctrl+C, exit statuses; `tureen tools call`. | Each of a tool run's seven endings gives its status; `--json` validates. | L |
-| [WP-84](step-3.md#wp-84-the-terminals-approver) | The terminal's approver. | Tests on a pseudo-terminal for each answer; a pipe is refused, exit 3. | M |
+| [WP-80](step-3.md#wp-80-the-launcher-and-the-skeleton) | The launcher and the skeleton: a subcommand goes to a headless `src/cli/`; `tureen tools list`. | A test runs `tureen tools list` through the real launcher; the command's imports are held to a list. **Done on 2026-12-01** (`48cf0e0`). | M |
+| [WP-81](step-3.md#wp-81-an-older-daemon) | An older daemon: taken over only when idle. | Tests for idle, a window attached, a run working, a run waiting. **Done on 2026-12-01** (`7c23f47`). | M |
+| [WP-82](step-3.md#wp-82-the-cli-profile-in-the-engine) | The `cli` profile in the engine: a terminal can answer, `--yes`, the typed call not asked about. | Policy and executor tests for each. **Done on 2026-12-01** (`15ba0e8`). | M |
+| [WP-83](step-3.md#wp-83-running-a-run-from-a-command) | Running a run from a command: follow, print, `--json`, Ctrl+C, exit statuses; `tureen tools call`. | Each of a tool run's seven endings gives its status; `--json` validates. **Done on 2026-12-01** (`e406091`). | L |
+| [WP-84](step-3.md#wp-84-the-terminals-approver) | The terminal's approver. | Tests on a pseudo-terminal for each answer; a pipe is refused, exit 3. **Done on 2026-12-02** (`05310a3`). | M |
 | | **Stop and look:** one command end to end, with an approval. | | |
-| [WP-85](step-3.md#wp-85-search-models-and-hosts) | `search`, `models`, `hosts`; choosing a model. | Each passes in words and in JSON. | M |
-| [WP-86](step-3.md#wp-86-decide-and-image) | `decide` and `image`; files in and out. | Each passes against the fake hosts. | M |
-| [WP-87](step-3.md#wp-87-chat) | `chat`, a real chat run. | Streamed, piped, continued, with a tool answered on the terminal. | L |
-| [WP-88](step-3.md#wp-88-the-activity-record) | The activity record: origin, `--save`, `--no-log`, the sweep. | A command's session is not in the sidebar; the sweep removes only what it should. | M |
-| [WP-89](step-3.md#wp-89-history-settings-and-rules) | `history`, `settings`, `rules`. | Each passes; a command the agent started may only read. | M |
-| [WP-90](step-3.md#wp-90-collections) | `collections`, with a job's progress. | A build shows progress and can be stopped. | L |
-| [WP-91](step-3.md#wp-91-completion-man-page-and-documentation) | Completion, man page, documentation. | The helper is tested; the files install in a native build. | M |
-| [WP-92](step-3.md#wp-92-closing-step-3) | Closing step 3. | Times written down; the pages say what was built. | S |
+| [WP-85](step-3.md#wp-85-search-models-and-hosts) | `search`, `models`, `hosts`; choosing a model. | Each passes in words and in JSON. **Done on 2026-12-02** (`c535408`). | M |
+| [WP-86](step-3.md#wp-86-decide-and-image) | `decide` and `image`; files in and out. | Each passes against the fake hosts. **Done on 2026-12-02** (`f73b661`). | M |
+| [WP-87](step-3.md#wp-87-chat) | `chat`, a real chat run. | Streamed, piped, continued, with a tool answered on the terminal. **Done on 2026-12-02** (`a741e08`). | L |
+| [WP-88](step-3.md#wp-88-the-activity-record) | The activity record: origin, `--save`, `--no-log`, the sweep. | A command's session is not in the sidebar; the sweep removes only what it should. **Done on 2026-12-02** (`b0657a3`). | M |
+| [WP-89](step-3.md#wp-89-history-settings-and-rules) | `history`, `settings`, `rules`. | Each passes; a command the agent started may only read. **Done on 2026-12-02** (`4aa5765`). | M |
+| [WP-90](step-3.md#wp-90-collections) | `collections`, with a job's progress. | A build shows progress and can be stopped. **Done on 2026-12-02** (`1178c42`). | L |
+| [WP-91](step-3.md#wp-91-completion-man-page-and-documentation) | Completion, man page, documentation. | The helper is tested; the files install in a native build. **Done on 2026-12-02** (`b7a3850`). | M |
+| [WP-92](step-3.md#wp-92-closing-step-3) | Closing step 3. | Times written down; the pages say what was built. **Done on 2026-12-02** (`b7a3850`). | S |
 
 WP-81 and WP-82 need only WP-80. WP-85, WP-86 and WP-87 need WP-84 and not each other. WP-89 needs WP-88. WP-90 needs only WP-83.
 

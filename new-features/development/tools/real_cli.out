@@ -1,0 +1,175 @@
+
+$ tureen hosts list
+  status 0 in 0.8 s
+  out: Local	local	LM Studio	No	No	No	http://10.0.0.136:1234
+
+$ tureen hosts test
+  status 0 in 0.1 s
+  out: Local	Yes	Connected Available models: 6
+
+$ tureen models
+  status 0 in 0.2 s
+  out: Local	google/gemma-4-e2b	No		tools, JSON
+
+$ tureen models --kind embedding
+  status 0 in 0.1 s
+  out: Local	text-embedding-embeddinggemma-2	No
+       Local	text-embedding-nomic-embed-text-v1.5	No
+
+$ tureen tools list
+  status 0 in 0.0 s
+  out: search_collection	Search Collection	Search a collection of the knowledge library for passages relevant to a query. The passages are stored as passages#n: write {{passages#n}} in a later call to put them into text, or a path such as {{passages#n.hits[0].text}} for one. list_models with kind "collecti …
+
+$ tureen tools call list_models --args {"kind": "chat"}
+  status 0 in 0.1 s
+  out: 1 chat model may be used.
+       {"kind":"chat","models":[{"host":"Local","hostId":"dd017e72-058b-417c-a5ef-1ae0c691ad1a","name":"google/gemma-4-e2b","paid":false,"roles":[],"vision":null,"tools":true,"structuredOutput":true}]}
+
+$ tureen chat --host Local --model google/gemma-4-e2b Reply with the one word: hello.
+  status 0 in 1.2 s
+  out: hello
+
+$ tureen chat --model google/gemma-4-e2b --no-stream --file /tmp/tureen-real-cli-6qacwjac/note.txt What is the secret word in the note? One word.
+  status 2 in 0.0 s
+  err: tureen: There is no default host for --model alone. Name its host with --host, or make a host the default in Tureen’s window.
+
+$ tureen chat --host Local --model google/gemma-4-e2b --schema /tmp/tureen-real-cli-6qacwjac/shape.json Name one colour, as JSON.
+  status 0 in 1.6 s
+  out: {
+         "colour": "blue"
+       }
+
+$ tureen chat --host Local --model google/gemma-4-e2b --json --save Reply with the one word: saved.
+  status 0 in 0.7 s
+  out: {"type": "RUN_STARTED", "threadId": "ae70323f-cfb7-415a-9c95-cfd3759a854c", "runId": "40693d95-7bc2-496c-8155-b5ac598350db", "protocolVersion": "1.0", "input": {"threadId": "ae70323f-cfb7-415a-9c95-cfd3759a854c", "runId": "40693d95-7bc2-496c-8155-b5ac598350db", "messages": [{"id": "fa2cfc6b-71c2-41c3-b661-690db7b03119", "role": "user", "content": [{"type": "text", "text": "Reply with the one word: …
+  err: tureen: run 449e760a-85e8-45c2-ba07-17eb44dfd172
+
+$ tureen chat --host Local --model not-a-model Hello.
+  status 3 in 0.1 s
+  err: tureen: This model is not allowed.
+
+$ tureen chat Hello.
+  status 2 in 0.1 s
+  err: tureen: There is no default model. Name one with --host and --model, or a role with --role; tureen models lists the models.
+
+$ tureen history list --activity --json
+  status 0 in 0.0 s
+  out: {"sessions": [{"contextId": "de0131e5-c4d0-4e3f-8c01-a4fa1766f607", "kind": "chat", "title": "Hello.", "isPinned": false, "origin": "cli", "settings": {}, "createdAt": "2026-12-03T03:05:45.219Z", "updatedAt": "2026-12-03T03:05:45.219Z"}, {"contextId": "45bd5093-3ae1-4011-93ed-a3ce5e69346d", "kind":  …
+
+$ tureen chat --continue 898e7dad-7aaa-4123-9fec-b49ec9474f81 Now reply with the one word: again.
+  status 0 in 0.2 s
+  out: again
+
+$ tureen history show 898e7dad-7aaa-4123-9fec-b49ec9474f81
+  status 0 in 0.1 s
+  out: Session 898e7dad-7aaa-4123-9fec-b49ec9474f81
+         Title: Reply with the one word: hello...
+         Kind: chat
+         In the activity: made by a command
+         Started 2026-12-02 20:05, last active 2026-12-02 20:05
+       
+       Turn 1 · 2026-12-02 20:05 · completed
+         Model: google/gemma-4-e2b on Local
+         Prompt:
+           Reply with the one word: hello.
+         Reasoning: Thinking Process: 1. **Analyze the Request:** The user asked me to "Reply with the one word: hello.…
+         Reply:
+           hello
+       
+       Turn 2 · 2026-12-02 20:05 · completed
+         Model: google/gemma-4-e2b on Local
+         Prompt:
+           Now reply with the one word: again.
+         Reply:
+           again
+
+$ tureen history export 898e7dad-7aaa-4123-9fec-b49ec9474f81
+  status 0 in 0.1 s
+  out: # Reply with the one word: hello...
+       
+       ## User
+       
+       Reply with the one word: hello.
+       
+       ## google/gemma-4-e2b
+       
+       hello
+       
+       Status: complete
+       
+       ## User
+       
+       Now reply with the one word: again.
+       
+       ## google/gemma-4-e2b
+       
+       again
+       
+       Status: complete
+
+$ tureen history list
+  status 0 in 0.0 s
+  out: ae70323f-cfb7-415a-9c95-cfd3759a854c	2026-12-02 20:05	chat	Reply with the one word: saved...
+
+$ tureen history list --activity
+  status 0 in 0.0 s
+  out: de0131e5-c4d0-4e3f-8c01-a4fa1766f607	2026-12-02 20:05	chat	Hello.
+       45bd5093-3ae1-4011-93ed-a3ce5e69346d	2026-12-02 20:05	chat	Name one colour, as JSON.
+       898e7dad-7aaa-4123-9fec-b49ec9474f81	2026-12-02 20:05	chat	Reply with the one word: hello...
+       65e87636-1660-48f4-98a5-666746ad773a	2026-12-02 20:05	tool	List Models
+       62c14b07-4f54-4dd1-a174-b9de491f8aa2	2026-12-02 20:05	tool	List Models
+
+$ tureen chat --host Local --model google/gemma-4-e2b --tool list_models --trace Call the list_models tool with kind chat, then say how many models it listed.
+  status 0 in 3.4 s
+  out: It listed 1 model.
+  err: tureen: run 978fe0dc-6354-44f2-9483-2049bfa79ce2
+         The user wants to call the `list_models` tool with the argument `kind="chat"` and then report the number of models that were listed.
+         
+         1.  **Identify the required tool:** The user explicitly mentioned `list_models`.
+         2.  **Determine the arguments:** The user specified `kind chat`.
+         3.  **Formulate the tool call:** Call `list_models` with `kind="chat"`.
+         4.  **Plan the next step:** After receiving the tool output, I will need to count the number of models listed and respond accordingly.
+         
+         I should generate the tool call now.
+       tureen: Calls list_models with {"kind": "chat"}
+       tureen: list_models answered: 1 chat model may be used.
+         {"kind":"chat","models":[{"host":"Local","hostId":"dd017e72-058b-417c-a5ef-1ae0c691ad1a","name":"google/gemma-4-e2b","paid":false,"roles":[],"vision":true,"tools":true,"structuredOutput":true}]}
+         The use …
+
+$ tureen collections list
+  status 0 in 0.0 s
+  err: tureen: The library has no collection. Make one with tureen collections create.
+
+$ tureen settings get activity.keep_days
+  status 0 in 0.0 s
+  out: activity.keep_days	30	Built in	Keep activity for (days)
+
+$ tureen rules list
+  status 0 in 0.0 s
+  err: tureen: No answer to an approval is remembered.
+
+=== summary
+as expected  0 (expected 0)  hosts list
+as expected  0 (expected 0)  hosts test
+as expected  0 (expected 0)  models
+as expected  0 (expected 0)  models --kind embedding
+as expected  0 (expected 0)  tools list
+as expected  0 (expected 0)  tools call list_models --args {"kind": "chat"}
+as expected  0 (expected 0)  chat --host Local --model google/gemma-4-e2b Reply with the one word: 
+NOT EXPECTED 2 (expected 0)  chat --model google/gemma-4-e2b --no-stream --file /tmp/tureen-real-cl
+as expected  0 (expected 0)  chat --host Local --model google/gemma-4-e2b --schema /tmp/tureen-real
+as expected  0 (expected 0)  chat --host Local --model google/gemma-4-e2b --json --save Reply with 
+as expected  3 (expected 3)  chat --host Local --model not-a-model Hello.
+as expected  2 (expected 2)  chat Hello.
+as expected  0 (expected 0)  history list --activity --json
+as expected  0 (expected 0)  chat --continue 898e7dad-7aaa-4123-9fec-b49ec9474f81 Now reply with th
+as expected  0 (expected 0)  history show 898e7dad-7aaa-4123-9fec-b49ec9474f81
+as expected  0 (expected 0)  history export 898e7dad-7aaa-4123-9fec-b49ec9474f81
+as expected  0 (expected 0)  history list
+as expected  0 (expected 0)  history list --activity
+as expected  0 (expected 0)  chat --host Local --model google/gemma-4-e2b --tool list_models --trac
+as expected  0 (expected 0)  collections list
+as expected  0 (expected 0)  settings get activity.keep_days
+as expected  0 (expected 0)  rules list
+requests to the server: 10, naming a model: 6 (['google/gemma-4-e2b']); paths [('GET', '/api/v1/models'), ('POST', '/v1/chat/completions')]
+processes left: []

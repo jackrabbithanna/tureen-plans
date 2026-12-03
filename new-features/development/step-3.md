@@ -110,7 +110,7 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the suite p
 **Builds.**
 
 - **The split.** `src/tureen.in` sends any first argument that is a known subcommand to `cli.main`, before `gi` is imported. `daemon` and the window keep their branches. `attach.LAUNCHER` is set in the command's branch as it is in the window's.
-- **A new headless package, `src/cli/`:** the parser (argparse, subcommands), `--help`, `--version`, and the table of exit statuses ([proposed](../tureen-cli.md#exit-statuses-proposed-on-2026-12-01)).
+- **A new headless package, `src/cli/`:** the parser (argparse, subcommands), `--help`, `--version`, and the table of exit statuses ([proposed](../tureen-cli.md#exit-statuses)).
 - **A bare question** (`tureen "why is the sky blue"`) is an error that names `tureen chat` (C21 said `tureen ask`; there is no such command).
 - **Finding the runtime folder** in two steps (decision 5), in `attach.runtime_folder`, so the window gains it too.
 - **The words for a failure to attach** move from `startup.explain` to a headless module both the window and the command use. A command prints them on standard error and exits with the status for "no service".
@@ -127,6 +127,17 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the suite p
 **Done when.** A test builds the real launcher and runs `tureen tools list` against a test daemon, in words and in JSON. `tureen`, `tureen daemon` and the window start as before. A test holds what `import src.cli.main` loads to a list with no `gi.repository.Gio`, `Gtk`, `jsonschema` or provider in it. Tests cover `--version`, an unknown subcommand (status 2), a bare question, no runtime folder with and without `/run/user/<uid>` (given as a parameter, not the real one), and a daemon that fails to start.
 
 **To settle in the package.** Whether `--help` output is translated (the plan's old question; **proposed:** yes, as every string the user reads is).
+
+**Done on 2026-12-01** (`48cf0e0`). Built as written. Settled:
+
+- **`--help` is translated,** and is the command line's; GApplication's stays at `--help-all`. The errors argparse composes itself stay in English.
+- **The launcher's rule:** no argument, or a first argument that is an option other than `-h`, `--help` and `--version`, is the window's; `daemon` the daemon's; everything else the command line's. The window took no positional argument, so nothing is lost.
+- **A first word that is no command:** in lower-case letters, digits and hyphens it is an unknown command; anything else is a question and names `tureen chat`. Both status 2.
+- **`attach.LAUNCHER` is set as the command attaches,** not in the launcher: importing `attach` there cost `--version` about 60 ms.
+- **The daemon uses the two-step runtime folder too,** with the same words.
+- **A daemon's progress while it opens** is printed only when standard error is a terminal.
+- **Measured** (sandbox, warm, median of 15, whole processes): `tureen --version` 105 ms; `tureen tools list` against a running daemon 236 ms. The command's path still loads `gi` and GLib, through `engine.feed`.
+- **For WP-83:** the launcher sets SIGINT to its default for every branch, so the runner must set its own handler.
 
 ### WP-81. An older daemon
 
@@ -146,6 +157,16 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the suite p
 **Out of scope.** Any change to what a window may do.
 
 **Done when.** Tests: an idle older daemon is taken over and the command's call then succeeds; with a window attached, with a run working, and with a run waiting for an answer, the command is refused and each run is as it was; a marked command is refused; a later daemon is left alone. The polling's cost is written into this page.
+
+**Done on 2026-12-01** (`7c23f47`). Built as written. Settled:
+
+- **A job that runs is in the way too** (an import, an embedding), beside other clients, a run working and a run waiting.
+- **"Another client"** is every client counted except a command of a later version, which is the asker or another asking too. Two later commands racing for one idle daemon both succeed, and one daemon starts.
+- **`daemon/exit` is of the Write class now,** with its own check of kind; the server still refuses a marked client first. The protocol page's table is corrected.
+- **Atomic:** the look and the decision are one step under `Life`'s lock, through which every client attaches.
+- **The polling stays at 50 ms.** Measured (sandbox, warm, n=20 each): a command that starts a daemon is attached 556 ms after the spawn at 50 ms, 564 ms at 10 ms, 562 ms at 5 ms; the wait after the socket is bound falls from 19 ms to 7 ms, inside the noise of the whole.
+- **A daemon from before this package** refuses a command as it refuses a marked one, so the words are then the marked command's. It matters for one update only.
+- **A waiting run stored in an older daemon** keeps a command out until it is answered or that daemon's grace ends.
 
 ### WP-82. The `cli` profile in the engine
 
@@ -169,6 +190,20 @@ Both fields are refused from any client kind but `command`, and a marked client 
 
 **Done when.** Tests, in process and over the socket: a typed call on a paid host runs unasked; a typed `fetch_url` runs unasked and a private address asks (with `canAnswer`) or is refused (without); a typed call a `deny` rule covers, or to a model not allowed, is refused; a chat's tool call from a command asks with `canAnswer` and is refused `nobody` without; `yes` works for each of the four classes and is rejected for `execute`; either field from a window, an `mcp` client or a marked client is rejected; the `mcp` profile behaves as before.
 
+**Done on 2026-12-01** (`15ba0e8`). Built as written, except where a review narrowed it:
+
+- **The typed call runs unasked only when its class is `paid`, `network` or `read`** (`policy.TYPED_CLASSES`): decision 3's words. A typed `write` or `execute` call is checked as any call. No tool has those classes yet; step 4 widens it if the user says so.
+- **A run of the `cli` profile is offered once, for this run, and no** (`policy.TERMINAL_OPTIONS`), so "a terminal's answers write no rule" holds in the daemon and not only in the prompt. An answer naming an option not offered is refused by the interrupt's schema.
+- **Who can answer** is `APPROVERS[profile]`, or for `cli` the run's `canAnswer` (the plan's "and" could never be true).
+- **The fields are refused by their presence** from any profile but `cli`, before anything is stored; a marked client is refused every write call by the server.
+- **`typed` is the daemon's field** beside `settings` and `profile`, refused from every client; only the first call of the run equal to the request's name and arguments is typed.
+- **The order:** fixed refusals, allowed models, `deny` rules, limits, always-ask, typed, `yes`, the setting, `allow` rules and answers, ask. The same order runs again after `confirm`.
+- **`allowedBy`** gains `typed` and `yes`; a call a person answered says `answer`.
+- **In a `tool` run typed comes before `yes`,** so `yes` is seen deciding in a chat run, or for a typed `write`.
+- **Left for the user, older than this package:** any unmarked client may answer any waiting run, an `mcp` client included; and a client's kind is its own claim, behind which stand the socket's owner, the user id and the mark. To settle before the MCP bridge of step 5.
+- **For WP-83:** build with `records.request_record('tool', name=, arguments=, can_answer=, yes=)`. Without `canAnswer` an always-ask call and a limit end `nobody` and `limit`.
+- **For WP-84:** an interrupt of a command's run offers `allow_once`, `allow_run`, `reject_once`; always-ask only the first and last; the limit `limit_raise` and `limit_finish`. A refused result's metadata has `risk`, and `site` where there is one, for decision 8's message.
+
 ### WP-83. Running a run from a command
 
 **Builds.** The runner, in `src/cli/`:
@@ -178,7 +213,7 @@ Both fields are refused from any client kind but `command`, and a marked client 
   - reasoning, tool calls and results (`--trace`), token counts and warnings to standard error;
   - with `--json`, the run's events to standard output, one a line, bare, ending with `RUN_FINISHED` or `RUN_ERROR`; the run's id on standard error (Q17).
 - **Stop.** Ctrl+C sends `CancelTask`, waits for the run to end, and exits 130. A second Ctrl+C exits at once.
-- **The exit status,** from how the run ended ([the table](../tureen-cli.md#exit-statuses-proposed-on-2026-12-01)).
+- **The exit status,** from how the run ended ([the table](../tureen-cli.md#exit-statuses)).
 - **A lost daemon** mid-run is an error with its own words; the command does not attach again.
 - **`tureen tools call NAME --args JSON`,** its first user: `--args` as text, or `@FILE`, or `-` for standard input (**proposed**). The result's text is printed; with `--json`, the events.
 
@@ -193,6 +228,20 @@ Both fields are refused from any client kind but `command`, and a marked client 
 **Done when.** `tools call` of a test tool passes for each of the seven endings with its exit status. `--json` output is checked line by line against AG-UI's schema and against the stored events. Text reaches standard output and nothing else does. Ctrl+C (a signal sent to the test's own child by its PID) gives 130 and a cancelled run. The daemon ending mid-run gives the error and a status that is not 0.
 
 **To settle in the package.** Whether a `tool` run's result with an image prints the image's path or writes the file (**proposed:** `tools call` takes `-o` as `image` does, in WP-86; here it prints the handle).
+
+**Done on 2026-12-01** (`e406091`). Built as written, and hardened over two reviews. Settled:
+
+- **`--json` lines are the events as they came,** no envelope and no `sequence`, the passing pieces included, each stored event once, ending with the last stretch's `RUN_FINISHED` or `RUN_ERROR`. A run rejected before it started prints none. The run's id is on standard error as `tureen: run <id>`, with `--json` or `--trace`.
+- **Statuses:** completed 0; cancelled 130, also when another client stopped it; rejected before it started 2; `refused`, `nobody`, `rejected`, `unanswered` 3; `limit` 4; `invalid` 2; any other failure 1; the service lost 5; a stop by signal 128 plus the signal (130, 143, 129). A run that completed as the signal came gives 0. A closed standard output stops the run and gives 1, quietly.
+- **A rejection has no code,** so a model that is not allowed gives 2 where the table wants 3. WP-87 needs the engine to say why.
+- **`invalid` cannot be reached from `tools call`:** the daemon rejects an unknown tool or unfit arguments before the run starts.
+- **What came from outside is cleaned** on a terminal and always on standard error: control characters, C1 and direction marks become U+FFFD, and later lines are indented, so no such line can look like the program's own. A pipe gets the answer as written. JSON lines escape the same characters always.
+- **Signals:** the first stops the run at once and waits up to 35 s for its end; a second ends the command after giving the stop up to a second to be sent. Once the run has ended or been given up, a signal ends the process. A signal the starter ignored is left ignored.
+- **A send given up on is not stopped:** interrupted while the request is in flight, the command says the run may have started and names the message's id. Closing that needs the daemon to stop a departed command's run, which is not decided.
+- **Tokens and cost** are printed when standard error is a terminal, or with `--trace`.
+- **`--args`** is JSON, `@FILE` or `-`; at most the wire's line limit; NaN, a lone surrogate, nesting past 32 and a second `--args` are usage errors.
+- **For WP-84:** implement `Approver.answer(asked)`; it must poll (`asked.poll`, or select on `asked.wake`) and return None when `asked.over` is set, since a blocking read is not interrupted by the handler. `Runner.refusal` has the facts for decision 8's message. Send `can_answer=True` where the record is built.
+- **Not tested:** a signal while the request is in flight; the last write of a large answer to a reader that does not drain.
 
 ### WP-84. The terminal's approver
 
@@ -215,9 +264,50 @@ Both fields are refused from any client kind but `command`, and a marked client 
 
 **Done when.** Tests on a pseudo-terminal the test opens: yes, no, for this run (a second call is not asked), the limit raised and refused, Ctrl+C at the prompt, expiry. With a pipe in place of the terminal: refused, exit 3, and the message names the class. The prompt's words are in all 14 catalogues.
 
+**Done on 2026-12-02** (`05310a3`). Built as written, with these settled:
+
+- **A terminal** is: standard error a terminal, `/dev/tty` opening for reading and writing, and the command in the foreground there. A command started in the background sends no `canAnswer`; one put in the background while asking waits without touching the terminal.
+- **The question is written to the terminal device,** not standard error, so that question and answer are on one device.
+- **Its layout:** the daemon's message on one line, then `Tool`, `Class`, `Address`, `Model`, `Host` (the host's id: the facts hold no name), the always-ask line, `Arguments` as JSON, the keys, and the prompt `Your answer [y/a/n, Enter = n]: `. A fact is cut at 200 characters, the message and the arguments at 400, a string of the arguments at 80, each keeping its head and its tail. Every line is broken to the terminal's width by the program, later lines indented four spaces, so nothing from outside starts a line as the program's lines do.
+- **The keys are fixed letters,** not translated: y, a, n, and c, f for the limit. Only keys of options offered are shown or taken. Enter and Ctrl+D are no. An answer needs its line break; three answers not understood are no. Input typed before the prompt is flushed.
+- **Several questions of one stretch** are asked in turn and sent in one message; a for the first does not answer the second.
+- **With no terminal** the command adds a line after the run's refusal: which `--yes` class would have allowed it, or that an always-ask call or an execute call needs a terminal or a rule.
+- **A fix to WP-83:** the follower's start could wait for ever on an output nobody reads after a signal. It is now given up after 2 s, the stop's outcome waited for and said; a run that had completed gives 0.
+- **Not tested with a real background process group** (the check is tested with the call patched), nor a second signal at the prompt beyond the call to `restore`.
+- **"For this run" and the limit** cannot be reached from `tools call`; their tests run a chat through `approver.run` over an in-process engine.
+
 ### Stop and look
 
-The lead writes here what WP-80 to WP-84 showed, and corrects the packages below before going on.
+**Written on 2026-12-02,** after WP-80 to WP-84 (`48cf0e0`, `7c23f47`, `15ba0e8`, `e406091`, `05310a3`). The suite stands at 2943 tests, 12 skips and the three layout failures.
+
+**What the five packages showed.**
+
+- **The shape holds.** A command is a small client: `cli.main` parses, `cli.service` attaches, `approver.run` starts and follows a run and gives the exit status. A new command that is a run is a parser, a record and one call.
+- **Most of the work was in the edges, not the path.** WP-83 took three build rounds and WP-84 two. What the reviews found was of four kinds: text from outside reaching a terminal, a command that could not be ended, a run left behind unsaid, and an answer nobody gave. Each later command that prints or reads has the same four.
+- **Text from outside is never printed as it came.** `Output.clean` for standard error and a terminal; `approver.fitted` where a line must not be forged. A new command uses these and writes nothing to a terminal by itself.
+- **The main thread never blocks.** The signal handlers do not raise; they write to a wake-up pipe. Anything that waits (a read, a call, a job) waits in turns, or on a worker with a bound.
+- **The engine rejects before it starts with no code.** A model that is not allowed, an unknown tool and unfit arguments all give status 2, where the table wants 3 for the first.
+- **Typed is narrower than decision 3 reads.** Only the first matching call of a `tool` run, and only when its class is paid, network or read. A typed write or execute call is asked about, and so is an address on this computer or the local network.
+- **A terminal's answer writes no rule.** The daemon offers a `cli` run once, for this run, and no.
+- **The sandbox's Python is 3.14 and the core job's is 3.11.** Nothing newer than 3.11 was used, and only a push proves it. `tests/run_core.py` gained `test_cli`, `test_cli_run` and `test_cli_approval`.
+
+**Corrections to the packages below.**
+
+- **Every command that starts a run** (WP-85, 86, 87) calls `approver.run(service, record, parts, options, answer=…)`, not `runner.run`, and adds its options with `options.add(parser)`. It gets the terminal, `canAnswer`, the statuses, Ctrl+C and the no-terminal words with that call.
+- **WP-85.** `search` and `models` are `tool` runs of the read class: typed, so not asked. What `--json` prints for a run is settled (the events as they came, the run's id on standard error); only the plain call's form is left to settle. `hosts test` reaches the network from the daemon and is a plain call, not a run: it is not asked about, as in the window.
+- **WP-86.** "A paid host is not asked about" holds only for the typed call itself. `tools call -o` must clean a file name a tool gave before using it, and never write outside the folder named.
+- **WP-87.** Four things:
+  - A chat's tool calls are never typed: each is asked about, or refused with no terminal. After such a refusal the chat goes on and may complete with status 0, and `approver.explain` then speaks after a success. The package settles whether that line stays.
+  - `explain` speaks for the last refused call only.
+  - A model not allowed gives 2 until the engine gives a rejection a code. **Proposed:** WP-87 adds the code to the rejection and the runner maps it to 3.
+  - A chat passes `answer=None`; a reply that ends with calls waiting (`pendingToolCallIds`) is `INPUT_REQUIRED`, which the runner already follows.
+- **WP-88.** `--no-log` "however it ends" has two holes as built: a second signal ends the process at once, and a send given up on may have started a run the command does not know. **Proposed:** the daemon deletes, not the command: the request says the session is not to be kept, and the daemon removes it when its run ends. That also closes "a send given up on is not stopped" if the daemon stops a departed command's run; that part is a decision for the user.
+- **WP-90.** Three things:
+  - The job follower needs what the runner has (the wake-up pipe, the handlers, the bounded waits, the words for a stop). **Proposed:** the package first moves those out of `Runner` into a part both use, with the runner's tests unchanged. **Corrected on 2026-12-02, before WP-90:** not moved. A job is followed with plain calls, so the follower uses `files.interruptible`, as the file commands do: a signal raises on the main thread, the job is cancelled, its end is waited for with a bound and said. The runner stays as reviewed.
+  - `delete`'s question is asked through `approver.terminal` and its line reader, with the same rules: flushed input, a whole line, cleaned text, no blocking read.
+  - Jobs block a command's take-over of an older daemon (WP-81), so a build is safe from a later command.
+- **WP-89 and WP-91.** No change. The marked-client walk should include `tools call` with `--yes`.
+- **For the user, before WP-85:** any unmarked client may still answer any waiting run, and a client's kind is what it says it is. A terminal's question can be answered from elsewhere today. This is to settle before step 5's bridge; nothing in WP-85 to WP-92 depends on it.
 
 ### WP-85. `search`, `models` and `hosts`
 
@@ -234,13 +324,23 @@ Each prints a table for people, and with `--json` the events (the two tool comma
 
 **Touches.** `src/cli/` (a module for each, and the model options). `po/`. `tests/test_cli_commands.py`.
 
-**Reuses.** The runner. `hosts/list`'s `keyring` field. The tool's own resolution of `model.host` (id, name, short name).
+**Reuses.** `approver.run`. `hosts/list`'s `keyring` field. The tool's own resolution of `model.host` (id, name, short name).
 
 **Out of scope.** Adding or changing a host (the window's, C26). A key by option.
 
 **Done when.** Each passes against the test fixtures in words and in JSON. Tests cover a host by short name, an unknown host, a role with no binding, no default model, and a locked keyring reported.
 
 **To settle in the package.** What `--json` prints for a command that is a plain call and not a run. **Proposed:** the call's result as one JSON object; only a run prints events. C25 makes `--json` the one stable form, so this is written into the command line's page when built.
+
+**Done on 2026-12-02** (`c535408`). Built as written, with these settled:
+
+- **The command resolves nothing the tools can.** `--host` and `--model` go on as typed (`model: {host, name}`), `--role` as `role`. So an unknown host and a role with no binding are the run's failure: status 1, in the tool's words, which are English.
+- **`--model` alone** is that model on the default host. `--host` without `--model`, and `--role` with either, are status 2.
+- **With neither,** the setting `default_model` of the `cli` profile on the default host. With none, status 2 and nothing started. The words say how to name a model, not how to set a default: the setting has no row in Preferences and a command cannot write one. Left open.
+- **`--json` for a plain call** is the call's result as one object; `hosts test` gives `{results: [{id, name, ok, message or error}]}`.
+- **`hosts test`:** 0 when every host answered, 1 when one did not, 2 for a name that is no host's or is the name of two. It has its own lookup (`hosts.find`), since `hosts/test` takes an id only.
+- **Not tested:** `--kind decision` with entries (the fixture's hosts make no decisions).
+- **For WP-87:** a chat's `target` wants a host's id, and no call resolves a typed host or a role for a client.
 
 ### WP-86. `decide` and `image`
 
@@ -264,6 +364,17 @@ Each prints a table for people, and with `--json` the events (the two tool comma
 
 **To settle in the package.** How a file the command uploads becomes an argument of a `tool` run. A handle is an artifact's name within a session, and the run's session does not exist before the run. The builder reads how `artifacts/write` and WP-66's refs work and proposes; the lead decides before code. An artifact is read back in pieces if one read is bounded (8 MiB as built).
 
+**Done on 2026-12-02** (`f73b661`). Built after one question to the lead, which the plan asked for. Settled:
+
+- **Files in: `attachment#k`.** No built path let a command hand a file to a tool: a tool takes an image by handle only, and only a run's stored result has one. Now, in a `tool` run alone, `{"ref": "attachment#k"}` and `{{attachment#k}}` name the k-th `tureen:artifact/` part of the run's own message. In any other kind, where a call is a model's, it is an unknown handle: whether a model may pass on what a person attached is not decided.
+- **Files out: `artifactUrls`.** A result named only the first artifact its tool stored. It now lists each, in order.
+- **A file sent** is at most 64 MiB, the upload limit; up to 256 KiB it rides in the request, above that it is stored first in 4 MiB pieces. An upload no run takes is swept a day later.
+- **A file written** is named by `-o`, or `tureen-image-<date>-<time>.<ext>` with the extension from a fixed table. It is created with `O_EXCL` and `O_NOFOLLOW`; a taken name becomes `name-2.ext`. With `--json` the paths go to standard error.
+- **A stop while files are written** removes the one being written and ends with 128 and the signal. A hard kill can leave a part of one: it is written under its own name.
+- **With no model option** the tool's own role is used (`judge`, `illustrator`); with no binding the tool says so, status 1.
+- **Added, not in the plan:** `--count` on `image`. **Missing:** `decide` cannot give a question's criteria; the form has no place for it.
+- **Not tested:** a real signal while files are read back (the stop is raised by a fake service).
+
 ### WP-87. `chat`
 
 **Builds.** `tureen chat [PROMPT]`, a run of kind `chat`:
@@ -279,11 +390,22 @@ Each prints a table for people, and with `--json` the events (the two tool comma
 
 **Touches.** `src/cli/chat.py`. Perhaps `src/engine/records.py`, if a chat's record cannot be built without `chat_run`; the shared part then moves to where both can import it. `po/`. New `tests/test_cli_chat.py`.
 
-**Reuses.** The runner and the approver. `chat_run.request_record` as the shape to match, not to import. `daemon_child.py --app`, whose model `test` answers from a file.
+**Reuses.** `approver.run`. `chat_run.request_record` as the shape to match, not to import. `daemon_child.py --app`, whose model `test` answers from a file.
 
 **Out of scope.** An interactive chat (C20: none). The playground's hand-answered tools: a command offers Tureen's tools only. Knowledge attached to a chat (`--collection`): **proposed** for a later package, not asked.
 
 **Done when.** Tests: streamed and `--no-stream`; piped input with an argument; an image attached; `--schema` with a reply that fits and one that does not (status 1); `--continue` on a session a command made and on one the window made; a tool the model calls, answered on the pseudo-terminal; the round limit's note on standard error; a model that cannot call tools given `--tool` (an error before sending).
+
+**Done on 2026-12-02** (`a741e08`). Built as written, with the lead's five decisions (a resolve call, a code on the rejection, the refusal explained after a completed chat, no `attachment#k` in a chat, no typed call). Settled:
+
+- **`models/resolve`** (Read): `{model: {host, name}, kind?}` or `{role, kind?}` gives `{hostId, model}`. It is the tools' resolver, moved to `tools/target.py`. It does not check whether the model may be used; the run does, and is rejected with the code `refused`, so the command ends 3 by either way of naming the model. A role is resolved from the settings table alone, not a session's bindings.
+- **A rejection's code** is in its status message's metadata; only a model not allowed sets one. Read back later it gives the same status.
+- **`--schema`** is checked as a schema by the daemon before any host is asked (status 2). The daemon validates the reply; the command prints it as it came, and says a mismatch on standard error with status 1. A chat that completed with no reply to check (the round limit, an unanswered question) is status 1 too.
+- **`--file`** takes UTF-8 text and puts it in the prompt under its name: a chat sends only images as attachments. **`--image`** must be a PNG, JPEG, GIF or WebP by its bytes.
+- **`--continue`** carries over the last turn's model and system prompt only. A busy session is status 1, a missing one 2, the same at the check and at the send.
+- **The round limit** ends with status 4 and its note on standard error.
+- **Standard input** is read whenever it is not a terminal; a wrapper that leaves a pipe open must give `< /dev/null`. The help says so.
+- **Left as they are:** `decide --image` does not check the bytes; the daemon checks a schema for the `chat` kind only, not `generate`; no check before sending that a model can see images.
 
 ### WP-88. The activity record
 
@@ -307,6 +429,19 @@ Each prints a table for people, and with `--json` the events (the two tool comma
 
 **Done when.** Tests: a command's chat is not in the sidebar or the window's search and is in `sessions/list` by origin; `--save` puts it in the sidebar; `--no-log` leaves nothing after success, failure and Ctrl+C; the sweep removes an old `cli` session and an old `tool` session and leaves a window's session of the same age and a waiting run; the two settings change what happens. A session made before this package by a window is untouched.
 
+**Done on 2026-12-02** (`b0657a3`). Built as written, with these settled:
+
+- **`--no-log` is the daemon's:** the request says `keep: none`, and the daemon deletes the session once its run has ended **and the command's connection has closed**, since a command reads its result and its files after the end. What a stop or a crash left is deleted at the next start. Only a session the request makes; `--no-log` with `--continue` is refused by the command and by the daemon.
+- **An unkept session is kept from the moment anything else is done in it:** a second turn from any client, or a move to the history.
+- **`--save` is the request's too** (`keep: history`), so it holds when the command is interrupted. A turn that is rejected moves nothing. A saved session is never swept, a tool run's included.
+- **`sessions/update` takes `origin`,** `cli` to `window` only. Built and tested; `--save` does not use it.
+- **With no `keep`,** `activity.record_commands` decides for a new session; a continued session is never touched by the setting.
+- **The sweep** runs 2 s after the daemon serves, then daily, 100 sessions a pass, each checked again just before its delete. It is skipped when the store holds a time later than the clock, and sweeps nothing when `activity.keep_days` does not read as a number in range.
+- **Clear History** deletes the window's sessions only. Before, it also deleted a command's chats, which the window no longer shows.
+- **The two settings** are under "Command Line" on the General page of Preferences.
+- **No change to the database's schema.**
+- **Not built:** the daemon stopping a run whose command has gone.
+
 ### WP-89. `history`, `settings` and `rules`
 
 **Builds.**
@@ -326,6 +461,16 @@ Each prints a table for people, and with `--json` the events (the two tool comma
 
 **Done when.** Each passes in words and in JSON. `history show` prints a chat, a decision, an image session and a tool run readably. `history export` is refused to a marked command (the call is Write) and says so. The marked-client walk covers every subcommand.
 
+**Done on 2026-12-02** (`4aa5765`). Built as written, with these settled:
+
+- **`history list`** asks one page: `--limit` 1 to 100, 20 without it. Older sessions are said to exist; the cursor is in `--json` only. `--activity` is origin `cli`.
+- **`history show --json`** is `{session, runs}`.
+- **`history export`** of a `tool` session is refused in words, status 2: the daemon does not export that kind.
+- **`settings`** defaults to the `cli` profile and shows where a value comes from. No setting holds a secret.
+- **The marked walk:** `tools list`, `hosts list`, `hosts test`, `history list` and `show`, `settings` and `rules` work. `tools call`, `search`, `models`, `decide`, `image`, `chat` and `history export` end with status 3 and one sentence. `search` and `models` are runs, so they are refused though they only read.
+- **`hosts test` works for a marked command,** so such a command can have the daemon ask a host whether it answers. That is the call's class as built; noted, not changed.
+- **The pot's location comments** for the rule's words still name `src/preferences.py`.
+
 ### WP-90. `collections`
 
 **Builds.** `tureen collections list`, `create NAME`, `add NAME FILE…`, `build NAME`, `delete NAME`.
@@ -344,6 +489,16 @@ Each prints a table for people, and with `--json` the events (the two tool comma
 
 **Done when.** Each passes against the test library with the embedding patched as the knowledge tests patch it. A build shows progress and stops on Ctrl+C with the job cancelled. A marked command is refused each writing subcommand.
 
+**Done on 2026-12-02** (`1178c42`). Built with these settled, where the plan did not fit the source:
+
+- **`create` needs `--host` and `--model`:** the daemon has no default embedding host or model. The embedding's format is guessed from the model's name by the window's rule, copied.
+- **`build` is `collections/build`,** not `indexes/build`. Its job only starts an embedding job for each document and ends before they do, so the command follows it, then the members and their embedding jobs, by polling. Status 0 when every document is ready, else 1 with each one's reason.
+- **`add` is two jobs a file,** extraction then import, and at most 50 MiB, the library's limit. A file that fails does not stop the next; any failure is status 1. A type the library does not take is refused by the daemon, in its words: the library decides by a file's bytes.
+- **`delete`** takes the name, case aside, or the id, typed with Enter. Not confirmed is status 1; no terminal and no `--yes-delete` is 2. A collection's documents stay in the library.
+- **A stop** cancels the jobs followed and every job about the collection's indexes, also one another client started; an index shared with another collection is interrupted for both. The status is 128 and the signal unless everything was in fact done. A job stopped from elsewhere is status 1.
+- **The runner was not refactored:** jobs are followed with plain calls inside `files.interruptible`.
+- **Left as they are:** a marked command's `delete` on a terminal is asked first and refused after; `add` shows no progress within a file beyond a line when its reading starts.
+
 ### WP-91. Completion, man page and documentation
 
 **Builds.**
@@ -360,6 +515,17 @@ Each prints a table for people, and with `--json` the events (the two tool comma
 
 **Done when.** The helper is tested for each kind of name, with a daemon and with none (no daemon is started; a test proves it). The three scripts are checked for syntax by their own shells where those are installed, and the builder says which were not. `meson install` to a temporary prefix puts each file where its shell looks.
 
+**Done on 2026-12-02** (`b7a3850`). Built as written, with these settled:
+
+- **The helper never starts a daemon,** and `tureen.socket` would start one on any connection, so it connects only while a daemon holds the lock beside the socket. A small race is left: a daemon that exits between the look and the connect. Bounds: 0.3 s to connect, 1.5 s for every answer. Cold, 149 ms against 140 ms for `--version`.
+- **What it completes:** hosts, collections, tools, sessions, settings. **Not models:** `models/list` may ask the host. **Not user-defined roles:** no Read call lists roles; the scripts offer each command's built-in role.
+- **A name a shell could not insert safely is dropped,** never changed.
+- **The scripts are held in step with the parsers by a test.** Bash is checked by its shell; zsh and fish are not installed here, so those two are not.
+- **`meson install` to a temporary destination** puts each file under `share/bash-completion/completions`, `share/zsh/site-functions`, `share/fish/vendor_completions.d` and `share/man/man1`. The man page renders with `groff -ww` without a warning.
+- **`tureen models --kind embedding`** was added: `collections create`'s help and refusal named it and it was not there. It makes plain calls (`hosts/list`, `models/list`), starts no run, and refuses the run options. A marked command may run it.
+- **The documentation follows the source** where the notes differ: what runs unasked is the typed call of the paid, network and read classes only; the Flatpak has no access to the user's files, so paths resolve in its sandbox.
+- **Not known:** whether the approval question works inside the Flatpak. The page makes no claim.
+
 ### WP-92. Closing step 3
 
 **Builds.**
@@ -370,21 +536,61 @@ Each prints a table for people, and with `--json` the events (the two tool comma
 
 **Done when.** The times are written down. The suite, `ruff` and `mypy` are clean. Every item in "Left open" below is closed or still listed.
 
+**Times, measured on 2026-12-02** ([results](../experiments/wp92/results.md); the Pi 5, inside `flatpak build`, bytecode cached, the real launcher, the daemon `daemon_child.py --app --kit`; whole processes, spawn to exit; not CI numbers). `tureen tools list` takes **257 ms** against a running daemon (median of 15, 254 to 276) and **867 ms** when it starts the daemon (median of 10, 862 to 883). A run, `tools call kit_read`, takes 410 ms and 1,023 ms; `--version` 135 ms; `complete tools` 146 ms with no daemon and 150 ms with one. With nothing compiled and a new data folder the first `tools list` took 2.9 s. **What a command imports:** `--version` 143 modules and nothing of the engine; `complete` 154, no `gi`; `tools list` 254, with `gi`, GLib and `asyncio` through `engine.feed` (imported by `engine.client`), and no Gio, Gtk, provider, `knowledge` or `jsonschema`; a run 323, `jsonschema` among them. GLib alone costs about 140 ms in a fresh interpreter, the largest thing a command imports and does not use. WP-80's figures (105 and 236 ms) are 30 and 21 ms below these; the difference was not looked into.
+
+**Done on 2026-12-02** (`b7a3850`). No source or test changed, so there is no commit of its own: the hash is WP-91's, and its whole-suite run stands.
+
+- **Times** are above and in the results page. A warm `tools list` is about 257 ms, of which GLib, loaded through `engine.feed` and not used, is about 140 ms; starting the daemon adds about 0.6 s.
+- **The pages:** `tureen-cli.md` (Commands, Conventions, exit statuses, an "As built" section of 27 differences, C20 to C26 and C38 settled as built), `engine-protocol.md` (an as-built section for the command line; 12 table rows corrected), the source map, and "Left open" below.
+- **Real requests, with the user's go-ahead of 2026-12-02,** against LM Studio at 10.0.0.136 with `google/gemma-4-e2b`, the one model loaded; nothing was loaded and the server was left as found. `development/tools/real_cli.py` runs `cli.main` against a daemon in temporary folders whose every request to a host passes a guard (that address, that model, at most 12 requests naming a model). 10 requests were made, 6 naming the model. Output: `development/tools/real_cli.out`.
+  - **Answered as they should:** `hosts list` and `test`, `models`, `models --kind embedding` (two names, by listing alone), `tools list`, `tools call list_models`, `chat` plain, with `--schema` (a reply that fits), with `--json --save` (in the history, not the activity), with `--continue`, and with `--tool list_models --trace` (the model called the tool and answered from its result); `history list`, `show` and `export`; `collections list`, `settings get`, `rules list`. A model not allowed ended with status 3, and no default model or host with status 2 and its words.
+  - **Not run:** `decide` (the decision model is not loaded), `image` (no image model), `search` and `collections create`, `add`, `build` (an embedding model would be loaded), a question asked on a terminal with a real model, and `chat --file` (the script named no host; the refusal was the right one).
+  - **Seen:** `list_models` gives `vision: null` for a model until something has asked the host about it, and `true` after.
+
 ---
 
 ## Left open
 
-| | What | Where it goes |
-| --- | --- | --- |
-| 1 | `tureen run` and `tureen recipe`. | Step 4. |
-| 2 | `tureen settings export` and `import`. Their calls are not built, and confirming an import's policy values is the window's. | With the window's export and import, not yet placed in a step. |
-| 3 | A key by environment variable or `--key-file`; real SSH, cron and lingering (D6, D11). | Measured first; then a package of its own. |
-| 4 | Approval in the window, and a notification, for a command's run with no terminal. | Step 4. |
-| 5 | The window's activity list. | Step 4. |
-| 6 | A summary form of `--json` (one object at the end), which the plan calls worth adding. Not asked. | When a script wants it. |
-| 7 | Compiled files in the Flatpak for a fast `tureen mcp` start (WP-58's note b). | Step 5. |
-| 8 | `--collection` on `tureen chat`; deleting a session from a command; adding a web page to a collection from a command. | Not asked; each when wanted. |
-| 9 | The names and shapes marked **proposed** on this page and on the pages it links to. | Settled by the lead at the start of the package that needs each. |
+**Gone through on 2026-12-02, for WP-92.** Rows 1 to 9 were written with the plan; each now says whether step 3 closed it. Rows 10 on are what step 3 itself left, gathered from the "Done on" notes and "Stop and look" and checked against the source.
+
+| | What | Where it goes | After step 3 |
+| --- | --- | --- | --- |
+| 1 | `tureen run` and `tureen recipe`. | Step 4. | Still open. |
+| 2 | `tureen settings export` and `import`. Their calls are not built, and confirming an import's policy values is the window's. | With the window's export and import, not yet placed in a step. | Still open. |
+| 3 | A key by environment variable or `--key-file`; real SSH, cron and lingering (D6, D11). | Measured first; then a package of its own. | Still open. |
+| 4 | Approval in the window, and a notification, for a command's run with no terminal. | Step 4. | Still open. |
+| 5 | The window's activity list. | Step 4. | Still open. |
+| 6 | A summary form of `--json` (one object at the end), which the plan calls worth adding. Not asked. | When a script wants it. | Still open. |
+| 7 | Compiled files in the Flatpak for a fast `tureen mcp` start (WP-58's note b). | Step 5. | Still open. WP-92 measured a first `tools list` with nothing compiled at 2.9 s. |
+| 8 | `--collection` on `tureen chat`; deleting a session from a command; adding a web page to a collection from a command. | Not asked; each when wanted. | Still open: none was built. |
+| 9 | The names and shapes marked **proposed** on this page and on the pages it links to. | Settled by the lead at the start of the package that needs each. | Closed by WP-80 to WP-91: each package's "Done on" note says how its proposals were settled. Proposals on the linked pages that step 3 did not need stay where they are. |
+| 10 | Any unmarked client may answer any waiting run, an `mcp` client included, so a terminal's question can be answered from elsewhere; and a client's kind is its own claim (WP-82, Stop and look). | Before step 5's MCP bridge; the user's. | Still open. |
+| 11 | A send given up on is not stopped: a command interrupted while its request is in flight says the run may have started and names its message. The daemon does not stop a run whose command has gone (WP-83, WP-88). | A decision for the user. | Still open. |
+| 12 | `default_model` has no row in Preferences and no command can set it, so a command with no model option cannot say how to set a default (WP-85). | With Preferences, when wanted. | Still open. |
+| 13 | `decide` cannot give a question's criteria: the form has no place for it (WP-86). | When wanted. | Still open. |
+| 14 | `decide --image` does not check that the bytes are an image (WP-87). | When wanted. | Still open. |
+| 15 | The daemon checks a schema (`format`) as a schema for the `chat` kind only, not `generate` (WP-87). | When wanted. | Still open. |
+| 16 | Nothing checks before sending that a model can see images: `chat --image` to one that cannot is sent all the same (WP-87). | When wanted. | Still open. |
+| 17 | Whether a model may pass on what a person attached: `attachment#k` names nothing in a chat or any kind but `tool` (WP-86, WP-87). | Not decided; the user's. | Still open. |
+| 18 | No Read call lists roles, so completion offers each command's built-in role and not the user's (WP-91). | When a Read call lists roles. | Still open. |
+| 19 | Model names are not completed: `models/list` may make the daemon ask the host (WP-91). | When wanted. | Still open. |
+| 20 | The completion helper's small race: a daemon that exits between the look at its lock and the connect lets `tureen.socket` start one (WP-91). | When it is seen. | Still open. |
+| 21 | `history list` asks one page; there is no option for the next beyond `--json`'s `nextCursor` (WP-89). | When wanted. | Still open. |
+| 22 | A `tool` session cannot be exported: `sessions/export` does not take that kind, and `history export` says so with status 2 (WP-89). | When wanted. | Still open. |
+| 23 | `hosts test` and `models --kind embedding` let a command Tureen's agent started have the daemon ask the hosts: `hosts/test` and `models/list` are of the Read class (WP-89, WP-91). | Noted, not changed; the user's. | Still open. |
+| 24 | A marked command's `collections delete` on a terminal asks for the name again before the call is refused (WP-90). | When wanted. | Still open. |
+| 25 | Whether the approval question works inside the Flatpak (its `/dev/tty`) is not known; the documentation makes no claim (WP-91). | A check on an installed Flatpak. | Still open. |
+| 26 | The zsh and fish completion scripts are not checked by their own shells, which are not installed here; bash's is (WP-91). | CI, or a machine with both. | Still open. |
+| 27 | A hard kill while a file is written (`image`, `tools call -o`, `history export -o`) can leave part of it under its own name (WP-86). | When wanted. | Still open. |
+| 28 | The messages `argparse` composes itself (an unknown option, a missing argument) stay English (WP-80). | When wanted. | Still open. |
+| 29 | Most of the engine's refusals of a request or a call, and a tool's own words, are English, and a command prints them as they came (WP-85). | With the engine's words. | Still open. |
+| 30 | The activity sweep runs on the engine's timer thread (WP-88). | Noted. | Still open. |
+| 31 | The pot's location comments for the rule's words still name `src/preferences.py`; they moved to `src/rule_words.py` (WP-89). | The next regeneration of the pot. | Still open. |
+| 32 | A command's path loads `gi`, GLib and `asyncio` through `engine.feed`, imported by `engine.client`; GLib alone costs about 140 ms (WP-80, measured in WP-92). | When start-up time matters (step 5's `tureen mcp`). | Still open. |
+| 33 | `collections add` shows no progress within a file beyond a line when its reading starts (WP-90). | When wanted. | Still open. |
+| 34 | Not tested: a signal while the request is in flight, and the last write of a large answer to a reader that does not drain (WP-83); a real background process group, and a second signal at the prompt (WP-84); `models --kind decision` with entries (WP-85); a real signal while files are read back (WP-86). | When a test can be written. | Still open. |
+| 35 | The suite takes about 34 minutes in the sandbox (3,179 tests, 14 skips, 2,054 s at WP-91), and the three Broadway layout tests of the [baseline](baseline.md) fail there. | — | Still so. |
+| 36 | CI's core job (Python 3.11, `tests/run_core.py`) has not run this branch: the sandbox's Python is 3.14, and only a push proves the ten new test files there. | The push. | Still open. |
 
 ## Related
 

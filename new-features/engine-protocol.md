@@ -82,7 +82,7 @@ The first request on a connection is `initialize`. **MCP**'s convention; the con
 | Field | From | Meaning |
 | --- | --- | --- |
 | `protocolVersion` | **Tureen** | The version of this binding. Whole numbers; a client and a daemon that differ follow the [upgrade rule](decisions/process-model.md#pm7-the-daemons-life). |
-| `clientInfo` | **MCP** for the name and version; **Tureen** for `kind` | Who is connecting. `kind` is one of `window`, `command`, `mcp`, `notification`, `search`. It is **stated, never trusted** (decided on 2026-11-27): it is used for logs, for showing who is attached, and to choose the policy profile a request starts from. It grants nothing, since anything that can reach the socket could say `window`. |
+| `clientInfo` | **MCP** for the name and version; **Tureen** for `kind` | Who is connecting. `kind` is one of `window`, `command`, `mcp`, `notification`, `search`. It is **stated, never trusted** (decided on 2026-11-27): it is used for logs, for showing who is attached, and to choose the policy profile a request starts from. It grants nothing, since anything that can reach the socket could say `window`. **Corrected on 2026-12-02:** as built it grants two things, as a guard against a script's accident and not as a boundary: `window` may make the [Window class](#who-may-call-what)'s calls, and `command` (the `cli` profile) may send the request fields `canAnswer`, `yes` and `keep`, and its `tool` runs' first call is typed ([as built in step 3](#as-built-in-step-3-2026-12-02-the-command-line)). |
 | `serviceParameters` | **A2A** | A2A's service parameters, which its HTTP binding sends as headers on every request. Here they are stated once for the connection. `A2A-Version` is `Major.Minor`. |
 | `agUiProtocolVersion` | **AG-UI** | The client's AG-UI version, mirrored here as AG-UI allows a transport to do. The declaration inside the stream, `protocolVersion` on `RUN_STARTED`, stays the authority. |
 
@@ -138,7 +138,7 @@ Decided on 2026-11-27 ([C38](decisions/process-model.md#c38-telling-a-frontend-f
 | --- | --- |
 | Call `initialize`, `GetTask`, `ListTasks`, `events/subscribe`, `SubscribeToTask`, `artifacts/read`, and the reading calls of Tureen's own. | Call `SendMessage` in any of its three uses (start, steer, answer), `CancelTask`, `runs/pause`, `runs/stopSubagent`, `artifacts/write`, or any call that writes a setting, a rule, the allowed models or a session. |
 
-A refused call gets a JSON-RPC error of Tureen's own, **proposed** as `-32050`, `ClientNotPermittedError`, saying that the connection comes from something the daemon started. It can't say which run: adoption hides that. It is told to nobody else and changes nothing.
+A refused call gets a JSON-RPC error of Tureen's own, **proposed** as `-32050`, `ClientNotPermittedError`, saying that the connection comes from something the daemon started. It can't say which run: adoption hides that. It is told to nobody else and changes nothing. As built, the refusal's `data` is `{"reason": "marked"}` (`names.MARKED`, WP-89), so a client can tell it from the Window class's refusal, and it covers every call not of the Read class, `daemon/exit` included.
 
 This is a guard against the obvious and the accidental, not a boundary. A command that runs uncontained has the user's rights and has other ways to the same ends; where commands are contained they cannot reach the socket at all. D14 also found the mark does nothing in the Flatpak for a host command, which the daemon sees exactly as it sees a window. So from the Flatpak host commands are always contained (decided on 2026-11-27).
 
@@ -302,6 +302,7 @@ Rules:
 - A record the daemon can't accept is refused with `InvalidParamsError` and no task is made. A request that is well formed but not allowed makes a task in `TASK_STATE_REJECTED`, so that the refusal is on record.
 - A run whose messages replace earlier ones names them in its record, so that which messages are current can be rebuilt from the log ([decided on 2026-11-27](decisions/re-architecture-scope.md#ra3-what-happens-to-stored-messages)). A retried turn of a conversation is the first use; regenerating and editing would be later ones. The field is **proposed** as `supersedes`, a list of message ids.
 - The settings a run used are kept with it: the daemon echoes the record on the first event ([below](#the-request-echoed)).
+- **As built (`records.COMMON`, 2026-12-02).** Besides its kind's own fields, every record may carry `supersedes`, `overrides`, `allowedModels` and `roles`. `settings`, `profile` and `typed` are the daemon's, written into the record it keeps and refused from any client. `canAnswer`, `yes` and `keep` are a command's: refused by their presence from a run of any profile but `cli` ([as built in step 3](#as-built-in-step-3-2026-12-02-the-command-line), [WP-88](#as-built-on-2026-12-02-wp-88-the-activity-record)).
 
 ### Sending to a working run
 
@@ -634,6 +635,8 @@ Each option has an id, a name to show, and a **kind**, and the kinds are ACP's f
 
 "Approve with edits", where the answer carries replacement arguments, is **not in the first version** (decided on 2026-11-27). AG-UI describes it only on a concept page. "No, with a message to the model" gets the same result in one more model turn, and leaves the log showing exactly what the model asked for and what ran. Room is left: it would be one more option, with the edited arguments in the payload, and policy applied again to the edited call.
 
+**As built in step 3:** a run of the `cli` profile is offered `allow_once`, `allow_run` and `reject_once` only (`policy.TERMINAL_OPTIONS`), so a terminal's answer writes no rule; a call marked always-ask is offered `allow_once` and `reject_once` from every profile.
+
 An ACP option's fields (`optionId`, `name`, `kind`) were checked against goose's ACP client, which also shows ACP's own answer as `{"outcome": "selected", "optionId": …}` or cancelled. Tureen's payload carries the same `optionId`.
 
 ### Other reasons to wait
@@ -650,6 +653,8 @@ The same mechanism, with `TASK_STATE_INPUT_REQUIRED`:
 ### Nobody to ask
 
 An approval with nobody able to answer is not left open for ever. When `expiresAt` passes, the daemon treats each open interrupt as abandoned, writes a refusal as the result of each call, and carries on or ends the run as the policy says. What happens when no frontend is attached at all is in [Process model](decisions/process-model.md#pm7-the-daemons-life).
+
+As built, whether a run has anybody to ask is fixed by its profile when it starts (`executor.APPROVERS`): the `tab` and `agent` profiles have, `mcp` has not, and `cli` has only when its request says `canAnswer`. Where nobody can be asked the call is not left waiting: the policy refuses it at once with the code `nobody`.
 
 ## Tureen's own calls
 
@@ -691,7 +696,7 @@ The tables below for Sessions, Drafts and Artifacts are the draft of 2026-11-28;
 | `sessions/search` | Read | `query`, `contextId?`, `cursor?`, `limit` → `hits`, `nextCursor?` |
 | `sessions/context` | Read | `contextId` → `messages`: what a chat would send, for the context estimate. **New.** |
 | `sessions/export` | **Write** | `contextId`, `format` → `artifactId`, `mediaType`, `size`. Write, not Read as drafted: it stores a text. The text keeps its images inline, so a file is byte for byte what it was. It is removed when read to its end, after 5 minutes, at stop, or with its session. |
-| `sessions/update` | Write | `contextId` and one of `title`, `isPinned`, `settings` → the session |
+| `sessions/update` | Write | `contextId` and at least one of `title`, `isPinned`, `settings` and (since WP-88) `origin`, from `cli` to `window` only → the session |
 | `sessions/deleteAll` | Window | `kinds?`, `until?` (a time) → `deleted`. Sessions made at or before `until`: the window sends the moment the user confirmed. Each session's working runs get their own time to stop. The client waits 120 s; a history too large for that would need a job (not built). |
 | `drafts/list` | Read | `modes?`, `query?`, `cursor?`, `limit` → `drafts`, `nextCursor?` |
 | `drafts/get` | Read | `id` → the draft, its attachments as `artifactId` and `mediaType`, or null |
@@ -739,20 +744,24 @@ The tables below for Sessions, Drafts and Artifacts are the draft of 2026-11-28;
 
 #### As built on 2026-11-30 (WP-57): the take-over
 
-- `daemon/exit {version, reason}` (Window) → `{exiting, version, working}`; refused with -32004 `{reason: notLater, version}` to a version that is not later. `notifications/daemon/exiting {reason, version}` goes to every connection before they are closed. Both are fixed for every later release; fields a daemon does not know are passed over.
+- `daemon/exit {version, reason}` (Write since WP-81, 2026-12-01, with its own check: a window or an unmarked command; a command is refused with -32004 `{reason: inUse, version, held, clients}` unless the daemon is idle) → `{exiting, version, working}`; refused with -32004 `{reason: notLater, version}` to a version that is not later. `notifications/daemon/exiting {reason, version}` goes to every connection before they are closed. Both are fixed for every later release; fields a daemon does not know are passed over.
 - What a take-over writes for a run in progress: `RUN_ERROR` with code `interrupted` and the task failed, the reason in the message. A run waiting for an answer is not touched.
 
 #### Who may call what
 
 The [mark](#who-may-connect) gives two classes. A third is added here.
 
+**Corrected on 2026-12-02** to every call the daemon serves, by its class in `src/engine/calls.py` (`OWN_ACCESS`, `engine_methods`) and `src/daemon.py` (`daemon/exit`). The table had a sentence for each class; it now names the calls.
+
 | Class | Who | Calls |
 | --- | --- | --- |
-| **Read** | Anyone, a marked client included | Every call that only reads. |
-| **Write** | Any client that is not marked | Calls that change a session, a draft, a collection, a document or a job. |
-| **Window** | A client whose `clientInfo.kind` is `window` and that is not marked | Calls that change a host, a key, a setting, the allowed models, a role or a rule; that delete a model or every session; and that confirm an import. |
+| **Read** | Anyone, a marked client included | A2A's `GetTask`, `ListTasks`, `SubscribeToTask`; `events/subscribe`, `events/read`, `runs/get`; `sessions/get`, `overview`, `list`, `search`, `context`, `read`; `drafts/list`, `get`; `artifacts/read`; `hosts/list`, `get`, `test` (which reaches a host); `models/list`, `get`, `resolve`, `running`; `jobs/list`, `get`; `settings/get`; `rules/list`; `tools/list`; `collections/list`, `get`, `search`, `check`, `cancelSearch`; `documents/list`, `get`, `media`, `preview`; `indexes/list`, `chunks`, `chunkIds`, `vector`, `check`. |
+| **Write** | Any client that is not marked | `SendMessage` (start, steer, answer), `CancelTask`, `runs/pause`, `runs/stopSubagent`; `sessions/update` (its `origin` from `cli` to `window` only), `sessions/delete`, `sessions/export`; `drafts/save`, `delete`; `artifacts/write`; `models/unload`, `pull`; `jobs/cancel`; `collections/create`, `update`, `build`, `remove`, `delete`; `documents/update`, `delete`, `extract`, `import`, `saveWeb`, `discard`; `indexes/create`, `build`, `delete`; and `daemon/exit`, which also checks the kind itself: a `window`, or a `command` while the daemon is idle. |
+| **Window** | A client whose `clientInfo.kind` is `window` and that is not marked | `sessions/deleteAll`; `hosts/add`, `update`, `delete`, `address`; `models/delete`; `settings/set`, `clear`; `rules/delete`; `documents/fetch` (a request to an address the caller names); `notices/get`, `settle`; `storage/retry`. |
 
-The third class is how two decisions are kept: hosts are added and changed in the window only ([C24, C26](open-questions-before-development.md)), and an import's policy values are confirmed in the window only. `kind` is a claim, so this is a guard against a script's accident, not a boundary; a command the agent started is marked and can call none of them. A refused call gets `ClientNotPermittedError`.
+A call named elsewhere on this page and in none of these rows is not built: `settings/describe`, `stored`, `model`, `setModel`, `export`, `import` and `confirmImport`, `allowedModels/*`, `roles/*`, `collections/add`, `indexes/configs`. A2A's calls for push notifications, `SendStreamingMessage` and `GetExtendedAgentCard` are in the table, each answering with the error A2A gives it.
+
+The third class is how two decisions are kept: hosts are added and changed in the window only ([C24, C26](open-questions-before-development.md)), and an import's policy values are confirmed in the window only. `kind` is a claim, so this is a guard against a script's accident, not a boundary; a command the agent started is marked and can call none of them. A refused call gets `ClientNotPermittedError`: to a marked client with `data.reason` `marked`, checked first; to another kind than `window` with no `data`.
 
 #### Rules they share, beyond the conventions above
 
@@ -772,10 +781,10 @@ The third class is how two decisions are kept: hosts are added and changed in th
 | `sessions/get` **built** | Read | `contextId` | The session: `kind`, `title`, `isPinned`, `origin`, `settings`, times. Null for none. | |
 | `sessions/read` **built** | Read | `contextId`, `limit?`, `before?` | `runs`: a page from the end, oldest first, each with its `ordinal` and `events`. `before`: the cursor of the page before. | |
 | `sessions/search` | Read | `query`, `contextId?`, `cursor?` | `hits`: session, run, message, a snippet. With `contextId` it is find-in-session. | |
-| `sessions/update` | Write | `contextId`, any of `title`, `isPinned`, `settings` | The session | `notifications/sessions/list_changed` |
+| `sessions/update` | Write | `contextId`, any of `title`, `isPinned`, `settings`, `origin` (from `cli` to `window` only, since WP-88) | The session | `notifications/sessions/list_changed` |
 | `sessions/delete` **built** | Write | `contextId` | | The same; its streams end `deleted` |
 | `sessions/deleteAll` | Window | `kinds?` | The count | The same |
-| `sessions/export` | Read | `contextId`, `format` (`markdown`, `json`) | `artifactId` of the exported text. Its images are named in it by artifact id. | |
+| `sessions/export` | Write (Read as drafted; corrected on 2026-12-02 to the build, WP-53: it stores a text) | `contextId`, `format` (`markdown`, `json`) | `artifactId` of the exported text. Its images are named in it by artifact id. | |
 | `runs/get` **built** | Read | `taskId` | The run's row | |
 | `events/read` **built** | Read | `taskId`, `after?` | The stored events after a sequence | |
 
@@ -818,6 +827,7 @@ As in [Bytes](#bytes). `artifacts/read` (Read): `artifactId`, `offset?`, `length
 | --- | --- | --- | --- | --- |
 | `models/list` | Read | `hostId`, `kind` (`chat`, `decision`, `image`, `embedding`), `refresh?` | `models`: the server's entries | |
 | `models/get` | Read | `hostId`, `model` | Its details, its `capabilities`, whether it is `busy`, and `usedBy`: the collections it has embedded | |
+| `models/resolve` | Read | `model` (`{host, name}`, the host by id, name or short name) or `role`; `kind?` | `hostId`, `model`. Added in WP-87 ([as built](#as-built-on-2026-12-02-wp-87-modelsresolve-and-a-rejections-code)). | |
 | `models/running` | Read | `hostId` | The loaded models, each with `busy` | |
 | `models/unload` | Write | `hostId`, `model` | | `notifications/models/list_changed` |
 | `models/pull` | Write | `hostId`, `model`, `insecure?` | `jobId` | The job's notices, then the same |
@@ -844,7 +854,7 @@ The names fixed before had `collections/` only. Two nouns are added, since docum
 | `documents/list` | Read | `collectionId?`, `ungrouped?`, `cursor?` | `documents`, `nextCursor` |
 | `documents/get` | Read | `id`, `page?` | The document, a page of its text, and the collections that hold it |
 | `documents/import` | Write | `artifactId`, `filename`, `collectionId?`, `caption?` | `jobId`. The file is read and split in the daemon. |
-| `documents/fetch` | Write | `url`, the selector options | `jobId`; the job's result is a preview: title, text, and what was there before |
+| `documents/fetch` | Window (Write as drafted; corrected on 2026-12-02 to the build, WP-55: it makes a request to an address the caller names) | `url`, the selector options | `jobId`; the job's result is a preview: title, text, and what was there before |
 | `documents/saveWeb` | Write | The preview's id, `collectionId`, `expected?` | `id`, and `jobId` to index it |
 | `documents/update` | Write | `id`, `title?`, `caption?` | The document |
 | `documents/delete` | Write | `id` | |
@@ -941,13 +951,15 @@ What [step 3's packages](development/step-3.md) add. **Tureen. Proposed,** mine;
 | --- | --- | --- |
 | `canAnswer` | A field of any request record | True says a person at a terminal will answer this run's approvals. Taken only from a client of kind `command`; refused from any other. Without it the `cli` profile has nobody to ask, as built. |
 | `yes` | A field of any request record | A list of risk classes not to ask about in this run: `paid`, `read`, `write`, `network`. Taken only from a client of kind `command`. Any other class rejects the request. |
-| The typed call | Nothing is sent | The daemon marks the one call of a `tool` run that an unmarked `command` client started. The policy does not ask about it. Fixed refusals, allowed models, `deny` rules and limits hold; an always-ask call still asks. Not so for the `mcp` profile. |
-| `daemon/exit` from a command | The call as built, Window class | Also granted to an unmarked `command` client of a later version when no other client counts and no run is working or waiting. A refusal says which held. |
+| The typed call | Nothing is sent | The daemon marks the one call of a `tool` run that an unmarked `command` client started. The policy does not ask about it. Fixed refusals, allowed models, `deny` rules and limits hold; an always-ask call still asks. Not so for the `mcp` profile. **As built:** only the first call equal to the request's name and arguments, and only when its class is `paid`, `network` or `read`. |
+| `daemon/exit` from a command | The call as built, Window class | Also granted to an unmarked `command` client of a later version when no other client counts and no run is working or waiting. A refusal says which held. **As built:** the call is of the Write class with its own check of kind, and a job at work is in the way too. |
 | `origin` in `sessions/update` | Write | Only from `cli` to `window`. This is `--save`. |
 | `sessions/list` with `origin: "cli"` | Read | Lists `tool` sessions too, which no other listing shows. |
-| The sweep | No call | At its start and once a day the daemon deletes sessions of origin `cli` or `mcp`, and `tool` sessions, older than `activity.keep_days`. Never one with a run working or waiting. Clients are told as for any deletion. |
+| The sweep | No call | At its start and once a day the daemon deletes sessions of origin `cli` or `mcp`, and `tool` sessions, older than `activity.keep_days`. Never one with a run working or waiting. Clients are told as for any deletion. **As built:** 2 s after the daemon serves, then daily, 100 a pass, and never a session saved to the history. |
 
-A terminal's answers use the option ids as built: `allow_once`, `allow_run`, `reject_once`. It sends no `allow_always` and no `reject_always`.
+A terminal's answers use the option ids as built: `allow_once`, `allow_run`, `reject_once`. It sends no `allow_always` and no `reject_always`, and the daemon offers neither to a run of the `cli` profile.
+
+**Built in step 3** as the rows say, with the differences marked; a field the table does not have, `keep`, came with WP-88. What was built is gathered in [As built in step 3](#as-built-in-step-3-2026-12-02-the-command-line) and the two sections before it.
 
 #### What is not a plain call
 
@@ -1348,3 +1360,50 @@ The socket refuses a line nested too deep with `-32700`, by a bound of its own (
 is always read to 64 levels of arrays and objects and never past 128; between the two it may be refused. Before,
 the depth read was whatever the reading thread's stack held, which differed between machines (a line 100000 deep
 was read on GitHub's runner and refused here). A client reads its own daemon's answers without the bound.
+
+## As built on 2026-12-02 (WP-87): `models/resolve` and a rejection's code
+
+**`models/resolve`** (Read). Params: either `{model: {host, name}, kind?}` or `{role, kind?}`. `kind` is `chat` (the default), `decision` or `image`. The result is `{hostId, model}`. A host is found by its id, then its name (case aside), then its short name. A role is found by its binding in the settings table, whether or not the caller may use that model: whether the model may be used is the policy's to say when a run names it, and a run that names a model not allowed is rejected with the code `refused`. The lookup is the same one Tureen's tools use when a call names a model (`tools/target.py`), and it is the same for every caller. The call is refused with `InvalidParamsError` and translated words when no host has that name, two hosts share the name (the words list their ids), there is no such role, the role is of another kind, or the role is bound to no model.
+
+**A rejection's code.** A task rejected before it began (`TASK_STATE_REJECTED`) has a status message whose `metadata[EXT]` may carry `code`, from the fixed `names.CODES`. Today only a model that is not allowed sets it, to `refused`; any other rejection has no code. The reader keeps that code as the task's `statusCode`, next to `statusMessage`, whether it learns the state from `GetTask` while following a run or from a run's row when a session is read back. A command maps a rejection with a refusal's code to status 3, and any other rejection to status 2. Separately, when `SendMessage` refuses a new turn in a session, the UnsupportedOperationError's `data.reason` is `busy` if the session has a run that is not finished, or `deleted` if the session was deleted (`names.SESSION_BUSY`, `names.SESSION_DELETED`).
+
+**A chat's schema** (`format`) is checked as a JSON Schema when the run starts; one that is not is rejected, with no code, before any host is asked.
+
+## As built on 2026-12-02 (WP-88): the activity record
+
+**SendMessage, `metadata.<ext>.keep`** is a command's own field: any profile other than `cli` sending it is refused, as with `canAnswer` and `yes`. Its values are `"none" | "activity" | "history"`.
+
+- `activity`: the session is kept in the activity (origin `cli`).
+- `history`: a new session is made with origin `window`. An existing session of origin `cli` is moved to `window`, but only when the run starts: a rejected turn moves nothing. A session any of whose runs says `history` is never swept.
+- `none`: valid only for a session the request makes. For an existing session, including one made between the lookup and the write, it is invalid params, and nothing is changed or deleted. The session is deleted once its run has reached a terminal state (completed, failed, cancelled or rejected) and the command's connection has closed. A run waiting for an answer keeps it. If anything else is done to the session first (a second turn from any client, or a move to the history), it is kept from then on. A session left by a stop or a crash is deleted at the daemon's next start, if it is still the activity's, has no second run, and its run has ended.
+- When a command sends no `keep` for a new session, the daemon uses `activity.record_commands`: on means `activity`, off means `none`. The value used is stored in the run's request.
+
+**`sessions/update`** takes `origin`. Only a session of origin `cli` may be moved, and only to `window`. Any other change of origin is invalid params, and nothing is changed. Any unmarked client may call it.
+
+**`sessions/list`:** `origin: cli` or `mcp` also lists `tool` sessions, and `kinds` may name `tool`. With no origin it keeps its earlier meaning: every origin, of the listed kinds (not `tool`).
+
+**The window's views:** the overview (sidebar), its title suggestions, and `sessions/search` without `contextId` show only origin `window`. `sessions/deleteAll` (Clear History) deletes only listed sessions of origin `window`: a command's or an outside client's sessions, and their working runs, are left alone.
+
+**The activity sweep** runs on the engine's timer 2 s after the daemon starts serving, then daily, or 60 s later when a pass reached its bound of 100. It deletes sessions of origin `cli` or `mcp`, and `tool` sessions of any origin, whose last write (the session's own or its runs') is older than `activity.keep_days` (default 30, 0 to 3650; 0 keeps everything for ever; a stored value that does not read as a whole number in range means nothing is swept). It never deletes a session with a run that is working or waiting, a session any of whose runs asked to be kept in the history, or a window session that is not a tool session. Each candidate is checked again, after it is marked, just before its delete. A pass is skipped, with one log line, when the store has seen a time later than the clock's.
+
+## As built in step 3 (2026-12-02): the command line
+
+What step 3 added to the protocol besides `models/resolve`, a rejection's code and the activity record (the two sections above). Taken from [step 3's notes](development/step-3.md) and checked against the source at `b7a3850`. The tables in the body that these make wrong were corrected the same day: [who may call what](#who-may-call-what) (it now lists every call by class), the [step 3 proposals](#proposed-on-2026-12-01-for-step-3), `sessions/export`, `sessions/update`, `models/resolve` and `documents/fetch` in the tables of calls, `clientInfo.kind`, the [mark's refusal](#who-may-connect), [the answers permitted](#the-answers-permitted), [nobody to ask](#nobody-to-ask) and [the request record](#starting-a-run).
+
+**A command's own fields (WP-82).** A request record may carry `canAnswer` (true: a person at a terminal answers this run's approvals) and `yes` (a list of `paid`, `read`, `write` and `network`, each at most once; `execute` or anything else makes the record invalid), and since WP-88 `keep`. They are `records.COMMAND_FIELDS`, refused by their presence, before anything is stored, from a run of any profile but `cli`, which only a client of kind `command` starts; a marked client cannot start a run at all. A run of the `cli` profile has somebody to ask only with `canAnswer` (`executor.answerable`). `yes` goes to the settings store as the run's settings are resolved (`resolve_all(yes=)`) and to the policy.
+
+**The typed call (WP-82).** `typed` is the daemon's field, beside `settings` and `profile` (`records.DAEMON_FIELDS`), refused from every client. The engine writes it into the kept record of a `tool` run of the `cli` profile; the first call of that run equal to the request's name and arguments is then the call the user typed, and the policy does not ask about it when its class is `paid`, `network` or `read` (`policy.TYPED_CLASSES`). A typed `write` or `execute` call is checked as any call; the `mcp` profile has no typed call.
+
+**The order of the policy check (WP-82).** Fixed refusals (a tool or source switched off; a `write` or `execute` call in a chat), allowed models, `deny` rules, the limits; then a call marked always-ask is asked, or refused `nobody` with nobody to ask; then typed, `yes`, the setting `approval.<class>`, `allow` rules and this run's answers; then ask, or refuse `nobody`. Neither typed nor `yes` lifts a refusal, a limit or an always-ask call. The same order runs again after a tool's `confirm`. A result's `allowedBy` gains `typed` and `yes`; a call a person allowed says `answer`.
+
+**What a `cli` run is offered at an interrupt (WP-82).** An approval offers `allow_once`, `allow_run` and `reject_once` (`policy.TERMINAL_OPTIONS`), so no answer from a terminal writes a rule; a call marked always-ask, `allow_once` and `reject_once`; the limit, `limit_raise` and `limit_finish`, as from every profile. An answer naming an option not offered is refused by the interrupt's `responseSchema`.
+
+**A refused result's metadata (WP-82, WP-84).** Under Tureen's key a refused call's result has `risk`, and `site` where the call has one; since WP-84, `alwaysAsk: true` when the call is marked always-ask, so that a client can say that no `--yes` class and no rule would have let it run.
+
+**`daemon/exit` from a command (WP-81).** The call is of the Write class, so the server refuses a marked client first (`data.reason` `marked`), and it checks the kind itself: a client that is neither `window` nor `command` gets `ClientNotPermittedError`. A version that is not later gets -32004 `{reason: notLater, version}`, as before. A `command` is granted it only while nothing is in use, the look and the decision one step under the lock through which every client attaches (`Life.end_if`): no other client counts (every client counted but a command of a later version, which is the asker or another asking too), no run is working or submitted, no run waits for an answer, no job is queued or working. Otherwise -32004 `UnsupportedOperationError` with `{reason: inUse, version, held, clients}`: `held` names each of `clients`, `working`, `waiting` and `jobs` that holds, and `clients` counts the others attached by kind. Granted, the answer is `{exiting, version, working}`, as a window's. A window's take-over is unchanged. A daemon from before WP-81 refuses a command as it refuses a marked client.
+
+**`attachment#k` and `artifactUrls` (WP-86).** In a `tool` run, and in no other kind, the call may name what was attached to the run's starting message: `attachment#k` is the k-th `tureen:artifact/` part of that message, counted from 1 in its order, as a value (`{"ref": "attachment#k"}`) or in text (`{{attachment#k}}`); in any other kind, where a call is a model's, it is an unknown handle. A command sends a file of up to 256 KiB as a `raw` part and stores a larger one first with `artifacts/write`, in 4 MiB pieces, naming it with a `url` part; an upload no run takes is swept a day later. A result's metadata lists the URL of every artifact its tool stored, in order, as `artifactUrls`, beside `artifactUrl`. The tool's side is in [the Conductor's note](conductor.md#artifacts-and-handles).
+
+**The marked refusal (WP-89).** A call that is not of the Read class, a run's start among them, refused to a marked connection, is `ClientNotPermittedError` with `data: {reason: "marked"}` (`names.MARKED`); the Window class's refusal of another kind has no `data`. A command maps the first to one sentence and status 3.
+
+**Calls a command makes that reach a host.** `hosts/test` and `models/list` are of the Read class, so a marked command may make them, and the daemon then asks the host (`tureen hosts test`, `tureen models --kind embedding`). Noted in WP-89 and WP-91; not changed.

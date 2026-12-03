@@ -1,6 +1,6 @@
 # Command line
 
-Design written on 2026-11-25. Nothing is built yet. The shared parts (tools, policy, runs, the runtime) are described in [New features: shared architecture](architecture.md).
+Design written on 2026-11-25, when nothing was built. **Built in [step 3](development/step-3.md) (2026-12-01 to 2026-12-02), but `run`, `recipe` and `mcp`.** The [Commands](#commands) table, the [Conventions](#conventions) and the [exit statuses](#exit-statuses) were corrected to the build on 2026-12-02; [As built](#as-built-step-3-2026-12-02) lists each place the build differs from the design, and keeps the design's table. The user's page is [documentation/command-line.md](../../documentation/command-line.md). The shared parts (tools, policy, runs, the runtime) are described in [New features: shared architecture](architecture.md).
 
 **One project.** This plan is one of seven that share an engine. A decision made here can change the other six, and a decision made in them can change this one. Read and revise it together with [the shared architecture](architecture.md), which lists [which decision touches which plan](architecture.md#how-the-decisions-connect).
 
@@ -16,60 +16,65 @@ tureen search "Project docs" "how are migrations ordered"
 tureen run "Write a fairy tale, check it suits a six-year-old, illustrate it"
 ```
 
-The command line is the thinnest frontend on the shared engine. A direct command is **one tool call** from the shared registry: `tureen chat` is `generate_text`, `tureen decide` is `decide`. `tureen run` starts the agent loop. Nothing is implemented twice, and every tool added later (an MCP server's tools, the OS tools) is reachable at once through `tureen tools call`.
+The command line is the thinnest frontend on the shared engine. A direct command is **one tool call** from the shared registry: `tureen chat` is `generate_text`, `tureen decide` is `decide`. `tureen run` starts the agent loop. Nothing is implemented twice, and every tool added later (an MCP server's tools, the OS tools) is reachable at once through `tureen tools call`. (The design's words. As built, `chat` is a run of kind `chat`, and `decide`, `image`, `search` and `models` are `tool` runs of one tool each: see [As built](#as-built-step-3-2026-12-02).)
 
 It is built early for that reason: it tests the tool layer with no interface and no orchestrator in the way.
 
 ## Commands
 
-**Changed on 2026-12-01,** in the questions for [step 3](development/step-3.md#decided-on-2026-12-01). The table below is kept as the record; where it differs:
+**Corrected on 2026-12-02 to the commands as built** (`src/cli/`, one module a command, `names.COMMANDS` the one list). The design's table of 2026-11-25 is kept under [As built](#the-designs-table-2026-11-25). Every command is a client of the daemon: a run it starts, or plain calls.
 
-- **`tureen chat` is a run of kind `chat`,** not a call of `generate_text`. `decide`, `image`, `search` and `models` are single tool calls.
-- **Step 3 builds every command here but `run`, `recipe` and `mcp`,** and adds `tureen settings list|get` and `tureen rules list`.
-- **The third column is older than the daemon.** Every command is a client: `hosts`, `history` and `collections` use the daemon's calls, not `ChatStorage` or `KnowledgeService`.
-
-| Command | Does | Tool or layer |
+| Command | Does | Underneath |
 | --- | --- | --- |
-| `tureen` | Opens the window, as now. | — |
-| `tureen chat [PROMPT]` | One reply. The prompt is the argument, stdin, or both. `-i` keeps a conversation going in the terminal. | `generate_text` |
-| `tureen decide` | Asks a decision model. `--state`, one or more `--question`, `--image`. | `decide` |
-| `tureen image PROMPT` | Generates images. `-o` names the file or folder. | `generate_image` |
-| `tureen search COLLECTION QUERY` | Searches a collection and prints the passages. | `search_collection` |
-| `tureen collections list\|create\|add\|build\|delete` | Manages collections and their documents. | `KnowledgeService` |
-| `tureen models [--kind chat\|decision\|image]` | Lists models, per host. | `list_models` |
-| `tureen hosts list\|test` | Lists configured hosts; checks that one answers. | `ChatStorage`, `Provider.probe` |
-| `tureen run PROMPT` | An agent run. `--tools` chooses the tool set. | agent loop |
-| `tureen recipe list\|run NAME --var k=v` | Lists and replays recipes. | recipe player |
-| `tureen tools list\|call NAME --args JSON` | Any tool in the registry, by name. | registry |
-| `tureen mcp` | The stdio [MCP server](mcp-server.md). A bridge only: it relays lines between stdio and the daemon, which speaks the protocol (decided on 2026-11-27). | MCP server |
-| `tureen history list\|show\|export` | Reads saved sessions. | `ChatStorage` |
+| `tureen` | Opens the window, as before. `tureen --help` and `tureen --version` are the command line's. | — |
+| `tureen chat [PROMPT]` | One turn of a chat, streamed. `--system TEXT`, `--image FILE`…, `--file FILE`…, `--schema FILE`, `--tool NAME`…, `--continue ID`; the model options and the run options. | A run of kind `chat` (`models/resolve` first for a host as typed or a role) |
+| `tureen decide --state TEXT --question NAME=TYPE[:CHOICES]… [--image FILE]…` | Prints one answer a line, `name: answer`. The model options and the run options. | A `tool` run of `decide` |
+| `tureen image PROMPT [-o PATH] [--count N]` | Writes each image to a file and prints its path. The model options and the run options. | A `tool` run of `generate_image`, then `artifacts/read` |
+| `tureen search COLLECTION QUERY [--count N] [--budget N]` | Prints the passages, each under a line naming its source. The run options. | A `tool` run of `search_collection` |
+| `tureen models [--kind chat\|decision\|image\|embedding]` | Lists the models a command may use, by host. `chat` without `--kind`. The run options, refused with `--kind embedding`. | A `tool` run of `list_models`; for `embedding`, `hosts/list` and `models/list` |
+| `tureen hosts list`, `hosts test [NAME]` | Lists the hosts; asks one, or each, whether it answers. `--json`. | `hosts/list`; `hosts/test` |
+| `tureen tools list`, `tools call NAME [--args JSON\|@FILE\|-] [-o PATH]` | Lists Tureen's tools; calls one and prints its result's text. `--json` on `list`; the run options on `call`. | `tools/list`; a `tool` run |
+| `tureen history list [--activity] [--kind KIND] [--limit N]`, `history show ID`, `history export ID [--format markdown\|json] [-o PATH]` | Lists the window's sessions, or the activity; prints one turn by turn; writes one out. `--json` on `list` and `show`. | `sessions/list`; `sessions/get`, `sessions/read`, `artifacts/read`; `sessions/export`, `artifacts/read` |
+| `tureen collections list`, `create NAME --host NAME --model NAME`, `add COLLECTION FILE…`, `build COLLECTION`, `delete COLLECTION [--yes-delete]` | Manages the library's collections. `--json` on `list` and `create`. | `collections/list`; `collections/create`; `artifacts/write`, `documents/extract`, `documents/import`; `collections/build` and each document's embedding job; `collections/delete`. Jobs followed with `jobs/get` and `jobs/list`, stopped with `jobs/cancel` |
+| `tureen settings list [--profile P]`, `settings get KEY [--profile P]` | Prints settings' values and where each comes from, for the `cli` profile unless `--profile` names `tab`, `mcp` or `agent`. `--json`. | `settings/get` |
+| `tureen rules list` | Prints the remembered answers to approvals, in Preferences' words. `--json`. | `rules/list`, with `tools/list` and `hosts/list` for the words |
+| `tureen complete WHAT [PREFIX]` | Hidden, in no help: the names a shell's completion offers, for `hosts`, `collections`, `tools`, `sessions` or `settings`. | Read calls to a daemon already running; never starts one |
 
-The named commands are conveniences over `tureen tools call`; their options are the tool's schema properties.
+**Not built:** `tureen run` and `tureen recipe` (step 4), `tureen mcp` (step 5). Nothing changes a host, a setting or a rule from a command: those are the window's.
+
+The named commands are not conveniences over `tureen tools call` with the tool's schema as their options: each has options of its own, and `chat` is not a tool call at all.
 
 ## Conventions
 
-- **Choosing a model.** `--host NAME --model NAME`, or `--role NAME` for a bound role. Host names can contain spaces and model names contain `:` and `/`, so they are two options, not one joined string. With neither, the default host and model from settings are used; with no default, the command fails and says how to set one.
-- **Input.** A prompt argument, stdin, or both. With both, the piped text comes first and the argument after it, as in `llm`, so that `cat notes.txt | tureen chat "Summarise this"` reads naturally to the model. `--image FILE` and `--file FILE` attach.
-- **Output.** Text streams to stdout as it arrives; `--no-stream` waits for the whole reply. Everything else (the model's reasoning, token counts, tool traces, approvals, warnings) goes to stderr, so a pipe gets only the answer.
-- **`--json`.** stdout becomes one JSON object per line: the run's [event stream](architecture.md#runs-and-events). The events are AG-UI's, exactly as its specification gives them ([engine protocol](architecture.md#engine-protocol), decided on 2026-11-27), so the format is a published one and tools written for AG-UI can read it. The output ends with `RUN_FINISHED` or `RUN_ERROR`. A run that stopped to ask for an approval and was answered is more than one stretch, so its output is more than one `RUN_STARTED` … `RUN_FINISHED` sequence; the lines are bare events, without the envelope and the number the socket adds ([specification](engine-protocol.md#the-envelope)); bare events only for now, decided on 2026-11-27; an option to print those can be added later. This is the stable interface for scripts.
-- **Files out.** Images are written to `-o` and their paths printed. Without `-o` on a terminal they go to the current folder.
-- **Structured replies.** `tureen chat --schema FILE` asks for JSON matching a schema and prints the validated JSON.
-- **Exit codes.** 0 done; 1 the request failed; 2 bad arguments; 3 refused by policy or approval; 4 a limit was reached; 130 stopped with Ctrl+C.
-- **Stop.** Ctrl+C cancels through the same `Gio.Cancellable` path as the Stop button. As the command is a client, that is `CancelTask` (noted on 2026-12-01).
+**Corrected on 2026-12-02 to the build.** What the design said and the build changed is listed under [As built](#as-built-step-3-2026-12-02).
 
-### Exit statuses, proposed on 2026-12-01
+- **Choosing a model** (`chat`, `decide`, `image`; `src/cli/model_options.py`). `--host NAME --model NAME`, or `--role NAME` for a bound role. Host names can contain spaces and model names contain `:` and `/`, so they are two options, not one joined string. A host is named by its id, its name (case aside) or its short name; the command resolves nothing the daemon can: the tools find the host, and a chat's target is found by `models/resolve`. `--model` alone is that model on the default host. `--host` without `--model`, and `--role` with either, are bad arguments. With neither, `chat` uses the setting `default_model` of the `cli` profile on the default host, and with none it says how to name a model and sends nothing (status 2); `decide` and `image` use their tool's own role, `judge` and `illustrator`. `collections create` takes a `--host` and `--model` of its own, both required: the host's embedding model.
+- **Input.** `chat`'s prompt is the argument, standard input, or both; standard input is read whenever it is not a terminal. With both, the piped text comes first, then a blank line, then the argument, as in `llm`, so that `cat notes.txt | tureen chat "Summarise this"` reads naturally to the model. `--image FILE` sends an image (in `chat` a PNG, JPEG, GIF or WebP by its bytes; in `decide` up to eight); `--file FILE` in `chat` puts a UTF-8 text file in the prompt under a line naming it. A command reads every file itself and sends bytes: a regular file, at most 64 MiB (50 MiB for `collections add`), refused in words before anything is sent.
+- **Output.** The answer goes to standard output as it arrives; `--no-stream` prints it whole at the end. Everything else goes to standard error after `tureen: `, so a pipe gets only the answer: `--trace` adds the reasoning, each tool call and its result; tokens and cost are printed there when it is a terminal, or with `--trace`. A table is fitted to a terminal's width, or a row a line with tab-parted cells in a pipe. Text from a model, a tool, a host or the daemon is cleaned of control and direction marks on a terminal and always on standard error, later lines indented; a pipe gets the answer as written.
+- **`--json`** is the one stable form; plain output is for people.
+  - **A command that starts a run** prints the run's [events](architecture.md#runs-and-events), one JSON object a line, as they came: AG-UI's, bare, without the envelope and the number the socket adds ([specification](engine-protocol.md#the-envelope); decided on 2026-11-27), the passing pieces among them. A run that stopped to ask and was answered is more than one stretch, so more than one `RUN_STARTED` … `RUN_FINISHED`; the output ends with the last stretch's `RUN_FINISHED` or `RUN_ERROR`. A run rejected before it started prints none. The run's id is on standard error as `tureen: run ID`, with `--json` or `--trace`.
+  - **A command that makes plain calls** prints the call's result as one JSON object: `hosts test` gives `{"results": [...]}`, `history show` `{session, runs}`, `models --kind embedding` `{hosts, unavailable}`. `collections add`, `build` and `delete` and `history export` take no `--json`.
+- **The run options**, on every command that starts a run (`chat`, `decide`, `image`, `search`, `models`, `tools call`; `src/cli/options.py`): `--json`, `--trace`, `--no-stream`, `--yes CLASS` (`paid`, `read`, `write` or `network`, as often as wanted; `execute` and anything else are refused), `--save` (keep the session in the history) and `--no-log` (keep nothing). `--save` and `--no-log` are not given together, and `--no-log` is refused with `--continue`.
+- **Files out.** `-o` (`image`, `tools call`, `history export`) names a file, or a folder: one that exists, or a path ending in `/`. Without it `image` writes to the current folder when standard output is a terminal, and otherwise asks for `-o` before anything is sent; `tools call` prints the file's handle; `history export` prints to standard output. A file is named by `-o` or by the command (`tureen-image-<date>-<time>.<ext>`), never by a tool or a model; it is never written through an existing file or link, and a taken name is numbered (`name-2.png`). Paths are printed on standard output, or on standard error with `--json`. A file being written when the command is stopped is removed.
+- **Structured replies.** `tureen chat --schema FILE` asks for JSON matching a schema. The daemon checks the schema before any host is asked (status 2 for one that is not a schema) and checks the reply; the command prints the reply as it came, and when it does not fit, or the chat ended with no reply to check, says so on standard error and ends with status 1.
+- **Exit statuses.** [Below](#exit-statuses).
+- **Stop.** The first Ctrl+C, terminate or hangup sends `CancelTask` and waits for the run to end (35 s at most), then ends with 128 and the signal (130, 143, 129). A second ends the command at once. `collections` stops its jobs with `jobs/cancel` the same way. A signal its starter ignored (`nohup`) stays ignored.
+- **Words.** Every string a person reads is translated, `--help` included; the messages `argparse` composes itself (an unknown option, a missing argument) stay English, as do most of the engine's refusals and a tool's own words. A first word that is no command is status 2: a lower-case word is an unknown command, anything else a question, and the message names `tureen chat`.
 
-Mine, for [WP-83](development/step-3.md#wp-83-running-a-run-from-a-command); the six above are kept and one is added.
+### Exit statuses
+
+Proposed on 2026-12-01 for [WP-83](development/step-3.md#wp-83-running-a-run-from-a-command), and **built as below** (`src/cli/statuses.py`, `runner.status_of`); corrected on 2026-12-02.
 
 | Status | When | A `tool` run's ending |
 | --- | --- | --- |
-| 0 | Done. | |
-| 1 | The request failed: the host, the model, a tool that raised, a reply that does not fit its schema. | `error` |
-| 2 | Bad arguments, found by the command or by the daemon before the run starts. | `invalid` |
-| 3 | Refused: by the policy, by an answer, by nobody being there to ask, or because the command was started by an agent. | `refused`, `nobody`, `rejected`, `unanswered` |
-| 4 | A limit was reached. | `limit` |
-| 5 | **New.** The background service could not be reached, started or taken over: no runtime folder, another version busy, a start that failed. | |
-| 130 | Stopped with Ctrl+C. | |
+| 0 | Done. A run that completed as a signal came is 0. | |
+| 1 | The request failed: the host, the model, a tool that raised, a reply that does not fit its schema or a chat with no reply to check, a host that did not answer (`hosts test`), a file not added or a document not ready (`collections`), a run whose session was deleted, a closed standard output. | `error` |
+| 2 | Bad arguments, found by the command or by the daemon before the run starts; a run rejected with no code. | `invalid` (not reachable from `tools call`: the daemon rejects an unknown tool or unfit arguments before the run starts) |
+| 3 | Refused: by the policy, by an answer, by nobody being there to ask, by a model not allowed (a rejection with the code `refused`), or because the command was started by Tureen's agent. | `refused`, `nobody`, `rejected`, `unanswered` |
+| 4 | A limit was reached: the run's tool calls or budget, a chat's tool rounds. | `limit` |
+| 5 | The background service could not be reached, started or taken over, or was lost during the run: no runtime folder, another version in use or later, a start that failed. | |
+| 130 | Stopped with Ctrl+C, or the run was stopped from elsewhere (the window's Stop). | |
+| 128 + N | Stopped by signal N: 143 for a terminate, 129 for a hangup. | |
 
 `tureen daemon` has statuses of its own with some of the same numbers; they are another program's and are not changed.
 
@@ -92,6 +97,8 @@ The command line uses the `cli` profile of the shared [policy](architecture.md#p
 This is how the others behave. Codex's headless command rejects anything that needs a person and suggests a policy that doesn't; goose stops with "require an interactive terminal". Neither approves silently.
 
 `--yes paid`, `--yes write` and so on allow a risk class for one invocation. Decided on 2026-11-27: the classes are `paid`, `read`, `write` and `network`. There is no option that allows everything, and none that allows `execute`: in aider, the switch that answers yes to every question answers no to running commands. `--trace` prints each tool call and result to stderr.
+
+**As built in step 3 (WP-82, WP-84; 2026-12-02).** The first row is built, with the question written to the terminal device (`/dev/tty`) and its answer read from there, not from standard error and standard input; a terminal is standard error a terminal, `/dev/tty` opening, and the command in the foreground there. The keys are fixed letters: **y** once, **a** for the rest of this run, **n** no (Enter alone and Ctrl+D are no), and **c** and **f** for the limit's question; a call asked every time offers **y** and **n** alone. Keys typed before the question are dropped. The middle row is step 4's. The third row is built: no `canAnswer` is sent, the daemon refuses at once, and the command adds a line naming the `--yes` class, or the **Always Allow** rule, that would have let the call run, or saying that the call needs a terminal; exit 3. The call the user typed runs unasked only when its class is `paid`, `network` or `read`, and only the first call of a `tool` run equal to the request is typed; a typed `write` or `execute` call is decided as any call. `--yes` is in `src/cli/options.py`: `execute` is refused there and by the daemon.
 
 **Decided on 2026-12-01:** the call the user typed is not asked about, paid or network; refusals, `deny` rules, allowed models and limits hold, and a private address still asks. A call a model chooses (a chat's tool, later `tureen run`) goes to the terminal's prompt. With no terminal it is refused at once, exit 3; the table's middle row, asking in the window, is step 4's. A terminal's answers are yes, no and for this run, and write no rule (my reading, not asked). The sentence that follows is the earlier wording. A direct command names its model on the command line, and that is the user's own choice, so the default for `cli` is to ask about nothing for the Tureen tools. Approval matters for `tureen run`, where a model chooses.
 
@@ -137,7 +144,7 @@ Hosts that need no key (Ollama, LM Studio) are unaffected.
 
 ### Sessions
 
-**Decided on 2026-12-01,** for step 3: a command's session is marked `cli`, kept out of the window's sidebar, listed by `tureen history list --activity`, and removed after 30 days (a setting) along with old tool runs. `--save` moves it to the history; `--no-log` removes it when the command ends. The window's own activity list is step 4. Built in [WP-88](development/step-3.md#wp-88-the-activity-record).
+**Decided on 2026-12-01,** for step 3: a command's session is marked `cli`, kept out of the window's sidebar, listed by `tureen history list --activity`, and removed after 30 days (a setting) along with old tool runs. `--save` moves it to the history; `--no-log` removes it when the command ends. The window's own activity list is step 4. Built in [WP-88](development/step-3.md#wp-88-the-activity-record), with two differences: `--no-log` and `--save` are the request's `keep` (`none`, `history`), carried out by the daemon, and an unkept session is deleted once its run has ended **and** the command's connection has closed (or at the daemon's next start); and the sweep spares a session saved to the history and one with a run working or waiting. The settings are `activity.record_commands` and `activity.keep_days`, under "Command Line" in Preferences.
 
 `llm` takes the opposite default to the one below: it logs every call to SQLite unless told not to, and `-c` continues the most recent conversation. That is worth weighing, since a log is what makes `-c` and later search possible; it is an [open question](#open-questions).
 
@@ -147,11 +154,15 @@ Decided on 2026-11-27 (C22): every command is recorded in the activity list, apa
 
 Decided on 2026-11-27 ([C38](decisions/process-model.md#c38-telling-a-frontend-from-a-command-the-agent-started)): a `tureen` command that a run's own shell started is read-only. It can list and show, and it cannot start a run, answer an approval or change a setting; it exits with code 3 and a message saying why. The daemon tells by which process connected, not by anything the command says.
 
+**As built ([WP-89](development/step-3.md#wp-89-history-settings-and-rules), 2026-12-02).** The server refuses every call that is not of the Read class to a marked connection, with `ClientNotPermittedError` and `data.reason` `marked`, and every command says so in one sentence and ends with status 3. `tools list`, `hosts list`, `hosts test`, `history list` and `show`, `settings`, `rules list`, `collections list` and `models --kind embedding` work; `chat`, `decide`, `image`, `search`, `models` of the other kinds, `tools call`, `history export` and the other `collections` commands are refused (`search` and `models` because they are runs, though they only read). `hosts test` and `models --kind embedding` let such a command have the daemon ask the hosts. `collections delete` on a terminal asks for the name again before the call is refused.
+
 ### Flatpak
 
 Decided on 2026-11-27: the published Flatpak's manifest is unchanged ([A8](decisions/containment-and-flatpak.md#the-decision)), so nothing here changes.
 
 The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The documentation would suggest a shell alias. The Flatpak's database is under `~/.var/app/`, so a Flatpak and a native install do not share hosts or sessions.
+
+**As built (WP-91, 2026-12-02).** The user's documentation gives the alias. The man page and the completion scripts are installed by a native build only; the Flatpak's manifest still removes `/share/man`. The Flatpak has no access to the user's files, so a path a command is given resolves inside its sandbox. Whether the approval question works inside the Flatpak (its `/dev/tty`) is not known: nothing was tested there, and the user's page makes no claim.
 
 ## Phases
 
@@ -162,7 +173,23 @@ The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The docu
 
 `tureen mcp` belongs to the [MCP server](mcp-server.md) plan. Phase 1 is step 3 of the [build order](architecture.md#build-order). **Changed on 2026-12-01:** step 3 is all four phases without `run` and `recipe`, cut into [packages](development/step-3.md). Phase 4's completion asks the daemon for names and never reads the database.
 
+**Built on 2026-12-01 and 2026-12-02** (WP-80 to WP-91): phases 1, 3 and 4 whole, and phase 2's `history`, `--save` and `--continue`. Commands are tested against `tests/daemon_child.py --app`, not `tests/provider_fixture.py` alone. Completion offers hosts, collections, tools, sessions and settings from a daemon already running, and never starts one; it leaves out models (listing them may make the daemon ask a host) and user-defined roles (no Read call lists roles).
+
 ## Open questions
+
+**After step 3 (2026-12-02).** Each question below, as the build left it:
+
+- **C20, interactive chat:** settled as built. There is no `-i`; `chat --continue ID` gives a follow-up (WP-87).
+- **C21, a bare question:** settled as built. A first word that is no command is status 2, and a question's message names `tureen chat` (WP-80).
+- **C22, saving by default:** settled as built. A command's session is kept in the activity record unless `--no-log` or `activity.record_commands` says otherwise, and `--save` keeps it in the history (WP-88).
+- **C23, calls from outside the window in the history:** settled as built for commands. The sidebar, its suggestions and the window's search show origin `window` only; `history list --activity` lists the rest; the sweep removes them after `activity.keep_days`. The window's own activity list is step 4.
+- **C24, short host names:** settled as built. `--host` takes a host's id, name (case aside) or short name, in that order, and `hosts list` shows the short name (WP-85).
+- **C25, the stable form:** settled as built. `--json` is the one stable form: a run's events one a line, a plain call's result as one object (WP-83, WP-85).
+- **C26, managing hosts:** settled as built. `hosts list` and `hosts test` only; `settings list` and `get` and `rules list` read; nothing writes a host, a setting or a rule.
+- **C38, a command the agent started:** settled as built: marked by descent and refused every call but the Read class, with `data.reason` `marked` and status 3 (WP-89). Two things the build left are listed in [step 3's left open](development/step-3.md#left-open): a marked command can still have the daemon ask the hosts, and `clientInfo.kind` is still the client's own claim.
+- **B5, scheduling:** still open: `tureen run` is step 4's.
+- **Inside the process model:** D5's start-up times for a command are now measured on one machine ([WP-92](experiments/wp92/results.md)); D11's real SSH, cron and lingering cases are still open.
+- **Translated output:** settled as built. Everything on standard error and `--help` is translated; `--json`'s names and values are not; `argparse`'s own messages, most of the engine's refusals of a request or a call, and a tool's words stay English.
 
 **Decided on 2026-12-01:** with no runtime folder a command looks for `/run/user/<uid>` and otherwise stops with a message; it never runs the engine itself, which sets aside the "No display" point under [How it starts](#how-it-starts). A newer command takes over only an idle older daemon. `tureen settings import` and `export` are not in step 3: their calls are not built.
 
@@ -186,3 +213,57 @@ The questions as they stood:
 - **One-letter host names.** Should hosts get an optional short id for typing, beside their display name?
 - **Translated output.** Messages on stderr are translated; `--json` field names and values never are; they are AG-UI's. Is plain stdout text for `decide` and `models` a stable format, or only `--json`?
 - **Managing hosts** (`hosts add`, setting keys) from the command line, or only in the window?
+
+## As built (step 3, 2026-12-02)
+
+Step 3 built this page's design as [WP-80 to WP-91](development/step-3.md#the-packages), read against `src/cli/` at `b7a3850`. Each place the build differs from what the design said, in a sentence:
+
+- **`chat` is a run of kind `chat`,** not a call of `generate_text`, and has no `-i`. `decide`, `image`, `search` and `models` are `tool` runs of one tool each, started as `tools call` starts one.
+- **The named commands have options of their own,** not the tool's schema properties: `decide --question NAME=TYPE[:CHOICES]`, `image --count`, `search --count` and `--budget`, `chat --system`, `--tool` and `--continue`.
+- **Commands the design did not have:** `settings list` and `get`, `rules list`, the hidden `complete`, `models --kind embedding` (plain calls, no run), `tools call -o`, and `collections delete --yes-delete`.
+- **The call the user typed runs unasked only when its class is `paid`, `network` or `read`,** and only the first call of a `tool` run equal to the request is typed; a typed `write` or `execute` call is decided as any call, and an address on this computer or the local network is still asked about.
+- **A terminal's answer writes no rule:** the daemon offers a run of the `cli` profile once, for this run, and no (`policy.TERMINAL_OPTIONS`), so "a" means the rest of this run and no more.
+- **The question is written to the terminal device and read from it,** not standard error and standard input; a command in the background sends no `canAnswer`.
+- **With no terminal, the middle row of the approval table is not built:** the daemon refuses at once and the window is not asked (step 4).
+- **`--no-log` is the daemon's** (`keep: none`): the session is deleted once its run has ended and the command's connection has closed, or at the daemon's next start; it is refused with `--continue`. `--save` is `keep: history` and does not use `sessions/update`.
+- **With no model option, `chat` uses the setting `default_model`,** which has no row in Preferences and which no command can set, so the command says how to name a model, not how to set a default; `decide` and `image` use their tool's role instead.
+- **A host as typed is found by the daemon,** not the command: an unknown host or a role with no binding is the run's failure (status 1, in the tool's English words) for `decide` and `image`, and bad arguments (status 2) for `chat`, whose target `models/resolve` finds before the run.
+- **`--file` in `chat` is UTF-8 text put in the prompt** under a line naming it; only images are sent as attachments, and an image is told by its bytes. `decide --image` does not check the bytes.
+- **`--schema` prints the reply as it came,** not "the validated JSON": the daemon checks the schema before any host is asked and checks the reply, and a mismatch is status 1.
+- **`--json` of a plain call is the call's result as one object;** only a run prints events.
+- **The exit statuses gained 5** (no service, or lost during the run) **and 128 + N** for a stop by another signal; 130 is also a run stopped from elsewhere; a model not allowed is 3 through a rejection's code (WP-87).
+- **Ctrl+C is `CancelTask`,** waited for at most 35 s, and a second signal ends the command at once; there is no `Gio.Cancellable` in a command.
+- **`collections create` needs `--host` and `--model`:** the daemon has no default embedding host or model, and the embedding format is chosen from the model's name by the window's rule.
+- **`collections build` is `collections/build`,** not `indexes/build`: its job only begins an embedding job for each document, so the command follows those too, by polling, and is 0 only when every document is ready.
+- **`collections add` is two jobs a file** (extraction, then import), at most 50 MiB, and a file that fails does not stop the next; a web page cannot be added (`documents/fetch` is of the Window class).
+- **`collections delete` asks for the name or id again on a terminal** and needs `--yes-delete` without one.
+- **`history list` is one page** (`--limit` 1 to 100, 20 without it), the cursor given only in `--json`; `history export` cannot export a `tool` session (status 2); `history show --json` gives it whole.
+- **There is no `settings set`,** nor `settings import` or `export`: settings are changed in the window, and the import's and export's calls are not built.
+- **Completion asks a daemon already running,** never the database, and never starts one; it leaves out models and user-defined roles.
+- **With no runtime folder** the command looks for `/run/user/<uid>`, the user's own and mode 700, and otherwise stops with status 5; it never runs the engine in its own process, so PM5's fallback under [How it starts](#how-it-starts) is not built.
+- **A newer command takes over only an idle older daemon** (no other client, no run working or waiting, no job); otherwise status 5 with what is in the way. A later daemon is never asked.
+- **No key by variable, option or file:** a locked or absent keyring is said by `hosts list` and `hosts test`, and hosts with no key still work.
+- **`--help` is the command line's,** translated; GApplication's help stays at `--help-all`. A bare question names `tureen chat`, not `tureen ask`.
+- **The man page and completion are a native build's;** the Flatpak installs neither.
+
+### The design's table (2026-11-25)
+
+Kept as the record. Changed on 2026-12-01 in the questions for [step 3](development/step-3.md#decided-on-2026-12-01), and superseded by the table under [Commands](#commands) on 2026-12-02.
+
+| Command | Does | Tool or layer |
+| --- | --- | --- |
+| `tureen` | Opens the window, as now. | — |
+| `tureen chat [PROMPT]` | One reply. The prompt is the argument, stdin, or both. `-i` keeps a conversation going in the terminal. | `generate_text` |
+| `tureen decide` | Asks a decision model. `--state`, one or more `--question`, `--image`. | `decide` |
+| `tureen image PROMPT` | Generates images. `-o` names the file or folder. | `generate_image` |
+| `tureen search COLLECTION QUERY` | Searches a collection and prints the passages. | `search_collection` |
+| `tureen collections list\|create\|add\|build\|delete` | Manages collections and their documents. | `KnowledgeService` |
+| `tureen models [--kind chat\|decision\|image]` | Lists models, per host. | `list_models` |
+| `tureen hosts list\|test` | Lists configured hosts; checks that one answers. | `ChatStorage`, `Provider.probe` |
+| `tureen run PROMPT` | An agent run. `--tools` chooses the tool set. | agent loop |
+| `tureen recipe list\|run NAME --var k=v` | Lists and replays recipes. | recipe player |
+| `tureen tools list\|call NAME --args JSON` | Any tool in the registry, by name. | registry |
+| `tureen mcp` | The stdio [MCP server](mcp-server.md). A bridge only: it relays lines between stdio and the daemon, which speaks the protocol (decided on 2026-11-27). | MCP server |
+| `tureen history list\|show\|export` | Reads saved sessions. | `ChatStorage` |
+
+The design said: the named commands are conveniences over `tureen tools call`; their options are the tool's schema properties. The design's conventions said, where the corrected ones differ: with no default model the command "says how to set one"; `--schema` "prints the validated JSON"; the exit codes were 0 to 4 and 130; Ctrl+C "cancels through the same `Gio.Cancellable` path as the Stop button".
