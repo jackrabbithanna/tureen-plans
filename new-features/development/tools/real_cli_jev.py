@@ -52,7 +52,8 @@ def tureen(*argv, expect=0, cut=900):
 
 tureen('models', '--kind', 'decision')
 tureen('decide', '--host', 'Local', '--model', DECIDER, '--state', 'The parcel arrived torn and wet.',
-       '--question', 'damaged=noul', '--question', 'tone=choice:calm,annoyed,angry')
+       '--question', 'damaged=noul', '--question', 'tone=choice:calm,annoyed,angry',
+       '--criteria', 'damaged=Is the parcel damaged?')
 
 print('\n=== summary')
 for words, status, expect in seen:

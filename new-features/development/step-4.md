@@ -547,15 +547,20 @@ After WP-112 a command's run can be started in a script, wait, be noticed and be
 
 ### WP-117. `decide`'s criteria
 
-**Builds.** The `decide` tool's `criteria` reach a decision as criteria, where today they are folded into the instructions and the form has no place for them. The tool's schema, the decision's request and the form are brought into line; `tureen decide` gains the option.
+**Done on 2026-12-02** (`1e7b2fa`), **ahead of step 4, on step 3's branch, at the user's word.** WP-92's real requests showed that a host refuses a `noul` question that says nothing of what is asked ("Noul question must have criteria or instructions"; OpenRouter, two decision models).
 
-**Reads.** [`decide`](../conductor.md#decide), "What the first type showed" in the [development plan](README.md), [WP-68 as built](step-2.md#wp-68-the-model-tools), step 3's [left open](step-3.md#left-open) row 13.
+**What the three shapes were, and are.** The package as first written supposed the tool's `criteria` did not reach the host. It does:
 
-**Touches.** `src/tools/tureen.py`, the decision's run and form, `src/cli/decide.py`. `po/`. Tests.
+- **The tool** takes a question's `criteria`, a string: what is asked.
+- **The run** (`decision_run.py`) sends it as the question's `instructions`, System One's name for what is asked. System One's own `criteria` are a `choice`'s options and a `score`'s levels; a `noul` and a `box` take none.
+- **The form** has an Instructions entry for each question, and stores it as `instructions`.
+- **Only the command had no place for it.** So nothing of the tool, the run, the form or a stored decision changed.
 
-**Done when.** A criteria given to the tool, the form and the command is in the request the host receives, and in the stored decision.
+**Built.** `tureen decide --criteria NAME=TEXT`, once for a question of any type: the question's `criteria` in the tool's arguments. The text is all after the first `=`. Bad arguments, in words, with nothing sent: criteria that do not read, that name a question no `--question` gives, or given twice for one. The completion scripts, the man page and `documentation/command-line.md` have it. Five strings, in all 14 catalogues.
 
-**To settle before code.** The builder first says what each of the three shapes is today. If bringing them into line changes what a stored decision holds, it stops and the lead decides.
+**Proved.** Tests in `test_cli_files.py` (the host is sent `instructions`; each bad argument). One real request, with the user's go-ahead: `~typesafe/jev-latest` on OpenRouter answered `damaged: 0.97` and `tone: annoyed` to the question it had refused (`tools/real_cli_jev_criteria.out`). Whole suite: 3181 tests, 14 skips, the 3 layout failures, and once `test_cli_collections`' hangup test counting one cancelled job where it expects two, which passed twice when its file was run again: a test of WP-90 that depends on timing.
+
+**Left.** The tool says `criteria` where the form and System One say `instructions`, and System One uses `criteria` for another thing. Renaming either would change the tool's schema or what a stored decision holds; nothing asks for it. A choice's option cannot be given its description from the command.
 
 ---
 

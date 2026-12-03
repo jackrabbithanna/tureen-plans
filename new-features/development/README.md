@@ -140,7 +140,7 @@ Left open, for the packages named:
 
 - **A rejected run's message** is in `run_changes` and nowhere a view reads, so a reopened session cannot show what a refused run asked. Not built in WP-36: it needs `read_session` (or the reader's fold) to read the first `run_changes` record of a run with no events, `RunReader` to add a user item for it, and each view's display function to accept it. Open.
 - **Old sessions are gone since WP-40** (2026-11-29): version 19 drops their tables; the backup made before it keeps them.
-- **The `decide` tool's `criteria`** is mapped to the form's instructions by a function in `decision_run.py`; conductor.md's schema and the form's question shape differ. The Conductor package.
+- **The `decide` tool's `criteria`** is mapped to the form's instructions by a function in `decision_run.py`; conductor.md's schema and the form's question shape differ. The Conductor package. **The command has had `--criteria` since 2026-12-02** ([WP-117](step-4.md#wp-117-decides-criteria)); the two names are left as they are.
 - **Token probabilities are shown when an answer ends** in comparison: since WP-34 a content piece may carry them (see the specification), and chat does; comparison's view may be moved to it.
 - **A stop asked before a column's last chunk is read** may lose that chunk's token counts; no test pins it.
 - **Reopening a comparison session saved a default draft** when its pickers settled. Fixed in WP-36: what the pickers first settle on is not an edit. Left: a target changed while another picker is still loading is taken as the baseline, not as an edit.
@@ -291,7 +291,7 @@ Cut into packages on 2026-12-02. Each package's detail is on [the step's own pag
 | [WP-114](step-4.md#wp-114-the-recipe-player) | The recipe player: fixed steps, and a prompt. | A replay equals the saved run's calls. | L |
 | [WP-115](step-4.md#wp-115-recipes-in-the-window) | Recipes in the window: save, list, run with variables, export and import. | A bad file is refused with its reason. | L |
 | [WP-116](step-4.md#wp-116-tureen-recipe) | `tureen recipe`, and cron and systemd documented. | Each command passes; `--explain` starts no run. | M |
-| [WP-117](step-4.md#wp-117-decides-criteria) | `decide`'s criteria. | A criteria reaches the host as criteria. | S |
+| [WP-117](step-4.md#wp-117-decides-criteria) | `decide`'s criteria. | `tureen decide --criteria`; the tool's `criteria` already reached the host as instructions. **Done on 2026-12-02** (`1e7b2fa`), ahead of step 4. | S |
 | [WP-118](step-4.md#wp-118-closing-step-4) | Closing step 4: a measurement on real models with the user's go-ahead; documentation. | The measurement and the pages are written. | S |
 
 WP-101 and WP-102 need only WP-100. WP-105, WP-106 and WP-107 need WP-104 and not each other. WP-109 and WP-111 need WP-108. WP-113 needs only WP-102. WP-116 needs WP-114 and WP-111. No package loads a real model before WP-118.

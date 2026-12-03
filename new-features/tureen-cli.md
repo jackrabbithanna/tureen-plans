@@ -30,7 +30,7 @@ It is built early for that reason: it tests the tool layer with no interface and
 | --- | --- | --- |
 | `tureen` | Opens the window, as before. `tureen --help` and `tureen --version` are the command line's. | — |
 | `tureen chat [PROMPT]` | One turn of a chat, streamed. `--system TEXT`, `--image FILE`…, `--file FILE`…, `--schema FILE`, `--tool NAME`…, `--continue ID`; the model options and the run options. | A run of kind `chat` (`models/resolve` first for a host as typed or a role) |
-| `tureen decide --state TEXT --question NAME=TYPE[:CHOICES]… [--image FILE]…` | Prints one answer a line, `name: answer`. The model options and the run options. | A `tool` run of `decide` |
+| `tureen decide --state TEXT --question NAME=TYPE[:CHOICES]… [--criteria NAME=TEXT]… [--image FILE]…` | Prints one answer a line, `name: answer`. The model options and the run options. | A `tool` run of `decide` |
 | `tureen image PROMPT [-o PATH] [--count N]` | Writes each image to a file and prints its path. The model options and the run options. | A `tool` run of `generate_image`, then `artifacts/read` |
 | `tureen search COLLECTION QUERY [--count N] [--budget N]` | Prints the passages, each under a line naming its source. The run options. | A `tool` run of `search_collection` |
 | `tureen models [--kind chat\|decision\|image\|embedding]` | Lists the models a command may use, by host. `chat` without `--kind`. The run options, refused with `--kind embedding`. | A `tool` run of `list_models`; for `embedding`, `hosts/list` and `models/list` |
@@ -225,7 +225,7 @@ The questions as they stood:
 Step 3 built this page's design as [WP-80 to WP-91](development/step-3.md#the-packages), read against `src/cli/` at `b7a3850`. Each place the build differs from what the design said, in a sentence:
 
 - **`chat` is a run of kind `chat`,** not a call of `generate_text`, and has no `-i`. `decide`, `image`, `search` and `models` are `tool` runs of one tool each, started as `tools call` starts one.
-- **The named commands have options of their own,** not the tool's schema properties: `decide --question NAME=TYPE[:CHOICES]`, `image --count`, `search --count` and `--budget`, `chat --system`, `--tool` and `--continue`.
+- **The named commands have options of their own,** not the tool's schema properties: `decide --question NAME=TYPE[:CHOICES]` and `--criteria NAME=TEXT` (what is asked of a question; added on 2026-12-02, [WP-117](development/step-4.md#wp-117-decides-criteria)), `image --count`, `search --count` and `--budget`, `chat --system`, `--tool` and `--continue`.
 - **Commands the design did not have:** `settings list` and `get`, `rules list`, the hidden `complete`, `models --kind embedding` (plain calls, no run), `tools call -o`, and `collections delete --yes-delete`.
 - **The call the user typed runs unasked only when its class is `paid`, `network` or `read`,** and only the first call of a `tool` run equal to the request is typed; a typed `write` or `execute` call is decided as any call, and an address on this computer or the local network is still asked about.
 - **A terminal's answer writes no rule:** the daemon offers a run of the `cli` profile once, for this run, and no (`policy.TERMINAL_OPTIONS`), so "a" means the rest of this run and no more.

@@ -1,0 +1,15 @@
+
+$ tureen models --kind decision
+  status 0 in 1.6 s
+  out: Local	~typesafe/jev-latest	Yes		images, noul, choice, score, box
+
+$ tureen decide --host Local --model ~typesafe/jev-latest --state The parcel arrived torn and wet. --question damaged=noul --question tone=choice:calm,annoyed,angry --criteria damaged=Is the parcel damaged?
+  status 0 in 0.4 s
+  out: damaged: 0.97
+       tone: annoyed
+
+=== summary
+as expected  0 (expected 0)  models --kind decision
+as expected  0 (expected 0)  decide --host Local --model ~typesafe/jev-latest --state The parcel ar
+requests to the server: 2, naming a model: 1 (['~typesafe/jev-latest']); paths [('GET', '/api/v1/models'), ('POST', '/api/v1/systemone')]
+processes left: []
