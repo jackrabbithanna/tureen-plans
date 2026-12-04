@@ -413,7 +413,7 @@ All from **AG-UI**, with its fields. Tureen uses the start, content and end form
 | `TOOL_CALL_RESULT` | A tool's result: text, or a list of content parts. |
 | `SUBAGENT_STARTED`, `_FINISHED`, `_ERROR` | Each model of a comparison; each sub-recipe. |
 | `ACTIVITY_SNAPSHOT`, `ACTIVITY_DELTA` | Structured progress: an agent's plan, a collection being searched. |
-| `CUSTOM` | Only where nothing else fits. Names begin with `TUREEN`. None is defined in this draft. |
+| `CUSTOM` | Only where nothing else fits. Names begin with `TUREEN`. None is defined in this draft. **Since 2026-12-04** (WP-107): `TUREEN:summary`, a run's summary of its older part. |
 
 **A search the engine makes.** A chat turn that uses a knowledge collection searches it before the model is asked. That search is written as a tool call, `search_collection`, with the passages found as its result, exactly as when an agent searches (decided on 2026-11-27). So a search is drawn one way everywhere and the passages are in the log. The model did not ask for this call, and the event says so: `metadata` under `TUREEN` on `TOOL_CALL_START` has `"origin": "engine"`. The field's name is **proposed**.
 
@@ -755,11 +755,11 @@ The [mark](#who-may-connect) gives two classes. A third is added here.
 
 | Class | Who | Calls |
 | --- | --- | --- |
-| **Read** | Anyone, a marked client included | A2A's `GetTask`, `ListTasks`, `SubscribeToTask`; `events/subscribe`, `events/read`, `runs/get`; `sessions/get`, `overview`, `list`, `search`, `context`, `read`; `drafts/list`, `get`; `artifacts/read`; `hosts/list`, `get`, `test` (which reaches a host); `models/list`, `get`, `resolve`, `running`; `jobs/list`, `get`; `settings/get`; `rules/list`; `tools/list`; `collections/list`, `get`, `search`, `check`, `cancelSearch`; `documents/list`, `get`, `media`, `preview`; `indexes/list`, `chunks`, `chunkIds`, `vector`, `check`. |
-| **Write** | Any client that is not marked | `SendMessage` (start, steer, answer), `CancelTask`, `runs/pause`, `runs/stopSubagent`; `sessions/update` (its `origin` from `cli` to `window` only), `sessions/delete`, `sessions/export`; `drafts/save`, `delete`; `artifacts/write`; `models/unload`, `pull`; `jobs/cancel`; `collections/create`, `update`, `build`, `remove`, `delete`; `documents/update`, `delete`, `extract`, `import`, `saveWeb`, `discard`; `indexes/create`, `build`, `delete`; and `daemon/exit`, which also checks the kind itself: a `window`, or a `command` while the daemon is idle. |
-| **Window** | A client whose `clientInfo.kind` is `window` and that is not marked | `sessions/deleteAll`; `hosts/add`, `update`, `delete`, `address`; `models/delete`; `settings/set`, `clear`; `rules/delete`; `documents/fetch` (a request to an address the caller names); `notices/get`, `settle`; `storage/retry`. |
+| **Read** | Anyone, a marked client included | A2A's `GetTask`, `ListTasks`, `SubscribeToTask`; `events/subscribe`, `events/read`, `runs/get`; `sessions/get`, `overview`, `list`, `search`, `context`, `read`; `drafts/list`, `get`; `artifacts/read`; `hosts/list`, `get`, `test` (which reaches a host); `models/list`, `get`, `resolve`, `running`; `jobs/list`, `get`; `settings/get`; `roles/list`, `allowedModels/list`; `rules/list`; `tools/list`; `collections/list`, `get`, `search`, `check`, `cancelSearch`; `documents/list`, `get`, `media`, `preview`; `indexes/list`, `chunks`, `chunkIds`, `vector`, `check`. |
+| **Write** | Any client that is not marked | `SendMessage` (start, steer, answer), `CancelTask`, `runs/pause`, `runs/stopSubagent`; `sessions/update` (its `origin` from `cli` to `window` only), `sessions/delete`, `sessions/export`; `roles/set`, `roles/clear` and `allowedModels/set` with a `contextId` (a session's own); `drafts/save`, `delete`; `artifacts/write`; `models/unload`, `pull`; `jobs/cancel`; `collections/create`, `update`, `build`, `remove`, `delete`; `documents/update`, `delete`, `extract`, `import`, `saveWeb`, `discard`; `indexes/create`, `build`, `delete`; and `daemon/exit`, which also checks the kind itself: a `window`, or a `command` while the daemon is idle. |
+| **Window** | A client whose `clientInfo.kind` is `window` and that is not marked | `sessions/deleteAll`; `hosts/add`, `update`, `delete`, `address`; `models/delete`; `settings/set`, `clear`; `roles/set`, `roles/clear` and `allowedModels/set` without a `contextId` (a profile's); `rules/delete`; `documents/fetch` (a request to an address the caller names); `notices/get`, `settle`; `storage/retry`. |
 
-A call named elsewhere on this page and in none of these rows is not built: `settings/describe`, `stored`, `model`, `setModel`, `export`, `import` and `confirmImport`, `allowedModels/*`, `roles/*`, `collections/add`, `indexes/configs`. A2A's calls for push notifications, `SendStreamingMessage` and `GetExtendedAgentCard` are in the table, each answering with the error A2A gives it.
+A call named elsewhere on this page and in none of these rows is not built: `settings/describe`, `stored`, `model`, `setModel`, `export`, `import` and `confirmImport`, `allowedModels/add` and `remove`, `roles/add`, `remove`, `rename`, `bind` and `unbind`, `collections/add`, `indexes/configs`. A2A's calls for push notifications, `SendStreamingMessage` and `GetExtendedAgentCard` are in the table, each answering with the error A2A gives it.
 
 The third class is how two decisions are kept: hosts are added and changed in the window only ([C24, C26](open-questions-before-development.md)), and an import's policy values are confirmed in the window only. `kind` is a claim, so this is a guard against a script's accident, not a boundary; a command the agent started is marked and can call none of them. A refused call gets `ClientNotPermittedError`: to a marked client with `data.reason` `marked`, checked first; to another kind than `window` with no `data`.
 
@@ -774,6 +774,8 @@ The third class is how two decisions are kept: hosts are added and changed in th
 
 #### Sessions
 
+**Added on 2026-12-03** (WP-105, decided by the user): a `SendMessage` that starts a run may carry `sessionSettings` in the message's metadata, `message.metadata[EXT].sessionSettings`, beside `draft`: a session's settings, checked as `sessions/update` checks `settings`. It is taken only when the send makes its session (no `contextId`, or one no session has); it is that run's session layer from its start and is stored as the new session's settings in the run start's transaction. For a session there already, on a steer or an answer, or malformed, it is `InvalidParams`. It is kept neither in the stored message nor in the run's record. Why: no session exists before its first run, and a run fixes its settings as it starts, so a new tab's choices could not otherwise reach its first run.
+
 | Call | Class | Parameters | Result | Then |
 | --- | --- | --- | --- | --- |
 | `sessions/overview` | Read | `query?`, `expanded?` (section names), `kinds?` | `sections`: each a name, a count and its first sessions. One read snapshot, so the sidebar's parts agree. | |
@@ -781,7 +783,7 @@ The third class is how two decisions are kept: hosts are added and changed in th
 | `sessions/get` **built** | Read | `contextId` | The session: `kind`, `title`, `isPinned`, `origin`, `settings`, times. Null for none. | |
 | `sessions/read` **built** | Read | `contextId`, `limit?`, `before?` | `runs`: a page from the end, oldest first, each with its `ordinal` and `events`. `before`: the cursor of the page before. | |
 | `sessions/search` | Read | `query`, `contextId?`, `cursor?` | `hits`: session, run, message, a snippet. With `contextId` it is find-in-session. | |
-| `sessions/update` | Write | `contextId`, any of `title`, `isPinned`, `settings`, `origin` (from `cli` to `window` only, since WP-88) | The session | `notifications/sessions/list_changed` |
+| `sessions/update` | Write | `contextId`, any of `title`, `isPinned`, `settings`, `settingsChange`, `origin` (from `cli` to `window` only, since WP-88). `settingsChange` (**added on 2026-12-03**, WP-105): an object of parts (`request`, `overrides`, `allowedModels`, `roles`), each value replacing that part and null removing it, in one transaction, the parts not named kept; given with `settings` it is refused. | The session | `notifications/sessions/list_changed` |
 | `sessions/delete` **built** | Write | `contextId` | | The same; its streams end `deleted` |
 | `sessions/deleteAll` | Window | `kinds?` | The count | The same |
 | `sessions/export` | Write (Read as drafted; corrected on 2026-12-02 to the build, WP-53: it stores a text) | `contextId`, `format` (`markdown`, `json`) | `artifactId` of the exported text. Its images are named in it by artifact id. | |
@@ -895,9 +897,11 @@ The store is built (`src/settings_store.py`); these are its methods as calls.
 | `settings/clear` | Window | `key`, `profile?` | | The same |
 | `settings/model` | Read | `hostId`, `model`, `key?` | A model's own values | |
 | `settings/setModel` | Window | `hostId`, `model`, `key`, `value` (null clears) | | The same |
-| `allowedModels/list` | Read | `profile` | The list | |
-| `allowedModels/add`, `allowedModels/remove` | Window | `profile`, `hostId?`, `model?` | | The same |
-| `roles/list` | Read | `profile?`, `contextId?` | Each role, its kind, its binding and the layer that bound it | |
+| `allowedModels/list` **built** (WP-105) | Read | `profile?`, `contextId?` | `allowed` (the profile's), `applies` (narrowed by the session's), `own?` (the session's, or null). An entry is `{hostId: null, model: null}`, or `{hostId, model}` with `model` null for the whole host. | |
+| `allowedModels/set` **built** (WP-105) | Window for a profile; Write with `contextId` | `models` (entries; null removes a session's narrowing and is refused for a profile), `profile?`, `contextId?` | `changed` | The settings' change, or the sessions' |
+| `allowedModels/add`, `allowedModels/remove` (not built) | Window | `profile`, `hostId?`, `model?` | | The same |
+| `roles/list` **built** (WP-105) | Read | `profile?`, `contextId?` | `roles`: each `name`, `kind`, `builtin`, `binding` (`{hostId, model}` or null), `applies` (with its `layer`: `global`, `session`, `recipe`, `request`; or null), and `own` with a `contextId` | |
+| `roles/set`, `roles/clear` **built** (WP-105) | Window for a profile; Write with `contextId` | `name`, `hostId` and `model` (set), `contextId?`, `profile?` | `changed`. With a `contextId` the binding is checked against the profile the session's runs get, by its kind, and a `profile` given is ignored. A role there is not, a host there is not, a model not allowed, or of the wrong kind where the host's list is held, is refused in words. | The same |
 | `roles/add`, `roles/remove`, `roles/rename`, `roles/bind`, `roles/unbind` | Window | As the store's methods | | The same |
 | `settings/export` | Read | | `artifactId` of the JSON file ([decided on 2026-11-28](decisions/settings-storage.md#still-open)) | |
 | `settings/import` | Write | `artifactId`, `filename` | `applied`: the plain values set. `waiting`: the policy values not yet applied, each with what it would change. `importId`. | The same |
@@ -973,7 +977,7 @@ What [step 4's packages](development/step-4.md) add. **Tureen. Proposed,** mine;
 | `tools/list` with `contextId` | Lists that session's tool set. | WP-102 |
 | A role with no binding | A `tureen:question` interrupt; the answer is a host, a model and whether to remember it for the run or the session. | WP-105 |
 | `roles/list`, `roles/set`, `roles/clear`, `allowedModels/list`, `allowedModels/set` | Listing is Read. Setting a profile's value is Window; a session's own is Write. | WP-105 |
-| A summary | A `CUSTOM` event named `tureen:summary`, with the summary and the range of `sequence` numbers the model no longer sees. | WP-107 |
+| A summary | A `CUSTOM` event named `io.github.jackrabbithanna.Tureen:summary` (**corrected on 2026-12-04**: a custom event's name begins with the app's id), with the summary's `text`, its `reason`, the earlier `runs` and the range of this run's `sequence` numbers the model no longer sees (`from`, `through`), what it covered itself, and its figures. Built: [step 4's WP-107](development/step-4.md#wp-107-summarising). | WP-107 |
 | Who may answer | An answer to a waiting run is taken from a `window` client or from the connection that started the run. Decided. | WP-108 |
 | `askWindow` | A request field taken from a `command` client only: a run with no terminal waits for a window's answer until the question's expiry. | WP-108 |
 | The daemon's life | An open question that has not expired keeps the daemon up. Decided. | WP-108 |

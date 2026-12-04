@@ -89,3 +89,76 @@ Options after the root: `budget=N` (15 by default), `skip=decide,view_image,...`
 `phrasings=3,1` (which of step 6's prompts, in order). A full run makes about 8 to 12 model requests and takes about
 15 seconds. `--share=network` is all the sandbox needs; nothing is installed or overridden. Its output of
 2026-12-01 is `real_tools.out`. It is not in git and not in CI.
+
+## `walk_agent.py`: one agent run as a story
+
+Written on 2026-12-03 for step 4's "Stop and look", after WP-104. It starts a daemon in a temporary folder with the
+agent tests' case (`test_agent_stuck.StuckCase`, which is `test_agent_loop.AgentCase`: the application's `agent`
+kind, the chat's scripted host, the kit's tools on in Conductor), connects a window's client over the socket
+(`engine_modes.OverSocket`), and walks, printing each step and asserting it:
+
+1. `tools/list` by preset `conductor`; then by a session whose settings switch two tools on.
+2. A run from the window: its record keeps the profile `agent`; one reply calls `kit_read` (runs unasked) and
+   `kit_network` (asks); the question, its options and the facts kept are printed.
+3. The daemon is restarted while it waits; the question is still there; `allow_run`; the step `turn 1` is reopened in
+   the new stretch, and the next `kit_network` call runs unasked. The request after the answer is printed.
+4. A message sent while `kit_wait` holds its call: it is the last message of the next request.
+5. `runs/pause` during a request: the `tureen:paused` interrupt, then Continue.
+6. `limits.max_turns` 2 for the `agent` profile: the limit's question, `limit_raise`, the question again (the limit
+   as it now stands, 4, and the 2 a raise adds), `limit_finish`, the closing's metadata, and the answer: the first
+   reply's words, the replies after it having only called.
+7. Four `kit_raise` calls running: the warning in the fourth request, the `repeated_error` ending and its note.
+8. `kit_write`, which the session's set leaves off, called anyway: `switched_off`, in the words the model reads.
+9. A run from a `command` client (profile `cli`): `kit_network` refused as `nobody`, and the run's ending.
+10. `sessions/list`: by kind `agent` (every origin), by kind and origin `window`, and by origin `cli`.
+
+```sh
+D=$PWD/docs/new-features/development/tools
+flatpak build --filesystem=$D _flatpak sh -c 'meson compile -C _build >/dev/null &&
+  PYTHONDONTWRITEBYTECODE=1 timeout 300 dbus-run-session -- python3 '"$D"'/walk_agent.py "$PWD"'
+```
+
+It takes about a second after the build and ends with `OK`, or with the failing step's traceback. The story goes to
+standard output; the application's own prints (the database's migrations) are dropped, and standard error carries the
+executor's log of the four `kit_raise` tracebacks, which are expected. It needs no display and no network, calls no
+model, and sets `HOME` and the XDG folders to a temporary folder before it imports anything. Its output of 2026-12-03
+is `walk_agent.out`.
+
+**What it is for.** Reading the real words of an agent's questions, the steps a run writes, the endings and codes of
+its tool results and what the model is sent after an answer, a steer and a refusal, as one sequence; each is asserted
+one by one in `tests/test_agent_loop.py`, `test_agent_stuck.py` and `test_agent_session.py`. It builds on those cases
+and on `engine_modes.OverSocket`: if they change, so must it. It is not in git and not in CI.
+
+## `capture_agent.py`: the Agents tab captured to PNG
+
+Written on 2026-12-03 for the same stop. On a Broadway display, it opens the real window over a real engine in a
+temporary folder as `tests/test_agent_view.py` does (its `AgentCase`: the host's chat scripted, the kit's tools and
+the test's shapes registered), at 1100×800, opens a New Conductor tab, switches on `kit_read`, `kit_decide`,
+`kit_image` and `kit_network`, and runs a task whose first turn calls the three first and whose second calls the
+network tool, which asks. It writes five captures to `_build/stop-and-look/`:
+
+- `a-new-tab-tools-open.png`: the new tab, its task typed, the Tools expander open;
+- `b-timeline-turns-and-results.png`: the timeline from its top, the turn headings and result cards;
+- `c-approval-card.png`: the approval card in view;
+- `d-finished-run.png`: after Allow Once, the finished run and its answer;
+- `e-agents-sidebar.png`: the Agents section's sidebar listing the session.
+
+Each is drawn as `tools/review_layout.py` draws its captures (the window's snapshot rendered to a texture and saved as
+PNG), read back with Gdk (GdkPixbuf's loaders do not run in the sandbox), and said `BLANK` when a sample of its pixels
+holds 8 values or fewer. At the end it prints the timeline's rows.
+
+```sh
+D=$PWD/docs/new-features/development/tools
+flatpak build --share=network --filesystem=$D _flatpak sh -c 'meson compile -C _build >/dev/null
+  gtk4-broadwayd :89 >/dev/null 2>&1 & B=$!; sleep 2
+  GDK_BACKEND=broadway BROADWAY_DISPLAY=:89 TUREEN_REQUIRE_DISPLAY=1 PYTHONDONTWRITEBYTECODE=1 timeout 300 \
+    dbus-run-session -- python3 -W ignore::DeprecationWarning '"$D"'/capture_agent.py "$PWD" "$PWD/_build/src/tureen.gresource"
+  R=$?; kill $B; exit $R'
+```
+
+It takes about six seconds after the build. The image tool's picture is the test's fake GIF, so the image card shows
+no picture: that is the fixture, not the card. It calls no model and touches no real data.
+
+**What it is for.** Looking at the Agents tab without a desktop session: the layout of the editor, the cards, the
+approval card and the section's sidebar, at one size, in English and the light style. Change the size in
+`Capture.window` and the script in `test_capture` to look at other states. It is not in git and not in CI.

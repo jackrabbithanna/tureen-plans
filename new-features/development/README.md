@@ -41,7 +41,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 
 | Matter | Standing |
 | --- | --- |
-| The branch | The work is on a branch and nothing is released until every type has moved (decided on 2026-11-27). The branch is `agentic-architecture`, checked out and ready (2026-11-28). |
+| The branch | **Step 4 is on `agentic-architecture-step-4-agent-loop`** (the user's, 2026-12-02), cut from `agentic-architecture` after step 3 was merged into it. The work is on a branch and nothing is released until every type has moved (decided on 2026-11-27). The branch is `agentic-architecture`, checked out and ready (2026-11-28). |
 | Flathub's Generative AI policy | To be read at source by the user before agents write the app. It asks that AI-generated code be disclosed. **Decided on 2026-11-28: disclosed in the README; commits carry no attribution line.** The README's statement is not yet written; its wording is the user's. See [Containment and Flatpak](../decisions/containment-and-flatpak.md#still-open). |
 | The baseline | **Recorded on 2026-11-28** in the [baseline](baseline.md): 852 tests, 3 failing, 4 skipped; `ruff` and `mypy` clean. The three failures are the layout tests that time out on a Broadway display. |
 
@@ -272,22 +272,22 @@ Cut into packages on 2026-12-02. Each package's detail is on [the step's own pag
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-100](step-4.md#wp-100-the-loop) | The loop: `src/agent/`, an `AgentKind`, turns, the `agent` profile, the `orchestrator` role. | A scripted-host test for each ending; an approval answered across a restart. | L |
-| [WP-101](step-4.md#wp-101-stuck-loops-steering-and-pause) | Stuck loops, steering and pause. | A test for each of the four rules; a steered and a paused run. | M |
-| [WP-102](step-4.md#wp-102-the-session-and-its-tool-set) | The session and its tool set: kind `agent`, the preset recorded, a switch applied by the executor. | A session's set limits what is offered and what runs. | M |
-| [WP-103](step-4.md#wp-103-the-agents-section-and-its-tab) | The Agents section and its tab. | A scripted run draws its steps; a reopened session draws the same. | L |
-| [WP-104](step-4.md#wp-104-the-large-card) | The large card: approval and limit. | Each option, two frontends, expiry. | M |
+| [WP-100](step-4.md#wp-100-the-loop) | The loop: `src/agent/`, an `AgentKind`, turns, the `agent` profile, the `orchestrator` role. | A scripted-host test for each ending; an approval answered across a restart. **Done on 2026-12-02** (`674f447`). | L |
+| [WP-101](step-4.md#wp-101-stuck-loops-steering-and-pause) | Stuck loops, steering and pause. | A test for each of the four rules; a steered and a paused run. **Done on 2026-12-03** (`bb35b14`). | M |
+| [WP-102](step-4.md#wp-102-the-session-and-its-tool-set) | The session and its tool set: kind `agent`, the preset recorded, a switch applied by the executor. | A session's set limits what is offered and what runs. **Done on 2026-12-03** (`965e8ba`). | M |
+| [WP-103](step-4.md#wp-103-the-agents-section-and-its-tab) | The Agents section and its tab. | A scripted run draws its steps; a reopened session draws the same. **Done on 2026-12-03** (`cea7dec`). | L |
+| [WP-104](step-4.md#wp-104-the-large-card) | The large card: approval and limit. | Each option, two frontends, expiry. **Done on 2026-12-03** (`09b523d`). | M |
 | | **Stop and look** | | |
-| [WP-105](step-4.md#wp-105-roles-allowed-models-and-guardrails) | Roles, allowed models and guardrails: the calls, the panel, the picker. | An unbound role pauses and resumes with the choice. | L |
-| [WP-106](step-4.md#wp-106-cost-and-context) | Cost and context: the budget sees a model's replies; the context size; thinking off. | A priced fake host; a request that will not fit is not sent. | M |
-| [WP-107](step-4.md#wp-107-summarising) | Summarising a long run. | The model's messages shrink, the log does not. | L |
-| [WP-108](step-4.md#wp-108-who-answers-and-waiting-alone) | Who answers, and waiting alone; `--ask-window`. | Another command refused; the daemon ends the wait at its expiry. | M |
-| [WP-109](step-4.md#wp-109-notifications) | Notifications. | Each sent in its case against a fake service; none when the card is in view. | M |
+| [WP-105](step-4.md#wp-105-roles-allowed-models-and-guardrails) | Roles, allowed models and guardrails: the calls, the panel, the picker. | An unbound role pauses and resumes with the choice. **Done on 2026-12-03** (`f88487b`). | L |
+| [WP-106](step-4.md#wp-106-cost-and-context) | Cost and context: the budget sees a model's replies; the context size; thinking off. | A priced fake host; a request that will not fit is not sent. **Done on 2026-12-03** (`3829639`). | M |
+| [WP-107](step-4.md#wp-107-summarising) | Summarising a long run. | The model's messages shrink, the log does not. **Done on 2026-12-04** (`9ceff95`). | L |
+| [WP-108](step-4.md#wp-108-who-answers-and-waiting-alone) | Who answers, and waiting alone; `--ask-window`. | Another command refused; the daemon ends the wait at its expiry. **Done on 2026-12-04** (`9addaef`). | M |
+| [WP-109](step-4.md#wp-109-notifications) | Notifications. | Each sent in its case against a fake service; none when the card is in view. **Done on 2026-12-04** (`0bbc1cb`). | M |
 | [WP-110](step-4.md#wp-110-desktop-actions-and-session-links) | Desktop actions and session links. | The desktop file validates; a link opens its session. | M |
 | [WP-111](step-4.md#wp-111-tureen-run) | `tureen run`. | Words and JSON, each ending's status, `--no-log` refused. | M |
 | [WP-112](step-4.md#wp-112-the-activity-window) | The Activity window. | A waiting command's run is answered from its card. | M |
 | | **Stop and look** | | |
-| [WP-113](step-4.md#wp-113-recipes-the-format-and-the-store) | Recipes: the format and the store (schema 21). | A test for each check and call; a migration test. | L |
+| [WP-113](step-4.md#wp-113-recipes-the-format-and-the-store) | Recipes: the format and the store (schema 22; corrected on 2026-12-02). | A test for each check and call; a migration test. | L |
 | [WP-114](step-4.md#wp-114-the-recipe-player) | The recipe player: fixed steps, and a prompt. | A replay equals the saved run's calls. | L |
 | [WP-115](step-4.md#wp-115-recipes-in-the-window) | Recipes in the window: save, list, run with variables, export and import. | A bad file is refused with its reason. | L |
 | [WP-116](step-4.md#wp-116-tureen-recipe) | `tureen recipe`, and cron and systemd documented. | Each command passes; `--explain` starts no run. | M |

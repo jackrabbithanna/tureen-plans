@@ -1,0 +1,126 @@
+
+=== 1. tools/list by preset conductor, then by a session with two tools switched on
+    preset conductor: 21 tools: search_collection, list_models, view_image, generate_text, decide, generate_image, fetch_url, kit_read, kit_write, kit_execute, kit_network, kit_paid, kit_raise, kit_wait, kit_choose, kit_site, kit_stubborn, kit_priced, kit_store, kit_take, kit_counted
+    session: ["kit_read", "kit_network"]
+
+=== 2. a run from the window: a read call and a network call in one reply
+    kept in the record: {"preset": "conductor", "profile": "agent", "tools": ["kit_read", "kit_network"]}
+    kit_read ran: [{"key": "a"}]
+    state: TASK_STATE_AUTH_REQUIRED
+    reason: tureen:approval
+    question: Allow Fetch to run?
+    options: ["allow_once = Allow Once", "allow_run = Allow for This Run", "allow_always = Always Allow", "reject_once = No", "reject_always = Never Allow"]
+    facts kept: {"alwaysAsk": false, "asker": "executor", "risk": "network", "tool": "kit_network"}
+
+=== 3. the daemon restarts while it waits; answer allow_run; the same tool again is not asked
+    state: TASK_STATE_AUTH_REQUIRED
+    reason: tureen:approval
+    question: Allow Fetch to run?
+    options: ["allow_once = Allow Once", "allow_run = Allow for This Run", "allow_always = Always Allow", "reject_once = No", "reject_always = Never Allow"]
+    facts kept: {"alwaysAsk": false, "asker": "executor", "risk": "network", "tool": "kit_network"}
+    answered: allow_run
+    state: TASK_STATE_COMPLETED
+    steps: +turn 1 -turn 1 +turn 1 -turn 1 +turn 2 -turn 2 +turn 3 -turn 3
+    result kit_read: {"allowedBy": "setting", "ending": "ok", "reads": "kit_read ran\n{\"tool\":\"kit_read\",\"arguments\":{\"key\":\"a\"}}"}
+    result kit_network: {"allowedBy": "answer", "ending": "ok", "reads": "kit_network ran\n{\"tool\":\"kit_network\",\"arguments\":{\"url\":\"https://exam"}
+    result kit_network: {"allowedBy": "answer", "ending": "ok", "reads": "kit_network ran\n{\"tool\":\"kit_network\",\"arguments\":{\"url\":\"https://exam"}
+    closing: {"type": "RUN_FINISHED"}
+    answer: Read one, fetched two.
+    the request after the answer (request 3 of the daemon): 7 messages:
+      system    'You work through tools.\n- Call a tool by its name, with its arguments as a JSON '
+      user      'Say hello.'
+      assistant 'Hello.'
+      user      'Read a and fetch a page.'
+      assistant 'Reading and fetching.' calls=['kit_read', 'kit_network']
+      tool      'kit_read ran\n{"tool":"kit_read","arguments":{"key":"a"}}'
+      tool      'kit_network ran\n{"tool":"kit_network","arguments":{"url":"https://example.org/a"'
+
+=== 4. a steering message while a tool is held: it is in the next request
+    tool held: kit_wait; sending "Read b as well."
+    state: TASK_STATE_COMPLETED
+    steps: +turn 1 -turn 1 +turn 2 -turn 2
+    result kit_wait: {"allowedBy": "setting", "ending": "ok", "reads": "released"}
+    closing: {"type": "RUN_FINISHED"}
+    answer: Waited, and read b too.
+    the request after the steer (request 6 of the daemon): 14 messages, the last 4:
+      user      'Wait, then answer.'
+      assistant 'Waiting.' calls=['kit_wait']
+      tool      'released'
+      user      'Read b as well.'
+
+=== 5. pause during a request, the paused interrupt, Continue
+    runs/pause: {}
+    state: TASK_STATE_INPUT_REQUIRED
+    reason: tureen:paused
+    question: None; the task's status says 'Paused'
+    options: []
+    facts kept: {}
+    answered: resolved (Continue)
+    state: TASK_STATE_COMPLETED
+    steps: +turn 1 -turn 1 +turn 2 -turn 2
+    result kit_read: {"allowedBy": "setting", "ending": "ok", "reads": "kit_read ran\n{\"tool\":\"kit_read\",\"arguments\":{\"key\":\"p\"}}"}
+    closing: {"type": "RUN_FINISHED"}
+    answer: Carried on.
+
+=== 6. limits.max_turns 2 for the agent profile: raise once, finish at the second
+    state: TASK_STATE_INPUT_REQUIRED
+    reason: tureen:limit
+    question: This run has reached its limit of turns: 2. Allow 2 more?
+    options: ["limit_raise = Allow More", "limit_finish = Finish Here"]
+    facts kept: {"asker": "executor", "calls": [], "limit": {"key": "limits.max_turns", "over": 1, "raise": 2, "raised": 0, "value": 2}}
+    answered: limit_raise
+    state: TASK_STATE_INPUT_REQUIRED
+    reason: tureen:limit
+    question: This run has reached its limit of turns: 4. Allow 2 more?
+    options: ["limit_raise = Allow More", "limit_finish = Finish Here"]
+    facts kept: {"asker": "executor", "calls": [], "limit": {"key": "limits.max_turns", "over": 1, "raise": 2, "raised": 2, "value": 2}}
+    answered: limit_finish
+    state: TASK_STATE_COMPLETED
+    steps: +turn 1 -turn 1 +turn 2 -turn 2 +turn 3 -turn 3 +turn 4 -turn 4
+    result kit_read: {"allowedBy": "setting", "ending": "ok", "reads": "kit_read ran\n{\"tool\":\"kit_read\",\"arguments\":{\"key\":\"c\"}}"}
+    result kit_read: {"allowedBy": "setting", "ending": "ok", "reads": "kit_read ran\n{\"tool\":\"kit_read\",\"arguments\":{\"key\":\"d\"}}"}
+    result kit_read: {"allowedBy": "setting", "ending": "ok", "reads": "kit_read ran\n{\"tool\":\"kit_read\",\"arguments\":{\"key\":\"e\"}}"}
+    result kit_read: {"allowedBy": "setting", "ending": "ok", "reads": "kit_read ran\n{\"tool\":\"kit_read\",\"arguments\":{\"key\":\"f\"}}"}
+    closing: {"limit": {"key": "limits.max_turns", "value": 2}, "note": "Limit reached", "type": "RUN_FINISHED"}
+    answer: Reading c first.
+
+=== 7. a run that repeats one failing call: the warning at the third, stuck at the fourth
+    warned in requests 1-4: [false, false, false, true]
+    request 4 ends with: {"content": "Your last three tool calls were the same call, with the same arguments, and each failed the same way. Do not make that call again: change its arguments, use another tool, or answer. If it fails a fourth time, the run stops.", "role": "user"}
+    state: TASK_STATE_COMPLETED
+    steps: +turn 1 -turn 1 +turn 2 -turn 2 +turn 3 -turn 3 +turn 4 -turn 4
+    result kit_raise: {"allowedBy": "setting", "code": "raised", "ending": "error", "reads": "The tool kit_raise failed: The kit tool failed on purpose"}
+    result kit_raise: {"allowedBy": "setting", "code": "raised", "ending": "error", "reads": "The tool kit_raise failed: The kit tool failed on purpose"}
+    result kit_raise: {"allowedBy": "setting", "code": "raised", "ending": "error", "reads": "The tool kit_raise failed: The kit tool failed on purpose"}
+    result kit_raise: {"allowedBy": "setting", "code": "raised", "ending": "error", "reads": "The tool kit_raise failed: The kit tool failed on purpose"}
+    closing: {"note": "Stopped: the same tool call failed the same way four times running.", "stuck": "repeated_error", "type": "RUN_FINISHED"}
+    answer: Trying 4.
+
+=== 8. a switched-off tool called anyway (kit_write is not in the session set)
+    state: TASK_STATE_COMPLETED
+    steps: +turn 1 -turn 1 +turn 2 -turn 2
+    result kit_write: {"code": "switched_off", "ending": "refused", "reads": "The tool kit_write is switched off."}
+    closing: {"type": "RUN_FINISHED"}
+    answer: It is switched off.
+    the request after the refusal (request 18 of the daemon): 40 messages, the last 2:
+      assistant '' calls=['kit_write']
+      tool      'The tool kit_write is switched off.'
+    step 7's run, carried in it: {"kit_raise results": 4, "the warning": 0}
+
+=== 9. a run from a command client (profile cli): the network call has nobody to ask
+    kept in the record: {"keys": ["keep", "kind", "preset", "profile", "settings", "target", "tools"], "profile": "cli"}
+    state: TASK_STATE_COMPLETED
+    steps: +turn 1 -turn 1 +turn 2 -turn 2
+    result kit_network: {"code": "nobody", "ending": "refused", "reads": "The call to kit_network needs approval, and nobody is there to approve"}
+    closing: {"type": "RUN_FINISHED"}
+    answer: Could not fetch it.
+
+=== 10. sessions/list
+    kinds=[agent]: ["'Fetch c.' kind=agent origin=cli", "'Say hello.' kind=agent origin=window"]
+    kinds=[agent] origin=window: ["'Say hello.' kind=agent origin=window"]
+    origin=cli: ["'Fetch c.' kind=agent origin=cli"]
+    the window overview (agent): ["drafts:0", "pinned:0", "agent:1"]
+----------------------------------------------------------------------
+Ran 1 test in 1.066s
+
+OK

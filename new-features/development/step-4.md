@@ -32,7 +32,7 @@ Read on 2026-12-02 by a subagent and spot-checked by me; a builder checks again.
 - **No call lists or writes a role or an allowed model.** Roles are writer, judge, illustrator and researcher.
 - **No notification is sent anywhere.** `daemon.finished_alone` is an empty seam. A run that waits does not keep the daemon alive.
 - **Any unmarked client may answer any waiting run.**
-- **The schema is at version 20.** There is no table for recipes.
+- **The schema is at version 20** (21 since WP-100, 2026-12-02). There is no table for recipes.
 
 ## Decided on 2026-12-02
 
@@ -145,6 +145,15 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the suite p
 
 **Done when.** With a scripted host, a test for each: a run that calls two tools and answers; a refused call the model reads and recovers from; a malformed call that counts as a turn; the turn limit raised, and finished; a stop during a request and during a tool; a request failing twice; an approval answered after the engine is restarted (walk 9 with the real kind). A test shows a window's run has the `agent` profile and a command's has `cli`.
 
+**Done on 2026-12-02** (`674f447`). As built, and where it differs from the above:
+
+- **The role needed a migration:** built-in roles are rows, so `orchestrator` is added by schema version 21. WP-113's table is then version 22.
+- **A turn is one request, to the letter:** a retry after a failed request, the re-ask after a reply of reasoning alone, and the nudge are each a turn with its own step, checked against `limits.max_turns` first. What the next request is to do is read from the log, so it holds across the limit's question and a restart.
+- **A reply that failed is kept in the log and never sent back to the model** (the review's first finding: a half reply would have been continued as a prefill).
+- **Shared with the chat:** the asking of a host and the ending of a round are functions in `chat_run.py` both kinds use; no new module.
+- **The profile `agent`** is given to any sender of profile `tab` (a window, and the `notification` and `search` client kinds), not to a window alone.
+- **Left:** every failed request is asked again once whatever its cause (a 401 too). The role's model is resolved again at each stretch and is not recorded in the run. The prompt lists the profile's allowed models only, while the executor also enforces a session's and a request's narrower lists: no one function gives the merged list (WP-105). An approval nobody answered ends the run, as it ends a chat turn. The prompt's setting holds prose and is carried in every run's resolved settings.
+
 **To settle in the package.** Whether moving what the chat's loop and this one share (asking the host, reading a reply's calls) into one module is worth it now; the brief's rule is that nothing is left twice. The default prompt's words.
 
 ---
@@ -167,6 +176,14 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the suite p
 **Out of scope.** Tau's two queues (a message for now and one for after the run). The widgets.
 
 **Done when.** A test for each of the four rules, and one that a run just under each is not stopped. A steered run's next request holds the message. A paused run resumes where it was, across a restart.
+
+**Done on 2026-12-03** (`bb35b14`). As built:
+
+- **A move** is a reply of the model that did not fail, or a call with its result; the rules read the last 20 moves since the last message from the user. A call is its tool and arguments, a result its content; an error is any ending but `ok`. A failed request is no move and breaks no run of them.
+- **The rules:** the last four calls one call with one result (`repeated_call`); the same with an error (`repeated_error`), warned once at the third; the last three moves replies that called nothing (`monologue`); the last six calls A, B, A, B, A, B (`alternating`: OpenHands' six steps, not twelve calls).
+- **The third rule can fire only on a mix** of reasoning-only and empty replies, since two of either running already fail the run (WP-100).
+- **A steering message resets all four rules,** and one that comes while the answer is said gets another turn.
+- **Left:** a steer in the instant between the kind's last look and the engine's closing of the stretch is dropped from the log (it stays in the task's history), as for the conversation; a pause asked during a round that ends in a question is dropped, the run waiting on the question anyway. Both need the engine changed.
 
 **To settle.** Whether a steering message counts as "a message from the user" for the third rule (it should). The warning's words.
 
@@ -192,6 +209,14 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the suite p
 
 **Done when.** A session with two tools on offers the model those two; a call to a third is refused with the `switched_off` code; `tools/list` with the session's id lists two. History lists an agent session under its own category.
 
+**Done on 2026-12-03** (`965e8ba`). As built:
+
+- **No migration:** `sessions.kind` has no CHECK. The schema stays at 21.
+- **A run's own record rules.** The set a run uses is fixed as it starts (`RunKind.fill`): the request's `tools`, else the session's settings', else the preset's default. The executor's switch and the model's offer read the run's record, so a session changed while a run waits changes nothing of that run.
+- **A session's settings are written by its tab,** with `sessions/update`; the engine does not write them.
+- **The preset's filter** (`preset` on `sessions/list` and `sessions/search`) matches a session one of whose runs named it.
+- **Left:** a call to a switched-off tool whose arguments do not fit is told of the arguments first. Clear History deletes agent sessions from this package on, the section showing them from WP-103.
+
 **To settle.** Whether a migration is needed (the schema's version then moves here, and WP-113's is one more).
 
 ---
@@ -216,6 +241,16 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the suite p
 **Out of scope.** The approval card (WP-104): until then a call that asks shows the timeline's plain interrupt row. Roles and allowed models (WP-105). Recipes (WP-115).
 
 **Done when.** On Broadway: a scripted run draws its steps and each kind of result; Stop ends it; a steering message appears in the timeline; a session closed and reopened draws the same rows; the tab's draft survives a restart as the other tabs' do.
+
+**Done on 2026-12-03** (`cea7dec`). As built, and where it differs:
+
+- **The shortcut is Ctrl+Shift+C** (Ctrl+Shift+A is a text field's "unselect all"). A long result uses the timeline's "Show more".
+- **The tool switches are an expander in the tab's editor,** not in an options sidebar: the tab has none, like the decision, image and conversation tabs. **For the user to judge at the stop after WP-104,** with WP-105's panel, which the plan also puts "in the options sidebar".
+- **The picker does not start from the role's binding:** no call reads a role until WP-105. The tab always names its target.
+- **A turn with nothing to show** (a reply of reasoning alone, an empty one, a failed request, the stuck warning) has no blank card: its heading says what happened.
+- **Open as Chat carries the prompt and the model, not the reply:** a reply could only be put there by writing a run by hand. Open as Decision carries the state, questions and target; Open as Image the prompt, options and target; image references and handles are not carried.
+- **A model that takes no tools is refused before the send** only when the run would offer tools.
+- **Left:** a box question in a decide card is drawn without its image (the call names it by handle). No test of the look for a send whose answer was lost. Nobody has looked at the tab on a real display: the layout tool's captures do not cover the section.
 
 **To settle.** The shortcut. Whether a tool's result that is long is collapsed.
 
@@ -243,9 +278,42 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the suite p
 
 ---
 
+**Done on 2026-12-03** (`09b523d`). As built: the card is `widgets/approval_card.py`, which also holds the chat's compact card. A step in this timeline is a heading and does not fold, so "its step opens" has nothing to open: the card is brought into view by going to the end, unless the person has scrolled away. "Paid" is shown as the call's class, in the terminal's words. While it waits the card says the time it must be answered by, once, with no timer. A pause keeps the plain row.
+
+---
+
 ### Stop and look
 
 After WP-104 one agent run works in the window from end to end, with an approval. The lead runs it against a scripted host, writes into this page what that showed, and looks at what WP-105 to WP-112 assume before they are written. **Proposed:** this is also where the user looks at the tab, since its layout is my reading of a page written before the section had its name.
+
+---
+
+**Looked at on 2026-12-03** by the lead, with `tools/walk_agent.py` (one run over the socket, ten steps, its output in `tools/walk_agent.out`) and `tools/capture_agent.py` (five captures of the tab on Broadway, in `_build/stop-and-look/`). Fixed after it, as `809aa9c`:
+
+- **A turn's step opened again after an answer drew a second, empty heading.** The view now draws one heading for a name.
+- **The limit's question gave a stale count after a raise.** It says the limit as it stands and what a raise adds, for turns and tool calls.
+- **A run ended at a limit could have an empty answer.** Its answer is its last reply that said something.
+- **A GLib warning on every marked button** (older than this step); the pressed state is now really set.
+
+What held: a question across a restart; "for this run" not asked again; a steer as the next request's last message; pause and continue; the warning once and the stop at the fourth; a switched-off tool refused in words; a command's run with nobody to ask refused and completed; the window's history showing the window's session only.
+
+Seen and left:
+
+- **A second task in a session is sent the whole of the first,** its calls and results too, as a chat's turns are (40 messages by the walk's eighth step). The stuck warning is not carried. This makes WP-107 matter sooner.
+- **A waiting call shows twice:** its tool card, and the approval card under it. Stop Run wraps to a second row at this width. The open Tools list takes most of the editor's height.
+- **`allowedBy: answer`** is on both the call that was asked about and a later one "for this run" let through.
+- **The closing's `limit`** names the setting's value, not the turns reached after a raise; the last limit's interrupt has `raised`.
+- **`sessions/list` by kind alone** lists a command's agent session too; the window's overview does not.
+
+**For the user, not yet answered:** whether the tab gets an options sidebar (the plan puts the tool switches and WP-105's panel there; the tab has none). **Until answered, WP-105's panel goes in the tab's editor as further expanders.**
+
+What WP-105 to WP-112 assume, checked against what was built:
+
+- **WP-105:** an unbound role's question is drawn by `ApprovalRow`'s plain branch unless given a card; `Executor.role`/`binding` and `tools/target.py` are where a role is resolved; the loop's prompt lists the profile's allowed models only, so the merged list is this package's to give.
+- **WP-108:** the card's readiness is its owner's (`said['ready']`), so who may answer is the tab's `_may_answer` and the engine's refusal; the terminal approver already words a raise of turns.
+- **WP-109:** "the card is in view" has a test seam in the tab (`timeline.following`, the selected tab, the window's focus); nothing sends a notice yet.
+- **WP-111:** `stuck` and `limit` in a closing's metadata are what give exit status 4; `request.send_params` has what a command needs.
+- **WP-112:** `ApprovalCard` needs only an interrupt's fields, the call and a callback.
 
 ---
 
@@ -273,6 +341,25 @@ After WP-104 one agent run works in the window from end to end, with an approval
 
 **To settle.** The calls' classes for a session's own values. Whether removing `approval.remember` needs a migration of stored rows.
 
+**Done on 2026-12-03** (`f88487b`). One build round, a fresh reviewer's findings fixed in a second, one whole-suite run. As built and settled:
+
+- **Classes:** the lists are Read; a profile's set or clear is Window; a session's own (`contextId`) is Write, checked against the profile its runs get.
+- **No migration:** a stored `approval.remember` row is ignored, and `settings/clear` still removes it.
+- **`sessions/update` takes `settingsChange`,** parts changed in one transaction. The panel and the tool switches had read and replaced the whole, which could erase the engine's own write.
+- **A send that makes its session may carry `sessionSettings`** (the user's decision, of three choices): no session exists before its first run, so a new tab's Asking, roles, models and tools could not otherwise reach run one.
+- **The question's order:** switched off, fixed refusals and deny rules, the limit, then the role's question, then approval. A refused answer is no choice; a choice no longer fit falls through to the next binding.
+- **The panel** is `widgets/session_guards.py` (`GuardPanel`), three expanders after Tools in the tab's editor; the picker is `widgets/role_picker.py`.
+- **`decide`'s check** is in its `risk`, before any question; a list not held, or empty, is not known and the call goes on.
+
+Left, each allowed by the brief:
+
+- **The orchestrator role itself is not asked about:** a run with no target and no binding fails in words.
+- **The model a role resolved to is not stamped on the run's record.**
+- **A terminal's run keeps the error** for an unbound role: the approver answers option ids only. For WP-108.
+- **Any unmarked command may set a session's own roles and narrowing by its id,** and may give `sessionSettings`, looser Asking included, as it could already with `sessions/update`. It cannot widen the allowed models. For WP-108.
+- **The Asking rows show the value for every profile,** not the agent profile's own, so they can differ from what an agent run resolves when a value is set for that profile alone. Older than this package.
+- **Completion offers the roles the user added,** and none can be added yet.
+
 ---
 
 ### WP-106. Cost and context
@@ -294,6 +381,27 @@ After WP-104 one agent run works in the window from end to end, with an approval
 **Done when.** A scripted priced host: the budget stops a run at the limit's question after the orchestrator's own spending. A request larger than the model's context is refused before it is sent, in words. Thinking is off unless switched on.
 
 **To settle.** How tokens are counted before a request is sent (an estimate from characters is **proposed**; no tokeniser is added).
+
+**Done on 2026-12-03** (`3829639`). One build round, the lead's review, one fix, one whole-suite run. As built and settled:
+
+- **Tokens are estimated from characters** (`agent/context.py`), and where the host counted the request before, its count stands for the part sent then. The higher figure is taken.
+- **The chat computed no reply cost to reuse.** `chat_run.reply_cost` is new: the host's own cost, else the tokens at the prices the model's details list. The chat's own replies still report none.
+- **The budget is checked in one place,** `Executor.request_limit`, before each request: turns, then the budget, with the limit's existing question.
+- **A request that would not fit ends the run as completed,** like a limit nobody raised: `contextFull` in the closing and a note in words. It is not a turn.
+- **The warning is from 80%,** once each time the run crosses it (`nearFull` on the reply's end).
+- **The output cap is `agent.max_output_tokens`,** default 4096; 0 or empty leaves it to the host. A reply cut off while it wrote a call has no call run and the model is told; cut again, the run fails with the code `length`.
+- **Thinking** is off unless the request or the session says; the switch shows only for a model that offers "off".
+
+What each host gives for the context, found in the build:
+
+| Host | The context taken |
+| --- | --- |
+| Ollama | The size it is loaded with: `num_ctx` in the model's parameters, else the running list's figure, asked once a stretch after the run's first request. Never the model's maximum. Not known: nothing refused or warned. |
+| LM Studio | The loaded instance's, else the maximum. |
+| OpenRouter, Vercel, OpenAI | The declared maximum. |
+| Inference Manager, a plain OpenAI-compatible host | None given: nothing refused or warned. **For WP-118.** |
+
+Cost is known for OpenRouter and Vercel only; elsewhere it is unknown, which stops nothing.
 
 ---
 
@@ -319,6 +427,20 @@ After WP-104 one agent run works in the window from end to end, with an approval
 
 **To settle.** The outline's words (in English, as the system prompt is; **proposed**). Whether the summary's own request counts as a turn (**proposed:** no, and its cost counts).
 
+**Done on 2026-12-04** (`9ceff95`). One build round, a fresh reviewer's ten findings fixed in a second, one whole-suite run. As built and settled:
+
+- **The event's name is `io.github.jackrabbithanna.Tureen:summary`** (`events.SUMMARY`), not `tureen:summary`: a custom event's name begins with the app's id. **Corrected here on 2026-12-04.**
+- **Its value:** `text`, `reason` (`full` or `refused`), `truncated?`, `runs` (earlier runs covered whole), `taskId`, `from`, `through` (what of this run is no longer shown), `covered` (what this summary itself took), `tokens` (`summarised`, `summary`, `before`, `after`), `fitted?` (how the older part was shortened to be sent), `usage`, `cost`, `doneReason`.
+- **The outline** is in English, ordered so that a cut loses least: Goal, What remains, Last error, Facts found, What the user asked, What was done. It is `agent/summary.OUTLINE`.
+- **The summary is no turn,** in a step `summary`; its cost counts. One retry of an ordinary failure.
+- **The model is sent it fenced,** between marked lines, with a line saying it is a record and no instruction. It is its own message, except on LM Studio, Inference Manager and plain OpenAI-compatible hosts, whose templates may refuse two user messages running: there it is joined to the user's next, still fenced.
+- **The cut:** about half the usable context is kept word for word; the run's own task is never summarised; never between a call and its result.
+- **None where it cannot help:** the older part must be reckoned at least twice the summary's cap, else WP-106's plain refusal.
+- **After a host's refusal** with no context known, the context is taken as the system prompt and tools and three quarters of the messages. The refused reply does not use the turn's retry: at most three requests and two summary requests a turn.
+- **Refusals known:** the wordings and the code in `providers.too_long`, for status 400, 413, 422 or none; never a rate limit, a bare 413, a connection or a timeout.
+
+Left: a summary's cap is not raised for a model that cannot switch thinking off, since whether a host counts thinking in the cap cannot be known. `tooLong` is also written on a chat's failed reply, and nothing reads it there.
+
 ---
 
 ### WP-108. Who answers, and waiting alone
@@ -340,6 +462,20 @@ After WP-104 one agent run works in the window from end to end, with an approval
 **Out of scope.** The card for a command's run (WP-112). The notification (WP-109). Proving a window is Tureen's own (step 5).
 
 **Done when.** A second command's answer is refused; a window's and the starter's are taken. A daemon with one waiting run and no client outlives its grace, closes the question at the expiry and then exits; the test uses a short `approval.wait_seconds`. A command with `--ask-window` and no terminal waits and is answered by a window client; without the option it is refused at once, exit 3, as before.
+
+**Done on 2026-12-04** (`9addaef`). One build round, the lead's review, one whole-suite run and a test put right after it. As built and settled:
+
+- **The starter is a connection's `Holder`,** kept for each task while the engine lives. A caller in process has none: `tab` counts as a window, and another profile may answer only runs started in process in this engine's life.
+- **The refusal** is `ClientNotPermittedError` with `data.reason` `notYours`; nothing is written and the generation stands.
+- **Stopping, steering and pausing are not narrowed:** any unmarked client may.
+- **A question with no expiry** (a pause, the chat's search question) is never closed by the engine. It keeps the daemon up for the run's `approval.wait_seconds` from when nobody is attached; then the daemon may go and the run waits, stored.
+- **The seam** is `Daemon.notify_waiting(task_id) -> bool`, wired as `Engine.notifier`, asked through `Engine.reachable`: when a question with an expiry is asked, and for each open one whenever a connection closes. It may be asked again for the same question, so WP-109 must not notify twice. An engine with no notifier (in process) closes nothing at once.
+- **A window that closes with a question open closes it at once,** unanswered and marked `unattended`, when it was the only one that could answer: there is no notification yet. A window reopened within the grace finds the call refused. **WP-109 changes this.**
+- **A terminal and `--ask-window` together:** both may answer, the first by generation.
+- **A call already asked about** is not refused as nobody's because its command left before a window allowed it.
+- **Until WP-112 no window surface shows a command's waiting run:** `--ask-window` is answered only by a window client over the protocol.
+
+**Still open, for the user:** who may change a session's settings (`sessions/update`, `sessionSettings`); this package narrows answers only.
 
 ---
 
@@ -365,6 +501,26 @@ After WP-104 one agent run works in the window from end to end, with an approval
 **Done when.** With a fake service: each of the three is sent in its case and none when the card is in view; Open activates the window on the session; a notice is withdrawn on an answer. With no service on the bus, WP-108's question closes at once.
 
 **To settle before code.** Who sends: the window while it runs, and the daemon when nobody is attached (**proposed**). The daemon is headless and must stay so; whether it may use Gio's D-Bus for this, and what a native install without the portal does, is read from the two pages and decided by the lead. `engine/names.py` already has a client kind `notification`.
+
+**Settled by the lead on 2026-12-04, before code.**
+
+- **Who sends:** the window while one is attached, by the application's own notifications; the daemon only when no window is attached.
+- **The daemon stays headless** and uses Gio's D-Bus, which is not GTK: the portal `org.freedesktop.portal.Notification` first, else the classic `org.freedesktop.Notifications`. With neither, there is no service, and WP-108's question closes at once.
+- **Nothing on the bus approves:** the one action is Open.
+- **In view** is: the window focused, and the question's section and tab selected. A finished run is told of after 10 seconds' work with the window not focused.
+- **Not proved here:** which service a GNOME 50 desktop gives a natively installed daemon. The tests use a fake service on a private bus; the user tries a real desktop.
+
+**Done on 2026-12-04** (`0bbc1cb`). One build round, the lead's review, one whole-suite run. As built:
+
+- **The application's action is `open-session`,** renamed from `open_session`: GLib takes no underscore in a notice's action, and the notice reached the portal with none. WP-110 uses the new name.
+- **Modules:** `src/notifications.py` (headless: the words, the ids, `Sender` with its two backends on a thread of its own, `Notices` for the daemon) and `src/window_notices.py` (the window's).
+- **With `notify.approval` off** a question nobody can see is closed at once, in the unattended words.
+- **The daemon's finished notice has no Open** on the old service, whose action works only while the daemon lives.
+- **The window tells of a finished run only if it saw it working.**
+- **Asking whether somebody can be told** may hold the run up to 8 seconds where the bus does not answer; each call is bounded at 2.
+- **A test's daemon has no bus** unless the test names its own (`daemon.NOTIFY_BUS`, `daemon_child --bus`); the fake services (`tests/notify_service.py`) refuse the session's address.
+
+**For the user to try on a real desktop,** native install and Flatpak: the question's notice with its tab not selected, Open, and the notice gone on an answer; a finished run's with the window not focused; the daemon's with the window closed, with Tureen's name and icon, Open starting Tureen (the uncertain one: which app id the portal gives a native daemon); gone at the expiry; `notify.approval` off closing an `--ask-window` question at once; no second notice when the window and the daemon both know of a question. From Builder, Open after the window has closed is not expected to work: nothing installs the desktop and service files.
 
 ---
 
@@ -443,7 +599,7 @@ After WP-112 a command's run can be started in a script, wait, be noticed and be
 
 **Builds.**
 
-- **The table. Proposed:** `recipes(id, name, document, format, created_at, updated_at)`, the name unique, the document JSON. The schema moves one version.
+- **The table. Proposed:** `recipes(id, name, document, format, created_at, updated_at)`, the name unique, the document JSON. The schema moves one version (to 22: WP-100 took 21; corrected on 2026-12-02).
 - **The document, format 1. Proposed:**
 
   | Field | What |
@@ -469,7 +625,7 @@ After WP-112 a command's run can be started in a script, wait, be noticed and be
 
 **Out of scope.** Sub-recipes, success checks, trust on first use, branches and loops, the mixed form. A date type (**proposed** to wait).
 
-**Done when.** A test for each check, each refusing with words that name the field. Each call passes over the socket; a marked client may list and read and is refused the rest. A database at version 20 upgrades and keeps its data.
+**Done when.** A test for each check, each refusing with words that name the field. Each call passes over the socket; a marked client may list and read and is refused the rest. A database at version 21 upgrades and keeps its data (corrected on 2026-12-02: WP-100 took 21).
 
 **To settle before code.** Whether a marked command may read recipes (they may hold prompts; **proposed:** yes, as it may read sessions). Whether `recipes/put` from a command is right, or recipes are written by the window alone (**proposed:** Write, so `tureen recipe import` works).
 
