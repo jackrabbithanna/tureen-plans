@@ -1,0 +1,163 @@
+model: nvidia/nemotron-3.5-lightning:free  server: https://openrouter.ai/api
+
+$ tureen hosts test
+  status 0 in 1.9 s
+  out: Local	Yes	Connected Available models: 437
+
+$ tureen run --host Local --model nvidia/nemotron-3.5-lightning:free --max-turns 6 --yes paid --trace --tools list_models Call the list_models tool with kind "chat", then tell me how many models it listed.
+  status 0 in 2.3 s
+  out: There is **1** chat model listed.
+  err: tureen: run f4851153-bb5d-4783-942e-aa0c08969968
+       tureen: Turn 1
+       tureen: Calls list_models with {"kind": "chat"}
+       tureen: list_models answered: 1 chat model may be used.
+         {"kind":"chat","models":[{"host":"Local","hostId":"91301ec9-5e88-48f1-bf19-833a99848cd7","name":"nvidia/nemotron-3.5-lightning:free","paid":true,"roles":[],"vision":false,"tools":true,"structuredOutput":false}]}
+       tureen: Turn 1: List Models: done
+       tureen: Turn 2
+       tureen: Tokens: 1716 in, 34 out
+       tureen: Cost: 0 USD
+
+$ tureen run --host Local --model nvidia/nemotron-3.5-lightning:free --max-turns 6 --yes paid --trace What is 17 + 25? Answer with the number only. You do not need any tool for this.
+  status 0 in 0.5 s
+  out: 42
+  err: tureen: run 9cac6d4d-fd98-45d4-b1c7-22b40b941690
+       tureen: Turn 1
+       tureen: Tokens: 3098 in, 3 out
+       tureen: Cost: 0 USD
+
+$ tureen run --host Local --model nvidia/nemotron-3.5-lightning:free --max-turns 6 --yes paid --trace --tools generate_text,list_models Use the generate_text tool to write a two-line poem about tea, then show me the poem.
+  status 0 in 8.1 s
+  out: Here is the two-line poem about tea:
+       
+       Steam rises from the cup,  
+       turning ordinary moments into peace.
+  err: tureen: run c8a2d2d7-2964-44f5-a9ac-7dde1064e541
+       tureen: Turn 1
+       tureen: Calls generate_text with {"role": "writer", "prompt": "Write a two-line poem about tea."}
+       tureen: generate_text answered: The role writer is not bound to a model this run may use. Name a model instead, as {"host": host, "name": name}; list_models with kind "chat" lists the models this run may use.
+       tureen: Turn 1: Generate Text: failed
+       tureen: Turn 2
+       tureen: Calls list_models with {"kind": "chat"}
+       tureen: list_models answered: 1 chat model may be used.
+         {"kind":"chat","models":[{"host":"Local","hostId":"91301ec9-5e88-48f1-bf19-833a99848cd7","name":"nvidia/nemotron-3.5-lightning:free","paid":true,"roles":[],"vision":false,"tools":true,"structuredOutput":false}]}
+       tureen: Turn 2: List Models: done
+       tureen: Turn 3
+       tureen: Calls generate_text with {"role": "writer", "model": {"host": "Local", "name": "nvidia/nemotron-3.5-lightning:free"}, "prompt": "Write a two-line poem about tea."}
+       tureen: generate_text answered: nvidia/nemotron-3.5-lightning:free on Local replied, stored as text#1:
+         Steam rises from the cup,  
+         turning ordinary moments into peace.
+       tureen: Turn 3: Generate Text: done
+       tureen: Turn 4
+       tureen: Tokens: 6050 in, 712 out
+       tureen: Cost: 0 USD
+
+$ tureen run --host Local --model nvidia/nemotron-3.5-lightning:free --max-turns 6 --yes paid --trace --tools generate_text,list_models First call list_models with kind "chat". Then use generate_text, with one of the models it listed, to write one sentence about rain. Then give me that sentence.
+  status 0 in 8.2 s
+  out: Rain taps gently against the window, reminding the world to slow down and listen.
+  err: tureen: run 7c2fe047-64e2-41b0-98cf-26d8a81d8b5c
+       tureen: Turn 1
+       tureen: Calls list_models with {"kind": "chat"}
+       tureen: list_models answered: 1 chat model may be used.
+         {"kind":"chat","models":[{"host":"Local","hostId":"91301ec9-5e88-48f1-bf19-833a99848cd7","name":"nvidia/nemotron-3.5-lightning:free","paid":true,"roles":[],"vision":false,"tools":true,"structuredOutput":false}]}
+       tureen: Turn 1: List Models: done
+       tureen: Turn 2
+       tureen: Calls generate_text with {"role": "writer", "model": {"host": "Local", "name": "nvidia/nemotron-3.5-lightning:free"}, "prompt": "Write one sentence about rain."}
+       tureen: generate_text answered: nvidia/nemotron-3.5-lightning:free on Local replied, stored as text#1:
+         Rain taps gently against the window, reminding the world to slow down and listen.
+       tureen: Turn 2: Generate Text: done
+       tureen: Turn 3
+       tureen: Tokens: 4454 in, 356 out
+       tureen: Cost: 0 USD
+
+$ tureen history list --activity --json
+  status 0 in 0.0 s
+  out: {"sessions": [{"contextId": "c3bdac90-732e-49d2-ba94-22220b53bb8f", "kind": "agent", "title": "First call list_models with ki...", "isPinned": false, "origin": "cli", "settings": {}, "createdAt": "202 …
+
+$ tureen history show c3bdac90-732e-49d2-ba94-22220b53bb8f
+  status 0 in 0.0 s
+  out: Session c3bdac90-732e-49d2-ba94-22220b53bb8f
+         Title: First call list_models with ki...
+         Kind: agent
+         In the activity: made by a command
+         Started 2026-12-04 08:04, last active 2026-12-04 08:04
+       
+       Run 1 · 2026-12-04 08:04 · completed
+         Model: nvidia/nemotron-3.5-lightning:free on Local
+         Prompt:
+           First call list_models with kind "chat". Then use generate_text, with one of the models it listed, to write one sentence about rain. Then give me that sentence.
+         Tool call list_models (done): {"kind": "chat"}
+           Result: 1 chat model may be used. {"kind":"chat","models":[{"host":"Local","hostId":"91301ec9-5e88-48f1-bf1…
+         Tool call generate_text (done): {"role": "writer", "model": {"host": "Local", "name": "nvidia/nemotron-3.5-lightning:free"}, "prompt": "Write one sentence about rain."}
+           Result: nvidia/nemotron-3.5-lightning:free on Local replied, stored as text#1: Rain taps gently against the…
+         Reply:
+           Rain taps gently against the window, reminding the world to slow down and listen.
+
+$ tureen history show a37b3c16-929d-42a7-9210-ba5a56393578
+  status 0 in 0.0 s
+  out: Session a37b3c16-929d-42a7-9210-ba5a56393578
+         Title: Use the generate_text tool to ...
+         Kind: agent
+         In the activity: made by a command
+         Started 2026-12-04 08:04, last active 2026-12-04 08:04
+       
+       Run 1 · 2026-12-04 08:04 · completed
+         Model: nvidia/nemotron-3.5-lightning:free on Local
+         Prompt:
+           Use the generate_text tool to write a two-line poem about tea, then show me the poem.
+         Tool call generate_text (failed): {"role": "writer", "prompt": "Write a two-line poem about tea."}
+           Result: The role writer is not bound to a model this run may use. Name a model instead, as {"host": host, "…
+         Tool call list_models (done): {"kind": "chat"}
+           Result: 1 chat model may be used. {"kind":"chat","models":[{"host":"Local","hostId":"91301ec9-5e88-48f1-bf1…
+         Tool call generate_text (done): {"role": "writer", "model": {"host": "Local", "name": "nvidia/nemotron-3.5-lightning:free"}, "prompt": "Write a two-line poem about tea."}
+           Result: nvidia/nemotron-3.5-lightning:free on Local replied, stored as text#1: Steam rises from the cup, tu…
+         Reply:
+           Here is the two-line poem about tea:
+       
+           Steam rises from the cup,
+           turning ordinary moments into peace.
+
+$ tureen history show 4fc53899-e4b1-4e31-99fb-5394042b0422
+  status 0 in 0.0 s
+  out: Session 4fc53899-e4b1-4e31-99fb-5394042b0422
+         Title: What is 17 + 25? Answer with t...
+         Kind: agent
+         In the activity: made by a command
+         Started 2026-12-04 08:04, last active 2026-12-04 08:04
+       
+       Run 1 · 2026-12-04 08:04 · completed
+         Model: nvidia/nemotron-3.5-lightning:free on Local
+         Prompt:
+           What is 17 + 25? Answer with the number only. You do not need any tool for this.
+         Reply:
+           42
+
+$ tureen history show 820b4768-befc-4643-a049-4176881c5544
+  status 0 in 0.0 s
+  out: Session 820b4768-befc-4643-a049-4176881c5544
+         Title: Call the list_models tool with...
+         Kind: agent
+         In the activity: made by a command
+         Started 2026-12-04 08:04, last active 2026-12-04 08:04
+       
+       Run 1 · 2026-12-04 08:04 · completed
+         Model: nvidia/nemotron-3.5-lightning:free on Local
+         Prompt:
+           Call the list_models tool with kind "chat", then tell me how many models it listed.
+         Tool call list_models (done): {"kind": "chat"}
+           Result: 1 chat model may be used. {"kind":"chat","models":[{"host":"Local","hostId":"91301ec9-5e88-48f1-bf1…
+         Reply:
+           There is **1** chat model listed.
+
+=== summary
+0     1.9 s  hosts test
+0     2.3 s  run --host Local --model nvidia/nemotron-3.5-lightning:free --max-turns 6 --yes paid --tra
+0     0.5 s  run --host Local --model nvidia/nemotron-3.5-lightning:free --max-turns 6 --yes paid --tra
+0     8.1 s  run --host Local --model nvidia/nemotron-3.5-lightning:free --max-turns 6 --yes paid --tra
+0     8.2 s  run --host Local --model nvidia/nemotron-3.5-lightning:free --max-turns 6 --yes paid --tra
+0     0.0 s  history list --activity --json
+0     0.0 s  history show c3bdac90-732e-49d2-ba94-22220b53bb8f
+0     0.0 s  history show a37b3c16-929d-42a7-9210-ba5a56393578
+0     0.0 s  history show 4fc53899-e4b1-4e31-99fb-5394042b0422
+0     0.0 s  history show 820b4768-befc-4643-a049-4176881c5544
+requests to the server: 16, naming a model: 12 (['nvidia/nemotron-3.5-lightning:free']); paths [('GET', '/api/v1/models'), ('POST', '/api/v1/chat/completions')]
+processes left: []
