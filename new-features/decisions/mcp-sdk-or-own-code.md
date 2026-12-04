@@ -147,6 +147,8 @@ C16 leans to header tokens first. If OAuth is wanted later, for remote servers, 
 
 ### MC8. Where messages are parsed
 
+**Kept on 2026-12-04,** for [step 5](../development/step-5.md#decided-on-2026-12-04): the bridge relays and the daemon parses. The three seconds are met by shipping compiled files and a bridge that imports no GLib, measured in WP-130. **Proposed:** the bridge writes one line of its own first, so the daemon knows the connection is MCP; it still parses nothing.
+
 Raised by D4. `tureen mcp` is a bridge from stdio to the daemon ([process model](process-model.md)), so the server's messages can be parsed and built in one of two places:
 
 | | The bridge parses | The bridge relays, the daemon parses |

@@ -44,7 +44,7 @@ It is built early for that reason: it tests the tool layer with no interface and
 | `tureen recipe list`, `show NAME`, `run NAME\|FILE [--file\|--name] [--var NAME=VALUE]… [--explain]`, `import FILE [--dry-run]`, `export NAME [-o PATH]` | Lists, shows, runs, imports and exports recipes. `run` takes the run options, not `--no-log`, and no model options; `--json` on `list`, `show`, `import` and `run`. Added in step 4. | `recipes/list`, `recipes/get`, `recipes/check`, `recipes/import`; a run of kind `recipe` |
 | `tureen complete WHAT [PREFIX]` | Hidden, in no help: the names a shell's completion offers, for `hosts`, `collections`, `tools`, `sessions`, `settings`, and since step 4 `chat-roles`, `decision-roles`, `image-roles`, `recipes` and `variables RECIPE`. | Read calls to a daemon already running; never starts one |
 
-**Not built:** `tureen mcp` (step 5). `tureen run` and `tureen recipe` were built in step 4 (corrected on 2026-12-04). Nothing changes a host, a setting or a rule from a command: those are the window's.
+**Not built:** `tureen mcp` (step 5; cut on 2026-12-04 as [WP-130](development/step-5.md#wp-130-the-bridge-and-the-start-time), a relay that does not go through the command line's parser or its client). `tureen run` and `tureen recipe` were built in step 4 (corrected on 2026-12-04). Nothing changes a host, a setting or a rule from a command: those are the window's.
 
 The named commands are not conveniences over `tureen tools call` with the tool's schema as their options: each has options of its own, and `chat` is not a tool call at all.
 

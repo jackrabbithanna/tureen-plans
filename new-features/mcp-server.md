@@ -17,6 +17,8 @@ Two transports:
 
 ## What is offered
 
+**Decided on 2026-12-04:** all seven of Tureen's tools are offered, `view_image` and `fetch_url` with the five in the table, each with a switch in Preferences, all on to start with ([WP-135](development/step-5.md#wp-135-preferences-for-mcp-clients)).
+
 | MCP feature | Version 1 | Later |
 | --- | --- | --- |
 | Tools | the Tureen tools: `generate_text`, `decide`, `generate_image`, `search_collection`, `list_models` | `compare`, `converse`, collection management |
@@ -91,11 +93,15 @@ What this means for Tureen's server:
 
 ### Sessions, artifacts and runs
 
+**Proposed on 2026-12-04,** for [WP-133](development/step-5.md#wp-133-an-mcp-session-in-tureen): one Tureen session for each MCP connection, titled "MCP: client name", and each call a run in it; the limits and the handles belong to that session. "Each session is stored as a run" below is the older wording. Progress is made by the daemon, which speaks the protocol; the bridge reads no events (MC8). These sessions are shown in the Activity window, not the timeline of a section.
+
 Each MCP session gets its own artifact store, so a client can pass `{"ref": "text#1"}` from one call to the next. Each session is stored as a run titled "MCP: client name", so the timeline shows what outside clients did. A long call sends `notifications/progress` from the run's event stream, which is AG-UI's ([engine protocol](architecture.md#engine-protocol)): the bridge reads the same events as the timeline and cuts them down to what MCP can carry. `notifications/cancelled` cancels the request through the usual `Gio.Cancellable`.
 
 ## Transports
 
 ### stdio: `tureen mcp`
+
+**Decided on 2026-12-04:** the relay stays (MC8): the bridge passes lines and "translates" nothing; the sentence below that says it does is the older wording. Compiled files are shipped, and the first answer is timed in [WP-130](development/step-5.md#wp-130-the-bridge-and-the-start-time); if it misses three seconds the question comes back to the user.
 
 The client's configuration is the usual one:
 
@@ -113,6 +119,8 @@ The server therefore works with the window closed. The bridge never opens the da
 
 ### HTTP
 
+**Decided on 2026-12-04:** with the keyring locked or absent HTTP stays off and says why; there is no token in a file ([WP-140](development/step-5.md#wp-140-the-token-and-its-page)).
+
 Streamable HTTP on `127.0.0.1`, on a port set in Preferences (7750 unless changed; decided on 2026-11-27). It is served by the daemon, from a `Gio.SocketService` thread, so no web framework is needed. The daemon is not started at login and exits when its last client has gone, so the listener is there only while something else is attached: the window, a command, or a `tureen mcp` bridge. A client that must reach Tureen at any time should use stdio, which starts the daemon itself.
 
 A server on localhost can be reached by any web page the user visits unless it refuses them, and Newelle's MCP server is the warning: no token by default, any origin accepted, and its command tool behind it. The rules here, which are also the SDK's defaults for a local server:
@@ -124,6 +132,8 @@ A server on localhost can be reached by any web page the user visits unless it r
 - Request bodies are limited in size (the SDK uses 4 MiB).
 
 ## Policy for outside clients
+
+**Decided on 2026-12-04,** for [step 5](development/step-5.md#decided-on-2026-12-04). This settles the readings this page had gathered. A call that would ask is put to the client's own user by elicitation where the client supports it, for any class of call, a paid one included; the yes covers one call and makes no rule. A client that cannot ask gets Tureen's card in the Activity window, with a notification and the five-minute wait; "always" there makes a rule for MCP clients only. A client that can ask and says no is refused (my reading, not asked). In the table below, "Approval: Paid calls" is the per-class `approval.*` values of the `mcp` profile, and "Remember approval" is not built (the setting was removed in step 4).
 
 The server uses the `mcp` profile of the shared [policy](architecture.md#policy).
 
@@ -141,6 +151,8 @@ The server uses the `mcp` profile of the shared [policy](architecture.md#policy)
 | Parallel tool calls | 2 |
 
 ## Phases
+
+**Cut on 2026-12-04:** phases 1 to 3 are [step 5's packages](development/step-5.md), WP-130 to WP-143. The MCP inspector of phase 1 is not used: it needs installing; a scripted client and `mcp-types` stand in, and a real client is tried once at the end.
 
 1. **Core and stdio:** `src/mcp/jsonrpc.py`, `server.py`, the `tureen mcp` command, the `mcp` profile with its empty allowed-models list. The `initialize` form (2025-11-25) first, since most clients send only that ([E3](#which-form-clients-send-e3)), then 2026-07-28. Tested with a scripted client in the unit tests and with the MCP inspector.
 2. **HTTP:** the listener in the daemon, token and origin check, and the Preferences page (on or off, port, token, allowed models). From here the server is tested with the protocol's [conformance suite](decisions/mcp-sdk-or-own-code.md#mc5-knowing-our-own-code-is-right) in CI, at both revisions, including its `Host` and `Origin` check (C56, decided on 2026-11-27). The suite does not test over stdio.

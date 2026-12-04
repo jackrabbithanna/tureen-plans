@@ -130,6 +130,8 @@ Codes for Tureen's own calls are outside the range JSON-RPC and A2A reserve, and
 
 ### Who may connect
 
+**Decided on 2026-12-04,** for [step 5](development/step-5.md#wp-131-the-door): the handshake stops taking `kind: 'mcp'`. A connection is MCP because of the door it came through, and then speaks MCP only. What stands behind `window` and `command` is unchanged: the socket's mode, the user id and the mark; a program under the user's login that says it is a window is trusted.
+
 The socket is in a folder only the user can enter, and is mode 600. The protocol defines no credential: AG-UI leaves authentication to the binding and names "ambient process identity" as one answer, and that is this binding's answer. It is not enough to tell a frontend from a command the agent started, and `clientInfo.kind` does not do it either, being only a claim.
 
 Decided on 2026-11-27 ([C38](decisions/process-model.md#c38-telling-a-frontend-from-a-command-the-agent-started)), and measured the same day ([D14](experiments/d14/results.md)): **the daemon marks a connection itself.** When a client connects, the daemon asks the kernel which process it is, and checks whether that process descends from the daemon: from a tool call, or from an outside MCP server it started. The daemon adopts its orphans, so a double fork does not shed descent. A connection so marked is **read-only** for its whole life, whatever its `initialize` said:
@@ -654,6 +656,8 @@ The same mechanism, with `TASK_STATE_INPUT_REQUIRED`:
 
 ### Nobody to ask
 
+**Decided on 2026-12-04:** the `mcp` profile gets somebody to ask. A client that supports elicitation is asked through the protocol ([WP-137](development/step-5.md#wp-137-elicitation)); one that does not is asked on Tureen's card when a window is attached or a notification can be sent ([WP-136](development/step-5.md#wp-136-tureens-card-for-an-outside-call)); otherwise the call is refused at once, as built.
+
 An approval with nobody able to answer is not left open for ever. When `expiresAt` passes, the daemon treats each open interrupt as abandoned, writes a refusal as the result of each call, and carries on or ends the run as the policy says. What happens when no frontend is attached at all is in [Process model](decisions/process-model.md#pm7-the-daemons-life).
 
 As built, whether a run has anybody to ask is fixed by its profile when it starts (`executor.APPROVERS`): the `tab` and `agent` profiles have, `mcp` has not, and `cli` has only when its request says `canAnswer`. Where nobody can be asked the call is not left waiting: the policy refuses it at once with the code `nobody`.
@@ -990,6 +994,20 @@ What [step 4's packages](development/step-4.md) add. **Tureen. Proposed,** mine;
 | A `recipe` request | Names a stored recipe or carries a checked document, with the variables' values; a file variable is sent as bytes. | WP-114 |
 
 **As built in step 4 (2026-12-04),** row by row ([as built](#as-built-in-step-4-2026-12-04-the-agents-run)): the profile, built, but given to any sender of profile `tab` (a window, and the `notification` and `search` kinds), not a window alone; turns, built, a retry and a nudge each a turn; a stuck run, built, `stuck` naming one of four rules; `tools/list` with `contextId`, built, with `preset` too; a role with no binding, built (`remember` `run` or `session`), not for `orchestrator` itself; the role and allowed-model calls, built with those classes, a profile's set Window and a session's Write; the summary, built as corrected; who may answer, built, refusal `notYours`; `askWindow`, built; the daemon's life, built, with a question closed at once when nobody can be told; the recipe calls and the `recipe` request, built ([WP-113](#as-built-on-2026-12-04-wp-113-recipes), [WP-114](#as-built-on-2026-12-04-wp-114-a-recipes-run)), a file variable sent as a part of the message (`attachment#k`).
+
+#### Proposed on 2026-12-04, for step 5
+
+What [step 5's packages](development/step-5.md) add to the engine's side. **Tureen. Proposed,** mine; the behaviour each serves was decided by the user that day.
+
+| What | Proposed | Package |
+| --- | --- | --- |
+| The bridge's first line | One line that says the connection is MCP; the engine's handshake is then not read. | WP-130 |
+| `kind: 'mcp'` in `initialize` | Refused. | WP-131 |
+| A marked MCP connection | May `initialize` and list tools; every call is refused. | WP-131 |
+| A session's settings | Taken from a window for any session, from a command for a session of origin `cli`. Decided. | WP-131 |
+| An MCP session | One Tureen session of origin `mcp` for each connection; calls run one after another. | WP-133 |
+| `sessions/update`, origin | `mcp` to `window`, as `cli` to `window`. | WP-138 |
+| `activity.keep_days` | Read for both origins. | WP-138 |
 
 #### What is not a plain call
 

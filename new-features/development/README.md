@@ -10,6 +10,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 2](step-2.md) | Step 2's packages, each in detail, and what was decided for them on 2026-11-30 |
 | [Step 3](step-3.md) | Step 3's packages, each in detail, and what was decided for them on 2026-12-01 |
 | [Step 4](step-4.md) | Step 4's packages, each in detail, and what was decided for them on 2026-12-02 |
+| [Step 5](step-5.md) | Step 5's packages, each in detail, and what was decided for them on 2026-12-04 |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
 | [Lead prompt](lead-prompt.md) | The prompt for the session that runs a package with subagents |
@@ -296,16 +297,41 @@ Cut into packages on 2026-12-02. Each package's detail is on [the step's own pag
 
 WP-101 and WP-102 need only WP-100. WP-105, WP-106 and WP-107 need WP-104 and not each other. WP-109 and WP-111 need WP-108. WP-113 needs only WP-102. WP-116 needs WP-114 and WP-111. No package loads a real model before WP-118.
 
+## Step 5: the MCP server
+
+Cut into packages on 2026-12-04. Each package's detail is on [the step's own page](step-5.md), with the [eight decisions](step-5.md#decided-on-2026-12-04) made for it. The cutting and the order are my proposal.
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-130](step-5.md#wp-130-the-bridge-and-the-start-time) | The bridge `tureen mcp`, compiled files, and the first answer timed. | Timed cold and warm, native and in the sandbox; under 3 s or the lead stops. | M |
+| [WP-131](step-5.md#wp-131-the-door) | The door: the daemon names an MCP connection; who may change a session's settings. | An MCP connection can make no engine call. | M |
+| [WP-132](step-5.md#wp-132-the-protocol-first-form) | The protocol, first form (2025-11-25): `src/mcp/`, list, call, results, cancel, progress. | Every message validates; each of the seven endings has its answer. | L |
+| [WP-133](step-5.md#wp-133-an-mcp-session-in-tureen) | An MCP session in Tureen: limits, handles, images. | The 50-call limit; a handle used in the next call. | M |
+| [WP-134](step-5.md#wp-134-the-second-form) | The second form (2026-07-28). | The same exchanges pass in this form. | M |
+| | **Stop and look** | | |
+| [WP-135](step-5.md#wp-135-preferences-for-mcp-clients) | Preferences for MCP clients: a switch for each tool, models, asking, limits, rules. | A tool switched off is not listed and not callable. | M |
+| [WP-136](step-5.md#wp-136-tureens-card-for-an-outside-call) | Tureen's card for an outside call. | Each answer, expiry, nobody to tell. | M |
+| [WP-137](step-5.md#wp-137-elicitation) | Elicitation: the client's own user is asked. | Each answer in both forms; a client without it reaches the card. | L |
+| [WP-138](step-5.md#wp-138-outside-clients-in-the-record) | Outside clients in the record: the Activity window and `tureen history`. | `mcp` sessions listed, kept and swept. | M |
+| | **Stop and look** | | |
+| [WP-139](step-5.md#wp-139-http-in-the-daemon) | HTTP in the daemon, on loopback. | Each check refuses; the exchanges pass over HTTP. | L |
+| [WP-140](step-5.md#wp-140-the-token-and-its-page) | The token and its page. | No token, no listener; a locked keyring leaves HTTP off. | M |
+| [WP-141](step-5.md#wp-141-the-conformance-suite-in-ci) | The conformance suite in CI. | The job is written; each expected failure explained. | M |
+| [WP-142](step-5.md#wp-142-documentation) | Documentation. | A test runs the page's configuration. | S |
+| [WP-143](step-5.md#wp-143-closing-step-5) | Closing step 5: a real client, with the user's go-ahead. | The trial and the pages are written. | S |
+
+WP-131 needs only WP-130. WP-133 and WP-134 need WP-132 and not each other. WP-135, WP-136 and WP-138 need WP-133. WP-137 needs WP-136 and WP-134. WP-139 needs WP-134. No package starts a real MCP client before WP-143.
+
 ## Steps 2 to 8, in outline
 
-Steps 2 and 3 are cut into packages, [above](#step-2-tools-policy-and-the-chats-loop). Steps 4 to 8 are not yet. **On 2026-12-02 step 4 was cut too;** steps 5 to 8 are not yet.
+Steps 2 and 3 are cut into packages, [above](#step-2-tools-policy-and-the-chats-loop). Steps 4 to 8 are not yet. **On 2026-12-02 step 4 was cut too;** steps 5 to 8 are not yet. **On 2026-12-04 step 5 was cut;** steps 6 to 8 are not yet.
 
 | Step | What | Plan | Needs deciding first |
 | --- | --- | --- | --- |
 | 2 | Tool types, the registry, policy, the Tureen tools, and (decided on 2026-11-30) the chat's own loop | [Conductor phase 1](../conductor.md#phases), without the agent loop; [step 2's page](step-2.md) | Nothing |
 | 3 | Direct commands, and (decided on 2026-12-01) `history`, `collections`, `settings` and `rules` commands, the activity record, completion and the documentation | [Command line](../tureen-cli.md#phases), all phases but `run` and `recipe`; [step 3's page](step-3.md) | ~~D11's cases with no session, if commands are to work there.~~ Decided on 2026-12-01: a command looks for `/run/user/<uid>` and otherwise fails clearly. |
 | 4 | The agent loop, the Agents section, approvals (the large card and the notification; the policy, the rules and the chat's card are step 2), notifications | [Conductor](../conductor.md#phases), [GNOME phase 1](../gnome-desktop-integration.md#phases) | Nothing **Decided on 2026-12-02:** recipes, `tureen run` and `tureen recipe`, the Activity window and all of GNOME phase 1 are in this step; see [step 4's page](step-4.md). |
-| 5 | The MCP server | [MCP server](../mcp-server.md#phases) | Nothing |
+| 5 | The MCP server | [MCP server](../mcp-server.md#phases) | Nothing **Decided on 2026-12-04:** all three of its phases; see [step 5's page](step-5.md). |
 | 6 | The MCP client | [MCP client](../mcp-client.md#phases) | Nothing |
 | 7 | OS tools: files and shell | [OS agent](../os-agent-computer-tools-use.md#phases) | ~~C31, C33, and Landlock with the network on.~~ [Decided on 2026-11-28](../decisions/containment-and-flatpak.md#decided-on-2026-11-28-after-d15). Before it is built: a measurement of what hiding `/var/snap` breaks, of a real pnpm tree under merged binds, and of the git tool's second profile through `flatpak-spawn --host`. |
 | 8 | The search provider, D-Bus actions, quick ask | [GNOME phases 2 and 3](../gnome-desktop-integration.md#phases) | Nothing |
@@ -343,8 +369,12 @@ Eight questions on step 3 were asked and answered: how much the step holds, what
 
 Twelve questions on step 4 were asked and answered: how the step is cut, the presets, what the loop has, a command with no terminal, where recipes live, which forms of recipe, how much of GNOME phase 1, where the activity list is shown, a run that waits with nobody attached, the loop's model, `tureen run`'s record, and who may answer a waiting run. They are in [a table on step 4's page](step-4.md#decided-on-2026-12-02).
 
+## Decided on 2026-12-04
+
+Eight questions on step 5 were asked and answered: how much the step holds, a call that needs approval, what a client's user may answer, the first answer in three seconds, proving a window, which tools are offered, HTTP with no keyring, and who may change a session's settings. They are in [a table on step 5's page](step-5.md#decided-on-2026-12-04).
+
 ## Still open in this plan
 
-1. The packages themselves, their order and their "done" tests have not been gone through one by one. Steps 2 to 8 are not yet cut into packages; that follows the review of [Tureen's own calls](../engine-protocol.md#tureens-own-calls), written on 2026-11-28. **On 2026-11-30 step 2 was cut** ([its page](step-2.md)); its packages have not been gone through one by one either, and what it leaves open is [listed there](step-2.md#left-open). Steps 3 to 8 are still outlines. **On 2026-12-01 step 3 was cut** ([its page](step-3.md)), with what it leaves open [listed there](step-3.md#left-open). Steps 4 to 8 are still outlines. **On 2026-12-02 step 4 was cut** ([its page](step-4.md)), with what it leaves open [listed there](step-4.md#left-open). Steps 5 to 8 are still outlines.
+1. The packages themselves, their order and their "done" tests have not been gone through one by one. Steps 2 to 8 are not yet cut into packages; that follows the review of [Tureen's own calls](../engine-protocol.md#tureens-own-calls), written on 2026-11-28. **On 2026-11-30 step 2 was cut** ([its page](step-2.md)); its packages have not been gone through one by one either, and what it leaves open is [listed there](step-2.md#left-open). Steps 3 to 8 are still outlines. **On 2026-12-01 step 3 was cut** ([its page](step-3.md)), with what it leaves open [listed there](step-3.md#left-open). Steps 4 to 8 are still outlines. **On 2026-12-02 step 4 was cut** ([its page](step-4.md)), with what it leaves open [listed there](step-4.md#left-open). Steps 5 to 8 are still outlines. **On 2026-12-04 step 5 was cut** ([its page](step-5.md)), with what it leaves open [listed there](step-5.md#left-open). Steps 6 to 8 are still outlines.
 2. The wording of the README's statement on how the code was written. Decided on 2026-11-28: the lead drafts it after the user has read Flathub's policy, the user edits it, and it is committed as a small package of its own.
 3. The stop after WP-30, and the calls of WP-53 to WP-55 being written at the start of each package, are my choices and were not asked.

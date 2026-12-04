@@ -47,6 +47,7 @@ Then mark WP-NN in docs/new-features/development/README.md as done, with the dat
 
 ## Notes on using it
 
+- **A package of step 5** (WP-130 to WP-143) has its detail on [step 5's page](step-5.md), read the same way. A package that writes protocol reads the specification's own text for the revision it builds; it installs nothing on the host and starts no real MCP client before WP-143 (added on 2026-12-04).
 - **A package of step 4** (WP-100 to WP-118) has its detail on [step 4's page](step-4.md), read the same way. Its packages use a scripted host; none loads a real model before WP-118, and that one only when the user says which (added on 2026-12-02).
 - **A package of step 3** (WP-80 to WP-92) has its detail on [step 3's page](step-3.md), read the same way (added on 2026-12-01).
 - **A package of step 2** (WP-60 to WP-73) has its detail on [step 2's page](step-2.md), not in the README's table. The lead reads its section there, and the decisions at the head of that page, as part of point 1 (added on 2026-11-30).

@@ -150,6 +150,8 @@ The first analysis asked whether a caller of `RequestApproval` could be trusted,
 
 ### PM8. The approval channel
 
+**Decided on 2026-12-04,** for [step 5](../development/step-5.md#wp-131-the-door): a client is not proved to be the window. An outside client arrives only through `tureen mcp` or HTTP, and the daemon gives those connections the `mcp` profile itself; they have no engine call and cannot answer a run. Other programs under the user's login are trusted. A bridge that Tureen's agent started is marked and may list tools and call none.
+
 Unchanged by the decision, and now certain to matter: the daemon's socket is the approval channel, and it must be out of reach of the commands the agent runs.
 
 D2 measured the contained case: with `/run` hidden, a socket under the runtime folder can't be reached from inside the sandbox. D3 measured the Flatpak's inner sandbox: no bus, no runtime folder and none of Tureen's data folder are visible in it, with no extra argument. A command run directly in the app's own sandbox reaches all three, so that is never done. D8 measured the Flatpak with host access: in the host's bubblewrap with D2's profile the bus, the runtime folder and `org.freedesktop.Flatpak` are out of reach, as natively. D9 measured Landlock on its own: it does **not** keep the bus out, so a socket in the runtime folder is in reach of a Landlocked command, which counts as uncontained here. D10 adds that the Flatpak's socket folder is visible on the host at the same path, so an uncontained host command reaches the Flatpak's daemon too.

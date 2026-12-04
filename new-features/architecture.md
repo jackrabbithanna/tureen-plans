@@ -158,6 +158,8 @@ What this does not cover: the same model on two servers, llama.cpp and vLLM, fil
 
 ### Policy
 
+**Decided on 2026-12-04,** for [step 5](development/step-5.md#decided-on-2026-12-04): an outside client's call that would ask is put to the client's own user by elicitation where the client supports it, and otherwise to Tureen's card. An outside client is told by the door it came through (`tureen mcp` or HTTP), not by what it says. "Every attached frontend is asked" below is older than step 4's rule that a window or the starter answers.
+
 Conductor's guardrails become the policy for every consumer. Two things are added to what [Conductor](conductor.md#guardrails) describes:
 
 - **Risk class.** Conductor sorts calls into `local` and `paid`. Tools that touch the computer or an outside server need more: `read`, `write`, `execute`, `network`. Each tool states its class for a given call, and approval settings are per class.
@@ -526,7 +528,7 @@ Each plan has its own phases. This is the order across plans. How steps 1 and 1b
 | 2 | Tool types, registry, policy, the Tureen tools; and (decided on 2026-11-30) the chat's own tool loop, its card, and the policy's page in Preferences. The agent loop is step 4. | Conductor phase 1, without the agent loop; [the packages](development/step-2.md) |
 | 3 | Direct commands: `chat`, `decide`, `image`, `search`, `models`, `tools call`; and (decided on 2026-12-01) `hosts`, `history`, `collections`, `settings`, `rules`, the activity record and completion | Command line, all phases but `run` and `recipe`; [the packages](development/step-3.md) |
 | 4 | Agent loop, Conductor tab, run storage, approval and finished notifications **Decided on 2026-12-02:** the tab is in the Agents section; recipes, `tureen run`, `tureen recipe` and the Activity window are in this step. | Conductor phases 2 and 3; GNOME phase 1; [the packages](development/step-4.md) |
-| 5 | MCP server: stdio through `tureen mcp`, then HTTP in the daemon | MCP server |
+| 5 | MCP server: stdio through `tureen mcp`, then HTTP in the daemon | MCP server **Cut on 2026-12-04:** [the packages](development/step-5.md). |
 | 6 | MCP client | MCP client |
 | 7 | OS tools: files and shell | OS agent phase 1 |
 | 8 | Search provider, application actions over D-Bus, quick ask | GNOME phases 2 and 3 |
