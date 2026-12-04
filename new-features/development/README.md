@@ -303,13 +303,13 @@ Cut into packages on 2026-12-04. Each package's detail is on [the step's own pag
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-130](step-5.md#wp-130-the-bridge-and-the-start-time) | The bridge `tureen mcp`, compiled files, and the first answer timed. | Timed cold and warm, native and in the sandbox; under 3 s or the lead stops. | M |
-| [WP-131](step-5.md#wp-131-the-door) | The door: the daemon names an MCP connection; who may change a session's settings. | An MCP connection can make no engine call. | M |
-| [WP-132](step-5.md#wp-132-the-protocol-first-form) | The protocol, first form (2025-11-25): `src/mcp/`, list, call, results, cancel, progress. | Every message validates; each of the seven endings has its answer. | L |
-| [WP-133](step-5.md#wp-133-an-mcp-session-in-tureen) | An MCP session in Tureen: limits, handles, images. | The 50-call limit; a handle used in the next call. | M |
-| [WP-134](step-5.md#wp-134-the-second-form) | The second form (2026-07-28). | The same exchanges pass in this form. | M |
+| [WP-130](step-5.md#wp-130-the-bridge-and-the-start-time) | The bridge `tureen mcp`, compiled files, and the first answer timed. | Timed cold and warm, native and in the sandbox; under 3 s or the lead stops. **Done on 2026-12-04** (`d27298a`). | M |
+| [WP-131](step-5.md#wp-131-the-door) | The door: the daemon names an MCP connection; who may change a session's settings. | An MCP connection can make no engine call. **Done on 2026-12-04** (`e541990`). | M |
+| [WP-132](step-5.md#wp-132-the-protocol-first-form) | The protocol, first form (2025-11-25): `src/mcp/`, list, call, results, cancel, progress. | Every message validates; each of the seven endings has its answer. **Done on 2026-12-04** (`b8fdc42`). | L |
+| [WP-133](step-5.md#wp-133-an-mcp-session-in-tureen) | An MCP session in Tureen: limits, handles, images. | The 50-call limit; a handle used in the next call. **Done on 2026-12-04** (`9ceb5f4`). | M |
+| [WP-134](step-5.md#wp-134-the-second-form) | The second form (2026-07-28). | The same exchanges pass in this form. **Done on 2026-12-04** (`3dce98d`); its session is by client name, the user's decision of that day. | M |
 | | **Stop and look** | | |
-| [WP-135](step-5.md#wp-135-preferences-for-mcp-clients) | Preferences for MCP clients: a switch for each tool, models, asking, limits, rules. | A tool switched off is not listed and not callable. | M |
+| [WP-135](step-5.md#wp-135-preferences-for-mcp-clients) | Preferences for MCP clients: a switch for each tool, models, asking, limits, rules. | A tool switched off is not listed and not callable. **Done on 2026-12-04** (`4dc4053`). | M |
 | [WP-136](step-5.md#wp-136-tureens-card-for-an-outside-call) | Tureen's card for an outside call. | Each answer, expiry, nobody to tell. | M |
 | [WP-137](step-5.md#wp-137-elicitation) | Elicitation: the client's own user is asked. | Each answer in both forms; a client without it reaches the card. | L |
 | [WP-138](step-5.md#wp-138-outside-clients-in-the-record) | Outside clients in the record: the Activity window and `tureen history`. | `mcp` sessions listed, kept and swept. | M |

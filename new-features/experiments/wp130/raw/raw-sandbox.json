@@ -1,0 +1,171 @@
+{
+ "mode": "sandbox",
+ "python": "3.14.9 (main, Nov 10 2011, 15:00:00) [GCC 16.2.0]",
+ "executable": "/usr/bin/python3",
+ "machine": {
+  "system": "Linux",
+  "node": "jackrabbithanna",
+  "release": "7.0.0-1024-raspi",
+  "version": "#24-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 17:46:38 UTC 2026",
+  "machine": "aarch64",
+  "processor": ""
+ },
+ "cpus": 4,
+ "FLATPAK_ID": "io.github.jackrabbithanna.Gnollama",
+ "install_s": 2.0,
+ "installed": {
+  "pyc": 208,
+  "py": 208,
+  "flags": [
+   3
+  ]
+ },
+ "source_pyc_before": {
+  "count": 207,
+  "newest": 1796398994.4721787
+ },
+ "source_pyc_after": {
+  "count": 207,
+  "newest": 1796398994.4721787
+ },
+ "runs": [
+  {
+   "tree": "with",
+   "case": "cold",
+   "times": [
+    734.4,
+    729.5,
+    725.2,
+    782.8,
+    726.8,
+    726.6,
+    726.4,
+    728.8,
+    728.9,
+    727.6
+   ],
+   "exits": [
+    764.5,
+    759.1,
+    754.8,
+    816.7,
+    756.3,
+    756.4,
+    756.4,
+    758.2,
+    759.8,
+    757.6
+   ],
+   "first_after_install_ms": 975.5,
+   "left": [],
+   "median": 728.2,
+   "min": 725.2,
+   "max": 782.8
+  },
+  {
+   "tree": "with",
+   "case": "warm",
+   "times": [
+    139.7,
+    122.0,
+    118.6,
+    118.8,
+    118.4,
+    117.3,
+    119.8,
+    127.3,
+    117.2,
+    117.1
+   ],
+   "exits": [
+    168.8,
+    151.2,
+    148.2,
+    147.8,
+    147.5,
+    146.7,
+    149.6,
+    160.5,
+    147.5,
+    146.2
+   ],
+   "daemon_serving_s": 0.725,
+   "first_after_install_ms": 131.6,
+   "one_daemon": true,
+   "daemon_exit": 0,
+   "left": [],
+   "median": 118.69999999999999,
+   "min": 117.1,
+   "max": 139.7
+  },
+  {
+   "tree": "without",
+   "case": "cold",
+   "times": [
+    1487.2,
+    1399.0,
+    1449.0,
+    1445.9,
+    1494.6,
+    1400.7,
+    1449.8,
+    1397.6,
+    1395.5,
+    1394.2
+   ],
+   "exits": [
+    1518.5,
+    1431.3,
+    1479.2,
+    1477.0,
+    1524.9,
+    1430.8,
+    1480.6,
+    1429.0,
+    1426.4,
+    1425.6
+   ],
+   "first_after_install_ms": 1498.9,
+   "left": [],
+   "median": 1423.3000000000002,
+   "min": 1394.2,
+   "max": 1494.6
+  },
+  {
+   "tree": "without",
+   "case": "warm",
+   "times": [
+    193.2,
+    188.9,
+    191.3,
+    190.4,
+    201.1,
+    185.0,
+    186.2,
+    185.0,
+    191.7,
+    185.6
+   ],
+   "exits": [
+    228.4,
+    220.2,
+    222.1,
+    220.7,
+    234.6,
+    214.8,
+    215.9,
+    215.1,
+    221.2,
+    216.4
+   ],
+   "daemon_serving_s": 1.51,
+   "first_after_install_ms": 191.0,
+   "one_daemon": true,
+   "daemon_exit": 0,
+   "left": [],
+   "median": 189.65,
+   "min": 185.0,
+   "max": 201.1
+  }
+ ]
+}

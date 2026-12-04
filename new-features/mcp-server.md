@@ -34,20 +34,21 @@ Not offered, and not planned:
 
 ## Protocol
 
-MCP is JSON-RPC 2.0, and it now comes in two forms that a server has to answer side by side (from a reading of the official SDK, version 2.3; see [Reference projects](references.md)):
+MCP is JSON-RPC 2.0, and it now comes in two forms that a server has to answer side by side (from a reading of the official SDK, version 2.3; see [Reference projects](references.md)). **Corrected on 2026-12-04** from the 2026-07-28 specification itself and its schema, for [WP-134](development/step-5.md#wp-134-the-second-form); the earlier table said cancelling was by closing the request, progress was server to client only, and had no codes or caching hints:
 
 | | Revisions 2024-11-05 to 2025-11-25 | Revision 2026-07-28 |
 | --- | --- | --- |
-| Opening | `initialize`, then `notifications/initialized` | none; an optional `server/discover` |
-| Version and capabilities | agreed once, in the handshake | stated in every request's `_meta`, and in HTTP headers |
-| Session | `Mcp-Session-Id` over HTTP | none |
-| Methods for tools | `tools/list`, `tools/call`, `ping` | `tools/list`, `tools/call`; no `ping` |
-| Results | `content`, `structuredContent`, `isError` | the same, plus a required `resultType`; list results carry cache hints |
-| Cancelling | `notifications/cancelled` | over HTTP, the client closes the request |
-| Progress | `notifications/progress` | the same, server to client only |
-| Asking the client's user | the server sends `elicitation/create` | the server returns "input required" and the client calls again with the answer |
+| Opening | `initialize`, then `notifications/initialized` | none. `server/discover` is a method every server must have; a client may call it first (a dual-era client on stdio does, as its probe) |
+| Version and capabilities | agreed once, in the handshake | in every request's `_meta`: `io.modelcontextprotocol/protocolVersion` and `…/clientCapabilities` required (else -32602), `…/clientInfo` optional; a version not served is -32022 with `data: {supported, requested}`; over HTTP also in headers |
+| Session | the stdio process, or `Mcp-Session-Id` over HTTP | none: a server must not rely on earlier requests on the connection, and a stdio process is not a session |
+| Methods for tools | `tools/list`, `tools/call`, `ping` | `server/discover`, `tools/list`, `tools/call`; no `ping`, no `logging/setLevel`. `tools/list` must not vary by connection |
+| Results | `content`, `structuredContent`, `isError` | the same, and every result has `resultType` (`"complete"`), and should name the server in `_meta["io.modelcontextprotocol/serverInfo"]`. `server/discover`, `tools/list`, `resources/read`, `resources/list` and `resources/templates/list` must carry `ttlMs` and `cacheScope` |
+| Errors | resource not found -32002 | resource not found -32602; -32002 must not be sent. -32020 to -32099 are the specification's (-32020 header mismatch, -32021 a client capability missing, -32022 a version not served); new codes outside -32768 to -32000 |
+| Cancelling | `notifications/cancelled` | over stdio the same; over HTTP, the client closes the request's stream |
+| Progress | `notifications/progress`, for a request's `_meta.progressToken` | the same |
+| Asking the client's user | the server sends `elicitation/create` | the server must send no request over stdio: it returns `resultType: "input_required"` and the client calls again with the answer |
 
-The server decides which form a client is using from its first message (over HTTP, from the `MCP-Protocol-Version` header). The code lives in `src/mcp/`: `jsonrpc.py` is shared with the client, `server.py` maps the methods of both forms onto the registry.
+The server tells the form of each request by its shape (over HTTP, also from the `MCP-Protocol-Version` header): a request whose `_meta` carries the second form's fields, and `server/discover`, is the second form's; `initialize` and a request without them is the first form's. Both may come on one connection, as the specification lets a dual-era server do. **Corrected on 2026-12-04:** this said "from its first message". The code lives in `src/mcp/`: `jsonrpc.py` is shared with the client, `server.py` maps the methods of both forms onto the registry. In the second form a client's calls are kept in one session for each client name ([WP-134](development/step-5.md#wp-134-the-second-form)).
 
 Details that apply to both: a tool's failure is a result with `isError`, so the calling model can read it, and only an unknown tool or bad arguments are protocol errors; when a tool declares an `outputSchema` its `structuredContent` must match it; tool names are 1 to 128 characters of letters, digits, `.`, `_` and `-`.
 
@@ -89,7 +90,7 @@ What this means for Tureen's server:
 - **2026-07-28 is second, and still needed.** The two clients that probe fall back cleanly, but more will follow. The SDKs already have the code, and need only to change a default.
 - **The bridge must answer the probe at once.** A stdio server that ignores `server/discover`, or dies on it, costs a client its probe timeout before it falls back. Claude Code then pins that server to the old handshake for 7 days. Tureen answers both forms, so this only matters if the daemon is slow to start. The probe's wait was measured on 2026-11-27 ([E11](experiments/e11/results.md)). Claude Code waits 3.0 s from starting the server, then sends `initialize` on the same pipe and keeps to it for 7 days. goose waits 10 s and remembers nothing. A server that refuses the probe with an error loses nothing. **So a cold start of `tureen mcp`, the daemon included, should answer within 3 s** on the slowest machine (D5). Later than that, it still works, through `initialize`.
 - **The waits are long beside D4's figures.** The shortest limit found for a whole connection is 30 s, from Claude Code and Codex. Even with a daemon to start, `tureen mcp` answers well inside it. The tighter limit is Claude Code's 3 s for the probe, above.
-- **Claude Code 2.1.302 fixed** "MCP servers showing no tools … when the server negotiates protocol version 2026-07-28 but omits `resultType`, `ttlMs` or `cacheScope`". That is the slip D4's stand-in made, now seen in real servers. The conformance suite's `caching` scenario (C56) and the `mcp_types` tests check for it.
+- **Claude Code 2.1.302 fixed** "MCP servers showing no tools … when the server negotiates protocol version 2026-07-28 but omits `resultType`, `ttlMs` or `cacheScope`". That is the slip D4's stand-in made, now seen in real servers. The conformance suite's `caching` scenario (C56) and the `mcp_types` tests check for it. **Since 2026-12-04 (WP-134)** Tureen's tests check it against the specification's own 2026-07-28 schema, not `mcp_types`, and the scripted client checks each of those fields on every second-form result.
 
 ### Sessions, artifacts and runs
 

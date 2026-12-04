@@ -1,0 +1,257 @@
+{
+ "mode": "sandbox",
+ "python": "3.14.9 (main, Nov 10 2011, 15:00:00) [GCC 16.2.0]",
+ "executable": "/usr/bin/python3",
+ "machine": {
+  "system": "Linux",
+  "node": "jackrabbithanna",
+  "release": "7.0.0-1024-raspi",
+  "version": "#24-Ubuntu SMP PREEMPT_DYNAMIC Tue Nov 10 17:46:38 UTC 2026",
+  "machine": "aarch64",
+  "processor": ""
+ },
+ "cpus": 4,
+ "FLATPAK_ID": "io.github.jackrabbithanna.Gnollama",
+ "install_s": 2.0,
+ "installed": {
+  "pyc": 211,
+  "py": 211,
+  "flags": [
+   3
+  ]
+ },
+ "source_pyc_before": {
+  "count": 210,
+  "newest": 1796404105.2506733
+ },
+ "source_pyc_after": {
+  "count": 210,
+  "newest": 1796404105.2506733
+ },
+ "runs": [
+  {
+   "case": "cold",
+   "form": "first",
+   "times": [
+    725.4,
+    729.0,
+    728.9,
+    777.8,
+    778.1,
+    780.0,
+    727.3,
+    775.8,
+    727.9,
+    727.7
+   ],
+   "exits": [
+    756.3,
+    758.9,
+    759.0,
+    808.6,
+    807.9,
+    810.1,
+    757.4,
+    805.3,
+    757.6,
+    757.7
+   ],
+   "first_after_install_ms": 823.4,
+   "answer": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": "2025-11-25",
+     "capabilities": {
+      "tools": {
+       "listChanged": false
+      },
+      "resources": {}
+     },
+     "serverInfo": {
+      "name": "tureen",
+      "title": "Tureen",
+      "version": "0.135-test"
+     }
+    }
+   },
+   "left": [],
+   "median": 728.95,
+   "min": 725.4,
+   "max": 780.0
+  },
+  {
+   "case": "cold",
+   "form": "second",
+   "times": [
+    726.0,
+    724.1,
+    727.3,
+    729.3,
+    728.4,
+    729.2,
+    729.2,
+    730.4,
+    727.6,
+    734.3
+   ],
+   "exits": [
+    755.5,
+    754.8,
+    757.3,
+    761.0,
+    758.8,
+    759.8,
+    759.9,
+    760.7,
+    757.6,
+    767.7
+   ],
+   "first_after_install_ms": 824.6,
+   "answer": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "supportedVersions": [
+      "2026-07-28"
+     ],
+     "capabilities": {
+      "tools": {
+       "listChanged": false
+      },
+      "resources": {}
+     },
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tureen",
+       "title": "Tureen",
+       "version": "0.135-test"
+      }
+     },
+     "ttlMs": 3600000,
+     "cacheScope": "public"
+    }
+   },
+   "left": [],
+   "median": 728.8,
+   "min": 724.1,
+   "max": 734.3
+  },
+  {
+   "case": "warm",
+   "form": "first",
+   "times": [
+    120.8,
+    123.4,
+    120.7,
+    120.8,
+    121.7,
+    122.0,
+    121.7,
+    122.0,
+    121.4,
+    123.9
+   ],
+   "exits": [
+    150.1,
+    153.1,
+    150.6,
+    150.3,
+    151.7,
+    152.0,
+    151.2,
+    152.4,
+    151.3,
+    153.6
+   ],
+   "daemon_serving_s": 0.705,
+   "first_after_install_ms": 124.6,
+   "answer": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "protocolVersion": "2025-11-25",
+     "capabilities": {
+      "tools": {
+       "listChanged": false
+      },
+      "resources": {}
+     },
+     "serverInfo": {
+      "name": "tureen",
+      "title": "Tureen",
+      "version": "0.135-test"
+     }
+    }
+   },
+   "one_daemon": true,
+   "daemon_exit": 0,
+   "left": [],
+   "median": 121.7,
+   "min": 120.7,
+   "max": 123.9
+  },
+  {
+   "case": "warm",
+   "form": "second",
+   "times": [
+    122.0,
+    121.2,
+    117.6,
+    119.1,
+    118.3,
+    126.9,
+    117.9,
+    119.7,
+    117.9,
+    121.0
+   ],
+   "exits": [
+    151.5,
+    150.1,
+    147.0,
+    148.4,
+    147.9,
+    157.5,
+    147.4,
+    149.4,
+    147.4,
+    150.7
+   ],
+   "daemon_serving_s": 0.685,
+   "first_after_install_ms": 120.7,
+   "answer": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+     "supportedVersions": [
+      "2026-07-28"
+     ],
+     "capabilities": {
+      "tools": {
+       "listChanged": false
+      },
+      "resources": {}
+     },
+     "resultType": "complete",
+     "_meta": {
+      "io.modelcontextprotocol/serverInfo": {
+       "name": "tureen",
+       "title": "Tureen",
+       "version": "0.135-test"
+      }
+     },
+     "ttlMs": 3600000,
+     "cacheScope": "public"
+    }
+   },
+   "one_daemon": true,
+   "daemon_exit": 0,
+   "left": [],
+   "median": 119.4,
+   "min": 117.6,
+   "max": 126.9
+  }
+ ]
+}
