@@ -10,6 +10,8 @@ The 2026-11-25 revision moved the MCP server to [its own plan](mcp-server.md) an
 
 **Changed on 2026-12-02,** for [step 4](development/step-4.md#decided-on-2026-12-02). The section is called **Agents** and Conductor is a preset in it; there is one session kind and one run kind, `agent`. The model that runs the loop has a role of its own, `orchestrator`. Where this page says "Conductor section" or "Conductor tab", read the Agents section's tab. The wording below is kept as the record.
 
+**As built in step 4 (2026-12-04):** WP-100 to WP-117 are built; each package's "Done on" note on [step 4's page](development/step-4.md) is the record, and the user's pages on agent runs and recipes are in `documentation/`. The notes marked "As built in step 4" below say where this page differs.
+
 A Conductor run takes one prompt and chains Tureen's interaction types together. "Write a short fairy tale, check that it suits a six-year-old, and illustrate its three key scenes" becomes a text generation, a decision, and three image generations. Each step's output feeds the next.
 
 Two modes share one engine:
@@ -140,6 +142,16 @@ Rules from other engines worth building into the loop from the start ([Reference
 
 Stop uses the existing `Gio.Cancellable` path. A stop cancels the orchestrator request and every tool request running at that moment.
 
+**As built in step 4 (2026-12-04)** ([WP-100](development/step-4.md#wp-100-the-loop), [WP-101](development/step-4.md#wp-101-stuck-loops-steering-and-pause), [WP-106](development/step-4.md#wp-106-cost-and-context), [WP-107](development/step-4.md#wp-107-summarising)). The loop is `AgentKind` in `src/agent/loop.py`, run by the engine one stretch at a time; nothing is kept in memory between stretches, the messages being rebuilt from the log. Where it differs from the seven steps:
+
+- **A turn is one request** to the orchestrator, and a step of the run named `turn N`. A retry after a failed request, the re-ask after a reply of reasoning alone and the nudge after an empty reply are each a turn. `limits.max_turns` (12) counts them; reaching it is the limit's question (**Allow More**, **Finish Here**), and with nobody to ask the run completes with the limit named. Calls are checked by the executor, not `inspect_calls`.
+- **A run fails** when two requests in a row fail, whatever their cause. A failed reply is kept in the log and never sent back.
+- **The system prompt** is a fixed part Tureen writes (the tool rules, the handle syntax, the roles bound, the models a call may name) then the editable part, the setting `agent.system_prompt` (English, not in Preferences), or a run's `system`.
+- **Stuck loops** are read from the last 20 moves since the user's last message: `repeated_call` (one call with one result four times), `repeated_error` (the same with an error, the model warned once at the third), `monologue` (three replies that called nothing), `alternating` (A, B six times). The run completes, with `stuck` naming the rule and a note in words. A steering message resets them.
+- **Steering and pause:** a message sent to a working run is the user's and read at the next safe point, between a round's results and the next request. Pause stops the run at its next safe point with a `tureen:paused` question; Continue carries it on.
+- **Cost and context:** the orchestrator's replies report a cost where the host gives one or the model lists prices, so `limits.cost_budget` counts them. A request that would not fit the model's known context is not sent; the older part is summarised once by the same model under a fixed outline (a step named `summary`, not a turn), never between a call and its result; still too large, the run completes with `contextFull`. A warning shows from 80%. Each reply is capped at `agent.max_output_tokens` (4096). Thinking is off unless switched on.
+- **Not built:** a time limit; Tau's two steering queues; a tool's text streamed into its card.
+
 ### Artifacts and handles
 
 Every tool result is stored in the run under the next handle of its kind (`text#1`, `image#2`, ...). Arguments refer to artifacts two ways:
@@ -166,6 +178,8 @@ How a call is resolved:
 3. Otherwise the call's role binding is used.
 4. A role with no binding pauses the run and shows a host and model picker, limited to allowed models of the right kind (decision, image, chat or embedding). The choice can be remembered for the rest of the run or saved to the tab.
 
+**As built in step 4 (2026-12-04)** ([WP-105](development/step-4.md#wp-105-roles-allowed-models-and-guardrails)). Five built-in roles: `writer`, `judge`, `illustrator`, `researcher` and `orchestrator` (chat, the loop's model). No role can be added yet. A role with no model asks a `tureen:question` ("Model needed") whose answer is a host, a model and "for this run" or "for this session"; with nobody to ask it stays an error the model reads. The orchestrator role itself is not asked about: a run with no target and no binding fails in words. The order of the check: switched off, fixed refusals and deny rules, the limit, then the role's question, then approval. A session's own bindings and narrowing are set in the tab's Roles and Models expanders (`roles/set`, `allowedModels/set` with `contextId`); the profile's in Preferences.
+
 ### Recipes
 
 A recipe is built from a run, or by hand:
@@ -187,9 +201,13 @@ A recipe is built from a run, or by hand:
 - Replay runs the same guardrails, approvals and role resolution as agent mode, so a recipe is never a way around them.
 - A recipe can be exported and imported as JSON, as chats can.
 
+**As built in step 4 (2026-12-04)** ([WP-113](development/step-4.md#wp-113-recipes-the-format-and-the-store) to [WP-116](development/step-4.md#wp-116-tureen-recipe)). The example above is the design's; format 1 differs. A document is a JSON object with `format` (1), `name`, `description`, `variables` (a list, each `{name, type, label?, default?, choices?}`, the type `text`, `number`, `yes_no`, `choice` or `file`), `roles` (each bound `{hostId, model}` or null), `settings`, `allowedModels`, `tools`, then `steps` (each `{tool, args}`) **or** `prompt` with an optional `system`, and `result` and `whenUnattended` (`refuse` or `fail`). Unknown fields are refused. **Save as recipe** keeps a finished run's successful calls in order; only a whole argument value becomes a variable, named, labelled and typed by its value, its present value the default (none for a file); a handle no kept step made, or a literal `{{word}}` a model wrote, must be made a variable or the run cannot be saved; a run whose steps were filled from a recipe is not saved again. A task is saved as a prompt recipe with its `{{name}}` placeholders as variables, its tools and the session's limits and asking. The engine's format and calls are in [the protocol](engine-protocol.md#as-built-on-2026-12-04-wp-113-recipes); a recipe's run in [WP-114's section](engine-protocol.md#as-built-on-2026-12-04-wp-114-a-recipes-run).
+
 ### Two kinds of recipe
 
 **Decided on 2026-12-02:** step 4 builds two forms of the one format: fixed steps, replayed with no model, and a prompt with variables that starts an agent run under the recipe's limits, tools and roles. The mixed form waits. Variables are typed and a recipe is checked when loaded. Of goose's parts, sub-recipes, success checks and trust on first use wait; "what to do with nobody there" is `refuse` or `fail` and never `allow`, since a recipe may only tighten (my reading, not asked). The document is **proposed** in [WP-113](development/step-4.md#wp-113-recipes-the-format-and-the-store).
+
+**As built in step 4 (2026-12-04):** both forms, as decided. A steps recipe runs with no model, each step through the executor as a model's call is (asked about, limited, never typed); a prompt recipe runs the agent's loop under the recipe's layer and needs `orchestrator` bound (the player takes no target). Of goose's parts, built: typed variables (no date), the checks when loaded (every variable used is declared and every one declared used, no default for a file, hidden Unicode refused, sizes bounded: 256 KiB, 100 steps, 50 variables), `result` (checked on a plain ending only; an answer is read as JSON, so a schema of `{"type": "string"}` refuses a plain reply), and `whenUnattended`. Not built: the mixed form, sub-recipes, success checks, trust on first use, branches and loops, a date variable, includes.
 
 goose has recipes too, and they are a different thing ([Reference projects](references.md)).
 
@@ -218,6 +236,8 @@ Scheduled recipes need a scheduler in exactly one process, and the [daemon](arch
 
 **Decided on 2026-12-02:** recipes are in the database, in a `recipes` table, each one JSON document with a format version; the `conductor_recipes` table below is not built. Agent sessions have the kind `agent`; whether they share a `conductor` kind is no longer open.
 
+**As built in step 4 (2026-12-04):** as decided. One session kind, `agent`, for the window's runs, a command's and a recipe's; the run kinds are `agent` and `recipe`. The session's settings hold its preset (`conductor`), tools, system prompt and thinking. The `recipes` table is version 22 ([storage schema](storage-schema.md#recipes)); version 21 added the `orchestrator` role. None of the `conductor_*` tables below exists.
+
 A new schema version after 16, the current one, following `decision_store.py` / `image_store.py`:
 
 | Table | Holds |
@@ -236,6 +256,8 @@ These tables were designed before the re-architecture was decided, and are super
 ### UI
 
 **Read with these, noted on 2026-12-02:** the section is Agents. The approval card shows the arguments read-only and offers the built answers (once, for this run, always, no, never) and Stop run; editable JSON was set aside on 2026-11-27 and "Skip" is the answer "no". A tool's text is not streamed into its card, and models side by side are not shown as subagents: as built in step 2 a tool's model call is flat in the log. The details are in [WP-103](development/step-4.md#wp-103-the-agents-section-and-its-tab) and [WP-104](development/step-4.md#wp-104-the-large-card).
+
+**As built in step 4 (2026-12-04).** The Agents section (icon `tureen-conductor-symbolic`, **New Conductor** on Ctrl+Shift+C) has a sidebar of saved agent runs and, while a recipe exists, a Recipes list with Import Recipe in its header. The tab has no options sidebar: under the timeline its editor holds the task, the orchestrator's host and model, Thinking (for a model that can switch it off), and expanders for Tools, Roles, Models and Asking, then Run, Stop, Discard Draft, **Save Run as Recipe…** and **Save Task as Recipe…**. While a run works: a message entry for the orchestrator, Pause and Continue, and the spending against the budget. The approval card shows the tool, its class in words, the address, the model and host, the arguments read-only, when it must be answered by, a button for each option offered (**Allow Once**, **Allow for This Run**, **Always Allow** or **Always Allow This Site**, **No**, **Never Allow**) and **Stop Run**; an always-ask call offers **Allow Once** and **No**. Open as Chat, Decision or Image is on a step's card. A command's runs are shown in the Activity window, from the main menu. A recipe runs from a form in the tab (a row for each variable by its type, the roles to bind, what it tightens). The user has not yet looked at the tab on a real display.
 
 - **Conductor section** in the header, with an icon in `src/icons/scalable/actions/` (`tureen-conductor-symbolic.svg`). The keyboard shortcut is still to be chosen.
 - **Timeline:** orchestrator text in the AI bubble (`bubbles.py`). Each tool step is a card with its title, role, host and model, collapsed arguments, then the result in its own widget: `widgets/decision_answers.py` for decisions, the image run widgets for images, passage lists as in the RAG view.
@@ -415,6 +437,8 @@ Decided on 2026-11-30.
 
 **Proposed on 2026-12-02,** for [WP-105](development/step-4.md#wp-105-roles-allowed-models-and-guardrails): a tab has no approval control of its own; it shows and may set the per-class `approval.*` values for its session. "Never, Paid calls, Every call" and "Remember approval" below are not built, and `approval.remember` is removed.
 
+**As built in step 4 (2026-12-04):** as proposed. The tab's Asking expander shows the five `approval.*` classes for the session, which may be set looser or tighter there. Preferences' Tools page has rows for Maximum turns, Cost budget, Maximum reply length (tokens) and the default roles. `limits.max_tool_calls` is 0 or more with no upper bound in the settings; a limit reached asks **Allow More** or **Finish Here**. `approval.remember` was removed.
+
 **Noted on 2026-11-30.** The Approval row below (Never, Paid calls, Every call) is older than the settings as built, which ask for each risk class (`approval.read`, `approval.write`, `approval.execute`, `approval.network`, `approval.paid`). The built keys stand; a Conductor tab's own control is step 4's to design over them.
 
 These are the shared [policy](architecture.md#policy) as a Conductor tab uses it. Every setting has a global default in Preferences, which a tab and a recipe can override. Decided on 2026-11-27 ([the layering rule](decisions/settings-storage.md#what-a-layer-may-do)): a tab may set a value either way; a recipe may only tighten (a lower limit, fewer models, more asking), and a recipe with a looser value is refused when it is loaded. Tureen has no Preferences dialog or global settings yet; both come with the [settings store](architecture.md#settings). The MCP server has [its own defaults](mcp-server.md#policy-for-outside-clients).
@@ -434,6 +458,8 @@ A tool call that would go over a limit is not sent. The run pauses with **Allow 
 ## Phases
 
 **Cut on 2026-12-02:** phases 2 and 3, with the loop of phase 1, are [step 4's packages](development/step-4.md), WP-100 to WP-118.
+
+**As built in step 4 (2026-12-04):** phases 1 to 3 are built, but open step as session reaches a chat, a decision or an image only from a step's card, and a recipe's session reopens as a plain Agents tab (no Run again). Phase 4 is not built.
 
 1. **Engine:** `src/tools/` and `src/agent/` with the registry, the four tool adapters plus `list_models`, artifacts and handles, role and allowed-model resolution, the agent loop and approval policy, all headless. Unit tests run the loop against a fake provider that replays scripted tool calls, and test each adapter against the fake hosts in `tests/provider_fixture.py`.
 2. **Conductor tab:** the section, timeline, approval card, roles and allowed-models panel, and guardrails in preferences. Translations into all 14 po files.

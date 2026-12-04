@@ -112,6 +112,17 @@ Settings that are not policy (role bindings, system prompts, `limits.parallel_to
 
 **Details settled while building it (WP-13, 2026-11-28).** A recipe's and a request's values take three parts, `overrides`, `allowedModels` and `roles`; only a session has `request`. A request's `allowedModels`, when given, narrows like a recipe's. The nearest binding of a role decides: if its model is not allowed the role is unbound, and a farther binding is not tried. For `approval.remember` the tighter value is the earlier one (`call`, `run`, `always`). An unknown host type counts as paid. Model names are compared exactly.
 
+**As built in step 4 (2026-12-04): the recipe layer.** First read by WP-113 and WP-114 ([step 4](../development/step-4.md#wp-113-recipes-the-format-and-the-store)).
+
+- **Where it sits:** between the session and the request, as layer 6 says. A recipe's run passes `agent.recipe.layer(document)` to every resolution (`resolve`, `resolve_all`, `resolve_role`, `allowed`): its `settings` as `overrides`, its `allowedModels`, and the roles it binds (a role it saves empty is left out, so it narrows nothing). The executor reads the same layer for each call's roles and allowed models, after an approval and a restart alike (`recipeLayer` in the run's record).
+- **What it may hold:** the keys a session may override (`Descriptor.session`): `limits.max_tool_calls`, `limits.max_turns`, `limits.parallel_tool_calls`, `limits.cost_budget`, `limits.chat_tool_rounds`, the five `approval.*` classes and `agent.max_output_tokens`. Not `approval.wait_seconds`. A recipe's system prompt is a field of its document (a prompt recipe's `system`), not a setting.
+- **Only tighter:** a setting with a direction that is looser than what the layers below give, for the profile, is a finding when the recipe is loaded (`recipes/check`, `put`, `import`) and refuses the run when it starts (the session's own values among the layers below). A setting with no direction (`limits.parallel_tool_calls`, `agent.max_output_tokens`) is replaced, not tightened; whether the reply's length should only tighten was left to the user. Its allowed models may only narrow, and a role it binds must be to a model it may use. Its `tools` only narrow the session's; nothing switches a tool on for a recipe.
+- **For whose profile:** the checks run for the profile a recipe's run would have from whoever loads it (`names.run_profile`): from a window, `agent`; from a command, `cli`. A recipe clean for one may have findings for the other.
+- **`recipes/check`'s `tightens`** lists each of its settings with the value below (`was`) and whether it tightens. A value equal to the one below is listed with `tightens` false; the window and the command leave such an entry out of "Changes" (WP-118).
+- **`--yes`** is read before a recipe's tightened approval, by design: it is the person's for one invocation.
+
+**Settings added or changed in step 4 (2026-12-04).** `agent.system_prompt` (text, a shipped default in English; not shown in Preferences); `agent.max_output_tokens` (number, 4096, 0 or empty leaves it to the host; for each profile, a session may override it); `notify.approval` and `notify.run_finished` (switches, on) and `notify.reply_finished` (off), global only; the built-in role `orchestrator` (kind chat, schema version 21). `approval.remember` was removed (WP-105): it had no reader, a stored row is ignored, and `settings/clear` still removes it, so its tighter order above no longer applies. `limits.max_turns` and `limits.cost_budget` got their readers and rows. A run's profile is `agent` when its kind is `agent` or `recipe` and its sender's profile is `tab` (a window, and the `notification` and `search` client kinds), so the `agent` rows of the tables have a reader from step 4 on.
+
 ### Rules and lists are read live
 
 A run keeps the **values** it started with. It does not keep a copy of the **rules and lists**: `approval_rules`, `allowed_models`, a server's or a tool's switch and trust level, an agent folder's trust level.
@@ -169,6 +180,8 @@ Two points in that order were choices, both decided as written:
 | `roles` | The session's own bindings, by role name. |
 
 The daemon checks it when it is written, and refuses a key it does not know or that a session may not set. A recipe's own values take the same three shapes. The shape is decided.
+
+**As built in step 4 (2026-12-04).** An agent session's `request` holds `preset`, `tools` (the names switched on), `system` and `thinking`; a run fixes its own from them as it starts. `sessions/update` takes `settingsChange`, the parts named changed in one transaction, so a writer of one part does not erase another's (WP-105). A send that makes its session may carry `sessionSettings`, the new session's settings, so that a new tab's choices reach its first run. A session's own roles and allowed models are written with `roles/set`, `roles/clear` and `allowedModels/set` with `contextId` (Write class); the profile's with the same calls without it (window only). **Still open:** any unmarked client may change a session's settings by its id; who may is the user's to decide.
 
 ### Seeing where a value comes from
 

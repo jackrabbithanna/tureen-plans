@@ -1,6 +1,6 @@
 # GNOME desktop integration
 
-Design written on 2026-11-25. Nothing is built yet. The shared parts (tools, policy, runs, the runtime) are described in [New features: shared architecture](architecture.md).
+Design written on 2026-11-25. Nothing is built yet. **As built in step 4 (2026-12-04):** phase 1 is built; see [As built in step 4](#as-built-in-step-4-2026-12-04). The shared parts (tools, policy, runs, the runtime) are described in [New features: shared architecture](architecture.md).
 
 **One project.** This plan is one of seven that share an engine. A decision made here can change the other six, and a decision made in them can change this one. Read and revise it together with [the shared architecture](architecture.md), which lists [which decision touches which plan](architecture.md#how-the-decisions-connect).
 
@@ -157,7 +157,29 @@ Notifications, desktop actions, file opening, the search provider and the applic
 
 Phase 1 is part of step 4 of the [build order](architecture.md#build-order); phases 2 and 3 are step 8.
 
+**As built in step 4 (2026-12-04):** phase 1 is built (WP-109, WP-110); phases 2 to 4 are not.
+
 **Decided on 2026-12-02:** all of phase 1 is in step 4: [WP-109](development/step-4.md#wp-109-notifications) and [WP-110](development/step-4.md#wp-110-desktop-actions-and-session-links). A notification offers Open and no Approve, as decided on 2026-11-27; the Approve button in the candidates' table is the older wording.
+
+## As built in step 4 (2026-12-04)
+
+Phase 1, as [WP-109](development/step-4.md#wp-109-notifications) and [WP-110](development/step-4.md#wp-110-desktop-actions-and-session-links) built it. The user's words for these are in `documentation/command-line.md` ("Approval", "Session links and desktop actions").
+
+**Notifications** (`src/notifications.py`, headless; `src/window_notices.py`, the window's).
+
+- **Who sends:** the window, through its application's own notifications, while one is attached; the daemon only when no window is. The daemon stays headless and uses Gio's D-Bus: the portal `org.freedesktop.portal.Notification` first, else the classic `org.freedesktop.Notifications`. With neither, or with no session bus (the daemon never autolaunches one), nothing is sent and a question nobody can see is closed at once, unanswered.
+- **What is told:** a question with an expiry (an approval, a limit, a role's model; not a pause) that is not in view, "A Run Waits for an Answer", with the question's words; an agent's run that worked 10 seconds or more and finished while the window was not focused, "Agent Run Finished" or "Agent Run Failed"; a chat, decision or image reply the same way, "Reply Finished" or "Reply Failed"; a run that finished with no window attached, told by the daemon, "A Run Finished in the Background" or "A Run Failed in the Background". The window tells of a finished run only if it saw it working.
+- **In view** is: the window focused and the question's section and tab selected, or the Activity window focused on the session's page.
+- **The switches:** `notify.approval` and `notify.run_finished` (on) and `notify.reply_finished` (off), under Notifications on the General page of Preferences. With `notify.approval` off, a question nobody can see is closed at once, in the unattended words.
+- **Open only.** The one action is the application's `app.open-session` with the session's id (renamed from `open_session`: GLib takes no underscore in a notice's action). Nothing on the bus answers a question or changes policy (C38). The portal delivers Open to the application by its id even after the daemon has gone; the classic service tells the daemon, which activates the application over `org.freedesktop.Application`, so the daemon's own finished notice offers no Open there.
+- **Withdrawn** when the question is answered, expires or its run ends. One notice a question: the window and the daemon do not both tell of it.
+- **Asking whether somebody can be told** may hold a run up to 8 seconds where the bus does not answer; each call is bounded at 2.
+
+**Desktop actions.** `Actions=new-chat;new-decision;new-image;new-conductor;` in the desktop file, each `Exec=gapplication action io.github.jackrabbithanna.Tureen <action>`, for a desktop that does not activate over the bus. They are four new application actions, `new-chat`, `new-decision`, `new-image` and `new-conductor`, calling the same functions as the window's; no existing action was renamed, since none had a name a desktop action may have. Whether the GNOME Platform runtime has `gapplication` was not checked.
+
+**Session links.** `tureen://session/ID` (`src/session_links.py`): the scheme and host in either case, then one path segment that is a session's id, a lower-case UUID; a query, fragment, port, credentials, an escape, a second segment or a trailing slash names no session. The desktop file declares `MimeType=x-scheme-handler/tureen` with `Exec=tureen %u`; the application handles `open` (`HANDLES_OPEN`) and reaches only `open-session`. `TureenWindow.open_session` is the one path for a link, a notice's Open and the action: a session of the window's opens in its section's tab; one a command made opens in the Activity window; one that does not exist, or a link that names none, is said in a toast and opens nothing else. A link never starts a run, sends a draft or answers a question.
+
+**Not measured on a real desktop** (the tests use a fake service on a private bus): which service a GNOME 50 desktop gives a natively installed daemon and which app id the portal then gives it; the notices, Open and their withdrawal on a real shell, native and Flatpak; the actions from the launcher; `xdg-open` of a link with Tureen closed and running. Listed for the user in WP-109's and WP-110's notes.
 
 ## Open questions
 

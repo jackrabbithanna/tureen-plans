@@ -283,16 +283,16 @@ Cut into packages on 2026-12-02. Each package's detail is on [the step's own pag
 | [WP-107](step-4.md#wp-107-summarising) | Summarising a long run. | The model's messages shrink, the log does not. **Done on 2026-12-04** (`9ceff95`). | L |
 | [WP-108](step-4.md#wp-108-who-answers-and-waiting-alone) | Who answers, and waiting alone; `--ask-window`. | Another command refused; the daemon ends the wait at its expiry. **Done on 2026-12-04** (`9addaef`). | M |
 | [WP-109](step-4.md#wp-109-notifications) | Notifications. | Each sent in its case against a fake service; none when the card is in view. **Done on 2026-12-04** (`0bbc1cb`). | M |
-| [WP-110](step-4.md#wp-110-desktop-actions-and-session-links) | Desktop actions and session links. | The desktop file validates; a link opens its session. | M |
-| [WP-111](step-4.md#wp-111-tureen-run) | `tureen run`. | Words and JSON, each ending's status, `--no-log` refused. | M |
-| [WP-112](step-4.md#wp-112-the-activity-window) | The Activity window. | A waiting command's run is answered from its card. | M |
+| [WP-110](step-4.md#wp-110-desktop-actions-and-session-links) | Desktop actions and session links. | The desktop file validates; a link opens its session. **Done on 2026-12-04** (`4ef385a`). | M |
+| [WP-111](step-4.md#wp-111-tureen-run) | `tureen run`. | Words and JSON, each ending's status, `--no-log` refused. **Done on 2026-12-04** (`7374e47`). | M |
+| [WP-112](step-4.md#wp-112-the-activity-window) | The Activity window. | A waiting command's run is answered from its card. **Done on 2026-12-04** (`5b12e34`). | M |
 | | **Stop and look** | | |
-| [WP-113](step-4.md#wp-113-recipes-the-format-and-the-store) | Recipes: the format and the store (schema 22; corrected on 2026-12-02). | A test for each check and call; a migration test. | L |
-| [WP-114](step-4.md#wp-114-the-recipe-player) | The recipe player: fixed steps, and a prompt. | A replay equals the saved run's calls. | L |
-| [WP-115](step-4.md#wp-115-recipes-in-the-window) | Recipes in the window: save, list, run with variables, export and import. | A bad file is refused with its reason. | L |
-| [WP-116](step-4.md#wp-116-tureen-recipe) | `tureen recipe`, and cron and systemd documented. | Each command passes; `--explain` starts no run. | M |
+| [WP-113](step-4.md#wp-113-recipes-the-format-and-the-store) | Recipes: the format and the store (schema 22; corrected on 2026-12-02). | A test for each check and call; a migration test. **Done on 2026-12-04** (`afb351e`). | L |
+| [WP-114](step-4.md#wp-114-the-recipe-player) | The recipe player: fixed steps, and a prompt. | A replay equals the saved run's calls. **Done on 2026-12-04** (`e5dec14`). | L |
+| [WP-115](step-4.md#wp-115-recipes-in-the-window) | Recipes in the window: save, list, run with variables, export and import. | A bad file is refused with its reason. **Done on 2026-12-04** (`b4506e3`). | L |
+| [WP-116](step-4.md#wp-116-tureen-recipe) | `tureen recipe`, and cron and systemd documented. | Each command passes; `--explain` starts no run. **Done on 2026-12-04** (`f6e7132`). | M |
 | [WP-117](step-4.md#wp-117-decides-criteria) | `decide`'s criteria. | `tureen decide --criteria`; the tool's `criteria` already reached the host as instructions. **Done on 2026-12-02** (`1e7b2fa`), ahead of step 4. | S |
-| [WP-118](step-4.md#wp-118-closing-step-4) | Closing step 4: a measurement on real models with the user's go-ahead; documentation. | The measurement and the pages are written. | S |
+| [WP-118](step-4.md#wp-118-closing-step-4) | Closing step 4: a measurement on real models with the user's go-ahead; documentation. | The measurement and the pages are written. **Done on 2026-12-04** (`9e3aebf`). | S |
 
 WP-101 and WP-102 need only WP-100. WP-105, WP-106 and WP-107 need WP-104 and not each other. WP-109 and WP-111 need WP-108. WP-113 needs only WP-102. WP-116 needs WP-114 and WP-111. No package loads a real model before WP-118.
 

@@ -1,6 +1,6 @@
 # Command line
 
-Design written on 2026-11-25, when nothing was built. **Built in [step 3](development/step-3.md) (2026-12-01 to 2026-12-02), but `run`, `recipe` and `mcp`.** The [Commands](#commands) table, the [Conventions](#conventions) and the [exit statuses](#exit-statuses) were corrected to the build on 2026-12-02; [As built](#as-built-step-3-2026-12-02) lists each place the build differs from the design, and keeps the design's table. The user's page is [documentation/command-line.md](../../documentation/command-line.md). The shared parts (tools, policy, runs, the runtime) are described in [New features: shared architecture](architecture.md).
+Design written on 2026-11-25, when nothing was built. **Built in [step 3](development/step-3.md) (2026-12-01 to 2026-12-02), but `run`, `recipe` and `mcp`; `run` and `recipe` built in [step 4](development/step-4.md) (2026-12-04, [as built](#as-built-in-step-4-2026-12-04)).** The [Commands](#commands) table, the [Conventions](#conventions) and the [exit statuses](#exit-statuses) were corrected to the build on 2026-12-02; [As built](#as-built-step-3-2026-12-02) lists each place the build differs from the design, and keeps the design's table. The user's page is [documentation/command-line.md](../../documentation/command-line.md). The shared parts (tools, policy, runs, the runtime) are described in [New features: shared architecture](architecture.md).
 
 **One project.** This plan is one of seven that share an engine. A decision made here can change the other six, and a decision made in them can change this one. Read and revise it together with [the shared architecture](architecture.md), which lists [which decision touches which plan](architecture.md#how-the-decisions-connect).
 
@@ -22,7 +22,7 @@ It is built early for that reason: it tests the tool layer with no interface and
 
 ## Commands
 
-**Cut on 2026-12-02:** `tureen run` is [WP-111](development/step-4.md#wp-111-tureen-run) and `tureen recipe` is [WP-116](development/step-4.md#wp-116-tureen-recipe); their options are **proposed** there. With no model named, `run` uses the role `orchestrator`.
+**Cut on 2026-12-02:** `tureen run` is [WP-111](development/step-4.md#wp-111-tureen-run) and `tureen recipe` is [WP-116](development/step-4.md#wp-116-tureen-recipe); their options are **proposed** there. With no model named, `run` uses the role `orchestrator`. **As built in step 4 (2026-12-04):** both are built and in the table below; how they differ is under [As built in step 4](#as-built-in-step-4-2026-12-04).
 
 **Corrected on 2026-12-02 to the commands as built** (`src/cli/`, one module a command, `names.COMMANDS` the one list). The design's table of 2026-11-25 is kept under [As built](#the-designs-table-2026-11-25). Every command is a client of the daemon: a run it starts, or plain calls.
 
@@ -40,9 +40,11 @@ It is built early for that reason: it tests the tool layer with no interface and
 | `tureen collections list`, `create NAME --host NAME --model NAME`, `add COLLECTION FILE…`, `build COLLECTION`, `delete COLLECTION [--yes-delete]` | Manages the library's collections. `--json` on `list` and `create`. | `collections/list`; `collections/create`; `artifacts/write`, `documents/extract`, `documents/import`; `collections/build` and each document's embedding job; `collections/delete`. Jobs followed with `jobs/get` and `jobs/list`, stopped with `jobs/cancel` |
 | `tureen settings list [--profile P]`, `settings get KEY [--profile P]` | Prints settings' values and where each comes from, for the `cli` profile unless `--profile` names `tab`, `mcp` or `agent`. `--json`. | `settings/get` |
 | `tureen rules list` | Prints the remembered answers to approvals, in Preferences' words. `--json`. | `rules/list`, with `tools/list` and `hosts/list` for the words |
-| `tureen complete WHAT [PREFIX]` | Hidden, in no help: the names a shell's completion offers, for `hosts`, `collections`, `tools`, `sessions` or `settings`. | Read calls to a daemon already running; never starts one |
+| `tureen run [PROMPT] [--tools NAMES\|all\|none] [--system TEXT] [--max-turns N]` | An agent's run: the orchestrator works on the task with Tureen's tools; the answer printed whole once it completed, each turn and call on standard error. The model options and the run options (`--ask-window` among them), not `--no-log`. Added in step 4. | A run of kind `agent` (`models/resolve` or `roles/list` first) |
+| `tureen recipe list`, `show NAME`, `run NAME\|FILE [--file\|--name] [--var NAME=VALUE]… [--explain]`, `import FILE [--dry-run]`, `export NAME [-o PATH]` | Lists, shows, runs, imports and exports recipes. `run` takes the run options, not `--no-log`, and no model options; `--json` on `list`, `show`, `import` and `run`. Added in step 4. | `recipes/list`, `recipes/get`, `recipes/check`, `recipes/import`; a run of kind `recipe` |
+| `tureen complete WHAT [PREFIX]` | Hidden, in no help: the names a shell's completion offers, for `hosts`, `collections`, `tools`, `sessions`, `settings`, and since step 4 `chat-roles`, `decision-roles`, `image-roles`, `recipes` and `variables RECIPE`. | Read calls to a daemon already running; never starts one |
 
-**Not built:** `tureen run` and `tureen recipe` (step 4), `tureen mcp` (step 5). Nothing changes a host, a setting or a rule from a command: those are the window's.
+**Not built:** `tureen mcp` (step 5). `tureen run` and `tureen recipe` were built in step 4 (corrected on 2026-12-04). Nothing changes a host, a setting or a rule from a command: those are the window's.
 
 The named commands are not conveniences over `tureen tools call` with the tool's schema as their options: each has options of its own, and `chat` is not a tool call at all.
 
@@ -56,7 +58,7 @@ The named commands are not conveniences over `tureen tools call` with the tool's
 - **`--json`** is the one stable form; plain output is for people.
   - **A command that starts a run** prints the run's [events](architecture.md#runs-and-events), one JSON object a line, as they came: AG-UI's, bare, without the envelope and the number the socket adds ([specification](engine-protocol.md#the-envelope); decided on 2026-11-27), the passing pieces among them. A run that stopped to ask and was answered is more than one stretch, so more than one `RUN_STARTED` … `RUN_FINISHED`; the output ends with the last stretch's `RUN_FINISHED` or `RUN_ERROR`. A run rejected before it started prints none. The run's id is on standard error as `tureen: run ID`, with `--json` or `--trace`.
   - **A command that makes plain calls** prints the call's result as one JSON object: `hosts test` gives `{"results": [...]}`, `history show` `{session, runs}`, `models --kind embedding` `{hosts, unavailable}`. `collections add`, `build` and `delete` and `history export` take no `--json`.
-- **The run options**, on every command that starts a run (`chat`, `decide`, `image`, `search`, `models`, `tools call`; `src/cli/options.py`): `--json`, `--trace`, `--no-stream`, `--yes CLASS` (`paid`, `read`, `write` or `network`, as often as wanted; `execute` and anything else are refused), `--save` (keep the session in the history) and `--no-log` (keep nothing). `--save` and `--no-log` are not given together, and `--no-log` is refused with `--continue`.
+- **The run options**, on every command that starts a run (`chat`, `decide`, `image`, `search`, `models`, `tools call`; `src/cli/options.py`): `--json`, `--trace`, `--no-stream`, `--yes CLASS` (`paid`, `read`, `write` or `network`, as often as wanted; `execute` and anything else are refused), `--save` (keep the session in the history) and `--no-log` (keep nothing). `--save` and `--no-log` are not given together, and `--no-log` is refused with `--continue`. **As built in step 4 (2026-12-04):** `run` and `recipe run` take them too, with `--no-log` refused (status 2); every run option gained `--ask-window` (the request's `askWindow`), with which a run with no terminal waits for the window's answer for `approval.wait_seconds`.
 - **Files out.** `-o` (`image`, `tools call`, `history export`) names a file, or a folder: one that exists, or a path ending in `/`. Without it `image` writes to the current folder when standard output is a terminal, and otherwise asks for `-o` before anything is sent; `tools call` prints the file's handle; `history export` prints to standard output. A file is named by `-o` or by the command (`tureen-image-<date>-<time>.<ext>`), never by a tool or a model; it is never written through an existing file or link, and a taken name is numbered (`name-2.png`). Paths are printed on standard output, or on standard error with `--json`. A file being written when the command is stopped is removed.
 - **Structured replies.** `tureen chat --schema FILE` asks for JSON matching a schema. The daemon checks the schema before any host is asked (status 2 for one that is not a schema) and checks the reply; the command prints the reply as it came, and when it does not fit, or the chat ended with no reply to check, says so on standard error and ends with status 1.
 - **Exit statuses.** [Below](#exit-statuses).
@@ -73,10 +75,12 @@ Proposed on 2026-12-01 for [WP-83](development/step-3.md#wp-83-running-a-run-fro
 | 1 | The request failed: the host, the model, a tool that raised, a reply that does not fit its schema or a chat with no reply to check, a host that did not answer (`hosts test`), a file not added or a document not ready (`collections`), a run whose session was deleted, a closed standard output. | `error` |
 | 2 | Bad arguments, found by the command or by the daemon before the run starts; a run rejected with no code. | `invalid` (not reachable from `tools call`: the daemon rejects an unknown tool or unfit arguments before the run starts) |
 | 3 | Refused: by the policy, by an answer, by nobody being there to ask, by a model not allowed (a rejection with the code `refused`), or because the command was started by Tureen's agent. | `refused`, `nobody`, `rejected`, `unanswered` |
-| 4 | A limit was reached: the run's tool calls or budget, a chat's tool rounds. | `limit` |
+| 4 | A limit was reached: the run's tool calls or budget, a chat's tool rounds. Since step 4: `run`'s turns, and a `run` or `recipe run` that was stuck (`stuck`) or whose model's context was full (`contextFull`). | `limit` |
 | 5 | The background service could not be reached, started or taken over, or was lost during the run: no runtime folder, another version in use or later, a start that failed. | |
 | 130 | Stopped with Ctrl+C, or the run was stopped from elsewhere (the window's Stop). | |
 | 128 + N | Stopped by signal N: 143 for a terminate, 129 for a hangup. | |
+
+**As built in step 4 (2026-12-04):** for `run`, a question nobody answered is 3. For `recipe run`, a step that could not be filled or did not fit its tool (`invalid`) and an answer that does not fit the recipe's `result` (`result`) are 1, not 2: the answer is still printed; a refused or unanswered step is 3; a limit is 4, with "Its result was not checked". `--explain` is 0 when the recipe could run and 2 when not.
 
 `tureen daemon` has statuses of its own with some of the same numbers; they are another program's and are not changed.
 
@@ -88,7 +92,7 @@ Proposed on 2026-12-01 for [WP-83](development/step-3.md#wp-83-running-a-run-fro
 
 ## Approval
 
-**Decided on 2026-12-02,** for [step 4](development/step-4.md#wp-108-who-answers-and-waiting-alone): the table's middle row happens only when the command asks for it, with an option **proposed** as `--ask-window`. Without it a command with no terminal is refused at once, as built. With it the run waits for the window, or a notification, for `approval.wait_seconds`. An answer is taken from a window or from the command that started the run, and from no other client.
+**Decided on 2026-12-02,** for [step 4](development/step-4.md#wp-108-who-answers-and-waiting-alone): the table's middle row happens only when the command asks for it, with an option **proposed** as `--ask-window`. **As built in step 4 (2026-12-04):** the option is `--ask-window`, on every run option set; the request field is `askWindow`, taken from a `command` client only. The command says what it asks and until when it waits; with no window open and no notification that can be sent, the question is closed at once (status 3). A terminal and `--ask-window` together: either may answer, the first by generation. A run whose command has gone carries on. Without it a command with no terminal is refused at once, as built. With it the run waits for the window, or a notification, for `approval.wait_seconds`. An answer is taken from a window or from the command that started the run, and from no other client.
 
 The command line uses the `cli` profile of the shared [policy](architecture.md#policy).
 
@@ -147,6 +151,8 @@ Whichever are offered, the order is fixed and documented, as `llm` does: the opt
 Hosts that need no key (Ollama, LM Studio) are unaffected.
 
 ### Sessions
+
+**As built in step 4 (2026-12-04):** as decided below. A command's `run` and `recipe run` make an `agent` session in the activity (origin `cli`), which `history list --activity --kind agent` lists and the window's Activity window shows; `--save` keeps it in the history, where the Agents section lists it; `--no-log` is refused (status 2). `history show` names a recipe's run and its steps.
 
 **Decided on 2026-12-02:** `tureen run` and `tureen recipe run` are recorded in the activity record like every command; `--save` puts the run in the Agents history, and `--no-log` is refused for both, so a run can always be looked at. This replaces "`tureen run` always saves its run" below. The window shows the record in an [Activity window](development/step-4.md#wp-112-the-activity-window).
 
@@ -219,6 +225,25 @@ The questions as they stood:
 - **One-letter host names.** Should hosts get an optional short id for typing, beside their display name?
 - **Translated output.** Messages on stderr are translated; `--json` field names and values never are; they are AG-UI's. Is plain stdout text for `decide` and `models` a stable format, or only `--json`?
 - **Managing hosts** (`hosts add`, setting keys) from the command line, or only in the window?
+
+## As built in step 4 (2026-12-04)
+
+`tureen run` ([WP-111](development/step-4.md#wp-111-tureen-run)) and `tureen recipe` ([WP-116](development/step-4.md#wp-116-tureen-recipe)), read against `src/cli/run.py` and `src/cli/recipe.py` at `f6e7132`. Where the build differs from the proposals:
+
+- **`run`'s answer is printed whole** once the run completed (the task's `text#1`), never streamed; `--no-stream` changes nothing. Each turn, each call that ended and a summary of earlier work are said on standard error.
+- **`--tools`** takes names, `all` (every tool `tools/list` gives) or `none`; empty is refused. Without it, the preset's own (all of Tureen's tools).
+- **`--system` is text only,** in place of `agent.system_prompt`, as `chat`'s.
+- **`--max-turns`** may only lower `limits.max_turns` of the `cli` profile: above it is refused, status 2, by the command and by the daemon; equal is allowed.
+- **With no model named** the command asks whether the role `orchestrator` is bound first; unbound is status 2 in words. A model that cannot call tools is refused before sending unless `--tools none`. A role with no model asked for during the run is never asked from a command: the call ends with the tool's words.
+- **`recipe run` has no `--host` or `--model`:** the player takes no target; a prompt recipe needs `orchestrator` bound, from the recipe or the window.
+- **`recipe run`'s argument** is a file when it is one, ends in `.json` or holds a path separator; `--file` and `--name` force it. A kept recipe is sent by id; a file's document is carried and not kept. `--var NAME=VALUE` once each, a file as `@PATH` (at most 64 MiB, sent with the run).
+- **Before sending** (status 2): `--no-log`, the checks' findings for the `cli` profile, a tool the recipe needs that is switched off, a prompt recipe's unbound orchestrator, a missing or mistyped variable named.
+- **`--explain`** prints the steps with the variables filled, or the prompt; the tools; every limit and approval setting a command has, marking those the recipe sets ("set by the recipe; was …"); the roles; and whether it could run. It starts nothing. `recipe export` and `--explain` are Read calls, so a marked command may use them; `import --dry-run` is a Write call and is refused it.
+- **Statuses:** see [Exit statuses](#exit-statuses).
+- **A recipe's step calls are not typed:** each is asked about as a model's call is; `--yes` is read before a recipe's tightened approval, by design.
+- **Completion** offers roles, recipes and a recipe's variables, from a daemon already running. The zsh and fish scripts were not run (neither shell is in the sandbox).
+- **Scheduling** with cron and a systemd user timer is documented in `documentation/command-line.md`; cron's environment, a timer while logged out and lingering are unmeasured (D6, D11).
+- **Not built:** `--continue` for `run`, a summary form of `--json`, `--host`/`--model` for `recipe run`, running a recipe in an existing session, editing a recipe from a command.
 
 ## As built (step 3, 2026-12-02)
 

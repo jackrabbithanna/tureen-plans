@@ -291,8 +291,8 @@ The request record, **Tureen**. The fields are today's, from `ComposerInput`, `R
 | `conversation` | `participants`: two, each as `chat`; `rounds` | The opening prompt. |
 | `decision` | `target`; `questions`; `stateMode` | The text to decide on, and images. |
 | `image` | `target`; `options` (aspect ratio, resolution, quality and so on) | The prompt, and reference images. |
-| `agent` | Roles, allowed models, limits, tool set, working folder, environment | The task. |
-| `recipe` | The recipe and its variables | Nothing, or input the recipe asks for. |
+| `agent` | Roles, allowed models, limits, tool set, working folder, environment. **As built in step 4:** `target`, `system`, `thinking`, `tools`, `preset`, `folder`, `environment` (the last two taken and not read); roles, allowed models and limits are the common fields | The task. |
+| `recipe` | The recipe and its variables. **As built in step 4:** `recipeId`, `recipeName` or `document`, and `values` ([WP-114](#as-built-on-2026-12-04-wp-114-a-recipes-run)) | Nothing, or input the recipe asks for. **As built:** the files its file variables name; the text is the daemon's. |
 | `tool` | One tool's name and arguments | Nothing. |
 
 Rules:
@@ -303,6 +303,7 @@ Rules:
 - A run whose messages replace earlier ones names them in its record, so that which messages are current can be rebuilt from the log ([decided on 2026-11-27](decisions/re-architecture-scope.md#ra3-what-happens-to-stored-messages)). A retried turn of a conversation is the first use; regenerating and editing would be later ones. The field is **proposed** as `supersedes`, a list of message ids.
 - The settings a run used are kept with it: the daemon echoes the record on the first event ([below](#the-request-echoed)).
 - **As built (`records.COMMON`, 2026-12-02).** Besides its kind's own fields, every record may carry `supersedes`, `overrides`, `allowedModels` and `roles`. `settings`, `profile` and `typed` are the daemon's, written into the record it keeps and refused from any client. `canAnswer`, `yes` and `keep` are a command's: refused by their presence from a run of any profile but `cli` ([as built in step 3](#as-built-in-step-3-2026-12-02-the-command-line), [WP-88](#as-built-on-2026-12-02-wp-88-the-activity-record)).
+- **As built in step 4 (2026-12-04).** `askWindow` joined the command's fields; a starting message that makes its session may carry `sessionSettings`. See [As built in step 4](#as-built-in-step-4-2026-12-04-the-agents-run).
 
 ### Sending to a working run
 
@@ -413,7 +414,7 @@ All from **AG-UI**, with its fields. Tureen uses the start, content and end form
 | `TOOL_CALL_RESULT` | A tool's result: text, or a list of content parts. |
 | `SUBAGENT_STARTED`, `_FINISHED`, `_ERROR` | Each model of a comparison; each sub-recipe. |
 | `ACTIVITY_SNAPSHOT`, `ACTIVITY_DELTA` | Structured progress: an agent's plan, a collection being searched. |
-| `CUSTOM` | Only where nothing else fits. Names begin with `TUREEN`. None is defined in this draft. **Since 2026-12-04** (WP-107): `TUREEN:summary`, a run's summary of its older part. |
+| `CUSTOM` | Only where nothing else fits. Names begin with `TUREEN`. None is defined in this draft. **Since 2026-12-04** (WP-107): `TUREEN:summary`, that is `io.github.jackrabbithanna.Tureen:summary` (`events.SUMMARY`), a run's summary of its older part ([as built](#as-built-in-step-4-2026-12-04-the-agents-run)). |
 
 **A search the engine makes.** A chat turn that uses a knowledge collection searches it before the model is asked. That search is written as a tool call, `search_collection`, with the passages found as its result, exactly as when an agent searches (decided on 2026-11-27). So a search is drawn one way everywhere and the passages are in the log. The model did not ask for this call, and the event says so: `metadata` under `TUREEN` on `TOOL_CALL_START` has `"origin": "engine"`. The field's name is **proposed**.
 
@@ -562,6 +563,7 @@ AG-UI's `TokenUsage` has token counts and nothing else, and it is a closed objec
 - `usage` follows AG-UI's accounting: input and output are totals, cached and reasoning counts are parts of them, and an absent count means the provider did not report it. A zero is never written for a count that was not reported. One entry for each provider and model, so a comparison has several.
 - Cost in money, where a host reports it (decisions and images today), is `cost` under `TUREEN`, with its currency.
 - A message's log probabilities and a host's own timings go in that message's `metadata`, under `TUREEN`.
+- **As built in step 4 (2026-12-04):** an agent's replies carry `cost` too, the host's or reckoned from the model's listed prices, and their size against the context; a run's closing names why it stopped (`limit`, `stuck`, `contextFull`, `resultChecked`). See [As built in step 4](#as-built-in-step-4-2026-12-04-the-agents-run).
 
 ## Approvals and questions
 
@@ -645,8 +647,8 @@ The same mechanism, with `TASK_STATE_INPUT_REQUIRED`:
 
 | Reason | Asked when | Answer |
 | --- | --- | --- |
-| `tureen:question` | A tool or a recipe needs a value from the person. | A payload that fits the schema. |
-| `tureen:limit` | A step, time or cost limit is reached. | Raise it and carry on, or finish here (decided on 2026-11-27). The run stays one run when extended. With nobody to ask, or after expiry, it finishes: `TASK_STATE_COMPLETED`, with the limit named in `metadata`. |
+| `tureen:question` | A tool or a recipe needs a value from the person. **As built in step 4:** a role with no model (`metadata.question: "role"`), and the chat's search question. | A payload that fits the schema. For a role, `{hostId, model, remember}`, `remember` `run` or `session`. |
+| `tureen:limit` | A step, time or cost limit is reached. **As built in step 4:** tool calls, turns or the budget; there is no time limit. | Raise it and carry on, or finish here (decided on 2026-11-27). The run stays one run when extended. With nobody to ask, or after expiry, it finishes: `TASK_STATE_COMPLETED`, with the limit named in `metadata`. |
 | `tureen:paused` | A client called [`runs/pause`](#pausing-a-run). | Carry on. |
 | (no interrupt) | A chat's tool call is the user's to answer by hand. The stretch ends as success with `pendingToolCallIds`, which is AG-UI's pattern for tools the application runs. | Tool results. |
 
@@ -655,6 +657,8 @@ The same mechanism, with `TASK_STATE_INPUT_REQUIRED`:
 An approval with nobody able to answer is not left open for ever. When `expiresAt` passes, the daemon treats each open interrupt as abandoned, writes a refusal as the result of each call, and carries on or ends the run as the policy says. What happens when no frontend is attached at all is in [Process model](decisions/process-model.md#pm7-the-daemons-life).
 
 As built, whether a run has anybody to ask is fixed by its profile when it starts (`executor.APPROVERS`): the `tab` and `agent` profiles have, `mcp` has not, and `cli` has only when its request says `canAnswer`. Where nobody can be asked the call is not left waiting: the policy refuses it at once with the code `nobody`.
+
+**As built in step 4 (2026-12-04)** (WP-108, WP-109). A `cli` run also has somebody to ask with `askWindow`. A question with an expiry that nobody could be told of (no window attached, the starter gone, and no notification sent: no service, or `notify.approval` off) is closed at once, unanswered, its resume entry marked `unattended`; a recipe's `whenUnattended` reads that mark. An open question that has not expired keeps the daemon up; at the expiry it is closed as unanswered and the daemon may go. A question with no expiry (a pause, the chat's search question) keeps the daemon up for `approval.wait_seconds` from when nobody is attached, then the run waits, stored.
 
 ## Tureen's own calls
 
@@ -755,8 +759,8 @@ The [mark](#who-may-connect) gives two classes. A third is added here.
 
 | Class | Who | Calls |
 | --- | --- | --- |
-| **Read** | Anyone, a marked client included | A2A's `GetTask`, `ListTasks`, `SubscribeToTask`; `events/subscribe`, `events/read`, `runs/get`; `sessions/get`, `overview`, `list`, `search`, `context`, `read`; `drafts/list`, `get`; `artifacts/read`; `hosts/list`, `get`, `test` (which reaches a host); `models/list`, `get`, `resolve`, `running`; `jobs/list`, `get`; `settings/get`; `roles/list`, `allowedModels/list`; `rules/list`; `tools/list`; `collections/list`, `get`, `search`, `check`, `cancelSearch`; `documents/list`, `get`, `media`, `preview`; `indexes/list`, `chunks`, `chunkIds`, `vector`, `check`. |
-| **Write** | Any client that is not marked | `SendMessage` (start, steer, answer), `CancelTask`, `runs/pause`, `runs/stopSubagent`; `sessions/update` (its `origin` from `cli` to `window` only), `sessions/delete`, `sessions/export`; `roles/set`, `roles/clear` and `allowedModels/set` with a `contextId` (a session's own); `drafts/save`, `delete`; `artifacts/write`; `models/unload`, `pull`; `jobs/cancel`; `collections/create`, `update`, `build`, `remove`, `delete`; `documents/update`, `delete`, `extract`, `import`, `saveWeb`, `discard`; `indexes/create`, `build`, `delete`; and `daemon/exit`, which also checks the kind itself: a `window`, or a `command` while the daemon is idle. |
+| **Read** | Anyone, a marked client included | A2A's `GetTask`, `ListTasks`, `SubscribeToTask`; `events/subscribe`, `events/read`, `runs/get`; `sessions/get`, `overview`, `list`, `search`, `context`, `read`; `drafts/list`, `get`; `artifacts/read`; `hosts/list`, `get`, `test` (which reaches a host); `models/list`, `get`, `resolve`, `running`; `jobs/list`, `get`; `settings/get`; `roles/list`, `allowedModels/list`; `recipes/list`, `get`, `check` (since step 4); `rules/list`; `tools/list`; `collections/list`, `get`, `search`, `check`, `cancelSearch`; `documents/list`, `get`, `media`, `preview`; `indexes/list`, `chunks`, `chunkIds`, `vector`, `check`. |
+| **Write** | Any client that is not marked | `SendMessage` (start, steer, answer), `CancelTask`, `runs/pause`, `runs/stopSubagent`; `sessions/update` (its `origin` from `cli` to `window` only), `sessions/delete`, `sessions/export`; `roles/set`, `roles/clear` and `allowedModels/set` with a `contextId` (a session's own); `recipes/put`, `delete`, `import` (since step 4); `drafts/save`, `delete`; `artifacts/write`; `models/unload`, `pull`; `jobs/cancel`; `collections/create`, `update`, `build`, `remove`, `delete`; `documents/update`, `delete`, `extract`, `import`, `saveWeb`, `discard`; `indexes/create`, `build`, `delete`; and `daemon/exit`, which also checks the kind itself: a `window`, or a `command` while the daemon is idle. |
 | **Window** | A client whose `clientInfo.kind` is `window` and that is not marked | `sessions/deleteAll`; `hosts/add`, `update`, `delete`, `address`; `models/delete`; `settings/set`, `clear`; `roles/set`, `roles/clear` and `allowedModels/set` without a `contextId` (a profile's); `rules/delete`; `documents/fetch` (a request to an address the caller names); `notices/get`, `settle`; `storage/retry`. |
 
 A call named elsewhere on this page and in none of these rows is not built: `settings/describe`, `stored`, `model`, `setModel`, `export`, `import` and `confirmImport`, `allowedModels/add` and `remove`, `roles/add`, `remove`, `rename`, `bind` and `unbind`, `collections/add`, `indexes/configs`. A2A's calls for push notifications, `SendStreamingMessage` and `GetExtendedAgentCard` are in the table, each answering with the error A2A gives it.
@@ -985,6 +989,8 @@ What [step 4's packages](development/step-4.md) add. **Tureen. Proposed,** mine;
 | `recipes/put`, `recipes/delete`, `recipes/import` | Write. | WP-113 |
 | A `recipe` request | Names a stored recipe or carries a checked document, with the variables' values; a file variable is sent as bytes. | WP-114 |
 
+**As built in step 4 (2026-12-04),** row by row ([as built](#as-built-in-step-4-2026-12-04-the-agents-run)): the profile, built, but given to any sender of profile `tab` (a window, and the `notification` and `search` kinds), not a window alone; turns, built, a retry and a nudge each a turn; a stuck run, built, `stuck` naming one of four rules; `tools/list` with `contextId`, built, with `preset` too; a role with no binding, built (`remember` `run` or `session`), not for `orchestrator` itself; the role and allowed-model calls, built with those classes, a profile's set Window and a session's Write; the summary, built as corrected; who may answer, built, refusal `notYours`; `askWindow`, built; the daemon's life, built, with a question closed at once when nobody can be told; the recipe calls and the `recipe` request, built ([WP-113](#as-built-on-2026-12-04-wp-113-recipes), [WP-114](#as-built-on-2026-12-04-wp-114-a-recipes-run)), a file variable sent as a part of the message (`attachment#k`).
+
 #### What is not a plain call
 
 | Today | Becomes |
@@ -1202,6 +1208,8 @@ As in [the sequence](#the-sequence) above. With two frontends attached:
 
 Holds. The second answer is refused by number, whichever arrived first on the wire. Every frontend following the run sees event 8 and withdraws its card.
 
+**As built in step 4 (2026-12-04):** a notification does not answer (C38): its one action, Open, shows the window on the card, so the second answer here comes from another window or the run's starter. An answer from any other client is refused before the generation is checked (`ClientNotPermittedError`, `data.reason` `notYours`).
+
 ### 8. A frontend that joins late
 
 A window opens while a run is half way through a reply.
@@ -1273,7 +1281,7 @@ Unlike walk-through 2, the result is the executor's, written in the stretch the 
 - **Walk-through 7's generations** (9, 10, 11) cannot arise from the run shown: the wait is at 4, then 5 and 6.
 - **Fields the walk-throughs leave out but AG-UI requires:** `threadId` and `runId` on `RUN_FINISHED`; `input.messages` on every `RUN_STARTED`, empty if need be; `id` on walk-through 9's `GetTask` result.
 - **`forwardedProps`** is `{"io.github.jackrabbithanna.Tureen": {"taskId": <run id>, "request": <request record>}}`.
-- **The request record.** Every kind may carry `supersedes`; the request's own settings layer as `overrides`, `allowedModels` and `roles`; and `settings`, the values the run started with and the layer each came from, which only the daemon writes. Per kind: chat `target`, `system`, `thinking`, `options`, `format`, `tools`, `knowledge`; comparison the same with `targets` (2 to 4) for `target`; conversation `participants` (2) and `rounds`; decision `target`, `questions`, `stateMode`; image `target`, `options`; agent `tools`, `folder`, `environment`; recipe `recipe`, `variables`; tool `name`, `arguments`. An unknown field is refused. Today's `keep_alive`, `logprobs` and `top_logprobs` have no place yet: the package that moves chat (WP-34) gives them one.
+- **The request record.** Every kind may carry `supersedes`; the request's own settings layer as `overrides`, `allowedModels` and `roles`; and `settings`, the values the run started with and the layer each came from, which only the daemon writes. Per kind: chat `target`, `system`, `thinking`, `options`, `format`, `tools`, `knowledge`; comparison the same with `targets` (2 to 4) for `target`; conversation `participants` (2) and `rounds`; decision `target`, `questions`, `stateMode`; image `target`, `options`; agent `tools`, `folder`, `environment`; recipe `recipeId`, `recipeName` or `document`, and `values` (as built by WP-114, below); tool `name`, `arguments`. An unknown field is refused. Today's `keep_alive`, `logprobs` and `top_logprobs` have no place yet: the package that moves chat (WP-34) gives them one.
 - **`generation` in a stored change** is written by the store, which assigns the number, as an int64 string; a status or message update also gets its `timestamp` there.
 - **`cost`** is `{"amount": number, "currency": "USD"}`. **A `CUSTOM` event's name** begins with the app id.
 - **The envelope:** `sequence` is required on a stored event and refused on a passing one.
@@ -1431,3 +1439,123 @@ What step 3 added to the protocol besides `models/resolve`, a rejection's code a
 **The marked refusal (WP-89).** A call that is not of the Read class, a run's start among them, refused to a marked connection, is `ClientNotPermittedError` with `data: {reason: "marked"}` (`names.MARKED`); the Window class's refusal of another kind has no `data`. A command maps the first to one sentence and status 3.
 
 **Calls a command makes that reach a host.** `hosts/test` and `models/list` are of the Read class, so a marked command may make them, and the daemon then asks the host (`tureen hosts test`, `tureen models --kind embedding`). Noted in WP-89 and WP-91; not changed.
+
+## As built in step 4 (2026-12-04): the agent's run
+
+What [step 4's WP-100 to WP-112](development/step-4.md#the-packages) added to the protocol, taken from the packages' "Done on" notes and checked against the source at `f6e7132`. Recipes are the two sections after this one. The tables in the body these make wrong carry a dated note: [the request record](#starting-a-run), [events](#events-tureen-emits), [figures](#tureens-own-figures), [other reasons to wait](#other-reasons-to-wait), [nobody to ask](#nobody-to-ask), [who may call what](#who-may-call-what), [the step 4 proposals](#proposed-on-2026-12-02-for-step-4) and [walk-through 7](#7-an-agent-run-with-an-approval).
+
+**The kinds and the profile (WP-100, WP-114).** `runtime.APP_KINDS` has `agent` (`agent/loop.py`, `AgentKind`) and `recipe` (`agent/player.py`, `RecipeKind`); both run in a session of kind `agent`. A run of either kind sent by a client of profile `tab` (a window, and the `notification` and `search` client kinds) has the profile `agent` (`names.run_profile`); from a command it stays `cli`. A client cannot choose it.
+
+**The `agent` request record.** `target` (the orchestrator's host and model; without it the role `orchestrator`, a fifth built-in role of kind chat, schema version 21), `system` (the editable part of the system prompt, in place of the setting `agent.system_prompt`), `thinking`, `tools` (the names switched on), `preset` (`conductor`, the one there is), and `folder` and `environment`, taken and not read until step 7; the common fields beside them. What the request leaves out of `tools`, `preset`, `system` and `thinking` is filled as the run starts from its session's settings' `request`, else the preset's (`AgentKind.fill`), and kept in the run's record, so a session changed while a run waits changes nothing of it. The message is the task.
+
+**`sessionSettings` (WP-105).** A starting message that makes its session may carry, in its metadata under `EXT`, `sessionSettings`: the new session's settings, as `sessions/update` takes `settings`, so that a new tab's choices reach its first run. Anywhere else it is invalid params.
+
+**Turns and steps.** A turn is one request to the orchestrator with the round of calls its reply made: a step named `turn N`. A retry after a failed request, the re-ask after a reply of reasoning alone, and the nudge after an empty reply are each a turn. Turns are counted from the log; `limits.max_turns` is checked before each request with the budget (`Executor.request_limit`), and reaching it is a `tureen:limit` interrupt (`limit_raise`, `limit_finish`) whose metadata `limit` is `{key, value, raised, over, raise}`. A summary is a step named `summary`, not a turn; a recipe's step is `step N: <the tool's title>`. Two failed requests in a row fail the run; a reply cut off at `agent.max_output_tokens` while it wrote a call has none run, and cut again fails the run with the code `length`.
+
+**The closing.** A completed run's answer is its artifact `text#1`, the last reply that said something. Under Tureen's key on `RUN_FINISHED`, beside the run's figures (`cost`, `usage`, `doneReason`): `limit` (`{key, value}`: the setting and its value, not the turns reached after a raise, for a limit nobody raised) and `note`; `stuck`, the rule a stuck loop broke (`repeated_call`, `repeated_error`, `monologue`, `alternating`) with `note`; `contextFull`, the figures of a request that would not fit; and for a recipe `resultChecked`. Each of these completes the run, not fails it. A command reads `limit`, `stuck` and `contextFull` as status 4.
+
+**Steering and pause (WP-101).** The `agent` kind is `steerable` and `pausable`. A message sent to a working run is written as the user's and read at the next safe point, after a round's results and before the next request; one that comes while the answer is said gets another turn. `runs/pause` ends the stretch at the next safe point with `tureen:paused`; the ordinary answer carries the run on. A recipe's steps take a pause between steps and refuse a message (`UnsupportedOperationError`). Left: a steer in the instant between the kind's last look and the engine's closing of the stretch is dropped from the log; a pause asked during a round that ends in a question is dropped.
+
+**The tools (WP-102).** `tools/list` takes `contextId`: an agent session's tools switched on (its settings' `request.tools`, else its preset's default), each still registered; a session of another kind has every tool, and one there is not is `SessionNotFoundError`. It takes `preset` too: the tools that preset has on by default. A call to a registered tool not switched on is refused in words the model reads, code `switched_off` (`policy.SWITCHED_OFF`). `sessions/list` and `sessions/search` take `preset`, matching a session one of whose runs named it.
+
+**Roles and allowed models (WP-105).** Schemas in `engine/own.py`, handlers in `engine/roles.py`.
+
+| Call | Class | Params | Result |
+| --- | --- | --- | --- |
+| `roles/list` | Read | `{profile?, contextId?}` | `{roles: [{name, kind, builtin, binding, applies, own?}]}`: `binding` the table's, `applies` the binding that applies with its `layer` (`global`, `session`, `recipe`, `request`), `own` a session's. With `contextId` the profile is the one the session's runs get. |
+| `roles/set` | Write with `contextId`; Window without | `{name, hostId, model, contextId?, profile?}` | `{changed}` |
+| `roles/clear` | Write with `contextId`; Window without | `{name, contextId?}` | `{changed}` |
+| `allowedModels/list` | Read | `{profile?, contextId?}` | `{allowed, applies, own?}`, each a list of `{hostId, model}` (null for any). |
+| `allowedModels/set` | Write with `contextId`; Window without | `{models, profile?, contextId?}`, `models` a list or null (a session's: none of its own) | `{changed}` |
+
+A session's own narrowing cannot widen the profile's list; a session's binding is checked against the profile its runs get. `notifications/settings/changed` gains `roles` (the roles whose binding for every session changed) and `allowedModels` (the profiles whose list changed). **`sessions/update`** takes `settingsChange`, an object of the parts it changes (`request`, `overrides`, `allowedModels`, `roles`), each replaced in one transaction, so that two writers of different parts do not erase each other.
+
+**A role's question (WP-105).** A call whose role has no model the run may use, where somebody can be asked, is a `tureen:question` interrupt whose metadata has `question: "role"`, `role`, `roleKind`, `tool` and `calls` (every call of the round waiting on it), with the `responseSchema` `{hostId, model, remember}` (`remember` `run` or `session`; `executor.ROLE_SCHEMA`). A choice for the session is written into its settings' `roles`. A model not allowed, or of another kind, is refused in words the model reads. With nobody to ask the call ends with the tool's words, as in step 2. The order of the check: switched off, fixed refusals and deny rules, the limit, the role's question, then approval. The orchestrator role itself is not asked about.
+
+**Cost and context (WP-106).** Each reply of the orchestrator keeps on its end `cost` (the host's, else its tokens at the prices its model's details list; not known where neither) and `context`, `{estimate, tokens, output, limit?, most?}`: the request's estimated size (characters, or the host's own count of an earlier request where it is higher), what is kept for the reply, and the model's context. `nearFull` marks the first request past 80% of it. The context is the loaded size where the host says (Ollama's `num_ctx` or running list, LM Studio's loaded instance), else the declared maximum (OpenRouter, Vercel, OpenAI), else not known (Inference Manager and a plain OpenAI-compatible host), which refuses and warns of nothing. `limits.cost_budget` counts the replies and the tools.
+
+**The summary (WP-107).** A `CUSTOM` event named `io.github.jackrabbithanna.Tureen:summary` (`events.SUMMARY`), whose value is `text`, `reason` (`full`, or `refused` after a host refused a request as too long), `truncated?`, `runs` (earlier runs it covers whole), `taskId`, `from` and `through` (the `sequence` range of this run no longer shown to the model), `covered`, `tokens` (`summarised`, `summary`, `before`, `after`), `fitted?`, `usage`, `cost` and `doneReason`. The loop builds its messages from the latest such event on; the log, the timeline and exports keep everything. A request that still does not fit ends the run with `contextFull`. `tooLong` marks a failed reply the host refused as too long.
+
+**Who may answer (WP-108).** An answer to a waiting run (`SendMessage` with a resume or tool results) is taken from a client of kind `window`, or from the connection that started the run (its `Holder`, kept while the engine lives). Anyone else gets `ClientNotPermittedError` with `data.reason` `notYours` (`names.NOT_YOURS`), nothing is written and the generation stands. After a restart the starter is gone and only a window may answer. In process, `tab` counts as a window. Stopping, steering and pausing are not narrowed. **Still open:** any unmarked client may change a session's settings (`sessions/update`, `sessionSettings`, a session's `roles/set`).
+
+**`askWindow` (WP-108).** A command's field, beside `canAnswer`, `yes` and `keep` (`records.COMMAND_FIELDS`): a `cli` run with no terminal then has somebody to ask, and its question waits for a window's answer until its expiry (`approval.wait_seconds`). With `canAnswer` too, either may answer, the first by generation. A run whose command has gone carries on.
+
+**The daemon's life and the notifier (WP-108, WP-109).** An open question with an expiry keeps the daemon up until the expiry; then it is closed as unanswered and the daemon may go. Whether somebody can be told is `Engine.reachable(task_id)`: a window attached, or the starter attached and answering (not a command whose only answerer is a window), else the daemon's `notifier` (`Daemon.notify_waiting`, which sends the notification and says whether it could). It is asked when a question with an expiry is asked and, for each open one, whenever a connection closes; nobody reachable closes the question at once, its resume entry's metadata `unattended: true` (`engine._expire`). Asking may hold the run up to 8 seconds where the bus does not answer. An engine with no notifier (in process) closes nothing at once.
+
+**The activity (WP-112).** The Activity window lists `sessions/list {origin: "cli"}` and moves a session with `sessions/update {origin: "window"}`, as built in step 3; it answers a command's waiting run as a window client.
+
+## As built on 2026-12-04 (WP-113): recipes
+
+The calls on recipes, as [step 4's WP-113](development/step-4.md) built them; the document itself is in [the Conductor's note](conductor.md#recipes). Each call's schema is in `engine/own.py` (`recipes/...#params`, `#result`), the calls in `engine/recipes.py`, the checks in `agent/recipe.py` and the table in `recipe_store.py` (version 22).
+
+| Call | Class | Params | Result |
+| --- | --- | --- | --- |
+| `recipes/list` | Read | `{}` | `{recipes: [{id, name, description, kind, variables, createdAt, updatedAt}]}`, by name with case set aside; `kind` is `steps` or `prompt`, `variables` how many it declares, `description` `""` when it has none. |
+| `recipes/get` | Read | `{id}` or `{name}`, not both | `{id, name, document, format, createdAt, updatedAt}`, or null where there is none. |
+| `recipes/check` | Read | `{document}` | `{findings, tightens}`. Nothing is stored. |
+| `recipes/put` | Write | `{document, id?}` | `{recipe, created}`, `recipe` as a list shows it. With `id`, that recipe is replaced (renamed when the name is another), else a new one is made. |
+| `recipes/delete` | Write | `{id}` | `{deleted}`: whether there was one. |
+| `recipes/import` | Write | `{document, dryRun?}` | `{findings, tightens}`, and `recipe` and `created` when it was stored. |
+
+**Findings.** Each is `{field, message}`: `field` names the place (`name`, `variables.topic.default`, `steps[2].args`, `settings.limits.max_turns`, `allowedModels[1]`; a list's items are counted from 1, a variable is named by its name once it has a valid one), and the translated `message` begins with the field and a colon. They come in the document's order, at most 50, and then one more, `{field: "recipe"}`, saying there are more. A document over 256 KiB, one nested more than 32 levels, one holding what JSON cannot (NaN, Infinity, a lone surrogate), or one of a newer format gets that one finding alone. A name the document gave that a finding repeats (an unknown field, a setting's key, a role's or a tool's name, a handle) is cleaned (each control and hidden character shown as U+FFFD) and cut to 60 characters; `field` is never empty and at most 200 characters. **`tightens`** is null when there are findings, else what a run of the recipe would change: `settings` (each `{key, value, was, tightens}`: `was` what the layers below give for the profile; `tightens` true when the setting has a direction and the value is stricter than `was`, false for a value that is the same or a setting with no direction, such as `limits.parallel_tool_calls`, which the recipe only replaces), `allowedModels` (the recipe's entries, or null when it narrows none) and `tools` (the recipe's list, or null).
+
+**Names.** A recipe's name is one line of at most 100 characters, with no space at either end, in Unicode's composed form (NFC). Two names that are the same case set aside are one name: the store refuses the second (an index on `casefold(name)`), and `recipes/get {name}` finds a recipe whatever the case asked.
+
+**The profile.** A document is checked against the settings store for the profile a recipe run would have from the caller (`names.run_profile(profile, 'recipe')`): from a window, and in process, `agent`; from a command, `cli`. A looser setting, a wider allowed model and a role bound outside what is allowed are findings for that profile. The tools are the engine's context's; an engine with none checks against no tools.
+
+**Filling.** At load, a placeholder may not stand in a `{"ref": …}` object, inside a handle's braces (`{{text#{{n}}}}`) or in an object's key; each is a finding. At run time (WP-114) a step's variables and its text handles are filled in one pass (`agent.recipe.fill` with a resolver), so that nothing put in is read again.
+
+**Refusals.** `recipes/put` refuses a document with findings as -32068 `RecipeRefusedError`: the message is the first finding's, `data.findings` every one. A name another recipe has is the same error, with the one finding `{field: "name", message: "name: another recipe is named …"}`. An `id` no recipe has is -32067 `RecipeNotFoundError` (`data: {id}`). `recipes/import` never raises for its findings: a name another recipe has is one of them, and nothing is stored with findings or with `dryRun`. A `recipes/get` of both `id` and `name`, a document that is not an object and an unknown param are invalid params.
+
+**Who may call.** As the [table](#who-may-call-what) had it: a marked client may list, get and check, and is refused put, delete and import with `data: {reason: "marked"}`. A command may make every call.
+
+**The notice.** `notifications/recipes/list_changed` `{recipeIds: [id]}` after each put, import that stored and delete that deleted, to every connection, as the other lists' notices (`names.CHANGES`). The window's directory tells its views as the signal `recipes`.
+
+## As built on 2026-12-04 (WP-114): a recipe's run
+
+A recipe runs as a run of kind `recipe` ([step 4's WP-114](development/step-4.md)), in `agent/player.py`; a client builds its request with `agent.request.recipe_params`. Its session is an agent's (`kind: "agent"`), titled by the recipe's name, so a recipe's run and an agent's may follow each other in one session, and the agent's views draw both.
+
+**The request.** The record is `{kind: "recipe"}` with exactly one of `recipeId` (a stored recipe's id), `recipeName` (its name, case set aside) and `document` (a document carried whole), and `values`, the variables' values by name. It takes the common fields, and from a command `canAnswer`, `askWindow`, `yes` and `keep`. A record with none or two of the three, with a field the daemon fills, with `values` over 64 KiB as JSON or with a `document` over a recipe's 256 KiB is invalid params (`values: more than 64 KiB as JSON`), refused before anything is stored: the record is written again with every stretch. A file variable's value is `attachment#k`: the k-th file of the message, counted from 1 in its order among the parts that are bytes (`raw`, stored on arrival) or a stored artifact (`tureen:artifact/…`). The message's text is not read: the daemon writes it.
+
+**What the daemon fills, and keeps.** As the run starts, before anything runs, the record is made the run's own and kept with it, so that a recipe edited or deleted while the run waits changes nothing of it:
+
+| Field | What |
+| --- | --- |
+| `document` | A stored recipe's document, read as the run starts. |
+| `values` | Every variable's value: the one given, else its default. |
+| `recipe` | What ran: `{id, name, format, updatedAt}` for a stored recipe (`updatedAt` is its version), `{name, format}` for one carried. |
+| `tools` | The tools the session gives an agent's run (its `request.tools`, else Conductor's default), narrowed to the recipe's `tools` when it lists them. |
+| `thinking` | `false`. |
+| `system` | A prompt recipe's `system`, filled. |
+| `recipeLayer` | The recipe's settings layer (`agent.recipe.layer`), which the executor resolves each call's roles and allowed models with, without knowing the kind. |
+| `namesAttachments` | `true` for fixed steps: `attachment#k` in a call names the message's files (`tools.executor.attachments_named`). |
+
+The stored message is the recipe's name for fixed steps, or its prompt filled for a prompt, with the files that were sent. In the prompt and the system prompt a file variable reads as its file's name (or `attachment#k`, when it has none).
+
+**Refused at start.** Each of these rejects the run (`TASK_STATE_REJECTED`, its words in the status message) before any call, as a model not allowed does: a recipe not found (`There is no recipe Weekly.`); a document whose check (`agent.recipe.check`, for the run's profile, a stored recipe checked again) finds something (`This recipe cannot run: ` and the first finding); a value that does not fit, a variable the recipe has not, one with no value (the finding's words); a file variable that names no file sent (`variables.photo: name one of the files sent with the run, as attachment#1 for the first.`); and a setting looser than the layers below it, the session's among them, as the settings are resolved with the recipe as their recipe layer (`This recipe cannot run here: limits.max_tool_calls can only be made stricter here.`).
+
+**The recipe layer.** The run's settings are resolved with `agent.recipe.layer(document)` as the recipe layer, between the session's and the request's (`settings_store`), and kept in the record's `settings` as any run's are. Its allowed models and its bound roles are that layer too, for every call the run makes, after an approval and a restart alike (`tools.executor.recipe_layer` reads `recipeLayer`).
+
+**Fixed steps.** No model is asked. Each step is a step of the run, `STEP_STARTED`/`STEP_FINISHED` named `step N: <the tool's title>` (`step 2: Generate Text`), holding the step's one call; a step whose call waited is opened again under the same name in the stretch that takes up its answer. A step's arguments are filled in one pass (`agent.recipe.fill`): its variables, and its handles in text; a value that is one placeholder and nothing else keeps its type. A recipe's handles count what its own steps stored (`text#1` is the first text a step of this run stored, whatever the session held before, as a fresh session's handles would). The load check (`recipes/check`) is only an upper bound: it counts one result for each earlier step whose tool makes that kind, and a tool may store nothing; the run decides, and a handle to nothing a step stored fails the step (`Step 2 (Look) failed: steps[2].args: text#1 names no result of a step before this one.`, code `invalid`). `{"ref": …}` is put in as the session's handle of that result, and a file variable as `{"ref": "attachment#k"}`. The arguments are checked against the tool's schema, and the call goes to the executor as a model's would: the same policy, approvals, limits, roles and risk; it is not a typed call. Its `TOOL_CALL_START` says `filled: true` (Tureen's metadata): its text is not read for `{{handle}}` again, so a value that holds `{{text#1}}` reaches the tool as that text; a `{"ref": …}` is still replaced. A pause is taken between steps; a stop ends the run between steps or during one; a message to the run is refused (`UnsupportedOperationError`).
+
+**A prompt.** The filled prompt is the task of the agent's loop (`agent.loop`), run as an agent's run is, with the record's tools and filled system prompt, under the recipe's layer (its turn limit among its settings); it takes a message while it works, as an agent's run does.
+
+**How it ends.**
+
+- **Completed**, with the answer as the run's artifact `text#1`: a prompt's is the loop's; fixed steps' is the last step's text result (the text its artifact holds as `{{handle}}` gives it, else what a model reads of the result). A limit nobody raised completes the run at it, as an agent's does (`limit`, `note`), its answer the last step's that ran; "allow more" carries on at the step that reached it.
+- **Failed at a step** (`RUN_ERROR`, Tureen's metadata `step: N`): `Step 2 (Raise) failed: ` and why, with the call's code (`error`, `rejected`, `refused`, `nobody`, `unanswered`, `invalid` for a step that cannot be filled or does not fit its tool); `Step 2 (kit_priced) cannot run: its tool is not among the tools this run may use.` (code `refused`) before any step runs.
+- **Failed on its result** (code `result`): with `result`, an answer that is not JSON fitting the schema (`structured.validate_response`): `The answer does not fit the recipe’s result: ` and what was found; Tureen's metadata keeps `answer` and `validation`.
+- **`resultChecked`.** Only a plain ending has a final answer, and only it is checked: a recipe with a `result` completes with `resultChecked: true` in Tureen's metadata when its answer fits, and with `resultChecked: false` when it completed at a limit, stuck, with its context full or with an approval unanswered, whose answer was not checked.
+
+**With nobody to ask** (`whenUnattended`). A call is unattended when the policy refused it for want of somebody to ask (`nobody`: a command that answers nothing), or when its question was closed at once with nobody there to be told (`unanswered`, its resume entry `unattended`). With `refuse` (the default) the call is refused and the run carries on: a prompt's model reads the refusal and goes on (where an agent's run would end on an unanswered approval), and fixed steps end failed at that step, a refused step being a failed one. With `fail` the run fails at once: `A call to Fetch needed an answer and nobody could give one, and the recipe says to fail then.` (a prompt) or `Step 1 (Fetch) needed …` (a step), code `nobody`. A limit (calls, turns, the budget) nobody can raise, because nobody can be asked or its question was closed at once, completes the run at it with `refuse`, and with `fail` fails it, code `limit`: `The run reached the limit limits.max_turns, nobody could raise it, and the recipe says to fail then.`, or `Step 2 (Look) reached the limit limits.max_tool_calls, …`. A person who chose to finish at a limit is somebody: the run completes. Who may answer is as for any run.
+
+**As events.** Fixed steps, `kit_read` then `kit_store`, with no question:
+
+```
+RUN_STARTED
+STEP_STARTED "step 1: Look"   TOOL_CALL_START/ARGS/END (filled)  TOOL_CALL_RESULT   STEP_FINISHED
+STEP_STARTED "step 2: Keep"   TOOL_CALL_START/ARGS/END (filled)  TOOL_CALL_RESULT (artifactUrls)   STEP_FINISHED
+RUN_FINISHED (result), the artifact text#1: the text step 2 stored
+```
+
+A prompt runs as an agent's run: `STEP_STARTED "turn 1"`, the model's text and calls, their results, `STEP_FINISHED`, and so on to `RUN_FINISHED`.

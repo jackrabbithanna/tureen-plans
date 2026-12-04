@@ -162,3 +162,43 @@ no picture: that is the fixture, not the card. It calls no model and touches no 
 **What it is for.** Looking at the Agents tab without a desktop session: the layout of the editor, the cards, the
 approval card and the section's sidebar, at one size, in English and the light style. Change the size in
 `Capture.window` and the script in `test_capture` to look at other states. It is not in git and not in CI.
+
+## `walk_command.py`: a command's run, waiting, noticed and answered in the window
+
+Written on 2026-12-03 for step 4's "Stop and look again", after WP-112. Three runs of `tureen run --ask-window`
+from the real launcher (`src/tureen.in` filled in as Meson fills it, over this tree's `src`), each started as a
+script would start it: standard input from `/dev/null`, standard output and error to files. The command starts the
+daemon through the launcher's own path (`BIN/tureen daemon`), which here hands over to `tests/daemon_child.py --app
+--kit` (the application's kinds, the host's chat scripted from `chat.json`, the kit's tools): the one stand-in, since a
+real daemon would call a real model. Notices go to fake services on a private bus (`tests/notify_service.py`), and the
+walk's own session bus is that bus. The window is the real `TureenApplication` on that bus, started cold by the
+notice's Open as a portal sends it (`ActivateAction open-session` over the bus), attached to the daemon over the
+socket.
+
+1. Run 1: the command waits; the daemon's notice; Open starts the window, which opens the Activity window on the
+   session; the row, the page's facts, the card; Allow Once; the command prints its answer, status 0.
+2. Run 2, the window attached: the window's own notice; `tureen tureen://session/ID` (a second instance of the real
+   launcher handing the link to the first); the card answered No; status 0.
+3. Run 3: `approval.wait_seconds` 5, nobody answers; status 3.
+4. `tureen history list`, `list --activity` and `show` for each session; the windows closed.
+
+It prints each step and asserts it, and writes six captures to `_build/stop-and-look-2/` (drawn as `capture_agent.py`
+draws). The runtime folder is one the shell makes in the sandbox's own `/tmp` (Broadway's socket is there too), so
+nothing reaches `/run/user`; HOME and the XDG folders are temporary, set before anything is imported.
+
+```sh
+D=$PWD/docs/new-features/development/tools
+flatpak build --filesystem=$D _flatpak sh -c 'meson compile -C _build >/dev/null
+  export XDG_RUNTIME_DIR=$(mktemp -d /tmp/walk-run-XXXXXX)
+  gtk4-broadwayd :95 >/dev/null 2>&1 & B=$!; sleep 2
+  GDK_BACKEND=broadway BROADWAY_DISPLAY=:95 TUREEN_REQUIRE_DISPLAY=1 PYTHONDONTWRITEBYTECODE=1 timeout 300 \
+    dbus-run-session -- python3 -W ignore::DeprecationWarning '"$D"'/walk_command.py "$PWD" \
+    "$PWD/_build/src/tureen.gresource" > '"$D"'/walk_command.out
+  R=$?; kill $B; rm -rf "$XDG_RUNTIME_DIR"; exit $R'
+```
+
+It takes well under a minute after the build (run 3 waits its 5 seconds) and ends with `OK`, or `FAILED` and the traceback; it ends every process it
+started by its own PID and prints `processes left`. It calls no model and needs no network. Its output of 2026-12-03
+is `walk_command.out`. It builds on `daemon_child.py`'s `--app --kit --bus` and `chat.json`, and on the Activity
+window's attributes (`page`, `shown`, `row`, the card's `buttons` and `_ids`): if they change, so must it. It is not
+in git and not in CI.

@@ -1,0 +1,249 @@
+    application: io.github.jackrabbithanna.Tureen registered on the private bus, primary
+
+=== 1. tureen run --ask-window, from a script; no daemon and no window yet
+    waited after: 1.3 s
+    stderr so far: 'tureen: Turn 1\ntureen: Allow Fetch to run?\ntureen: Waiting for an answer in Tureen’s window until 20:51:42.\n'
+    the daemon's notice: portal.AddNotification: ["question-218d056a-24ab-4978-8438-fa963fe0284e-8", {"body": "Allow Fetch to run?", "buttons": [{"action": "app.open-session", "label": "Open", "target": "87642f02-cc11-4a2a-871b-b33a584ab574"}], "default-action": "app.open-session", "default-action-target": "87642f02-cc11-4a2a-871b-b33a584ab574", "title": "A Run Waits for an Answer"}]
+    session (from the notice's target): 87642f02-cc11-4a2a-871b-b33a584ab574
+
+=== 1b. the notice's Open, as a portal sends it: ActivateAction open-session on the application over the bus
+    main window after: 0.5 s
+    opened after: 1.5 s
+    windows: ["ActivityWindow (active)", "TureenWindow"]
+    main window tabs: ["chat"]
+    toasts said by the main window: none
+    page title: Fetch https://example.org/firs...
+    page facts: Agent Run · From a command · 2026-12-03 20:46 · waiting for an answer · cost not known
+    card heading: Approval needed
+    card title: Fetch
+    card state: Waiting for approval
+    card message: Allow Fetch to run?
+    card facts: Class: reaches the network
+    card arguments: ["{\n  \"url\": \"https://example.org/first\"\n}"]
+    card expires: Answer by 08:51:42 PM
+    card buttons: ["Allow Once", "Allow for This Run", "No", "Stop Run"]
+    card option ids: ["allow_once", "allow_run", "reject_once"]
+    card answered: (hidden)
+    in view (notices): true
+    notices since the window opened: none
+    captured: /home/jackrabbithanna/Projects/tureen/_build/stop-and-look-2/b-run1-session-page-card.png: 1050x810, 577 distinct sampled values, not blank
+PROBE session tag gone: True after 0.31 s; animate: True settings animations: True
+    activity list: ["'Fetch https://example.org/firs...' | Agent Run · From a command · 2026-12-03 20:46 · cost not known | waiting for an answer"]
+    activity foot: Kept for 30 days after it was last active, then removed.
+    activity stack: list
+    activity row title: Fetch https://example.org/firs...
+    activity row subtitle: Agent Run · From a command · 2026-12-03 20:46 · cost not known
+    activity row state: 'waiting for an answer' (css ['accent'], waits True)
+    captured: /home/jackrabbithanna/Projects/tureen/_build/stop-and-look-2/a-run1-list-waiting-row.png: 1050x810, 356 distinct sampled values, not blank
+
+=== 1c. Allow Once on the card
+    pressed: Allow Once
+    command status: 0
+    command stdout: 'Fetched the first page: it says hello.\n'
+    command stderr: 'tureen: Turn 1\ntureen: Allow Fetch to run?\ntureen: Waiting for an answer in Tureen’s window until 20:51:42.\ntureen: The question was answered in Tureen’s window.\ntureen: Turn 1: Fetch: done\ntureen: Turn 2\n'
+        | tureen: Turn 1
+        | tureen: Allow Fetch to run?
+        | tureen: Waiting for an answer in Tureen’s window until 20:51:42.
+        | tureen: The question was answered in Tureen’s window.
+        | tureen: Turn 1: Fetch: done
+        | tureen: Turn 2
+    page facts after: Agent Run · From a command · 2026-12-03 20:46 · completed · cost not known
+    card heading: Approval needed
+    card title: Fetch
+    card state: 
+    card message: Allow Fetch to run?
+    card facts: Class: reaches the network
+    card arguments: (hidden)
+    card expires: (hidden)
+    card buttons: []
+    card option ids: []
+    card answered: Answered: Allow Once
+    the timeline's rows (kind, words, state):
+      user       'Fetch https://example.org/first and say what it says.' 
+      step       'turn 1' 
+      tool       'kit_network' answered
+      interrupt  'Allow Fetch to run?' resolved
+      step       'turn 2' 
+      assistant  'Fetched the first page: it says hello.' 
+    the page's labels: ["Fetch https://example.org/first and say what it says.", "Turn 1", "Fetch", "Done", "Arguments", "Result", "kit_network ran\n{\"tool\":\"kit_network\",\"arguments\":{\"url\":\"https://example.org/first\"}}", "Approval needed", "Fetch", "Allow Fetch to run?", "Class: reaches the network", "For this run", "For this session", "Answered: Allow Once", "Turn 2", "localhost (test)", "API Call Details", "Thinking...", "Fetched the first page: it says hello.", "Copy Answer", "Response Statistics", "Jump to latest"]
+    notices after the answer: portal.RemoveNotification: ["question-218d056a-24ab-4978-8438-fa963fe0284e-8"]
+    captured: /home/jackrabbithanna/Projects/tureen/_build/stop-and-look-2/c-run1-after-allow.png: 1050x810, 572 distinct sampled values, not blank
+    activity row title: Fetch https://example.org/firs...
+    activity row subtitle: Agent Run · From a command · 2026-12-03 20:46 · cost not known
+    activity row state: 'completed' (css ['dim-label'], waits False)
+
+=== 2. a second run, the window attached; its notice; the real launcher opens the link
+    in the list while it waits: the list:
+    activity list: ["'Fetch https://example.org/seco...' | Agent Run · From a command · 2026-12-03 20:46 · cost not known | waiting for an answer", "'Fetch https://example.org/firs...' | Agent Run · From a command · 2026-12-03 20:46 · cost not known | completed"]
+    activity foot: Kept for 30 days after it was last active, then removed.
+    activity stack: list
+    notices while it waits: portal.AddNotification: ["question-4104ca3a-323b-4c89-ad11-1a1f5747d550-8", {"body": "Allow Fetch to run?", "buttons": [{"action": "app.open-session", "label": "Open", "target": "40191d70-a2b7-4586-970a-405c3a7bdb01"}], "default-action": "app.open-session", "default-action-target": "40191d70-a2b7-4586-970a-405c3a7bdb01", "priority": "normal", "title": "A Run Waits for an Answer"}]
+    second session: 40191d70-a2b7-4586-970a-405c3a7bdb01
+    tureen tureen://session/40191d70-a2b7-4586-970a-405c3a7bdb01 status: 0
+    tureen tureen://session/40191d70-a2b7-4586-970a-405c3a7bdb01 stdout: ''
+    tureen tureen://session/40191d70-a2b7-4586-970a-405c3a7bdb01 stderr: ''
+    page title: Fetch https://example.org/seco...
+    page facts: Agent Run · From a command · 2026-12-03 20:46 · waiting for an answer · cost not known
+    card heading: Approval needed
+    card title: Fetch
+    card state: Waiting for approval
+    card message: Allow Fetch to run?
+    card facts: Class: reaches the network
+    card arguments: ["{\n  \"url\": \"https://example.org/second\"\n}"]
+    card expires: Answer by 08:51:49 PM
+    card buttons: ["Allow Once", "Allow for This Run", "No", "Stop Run"]
+    card option ids: ["allow_once", "allow_run", "reject_once"]
+    card answered: (hidden)
+    captured: /home/jackrabbithanna/Projects/tureen/_build/stop-and-look-2/d-run2-session-page-card.png: 1050x810, 555 distinct sampled values, not blank
+    the refusing option: reject_once
+    pressed: No
+    command status: 0
+    command stdout: 'I could not fetch the second page: it was refused.\n'
+    command stderr: 'tureen: Turn 1\ntureen: Allow Fetch to run?\ntureen: Waiting for an answer in Tureen’s window until 20:51:49.\ntureen: The question was answered in Tureen’s window.\ntureen: Turn 1: Fetch: refused\ntureen: Turn 2\n'
+        | tureen: Turn 1
+        | tureen: Allow Fetch to run?
+        | tureen: Waiting for an answer in Tureen’s window until 20:51:49.
+        | tureen: The question was answered in Tureen’s window.
+        | tureen: Turn 1: Fetch: refused
+        | tureen: Turn 2
+    page facts after: Agent Run · From a command · 2026-12-03 20:46 · completed · cost not known
+    card heading: Approval needed
+    card title: Fetch
+    card state: 
+    card message: Allow Fetch to run?
+    card facts: Class: reaches the network
+    card arguments: (hidden)
+    card expires: (hidden)
+    card buttons: []
+    card option ids: []
+    card answered: Answered: No
+    the timeline's rows (kind, words, state):
+      user       'Fetch https://example.org/second.' 
+      step       'turn 1' 
+      tool       'kit_network' answered
+      interrupt  'Allow Fetch to run?' resolved
+      step       'turn 2' 
+      assistant  'I could not fetch the second page: it was refused.' 
+    the page's labels: ["Fetch https://example.org/second.", "Turn 1", "Fetch", "Refused", "Arguments", "Result", "The user did not allow the call to kit_network, so it was not run.", "Approval needed", "Fetch", "Allow Fetch to run?", "Class: reaches the network", "For this run", "For this session", "Answered: No", "Turn 2", "localhost (test)", "API Call Details", "Thinking...", "I could not fetch the second page: it was refused.", "Copy Answer", "Response Statistics", "Jump to latest"]
+    notices after the answer: portal.RemoveNotification: ["question-4104ca3a-323b-4c89-ad11-1a1f5747d550-8"]
+    toasts said by the main window: none
+    captured: /home/jackrabbithanna/Projects/tureen/_build/stop-and-look-2/e-run2-after-no.png: 1050x810, 539 distinct sampled values, not blank
+
+=== 3. approval.wait_seconds 5; a third run nobody answers
+    activity list: ["'Fetch https://example.org/thir...' | Agent Run · From a command · 2026-12-03 20:46 · cost not known | waiting for an answer", "'Fetch https://example.org/seco...' | Agent Run · From a command · 2026-12-03 20:46 · cost not known | completed", "'Fetch https://example.org/firs...' | Agent Run · From a command · 2026-12-03 20:46 · cost not known | completed"]
+    activity foot: Kept for 30 days after it was last active, then removed.
+    activity stack: list
+    third session: 294fa2ec-c721-4fe4-83ec-ea18b8110cc6
+    ended after waiting: 5.0 s
+    command status: 3
+    command stdout: ''
+    command stderr: 'tureen: Turn 1\ntureen: Allow Fetch to run?\ntureen: Waiting for an answer in Tureen’s window until 20:47:00.\ntureen: The question expired.\ntureen: Turn 1: Fetch: refused\ntureen: Stopped: a question about a tool call was not answered.\n'
+        | tureen: Turn 1
+        | tureen: Allow Fetch to run?
+        | tureen: Waiting for an answer in Tureen’s window until 20:47:00.
+        | tureen: The question expired.
+        | tureen: Turn 1: Fetch: refused
+        | tureen: Stopped: a question about a tool call was not answered.
+    notices of the third run: portal.AddNotification: ["question-dc49b097-5137-4a25-939a-7cb0ffdd408c-8", {"body": "Allow Fetch to run?", "buttons": [{"action": "app.open-session", "label": "Open", "target": "294fa2ec-c721-4fe4-83ec-ea18b8110cc6"}], "default-action": "app.open-session", "default-action-target": "294fa2ec-c721-4fe4-83ec-ea18b8110cc6", "priority": "normal", "title": "A Run Waits for an Answer"}]
+    notices of the third run: portal.RemoveNotification: ["question-dc49b097-5137-4a25-939a-7cb0ffdd408c-8"]
+    activity list: ["'Fetch https://example.org/thir...' | Agent Run · From a command · 2026-12-03 20:46 · cost not known | stopped: a question was not answered", "'Fetch https://example.org/seco...' | Agent Run · From a command · 2026-12-03 20:46 · cost not known | completed", "'Fetch https://example.org/firs...' | Agent Run · From a command · 2026-12-03 20:46 · cost not known | completed"]
+    activity foot: Kept for 30 days after it was last active, then removed.
+    activity stack: list
+    page facts: Agent Run · From a command · 2026-12-03 20:46 · stopped: a question was not answered · cost not known
+    the timeline's rows (kind, words, state):
+      user       'Fetch https://example.org/third.' 
+      step       'turn 1' 
+      tool       'kit_network' answered
+      interrupt  'Allow Fetch to run?' cancelled
+    the page's labels: ["Fetch https://example.org/third.", "Turn 1", "Fetch", "Not answered", "Arguments", "Result", "Nobody answered the request to run kit_network, so it was not run.", "Approval needed", "Fetch", "Allow Fetch to run?", "Class: reaches the network", "For this run", "For this session", "Not answered", "Stopped: a question about a tool call was not answered.", "Jump to latest"]
+    captured: /home/jackrabbithanna/Projects/tureen/_build/stop-and-look-2/f-run3-unanswered.png: 1050x810, 496 distinct sampled values, not blank
+
+=== 4. tureen history
+
+    $ tureen history list
+     status: 0
+     stdout: ''
+     stderr: 'tureen: No session is in the history.\n'
+        | tureen: No session is in the history.
+
+    $ tureen history list --activity
+     status: 0
+     stdout: '294fa2ec-c721-4fe4-83ec-ea18b8110cc6\t2026-12-03 20:46\tagent\tFetch https://example.org/thir...\n40191d70-a2b7-4586-970a-405c3a7bdb01\t2026-12-03 20:46\tagent\tFetch https://example.org/seco...\n87642f02-cc11-4a2a-871b-b33a584ab574\t2026-12-03 20:46\tagent\tFetch https://example.org/firs...\n'
+     stderr: ''
+        > 294fa2ec-c721-4fe4-83ec-ea18b8110cc6	2026-12-03 20:46	agent	Fetch https://example.org/thir...
+        > 40191d70-a2b7-4586-970a-405c3a7bdb01	2026-12-03 20:46	agent	Fetch https://example.org/seco...
+        > 87642f02-cc11-4a2a-871b-b33a584ab574	2026-12-03 20:46	agent	Fetch https://example.org/firs...
+
+    $ tureen history show 87642f02-cc11-4a2a-871b-b33a584ab574
+     status: 0
+     stdout: 'Session 87642f02-cc11-4a2a-871b-b33a584ab574\n  Title: Fetch https://example.org/firs...\n  Kind: agent\n  In the activity: made by a command\n  Started 2026-12-03 20:46, last active 2026-12-03 20:46\n\nRun 1 · 2026-12-03 20:46 · completed\n  Model: test on localhost\n  Prompt:\n    Fetch https://example.org/first and say what it says.\n  Tool call kit_network (done): {"url": "https://example.org/first"}\n    Result: kit_network ran {"tool":"kit_network","arguments":{"url":"https://example.org/first"}}\n  Asked: Allow Fetch to run?\n    Answer: Allow Once\n  Reply:\n    Fetched the first page: it says hello.\n'
+     stderr: ''
+        > Session 87642f02-cc11-4a2a-871b-b33a584ab574
+        >   Title: Fetch https://example.org/firs...
+        >   Kind: agent
+        >   In the activity: made by a command
+        >   Started 2026-12-03 20:46, last active 2026-12-03 20:46
+        > 
+        > Run 1 · 2026-12-03 20:46 · completed
+        >   Model: test on localhost
+        >   Prompt:
+        >     Fetch https://example.org/first and say what it says.
+        >   Tool call kit_network (done): {"url": "https://example.org/first"}
+        >     Result: kit_network ran {"tool":"kit_network","arguments":{"url":"https://example.org/first"}}
+        >   Asked: Allow Fetch to run?
+        >     Answer: Allow Once
+        >   Reply:
+        >     Fetched the first page: it says hello.
+
+    $ tureen history show 40191d70-a2b7-4586-970a-405c3a7bdb01
+     status: 0
+     stdout: 'Session 40191d70-a2b7-4586-970a-405c3a7bdb01\n  Title: Fetch https://example.org/seco...\n  Kind: agent\n  In the activity: made by a command\n  Started 2026-12-03 20:46, last active 2026-12-03 20:46\n\nRun 1 · 2026-12-03 20:46 · completed\n  Model: test on localhost\n  Prompt:\n    Fetch https://example.org/second.\n  Tool call kit_network (refused): {"url": "https://example.org/second"}\n    Result: The user did not allow the call to kit_network, so it was not run.\n  Asked: Allow Fetch to run?\n    Answer: No\n  Reply:\n    I could not fetch the second page: it was refused.\n'
+     stderr: ''
+        > Session 40191d70-a2b7-4586-970a-405c3a7bdb01
+        >   Title: Fetch https://example.org/seco...
+        >   Kind: agent
+        >   In the activity: made by a command
+        >   Started 2026-12-03 20:46, last active 2026-12-03 20:46
+        > 
+        > Run 1 · 2026-12-03 20:46 · completed
+        >   Model: test on localhost
+        >   Prompt:
+        >     Fetch https://example.org/second.
+        >   Tool call kit_network (refused): {"url": "https://example.org/second"}
+        >     Result: The user did not allow the call to kit_network, so it was not run.
+        >   Asked: Allow Fetch to run?
+        >     Answer: No
+        >   Reply:
+        >     I could not fetch the second page: it was refused.
+
+    $ tureen history show 294fa2ec-c721-4fe4-83ec-ea18b8110cc6
+     status: 0
+     stdout: 'Session 294fa2ec-c721-4fe4-83ec-ea18b8110cc6\n  Title: Fetch https://example.org/thir...\n  Kind: agent\n  In the activity: made by a command\n  Started 2026-12-03 20:46, last active 2026-12-03 20:46\n\nRun 1 · 2026-12-03 20:46 · stopped: a question was not answered\n  Model: test on localhost\n  Prompt:\n    Fetch https://example.org/third.\n  Tool call kit_network (refused): {"url": "https://example.org/third"}\n    Result: Nobody answered the request to run kit_network, so it was not run.\n  Asked: Allow Fetch to run?\n    Not answered\n'
+     stderr: ''
+        > Session 294fa2ec-c721-4fe4-83ec-ea18b8110cc6
+        >   Title: Fetch https://example.org/thir...
+        >   Kind: agent
+        >   In the activity: made by a command
+        >   Started 2026-12-03 20:46, last active 2026-12-03 20:46
+        > 
+        > Run 1 · 2026-12-03 20:46 · stopped: a question was not answered
+        >   Model: test on localhost
+        >   Prompt:
+        >     Fetch https://example.org/third.
+        >   Tool call kit_network (refused): {"url": "https://example.org/third"}
+        >     Result: Nobody answered the request to run kit_network, so it was not run.
+        >   Asked: Allow Fetch to run?
+        >     Not answered
+
+=== 5. closing the windows
+    windows left: []
+
+Captures:
+  /home/jackrabbithanna/Projects/tureen/_build/stop-and-look-2/b-run1-session-page-card.png: 1050x810, 577 distinct sampled values, not blank
+  /home/jackrabbithanna/Projects/tureen/_build/stop-and-look-2/a-run1-list-waiting-row.png: 1050x810, 356 distinct sampled values, not blank
+  /home/jackrabbithanna/Projects/tureen/_build/stop-and-look-2/c-run1-after-allow.png: 1050x810, 572 distinct sampled values, not blank
+  /home/jackrabbithanna/Projects/tureen/_build/stop-and-look-2/d-run2-session-page-card.png: 1050x810, 555 distinct sampled values, not blank
+  /home/jackrabbithanna/Projects/tureen/_build/stop-and-look-2/e-run2-after-no.png: 1050x810, 539 distinct sampled values, not blank
+  /home/jackrabbithanna/Projects/tureen/_build/stop-and-look-2/f-run3-unanswered.png: 1050x810, 496 distinct sampled values, not blank
+processes left: []
+OK

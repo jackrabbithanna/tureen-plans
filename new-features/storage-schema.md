@@ -56,6 +56,8 @@ The SQL below was loaded into SQLite 3.46 and exercised when each draft was writ
 
 **Decided on 2026-12-02:** agent sessions have the kind `agent` ([step 4](development/step-4.md#wp-102-the-session-and-its-tool-set)); a recipe's run lives in an `agent` session too (my reading, not asked). The preset, the tool set and the system prompt are among the session's settings.
 
+**As built in step 4 (2026-12-04):** `sessions.kind` has no `CHECK`, so no migration was needed (WP-102). An agent session's settings hold its next run's `request` (`preset`, `tools`, `system`, `thinking`), its `overrides`, its `allowedModels` and its `roles`; each run fixes what it uses in its own record as it starts. A run of kind `recipe` lives in an `agent` session, titled by the recipe's name.
+
 Replaces `chats`. The id is the protocol's `contextId` and `threadId`.
 
 ```sql
@@ -107,7 +109,7 @@ CREATE INDEX runs_by_state ON runs(state, created_at DESC);
 | Column | Holds | Record or derived |
 | --- | --- | --- |
 | `ordinal` | The run's place in its session, from 1. Replaces `position`. | Record |
-| `kind` | `chat`, `comparison`, `conversation`, `decision`, `image`; later `agent`, `recipe`, `tool`. | Record |
+| `kind` | `chat`, `comparison`, `conversation`, `decision`, `image`; later `agent`, `recipe`, `tool`. **As built:** `tool` since step 3, `agent` and `recipe` since step 4. | Record |
 | `state` | A2A's state, spelled as on the wire. No mapping to maintain. | Record |
 | `status_message` | Why the run is waiting, for a person: A2A's `status.message`, as JSON. | Record |
 | `generation` | A2A's counter. | Record |
@@ -341,6 +343,8 @@ The keys, from the inventory. Names and defaults are proposed; a default the pla
 
 **Proposed on 2026-12-02,** for step 4: `notify.approval` and `notify.run_finished` (switches, on) beside `notify.reply_finished`; `agent.system_prompt` is the editable part of the loop's prompt and `conductor.system_prompt` is not built, the preset's prompt being recorded with the session; `approval.remember` is removed. `limits.max_turns` gets its reader in WP-100 and its row in WP-105.
 
+**As built in step 4 (2026-12-04):** as proposed, and more. `notify.approval` and `notify.run_finished` (on) and `notify.reply_finished` (off) are switches on the General page under Notifications (WP-109). `agent.system_prompt` holds a shipped default in English, is read by the loop after the rules Tureen writes, and is not shown in Preferences; `conductor.system_prompt` was not built. `agent.max_output_tokens` is new (WP-106): a number, default 4096, 0 or empty leaving it to the host, for each profile, and a session may override it; it has no direction, so a recipe replaces it and does not tighten it. `approval.remember` was removed (WP-105); a stored row is ignored and `settings/clear` still removes it. `limits.max_turns` (12) and `limits.cost_budget` have rows on the Tools page. The registry as built is `settings_policy.py` and `settings_registry.py`.
+
 The default host stays where it is, `hosts.is_default`. `default_model` is cleared when the default host changes.
 
 #### `hosts`: whether a host is paid
@@ -397,6 +401,8 @@ CREATE TABLE roles(
 - A role with no `host_id` is unbound, and a run that needs it asks. Deleting a host unbinds its roles; the model's name is left behind and means nothing without a host.
 - A tab's own bindings are in the session's settings and win over these.
 - Roles are not policy: a binding only chooses among allowed models. So no record of how one arrived.
+
+**As built in step 4 (2026-12-04), version 21 (WP-100):** built-in roles are rows, so `orchestrator` is added by a migration (`settings_store.migrate_roles`): a row of kind `chat`, built in, unbound. A role of that name a person had made becomes it, kind `chat`, its binding kept only when it was a chat role's. A session's own bindings are its settings' `roles`, written with `roles/set` and `roles/clear` with `contextId`.
 
 #### `approval_rules`
 
@@ -541,6 +547,8 @@ CREATE TABLE recipes(
 );
 ```
 
+**As built on 2026-12-04 (WP-113):** at version 22 (21 was taken by the orchestrator role), in `recipe_store.py`. `created_at` and `updated_at` are `REAL NOT NULL`, seconds since the epoch, as every other table of the house keeps time; the calls give them as ISO text. Listed by `casefold(name)`, and one name case set aside: `CREATE UNIQUE INDEX recipes_folded_name ON recipes(casefold(name))`, on the connections' deterministic `casefold`. A connection without that function (the `sqlite3` shell) can read the table but not write it.
+
 ## How it is written
 
 One rule: **an event and everything it implies are one transaction.** The daemon checks the event against AG-UI's schema, then in one transaction:
@@ -623,6 +631,8 @@ Decided on 2026-11-27:
 - **Old drafts go too.** They are unsent input to sessions that no longer exist.
 
 A later upgrade's backup copies the database only, as now. It would hold no artifact files. That matters only for a migration that changes the files, and none is planned.
+
+**As built in step 4 (2026-12-04).** Two versions: **21**, the `orchestrator` role ([`roles`](#roles)); **22**, the `recipes` table and its index on the folded name ([`recipes`](#recipes)). Each is one migration in `src/database.py`'s list, with the backup every upgrade makes. A database at version 21 upgrades and keeps its data (tested in WP-113).
 
 A database from a newer version is refused, as now. An older version of Tureen opening the new database is refused by the same check, which is what the warning is for.
 
