@@ -52,7 +52,7 @@ Answered: yes. The table is kept because it shows what the daemon is for.
 | One view of busy models | Each process knows only its own requests. | One registry. |
 | A shared stdio MCP server (C18) | Each process starts its own. | One connection for all. |
 | An engine with no GTK in its process | A command has this; the window does not. | Everything has it. |
-| The HTTP MCP server | Only while the window is open. | While any client is attached. Not "whenever the user is logged in": that would be background running, and B10 is no. |
+| The HTTP MCP server | Only while the window is open. | While any client is attached. Not "whenever the user is logged in": that would be background running, and B10 is no. **As built (WP-139, 2026-12-04):** open while a client is attached, `mcp_server.http` is on and a token is held; an HTTP request does not keep the daemon alive by itself, and the listener's calls are cancelled when it closes. |
 | Scheduled recipes (B5) | Only while the app is open. | One scheduler. They still fire only while the daemon is up, since it is not started at login. B5 is open and no longer bears on this decision. |
 | The search provider | Reads the database directly, read-only. | Nothing. It stays a reader (PM3). |
 

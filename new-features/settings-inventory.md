@@ -92,13 +92,13 @@ The shared policy. Each has a default for every profile.
 
 ### Tureen as an MCP server
 
-**Added on 2026-12-04,** for [step 5](development/step-5.md): a switch for each tool offered to outside clients (`mcp_server.tools`); the page in Preferences is [WP-135](development/step-5.md#wp-135-preferences-for-mcp-clients), the HTTP rows and the token [WP-140](development/step-5.md#wp-140-the-token-and-its-page). With no keyring HTTP stays off.
+**Added on 2026-12-04,** for [step 5](development/step-5.md): a switch for each tool offered to outside clients (`mcp_server.tools`); the page in Preferences is [WP-135](development/step-5.md#wp-135-preferences-for-mcp-clients), the HTTP rows and the token [WP-140](development/step-5.md#wp-140-the-token-and-its-page). With no keyring HTTP stays off. **As built (WP-140):** the switch and the port are global rows (every profile) in the group "HTTP" of the MCP Clients page, with the listener's state, the token and the client's configuration lines.
 
 | Setting | Kind | Layers | Policy | From |
 | --- | --- | --- | --- | --- |
 | HTTP listener on or off (off) | Value | G | Yes | [HTTP](mcp-server.md#http) |
 | Its port | Value | G | | [HTTP](mcp-server.md#http) |
-| Its token | Not a setting: in the keyring | | | [HTTP](mcp-server.md#http) |
+| Its token | Not a setting: in the keyring, made as HTTP is first switched on; shown, copied and made anew on the MCP Clients page, by the window alone (WP-140) | | | [HTTP](mcp-server.md#http) |
 | Allowed models for MCP (none) | The allowed-models list, for the `mcp` profile | P | Yes | [Policy for outside clients](mcp-server.md#policy-for-outside-clients) |
 
 ### The desktop

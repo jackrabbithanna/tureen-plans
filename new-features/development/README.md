@@ -310,14 +310,14 @@ Cut into packages on 2026-12-04. Each package's detail is on [the step's own pag
 | [WP-134](step-5.md#wp-134-the-second-form) | The second form (2026-07-28). | The same exchanges pass in this form. **Done on 2026-12-04** (`3dce98d`); its session is by client name, the user's decision of that day. | M |
 | | **Stop and look** | | |
 | [WP-135](step-5.md#wp-135-preferences-for-mcp-clients) | Preferences for MCP clients: a switch for each tool, models, asking, limits, rules. | A tool switched off is not listed and not callable. **Done on 2026-12-04** (`4dc4053`). | M |
-| [WP-136](step-5.md#wp-136-tureens-card-for-an-outside-call) | Tureen's card for an outside call. | Each answer, expiry, nobody to tell. | M |
-| [WP-137](step-5.md#wp-137-elicitation) | Elicitation: the client's own user is asked. | Each answer in both forms; a client without it reaches the card. | L |
-| [WP-138](step-5.md#wp-138-outside-clients-in-the-record) | Outside clients in the record: the Activity window and `tureen history`. | `mcp` sessions listed, kept and swept. | M |
+| [WP-136](step-5.md#wp-136-tureens-card-for-an-outside-call) | Tureen's card for an outside call. | Each answer, expiry, nobody to tell. **Done on 2026-12-04** (`54c1e57`). | M |
+| [WP-137](step-5.md#wp-137-elicitation) | Elicitation: the client's own user is asked. | Each answer in both forms; a client without it reaches the card. **Done on 2026-12-04** (`54c1e57`). | L |
+| [WP-138](step-5.md#wp-138-outside-clients-in-the-record) | Outside clients in the record: the Activity window and `tureen history`. | `mcp` sessions listed, kept and swept. **Done on 2026-12-04** (`54c1e57`), without Keep (left open by the user). | M |
 | | **Stop and look** | | |
-| [WP-139](step-5.md#wp-139-http-in-the-daemon) | HTTP in the daemon, on loopback. | Each check refuses; the exchanges pass over HTTP. | L |
-| [WP-140](step-5.md#wp-140-the-token-and-its-page) | The token and its page. | No token, no listener; a locked keyring leaves HTTP off. | M |
-| [WP-141](step-5.md#wp-141-the-conformance-suite-in-ci) | The conformance suite in CI. | The job is written; each expected failure explained. | M |
-| [WP-142](step-5.md#wp-142-documentation) | Documentation. | A test runs the page's configuration. | S |
+| [WP-139](step-5.md#wp-139-http-in-the-daemon) | HTTP in the daemon, on loopback. | Each check refuses; the exchanges pass over HTTP. **Done on 2026-12-04** (`54c1e57`). | L |
+| [WP-140](step-5.md#wp-140-the-token-and-its-page) | The token and its page. | No token, no listener; a locked keyring leaves HTTP off. **Done on 2026-12-04** (`54c1e57`). | M |
+| [WP-141](step-5.md#wp-141-the-conformance-suite-in-ci) | The conformance suite in CI. | The job is written; each expected failure explained. **Done on 2026-12-04** (`54c1e57`). | M |
+| [WP-142](step-5.md#wp-142-documentation) | Documentation. | A test runs the page's configuration. **Done on 2026-12-04** (`54c1e57`). | S |
 | [WP-143](step-5.md#wp-143-closing-step-5) | Closing step 5: a real client, with the user's go-ahead. | The trial and the pages are written. | S |
 
 WP-131 needs only WP-130. WP-133 and WP-134 need WP-132 and not each other. WP-135, WP-136 and WP-138 need WP-133. WP-137 needs WP-136 and WP-134. WP-139 needs WP-134. No package starts a real MCP client before WP-143.

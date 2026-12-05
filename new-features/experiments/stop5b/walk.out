@@ -1,0 +1,370 @@
+
+# ===== no window =====
+# [Card client (first form)] bridge started, pid 3
+>>> [Card client (first form)] {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "Card client (first form)", "version": "1.0"}}}  [  9.591s]
+<<< [Card client (first form)] {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{"listChanged":false},"resources":{}},"serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}}}  [ 10.990s]
+    valid against 2025-11-25
+## PASS: [Card client (first form)] initialize
+>>> [Card client (first form)] {"jsonrpc": "2.0", "method": "notifications/initialized"}  [ 10.991s]
+# [Card client (second form)] bridge started, pid 22
+>>> [Card client (second form)] {"jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": {"name": "Card client (second form)", "version": "1.0"}}}}  [ 10.992s]
+<<< [Card client (second form)] {"jsonrpc":"2.0","id":1,"result":{"supportedVersions":["2026-07-28"],"capabilities":{"tools":{"listChanged":false},"resources":{}},"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}},"ttlMs":3600000,"cacheScope":"public"}}  [ 11.150s]
+    valid against 2026-07-28
+## PASS: [Card client (second form)] server/discover
+>>> [Card client (first form)] {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}}}  [ 11.150s]
+<<< [Card client (first form)] {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"The call to kit_network needs approval, and nobody is there to approve it."}],"isError":true}}  [ 11.183s]
+    valid against 2025-11-25
+## PASS: [Card client (first form)] no window, no notification service: kit_network refused at once — 'The call to kit_network needs approval, and nobody is there to approve it.' in 32 ms
+>>> [Card client (second form)] {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": {"name": "Card client (second form)", "version": "1.0"}}}}  [ 11.184s]
+<<< [Card client (second form)] {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"The call to kit_network needs approval, and nobody is there to approve it."}],"isError":true,"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}}}}  [ 11.206s]
+    valid against 2026-07-28
+## PASS: [Card client (second form)] no window, no notification service: kit_network refused at once — 'The call to kit_network needs approval, and nobody is there to approve it.' in 22 ms
+# window attached  [ 11.209s]
+
+# ===== the mcp profile's settings, set as Preferences' MCP Clients page does =====
+# settings/set approval.network='always' profile mcp -> {'changed': True}
+# settings/set approval.write='always' profile mcp -> {'changed': True}
+# settings/get profile mcp (approval rows): {"approval.network": {"value": "always", "layer": "profile"}, "approval.write": {"value": "always", "layer": "profile"}, "approval.wait_seconds": {"value": 300, "layer": "default"}}
+
+# ===== the card way, Card client (first form) =====
+>>> [Card client (first form)] {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}, "_meta": {"progressToken": "(first form)-once"}}}  [ 11.218s]
+# the run fb0787ce-af65-40f8-a873-66f593c2fb57 waits (TASK_STATE_AUTH_REQUIRED), seen by the window 31 ms after the call was sent; the question: 'Allow Fetch to run?'; options [('allow_once', 'Allow Once'), ('allow_run', 'Allow for This Session'), ('allow_always', 'Always Allow'), ('reject_once', 'No'), ('reject_always', 'Never Allow')]; expiresAt 2026-12-04T22:28:46.764Z
+# sessions/list origin ["cli","mcp"] while it waits: [["MCP: Card client (second form)", "mcp", "tool", "78a1e004-002b-446c-8043-0d667d4773aa"], ["MCP: Card client (first form)", "mcp", "tool", "15b8d7b3-e66a-436c-be89-11faaaf6104f"]]
+# what the Activity window lists above, waiting for its card: {"15b8d7b3-e66a-436c-be89-11faaaf6104f": "MCP: Card client (first form)"}
+## PASS: [Card client (first form)] the waiting call's session is listed above, by its title — {'15b8d7b3-e66a-436c-be89-11faaaf6104f': 'MCP: Card client (first form)'}
+## PASS: [Card client (first form)] the card offers once, for this session, always, no, never — [('allow_once', 'Allow Once'), ('allow_run', 'Allow for This Session'), ('allow_always', 'Always Allow'), ('reject_once', 'No'), ('reject_always', 'Never Allow')]
+<<< [Card client (first form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"(first form)-once","progress":1,"message":"Started"}}  [ 11.263s]
+    valid against 2025-11-25
+<<< [Card client (first form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"(first form)-once","progress":2,"message":"Calling kit_network"}}  [ 11.263s]
+    valid against 2025-11-25
+<<< [Card client (first form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"(first form)-once","progress":3,"message":"Waiting for approval in Tureen"}}  [ 11.264s]
+    valid against 2025-11-25
+<<< [Card client (first form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"(first form)-once","progress":4,"message":"Waiting for approval in Tureen"}}  [ 26.234s]
+    valid against 2025-11-25
+# window answers fb0787ce-af65-40f8-a873-66f593c2fb57 with allow_once  [ 27.769s]
+<<< [Card client (first form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"(first form)-once","progress":5,"message":"Started"}}  [ 27.778s]
+    valid against 2025-11-25
+<<< [Card client (first form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"(first form)-once","progress":6,"message":"kit_network answered"}}  [ 27.783s]
+    valid against 2025-11-25
+<<< [Card client (first form)] {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"kit_network ran\n{\"tool\":\"kit_network\",\"arguments\":{\"url\":\"https://example.org\"}}"},{"type":"text","text":"kit_network [('url', 'https://example.org')]"}],"isError":false,"structuredContent":{"tool":"kit_network","arguments":{"url":"https://example.org"}}}}  [ 27.786s]
+    valid against 2025-11-25
+## PASS: [Card client (first form)] once: the call runs — answered 23 ms after the window's answer was sent; 16.57 s after the call; progress ['Started', 'Calling kit_network', 'Waiting for approval in Tureen', 'Waiting for approval in Tureen', 'Started', 'kit_network answered']
+## PASS: [Card client (first form)] progress said it waits, and again while it waited — ['Started', 'Calling kit_network', 'Waiting for approval in Tureen', 'Waiting for approval in Tureen', 'Started', 'kit_network answered']
+>>> [Card client (first form)] {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}}}  [ 27.790s]
+## PASS: [Card client (first form)] once covered one call: the next is asked again — cf06bbbc-7c3b-4473-a7f8-d374863a4d7e
+# window answers cf06bbbc-7c3b-4473-a7f8-d374863a4d7e with allow_run  [ 27.825s]
+<<< [Card client (first form)] {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"kit_network ran\n{\"tool\":\"kit_network\",\"arguments\":{\"url\":\"https://example.org\"}}"},{"type":"text","text":"kit_network [('url', 'https://example.org')]"}],"isError":false,"structuredContent":{"tool":"kit_network","arguments":{"url":"https://example.org"}}}}  [ 27.840s]
+    valid against 2025-11-25
+## PASS: [Card client (first form)] for this session: the call runs
+>>> [Card client (first form)] {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}}}  [ 27.845s]
+<<< [Card client (first form)] {"jsonrpc":"2.0","id":5,"result":{"content":[{"type":"text","text":"kit_network ran\n{\"tool\":\"kit_network\",\"arguments\":{\"url\":\"https://example.org\"}}"},{"type":"text","text":"kit_network [('url', 'https://example.org')]"}],"isError":false,"structuredContent":{"tool":"kit_network","arguments":{"url":"https://example.org"}}}}  [ 27.869s]
+    valid against 2025-11-25
+## PASS: [Card client (first form)] the session's next kit_network runs with no question — answered in 23 ms
+>>> [Card client (first form)] {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "kit_write", "arguments": {"key": "k", "lines": ["x"]}}}  [ 27.882s]
+# window answers 27dcd739-44c5-4476-85c3-23b373432bdb with reject_once  [ 27.921s]
+<<< [Card client (first form)] {"jsonrpc":"2.0","id":6,"result":{"content":[{"type":"text","text":"The user did not allow the call to kit_write, so it was not run."}],"isError":true}}  [ 27.936s]
+    valid against 2025-11-25
+## PASS: [Card client (first form)] no: kit_write refused — 'The user did not allow the call to kit_write, so it was not run.'
+
+# ===== the card way, Card client (second form) =====
+>>> [Card client (second form)] {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": {"name": "Card client (second form)", "version": "1.0"}, "progressToken": "second form)-once"}}}  [ 27.944s]
+# the run 3a61e6be-61ab-4a89-bcb0-77c304d101d3 waits (TASK_STATE_AUTH_REQUIRED), seen by the window 38 ms after the call was sent; the question: 'Allow Fetch to run?'; options [('allow_once', 'Allow Once'), ('allow_run', 'Allow for This Session'), ('allow_always', 'Always Allow'), ('reject_once', 'No'), ('reject_always', 'Never Allow')]; expiresAt 2026-12-04T22:29:03.488Z
+# sessions/list origin ["cli","mcp"] while it waits: [["MCP: Card client (second form)", "mcp", "tool", "78a1e004-002b-446c-8043-0d667d4773aa"], ["MCP: Card client (first form)", "mcp", "tool", "15b8d7b3-e66a-436c-be89-11faaaf6104f"]]
+# what the Activity window lists above, waiting for its card: {"78a1e004-002b-446c-8043-0d667d4773aa": "MCP: Card client (second form)"}
+## PASS: [Card client (second form)] the waiting call's session is listed above, by its title — {'78a1e004-002b-446c-8043-0d667d4773aa': 'MCP: Card client (second form)'}
+## PASS: [Card client (second form)] the card offers once, for this session, always, no, never — [('allow_once', 'Allow Once'), ('allow_run', 'Allow for This Session'), ('allow_always', 'Always Allow'), ('reject_once', 'No'), ('reject_always', 'Never Allow')]
+<<< [Card client (second form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"second form)-once","progress":1,"message":"Started"}}  [ 28.000s]
+    valid against 2026-07-28
+<<< [Card client (second form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"second form)-once","progress":2,"message":"Calling kit_network"}}  [ 28.001s]
+    valid against 2026-07-28
+<<< [Card client (second form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"second form)-once","progress":3,"message":"Waiting for approval in Tureen"}}  [ 28.001s]
+    valid against 2026-07-28
+# window answers 3a61e6be-61ab-4a89-bcb0-77c304d101d3 with allow_once  [ 28.505s]
+<<< [Card client (second form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"second form)-once","progress":4,"message":"Started"}}  [ 28.512s]
+    valid against 2026-07-28
+<<< [Card client (second form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"second form)-once","progress":5,"message":"kit_network answered"}}  [ 28.517s]
+    valid against 2026-07-28
+<<< [Card client (second form)] {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"kit_network ran\n{\"tool\":\"kit_network\",\"arguments\":{\"url\":\"https://example.org\"}}"},{"type":"text","text":"kit_network [('url', 'https://example.org')]"}],"isError":false,"structuredContent":{"tool":"kit_network","arguments":{"url":"https://example.org"}},"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}}}}  [ 28.519s]
+    valid against 2026-07-28
+## PASS: [Card client (second form)] once: the call runs — answered 19 ms after the window's answer was sent; 0.57 s after the call; progress ['Started', 'Calling kit_network', 'Waiting for approval in Tureen', 'Started', 'kit_network answered']
+>>> [Card client (second form)] {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": {"name": "Card client (second form)", "version": "1.0"}}}}  [ 28.524s]
+## PASS: [Card client (second form)] once covered one call: the next is asked again — e81ab0d0-f65c-4d86-ae26-237e2060e92e
+# window answers e81ab0d0-f65c-4d86-ae26-237e2060e92e with allow_run  [ 28.563s]
+<<< [Card client (second form)] {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"kit_network ran\n{\"tool\":\"kit_network\",\"arguments\":{\"url\":\"https://example.org\"}}"},{"type":"text","text":"kit_network [('url', 'https://example.org')]"}],"isError":false,"structuredContent":{"tool":"kit_network","arguments":{"url":"https://example.org"}},"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}}}}  [ 28.577s]
+    valid against 2026-07-28
+## PASS: [Card client (second form)] for this session: the call runs
+>>> [Card client (second form)] {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": {"name": "Card client (second form)", "version": "1.0"}}}}  [ 28.582s]
+<<< [Card client (second form)] {"jsonrpc":"2.0","id":5,"result":{"content":[{"type":"text","text":"kit_network ran\n{\"tool\":\"kit_network\",\"arguments\":{\"url\":\"https://example.org\"}}"},{"type":"text","text":"kit_network [('url', 'https://example.org')]"}],"isError":false,"structuredContent":{"tool":"kit_network","arguments":{"url":"https://example.org"}},"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}}}}  [ 28.605s]
+    valid against 2026-07-28
+## PASS: [Card client (second form)] the session's next kit_network runs with no question — answered in 22 ms
+>>> [Card client (second form)] {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "kit_write", "arguments": {"key": "k", "lines": ["x"]}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": {"name": "Card client (second form)", "version": "1.0"}}}}  [ 28.614s]
+# window answers d652ad03-cedb-44aa-8bcd-b7f89a438ff2 with reject_once  [ 28.654s]
+<<< [Card client (second form)] {"jsonrpc":"2.0","id":6,"result":{"content":[{"type":"text","text":"The user did not allow the call to kit_write, so it was not run."}],"isError":true,"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}}}}  [ 28.668s]
+    valid against 2026-07-28
+## PASS: [Card client (second form)] no: kit_write refused — 'The user did not allow the call to kit_write, so it was not run.'
+
+# ===== expiry: approval.wait_seconds set to 3 =====
+# settings/set approval.wait_seconds profile mcp refused: approval.wait_seconds is the same for every profile.; set for every profile
+# settings/set approval.wait_seconds=3 -> {'changed': True}
+>>> [Card client (first form)] {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "kit_write", "arguments": {"key": "k", "lines": ["x"]}}}  [ 28.674s]
+<<< [Card client (first form)] {"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"Nobody answered the request to run kit_write, so it was not run."}],"isError":true}}  [ 31.810s]
+    valid against 2025-11-25
+## PASS: [Card client (first form)] left unanswered past approval.wait_seconds: refused as unanswered — 'Nobody answered the request to run kit_write, so it was not run.' after 3.14 s
+>>> [Card client (second form)] {"jsonrpc": "2.0", "id": 7, "method": "tools/call", "params": {"name": "kit_write", "arguments": {"key": "k", "lines": ["x"]}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {}, "io.modelcontextprotocol/clientInfo": {"name": "Card client (second form)", "version": "1.0"}}}}  [ 31.816s]
+<<< [Card client (second form)] {"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"Nobody answered the request to run kit_write, so it was not run."}],"isError":true,"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}}}}  [ 34.850s]
+    valid against 2026-07-28
+## PASS: [Card client (second form)] left unanswered past approval.wait_seconds: refused as unanswered — 'Nobody answered the request to run kit_write, so it was not run.' after 3.03 s
+# settings/clear {'key': 'approval.wait_seconds'} -> {'changed': True}
+# [Asking client (first form)] bridge started, pid 157
+>>> [Asking client (first form)] {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {"elicitation": {}}, "clientInfo": {"name": "Asking client (first form)", "version": "1.0"}}}  [ 34.854s]
+<<< [Asking client (first form)] {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":"2025-11-25","capabilities":{"tools":{"listChanged":false},"resources":{}},"serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}}}  [ 35.044s]
+    valid against 2025-11-25
+## PASS: [Asking client (first form)] initialize
+>>> [Asking client (first form)] {"jsonrpc": "2.0", "method": "notifications/initialized"}  [ 35.045s]
+
+# ===== the client way, Asking client (first form) =====
+>>> [Asking client (first form)] {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}, "_meta": {"progressToken": "ask-1"}}}  [ 35.045s]
+<<< [Asking client (first form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"ask-1","progress":1,"message":"Started"}}  [ 35.059s]
+    valid against 2025-11-25
+<<< [Asking client (first form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"ask-1","progress":2,"message":"Calling kit_network"}}  [ 35.061s]
+    valid against 2025-11-25
+<<< [Asking client (first form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"ask-1","progress":3,"message":"Waiting for approval by the client’s user"}}  [ 35.068s]
+    valid against 2025-11-25
+<<< [Asking client (first form)] {"jsonrpc":"2.0","id":1,"method":"elicitation/create","params":{"mode":"form","message":"Tureen asks whether this call to its tool kit_network may run, this once.\nTool: kit_network\nWhat it does: reaches the network\nArguments: {\"url\": \"https://example.org\"}\nAccept to let this one call run; decline to refuse it.","requestedSchema":{"type":"object","properties":{}}}}  [ 35.069s]
+    valid against 2025-11-25
+## PASS: [Asking client (first form)] elicitation/create arrives while the call waits — 24 ms after the call; message:
+Tureen asks whether this call to its tool kit_network may run, this once.
+Tool: kit_network
+What it does: reaches the network
+Arguments: {"url": "https://example.org"}
+Accept to let this one call run; decline to refuse it.
+# the run 20b7efdf-78cf-4d2a-ab1f-2e5225a86fb7 waits (TASK_STATE_AUTH_REQUIRED); its request says askClient: True
+## PASS: [Asking client (first form)] the run asked of its client is not offered to the window's card — run 20b7efdf-78cf-4d2a-ab1f-2e5225a86fb7; listed above: {}
+# window answers 20b7efdf-78cf-4d2a-ab1f-2e5225a86fb7 with allow_once  [ 35.099s]
+## PASS: [Asking client (first form)] a window cannot answer it — ClientNotPermittedError: Only the outside client that started the run may answer it
+>>> [Asking client (first form)] {"jsonrpc": "2.0", "id": 1, "result": {"action": "accept", "content": {}}}  [ 35.101s]
+<<< [Asking client (first form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"ask-1","progress":4,"message":"Started"}}  [ 35.107s]
+    valid against 2025-11-25
+<<< [Asking client (first form)] {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"ask-1","progress":5,"message":"kit_network answered"}}  [ 35.112s]
+    valid against 2025-11-25
+<<< [Asking client (first form)] {"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"kit_network ran\n{\"tool\":\"kit_network\",\"arguments\":{\"url\":\"https://example.org\"}}"},{"type":"text","text":"kit_network [('url', 'https://example.org')]"}],"isError":false,"structuredContent":{"tool":"kit_network","arguments":{"url":"https://example.org"}}}}  [ 35.113s]
+    valid against 2025-11-25
+## PASS: [Asking client (first form)] accept: the call runs — answered 12 ms after the accept was sent; progress ['Started', 'Calling kit_network', 'Waiting for approval by the client’s user', 'Started', 'kit_network answered']
+>>> [Asking client (first form)] {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}}}  [ 35.114s]
+<<< [Asking client (first form)] {"jsonrpc":"2.0","id":2,"method":"elicitation/create","params":{"mode":"form","message":"Tureen asks whether this call to its tool kit_network may run, this once.\nTool: kit_network\nWhat it does: reaches the network\nArguments: {\"url\": \"https://example.org\"}\nAccept to let this one call run; decline to refuse it.","requestedSchema":{"type":"object","properties":{}}}}  [ 35.141s]
+    valid against 2025-11-25
+## PASS: [Asking client (first form)] a second like it is asked again
+>>> [Asking client (first form)] {"jsonrpc": "2.0", "id": 2, "result": {"action": "decline"}}  [ 35.144s]
+<<< [Asking client (first form)] {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"The user did not allow the call to kit_network, so it was not run."}],"isError":true}}  [ 35.155s]
+    valid against 2025-11-25
+## PASS: [Asking client (first form)] decline: refused — 'The user did not allow the call to kit_network, so it was not run.'
+>>> [Asking client (first form)] {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "kit_site", "arguments": {"url": "http://10.0.0.5/"}}}  [ 35.156s]
+<<< [Asking client (first form)] {"jsonrpc":"2.0","id":3,"method":"elicitation/create","params":{"mode":"form","message":"Tureen asks whether this call to its tool kit_site may run, this once.\nTool: kit_site\nWhat it does: reaches the network\nAddress: 10.0.0.5 (on this computer or the local network)\nArguments: {\"url\": \"http://10.0.0.5/\"}\nAccept to let this one call run; decline to refuse it.","requestedSchema":{"type":"object","properties":{}}}}  [ 35.176s]
+    valid against 2025-11-25
+## PASS: [Asking client (first form)] kit_site: the question names the address — message:
+Tureen asks whether this call to its tool kit_site may run, this once.
+Tool: kit_site
+What it does: reaches the network
+Address: 10.0.0.5 (on this computer or the local network)
+Arguments: {"url": "http://10.0.0.5/"}
+Accept to let this one call run; decline to refuse it.
+>>> [Asking client (first form)] {"jsonrpc": "2.0", "id": 3, "result": {"action": "decline"}}  [ 35.178s]
+<<< [Asking client (first form)] {"jsonrpc":"2.0","id":4,"result":{"content":[{"type":"text","text":"The user did not allow the call to kit_site, so it was not run."}],"isError":true}}  [ 35.189s]
+    valid against 2025-11-25
+## PASS: [Asking client (first form)] kit_site declined: refused
+# [Asking client (second form)] bridge started, pid 181
+>>> [Asking client (second form)] {"jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": {"_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {"elicitation": {}}, "io.modelcontextprotocol/clientInfo": {"name": "Asking client (second form)", "version": "1.0"}}}}  [ 35.192s]
+<<< [Asking client (second form)] {"jsonrpc":"2.0","id":1,"result":{"supportedVersions":["2026-07-28"],"capabilities":{"tools":{"listChanged":false},"resources":{}},"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}},"ttlMs":3600000,"cacheScope":"public"}}  [ 35.397s]
+    valid against 2026-07-28
+## PASS: [Asking client (second form)] server/discover
+
+# ===== the client way, Asking client (second form) =====
+>>> [Asking client (second form)] {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {"elicitation": {}}, "io.modelcontextprotocol/clientInfo": {"name": "Asking client (second form)", "version": "1.0"}}}}  [ 35.398s]
+<<< [Asking client (second form)] {"jsonrpc":"2.0","id":2,"result":{"inputRequests":{"6715fc54-03bb-41ae-b364-b143cc62b658":{"method":"elicitation/create","params":{"mode":"form","message":"Tureen asks whether this call to its tool kit_network may run, this once.\nTool: kit_network\nWhat it does: reaches the network\nArguments: {\"url\": \"https://example.org\"}\nAccept to let this one call run; decline to refuse it.","requestedSchema":{"type":"object","properties":{}}}}},"requestState":"kbZir-YJC8Us6c2JeRQfMZ8q5PTcT8XVi2zFnbKpTvE","resultType":"input_required","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}}}}  [ 35.424s]
+    valid against 2026-07-28
+## PASS: [Asking client (second form)] the call answers input_required with a requestState — 26 ms after the call; key 6715fc54-03bb-41ae-b364-b143cc62b658; message:
+Tureen asks whether this call to its tool kit_network may run, this once.
+Tool: kit_network
+What it does: reaches the network
+Arguments: {"url": "https://example.org"}
+Accept to let this one call run; decline to refuse it.
+>>> [Asking client (second form)] {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}, "inputResponses": {"6715fc54-03bb-41ae-b364-b143cc62b658": {"action": "accept", "content": {}}}, "requestState": "kbZir-YJC8Us6c2JeRQfMZ8q5PTcT8XVi2zFnbKpTvE", "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {"elicitation": {}}, "io.modelcontextprotocol/clientInfo": {"name": "Asking client (second form)", "version": "1.0"}}}}  [ 35.427s]
+<<< [Asking client (second form)] {"jsonrpc":"2.0","id":3,"result":{"content":[{"type":"text","text":"kit_network ran\n{\"tool\":\"kit_network\",\"arguments\":{\"url\":\"https://example.org\"}}"},{"type":"text","text":"kit_network [('url', 'https://example.org')]"}],"isError":false,"structuredContent":{"tool":"kit_network","arguments":{"url":"https://example.org"}},"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}}}}  [ 35.440s]
+    valid against 2026-07-28
+## PASS: [Asking client (second form)] the retry with inputResponses: the call runs — answered 13 ms after the retry was sent
+>>> [Asking client (second form)] {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}, "inputResponses": {"6715fc54-03bb-41ae-b364-b143cc62b658": {"action": "accept", "content": {}}}, "requestState": "kbZir-YJC8Us6c2JeRQfMZ8q5PTcT8XVi2zFnbKpTvE", "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {"elicitation": {}}, "io.modelcontextprotocol/clientInfo": {"name": "Asking client (second form)", "version": "1.0"}}}}  [ 35.441s]
+<<< [Asking client (second form)] {"jsonrpc":"2.0","id":4,"error":{"code":-32602,"message":"The requestState is not one this server gave this client for this call, or it was used or has expired"}}  [ 35.441s]
+    valid against 2026-07-28
+## PASS: [Asking client (second form)] the requestState used again: -32602 — {'code': -32602, 'message': 'The requestState is not one this server gave this client for this call, or it was used or has expired'}
+>>> [Asking client (second form)] {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}, "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {"elicitation": {}}, "io.modelcontextprotocol/clientInfo": {"name": "Asking client (second form)", "version": "1.0"}}}}  [ 35.442s]
+<<< [Asking client (second form)] {"jsonrpc":"2.0","id":5,"result":{"inputRequests":{"7895103c-c118-47eb-80a6-3ba9bef414d7":{"method":"elicitation/create","params":{"mode":"form","message":"Tureen asks whether this call to its tool kit_network may run, this once.\nTool: kit_network\nWhat it does: reaches the network\nArguments: {\"url\": \"https://example.org\"}\nAccept to let this one call run; decline to refuse it.","requestedSchema":{"type":"object","properties":{}}}}},"requestState":"lOIUxiuCRruUM7F1BMYUEhX4uXf3Fdg5bqHuDb28tJQ","resultType":"input_required","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}}}}  [ 35.461s]
+    valid against 2026-07-28
+>>> [Asking client (second form)] {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {"name": "kit_network", "arguments": {"url": "https://example.org"}, "inputResponses": {"7895103c-c118-47eb-80a6-3ba9bef414d7": {"action": "decline"}}, "requestState": "lOIUxiuCRruUM7F1BMYUEhX4uXf3Fdg5bqHuDb28tJQ", "_meta": {"io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientCapabilities": {"elicitation": {}}, "io.modelcontextprotocol/clientInfo": {"name": "Asking client (second form)", "version": "1.0"}}}}  [ 35.464s]
+<<< [Asking client (second form)] {"jsonrpc":"2.0","id":6,"result":{"content":[{"type":"text","text":"The user did not allow the call to kit_network, so it was not run."}],"isError":true,"resultType":"complete","_meta":{"io.modelcontextprotocol/serverInfo":{"name":"tureen","title":"Tureen","version":"0.138-walk"}}}}  [ 35.477s]
+    valid against 2026-07-28
+## PASS: [Asking client (second form)] asked again, decline: refused — 'The user did not allow the call to kit_network, so it was not run.'
+
+# ===== the record, read back by the window =====
+# 'MCP: Asking client (second form)' mcp tool d75fbbe6-cbbe-4c06-b580-e3f8149df7c9 made 2026-12-04T22:24:10.926Z
+#    ('d340827e-a30b-4d1e-81dc-8a34fd8aaec0', 'kit_network', 'TASK_STATE_COMPLETED', None, None, 'client', 'accept')
+#    ('a277d5ed-0fae-4e01-ab00-398babc5ff90', 'kit_network', 'TASK_STATE_FAILED', 'rejected', 'The user did not allow the call to kit_network, so it was not run.', 'client', 'decline')
+# 'MCP: Asking client (first form)' mcp tool 25adc680-d795-45e6-b02a-4b0c48a518eb made 2026-12-04T22:24:10.572Z
+#    ('20b7efdf-78cf-4d2a-ab1f-2e5225a86fb7', 'kit_network', 'TASK_STATE_COMPLETED', None, None, 'client', 'accept')
+#    ('f9479ac0-752d-4f9b-9c66-bcc7d6ba45d6', 'kit_network', 'TASK_STATE_FAILED', 'rejected', 'The user did not allow the call to kit_network, so it was not run.', 'client', 'decline')
+#    ('7c817bcf-0d35-418d-8de7-7825bf7244f2', 'kit_site', 'TASK_STATE_FAILED', 'rejected', 'The user did not allow the call to kit_site, so it was not run.', 'client', 'decline')
+# 'MCP: Card client (second form)' mcp tool 78a1e004-002b-446c-8043-0d667d4773aa made 2026-12-04T22:23:46.712Z
+#    ('a2b79365-90d8-4b6a-bfd8-728c1ff0c514', 'kit_network', 'TASK_STATE_FAILED', 'nobody', 'The call to kit_network needs approval, and nobody is there to approve it.', None, None)
+#    ('3a61e6be-61ab-4a89-bcb0-77c304d101d3', 'kit_network', 'TASK_STATE_COMPLETED', None, None, None, None)
+#    ('e81ab0d0-f65c-4d86-ae26-237e2060e92e', 'kit_network', 'TASK_STATE_COMPLETED', None, None, None, None)
+#    ('b6e20add-e466-476b-b6d2-361186a6849a', 'kit_network', 'TASK_STATE_COMPLETED', None, None, None, None)
+#    ('d652ad03-cedb-44aa-8bcd-b7f89a438ff2', 'kit_write', 'TASK_STATE_FAILED', 'rejected', 'The user did not allow the call to kit_write, so it was not run.', None, None)
+#    ('994ff7b5-413b-44b3-bf55-d2d9058ae7e7', 'kit_write', 'TASK_STATE_FAILED', 'unanswered', 'Nobody answered the request to run kit_write, so it was not run.', None, None)
+# 'MCP: Card client (first form)' mcp tool 15b8d7b3-e66a-436c-be89-11faaaf6104f made 2026-12-04T22:23:46.678Z
+#    ('ff0f25ae-bef6-45b4-81c7-58ee3cb6ae02', 'kit_network', 'TASK_STATE_FAILED', 'nobody', 'The call to kit_network needs approval, and nobody is there to approve it.', None, None)
+#    ('fb0787ce-af65-40f8-a873-66f593c2fb57', 'kit_network', 'TASK_STATE_COMPLETED', None, None, None, None)
+#    ('cf06bbbc-7c3b-4473-a7f8-d374863a4d7e', 'kit_network', 'TASK_STATE_COMPLETED', None, None, None, None)
+#    ('4bb93f2a-12fd-4ef5-bba8-6d9eda968148', 'kit_network', 'TASK_STATE_COMPLETED', None, None, None, None)
+#    ('27dcd739-44c5-4476-85c3-23b373432bdb', 'kit_write', 'TASK_STATE_FAILED', 'rejected', 'The user did not allow the call to kit_write, so it was not run.', None, None)
+#    ('d0946b66-eb42-4c1e-92d2-6687c1bbc812', 'kit_write', 'TASK_STATE_FAILED', 'unanswered', 'Nobody answered the request to run kit_write, so it was not run.', None, None)
+## PASS: four mcp sessions, titled by the client names — ['MCP: Asking client (first form)', 'MCP: Asking client (second form)', 'MCP: Card client (first form)', 'MCP: Card client (second form)']
+## PASS: the elicitation runs say answeredBy client, with the action — [('kit_network', 'TASK_STATE_COMPLETED', None, 'client', 'accept'), ('kit_network', 'TASK_STATE_FAILED', 'rejected', 'client', 'decline'), ('kit_site', 'TASK_STATE_FAILED', 'rejected', 'client', 'decline'), ('kit_network', 'TASK_STATE_COMPLETED', None, 'client', 'accept'), ('kit_network', 'TASK_STATE_FAILED', 'rejected', 'client', 'decline')]
+# tureen history list --activity: exit 0
+d75fbbe6-cbbe-4c06-b580-e3f8149df7c9	2026-12-04 15:24	tool	MCP: Asking client (second form)
+25adc680-d795-45e6-b02a-4b0c48a518eb	2026-12-04 15:24	tool	MCP: Asking client (first form)
+78a1e004-002b-446c-8043-0d667d4773aa	2026-12-04 15:23	tool	MCP: Card client (second form)
+15b8d7b3-e66a-436c-be89-11faaaf6104f	2026-12-04 15:23	tool	MCP: Card client (first form)
+# stderr: ''
+## PASS: tureen history list --activity exits 0
+# tureen history show 15b8d7b3-e66a-436c-be89-11faaaf6104f: exit 0
+Session 15b8d7b3-e66a-436c-be89-11faaaf6104f
+  Title: MCP: Card client (first form)
+  Kind: tool
+  In the activity: made by an MCP client
+  Started 2026-12-04 15:23, last active 2026-12-04 15:24
+
+Run 1 · 2026-12-04 15:23 · refused
+  Tool: kit_network
+  Arguments: {"url": "https://example.org"}
+  Ending: refused
+  Result:
+    The call to kit_network needs approval, and nobody is there to approve it.
+  Why: The call to kit_network needs approval, and nobody is there to approve it.
+
+Run 2 · 2026-12-04 15:23 · completed
+  Tool: kit_network
+  Arguments: {"url": "https://example.org"}
+  Ending: done
+  Result:
+    kit_network ran
+    {"tool":"kit_network","arguments":{"url":"https://example.org"}}
+
+Run 3 · 2026-12-04 15:24 · completed
+  Tool: kit_network
+  Arguments: {"url": "https://example.org"}
+  Ending: done
+  Result:
+    kit_network ran
+    {"tool":"kit_network","arguments":{"url":"https://example.org"}}
+
+Run 4 · 2026-12-04 15:24 · completed
+  Tool: kit_network
+  Arguments: {"url": "https://example.org"}
+  Ending: done
+  Result:
+    kit_network ran
+    {"tool":"kit_network","arguments":{"url":"https://example.org"}}
+
+Run 5 · 2026-12-04 15:24 · refused
+  Tool: kit_write
+  Arguments: {"key": "k", "lines": ["x"]}
+  Ending: refused
+  Result:
+    The user did not allow the call to kit_write, so it was not run.
+  Why: The user did not allow the call to kit_write, so it was not run.
+
+Run 6 · 2026-12-04 15:24 · refused
+  Tool: kit_write
+  Arguments: {"key": "k", "lines": ["x"]}
+  Ending: refused
+  Result:
+    Nobody answered the request to run kit_write, so it was not run.
+  Why: Nobody answered the request to run kit_write, so it was not run.
+# stderr: ''
+## PASS: tureen history show 15b8d7b3-e66a-436c-be89-11faaaf6104f exits 0
+# tureen history show d75fbbe6-cbbe-4c06-b580-e3f8149df7c9: exit 0
+Session d75fbbe6-cbbe-4c06-b580-e3f8149df7c9
+  Title: MCP: Asking client (second form)
+  Kind: tool
+  In the activity: made by an MCP client
+  Started 2026-12-04 15:24, last active 2026-12-04 15:24
+
+Run 1 · 2026-12-04 15:24 · completed
+  Tool: kit_network
+  Arguments: {"url": "https://example.org"}
+  Ending: done
+  Result:
+    kit_network ran
+    {"tool":"kit_network","arguments":{"url":"https://example.org"}}
+
+Run 2 · 2026-12-04 15:24 · refused
+  Tool: kit_network
+  Arguments: {"url": "https://example.org"}
+  Ending: refused
+  Result:
+    The user did not allow the call to kit_network, so it was not run.
+  Why: The user did not allow the call to kit_network, so it was not run.
+# stderr: ''
+## PASS: tureen history show d75fbbe6-cbbe-4c06-b580-e3f8149df7c9 exits 0
+
+# ===== a session deleted from the window, then the client calls again =====
+# sessions/delete 15b8d7b3-e66a-436c-be89-11faaaf6104f -> {'deleted': True}
+>>> [Card client (first form)] {"jsonrpc": "2.0", "id": 8, "method": "tools/call", "params": {"name": "kit_read", "arguments": {"key": "after delete"}}}  [ 37.387s]
+<<< [Card client (first form)] {"jsonrpc":"2.0","id":8,"result":{"content":[{"type":"text","text":"kit_read ran\n{\"tool\":\"kit_read\",\"arguments\":{\"key\":\"after delete\"}}"},{"type":"text","text":"kit_read [('key', 'after delete')]"}],"isError":false,"structuredContent":{"tool":"kit_read","arguments":{"key":"after delete"}}}}  [ 37.412s]
+    valid against 2025-11-25
+## PASS: the next call starts a new session with the same title — old 15b8d7b3-e66a-436c-be89-11faaaf6104f; now [('MCP: Card client (first form)', '50c75175-a36f-4c3f-aad1-e4cc3b5de8eb')]; runs [('c2abb039-5e04-4720-b8ad-2b4732100929', 'kit_read', 'TASK_STATE_COMPLETED', None, None, None, None)]
+# [Card client (first form)] standard input closed
+# [Card client (first form)] bridge exited 0; more on standard output: []; standard error: b''
+## PASS: [Card client (first form)] bridge exits 0
+# [Card client (second form)] standard input closed
+# [Card client (second form)] bridge exited 0; more on standard output: []; standard error: b''
+## PASS: [Card client (second form)] bridge exits 0
+# [Asking client (first form)] standard input closed
+# [Asking client (first form)] bridge exited 0; more on standard output: []; standard error: b''
+## PASS: [Asking client (first form)] bridge exits 0
+# [Asking client (second form)] standard input closed
+# [Asking client (second form)] bridge exited 0; more on standard output: []; standard error: b''
+## PASS: [Asking client (second form)] bridge exits 0
+# window detached
+
+# ===== daemon.log =====
+2026-12-04 15:23:46,298 5 INFO src.daemon: Tureen 0.138-walk daemon 5 starting for /home/jackrabbithanna/Projects/tureen/_build/stop5b/w/d/tureen
+2026-12-04 15:23:46,298 5 INFO src.daemon: The daemon is not dumpable
+2026-12-04 15:23:46,503 5 INFO src.daemon: Serving /home/jackrabbithanna/Projects/tureen/_build/stop5b/w/r/app/io.github.jackrabbithanna.Gnollama/tureen.sock
+2026-12-04 15:23:46,509 5 INFO src.engine.server: Connection 1 is a bridge (mcp) of tureen mcp 0.138-walk
+2026-12-04 15:23:46,511 5 INFO src.mcp.server: MCP client Card client (first form) 1.0, revision 2025-11-25
+2026-12-04 15:23:46,670 5 INFO src.engine.server: Connection 2 is a bridge (mcp) of tureen mcp 0.138-walk
+2026-12-04 15:23:46,671 5 INFO src.mcp.server: MCP client Card client (second form) 1.0, revision 2026-07-28 (second form)
+2026-12-04 15:23:46,698 5 INFO src.notifications: Whether a notification service is there could not be found: no session bus
+2026-12-04 15:23:46,724 5 INFO src.notifications: Whether a notification service is there could not be found: no session bus
+2026-12-04 15:23:46,730 5 INFO src.engine.server: Connection 3 is stop5b-window 0.138-walk (window)
+2026-12-04 15:23:48,507 5 INFO src.engine.sessions: The activity sweep deleted 0 sessions
+2026-12-04 15:24:10,565 5 INFO src.engine.server: Connection 4 is a bridge (mcp) of tureen mcp 0.138-walk
+2026-12-04 15:24:10,566 5 INFO src.mcp.server: MCP client Asking client (first form) 1.0, revision 2025-11-25
+2026-12-04 15:24:10,916 5 INFO src.engine.server: Connection 5 is a bridge (mcp) of tureen mcp 0.138-walk
+2026-12-04 15:24:10,918 5 INFO src.mcp.server: MCP client Asking client (second form) 1.0, revision 2026-07-28 (second form)
+2026-12-04 15:24:11,506 5 INFO src.engine.server: Connection 6 is tureen 0.138-walk (command)
+2026-12-04 15:24:11,513 5 INFO src.engine.server: Connection 6 closed (gone)
+2026-12-04 15:24:11,982 5 INFO src.engine.server: Connection 7 is tureen 0.138-walk (command)
+2026-12-04 15:24:12,142 5 INFO src.engine.server: Connection 7 closed (gone)
+2026-12-04 15:24:12,631 5 INFO src.engine.server: Connection 8 is tureen 0.138-walk (command)
+2026-12-04 15:24:12,782 5 INFO src.engine.server: Connection 8 closed (gone)
+2026-12-04 15:24:12,945 5 INFO src.engine.server: Connection 1 closed (gone)
+2026-12-04 15:24:13,009 5 INFO src.engine.server: Connection 2 closed (gone)
+2026-12-04 15:24:13,075 5 INFO src.engine.server: Connection 4 closed (gone)
+2026-12-04 15:24:13,139 5 INFO src.engine.server: Connection 5 closed (gone)
+2026-12-04 15:24:13,203 5 INFO src.engine.server: Connection 3 closed (gone)
+2026-12-04 15:24:16,207 5 INFO src.daemon: Exiting: grace
+2026-12-04 15:24:16,283 5 INFO src.daemon: Stopped
+
+# left: []
+# every step passed

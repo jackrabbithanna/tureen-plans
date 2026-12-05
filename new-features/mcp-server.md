@@ -122,15 +122,18 @@ The server therefore works with the window closed. The bridge never opens the da
 
 **Decided on 2026-12-04:** with the keyring locked or absent HTTP stays off and says why; there is no token in a file ([WP-140](development/step-5.md#wp-140-the-token-and-its-page)).
 
-Streamable HTTP on `127.0.0.1`, on a port set in Preferences (7750 unless changed; decided on 2026-11-27). It is served by the daemon, from a `Gio.SocketService` thread, so no web framework is needed. The daemon is not started at login and exits when its last client has gone, so the listener is there only while something else is attached: the window, a command, or a `tureen mcp` bridge. A client that must reach Tureen at any time should use stdio, which starts the daemon itself.
+Streamable HTTP on `127.0.0.1`, on a port set in Preferences (7750 unless changed; decided on 2026-11-27). It is served by the daemon with the standard library's `http.server` (a thread for each connection; WP-139 chose it over Gio, since the daemon is headless), so no web framework is needed. The endpoint is `/mcp`; both forms are served there, told apart by the `MCP-Protocol-Version` header. The daemon is not started at login and exits when its last client has gone, so the listener is there only while something else is attached: the window, a command, or a `tureen mcp` bridge. A client that must reach Tureen at any time should use stdio, which starts the daemon itself.
 
 A server on localhost can be reached by any web page the user visits unless it refuses them, and Newelle's MCP server is the warning: no token by default, any origin accepted, and its command tool behind it. The rules here, which are also the SDK's defaults for a local server:
 
-- Every request needs a bearer token, shown in Preferences with a copy button and kept in libsecret. There is no setting to run without one.
-- The `Host` header must be a loopback name, and an `Origin` header, when present, must be a loopback origin. Anything else is refused.
+- Every request needs a bearer token, shown in Preferences with a copy button and kept in libsecret. There is no setting to run without one. **As built (WP-140):** one token, made from `secrets` (43 characters) when HTTP is switched on and the keyring keeps none, under a schema of its own; switching off keeps it. The daemon holds it in memory and only a window (never a command, an MCP client or a program Tureen's agent started) may see it or have a new one made, which refuses the old from the next request. With the keyring locked or absent the listener stays closed and Preferences and the daemon's log say which; the keyring is read again at the next client attaching or leaving, setting changed or look from Preferences, since nothing watches it. Preferences shows the address as `http://127.0.0.1:<port>/mcp` (the listener is IPv4 alone) and the header `Authorization: Bearer <token>`.
+- The `Host` header must be a loopback name with the listener's port (else 421), and an `Origin` header, when present, must be a loopback origin (else 403). A missing or wrong token is 401.
 - No cross-origin headers are sent.
 - The token is compared in constant time, and is never passed on a command line, where other programs can read it.
-- Request bodies are limited in size (the SDK uses 4 MiB).
+- Request bodies are limited in size (the SDK uses 4 MiB): 413 above it.
+- One message to a POST: a batch is refused.
+- A request's line and headers must come whole within 10 s and 16 KiB, before anything else is looked at; at most 64 connections and 64 first-form sessions are served, and a session with work in progress is never ended to make room (503 instead).
+- An HTTP request is never marked as a command the agent started: the process behind a TCP connection is not looked at, so the token is what keeps such a command out.
 
 ## Policy for outside clients
 
