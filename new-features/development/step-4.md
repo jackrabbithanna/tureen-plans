@@ -869,12 +869,12 @@ Gone through row by row on 2026-12-04 (WP-118). Rows 1 to 16 are step 4's own fr
 | --- | --- | --- | --- |
 | 1 | The mixed recipe form (a prompt with some steps fixed); sub-recipes; success checks; trust on first use; branches and loops; a date variable. | Later. Success checks need step 7's command tool. | **Kept.** Steps and a prompt were built (WP-113, WP-114). |
 | 2 | The "New Agent" preset, the working folder and `environment`. | Step 7. | **Kept.** The preset mechanism is built (WP-102); the record's `folder` and `environment` are taken and unused. |
-| 3 | Tools from outside servers in a run, and their panel. | Step 6. | **Kept.** A recipe's tools only narrow; that bites only once outside tools exist (WP-115). |
+| 3 | Tools from outside servers in a run, and their panel. | Step 6. | **Kept.** A recipe's tools only narrow; that bites only once outside tools exist (WP-115). **Placed on 2026-12-04:** [WP-158](step-6.md#wp-158-outside-tools-in-runs). |
 | 4 | Outside clients' runs in the timeline and the Activity window; their approval cards. | Step 5. | **Kept.** The Activity window lists origin `cli` only (WP-112). **Cut on 2026-12-04:** [WP-136](step-5.md#wp-136-tureens-card-for-an-outside-call) and [WP-138](step-5.md#wp-138-outside-clients-in-the-record); in the Activity window, not the Agents timeline. |
 | 5 | Proving a client is the window (decision 12 narrows who may answer and does not prove it). | Step 5. | **Kept.** **Decided on 2026-12-04:** not proved; the door decides ([WP-131](step-5.md#wp-131-the-door)). |
 | 6 | `compare` and `converse` tools. | Later, as Conductor has it. | **Kept.** |
 | 7 | Approve with edits. | Not in the first version. | **Kept.** The card shows the arguments read-only (WP-104). |
-| 8 | A typed `write` or `execute` call from a command (WP-82's note). | With the first such tool, step 6 or 7; the user's. | **Kept.** |
+| 8 | A typed `write` or `execute` call from a command (WP-82's note). | With the first such tool, step 6 or 7; the user's. | **Kept.** **Decided on 2026-12-04 for outside tools:** typing the call is the approval ([step 6, decision 6](step-6.md#decided-on-2026-12-04)). Step 7's tools are still to decide. |
 | 9 | A time limit for a run: the limit's question names one and no setting exists. | When wanted. | **Kept.** The user's pages say it is not built. |
 | 10 | Whether a model may pass on what a person attached (step 3's row 17). | Not decided; the user's. | **Kept.** |
 | 11 | Settings export and import. | Still not placed in a step. | **Kept.** A recipe's own export and import were built (WP-115, WP-116). |

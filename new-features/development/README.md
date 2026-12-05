@@ -11,6 +11,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 3](step-3.md) | Step 3's packages, each in detail, and what was decided for them on 2026-12-01 |
 | [Step 4](step-4.md) | Step 4's packages, each in detail, and what was decided for them on 2026-12-02 |
 | [Step 5](step-5.md) | Step 5's packages, each in detail, and what was decided for them on 2026-12-04 |
+| [Step 6](step-6.md) | Step 6's packages, each in detail, and what was decided for them on 2026-12-04 |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
 | [Lead prompt](lead-prompt.md) | The prompt for the session that runs a package with subagents |
@@ -318,9 +319,34 @@ Cut into packages on 2026-12-04. Each package's detail is on [the step's own pag
 | [WP-140](step-5.md#wp-140-the-token-and-its-page) | The token and its page. | No token, no listener; a locked keyring leaves HTTP off. **Done on 2026-12-04** (`54c1e57`). | M |
 | [WP-141](step-5.md#wp-141-the-conformance-suite-in-ci) | The conformance suite in CI. | The job is written; each expected failure explained. **Done on 2026-12-04** (`54c1e57`). | M |
 | [WP-142](step-5.md#wp-142-documentation) | Documentation. | A test runs the page's configuration. **Done on 2026-12-04** (`54c1e57`). | S |
-| [WP-143](step-5.md#wp-143-closing-step-5) | Closing step 5: a real client, with the user's go-ahead. | The trial and the pages are written. | S |
+| [WP-143](step-5.md#wp-143-closing-step-5) | Closing step 5: a real client, with the user's go-ahead. | The trial and the pages are written. **Done on 2026-12-05** (`fd244d0`): the trial with Claude Code, its defect fixed, the pages in line. | S |
 
 WP-131 needs only WP-130. WP-133 and WP-134 need WP-132 and not each other. WP-135, WP-136 and WP-138 need WP-133. WP-137 needs WP-136 and WP-134. WP-139 needs WP-134. No package starts a real MCP client before WP-143.
+
+## Step 6: the MCP client
+
+Cut into packages on 2026-12-04. Each package's detail is on [the step's own page](step-6.md), with the [eight decisions](step-6.md#decided-on-2026-12-04) made for it. The cutting and the order are my proposal.
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-150](step-6.md#wp-150-the-server-list) | The server list: its store, its secrets, its engine calls. | A secret is in no row or answer; only a window may write. | M |
+| [WP-151](step-6.md#wp-151-a-connection-over-stdio) | A connection over stdio: starting, the environment, the log, the ending. | Each stage of the ending; no signal but to the one PID. | L |
+| [WP-152](step-6.md#wp-152-both-forms-and-the-tool-list) | Both protocol forms, and the tool list kept with fingerprints. | Each form connects and is remembered; a change is marked. | M |
+| [WP-153](step-6.md#wp-153-http) | HTTP, as a client. | The same exchanges over a loopback server. | L |
+| [WP-154](step-6.md#wp-154-outside-tools-in-the-registry) | Outside tools in the registry, as `server__tool`. | A call through the engine reaches the scripted server; Tureen's MCP clients see none. | L |
+| | **Stop and look** | | |
+| [WP-155](step-6.md#wp-155-policy-for-outside-tools) | Policy for outside tools: class, trust level, rules, the card. | Each trust level against each hint, in each kind of run. | M |
+| [WP-156](step-6.md#wp-156-the-servers-page) | The servers page in Preferences. | Add, Test, accept; a changed tool shown. | L |
+| [WP-157](step-6.md#wp-157-import-and-export) | Import and export of `mcpServers` JSON. | Each shape imports, off; secrets not exported. | S |
+| [WP-158](step-6.md#wp-158-outside-tools-in-runs) | Outside tools in runs: the panels, the limit, required servers, the record. | An agent run and a chat use one; over the limit. | L |
+| | **Stop and look** | | |
+| [WP-159](step-6.md#wp-159-a-servers-questions) | A server's questions (elicitation). | Each answer; nobody there in each kind of run. | L |
+| [WP-160](step-6.md#wp-160-the-search-tool) | The search tool. | A run over the limit finds a tool and calls it. | M |
+| [WP-161](step-6.md#wp-161-conformance-for-the-client-in-ci) | Conformance for the client in CI. | The job is written; each expected failure explained. | M |
+| [WP-162](step-6.md#wp-162-documentation) | Documentation. | A test runs the page's example. | S |
+| [WP-163](step-6.md#wp-163-closing-step-6) | Closing step 6: a real server, with the user's go-ahead. | The trial and the pages are written. | S |
+
+WP-152 and WP-153 need WP-151. WP-154 needs WP-150 and WP-152. WP-155, WP-156 and WP-158 need WP-154. WP-157 needs WP-156. WP-159 and WP-160 need WP-158. WP-161 needs WP-153. No package starts a real MCP server before WP-163.
 
 ## Steps 2 to 8, in outline
 
@@ -332,7 +358,7 @@ Steps 2 and 3 are cut into packages, [above](#step-2-tools-policy-and-the-chats-
 | 3 | Direct commands, and (decided on 2026-12-01) `history`, `collections`, `settings` and `rules` commands, the activity record, completion and the documentation | [Command line](../tureen-cli.md#phases), all phases but `run` and `recipe`; [step 3's page](step-3.md) | ~~D11's cases with no session, if commands are to work there.~~ Decided on 2026-12-01: a command looks for `/run/user/<uid>` and otherwise fails clearly. |
 | 4 | The agent loop, the Agents section, approvals (the large card and the notification; the policy, the rules and the chat's card are step 2), notifications | [Conductor](../conductor.md#phases), [GNOME phase 1](../gnome-desktop-integration.md#phases) | Nothing **Decided on 2026-12-02:** recipes, `tureen run` and `tureen recipe`, the Activity window and all of GNOME phase 1 are in this step; see [step 4's page](step-4.md). |
 | 5 | The MCP server | [MCP server](../mcp-server.md#phases) | Nothing **Decided on 2026-12-04:** all three of its phases; see [step 5's page](step-5.md). |
-| 6 | The MCP client | [MCP client](../mcp-client.md#phases) | Nothing |
+| 6 | The MCP client | [MCP client](../mcp-client.md#phases) | Nothing **Decided on 2026-12-04:** its first three phases, and a server's questions; see [step 6's page](step-6.md). |
 | 7 | OS tools: files and shell | [OS agent](../os-agent-computer-tools-use.md#phases) | ~~C31, C33, and Landlock with the network on.~~ [Decided on 2026-11-28](../decisions/containment-and-flatpak.md#decided-on-2026-11-28-after-d15). Before it is built: a measurement of what hiding `/var/snap` breaks, of a real pnpm tree under merged binds, and of the git tool's second profile through `flatpak-spawn --host`. |
 | 8 | The search provider, D-Bus actions, quick ask | [GNOME phases 2 and 3](../gnome-desktop-integration.md#phases) | Nothing |
 
@@ -373,8 +399,14 @@ Twelve questions on step 4 were asked and answered: how the step is cut, the pre
 
 Eight questions on step 5 were asked and answered: how much the step holds, a call that needs approval, what a client's user may answer, the first answer in three seconds, proving a window, which tools are offered, HTTP with no keyring, and who may change a session's settings. They are in [a table on step 5's page](step-5.md#decided-on-2026-12-04).
 
+## Decided on 2026-12-04, for step 6
+
+Eight questions on step 6 were asked and answered the same day: how much the step holds, an outside tool's risk class, a tool the user has not seen, ending a stdio server, many tools, a call typed by hand, where a server's `PATH` comes from, and who answers a server's question. They are in [a table on step 6's page](step-6.md#decided-on-2026-12-04).
+
 ## Still open in this plan
 
-1. The packages themselves, their order and their "done" tests have not been gone through one by one. Steps 2 to 8 are not yet cut into packages; that follows the review of [Tureen's own calls](../engine-protocol.md#tureens-own-calls), written on 2026-11-28. **On 2026-11-30 step 2 was cut** ([its page](step-2.md)); its packages have not been gone through one by one either, and what it leaves open is [listed there](step-2.md#left-open). Steps 3 to 8 are still outlines. **On 2026-12-01 step 3 was cut** ([its page](step-3.md)), with what it leaves open [listed there](step-3.md#left-open). Steps 4 to 8 are still outlines. **On 2026-12-02 step 4 was cut** ([its page](step-4.md)), with what it leaves open [listed there](step-4.md#left-open). Steps 5 to 8 are still outlines. **On 2026-12-04 step 5 was cut** ([its page](step-5.md)), with what it leaves open [listed there](step-5.md#left-open). Steps 6 to 8 are still outlines.
+1. The packages themselves, their order and their "done" tests have not been gone through one by one. Steps 2 to 8 are not yet cut into packages; that follows the review of [Tureen's own calls](../engine-protocol.md#tureens-own-calls), written on 2026-11-28. **On 2026-11-30 step 2 was cut** ([its page](step-2.md)); its packages have not been gone through one by one either, and what it leaves open is [listed there](step-2.md#left-open). Steps 3 to 8 are still outlines. **On 2026-12-01 step 3 was cut** ([its page](step-3.md)), with what it leaves open [listed there](step-3.md#left-open). Steps 4 to 8 are still outlines. **On 2026-12-02 step 4 was cut** ([its page](step-4.md)), with what it leaves open [listed there](step-4.md#left-open). Steps 5 to 8 are still outlines. **On 2026-12-04 step 5 was cut** ([its page](step-5.md)), with what it leaves open [listed there](step-5.md#left-open). Steps 6 to 8 are still outlines. **On 2026-12-05 step 5 was built and closed,** WP-130 to WP-143 on branch `agentic-architecture-step-5-mcp-server` (PR #36), CI green at `fd244d0`.
+
+   **On 2026-12-04 step 6 was cut** ([its page](step-6.md)), the same day as step 5. Steps 7 and 8 are still outlines.
 2. The wording of the README's statement on how the code was written. Decided on 2026-11-28: the lead drafts it after the user has read Flathub's policy, the user edits it, and it is committed as a small package of its own.
 3. The stop after WP-30, and the calls of WP-53 to WP-55 being written at the start of each package, are my choices and were not asked.

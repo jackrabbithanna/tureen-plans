@@ -1026,6 +1026,18 @@ What [step 5's packages](development/step-5.md) add to the engine's side. **Ture
 | `sessions/update`, origin | `mcp` to `window`, as `cli` to `window`. | WP-138 |
 | `activity.keep_days` | Read for both origins. | WP-138 |
 
+#### Proposed on 2026-12-04, for step 6
+
+What [step 6's packages](development/step-6.md) add to the engine's side. **Tureen. Proposed,** mine; the behaviour each serves was decided by the user that day.
+
+| What | Proposed | Package |
+| --- | --- | --- |
+| `servers/list`, `servers/get` | Any client. A secret's value is never in an answer. | WP-150 |
+| `servers/add`, `servers/update`, `servers/remove` | An unmarked window only. | WP-150 |
+| `servers/test`, and accepting a server's tools | An unmarked window only; the test is a task that can be cancelled. | WP-156 |
+| The tool list changed | An event to every window, so panels read `tools/list` again. | WP-158 |
+| A server's question | A run waits on an interrupt of a kind of its own, beside the approval, with its own answer shape; written here before WP-159's code. | WP-159 |
+
 #### What is not a plain call
 
 | Today | Becomes |

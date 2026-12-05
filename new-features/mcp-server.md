@@ -32,6 +32,8 @@ Not offered, and not planned:
 - **OS tools.** A client that can start `tureen mcp` can already run commands itself; passing them through Tureen adds risk and nothing else.
 - **Tools from the [MCP client](mcp-client.md).** Tureen does not pass on other servers' tools. A client that wants them can connect to those servers directly.
 
+  **Noted on 2026-12-04:** as built, the server lists every registered tool that is not switched off, so [WP-154](development/step-6.md#wp-154-outside-tools-in-the-registry) keeps outside tools out of it by source.
+
 ## Protocol
 
 MCP is JSON-RPC 2.0, and it now comes in two forms that a server has to answer side by side (from a reading of the official SDK, version 2.3; see [Reference projects](references.md)). **Corrected on 2026-12-04** from the 2026-07-28 specification itself and its schema, for [WP-134](development/step-5.md#wp-134-the-second-form); the earlier table said cancelling was by closing the request, progress was server to client only, and had no codes or caching hints:

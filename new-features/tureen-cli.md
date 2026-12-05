@@ -185,6 +185,8 @@ The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The docu
 
 `tureen mcp` belongs to the [MCP server](mcp-server.md) plan. Phase 1 is step 3 of the [build order](architecture.md#build-order). **Changed on 2026-12-01:** step 3 is all four phases without `run` and `recipe`, cut into [packages](development/step-3.md). Phase 4's completion asks the daemon for names and never reads the database.
 
+**Decided on 2026-12-04, for step 6:** `tureen tools list` and `tureen tools call server__tool` reach an outside server's accepted tools, and a call typed this way is not asked about, as for Tureen's own tools ([decision 6](development/step-6.md#decided-on-2026-12-04)). Servers are added in the window only; no command changes the list.
+
 **Built on 2026-12-01 and 2026-12-02** (WP-80 to WP-91): phases 1, 3 and 4 whole, and phase 2's `history`, `--save` and `--continue`. Commands are tested against `tests/daemon_child.py --app`, not `tests/provider_fixture.py` alone. Completion offers hosts, collections, tools, sessions and settings from a daemon already running, and never starts one; it leaves out models (listing them may make the daemon ask a host) and user-defined roles (no Read call lists roles).
 
 ## Open questions

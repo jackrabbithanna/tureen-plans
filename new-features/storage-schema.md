@@ -334,7 +334,7 @@ The keys, from the inventory. Names and defaults are proposed; a default the pla
 | `agent.command_seconds`, `agent.command_seconds_max` | Number | 120 (plans); 3600 | | |
 | `agent.system_prompt`, `conductor.system_prompt` | Text | built in | | Yes |
 | `mcp_client.start_seconds`, `mcp_client.call_seconds` | Number | 60 (decided on 2026-11-27); 300 | | |
-| `mcp_client.check_packages` | Switch | off | | |
+| `mcp_client.check_packages` | Switch | off | | **Not built** (C19 did not take the check; noted on 2026-12-04). |
 | `mcp_server.http` | Switch | off (plans) | | |
 | `mcp_server.http_port` | Number | 7750 (decided on 2026-11-27) | | |
 | `notify.reply_finished` | Switch | off (plans) | | |
@@ -516,6 +516,8 @@ CREATE TABLE mcp_server_tools(
 - A row in `mcp_server_tools` exists only for a tool the user changed. A tool the server offers with no row is on, at the server's trust level.
 - **Changing a server's `command`, `arguments` or `url` removes its rules and its tools' rows.** The rule "always allow this server's tool" was given to a particular program; a different program under the same name has not earned it. Decided on 2026-11-27.
 - Import and export as `mcpServers` JSON read and write these rows. A server that arrives by import is marked so, and arrives with `is_enabled` off. Decided on 2026-11-27.
+
+**Changed on 2026-12-04, for [step 6](development/step-6.md#decided-on-2026-12-04).** A tool the server offers that the user has not accepted is **off**, not on: the line above that says otherwise is replaced. Accepting keeps a fingerprint of the tool's name, description, input schema and hints, and a tool whose fingerprint changes goes off until looked at. **Proposed**, for [WP-150](development/step-6.md#wp-150-the-server-list)'s migration: `mcp_servers.is_required`, `mcp_servers.model_answers`, a table for each server's tool list as last read with the accepted fingerprints, and the settings `mcp_client.idle_seconds` (600) and `mcp_client.max_tools` (40). The re-probe time is proposed at 30 days.
 
 #### `model_settings`
 

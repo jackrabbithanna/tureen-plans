@@ -69,6 +69,8 @@ Mostly dissolved. With one engine there are not two writers, there is one busy r
 
 The two-process write test the first analysis asked for is no longer needed. A test that a second engine can't start is.
 
+**Decided on 2026-12-04, for step 6:** the reaper's rule that it sends no signal gains one exception. A stdio MCP server that does not end when its input is closed is sent SIGTERM and then SIGKILL, by one function, to the one PID the daemon started and still holds unreaped. Never a process group, and never a server's own children ([WP-151](../development/step-6.md#wp-151-a-connection-over-stdio)). Whether a connected server keeps the daemon up is **proposed**: no.
+
 ### PM4. Attach if present, embed if not: present how
 
 Replaced by the one-engine rule. "Embed if not" is gone: a client attaches, and if nothing is there it starts the daemon and attaches to that.

@@ -217,7 +217,7 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the suite p
 | Canceled by the client while it waited behind another call (WP-133) | never started; nothing is answered |
 | Canceled by the client after its turn came, before its run existed | the run is cancelled as soon as it is started; nothing is answered |
 | Every result, second form (WP-134) | the same result with `resultType: "complete"` and `_meta["io.modelcontextprotocol/serverInfo"]` added |
-| Completed | result: the text a model reads, the tool's own text parts, each stored image inline up to 1 MiB while the answer's line stays within the answer limit, a `resource_link` to it otherwise (WP-133); `structuredContent` when an object; `isError: false` |
+| Completed | result: the text a model reads, the tool's own text parts, each stored image inline up to 1 MiB while the answer's line stays within the answer limit, a `resource_link` to it otherwise (WP-133); `structuredContent` when an object, and (fixed after the trial, 2026-12-05) for a tool with no `outputSchema` whose text says more than the object's JSON, what it adds under `_tureen`: `note`, the summary and the tool's own text parts with the JSON taken off, and `handle`, what the tool stored, since Claude Code gives its model the structured object alone; `isError: false` |
 | Failed `refused` (a rule, a model not allowed, a class switched off) | result, `isError`, the run's words |
 | Failed `nobody` (would ask, and nobody can be asked: since WP-136 only when no window is attached and no notification can be sent as the call would ask; since WP-137 never for a client that may be asked by a form) | the same |
 | Failed `rejected` (a person said no) | the same (since WP-136 reached through the door: No or Never on Tureen's card; since WP-137 also the client's user declining its question) |
@@ -603,6 +603,10 @@ After WP-138 an outside call can be asked about, by the client or on Tureen's ca
 
 **Done when.** The trial is on this page, or the page says the user chose not to run one. The link check is clean. The suite, `ruff` and `mypy` are clean.
 
+**The trial (2026-12-05, run by the user).** Claude Code 2.1.337, Tureen built natively from this branch (`meson install` to `~/.local`) and added with `claude mcp add --scope user tureen -- tureen mcp`. All seven tools were listed. `list_models` answered `{"kind":"chat","models":[]}` twice, then the six LM Studio models once the user had allowed them on the MCP Clients page. `fetch_url` of a Wikipedia page answered in about 3 s. `generate_text` with `google/gemma-4-e2b` (LM Studio, free, the user's own request) summarized the fetched page through `{{text#1}}`, stored as `text#2`, in about 8 s. The user: "Everything worked exactly right." **Found:** Claude Code gives its model only `structuredContent` when a result has it, and drops the text parts: the model never saw `fetch_url`'s handle (it guessed `text#1`, rightly) nor `list_models`' words saying where models are allowed. Fixed after the trial (below). **The form and the question:** the daemon's log says "MCP client claude-code 2.1.337, revision 2026-07-28 (second form)" (17:52:15). The `fetch_url` call was asked about in Claude Code itself, by elicitation (WP-137's second form: `input_required`, then the retry), and the user approved it there. The first answer's time was not measured.
+
+**Fixed after the trial (`fd244d0`).** A `tools/call` result's `structuredContent` also carries what its text says beyond the object, under `_tureen`: the tool's summary as `note` (so a handle stored, a refusal's words and the page text of a fetch reach a client that reads the structured value alone) and the stored handle as `handle`; nothing is added to a result whose text is its JSON alone, nor to a tool that declares an `outputSchema`. The text parts are unchanged. `documentation/mcp-server.md` gains how to add Tureen to Claude Code, its lines held by `test_mcp_documentation`. `test_mcp_*` 412 OK (3 skipped).
+
 ---
 
 ## Left open
@@ -616,7 +620,7 @@ After WP-138 an outside call can be asked about, by the client or on Tureen's ca
 | 5 | A program under the user's login that says it is a window. | Trusted, by decision 5. Reopened only if Tureen is to defend against the user's own programs. |
 | 6 | A switch or a list of models for each outside client, not one for all. | When wanted. |
 | 7 | An `outputSchema` for each tool. `generate_text`'s depends on the schema the caller gives. | When a client needs one. |
-| 8 | Which form clients other than Claude Code and goose send; whether a late first answer pins a client's choice (E11). | When one is tried. |
+| 8 | Which form clients other than Claude Code and goose send; whether a late first answer pins a client's choice (E11). Claude Code 2.1.337 opened with the second form and asked by elicitation (the trial, 2026-12-05). | When one is tried. |
 | 9 | A cold page cache at start: not measurable without `sudo`. | Noted. |
 | 10 | A marked bridge in the Flatpak: a host process is not seen as started by Tureen's agent. | With step 7's containment. |
 | 11 | `artifacts/read` takes any id from any engine client. An MCP connection reads only its own session's (WP-133); the engine's own call is not narrowed. | The user's. |
@@ -630,4 +634,6 @@ After WP-138 an outside call can be asked about, by the client or on Tureen's ca
 
 - [Development plan](README.md), [step 2](step-2.md), [step 3](step-3.md), [step 4](step-4.md), [agent brief](agent-brief.md), [lead prompt](lead-prompt.md), [source map](source-map.md).
 - [MCP server](../mcp-server.md), [MCP client](../mcp-client.md), [engine protocol](../engine-protocol.md), [command line](../tureen-cli.md).
+
+- [Step 6](step-6.md), the MCP client, cut on 2026-12-04.
 - [MCP: SDK or own code](../decisions/mcp-sdk-or-own-code.md), [process model](../decisions/process-model.md), [settings storage](../decisions/settings-storage.md), [storage schema](../storage-schema.md), [settings inventory](../settings-inventory.md).

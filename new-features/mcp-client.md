@@ -48,16 +48,24 @@ Servers are added in a Preferences page, or imported from the `mcpServers` JSON 
 ```
 
 - **stdio.** The server is started with `Gio.Subprocess`. Messages are one JSON object per line in UTF-8. A reader thread turns its stdout lines into messages; stderr goes to a log the user can open. The process ends when its connection closes (close its stdin, wait, terminate, then kill, as the SDK does), and all of them end at `AppContext.shutdown()`.
+
+  **Changed on 2026-12-04:** the server is started through `reaper.spawn`, the one place the daemon starts a process, not `Gio.Subprocess`. The ending was decided that day: close its input, wait, then SIGTERM and SIGKILL to the one PID the daemon started and still holds, never a group ([WP-151](development/step-6.md#wp-151-a-connection-over-stdio)). Its `PATH` is the daemon's own, and a command not found names the `PATH` searched.
 - **Two protocol forms.** The client first tries the 2026-07-28 form (`server/discover`) and falls back to the `initialize` handshake of earlier revisions, as the official SDK's client does. Claude Code and goose do the same. Over stdio, an old server may ignore the probe rather than refuse it. The client then waits out the probe's timeout before it falls back, so the probe's timeout is kept short, and the form a server answered is remembered for as long as its process runs, as the specification suggests (Claude Code keeps it for 7 days). **Decided on 2026-11-27** (C57): it is remembered longer than that, with the server's entry and across daemon starts, and the client probes again after a set time or when the server's command, address or reported version changes. The length of the set time is not chosen. Most servers today would otherwise cost a probe at every start. How many servers answer only `initialize` is not known. Clients have been slow to move ([E3](mcp-server.md#which-form-clients-send-e3)), and servers built on the 1.x SDKs know nothing else. See [MCP server: Protocol](mcp-server.md#protocol) for the differences.
 - **HTTP.** Streamable HTTP through the existing `Transport`, which already streams lines and cancels with a `Gio.Cancellable`.
 - **Lifetime.** A connection is opened the first time a run needs one of its tools and closed after a time idle. It is kept between calls: Newelle opens a new session, and for stdio a new server process, for every call, which is slow and breaks servers that keep state. Connections belong to one process: a command and the window each open their own.
+
+  **Corrected on 2026-12-04:** connections belong to the daemon (C18), not to each command and window, and all end when the daemon stops. The idle time is **proposed** at 10 minutes ([WP-154](development/step-6.md#wp-154-outside-tools-in-the-registry)).
 - **Tool list.** `tools/list` is read once per connection, page by page, and cached; the cache is also kept on disk so the tool-set panel can show a server's tools before it is started. A list-change notice from the server refreshes it.
 - **Names.** MCP allows tool names of up to 128 characters including `.`; providers limit function names to letters, digits, `_` and `-`, up to 64. `server__tool` is rewritten, cut and made unique to fit, and the registry keeps the real name for the call. The server prefix is not optional: Newelle keys tools by bare name, and two servers with a `search` tool collide.
 - **Results.** An MCP result maps onto `ToolResult`: `content` as it is, `structuredContent` to `structured`, `isError` to `error`. Text becomes a `text#n` artifact and images `image#n`, so later steps can refer to them by handle.
 
 **Decided on 2026-11-27: this is written by hand, and the official SDK is not used.** The options are in [the shared architecture](architecture.md#mcp-sdk-or-own-json-rpc) and the decision in [Decisions: MCP, the official SDK or our own code](decisions/mcp-sdk-or-own-code.md). The client was the stronger case for the SDK: it meets every server's behaviour, and remote servers increasingly expect OAuth. D4 measured what the SDK costs ([D4 results](experiments/d4/results.md)): 28 packages, 22 of them new to Tureen and three compiled, 37 MB in the Flatpak, 1.1 to 1.35 s to import on the slowest machine, 70 MB of memory, and a second HTTP stack and an asyncio bridge besides. What own code asks of this plan: the client reads tolerantly, since it meets any server, and writes strictly; what it writes is parsed with the SDK's type package, `mcp-types`, in the tests; and it sits behind an interface narrow enough that OAuth could later be written, or the client moved to the SDK, without touching the tools above it.
 
+**Noted on 2026-12-04:** the judge in the tests is the specification's own JSON Schemas with `jsonschema`, as [step 5 decided](development/step-5.md#decided-on-2026-12-04), not `mcp-types`. The HTTP library is settled in [WP-153](development/step-6.md#wp-153-http).
+
 ## Trust
+
+**Decided on 2026-12-04** ([step 6](development/step-6.md#decided-on-2026-12-04)): a tool the server marks read-only is of class `network`; every other is `write`, so a chat refuses it. A tool the user has not seen, or whose description, schema or hints changed, is off until looked at; a fingerprint of what was accepted is kept. A call typed by hand with `tureen tools call` is not asked about, whatever the trust level.
 
 An outside server is someone else's program, and its output is someone else's text.
 
@@ -85,6 +93,8 @@ From Codex and goose ([Reference projects](references.md)); each is a candidate 
 
 ## What servers may ask of Tureen
 
+**Decided on 2026-12-04:** elicitation is answered in step 6 ([WP-159](development/step-6.md#wp-159-a-servers-questions)): by the user on a card or the terminal, or, in an agent run with nobody there, by the agent's model. The switch for the model's answer, one for each server and off to begin with, is **proposed**. Form questions only. The table's other rows stay later.
+
 In the older protocol form a server can send requests back to the client; in the 2026-07-28 form it instead answers a call with "input required" and the client calls again. None are answered in version 1: the client declares no such capabilities, and refuses such a request with the standard error.
 
 | Feature | What it is | Plan |
@@ -99,6 +109,8 @@ In the older protocol form a server can send requests back to the client; in the
 - **Conductor and Agent runs:** the tab's tool-set panel lists each connected server, with switches per server and per tool. A server with eighty tools costs context on every turn, so a run starts with none selected.
 - **The command line:** `tureen tools list` and `tureen tools call server__tool`.
 - **Chat tabs:** open. Today the tools panel in a chat is a manual playground (`widgets/tool_view.py`): the user writes definitions and types results. A second mode could run chosen tools for real. See [the shared open questions](architecture.md#open-questions).
+
+  **Decided on 2026-12-04:** a chat may use an outside tool the server marks read-only; the rest are listed and cannot be turned on ([WP-158](development/step-6.md#wp-158-outside-tools-in-runs)).
 
 ## Flatpak
 
@@ -115,12 +127,16 @@ Most stdio servers are started with `npx`, `uvx` or `docker`, none of which exis
 
 Phase 1 needs steps 1 and 2 of the [build order](architecture.md#build-order).
 
+**Cut on 2026-12-04:** phases 1 to 3 are [step 6's packages](development/step-6.md), WP-150 to WP-163, with elicitation from phase 4.
+
 ## Open questions
 
 Decided on 2026-11-27, when every open question was gone through:
 
 - **OAuth (C16):** header tokens first; OAuth in a later phase. With the Flatpak limited to HTTP servers, hosted servers that need sign-in wait for that phase.
 - **Many tools (C17):** every chosen definition is sent up to a limit; beyond it the model gets a search tool. The limit is not set.
+
+  **Decided on 2026-12-04:** the limit is a setting, **proposed** at 40 outside definitions a run ([WP-158](development/step-6.md#wp-158-outside-tools-in-runs)); the search tool is a late package of step 6 ([WP-160](development/step-6.md#wp-160-the-search-tool)).
 - **Practices taken (C19):** the environment deny-list, tool name repair, required servers. Not taken: the package malware check.
 - **Tools in chat (B3):** a chat may run `read` and `network` class tools for real.
 
@@ -128,6 +144,8 @@ The questions as they stood:
 
 - **SDK or own code.** Decided on 2026-11-27: own code, for the client as for the server ([Decisions: MCP](decisions/mcp-sdk-or-own-code.md#the-decision)). Wanting OAuth soon is what would reopen it for the client alone.
 - **How long the answered form is remembered.** Answered on 2026-11-27 (C57): with the server's entry, across daemon starts. Left: the length of time before probing again.
+
+  **Proposed on 2026-12-04:** 30 days, and at once when the entry changes or the remembered form fails ([WP-152](development/step-6.md#wp-152-both-forms-and-the-tool-list)).
 - **OAuth.** Version 1 covers servers that take a token in a header. Is that enough to be useful with remote servers? The full flow is some eight steps (discovering the resource and its authorization server, registering a client, PKCE, token exchange, refresh) and 1,500 to 1,900 lines in the SDK; Newelle has it, with a local callback port and tokens in a file.
 - **Tool selection.** With many servers, should a run choose tools by search instead of sending every definition? Newelle does: outside tools are listed by name and one line, and the model calls `tool_search` for a schema before it may call the tool.
 - **Shared connections.** Answered by the [process model](decisions/process-model.md): the daemon owns every connection to an MCP server, so a stdio server is started once and used by the window and by commands alike. Still open inside that: when an idle server is stopped, and that all of them stop when the daemon exits.

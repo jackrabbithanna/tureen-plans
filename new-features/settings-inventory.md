@@ -79,6 +79,8 @@ The shared policy. Each has a default for every profile.
 
 ### Outside MCP servers
 
+**Cut on 2026-12-04** into [step 6's packages](development/step-6.md). **Proposed** there and not in the table: required, and whether the agent's model may answer the server's questions (columns on the server); the idle time and the most outside tools a run may carry (values); the accepted fingerprint of each tool (kept by Tureen).
+
 | Setting | Kind | Layers | Policy | From |
 | --- | --- | --- | --- | --- |
 | The server list: name, transport, command and arguments or URL, folder, environment, headers, on or off | List | G | Yes | [Server configuration](mcp-client.md#server-configuration) |
@@ -87,7 +89,7 @@ The shared policy. Each has a default for every profile.
 | Which servers and tools a run offers its model (none to begin with) | Session setting | S | | [Where the tools appear](mcp-client.md#where-the-tools-appear) |
 | The protocol form a server answered with, and when | Column on the server; kept by Tureen, not set by the user | | | [C57](open-questions-before-development.md) |
 | Time limits for starting a server (60 s, decided) and for one call | Value, two; a server may have its own | G | | [What others do](mcp-client.md#what-others-do) |
-| Look a package up in a malware database before starting it | Value | G | | [What others do](mcp-client.md#what-others-do) |
+| Look a package up in a malware database before starting it | Value | G | | [What others do](mcp-client.md#what-others-do) **Not built:** C19 did not take it (noted on 2026-12-04). |
 | Secret environment values and headers | Not a setting: in the keyring, named from the server's row | | | [Server configuration](mcp-client.md#server-configuration) |
 
 ### Tureen as an MCP server

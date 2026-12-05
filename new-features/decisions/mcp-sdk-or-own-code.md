@@ -186,6 +186,8 @@ Nothing here reopens the decision. Answered on 2026-11-27 and no longer here: th
 
 Answered on 2026-11-27, and no longer open: the `mcp_types` tests run where the package is installed and are skipped elsewhere; header tokens first, with OAuth in a later phase (C16); the conditions that would reopen the decision stand; the MCP client keeps the form a server answered for 7 days, and probes again at once when the server's entry changes.
 
+**Noted on 2026-12-04:** this paragraph's 7 days for the remembered form is superseded. C57 keeps it across daemon starts, and [step 6](../development/step-6.md#wp-152-both-forms-and-the-tool-list) proposes 30 days. `mcp-types` is not used in the tests; the specification's schemas are. Step 6 keeps MC1 and leaves OAuth later, so item 1 below stays open.
+
 1. When the OAuth phase falls in the order.
 
 ## Next steps

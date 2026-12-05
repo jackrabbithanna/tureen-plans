@@ -576,7 +576,7 @@ One real request for each tool, with the user's word, against LM Studio and its 
 | 7 | ~~The names and shapes marked **proposed**.~~ **Closed on 2026-12-01:** each was settled in its package's "Done on" note. | Closed. |
 | 9 | The `cli` profile's defaults: step 2 refuses where the policy would ask. Decided by the user on 2026-12-01 to settle in step 3. **Settled the same day:** the call the user typed is not asked about; a call a model chooses is asked on the terminal. | Step 3: [WP-82](step-3.md#wp-82-the-cli-profile-in-the-engine). |
 | 10 | `tool` sessions are never deleted, and are in no history list. | Step 3: [WP-88](step-3.md#wp-88-the-activity-record). |
-| 11 | A tool name is at most 64 characters, which a prefixed MCP tool name may pass. | Step 6. |
+| 11 | A tool name is at most 64 characters, which a prefixed MCP tool name may pass. | Step 6. **Placed on 2026-12-04:** [WP-154](step-6.md#wp-154-outside-tools-in-the-registry) rewrites and cuts the name to fit, and keeps the real one. |
 | 12 | `fetch_url` uses no proxy, so it fails where only a proxy reaches the web. | When someone needs it. |
 | 13 | `decide` sends its request even when the named model is not one of the host's decision models; the host then refuses it (seen in WP-73: LM Studio's 400 named another model to use). A check before sending would say so sooner. | With the role picker, step 4. **Cut on 2026-12-02:** [WP-105](step-4.md#wp-105-roles-allowed-models-and-guardrails). |
 | 14 | `generate_text` whose reply was cut at `max_tokens` while reasoning says "gave an empty reply", not that it was cut (seen in WP-73 at 60 tokens). | A small fix, any time. |
