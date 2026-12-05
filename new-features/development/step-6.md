@@ -197,6 +197,8 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 
 **To settle.** Whether the daemon's life ([PM7](../decisions/process-model.md#pm7-the-daemons-life)) counts a connected server. **Proposed:** no; a server alone does not keep the daemon up, and the daemon's stop ends it.
 
+**As built (2026-12-04, `1eb8c20`).** Settled as proposed: a server does not keep the daemon up. There is no state folder, so a server's standard error is in `mcp-logs/<server id>.log` in the data folder, beside `daemon.log`, at most 1 MiB and one older file. The waits are 5 s and 5 s, and 5 s more after SIGKILL. The environment deny-list is goose's `DISALLOWED_KEYS` without `PATH`, and ten names more (`BASH_ENV`, `ENV`, `PYTHONUSERBASE`, `NODE_PATH`, `PERL5LIB`, `PERL5OPT`, `PERLLIB`, `JAVA_TOOL_OPTIONS`, `_JAVA_OPTIONS`, `GCONV_PATH`). A command is looked for only in the full paths of the `PATH` the server is given. The server starts in a session of its own (`start_new_session`); nothing signals its group.
+
 ---
 
 ### WP-152. Both forms and the tool list
@@ -221,6 +223,8 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 
 **To settle.** What a server's 2026-07-28 list answer says about how long it may be kept, read from the specification.
 
+**As built (2026-12-04, `c8a82b3`).** *The time-to-live:* 2026-07-28's `server/utilities/caching` gives each `tools/list` page a `ttlMs` (an integer, 0 or more) and a `cacheScope`; the list is fresh that long after each page arrived, absent or negative counts as 0, and the time is not a polling interval, so the list is read again when next needed, with no timer. *Corrected from the plan:* the specification's stdio page says an older server is recognised by any error that 2026-07-28 does not define, not by one code; and on `-32022` the client takes a revision from the server's `supported` list rather than falling back. *In the second form* `notifications/tools/list_changed` comes only on a `subscriptions/listen` stream, which the client does not open, so there only the time-to-live makes the list be read again (left open). A remembered second form has no opening exchange, so its failure is found at the first request, which probes once and is sent again. The trigger "the reported version changes" on the client's page is not built.
+
 ---
 
 ### WP-153. HTTP
@@ -244,6 +248,8 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 **Done when.** The exchanges of WP-152 pass over HTTP in both forms. A wrong token, a dropped stream, a forgotten session and a cancelled call each have a test. Tureen's client lists the tools of Tureen's own server in a test daemon.
 
 **To settle, before code.** Which library. `providers/transport.py` (libsoup) brings the proxy and certificate handling the providers have, and needs a way to read headers and statuses and a parser for event streams. The standard library's `http.client` is what the tests and the server use, and brings neither. **Proposed:** libsoup, extended; the lead may choose otherwise and says why.
+
+**As built (2026-12-04, `f26fe10`).** *Chosen by the lead:* the standard library's `http.client`, with `ssl.create_default_context()`, not libsoup. `src/mcp/client.py` was built headless and without GLib (WP-151), Tureen's own server and the tests already speak MCP over HTTP with the standard library, and an event-stream reader and access to statuses and headers were needed either way. No proxy (left open). A call is cancelled by the client's own `stop` event, not a `Gio.Cancellable`. A sign-in is told apart only when the 401's challenge names `resource_metadata`. 2025-11-25's resume of a dropped stream by `GET` and `Last-Event-ID` is built, up to 5 empty resumes in a row. 2026-07-28's `Mcp-Param-*` headers are written from the tool list, read first when the connection has none. Redirects are not followed. In the first form a list-changed notice that comes outside a request's stream is not seen, since the client opens no `GET` stream (left open). No https success test: making a certificate needs a tool not installed.
 
 ---
 
@@ -272,11 +278,21 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 
 **To settle.** A run that waits for an approval of an outside tool across a daemon restart: the tool is registered from the kept list, so it is found; whether its server must then be started is the lead's to write down.
 
+**Written down by the lead on 2026-12-04, before code:** no. The waiting run finds its tool in the registry, from the kept list, and nothing is started when it is re-armed. The server is started when the call is answered and runs, as at any first call, under the start's time limit; a start that fails fails that call in words.
+
 ---
 
 ### Stop and look
 
 The lead runs, through the real launcher and a test daemon with its own data folder: the scripted server added through the repository, `tureen tools list`, and a typed `tureen tools call` in each form and over HTTP. It reads the server's log and the daemon's log, and checks that nothing is left running. What it finds is written into this page before WP-155.
+
+**Run on 2026-12-04 at `f884bd7`** with `development/tools/stop_look_6.py` (not in git): temporary folders only, the built launcher `_build/src/tureen` with its `pkgdatadir` pointed at the source tree, a test daemon with outside calls allowed (`daemon_child --app --outside-calls`), and the scripted server in the first form over stdio, the second form over stdio and the second form over HTTP, each with `echo`, `picture`, `files.read` and `fail` accepted through the repository and `change` not accepted. What it showed:
+
+- `tureen tools list` gives Tureen's seven tools and then each server's four as `first__echo`, `first__fail`, `first__files_read`, `first__picture`, and the same for `second` and `web`; the title column is the server's own name for the tool (`files.read`). `web__change`, not accepted, is not there, and calling it says `There is no tool named web__change.` (exit 2). The words do not say it is waiting to be looked at; that is the servers page's to show (WP-156).
+- A typed `tureen tools call` reached each server: `echo` printed its text, `(stored as text#1)` and its structured value in each form and over HTTP; `first__files_read` was called by its real name `files.read`; `second__picture` printed its text and `Image image#1 (image/png, 32 bytes).`; `web__fail` ended with status 1 and `The tool fail of the server web failed: Nothing is there.`
+- The daemon's log names each connection and, at its stop after the grace, each server's ending: both stdio servers `ended at input`, the HTTP connection closed. Each server's log, `mcp-logs/<id>.log`, holds its start and its ending with how many calls were waiting (none). Nothing was left running.
+
+Nothing found needs a change before WP-155.
 
 ---
 
@@ -303,6 +319,8 @@ The lead runs, through the real launcher and a test daemon with its own data fol
 **Done when.** A table of tests: each trust level against a read-only and an unmarked tool, in a chat, an agent run and a command, typed and not. "Always" makes a rule that the next call matches and that S21 removes. The card's words name the server. A tool's own trust level wins over its server's.
 
 **To settle.** Whether "allow for this run" on the card is offered for an outside tool. **Proposed:** yes, as for any tool.
+
+**As built (2026-12-04, `32e7e72`).** Settled as proposed: "allow for this run" is offered. An `mcp_tool` rule names the tool by its server's own name with the `server_id`, not by the registered `server__part`, which a rename of the server would change and which a later tool could take: a deny rule must not stop matching. `TYPED_CLASSES` was `(paid, network, read)` and is unchanged; decision 6 is a separate condition, so a typed outside tool of any class runs unasked while Tureen's own typed `write` and `execute` stay checked. `approval.*`, `once_per_run` included, is not read for an outside tool. The rules page and `tureen rules` say "an outside server" without its name: the rule record has the `serverId` alone (left for WP-156). No engine call sets a tool's own trust level yet (WP-156).
 
 ---
 
@@ -331,6 +349,8 @@ The lead runs, through the real launcher and a test daemon with its own data fol
 
 **To settle.** Whether Test is required before a first save. **Proposed:** no; a server saved untested has no accepted tools, and the page says so.
 
+**As built (2026-12-04, `4d04eac`).** Settled as proposed. *Decided by the lead in review:* accepting does not switch a tool on; only the tool's own switch both accepts and turns it on, so Accept All and a save after Test leave a tool the user switched off as it was. The side-by-side description needed the accepted definition, which was not kept: database version 25 adds it. CF4 is enforced in the engine as well as on the page (`src/flatpak.py`): in the Flatpak no stdio server starts, and a stdio row cannot be added on or switched on; the tests point the check at a missing file. Accepting by a test's `jobId` is tied to the server and to everything tested (secret values by name only, others by a hash). A kept secret is sent by Test only to the saved command or address. The log is read through `servers/log` as text, never a path. A trial writes its own log, removed after. The rules page and `tureen rules` name an outside rule's server (left by WP-155).
+
 ---
 
 ### WP-157. Import and export
@@ -349,6 +369,8 @@ The lead runs, through the real launcher and a test daemon with its own data fol
 **Out of scope.** Settings export as a whole ([left open](#left-open)). Reading another program's configuration file from its own place.
 
 **Done when.** Each shape imports; what cannot be read is said entry by entry and the rest still arrive; an export read back in gives the same servers without their secrets.
+
+**As built (2026-12-04, `fdea2bf`).** goose writes YAML: the part of YAML its file uses is read by a small reader of Tureen's own, with no new dependency; anchors, aliases, tags and the like are refused with the line. `sse` entries arrive as HTTP with a note (Tureen speaks Streamable HTTP only). Variables another program fills (`${input:...}`, `${VAR}`) are not filled: in a value they are left out, elsewhere kept as written, each with a note. Export carries what the `mcpServers` form holds; trust, required, time limits and the model-answers switch are not exported. The secret placeholder is a fixed English marker so that it reads back in any language.
 
 ---
 
@@ -376,6 +398,8 @@ The lead runs, through the real launcher and a test daemon with its own data fol
 
 **Done when.** Engine tests: an agent run and a chat each use an outside tool of the scripted server; a session with none chosen offers none to the model; over the limit; a required server down; a server down that is not required. Broadway tests: the panel's groups and switches, the refresh on a change, the `write` tool that cannot be turned on in a chat.
 
+**As built (2026-12-05, `eaa97f2`).** The lead settled the panel: a collapsible group per server inside the existing tool panel, sorted by name, each with a switch and a count of the tools chosen. "Longer" is a one-off start limit of twice the seconds, at most 3600, for that start alone. A start runs on its own thread; a cancel abandons this run's wait and ends the connection only when nothing else holds or waits on it (C18). Servers start after the run's other checks. No sub-agent in the source takes tools, so the sub-agent rule holds by construction (tested). A chat whose required server fails is hidden as any turn that failed before its host was asked; the run's status carries the words. Before the timeout question the start step says only that it ran out of time.
+
 **To settle.** Where the panel sits when there are many servers ([step 4's left open](step-4.md#left-open), the row on the panel's placement).
 
 ---
@@ -383,6 +407,13 @@ The lead runs, through the real launcher and a test daemon with its own data fol
 ### Stop and look again
 
 The lead runs an agent run in a test daemon, with a scripted model and the scripted server: a server added on the page, its tools accepted, one chosen in the run, the call asked about and answered, the result in the timeline and in the record. Then the same tool with "never ask", and a tool that changed between two runs. What it finds is written into this page before WP-159.
+
+**Found on 2026-12-05 (`eaa97f2`, `development/tools/stop_look_6b.py`).** Against `daemon_child.py --app --models --kit` in temporary folders, with the model `test` scripted and the scripted server over stdio, through the calls the page makes: `servers/test` found the nine tools as a job; `servers/add` (on, trust `ask`) and `servers/accept` by the test's job accepted nine, one left out as `unfit`; `tools/list` gave eight with `outside` (server, real name, `readOnly`); the server's state was `notStarted`.
+
+- **Asked and answered.** An agent run with `scripted__echo` chosen started the server as a step of its own (`SUBAGENT_STARTED` with `serverStart`, 60 seconds, not required, then finished), called the tool, and waited with "Allow echo of the outside server scripted to run? This tool comes from outside Tureen." and the five options; answered Allow Once, it completed. `tureen history show` gives "Starting the MCP server scripted", the call, "From outside Tureen: the server scripted, its tool echo", the result with its handle, the question and its answer, and the reply.
+- **Never ask.** The same tool with the server's trust `never_ask`: no question, no start step (the connection was held), the call and the line naming the server.
+- **A tool that changed between two runs.** With the tools file edited (a new description) and the second form with `ttl` 0, the next run's call was refused: "The tool scripted__echo of the MCP server scripted is no longer the one the user accepted…"; the server's tool is marked `changed`, with `changes` `["description"]` and the accepted description beside it, and it is gone from `tools/list`. In the first form, a server that changes its list without saying so (no `notifications/tools/list_changed`) is read again only when the connection starts again: the change is not seen while it is held, as the protocol has it.
+- **Noted, not changed.** The model is offered a changed tool in the run in which the change is first seen, since the list is read at the call, not before the request; the call is refused, so nothing runs that was not accepted. Nothing was left running.
 
 ---
 
@@ -409,7 +440,9 @@ The lead runs an agent run in a test daemon, with a scripted model and the scrip
 
 **Done when.** With the scripted server asking in the middle of a call, in both forms: accept, decline, cancel and expiry from a window; the terminal; a command with no terminal; an agent run alone with the switch on (a scripted model answers, the answer is checked, the record says so) and off; a question with a field of a kind not allowed. The card is told apart from an approval in a Broadway test.
 
-**To settle, before code.** How a waiting question is carried on the engine's protocol: as an interrupt of a new kind beside the approval, with its own answer shape. The lead writes it into [the engine's page](../engine-protocol.md#other-reasons-to-wait) first.
+**To settle, before code.** How a waiting question is carried on the engine's protocol: as an interrupt of a new kind beside the approval, with its own answer shape. The lead writes it into [the engine's page](../engine-protocol.md#other-reasons-to-wait) first. **Settled on 2026-12-05:** [A server's question](../engine-protocol.md#a-servers-question): reason `tureen:elicitation`, answer `{action, content}`, walking away sent as cancel and expiry as decline, the model's answer a subagent of the run with `answeredBy: "model"`; "nobody there" as proposed (WP-108's rule).
+
+**As built (2026-12-05, `e69f75e`).** As settled in [A server's question](../engine-protocol.md#a-servers-question), with these: the interrupt's metadata also carries `allowedBy`, `answer` and the call's `risk`, so the call keeps its place against `max_tool_calls`; `responseSchema` requires `content` with `accept` (it may be `{}`) and forbids it otherwise, and the taken schema has `additionalProperties: false`; a number is sent as the specification's TypeScript has it (`string | number | boolean | string[]`; the generated JSON schema says integer), a whole value as an integer. The first form's open request is held in this process: the call runs on its own thread, the question waits open-ended under a one-day guard, and the run's end (`RunKind.released`, called by the engine for every terminal run) answers it `cancel`; a daemon restart ends the server's process, and the call ends `lost` on the next stretch. The second form is held the same way, not re-sent from a stored state. The time a question waits is not counted against the call's limit (stdio: the deadline moves on; HTTP: the stream's timer pauses, also across a resumed stream). A first-form question on a stdio connection with no call or more than one call taking questions is declined and logged. In the second form a request for sampling, roots or anything but a form ends the call in words; a URL question is declined. Only the `agent` profile's loop gives the model an answerer: a recipe's questions with nobody there are declined. The card leaves out an optional field the person did not set ("Leave empty").
 
 ---
 
@@ -430,7 +463,9 @@ The lead runs an agent run in a test daemon, with a scripted model and the scrip
 
 **Done when.** A run with more chosen tools than the limit starts; the scripted model finds a tool and calls it; a tool not chosen is not found; the definitions returned count toward the context estimate; under the limit the tool is not offered.
 
-**To settle.** How a model is told to call a tool whose definition it was not sent, for each provider's tool-calling form: whether found definitions must be added to the next request's tool list. The package tries it against the scripted model and one free model the user allows.
+**To settle.** How a model is told to call a tool whose definition it was not sent, for each provider's tool-calling form: whether found definitions must be added to the next request's tool list. The package tries it against the scripted model and one free model the user allows. **Settled by the lead on 2026-12-05:** a found tool's definition is added to the run's offered list for every later request of that run, read back from the run's log; no provider-specific form. The trial with a real model is left to WP-163, with the user's go-ahead.
+
+**As built (2026-12-05, `b5510ab`).** Over the limit the outside tools stay in the run's set, switched on but held back (`ToolSet`'s `held`): their definitions are not sent until found, and a chosen tool called by name before it is found runs under policy as any (a tool not chosen is refused as before). The knowledge search ranks by vectors and the only text search is FTS5 in the store, so the ranking is a plain BM25 in Python over the names (counted twice), title and description; a tool sharing no word with the query is never returned. At most 5 tools and 12 KiB of definitions a call, so the result is kept whole in the log, from which later stretches read the found names; a single definition over 12 KiB can never be returned. Found tools last for the run: a chat's next turn starts again with `find_tools`. The stretch's recorded `input.tools` names `find_tools`, not what was found since. In a chat the pool is the read-only tools alone.
 
 ---
 
@@ -446,6 +481,8 @@ The lead runs an agent run in a test daemon, with a scripted model and the scrip
 
 **To settle.** What the pinned version's client scenarios need of a client, read from the suite itself. If they need OAuth to start at all, the job runs what it can and the page says what it could not.
 
+**As built (2026-12-05, `6a18222`).** The pin of WP-141 (0.2.0-alpha.12) has the client scenarios; they are HTTP only, so the program uses `client_http`. The suite runs `<command> <URL>` with the scenario and revision in the environment. At 2025-11-25 the program gives the connection the revision as its remembered form, since the suite's hand-made first-form servers answer an unknown method, `server/discover` included, with `{}`; at 2026-07-28 it probes as a first connection does. Every OAuth scenario is an expected failure (Tureen stops at the 401), and so is `elicitation-sep1034-client-defaults` at 2025-11-25: the suite's server sends its question on the GET stream, which Tureen does not open. Found for WP-163: Tureen's probe fails a start when `server/discover` answers `{}` with no `supportedVersions`, where it might fall back to `initialize`; and the first form's GET stream is not opened.
+
 ---
 
 ### WP-162. Documentation
@@ -453,6 +490,8 @@ The lead runs an agent run in a test daemon, with a scripted model and the scrip
 **Builds.** `documentation/mcp-client.md`: adding a server of each kind; what the trust levels mean; what "off until looked at" means; what a typed call skips; what a server's question is and when a model may answer it; that a stdio server runs as the user with no containment; the Flatpak's limit; the log. The pages that say outside servers are "not built yet" (`tool-calling.md`, `agents.md`, `recipes.md`) are corrected. The man page and completions gain nothing unless a command changed.
 
 **Done when.** A test adds the page's example server (the scripted one) through the engine and reads the page's example call back.
+
+**As built (2026-12-05, `4b0c3a1`).** The page's example is a fictional `example-server`, its tool `echo`; the test runs the scripted server in its place, and the page's call and output are read back exactly. The man page and the help of `tools list` and `tools call` changed after all: a typed call of an outside tool is not asked about, and `tools list` lists accepted outside tools that are on. Found: `mcp_client.max_tools` is not on any page, so the user cannot change it (the documentation says so); the model answers a server's question only in an `agent`-profile run with nobody there, never in `tureen run`; a removed server's log is not removed.
 
 ---
 
@@ -478,6 +517,8 @@ The lead runs an agent run in a test daemon, with a scripted model and the scrip
 | 8 | Whether a typed call should ask for an outside `write` tool after all (decision 6). | The user's, if scripts prove it too open. |
 | 9 | The default of the switch for a model's answers (off), which was not asked on its own. | The user's. |
 | 10 | The names, times and shapes marked **proposed** on this page. | Each at its package. |
+| 11 | The first form's GET stream (a server's request not tied to a call is never received), and a probe answered `{}` with no `supportedVersions` failing the start instead of falling back to `initialize` (WP-161). | WP-163, or later. |
+| 12 | `mcp_client.max_tools` on no page; a removed server's log left behind (WP-162). | WP-163, or later. |
 
 ## Related
 

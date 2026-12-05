@@ -329,21 +329,21 @@ Cut into packages on 2026-12-04. Each package's detail is on [the step's own pag
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-150](step-6.md#wp-150-the-server-list) | The server list: its store, its secrets, its engine calls. | A secret is in no row or answer; only a window may write. | M |
-| [WP-151](step-6.md#wp-151-a-connection-over-stdio) | A connection over stdio: starting, the environment, the log, the ending. | Each stage of the ending; no signal but to the one PID. | L |
-| [WP-152](step-6.md#wp-152-both-forms-and-the-tool-list) | Both protocol forms, and the tool list kept with fingerprints. | Each form connects and is remembered; a change is marked. | M |
-| [WP-153](step-6.md#wp-153-http) | HTTP, as a client. | The same exchanges over a loopback server. | L |
-| [WP-154](step-6.md#wp-154-outside-tools-in-the-registry) | Outside tools in the registry, as `server__tool`. | A call through the engine reaches the scripted server; Tureen's MCP clients see none. | L |
+| [WP-150](step-6.md#wp-150-the-server-list) | The server list: its store, its secrets, its engine calls. | A secret is in no row or answer; only a window may write. **Done on 2026-12-04** (`e70d00f`). | M |
+| [WP-151](step-6.md#wp-151-a-connection-over-stdio) | A connection over stdio: starting, the environment, the log, the ending. | Each stage of the ending; no signal but to the one PID. **Done on 2026-12-04** (`1eb8c20`). | L |
+| [WP-152](step-6.md#wp-152-both-forms-and-the-tool-list) | Both protocol forms, and the tool list kept with fingerprints. | Each form connects and is remembered; a change is marked. **Done on 2026-12-04** (`c8a82b3`). | M |
+| [WP-153](step-6.md#wp-153-http) | HTTP, as a client. | The same exchanges over a loopback server. **Done on 2026-12-04** (`f26fe10`), with the standard library, not libsoup. | L |
+| [WP-154](step-6.md#wp-154-outside-tools-in-the-registry) | Outside tools in the registry, as `server__tool`. | A call through the engine reaches the scripted server; Tureen's MCP clients see none. **Done on 2026-12-04** (`f884bd7`). | L |
 | | **Stop and look** | | |
-| [WP-155](step-6.md#wp-155-policy-for-outside-tools) | Policy for outside tools: class, trust level, rules, the card. | Each trust level against each hint, in each kind of run. | M |
-| [WP-156](step-6.md#wp-156-the-servers-page) | The servers page in Preferences. | Add, Test, accept; a changed tool shown. | L |
-| [WP-157](step-6.md#wp-157-import-and-export) | Import and export of `mcpServers` JSON. | Each shape imports, off; secrets not exported. | S |
-| [WP-158](step-6.md#wp-158-outside-tools-in-runs) | Outside tools in runs: the panels, the limit, required servers, the record. | An agent run and a chat use one; over the limit. | L |
+| [WP-155](step-6.md#wp-155-policy-for-outside-tools) | Policy for outside tools: class, trust level, rules, the card. | Each trust level against each hint, in each kind of run. **Done on 2026-12-04** (`32e7e72`). | M |
+| [WP-156](step-6.md#wp-156-the-servers-page) | The servers page in Preferences. | Add, Test, accept; a changed tool shown. **Done on 2026-12-04** (`4d04eac`). | L |
+| [WP-157](step-6.md#wp-157-import-and-export) | Import and export of `mcpServers` JSON. | Each shape imports, off; secrets not exported. **Done on 2026-12-04** (`fdea2bf`). | S |
+| [WP-158](step-6.md#wp-158-outside-tools-in-runs) | Outside tools in runs: the panels, the limit, required servers, the record. | An agent run and a chat use one; over the limit. **Done on 2026-12-05** (`eaa97f2`). | L |
 | | **Stop and look** | | |
-| [WP-159](step-6.md#wp-159-a-servers-questions) | A server's questions (elicitation). | Each answer; nobody there in each kind of run. | L |
-| [WP-160](step-6.md#wp-160-the-search-tool) | The search tool. | A run over the limit finds a tool and calls it. | M |
-| [WP-161](step-6.md#wp-161-conformance-for-the-client-in-ci) | Conformance for the client in CI. | The job is written; each expected failure explained. | M |
-| [WP-162](step-6.md#wp-162-documentation) | Documentation. | A test runs the page's example. | S |
+| [WP-159](step-6.md#wp-159-a-servers-questions) | A server's questions (elicitation). | Each answer; nobody there in each kind of run. **Done on 2026-12-05** (`e69f75e`). | L |
+| [WP-160](step-6.md#wp-160-the-search-tool) | The search tool. | A run over the limit finds a tool and calls it. **Done on 2026-12-05** (`b5510ab`). | M |
+| [WP-161](step-6.md#wp-161-conformance-for-the-client-in-ci) | Conformance for the client in CI. | The job is written; each expected failure explained. **Done on 2026-12-05** (`6a18222`). | M |
+| [WP-162](step-6.md#wp-162-documentation) | Documentation. | A test runs the page's example. **Done on 2026-12-05** (`4b0c3a1`). | S |
 | [WP-163](step-6.md#wp-163-closing-step-6) | Closing step 6: a real server, with the user's go-ahead. | The trial and the pages are written. | S |
 
 WP-152 and WP-153 need WP-151. WP-154 needs WP-150 and WP-152. WP-155, WP-156 and WP-158 need WP-154. WP-157 needs WP-156. WP-159 and WP-160 need WP-158. WP-161 needs WP-153. No package starts a real MCP server before WP-163.

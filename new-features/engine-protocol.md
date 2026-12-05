@@ -604,7 +604,7 @@ AG-UI's `Interrupt`, with these uses. **AG-UI** for the fields.
 | Field | Use |
 | --- | --- |
 | `id` | Unique in the stretch. |
-| `reason` | An open string in AG-UI. Tureen's values: `tureen:approval`, `tureen:question`, `tureen:limit`, `tureen:paused`. |
+| `reason` | An open string in AG-UI. Tureen's values: `tureen:approval`, `tureen:question`, `tureen:limit`, `tureen:paused`, and since step 6 `tureen:elicitation` ([A server's question](#a-servers-question)). |
 | `message` | What to show the person. Translated. |
 | `toolCallId` | The call an approval concerns. |
 | `responseSchema` | A JSON Schema for the answer's `payload`. A frontend offers what it describes and nothing else. |
@@ -669,6 +669,26 @@ The same mechanism, with `TASK_STATE_INPUT_REQUIRED`:
 | `tureen:limit` | A step, time or cost limit is reached. **As built in step 4:** tool calls, turns or the budget; there is no time limit. | Raise it and carry on, or finish here (decided on 2026-11-27). The run stays one run when extended. With nobody to ask, or after expiry, it finishes: `TASK_STATE_COMPLETED`, with the limit named in `metadata`. |
 | `tureen:paused` | A client called [`runs/pause`](#pausing-a-run). | Carry on. |
 | (no interrupt) | A chat's tool call is the user's to answer by hand. The stretch ends as success with `pendingToolCallIds`, which is AG-UI's pattern for tools the application runs. | Tool results. |
+| `tureen:elicitation` | An outside MCP server asks a question in the middle of a call of one of its tools (step 6, [WP-159](development/step-6.md#wp-159-a-servers-questions)). | `{action, content}`: below. |
+
+#### A server's question
+
+**Settled by the lead on 2026-12-05, before WP-159's code.** A form question an outside MCP server asks while Tureen's call of its tool runs (the first form's `elicitation/create`, the second form's `input_required` result) is carried as an interrupt of its own reason, `tureen:elicitation`, beside the approval, with the task in `TASK_STATE_INPUT_REQUIRED`. It is never drawn as Tureen's own question, and it has no ACP options: its answer is the server's three actions.
+
+| Field | Use |
+| --- | --- |
+| `reason` | `tureen:elicitation`. |
+| `message` | Tureen's words, translated: which server asks, during the call of which of its tools. The server's own words are not here. |
+| `toolCallId` | The call that was running when the server asked. A question with no call of Tureen's waiting on that server is declined at once and never becomes an interrupt. |
+| `responseSchema` | `{"type": "object", "required": ["action"], "additionalProperties": false, "properties": {"action": {"enum": ["accept", "decline", "cancel"]}, "content": <the server's requestedSchema>}}`. `content` is given with `accept` and only then. |
+| `expiresAt` | `approval.wait_seconds` from when it was asked, as for an approval. |
+| `metadata` | Under `TUREEN`: `asker: "server"` and `elicitation: {serverId, server, tool, words, requestedSchema}`: the server's id and name, the tool's real name, the server's message cleaned (control characters and bidirectional marks removed, at most 4000 characters) for a frontend to show as outside text, and the requested schema as Tureen accepted it. |
+
+- **The requested schema** is accepted only as the specification's restricted form: an object of top-level properties, each a string (with `format` email, uri, date or date-time, `minLength`, `maxLength`), a number or integer (`minimum`, `maximum`), a boolean, or an enum of strings (with `enumNames` or `oneOf` titles), with `title`, `description` and `default`; `required` naming some of them. Anything else (nesting, arrays but the specification's multi-select enum, `$ref`, unknown keywords that change what fits) is declined at once with no interrupt, the run's record saying why.
+- **The answer** is a resume entry `resolved` with the payload. `accept` with `content` that fits the requested schema is sent as accept with that content; `content` that does not fit is refused as an answer (`InvalidParams`), and the question stays open. `decline` and `cancel` are sent as they are, with no content.
+- **Walking away** (the resume entry `cancelled`) is sent as `cancel`. **Expiry**, and a question closed unattended (WP-108), are sent as `decline`.
+- **Who is asked.** A window, on a card of its own in the run's timeline (a chat's too). A command, on its terminal where it has one (`canAnswer`); a command with no terminal and the `mcp` profile are declined at once, with no interrupt. In an agent run with nobody to ask (WP-108's rule) and the server's `modelAnswers` on, the agent's model answers in a side request: no interrupt; the run records it as a subagent of the run named for the server, marked `elicitation` (the fields above), finishing with `{action, content}` and `answeredBy: "model"`, or failing with why the model's answer was declined. With the switch off, declined at once. A chat is never answered by a model.
+- **In the record.** The interrupt and its resume entry, as any question's, so the timeline, the Activity window and `tureen history` show who asked, what, and the answer. What the server does with the answer is the call's result, as any.
 
 ### Nobody to ask
 
@@ -779,13 +799,15 @@ The [mark](#who-may-connect) gives two classes. A third is added here.
 
 | Class | Who | Calls |
 | --- | --- | --- |
-| **Read** | Anyone, a marked client included | A2A's `GetTask`, `ListTasks`, `SubscribeToTask`; `events/subscribe`, `events/read`, `runs/get`; `sessions/get`, `overview`, `list`, `search`, `context`, `read`; `drafts/list`, `get`; `artifacts/read`; `hosts/list`, `get`, `test` (which reaches a host); `models/list`, `get`, `resolve`, `running`; `jobs/list`, `get`; `settings/get`; `roles/list`, `allowedModels/list`; `recipes/list`, `get`, `check` (since step 4); `rules/list`; `tools/list`; `collections/list`, `get`, `search`, `check`, `cancelSearch`; `documents/list`, `get`, `media`, `preview`; `indexes/list`, `chunks`, `chunkIds`, `vector`, `check`. |
+| **Read** | Anyone, a marked client included | A2A's `GetTask`, `ListTasks`, `SubscribeToTask`; `events/subscribe`, `events/read`, `runs/get`; `sessions/get`, `overview`, `list`, `search`, `context`, `read`; `drafts/list`, `get`; `artifacts/read`; `hosts/list`, `get`, `test` (which reaches a host); `models/list`, `get`, `resolve`, `running`; `jobs/list`, `get`; `settings/get`; `roles/list`, `allowedModels/list`; `recipes/list`, `get`, `check` (since step 4); `rules/list`; `servers/list`, `get` (since step 6); `tools/list`; `collections/list`, `get`, `search`, `check`, `cancelSearch`; `documents/list`, `get`, `media`, `preview`; `indexes/list`, `chunks`, `chunkIds`, `vector`, `check`. |
 | **Write** | Any client that is not marked | `SendMessage` (start, steer, answer), `CancelTask`, `runs/pause`, `runs/stopSubagent`; `sessions/update` (its `origin` from `cli` to `window` only; its settings, since WP-131, a window's for any session and a command's for a session of origin `cli`), `sessions/delete`, `sessions/export`; `roles/set`, `roles/clear` and `allowedModels/set` with a `contextId` (a session's own, narrowed as `sessions/update`'s settings are); `recipes/put`, `delete`, `import` (since step 4); `drafts/save`, `delete`; `artifacts/write`; `models/unload`, `pull`; `jobs/cancel`; `collections/create`, `update`, `build`, `remove`, `delete`; `documents/update`, `delete`, `extract`, `import`, `saveWeb`, `discard`; `indexes/create`, `build`, `delete`; and `daemon/exit`, which also checks the kind itself: a `window`, or a `command` while the daemon is idle. |
-| **Window** | A client whose `clientInfo.kind` is `window` and that is not marked | `sessions/deleteAll`; `hosts/add`, `update`, `delete`, `address`; `models/delete`; `settings/set`, `clear`; `roles/set`, `roles/clear` and `allowedModels/set` without a `contextId` (a profile's); `rules/delete`; `documents/fetch` (a request to an address the caller names); `notices/get`, `settle`; `storage/retry`. |
+| **Window** | A client whose `clientInfo.kind` is `window` and that is not marked | `sessions/deleteAll`; `hosts/add`, `update`, `delete`, `address`; `models/delete`; `settings/set`, `clear`; `roles/set`, `roles/clear` and `allowedModels/set` without a `contextId` (a profile's); `rules/delete`; `servers/add`, `update`, `remove`, `test`, `accept`, `setTool`, `log` (since step 6); `documents/fetch` (a request to an address the caller names); `notices/get`, `settle`; `storage/retry`. |
 
 A call named elsewhere on this page and in none of these rows is not built: `settings/describe`, `stored`, `model`, `setModel`, `export`, `import` and `confirmImport`, `allowedModels/add` and `remove`, `roles/add`, `remove`, `rename`, `bind` and `unbind`, `collections/add`, `indexes/configs`. A2A's calls for push notifications, `SendStreamingMessage` and `GetExtendedAgentCard` are in the table, each answering with the error A2A gives it.
 
 The third class is how two decisions are kept: hosts are added and changed in the window only ([C24, C26](open-questions-before-development.md)), and an import's policy values are confirmed in the window only. `kind` is a claim, so this is a guard against a script's accident, not a boundary; a command the agent started is marked and can call none of them. A refused call gets `ClientNotPermittedError`: to a marked client with `data.reason` `marked`, checked first; to another kind than `window` with no `data`.
+
+**Added on 2026-12-04 ([WP-150](development/step-6.md#wp-150-the-server-list)):** the `servers/*` calls. A secret environment value or header goes in once, as `{"secret": "<value>"}`, and is answered only as `{"secret": true}`; `{"secret": true}` in a change keeps the value kept. `servers/update` answers `{server, reset}`, `reset` true when S21 removed what the server had earned. A server not found is `ServerNotFoundError` (-32069). Each change is told as `notifications/servers/list_changed` with `serverIds`. **Added on 2026-12-05 (WP-158):** when what `tools/list` gives for a server changes (accepted, switched, removed, its list read again), `notifications/tools/list_changed` with `serverIds`; `tools/list` entries of an outside tool carry `outside: {serverId, server, tool, readOnly}`.
 
 #### Rules they share, beyond the conventions above
 
