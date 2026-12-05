@@ -28,6 +28,8 @@ The design assumes Tureen is installed with Meson and runs as an ordinary progra
 
 Seven tools is deliberately few. Small local models choose badly among many tools, and `shell` covers everything else.
 
+**Noted on 2026-12-05:** there are eight with the git tool decided on 2026-11-28. Their argument names are the ones D1 measured (`old_text`, `new_text` for `edit`); the list as it will be built is on [step 7's page](development/step-7.md#the-tools).
+
 ### Edit format
 
 How a model states a change to a file is a design choice with evidence behind it, and it matters most for the models people run locally.
@@ -95,6 +97,8 @@ Each run has one **working folder** and may have further **allowed folders**. Pa
 | `shell` | asks every time (default) | — |
 
 This is a rule about asking, not a sandbox. A command approved in `shell` can touch anything the user can. Real containment needs a container; see [option 4](#flatpak-options).
+
+**Decided on 2026-12-05** ([step 7](development/step-7.md#decided-on-2026-12-05)): the table's last row is replaced. A command inside the sandbox is not asked about (A7). A command is asked about when its folder's network is on and where containment is unavailable; the git tool's changes ask as writes. A file tool's write asks by the folder's trust level, as the table's second row says. The whole table as decided is on [step 7's page](development/step-7.md#the-tools).
 
 ### Approval
 
@@ -219,14 +223,22 @@ So Landlock is not containment on this kernel, in either place: not for file-cho
 ### Commands
 
 - Started by the daemon with `Gio.Subprocess` in the run's working folder, with no terminal and no input. The working folder comes with the request, since the daemon's own is not the user's.
+
+  **Changed on 2026-12-05:** a command is started through `reaper.spawn`, not `Gio.Subprocess` ([WP-175](development/step-7.md#wp-175-the-command-runner)). The request carries the folder and no variables; `PATH` is **proposed** to come from the daemon's own.
 - In the Flatpak the command is not Tureen's child and is stopped a different way (see [What was measured in the Flatpak](#what-was-measured-in-the-flatpak)). The two runners sit behind one interface.
 - A time limit per call (default two minutes). Stop and timeout end the whole process group. Inside the sandbox that ends everything; outside it a process that left the group survives and holds the output open (see [What was measured](#what-was-measured-about-the-sandbox)), so the runner never waits for end of file after a kill.
+
+  **Changed on 2026-12-05:** no process group is ever signalled. A stop or a time limit is the reaper's staged ending to the one PID the daemon started. Under bubblewrap that ends everything inside. For a command that is not contained, what stays is reaped when it ends and the card and the record say so; C36's ending of each orphan is not built ([decision 3](development/step-7.md#decided-on-2026-12-05)).
 - Decided on 2026-11-27 (C35): a command starts from a short fixed list of variables, plus what the user adds for a working folder. What follows was the earlier plan. The environment is the user's, less anything Tureen holds as a secret. Both measurements put this in doubt: the user's environment carries tokens of its own, and in the Flatpak it is whatever started the app. A short fixed list may be the better default (C35). The daemon makes the doubt larger: its environment is that of whichever client started it, or systemd's, so "the user's environment" has to be sent with the request or not relied on at all.
 - Long output is cut to its first and last lines for the model. The whole output is kept as an `output#n` artifact that `read` can page through.
+
+  **Proposed on 2026-12-05:** the model gets the tail of a command's output; the whole is a `text` artifact ([WP-175](development/step-7.md#wp-175-the-command-runner)).
 
 ### Undo
 
 Before `write` or `edit` changes a file, the old content is saved with the run. The timeline offers **Revert** on each file step and **Revert all** on the run. Changes made by `shell` commands are not tracked.
+
+**Proposed on 2026-12-05:** a table `file_changes`, and a revert that refuses a file changed since without saying so ([WP-174](development/step-7.md#wp-174-writing-tools)).
 
 ## Lessons from other projects
 
@@ -393,11 +405,15 @@ Paths are the host's: Tureen must translate a file-chooser folder's portal path 
 
 Phase 1 needs steps 1, 2 and 4 of the [build order](architecture.md#build-order).
 
+**Cut on 2026-12-05:** phases 1 to 3 are [step 7's packages](development/step-7.md), WP-170 to WP-190, native first and the Flatpak after.
+
 ## Open questions
 
 Decided on 2026-11-28, [after D15](decisions/containment-and-flatpak.md#decided-on-2026-11-28-after-d15). These replace what the page says above about `.git` and hard-linked files:
 
 - **Git (C31):** all of `.git` is read-only inside the sandbox. Git writes go through Tureen's own git tool, outside it, hardened. In the Flatpak the tool uses the host's git in a second contained profile; with no host access there is no git tool.
+
+  **Decided on 2026-12-05:** the tool does local work (status, diff, log, show, add, commit, branch, switch, restore, stash), and fetch, fast-forward pull and push ([WP-178](development/step-7.md#wp-178-the-git-tool-local-work), [WP-179](development/step-7.md#wp-179-git-fetch-and-push)). A push asks every time. `git status` is not on the list of commands that run unasked, after what D15 found.
 - **Hard links (C33):** folders merged upward to about 100 read-only binds. No overlay.
 - **The network on:** Landlock under bubblewrap where the kernel has it, to keep localhost and abstract sockets out of reach; a warning on the folder's switch where not.
 - **`/var/snap`:** hidden; what that breaks is measured before this is built.

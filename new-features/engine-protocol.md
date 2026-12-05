@@ -1060,6 +1060,20 @@ What [step 6's packages](development/step-6.md) add to the engine's side. **Ture
 | The tool list changed | An event to every window, so panels read `tools/list` again. | WP-158 |
 | A server's question | A run waits on an interrupt of a kind of its own, beside the approval, with its own answer shape; written here before WP-159's code. | WP-159 |
 
+#### Proposed on 2026-12-05, for step 7
+
+What [step 7's packages](development/step-7.md) add to the engine's side. **Tureen. Proposed,** mine; the behaviour each serves was decided by the user that day.
+
+| What | Proposed | Package |
+| --- | --- | --- |
+| `folders/list` | Any client. | WP-171 |
+| `folders/add`, `folders/update`, `folders/remove` | An unmarked window only. | WP-171 |
+| The `agent` request's `folder` | Read; it is the run's working folder. `environment` stays unread. | WP-171 |
+| A session's working and allowed folders | Session settings, changed as decided for step 5: by a window, or by a command for a command's session. | WP-171 |
+| A question's facts | A path with its diff, or a command with where it runs and the prefix a rule would cover. | WP-172, WP-174, WP-177 |
+| A command's output while it runs | An activity that replaces the last, at most twice a second. | WP-175 |
+| `changes/list`, `changes/revert` | A run's kept file changes; revert from a window, or from a command for a command's session. | WP-174 |
+
 #### What is not a plain call
 
 | Today | Becomes |

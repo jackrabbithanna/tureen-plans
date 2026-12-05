@@ -622,7 +622,7 @@ After WP-138 an outside call can be asked about, by the client or on Tureen's ca
 | 7 | An `outputSchema` for each tool. `generate_text`'s depends on the schema the caller gives. | When a client needs one. |
 | 8 | Which form clients other than Claude Code and goose send; whether a late first answer pins a client's choice (E11). Claude Code 2.1.337 opened with the second form and asked by elicitation (the trial, 2026-12-05). | When one is tried. |
 | 9 | A cold page cache at start: not measurable without `sudo`. | Noted. |
-| 10 | A marked bridge in the Flatpak: a host process is not seen as started by Tureen's agent. | With step 7's containment. |
+| 10 | A marked bridge in the Flatpak: a host process is not seen as started by Tureen's agent. | With step 7's containment. **Placed on 2026-12-05:** to settle in [WP-187](step-7.md#wp-187-the-flatpak-host-access). |
 | 11 | `artifacts/read` takes any id from any engine client. An MCP connection reads only its own session's (WP-133); the engine's own call is not narrowed. | The user's. |
 | 12 | The names and shapes marked **proposed** on this page and on the pages it links to. | **Closed on 2026-12-04:** each was settled at its package, as its As-built note says (WP-131's opening line, WP-133's resource link, WP-135's `mcp_server.tools`, WP-136's no shortening, WP-138's one retention value and no Keep, WP-139's life and sessions). |
 | 13 | CI's Flatpak jobs install the GNOME SDK with `--no-static-deltas`, and try once more after a minute (`.github/workflows/validation.yml`, `91614cc`, 2026-12-04). It works around Flathub's CDN, which from `b8fdc42` to `3dce98d` answered the static deltas' superblocks with HTTP 503 (one run, a redirect loop on the `.flatpakrepo`); core passed throughout. Fetching objects one by one may make the install slower; that was not measured. | Review once Flathub's deltas are served again: put the deltas back (drop the flag, perhaps keep the retry) and see that the jobs pass. |
@@ -636,4 +636,6 @@ After WP-138 an outside call can be asked about, by the client or on Tureen's ca
 - [MCP server](../mcp-server.md), [MCP client](../mcp-client.md), [engine protocol](../engine-protocol.md), [command line](../tureen-cli.md).
 
 - [Step 6](step-6.md), the MCP client, cut on 2026-12-04.
+
+- [Step 7](step-7.md), the OS tools, cut on 2026-12-05.
 - [MCP: SDK or own code](../decisions/mcp-sdk-or-own-code.md), [process model](../decisions/process-model.md), [settings storage](../decisions/settings-storage.md), [storage schema](../storage-schema.md), [settings inventory](../settings-inventory.md).

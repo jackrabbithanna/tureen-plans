@@ -530,7 +530,7 @@ Each plan has its own phases. This is the order across plans. How steps 1 and 1b
 | 4 | Agent loop, Conductor tab, run storage, approval and finished notifications **Decided on 2026-12-02:** the tab is in the Agents section; recipes, `tureen run`, `tureen recipe` and the Activity window are in this step. | Conductor phases 2 and 3; GNOME phase 1; [the packages](development/step-4.md) |
 | 5 | MCP server: stdio through `tureen mcp`, then HTTP in the daemon | MCP server **Cut on 2026-12-04:** [the packages](development/step-5.md). |
 | 6 | MCP client **Decided on 2026-12-04:** phases 1 to 3, and answering a server's questions. | MCP client **Cut on 2026-12-04:** [the packages](development/step-6.md). |
-| 7 | OS tools: files and shell | OS agent phase 1 |
+| 7 | OS tools: files and shell **Decided on 2026-12-05:** with the New Agent, containment natively and in the Flatpak, and a git tool. | OS agent ~~phase 1~~ phases 1 to 3 **Cut on 2026-12-05:** [the packages](development/step-7.md). |
 | 8 | Search provider, application actions over D-Bus, quick ask | GNOME phases 2 and 3 |
 | Later | Recipe branches and loops, screen and input tools, MCP resources and prompts, Pi as an optional outside engine | |
 

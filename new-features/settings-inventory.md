@@ -66,6 +66,8 @@ The shared policy. Each has a default for every profile.
 
 ### The agent and its commands
 
+**Cut on 2026-12-05** into [step 7's packages](development/step-7.md). The request's `environment` is not read; a command's variables are a fixed list and the folder's own. Output limits stay "not settings", with numbers **proposed** on that page.
+
 | Setting | Kind | Layers | Policy | From |
 | --- | --- | --- | --- | --- |
 | Folders and the trust level of each | List | G | Yes | [Approval](os-agent-computer-tools-use.md#approval) |

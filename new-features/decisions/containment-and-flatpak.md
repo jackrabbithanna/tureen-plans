@@ -77,7 +77,7 @@ Decided on 2026-11-27, in five rounds of questions. The analysis further down is
 | C32 | Which folders under the hidden home folder a project's tools need. | **Tureen suggests, the user confirms once,** and the answer is kept with the folder. |
 | C33 | Hard links out of the working folder. | **Changed on 2026-11-28, [after D15](#decided-on-2026-11-28-after-d15): folders merged upward to about 100 read-only binds.** As first decided: **Each such file is bound read-only,** and the agent is told. Above a limit Tureen warns instead. The cost on a large project is measured before this is relied on. |
 | C35 | A command's environment. | **A short fixed list** (`PATH`, `HOME`, `LANG`, `TERM=dumb` and the few a tool needs), **plus what the user adds** for a working folder. |
-| C36 | Stopping an uncontained command. | **The daemon adopts its orphans and ends each by its own id; a systemd scope as well where there is one.** The card still says such a command may not be fully stoppable. |
+| C36 | Stopping an uncontained command. | **The daemon adopts its orphans and ends each by its own id; a systemd scope as well where there is one.** The card still says such a command may not be fully stoppable. **Changed on 2026-12-05:** not built. The staged ending goes to the one PID the daemon started; what stays is reaped when it ends, and the card and the record say so ([step 7, decision 3](../development/step-7.md#decided-on-2026-12-05)). |
 | C37 | Landlock beneath "ask by rule". | **Later,** when Landlock can refuse Unix sockets by path (ABI 9, Linux 7.1), to be measured again then ([E10](../open-questions-before-development.md)). Not built now. |
 | CF3 | Where Tureen's own file tools run. | **In Tureen's process, with path checks.** The working folder is a rule for file tools and a boundary for commands. |
 | CF4 | Containing stdio MCP servers. | **Not at first.** Taken up when the MCP client is built. |
@@ -355,6 +355,17 @@ What follows, my reading and not yet discussed:
 10. ~~Flathub's policy on an app that documents an override.~~ Looked up on 2026-11-27 ([facts](../experiments/e-facts/gnome-portals-flathub.md#flathub-policy)), by a subagent; I have not read the pages myself. The documentation is silent on an app that tells users to run `flatpak override`, on running commands a model supplies, and on the sub-sandbox. Newelle is published that way, which shows the practice and not approval. Since 2026-10-26 a manifest's permissions get a moderator review of their own, which leaving the manifest unchanged avoids.
 12. **Flathub's Generative AI policy, reported by the same lookup and not asked for.** As quoted: a Flathub manifest must not contain AI-generated or AI-assisted content; AI-generated code and documentation in an app must be disclosed; AI tools must not open or automate Flathub submission pull requests or write their messages. It says new policies are not applied retroactively but later changes may trigger a re-review. What this means for Tureen's manifest and its listing is yours to judge and worth reading at the source before the major version is submitted.
 11. The words: the first-run explanation of the two overrides, and what each card says.
+
+**Noted on 2026-12-05, when [step 7](../development/step-7.md) was cut.**
+
+- Item 1: the git tool's operations are decided (local work, and fetch and push). Its second profile through `flatpak-spawn --host` is measured in [WP-187](../development/step-7.md#wp-187-the-flatpak-host-access), with the user's go-ahead for the override.
+- Item 3: the first package measures merged binds on a made-up tree; a real pnpm project waits for the user to allow pnpm on the machine.
+- Item 5: the names are **proposed** in [WP-175](../development/step-7.md#wp-175-the-command-runner).
+- Item 7: [WP-185](../development/step-7.md#wp-185-the-flatpak-the-workspace) and [WP-187](../development/step-7.md#wp-187-the-flatpak-host-access) settle it before code; nothing like D3's or D8's kill step is built.
+- Item 8: a switch for each stdio server, natively ([WP-188](../development/step-7.md#wp-188-a-stdio-mcp-server-contained)).
+- Item 11: [WP-182](../development/step-7.md#wp-182-the-window-cards-and-the-timeline) and [WP-183](../development/step-7.md#wp-183-the-window-folders).
+- Where the start-up check fails in the Flatpak there is no `shell`; the experiments' sentence "commands will ask before they run" holds natively only.
+- A7 was confirmed against the lines that had every command ask: inside the sandbox nothing is asked.
 
 ## Next steps
 

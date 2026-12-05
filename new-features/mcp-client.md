@@ -120,6 +120,8 @@ Decided on 2026-11-27 ([CF4](decisions/containment-and-flatpak.md#the-details)):
 
 Most stdio servers are started with `npx`, `uvx` or `docker`, none of which exist in the sandbox. HTTP servers work unchanged. The options for stdio are those in [OS agent: Flatpak options](os-agent-computer-tools-use.md#flatpak-options); in short, the server would be started on the host with `flatpak-spawn --host`, which needs a permission the manifest doesn't have. The Flatpak's inner sandbox ([D3](experiments/d3/results.md)) is no help here: it has none of those programs either. Newelle does exactly this, passing each variable across with `--env=` because the host process does not inherit the sandbox's environment. With host access, a stdio server could also be started in the host's bubblewrap ([D8](experiments/d8/results.md)), but it would need a profile of its own, with the network on and its package manager's folders; see [CF4](decisions/containment-and-flatpak.md#cf4-outside-mcp-servers).
 
+**Decided on 2026-12-05:** natively, each stdio server gains a switch, "run contained", off to begin with ([WP-188](development/step-7.md#wp-188-a-stdio-mcp-server-contained)). stdio servers in the Flatpak stay later.
+
 ## Phases
 
 1. **Core:** `src/mcp/client.py`, both transports, `tools/mcp.py`, name mapping, result mapping. Tested against a scripted stdio server and the HTTP fixture in `tests/test_transport.py`. The HTTP transport is also tested in CI with the protocol's [conformance suite](decisions/mcp-sdk-or-own-code.md#mc5-knowing-our-own-code-is-right), which runs the client against its own test server at both revisions (C56, decided on 2026-11-27).

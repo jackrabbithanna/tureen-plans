@@ -30,6 +30,8 @@ A further candidate for later is the agent itself as a tool: one call that start
 Not offered, and not planned:
 
 - **OS tools.** A client that can start `tureen mcp` can already run commands itself; passing them through Tureen adds risk and nothing else.
+
+  **Noted on 2026-12-05:** kept. The OS tools are a source of their own, left out of the server's list as outside tools are ([WP-173](development/step-7.md#wp-173-reading-tools), [WP-180](development/step-7.md#wp-180-the-new-agent)).
 - **Tools from the [MCP client](mcp-client.md).** Tureen does not pass on other servers' tools. A client that wants them can connect to those servers directly.
 
   **Noted on 2026-12-04:** as built, the server lists every registered tool that is not switched off, so [WP-154](development/step-6.md#wp-154-outside-tools-in-the-registry) keeps outside tools out of it by source.
