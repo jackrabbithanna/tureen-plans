@@ -77,6 +77,8 @@ Desktop actions, notification buttons and D-Bus activation all invoke **applicat
 
 `MimeType=` in the desktop file and `HANDLES_OPEN` on the application. An image opens a new chat with it attached; a PDF or text file asks whether to attach it or import it into a collection. GNOME has no system share sheet for apps to register with, so "Open with" is the route.
 
+**Decided on 2026-12-06:** images, PDF, plain text and Markdown; Tureen is offered under "Open With" and is never the default ([WP-205](development/step-8.md#wp-205-open-with-images), [WP-206](development/step-8.md#wp-206-open-with-documents)).
+
 ### 5. Background running
 
 **Settled on 2026-11-27,** by B10 and the [process model](architecture.md#process-model). Tureen does not start at login, and nothing lingers once work is done. But a run in progress is allowed to finish after the window closes.
@@ -86,6 +88,8 @@ The window does not have to hold itself open for this, as an earlier draft had i
 What the window does:
 
 - **On closing during a run,** it says the run will carry on and offers to stop it instead. Alpaca's dialog is a good model: Cancel, Hide, or Close and stop the work. Here the middle choice is simply "Close": there is no hidden window.
+
+  **Noted on 2026-12-06:** built in WP-56, with the words Cancel, Stop and Quit, Quit. Those stand.
 - **On opening,** it attaches to the daemon and shows any run still going, caught up from the run's stored events.
 
 Open:
@@ -102,11 +106,17 @@ GNOME Shell calls `org.gnome.Shell.SearchProvider2` on a D-Bus object the app ex
 Two things to settle:
 
 - **Start time.** The Shell activates the provider over D-Bus to ask it, and expects an answer quickly. The provider reads the database itself, read-only, and does not start the daemon or build the window. Whether it is the app started through `--gapplication-service` or a small separate process is a matter of which starts faster.
+
+  **Decided on 2026-12-06:** both forms are measured first ([WP-200](development/step-8.md#wp-200-measurements)); a small process of its own unless the application's form is clearly faster. **Proposed:** its name is `io.github.jackrabbithanna.Tureen.SearchProvider`, under the application's id.
 - **Privacy.** Message text would appear in the overview as the user types. The user can switch a provider off in Settings → Search; Tureen's is off until switched on in Tureen's Preferences (decided on 2026-11-27). Decided on 2026-11-27: it searches titles only, with a switch in Preferences to search message text too. With the switch on it searches what the user and the model wrote, never tool results or thinking, and a result is the session's title with a short snippet beneath.
 
 A further result, "Ask Tureen: *query*", could open quick ask with the text filled in. Alpaca does this.
 
+**Decided on 2026-12-06:** not built. The provider returns the sessions the sidebar lists, only ([decision 2](development/step-8.md#decided-on-2026-12-06)).
+
 Alpaca's provider is the one working example read, and shows what to avoid as well: it is a separate small process (good), but it returns nothing for the first letters typed and only answers once the query is refined, it starts the whole app in the background to list chats, and its fallback for opening a result uses an option the app doesn't have. A provider here reads the database directly, read-only, and answers the first query. Decided on 2026-11-27: it checks the database's version first and returns nothing when it is not the one it was built for. It is the one reader beside the daemon's single writer; it never migrates the database, and gives no results if the schema is newer than it knows.
+
+**My reading on 2026-12-06** of the two phrasings above: the version must be equal to the reader's own; newer or older, it returns nothing. A package that raises the schema's version changes the reader's number with it.
 
 ### 7. D-Bus interface
 
@@ -123,6 +133,8 @@ A program that wants to start work in Tureen uses the [command line](tureen-cli.
 
 A small undecorated window with a prompt and a streamed answer, using the default host and model from settings. **Continue in Tureen** turns it into a normal chat; until then nothing is stored, as in Alpaca's quick ask. It is an ordinary window: Newelle's floating overlay uses layer-shell, which GNOME does not support, and needs an X11 fallback there. It is opened by an `app.quick-ask` action, bound to a key either through the Global Shortcuts portal, if GNOME 50 offers it, or by the user adding a custom shortcut in Settings that runs `gapplication action io.github.jackrabbithanna.Tureen quick-ask`.
 
+**Decided on 2026-12-06** ([step 8](development/step-8.md#decided-on-2026-12-06)). The model is a setting, `quick_ask.model`, falling back to the default model; the small picker writes it. "Nothing is stored" becomes: the exchange is a session no list or search shows, deleted when quick ask closes and swept when the daemon starts; Continue makes it an ordinary chat. The key is a documented command first, `tureen quick-ask` (**proposed**) or the `gapplication` line; the portal is tried on the user's desktop with their go-ahead and built only if it works ([WP-211](development/step-8.md#wp-211-the-global-shortcuts-portal-a-trial)).
+
 ### 9 to 11. Separate packages and later work
 
 - A **Files extension** is a nautilus-python script installed outside the app. It can't ship in the Flatpak, so it would be a separate small package that calls item 3.
@@ -134,6 +146,8 @@ A small undecorated window with a prompt and a streamed answer, using the defaul
 From Newelle and Alpaca; file paths are in [Reference projects](references.md).
 
 - **Reaching the running app fast.** Newelle's launcher, before importing anything heavy, calls `ActivateAction` on the running instance over D-Bus and exits. A key bound to `tureen quick-ask` then responds at once. This needs only the `app.` actions, not a custom interface.
+
+  **Noted on 2026-12-06:** `tureen quick-ask` did not exist when this was written. It is **proposed** as the one word the launcher sends to the window besides a link.
 - **Use what GApplication gives.** Alpaca runs with default flags, parses its arguments itself, and forwards them to the running instance through its own D-Bus service built on an unmaintained library. `HANDLES_COMMAND_LINE` and application actions do the same with nothing added. Newelle uses them.
 - **No custom interface until one is needed.** Newelle has none and gets by on actions. This is now Tureen's position too: what actions can't carry, starting a run with arguments and streaming its events, goes over the daemon's socket and not over D-Bus.
 - **A whole app without a display.** Newelle has a headless mode: the same controller on a plain `GLib.MainLoop`, so code that delivers results through `GLib.idle_add` works unchanged. This is the [runtime](architecture.md#runtime) these plans propose, shown working.
@@ -148,6 +162,8 @@ From Newelle and Alpaca; file paths are in [Reference projects](references.md).
 
 Notifications, desktop actions, file opening, the search provider and the application's own D-Bus name all work in the sandbox as it is. Global shortcuts go through a portal. Whether the daemon finishing a run after the window closes needs the Background portal is not yet measured (D12). The Files extension can't be in the Flatpak.
 
+**Noted on 2026-12-06:** the provider's own bus name begins with the application's id, so the sandbox may own it as it is. That GNOME Shell finds an installed Flatpak's provider is on [the user's list](development/step-8.md#stop-and-look), not tested by a build.
+
 ## Phases
 
 1. **Base:** `app.` actions, notifications for approvals and finished runs, desktop actions, session links. Built with the Conductor tab, which needs the approval notification.
@@ -158,6 +174,8 @@ Notifications, desktop actions, file opening, the search provider and the applic
 Phase 1 is part of step 4 of the [build order](architecture.md#build-order); phases 2 and 3 are step 8.
 
 **As built in step 4 (2026-12-04):** phase 1 is built (WP-109, WP-110); phases 2 to 4 are not.
+
+**Cut on 2026-12-06:** phases 2 and 3 are [step 8's packages](development/step-8.md), WP-200 to WP-213, with [eight decisions](development/step-8.md#decided-on-2026-12-06) made that day. Phase 2's closing dialog was already built (WP-56), as "Quit While Runs Are Working?" with Cancel, Stop and Quit, Quit; [WP-207](development/step-8.md#wp-207-rejoining-a-run-on-opening) tests the attaching. Phase 4 stays later.
 
 **Decided on 2026-12-02:** all of phase 1 is in step 4: [WP-109](development/step-4.md#wp-109-notifications) and [WP-110](development/step-4.md#wp-110-desktop-actions-and-session-links). A notification offers Open and no Approve, as decided on 2026-11-27; the Approve button in the candidates' table is the older wording.
 
@@ -188,8 +206,12 @@ Looked up on 2026-11-27 ([facts](experiments/e-facts/gnome-portals-flathub.md)):
 Decided on 2026-11-27, when every open question was gone through:
 
 - **Search provider (C27):** off until switched on in Tureen's Preferences; then titles only unless the second switch is on. The provider reads both switches from the database itself, since it runs without the daemon (my reading).
+
+  **Noted on 2026-12-06:** the first switch is **proposed** as `search.enabled`. GNOME's own Settings → Search can switch the provider off as well.
 - **Approving from a notification (C28):** no. The button opens the window on the card.
 - **Quick ask (B14, C29):** kept, small, late. The "quick" role's model with a small picker, in a slim view of its own, with a button that opens the exchange as a chat tab.
+
+  **Changed on 2026-12-06:** no "quick" role is made; the model is a setting with the default model behind it. The slim view and the button stand.
 - **Other desktops (B11):** GNOME only.
 
 The questions as they stood:

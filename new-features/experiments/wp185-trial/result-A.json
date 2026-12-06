@@ -1,0 +1,92 @@
+{
+ "fact": {
+  "pid1": [
+   0,
+   "bwrap",
+   "bwrap --args 72 -- python3 /tmp/claude-1000/s/011687275900/scratchpad/wp185-trial/inner.py"
+  ],
+  "self": 2,
+  "work_seen": true,
+  "flatpak_id": "io.github.jackrabbithanna.Tureen"
+ },
+ "A.found": {
+  "a_init": 12,
+  "a_below": 4,
+  "b_init": 14,
+  "b_below": 4,
+  "distinct": true,
+  "bwraps_under_1": [
+   12,
+   14
+  ]
+ },
+ "A.kill_a": {
+  "a_left": [],
+  "gone_in_s": 0.001,
+  "b_still": 5,
+  "spawn_ended_by_itself": false,
+  "spawn_code": null,
+  "stdout": null,
+  "spawn_killed_code": -9
+ },
+ "A.kill_b": {
+  "b_left": [],
+  "spawn_ended_by_itself": false,
+  "spawn_code": -9
+ },
+ "A2.left_behind": {
+  "spawn_returned": true,
+  "code": 0,
+  "init": 30,
+  "left_before": [
+   30,
+   32
+  ]
+ },
+ "A2.after_kill": {
+  "left": [],
+  "eof_reached": true,
+  "eof_s": 0.001,
+  "stdout": "done\n"
+ },
+ "B.version": 7,
+ "B1.started": {
+  "spawn_pid": 2419871,
+  "SpawnStarted": [
+   2419871,
+   37
+  ],
+  "init_by_walk": null,
+  "below": 0,
+  "relpid_is": null,
+  "relpid_equals_walk": false,
+  "no_network": null
+ },
+ "B2.signal_process": {
+  "answered": "ok",
+  "left": [],
+  "left_what": [],
+  "SpawnExited": [
+   2419889,
+   9
+  ],
+  "init_alive": false
+ },
+ "B3.signal_group": {
+  "answered": "ok",
+  "left": [],
+  "left_what": [],
+  "SpawnExited": [
+   2419904,
+   9
+  ],
+  "init_alive": false
+ },
+ "end.left_here": {},
+ "end.bwraps": [
+  [
+   1,
+   0
+  ]
+ ]
+}

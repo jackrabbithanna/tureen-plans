@@ -192,7 +192,7 @@ Both fields are refused from any client kind but `command`, and a marked client 
 
 **Done on 2026-12-01** (`15ba0e8`). Built as written, except where a review narrowed it:
 
-- **The typed call runs unasked only when its class is `paid`, `network` or `read`** (`policy.TYPED_CLASSES`): decision 3's words. A typed `write` or `execute` call is checked as any call. No tool has those classes yet; step 4 widens it if the user says so.
+- **The typed call runs unasked only when its class is `paid`, `network` or `read`** (`policy.TYPED_CLASSES`): decision 3's words. A typed `write` or `execute` call is checked as any call. No tool has those classes yet; step 4 widens it if the user says so. **Changed on 2026-12-05 by step 7's decision 6 (WP-172):** a typed call of any class runs unasked; `TYPED_CLASSES` is gone.
 - **A run of the `cli` profile is offered once, for this run, and no** (`policy.TERMINAL_OPTIONS`), so "a terminal's answers write no rule" holds in the daemon and not only in the prompt. An answer naming an option not offered is refused by the interrupt's schema.
 - **Who can answer** is `APPROVERS[profile]`, or for `cli` the run's `canAnswer` (the plan's "and" could never be true).
 - **The fields are refused by their presence** from any profile but `cli`, before anything is stored; a marked client is refused every write call by the server.

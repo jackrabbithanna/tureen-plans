@@ -143,7 +143,7 @@ A question that changes the size of the work: **may a frontend read the database
 | | Decided |
 | --- | --- |
 | The window and the `tureen` command | Never open the database. Every list, search and session read is a call to the daemon. The schema is private to the daemon. |
-| The search provider | Stays the one process that reads the database without the daemon. It reads `PRAGMA user_version` first, never upgrades anything, and returns nothing while the version is not the one it was built for. |
+| The search provider | Stays the one process that reads the database without the daemon. It reads `PRAGMA user_version` first, never upgrades anything, and returns nothing while the version is not the one it was built for. **Cut on 2026-12-06:** [WP-201](../development/step-8.md#wp-201-the-read-only-reader) and [WP-202](../development/step-8.md#wp-202-the-search-provider). "Not the one it was built for" is read as: equal, or nothing. |
 | Opening a long session | The newest part first, with a cursor; older parts as the user scrolls up. |
 | The socket's cost | Measured with the daemon skeleton (build order step 1): the session list, a search and a session's replay, beside [D13](../experiments/d13/results.md)'s direct figures. |
 

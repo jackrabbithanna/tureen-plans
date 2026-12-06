@@ -64,7 +64,7 @@ Mostly dissolved. With one engine there are not two writers, there is one busy r
 | --- | --- |
 | Starting a second engine | Can't happen: the lock (PM4) is taken before the database is opened for writing. |
 | Migrations | Only the engine migrates, on starting, under the lock. No client opens the database for writing. **Proposed.** |
-| Readers beside the writer | The search provider reads the database read-only, in WAL mode, without the daemon. The window and the command do not: every read of theirs is a call (decided on 2026-11-27, [C44](engine-interface-and-protocol.md#ep2-the-calls)). The provider never migrates, and when the database's version is not the one it was built for it gives no results (decided the same day). |
+| Readers beside the writer | The search provider reads the database read-only, in WAL mode, without the daemon. The window and the command do not: every read of theirs is a call (decided on 2026-11-27, [C44](engine-interface-and-protocol.md#ep2-the-calls)). The provider never migrates, and when the database's version is not the one it was built for it gives no results (decided the same day). **Noted on 2026-12-06:** a read beside the writer is measured in [WP-200](../development/step-8.md#wp-200-measurements) before the reader is built. |
 | `busy_timeout` | Still worth setting, for the readers. |
 
 The two-process write test the first analysis asked for is no longer needed. A test that a second engine can't start is.

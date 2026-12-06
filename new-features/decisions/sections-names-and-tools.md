@@ -22,7 +22,7 @@ Four questions.
 | [MCP client](../mcp-client.md#where-the-tools-appear) | Where the tool-set panel appears; whether chat tabs get one. |
 | [MCP server](../mcp-server.md#sessions-artifacts-and-runs) | How outside sessions are shown. |
 | [Command line](../tureen-cli.md#sessions) | The options of `tureen run`; what is saved. |
-| [GNOME](../gnome-desktop-integration.md#2-desktop-actions-and-app-actions) | Which desktop actions exist: New Conductor, New Agent. |
+| [GNOME](../gnome-desktop-integration.md#2-desktop-actions-and-app-actions) | Which desktop actions exist: New Conductor, New Agent. **Noted on 2026-12-06:** New Conductor was built in step 4; New Agent is [WP-204](../development/step-8.md#wp-204-the-missing-actions). |
 | Storage | The `kind` of a session, and what the run tables are called. |
 
 ## The decision

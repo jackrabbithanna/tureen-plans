@@ -95,6 +95,16 @@ I recommended otherwise on three: 5 (no fetch or push), 6 (a typed `shell` by th
 | `git status` unasked | [Approval](../os-agent-computer-tools-use.md#approval): on the unasked list. | [D15](../decisions/containment-and-flatpak.md#what-d15-found): a planted repository runs a program on it. | Not on the list. Reading git is the git tool's, with its pinned options. |
 | Superseded lines | C31 as "hooks only"; hard links "bound always". | The 2026-11-28 decisions. | The later decisions; the old lines get a dated note. |
 
+### Decided later on 2026-12-05, by the user
+
+Three questions the build raised were answered by the user on 2026-12-05.
+
+- **Credentials for `fetch`, `pull` and `push` ([WP-179](#wp-179-git-fetch-and-push)): the SSH agent's socket and nothing else.** No key of the user's global or system configuration is read; a remote that needs a credential helper does not work, and the tool says so.
+- **Landlock under bwrap when a folder's network is on is built in this step,** as [WP-192](#wp-192-landlock-under-bwrap-with-the-network-on). D15 showed ABI 8 closes both gaps.
+- **Files that match the patterns of files that hold secrets are covered inside the sandbox,** as [WP-191](#wp-191-secret-files-covered-in-the-sandbox): a contained command does not read what the file tools ask about.
+
+WP-179, WP-191 and WP-192 are built after WP-184 and before the second stop, so that the lead's walk sees them.
+
 ## The tools
 
 A source of their own, `os`. Argument names are D1's.
@@ -214,6 +224,21 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 
 **Done when.** Each measurement has its numbers and what it could not show. **If the profile does not start, or a hidden path breaks ordinary commands, the lead stops and comes back to the user before WP-176.**
 
+**What WP-170 measured (2026-12-05; built as `5cc7402`).**
+
+On the build machine (Ubuntu 26.04.1, aarch64, bubblewrap 0.11.1), outside `flatpak build`, with a measurement of its own ([WP-170 results](../experiments/wp170/results.md)):
+
+- **The profile now proposed starts,** with `/var/snap` hidden and `.git` bound read-only: 11.7 ms median for `true`, against 0.9 ms without it (D2's narrower profile: 9.7 ms).
+- **D2's refusals hold under it,** but one: a hard link made before the run still writes out, as D2 found. No Unix socket on the filesystem is visible (with `/var/snap` visible, the CUPS snap's one); `systemd-run --user` finds no bus; the home folder is empty inside; bwrap inside it and a copied bwrap are refused. Ending bwrap's one PID at a time limit left nothing running, a `setsid` child included.
+- **Hiding `/var/snap` broke nothing a build is likely to run:** cc, make, python3 and a venv, pip3, git, node, npm, go, cmake, meson and ninja worked. No build command here resolves into `/snap/bin`, and no snap was started; whether a snap's program works under the profile is not known. A tool under the home folder (deno) is gone with the home folder, not with `/var/snap`.
+- **Merged binds:** a made-up pnpm tree of 3,600 linked files in 300 packages grouped into 420 binds (568 ms a start) and merged to one, `node_modules/.pnpm` (11.3 ms; 10.9 ms with none), making 31 ordinary files read-only. A write through a link was refused and the store unchanged; the project's own files and `node_modules/.cache` stayed writable.
+- **The start-up check** is `src/tools/contain.py`'s `check()`; it answered "contained" here. Its failure causes were exercised with faked facts only.
+- **The CI `core` job** has a step that reports whether `/usr/bin/bwrap` starts there. Its answer comes with the job's first run.
+
+Not shown: another machine, a real pnpm tree, a program from `/snap/bin`, and the check's failure branches on a real system.
+
+**Noted for WP-176:** inside `flatpak build` the suite fakes "not a Flatpak", so the check there really runs bwrap and names the cause "apparmor" where it is Flatpak's own filter; a real-sandbox test decides its skip by `/.flatpak-info` itself. The check's own profile has no `.git`, `/var/snap` or hard-link binds yet.
+
 ---
 
 ### WP-171. Folders
@@ -234,6 +259,16 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 **Done when.** Tests in a temporary folder: a path inside, outside, through `..`, through a link out, through a link in, a path that does not exist yet (for `write`), a protected path; a refused grant; a marked connection and a command refused a write.
 
 **To settle.** A race between the check and the use of a path. **Proposed:** the file tools open what they checked (by descriptor where Python allows), and the package says what is left.
+
+**As built (2026-12-05, `4c983e8`).** No migration was needed.
+
+- **The agent request gained `allowedFolders`** beside `folder`: nothing else could carry the further folders. The two go together: a request that names either keeps its own and takes neither from the session.
+- **A folder that holds the home folder** (`/home`) is treated as the home folder: refused without the second confirmation (`homeConfirmed` on `folders/add`).
+- **A folder that holds Tureen's own folders** (`~/.local/share`) may be granted; inside it Tureen's own folders are outside and protected, so a read asks every time and a write is to be refused (WP-172).
+- **A run's boundary is its own folders,** not the whole of a granted folder above them; each takes the trust of the deepest granted folder that holds it. A run folder no grant holds is not inside. WP-184's "for this run only" adds a `Grant` of its own.
+- **The race.** `paths.open_checked` and `open_parent` walk a resolved path from `/` one part at a time with `O_NOFOLLOW`; a part that became a link fails with `PathChanged`. Left open: a folder moved during the walk; a hard link to a file outside (WP-174 may look at `st_nlink`); a mount made over a part; the trust level is the check's.
+- **Left for WP-175:** a folder's secret variables in the keyring, and the deny-list of names. **Left for WP-183:** a notice when the list changes.
+- Errors `FolderRefusedError` (-32070, `data.reason`) and `FolderNotFoundError` (-32071).
 
 ---
 
@@ -260,6 +295,19 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 
 **To settle.** The lists themselves, written out and reviewed by the lead line by line. They err toward asking.
 
+**As built (2026-12-05, `a44f17d`).** Two fix rounds: the lead's line-by-line read of the lists, and a fresh reviewer.
+
+- **`Risk`** gained `where` (a `paths.Where`), `command`, `contained`, `network`, and `ask_every`: asked every time, once or no, unless the call was typed. A tool sets it in `risk` or `confirm` (WP-173's secret file, WP-177's operand that leaves the folders). `always_ask` still beats a typed call (a private address); WP-179's push needs to say which it wants.
+- **Sources.** A tool set knows each tool's source (`tureen`, `mcp<id>`, the kit's `kit`; WP-173 registers `os`). An answer kept before this change takes the source its tool has now and covers no call with a path or a command.
+- **The lists** are in `src/tools/commands.py`: `BLOCKED` (with `DEVICE`, `FORK_BOMB`, seen through `WRAPPERS`, a shell's `-c`, `env -S`, `eval`, `find -exec`; out of depth is blocked), `READS` (the unasked list: a single plain command, operands and option values inside the folder, no `..`), `NO_PREFIX`. The module says what the blocked list cannot catch: it guards against accidents, and the sandbox is the boundary.
+- **Settled toward asking.** No prefix is offered for a program that deletes, overwrites, moves, signals, transfers, extracts an archive or installs system packages (`rm`, `mv`, `cp`, `dd`, `kill`, `curl`, `tar`, `apt`…); nor for a program with subcommands unless a plain subcommand follows it (`make -j4 check` offers none; bare `make` offers `make`). A pipeline of unasked pieces is not a single command and asks. A rule-covered piece may not be fed by a pipe. A `tool` allow rule never covers a call that names a path. A command in a `read_only` folder with no sandbox, if not on the unasked list, asks every time.
+- **A path's question** offers once, for this run, and no inside the folders; once and no outside. There is no path rule, so no always or never.
+- **`--yes write`** lets a write in an `ask` folder run, as it lets an outside tool past its trust level (WP-155's order). A `read_only` folder still refuses.
+- **A deny rule refuses a typed call,** as it did for tools; a deny `command` rule is matched through wrappers and by the program's name (`nice /usr/bin/npm publish`), the first 32 words.
+- **A typed call is no longer asked about, whatever its class** (decision 6). `--yes` on `tools call` now changes nothing, and `--ask-window` matters only for an always-ask call; both options are kept. The terminal's approval tests ask from `tureen recipe run` with one `kit_write` step (`daemon_child.py --kit-preset`). The man page and `documentation/command-line.md` say the new rule.
+- **For WP-177:** an unasked reader follows a link already in the folder (`cat link-out`); the `shell` tool resolves an unasked command's operands with `tools.paths` and sets `ask_every` where one lies outside, is protected or is a secret file.
+- **Not built:** "the strictest folder named in the command applies" (the design page); a command has one folder, where it runs.
+
 ---
 
 ### WP-173. Reading tools
@@ -279,6 +327,18 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 **Done when.** Tests in a temporary tree: each tool, each limit, a paged read, an image, a binary file, a secret-pattern file read (asks) and searched (skipped), a path outside (asks), a file with bad bytes. Tureen's MCP server lists none of them.
 
 **To settle.** Whether `grep` and `find` are Tureen's own code or call a program. **Proposed:** own code, since a file tool starts no process (CF3).
+
+**As built (2026-12-05, `5513a7d`).** Own code; no process.
+
+- **Listed nowhere.** `ToolRegistry.listed()` leaves the `os` source out, and a chat, an agent run, a recipe and `tools/list` use it; so `tureen tools list` and completion do not show the four either. A typed call (`tool_run`) reaches any registered tool. Tureen's MCP server neither lists nor calls them, and a run of the `mcp` profile refuses them. **WP-180 and WP-184 teach `listed()` about the New Agent's preset.**
+- **Secret patterns** are `os.SECRET_PATTERNS` (`.env`, `.env.*`, `*.env`, `.envrc`, SSH key names, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `*.jks`, `*.keystore`, `*.kdbx`, `*.keyring`, `.netrc`, `.npmrc`, `.pypirc`, `.pgpass`, `.htpasswd`, `.git-credentials`, `credentials`, `credentials.json`, `secrets.*`, `.aws/credentials`, `.aws/config`, `.docker/config.json`, `.kube/config`, `.ssh/*`, `.gnupg/*`), with the user's in a new setting, `agent.guarded_files` (the name is the lead's, changed on 2026-12-05 from `agent.secret_patterns`: a setting's key is in every run's kept settings, and the leak tests forbid the word "secret" in any log; not yet on a Preferences page: WP-183). A match is by the end of the path, the resolved one and the one asked for.
+- **The question for any read that names a path** says "What it holds will be sent to {model} on {host}" when the caller is known, not for secret files alone.
+- **Walks** follow no link, list `.git` and do not enter it, and never enter Tureen's own folders. `grep` takes at most one path outside the folders a call.
+- **`offset` counts lines from 1.** A `limit` over 500 is cut with a note. Lines are cut at 2,000 characters; `grep` shows 400 around a match. Over a limit the whole list (to 50,000 lines) is kept as `text#n`, and `read {"path": {"ref": "text#n"}}` pages it.
+- **Control characters reach the model as U+FFFD** (the cleaner's), which `edit`'s matching must allow for (WP-174).
+- **An image that `read` returns is kept as `image#n` and does not reach the model by itself:** the result tells the model to use `view_image` on the handle. Sending it straight is WP-180's to decide.
+- **Left open on check-then-use for walks:** a hard link to a file outside; a folder moved during the walk; a mount below the folder; no time limit on a regular expression inside one line (lines are capped at 64 KiB).
+- A missing path names up to three close names when its folder is inside the run's (D1).
 
 ---
 
@@ -300,6 +360,21 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 **Done when.** Tests: each rung of the ladder and each failure; a new file, a replaced file, a shrunk file; `.git` refused; a `read_only` folder refused; revert of one and of all; revert refused for a file changed since; two edits of one file in one turn applied in order.
 
 **To settle.** How long kept content lives. **Proposed:** as long as its run's session, and swept with it.
+
+**As built (2026-12-05, `7989af6`).** One fix round after a fresh reviewer. The tools are in `src/tools/os_write.py`, the shared file helpers in `files.py`, the store in `src/file_changes.py` (schema version 26), the calls in `src/engine/changes.py`.
+
+- **The question's diff** comes through a new hook, `Tool.preview(args, ctx, risk)`, which the executor calls only while it builds a question (`confirm` runs only for calls already allowed). Its facts are under `change`: `created`, `diff` (cut to 120 lines or 8 KiB), `cut`, `lines`, `added`, `removed`, `warnings` (`shrinks`, `onlyDeletes`, `hardLinks`, `binary`), `hidden` (`secret`, `tooLarge`), or `failed`. **The preview keeps nothing:** a diff kept before the answer could be read by its handle after a no. The whole diff is the result's artifact, after the change.
+- **Secret files (C9) hold for writing too:** asked every time, and the result, the preview and a failure give counts only. The question says the change comes from the model on its host and that the file's content is not sent to it.
+- **A link that leads out of the run's folders is refused,** typed or not, in words that name where it leads. A plain path outside asks every time; a link that stays inside is written at its target.
+- **The ladder** (`os_write.matched(text, old_text, new_text) -> Edited`, `EditFailed(words, kind)`; WP-181 calls it): exact; the blank lines at the ends left out, on whole lines only; a uniform shift of indentation, which `new_text` takes against `old_text`'s own (tabs against spaces, or a shift below nothing, does not apply). "Twice" is found on every rung.
+- **Bytes.** `edit` needs strict UTF-8 and changes nothing outside the match; a file whose every line ends CRLF is matched as LF and written back as CRLF; U+FFFD in `old_text` is refused in words. A file over 16 MiB is not changed. Past 20,000 lines or 2 MiB no diff is made, only counts.
+- **Three failures** are the existing limit question (`edit_failures`, with the path), so the run stops before the model's next request. Only failures of matching count, and a success on the file sets its count back.
+- **Shrink:** the old file had 20 lines or more and the new has under half its lines or bytes.
+- **A hard-linked file** is replaced by the rename, so its other names keep the old content; the question and the result say so.
+- **Revert** is a window's call alone (`changes/revert`, WINDOW; `changes/list`, READ). **The protocol page proposes "or from a command for a command's session": not built; WP-184 may bring it to the user.** Reverting one change puts back the later changes of that file in the run with it. Without `force`, a file changed since stops the whole revert and is named. A file the run made is removed only while it still holds what was written. A revert checks `.git`, Tureen's own folders and links again, and not the folder's present trust level or grant.
+- **Order.** Calls of one reply on the same file run in order; across runs a lock for each resolved path. A second asked edit's preview may be stale, and a `read` in the same reply as an asked edit of the file may see the old content.
+- **Storage writes by a tool are guarded** (`writer.write_guarded`): a failing job no longer stops the app's writer. Step 6's `app_context` had the same fault and uses it now. `Engine.write` keeps its own copy.
+- **Left open:** folders `write` made are not removed by a revert; a command's changes are not tracked; a crash between the temporary file and the rename leaves `.name.xxxxxxxx.tureen`, which nothing sweeps; owner, extended attributes and ACLs are not carried over; `changes/revert` sends no notice to windows (WP-182).
 
 ---
 
@@ -323,6 +398,20 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 
 **Done when.** Tests: output on both streams, a long output cut and kept, bad bytes, the time limit, a cancel, a command that ignores SIGTERM, a child left behind and reported, the environment held to the list, a secret replaced. `test_architecture.py` still finds one spawner and one signal.
 
+**As built (2026-12-05, `7f5ec06`).** One fix round after a fresh reviewer. Nothing reaches the runner but tests until WP-177.
+
+- **The interface** (`src/tools/runner.py`): `Form(front, where)` (`PLAIN` is `/bin/sh -c`, "on this computer, not contained"); `run(command, folder, *, cwd=None, form, seconds, variables, hidden, cancel, progress, store) -> Ran`, or `NotRun(words, reason)` (`busy`, `stopped`, `unread`, `unfit`, `unstarted`); `limit(settings, asked)`; `environment(folder_row, secrets) -> (variables, hidden values)`. `folder` is the working folder and the lock's key; `cwd` is where the command starts, and WP-177 checks that it lies inside.
+- **A command has a session of its own** (`start_new_session`), as an outside server has. **The lead's first brief said otherwise and was wrong:** in the daemon's group, a command that itself ran `kill 0` would have ended the daemon. Tureen still signals one PID.
+- **Streams** are merged into one pipe, in arrival order, and the result says they are not told apart.
+- **The ending:** standard input is `/dev/null`, so the first stage waits for nothing; then 2 seconds on SIGTERM and 2 on SIGKILL. A call returns within its limit plus those, a 1 second drain of output a child still holds, and one look.
+- **The time limit counts from the start.** The wait for a busy folder is bounded separately by the same number, then `busy`. A call that asks for less than the setting is not given less.
+- **The activity** is the last 20 lines or 1 KiB, twice a second for 10 seconds and then every 5: at most about 740 KiB in the run's log for an hour. Every activity is a kept event; **an event that is passed on and not kept would need a new mechanism (left for WP-182 to weigh).** Only a tool of source `os` may send `output`; an outside server's progress passes `progress`, `total` and `message` alone.
+- **Secrets** are replaced as `[hidden]` on the raw bytes, with the end of each read held back so that a split value is caught. A secret value must be 4 bytes or more on one line, refused otherwise at `folders/add|update`.
+- **A folder's secret values** follow the servers' way (`credentials.FOLDER_SCHEMA`), but the row is written first, since its id comes from the row, and removed if the keyring refuses. `folders/remove` clears every entry of the id, but asks the keyring only when the row marks a secret: **`test_own_calls` runs with the real credential store, so clearing on every remove would reach the desktop keyring from a test. Giving that test in-memory keys is owed.**
+- **The environment is checked again as it is read:** a denied name, a bad name or a value that is not text is `unfit`, in words. A folder may set `PATH`, `HOME` and the rest of the fixed list. **Step 6's deny-list holds no `GIT_*` names: WP-178 must not give a folder's environment to the git tool, or must add them.**
+- **Children left behind** are those seen under the command at a look (every 50 ms) and still alive, by start time; a grandchild, or a child born and orphaned between looks, is not named. Needs `/proc/<pid>/task/<pid>/children`.
+- **Not closed:** a child that outlasts SIGKILL (step 6's `stuck`) is let go; in an engine embedded in a process with a terminal a command could still open `/dev/tty` only if that terminal were its session's, which a new session rules out.
+
 ---
 
 ### WP-176. The bubblewrap profile
@@ -344,6 +433,22 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 
 **To settle.** The bind-back table's first contents. **Proposed:** few, each one read by the lead, and none that holds credentials.
 
+**As built (2026-12-05, `d134ec5`).** One fix round after a fresh reviewer, which found three ways out; all closed.
+
+- **The interface** (`src/tools/contain.py`): `Call(folders, home, cwd, network, hide_home, binds)`; `form(call) -> runner.Form`, or `Refused(words, reason, sentence)`; `arguments(call, found)` (pure); `scan(folders)`; `decide(enabled, …) -> Check`; `hides_home(settings)`; `local_services()`; `suggest(folder, home, confirmed)`. WP-177 reads `engine.containment` (None until decided, and in an engine with no daemon: **never to be taken as contained**) and the global `agent.hide_home`, never a request's.
+- **The order:** the tmpfs mounts (`/tmp`, `/run`, home when hidden, `/var/snap`); `resolv.conf`'s target with the network on; confirmed bind-backs; the grants, shallow first; the merged hard-link folders, every `.git` and `/dev/null` over every Unix socket, read-only; a tmpfs on each of Tureen's own folders; the namespaces and flags.
+- **Tureen's own folders are all hidden by tmpfs,** the settings folder too, where this page said "bound read-only". Stricter, and nothing is lost.
+- **Commands are refused, in words, for a run whose folder:** is or holds `/tmp`, `/run`, `/proc`, `/dev`, `/sys` or `/var/snap`, or lies in `/proc`, `/dev`, `/sys` or `/run` (binding it would bring back what is hidden: a socket connects on a read-only mount); is or lies in a `.git`; is writable and holds one of Tureen's own folders (**so a writable grant of the home folder, `~/.local` or `~/.config` runs no commands;** read-only it does); cannot be listed; passes the walk's bounds; has links out in more places than 100 binds cover; or is no longer the folder granted. A folder inside `/tmp` or `/var/tmp` is allowed.
+- **Paths are protected by name, and a command can rename a folder above a mount point (D15).** So just before the arguments are built every bound path is opened part by part with no link followed; a link in its place refuses the run. What stays open is the moment between that check and bubblewrap's mounts, which another run in the same folders could use.
+- **The walk** runs before every command, with no cache (a link made from outside changes nothing a cache could key on): every writable folder, for `.git`, hard links and sockets; read-only grants and bind-backs for sockets. **Bounds: 200,000 entries or 10 seconds, then the folder is refused for commands.** About 6 µs a file warm (D15): a second for 150,000 files. A tree near the time bound may be refused cold and accepted warm.
+- **`.git`:** every one at any depth, a `.git` file's `gitdir:` target, a `.git` link's target. The link itself is not protected, and a command can replace a nested repository by renaming its parent: **WP-178's git tool must pin its folders and refuse a repository it did not expect.**
+- **Bind-backs** (`BIND_BACKS`, read by the lead): `~/.rustup`, `~/.cargo/bin`, `~/.nvm/versions`, `~/.pyenv`, `~/go/pkg/mod`, `~/.deno/bin`, each suggested by a marker file and bound read-only once confirmed. A confirmed one is a row of `agent_folder_binds`; a suggestion has no row. A bind must lie inside the home folder and outside Tureen's own. **Not measured: whether cargo or go work with them read-only. A "declined" state would need a column (WP-183).**
+- **`agent.hide_home` off** leaves the home folder readable, read-only, with no bind-backs; its words say that keys and passwords there can be read and, with the network on, sent out.
+- **The mode** is decided once as the daemon starts (bounded at about 8 seconds) and again when `agent.contain` changes; `folders/list` carries `containment` (`mode`, `cause`, `sentence`, `landlock`). In the Flatpak it is `no_shell` whatever the setting.
+- **Landlock: this page was wrong (found 2026-12-05).** It says "where the kernel has ABI 9". D15 closed both network-on gaps under bwrap on this machine's ABI 8: abstract sockets are ABI 6 and TCP rules ABI 4; ABI 9 is C37's need, for "ask by rule". The rules are not built: detection (`landlock_create_ruleset`'s version query) and the words only, and the words say local services and the local network are reachable on every kernel. **Brought to the user: whether the rules become a package of this step.**
+- **Visible read-only and not closed:** `/media`, `/mnt`, other users' homes as permissions allow, `/etc`.
+- **The real tests** (`tests/test_contain_real.py`, 14) skip in a Flatpak, so under `flatpak build`; they run on the host and in CI's `core` job.
+
 ---
 
 ### WP-177. The shell tool
@@ -362,11 +467,49 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 
 **Done when.** Through the engine, with a scripted run: a contained command runs unasked; with the network on it asks; in "ask by rule" a listed command runs, a prefix rule covers one, another asks, a blocked one is refused; a typed call runs unasked and contained.
 
+**As built (2026-12-05, `338e6e9`).** Reviewed by the lead (size M).
+
+- **The tool** is `src/tools/os_shell.py` (`Shell`, `shell_tools(containment, folders, settings, secrets, hosts)`), registered beside the other `os` tools and unlisted like them.
+- **The mode** is read from `Engine.containment` at the check and again at the run; a mode that changed between is refused. `None` (no daemon decided), `no_shell` and an unknown mode refuse in words.
+- **The working folder** must be a granted folder. `agent.hide_home` is read from the global layers as the command starts; a request cannot set it.
+- **Not contained, the network counts as on,** and a line with an operand outside the run's folders, in `.git`, in Tureen's own folders, matching a secret pattern, or that cannot be checked (`~user`, an option word holding a path without `=`) asks every time, in words that name it. Operands seen: every word after the program in each piece, the value after `=` in an option, `~` and `~/x`.
+- **A typed call may name its folders:** the `tool` record takes `folder` and `allowedFolders` (`src/engine/records.py`). The command line's `--folder` is still WP-184's.
+- **A non-zero exit is an error result** (codes `exit`, `timed_out`, `cancelled`, `unwatched`, `uncontainable`, a `NotRun` reason); the model sees the code and the tail either way. The result's facts (`where`, `contained`, `network`, `exitCode`, `signal`, `timedOut`, `cancelled`, `stoppable`, `left`, `seconds`, `outputBytes`) go in its metadata through a new `ToolResult.facts`.
+- **The question** carries `where` and `stoppable`, and its words say where the command would run.
+- **`--die-with-parent`:** the executor's tool thread starts bwrap and waits in the runner until the command has ended, also after the executor gave the call up, so the thread outlives the command.
+- **Open, for the stop:** a CONTAINED command may read a file that matches a secret pattern in its folder (`cat .env`) unasked, and its output goes to the model; C9 asks only for `read`, `grep`, `write` and `edit`, and for a command that is not contained. Parsing cannot close it (`cat .e*`).
+- **The engine-level real-sandbox class** (`test_os_shell.RealSandboxTests`) runs only in CI; on this machine the real path is shown by `test_contain_real.ShellToolTests`, with no engine.
+
 ---
 
 ### Stop and look
 
 The lead runs, through the real launcher and a test daemon with its own data folder, in a scratch folder it made: typed `ls`, `read`, `write`, `edit` and `shell` calls with `--folder` (the option's first form may be a test hook until WP-184); a command that tries to leave the folder; a command stopped at its limit. It checks the scratch folder, the record, and that nothing is left running. What it finds is written into this page before WP-178.
+
+**What the lead found (2026-12-05, on `338e6e9`).** The walk is `walk.py`, kept in the session's scratch folder and not in the tree. It built the launcher from `tureen.in` as `test_cli` does, started `tureen daemon` on the host's Python 3.14 (with `sqlite_vec` taken from the build tree's packages by `PYTHONPATH`, nothing installed) with home, data, settings and runtime folders of its own under the scratch folder and no session bus, granted one scratch folder as a window, and made typed calls with `tureen tools call NAME --args JSON --json`. `--folder` was a test hook: the launcher's copy put `folder` into the typed record.
+
+| Call | What happened |
+| --- | --- |
+| The daemon's start | `Commands: contained (Landlock ABI 8)` in its log; `folders/list` answered `containment.mode` `contained`. |
+| `ls .`, `read notes.txt` | Ran unasked, exit 0. |
+| `write made.txt`, `edit notes.txt` | Ran unasked; the files are as asked (`one`, `TWO`, `three`). |
+| `shell "echo hi; pwd; id -u"` | Exit 0, in the working folder. |
+| `shell` listing the stand-in home and reading its marker | The home folder is empty inside (`0`); the marker is "No such file or directory". |
+| `shell "touch <scratch>/outside/made-outside.txt"` | Refused by the sandbox; the outside folder holds only what it held. |
+| `shell "echo x >> .git/config"` | "Read-only file system"; the file is unchanged. |
+| `shell "echo started; sleep 20; echo never"`, with `agent.command_seconds` 3 | "It was stopped at its time limit of 3 seconds (it ended on SIGTERM)", after 3.0 seconds, with `started` as its output. No `sleep` was left. |
+| `shell` with no folder | "A command runs in the run's working folder, and this run has none, so no command can run." |
+| `read` of a file outside the folders | Ran unasked: a typed call is the approval (decision 6). |
+
+Afterwards: the scratch folder held `.git`, `made.txt` and `notes.txt`; the daemon ended by itself once nobody was attached (exit 0); `ps` showed no process of the walk.
+
+**Noted, none a fault.**
+
+- With `--json` a typed call prints the whole event stream, the run's kept settings in it; a failed command's words also go to standard error after `tureen:`. WP-184 decides what a plain `tureen run --folder` prints.
+- Each typed call is a run and a session of its own, so the scratch database held eleven sessions after eleven calls.
+- A write outside the sandbox under `/tmp` fails as "No such file or directory", since `/tmp` is private, where one under another root fails as "Read-only file system". The model may read the first as a typing mistake.
+- The real launcher cannot be walked inside `flatpak build` for commands (the mode there is `no_shell`), and the host needs the build tree's `sqlite_vec`: this walk is the only local proof of the whole path, with CI's `test_os_shell.RealSandboxTests`.
+- **Open, brought to the user:** the Landlock rules under bwrap (see WP-176 as built), and a contained command reading a secret-pattern file unasked (see WP-177 as built).
 
 ---
 
@@ -390,6 +533,20 @@ The lead runs, through the real launcher and a test daemon with its own data fol
 
 **To settle.** How the repository's own configuration is trusted, since it too can name programs (`core.fsmonitor`, filters, `diff` drivers). The package lists what it overrides and what is left.
 
+**As built (2026-12-05, `fe09199`).** One fix round after a fresh reviewer.
+
+- **The tool** is `src/tools/git.py`, unlisted like the other `os` tools. Fields by operation: `status` none; `diff` `paths`, `staged`; `log` `count` (20, at most 200), `ref`, `paths`; `show` `ref`, `paths`; `add` `paths`; `commit` `message`; `branch` `name` (none lists; no delete); `switch` `name`, `create`; `restore` `paths`, `staged` (from the index or HEAD alone); `stash` `action` (`push`, `list`, `pop`, `apply`), `message`. A field an operation does not take is refused.
+- **How git starts:** the first `git` on the daemon's `PATH`, by its real path, as an argument list through `runner.run(argv=…)` with no shell. **Refused when it lies in any folder of the store that is not read-only, a folder of the run, or Tureen's own** (another run's command could have planted it), and when its version is below **2.36** (older git ignores some overrides). Git's `PATH` holds absolute entries outside those folders only.
+- **Pinned and off:** `GIT_DIR`, `GIT_COMMON_DIR`, `GIT_WORK_TREE`; `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_TERMINAL_PROMPT=0`, `GIT_OPTIONAL_LOCKS=0`, `GIT_NO_LAZY_FETCH=1`, `GIT_ATTR_NOSYSTEM=1`; D15's set (`core.hooksPath=/dev/null`, `core.fsmonitor=false`, `core.pager=cat`, `core.editor=true`, `diff.ignoreSubmodules=all`, `submodule.recurse=false`), and added: `sequence.editor`, `core.attributesFile=/dev/null`, signing and signature checks off, `protocol.allow=never`, an empty `credential.helper`, `gc.auto=0`, `maintenance.auto=false`, `user.useConfigOnly=true`, `safe.bareRepository=explicit`, `--no-ext-diff --no-textconv`, `--no-verify --no-gpg-sign`, a fixed `--format` wherever commits are printed. A folder's own variables are not given to git.
+- **The repository's own configuration** is listed before every operation (`config --list -z --no-includes`) and the call **refused, naming the key,** for `include.path`, `includeIf.*.path`, `filter.*.clean|smudge|process`, `diff.*.command|textconv`, `merge.*.driver`, `hook.*`, `protocol.*.allow`. Left, since no operation reaches them: `alias.*`, `gpg.*program`, `trailer.*`, the transport keys.
+- **Not read: the user's global configuration.** So an ignore file named there by `core.excludesFile` is not honoured (`~/.config/git/ignore` is), and filters set up there (git-lfs) are unknown: **where a `.gitattributes` names a `filter=`, `add`, `commit`, `switch`, `restore` and `stash` are refused in words.**
+- **The record:** `agent_folders.repositories` (every `.git` entry and bare repository the folder held when granted) and `git_held` (what the after-command check found), **schema version 27**. `folders/add` takes the record; `folders/update {repositories: "rescan"}`, a window's call, takes it again and clears the hold. **A folder granted before this has no record and the tool refuses there until a window rescans: WP-183 builds the button.** The tool acts only on `<working>/.git`, a real folder, and refuses a repository not in the record, a `commondir`, or an operation left pending (rebase, merge, cherry-pick, revert, bisect), which it never continues.
+- **After each command** (`git.Watch`, contained or not), every folder of the run is looked at: `.git` another folder or kind, a `commondir`, entries git does not make, new `modules/` or `worktrees/`, a changed `.gitmodules`, a rebase left, a new repository. It is said in the result and held. A walk refused for size or time holds nothing. **This is a second walk on every command.**
+- **Secrets (C9):** files matching the patterns are left out of `add`, `diff` and `show` unless named, and one named asks every time; `show` and `log` take a commit only.
+- **Decided by the lead beyond this page's words:** a working-tree `restore` asks every time (`Risk.ask_words`), since it discards work no revert brings back; `restore`, `switch` and `stash pop|apply` say so in their results.
+- **In `shell`:** git runs only as `status`, `diff`, `log`, `show`, `rev-parse`, `ls-files`, `ls-tree`, `cat-file`, `rev-list`, `shortlog`, `grep`, `blame`, `describe`, `branch` listing, `version`, without `-c`, `-C`, `--git-dir`, `--work-tree`, `--exec-path`, `--output`, `--ext-diff`, `--textconv`, `--no-index`, `--contents`; every other git line is refused, a redirected one too. A line that reaches git by a variable or a script is not seen: inside the sandbox it fails on the read-only `.git`, and not contained it was asked about.
+- **D15's plants:** closed with a control that shows each one running under plain git: hooks, `core.hooksPath` into the tree (m16), `core.fsmonitor`, `diff.external`, a filter, a textconv, `config.worktree` (m02, m06), `.git/modules` (m07, m08, m10, m24), a bare repository (m22), a made worktree (m26), `commondir` (m03), a renamed `.git` (d05), includes (m15), `ext::` (m19). **The two left: m13,** a program in the work tree that configuration names, which a git the user types still runs; **m20,** a pending rebase whose list has `exec` lines, which `git rebase --continue` typed by the user would run. Also left: a command run outside the sandbox between the tool's own git runs; a secret file whose name holds a control character.
+
 ---
 
 ### WP-179. Git fetch and push
@@ -402,9 +559,23 @@ The lead runs, through the real launcher and a test daemon with its own data fol
 
 **Reads.** Decision 5 and what follows from it.
 
-**To settle, before code, and the user's.** Credentials. The tool does not read the user's global configuration, where credential helpers, `url.insteadOf` and signing usually are. The choices: pass the SSH agent's socket and nothing else; read a named few keys of the global configuration; or run these three operations with the user's configuration and hooks still off. Each lets a different thing run. The lead writes the three down with what each exposes and asks.
+**Settled by the user on 2026-12-05: the SSH agent's socket and nothing else.** What was asked: Credentials. The tool does not read the user's global configuration, where credential helpers, `url.insteadOf` and signing usually are. The choices: pass the SSH agent's socket and nothing else; read a named few keys of the global configuration; or run these three operations with the user's configuration and hooks still off. Each lets a different thing run. The lead writes the three down with what each exposes and asks.
 
 **Done when.** Against a bare repository the test made on disk: fetch, a fast-forward pull, a pull that is not fast-forward (refused), a push asked about and answered, a forced push refused. No test names a remote on the network.
+
+**As built (2026-12-06, `0b77160`).** One builder, a fresh reviewer (the lead's choice for an M package that reaches the network), one fix round.
+
+- **Credentials:** over SSH git gets `SSH_AUTH_SOCK` (the daemon's, when it names a real socket) and Tureen's own `GIT_SSH_COMMAND`: the host's `ssh`, `-F /dev/null`, `BatchMode`, `StrictHostKeyChecking=yes` with the user's `known_hosts` by absolute path, `IdentityAgent` the socket, no identity file, proxy, forwarding or control path. **The user's `~/.ssh/config` is not read** (the lead's reading of "nothing else": it can name programs), so host aliases there do not work. With no socket an SSH remote is refused before git starts.
+- **Over https,** fetch and pull only: git's `HOME` is an empty folder made for the call (no `.netrc`), no proxy, cookies or redirects, and any user part in the address is refused. A push over https is refused.
+- **Push** is `Risk(NETWORK, ask_every=True)`; a push whose preview cannot work out address, branch, count and head is refused, not asked; **what runs is compared with the facts that were answered** (`ToolContext.answered`), and a difference refuses. The refspec is `refs/heads/B:refs/heads/B` of the current branch. Refused: `force`, `forceWithLease`, `+`, a `:` in the branch, `tags`, `remote.*.mirror`.
+- **Pull** is a fetch, then `merge --ff-only` of `refs/remotes/R/<branch>`; it is `WRITE` in its folder and reaches the network (`Risk.reaches`), so a fetch's answer does not cover it. The fetched tree is checked for `filter=` and for a bare repository's shape before the merge (a commented `filter=` line refuses too).
+- **Fetch** carries `where`, so its question offers once, for this run or no and writes no rule. It passes Tureen's refspec `+refs/heads/*:refs/remotes/R/*`, `--no-tags`, `--no-prune`, `--refmap=`, no FETCH_HEAD.
+- **"A remote added in this run":** `repositories` now holds `{paths, remotes}`, the remotes as hashes of every `remote.*` key and `url.*.insteadOf|pushInsteadOf`, read when the folder is granted or looked at again (one git start a repository, 10 s each, 30 s in all; not read is `None`, which refuses). No schema version. The folder's record gained `remotes`, and **Look Again asks whenever a repository has remotes,** lists them, and says they become the ones these operations may use.
+- **A remote that is a folder** must lie in the run's folders as a recorded repository. Git drops its pinned options for the helper it starts there, so **Tureen passes its own `--upload-pack` and `--receive-pack`** (its git, hooks off, `core.alternateRefsCommand=`): the page said never to pass them. Refused: a `.git` inside it, a worktree configuration, `commondir`, alternates, reftable, a held folder, a push into a read-only folder or a repository that is not bare. Proved by controls: plain git follows a planted `.git` file in a bare repository, and runs `core.alternateRefsCommand` at a push.
+- **A recorded bare repository is protected as a `.git` is** (`Grant.bare`): the file tools refuse it, contained commands have it read-only, `Watch` looks at it. The after-command check now also holds a changed `.git/config` and any change under `hooks/` or `info/`.
+- **One lock** for an operation: `runner.turns` holds the working folder's, the remote's folder's and the remote's turns in sorted order; the turns are reentrant.
+- **An address** whose host or user holds anything outside `[A-Za-z0-9._-]` (or an IPv6 literal and a port) is refused; a user part is shown as `…`.
+- **Left:** `folders/list` starts git once for each repository whose configuration changed, 5 s each, with no bound in all.
 
 ---
 
@@ -424,6 +595,16 @@ The lead runs, through the real launcher and a test daemon with its own data fol
 
 **Done when.** A scripted New Agent run reads, edits and runs a command in a scratch folder. A Conductor run, a chat and an MCP client are each shown to have none of the `os` tools. A run with no folder does not start.
 
+**As built (2026-12-05, `6f45d76`).** Reviewed by the lead (size M).
+
+- **The rule:** a source in `registry.NAMED_ONLY` (`os` alone) is listed only for a caller that names it, and only the preset `agent` (`presets.AGENT`, sources `tureen` and `os`) does. `UNLISTED` is gone. `tools/list` with `preset` or a session's `contextId` lists by that preset's sources, for the window; with neither it shows no `os` tool.
+- **A New Agent run** is refused in words unless its `folder` is absolute and held by a granted folder (`loop.refuse`). Further `allowedFolders` that are not granted are simply outside, and asked about.
+- **The prompt's folder part** (`loop.folder_rules(folders, mode, edit=EDIT_FORMAT)`) sits between the roles and the editable part; about 270 tokens. `EDIT_FORMAT` is WP-181's hook. It says "keys or passwords" where the settings say "secrets".
+- **Where there is no shell** (the mode is `None` or `no_shell`) the `shell` tool is not offered at all and the prompt says so.
+- **The window:** "New Agent" in the main menu after "New Conductor" (`win.new_agent`), and in a New Agent tab a "Working Folder" drop-down of the granted folders, read once as the tab opens, with Run off and a line that says why while none is chosen or none is granted. **WP-183 replaces the drop-down with the picker and must re-read the list when it changes. Nothing in the window can grant a folder until then.**
+- **Images:** `read` keeps an image as `image#n`, and the model looks at it with `view_image`, as the Conductor's tools do.
+- **This page was wrong about sub-agents (found 2026-12-05).** The source has no sub-agent that takes a tool set: what the timeline shows as a sub-agent is another model asked by `generate_text`, `decide` or `generate_image`, with no tools and no history. "Sub-agents get the OS tools only where the orchestrator's run has them" has nothing to act on, and nothing was built for it; a test shows `generate_text` from a New Agent run sends its model no tools and nothing of the folder.
+
 ---
 
 ### WP-181. The edit format for each model
@@ -435,6 +616,17 @@ The lead runs, through the real launcher and a test daemon with its own data fol
 **Touches.** `src/agent/loop.py`, `src/tools/os.py`, the model's settings, `po/`. Tests: `tests/test_edit_blocks.py`.
 
 **Done when.** A scripted model in each form makes the same change; a malformed block fails with words; the suggestion appears once.
+
+**As built (2026-12-05, `a2f61da`).** Reviewed by the lead (size M).
+
+- **The block** (`src/agent/blocks.py`, pure): the path on a line of its own, `<<<<<<< SEARCH`, the old lines, `=======`, the new lines, `>>>>>>> REPLACE`. The prompt and the words that return results are D1's second version, nearly word for word.
+- **Forgiven:** a fence around the block or between the path and `SEARCH`, backticks, `**` or a trailing `:` around the path, trailing blanks after a marker, no space before the marker's word, CRLF. **Not forgiven, each failing in words that show the form:** markers not exactly seven signs at the line's start, no path, a path that begins with `-` or holds a control character, a missing or doubled `=======`, a missing or stray `REPLACE`, an empty search part (a new file is `write`'s). A path is never guessed or carried over from the block before.
+- **A block is an `edit` call that Tureen makes** (`executor.run_calls(blocks=)`), marked `block: n` in its `TOOL_CALL_START`, before the reply's own tool calls, so the check, the question, the kept content and revert are `edit`'s. It matches whole lines at the exact rung (`ToolContext.whole_lines`). A block after a failed one on the same file is not applied; blocks on other files are.
+- **Results** return as one user-side message, a line for each block; block calls are left out of the assistant message's tool calls.
+- **The setting** is `edit_format` in the existing `model_settings` table (no migration). **This page named no call or page for it: two calls were added,** `modelSettings/get` (READ) and `modelSettings/set` (WINDOW), and an "Edit Format" row at the head of Model Details in Manage Models. Only a New Agent run reads it, at each stretch's start; in block form `edit` is held back (`ToolSet.holding`), and a model that calls it anyway is served.
+- **The suggestion** is a `CUSTOM` event `io.github.jackrabbithanna.Tureen:editFormat` after three failures to match in a run (successes do not set the count back), once a run, shown by the timeline as a note; it never goes to the model.
+- **In tool form** blocks in a reply's text are ignored, with no hint.
+- **A model that takes no tools** cannot edit in either form: it cannot `read`.
 
 ---
 
@@ -455,6 +647,19 @@ The lead runs, through the real launcher and a test daemon with its own data fol
 
 **Done when.** Broadway tests: each card with each warning; output arriving; revert of one and all; the warning shown once.
 
+**As built (2026-12-05, `0ad7bb3`).** One builder, a fresh reviewer, one fix round.
+
+- **The cards** (`src/widgets/approval_card.py`) read the question's facts and compute no policy. Three facts were added engine-side: `notes`, a list of `{kind, text}` for the sentences after the question (`where`, `info`, `sent` for the C9 sentence, `warning`; the message's text is unchanged), and a command's `seconds`. The raw arguments are not shown on these three cards.
+- **The diff card:** the path, outside and protected lines, the counts, "N more lines are not shown" as a warning above the diff, each warning a line. **Where the diff is hidden for size (which is the file's size, not the edit's) or the edit would fail, the card shows the call's own old and new text,** bounded as the diff is. For a file that may hold secrets neither is shown, and the card says so.
+- **The command card:** the command whole, scrolling, with its line count when more than one; folder; time limit; where it runs; the prefix a rule would cover on a line above the buttons and on the Always and Never buttons.
+- **What a run sent is shown with direction marks and control characters as their code points** (`timeline.visible`, `⟨U+202E⟩`): commands, messages, paths, diffs, output, the whole-text view. The reviewer found the command block showed them raw.
+- **The timeline:** "Output so far" replaces itself with each `progress` activity and follows the end unless scrolled up; it goes when the call is answered or the run has ended. File, command and git results have their own renderers (`tool_view.py`); **there was no viewer for a text artifact, so `WholeText` was added.**
+- **Revert** (`src/widgets/reverting.py`, shared by the tab and the Activity window): off while ANY run of the session is new, working, pending or waiting. Revert All acts on the newest run and its question names that run. **`changes/revert` gained `forced: [ids]`:** Revert Anyway puts back only over the changes that were shown as changed since; any other found changed is asked about again. Its deadline in the client is 150 s, and a timeout says the outcome is not known. No notice goes to other windows: they are stale until they read again. `changes/list` is read when a session is first seen, when a run ends, and after a revert.
+- **C10:** `Git.uncommitted` looks through the tool's own checks, bounded at 3 s on its own thread; `loop._uncommitted` makes the `CUSTOM` event `io.github.jackrabbithanna.Tureen:uncommitted` at a run's first stretch, for a preset that works in folders. "Once" is once a run.
+- **Diff counts** (`os_write.diff_counts`): only the first two lines and `@@` lines are headings, so a removed `-- comment` counts.
+- **Not built:** Revert All for an older run; the outcome words for `lost`, `protected`, `moved`, `kept` and `failed` are tested from a made answer, not a live one.
+- **Left for WP-184:** the terminal's approver does not read `notes` or `seconds`.
+
 ---
 
 ### WP-183. The window: folders
@@ -470,6 +675,18 @@ The lead runs, through the real launcher and a test daemon with its own data fol
 **Touches.** `src/preferences.py`, a new `src/widgets/agent_folders.py`, `src/widgets/agent_view.py`, `po/`. Broadway tests, with the folder dialog faked.
 
 **Done when.** Broadway tests: a folder granted from the tab and from Preferences; each setting changed; a refused folder; a bind-back confirmed; the mode's words in each mode.
+
+**As built (2026-12-05, `e18d814`).** One builder, a fresh reviewer, one fix round.
+
+- **The picker** (`src/widgets/agent_folders.py`, `FolderPicker`): a drop-down for the working folder, checks for further folders, each with its trust. **A folder inside a granted one is used under that grant, with no new grant** ("{path} (in {grant}, {trust})"). A folder no grant holds is asked about, then granted at `ask`. Folders can be chosen again between runs.
+- **The path shown is the path granted:** `folders/add` takes `shown` and refuses (`moved`) a path that resolves elsewhere now; the home refusal carries `data.path`, which the second confirmation sends as it is.
+- **The page** (Preferences, "Folders"): the mode row in the ENGINE's sentence in every mode (the contained one now follows `agent.hide_home`; a failed read says "Not Known"); the settings `agent.contain`, `agent.hide_home`, `agent.command_seconds`, `agent.command_seconds_max`, `agent.guarded_files`; "Command Rules", the window profile's, once for the page (**rules are kept by profile, not by folder**); and an editor for each folder.
+- **Asked first, which this page did not ask for (the lead's):** raising trust to write without asking; turning `agent.contain` off; turning `agent.hide_home` off; Look Again where something is held, repeating what was found.
+- **Engine-side:** a folder's record gained `suggestedBinds`, `holdsOwn`, `networkSentence`; **the notice `notifications/folders/list_changed`** (`{}`), also when a command's check holds a repository.
+- **A path, name or prefix on one line** shows `\n`, `\r` and `\t` as code points (`timeline.visible_line`).
+- **Not built: a "declined" bind-back.** C32's "kept with the folder" is kept for a yes alone; an unconfirmed suggestion stays listed. A no would need a column (version 28). Asked of the user on 2026-12-05.
+- **For WP-186:** `select_folder` gives the dialog's path, which under the portal is a document path; it is the one place to change.
+- **`guarded_files` adds to Tureen's own patterns;** clearing it removes only the user's.
 
 ---
 
@@ -491,11 +708,93 @@ The lead runs, through the real launcher and a test daemon with its own data fol
 
 **To settle.** Whether `--folder` alone should choose the New Agent, or a `--preset` should be typed too. **Proposed:** `--folder` alone.
 
+**As built (2026-12-06, `1c32e32`).** Reviewed by the lead (size M). `--folder` alone chooses the New Agent.
+
+- **"For this run" had nothing in the store to stand on, so one request field was added: `runGrants`,** `[{path, homeConfirmed?}]`, a command's field alone (`records.COMMAND_FIELDS`). The engine checks each as `folders/add` checks a folder as the run starts (`FolderCalls._run_grants`: the path must be one of the run's folders and must still resolve to itself), and it is kept in the run's record alone: never in `agent_folders`, never in `folders/list`. `paths.with_run_grants` makes it a `Grant` at `ask`, no folder id, network off, where no stored grant holds the path.
+- **What follows:** the git tool refuses in a folder granted for the run alone (it needs the folder's recorded repositories); `shell` there has no bind-backs and no folder variables.
+- **`--yes` grants nothing.** With no terminal, or answered no, the run is refused (exit 3) in words that point to Preferences, Folders. There is no `tureen folders` command.
+- **A typed `tools call`** in a folder no grant holds is refused, not asked about; a typed `shell` without `--folder` is exit 2.
+- **The terminal's cards** (`src/cli/approver.py`) follow the window's: notes by kind (`where` and `info` indented, the rest begin `! `), the diff cut to the terminal's height with the count above it, the call's own text for `tooLarge` and `failed`, neither for a secret; colour only with a `TERM` that is not `dumb` and no `NO_COLOR`. `output.visible` and `visible_line` show control characters and direction marks as code points.
+- **Steps:** `runner.ran_words`; a write's and an edit's result now carry `facts` (`path, created, added, removed`). A command's output as it comes is printed with `--trace`; a last line with no newline is not shown there.
+- **Not built:** revert from a command.
+
+---
+
+### WP-191. Secret files covered in the sandbox
+
+Added on 2026-12-05, by the user's decision.
+
+**Builds.** In a contained command, every file of the run's folders whose name matches the patterns of files that hold secrets (`agent.guarded_files`, the same list the file tools ask about) is covered, so that the command reads nothing of it. What a command is told and what the card says name that such files are hidden. Where commands are not contained ("ask by rule") nothing can cover them: the existing rule stays, a command that names one asks every time, and the words say a command can read them.
+
+**To settle at the package, by the lead, from the source.** How the files are found within the walk's bounds and what happens past them (refuse, not run uncovered); a file that appears after the command starts (not covered: said); directories that match; whether a folder may be set to show them, and where that switch is.
+
+**Reads.** [WP-173](#wp-173-reading-tools) and [WP-176](#wp-176-the-bubblewrap-profile) as built.
+
+**Touches.** `src/tools/contain.py`, `os_shell.py`, `po/`.
+
+**Done when.** In the real sandbox, in a folder the test made: a command cannot read a `.env`, a key file, or one in a sub-folder; an ordinary file beside them is read; the result and the card say files are hidden; past the walk's bound the command is refused.
+
+**As built (2026-12-06, `9e28cbe`).** Reviewed by the lead (size M); proved on the host in the real sandbox (`tests/test_contain_real.py`, 25).
+
+- **A covered file cannot be opened; it does not read as empty.** It is `/dev/null` bound over it, and bubblewrap's binds are `nodev`, so an open fails with "Permission denied". It can be neither removed, renamed, replaced nor copied out, and **renaming its parent folder does not uncover it** (the mount moves with it). A folder whose whole content matches (`.ssh/*`) is an empty read-only tmpfs.
+- **One definition:** `os.Guarded`, which `os.secret` uses; the run's `agent.guarded_files` added. Found in `scan`'s one walk. A file's other hard links inside the walked folders are covered by inode; a matching link's target is covered where a covering grant holds it.
+- **Refused in words:** past the walk's bound (`TOO_LARGE`), and past `MOST_COVERS` = 2,000 (`TOO_GUARDED`). The folder's switch does not lift the walk's bound.
+- **The folder's switch (the lead's, told to the user):** `agent_folders.show_secrets`, **schema version 28**, `showSecrets` in the record, "Let Commands Read Secret Files" on the folder's page, asked before it is turned on. A folder granted for one run alone is always covered. The deepest grant decides.
+- **Said:** the question's `info` note with the count; the result's fact `covered` and a sentence to the model naming up to five; `loop.GUARDED_HIDDEN` in place of `GUARDED` where it holds (the rules are 329 of 330 tokens). Where commands are not contained, the mode's sentence says such a command can read every file the user can (`contain.readable`).
+- **Not covered:** a file made after the command starts; bind-backs; `.git/config`; a hard link whose other name is outside the folders; the home folder's files when `agent.hide_home` is off; a folder whose own name matches a file's pattern.
+- **Found, the user's to decide (asked 2026-12-06):** the patterns `.env.*` and `*.pem` also cover `.env.example` and a virtual environment's `cacert.pem`, which breaks HTTPS for a contained command that uses that environment.
+- **Found beside it and fixed (`860372f`):** `runner` named a sandboxed command's children as left when it looked the instant bubblewrap ended; it now gives them `SETTLE_SECONDS` (1 s). The host test failed 3 times in 10 before, 0 in 12 after.
+
+---
+
+### WP-192. Landlock under bwrap with the network on
+
+Added on 2026-12-05, by the user's decision.
+
+**Builds.** Where a folder's network is on and the kernel's Landlock ABI is 6 or more, the contained command runs under Landlock rules that close what D15 found open: abstract Unix sockets (ABI 6) and TCP to local services (ABI 4), as D15's trial did it. Where the ABI is lower, nothing changes and the words stay as they are today. The folder's switch and the cards say which holds.
+
+**To settle at the package, by the lead, from D15's record.** How the rules are put on with no new program installed (D15's way); which local ports, if any, stay reachable; what DNS needs.
+
+**Reads.** [What D15 found](../decisions/containment-and-flatpak.md#what-d15-found), [WP-176](#wp-176-the-bubblewrap-profile) as built.
+
+**Touches.** `src/tools/contain.py`, `runner.py`, `po/`.
+
+**Done when.** In the real sandbox with the network on, against a listener and an abstract socket the test made: neither is reached; with the ABI said to be low the old words are shown. CI's kernel has ABI 8.
+
+**As built (2026-12-06, `376b537`).** Reviewed by the lead (size M); proved on the host in the real sandbox (`tests/test_contain_real.py`, 36, nine runs).
+
+- **The launcher** (`contain.LAUNCHER`, one constant): `bwrap … -- <python> -I -S -c LAUNCHER <scopes>:<ports> -- /bin/sh -c <command>`. It makes the ruleset (no file access handled), sets `no_new_privs`, restricts itself, puts SIGPIPE and SIGXFSZ back, and execs with the environment read from `/proc/self/environ` (Python's own start changes both). **It fails closed:** exit 125 and a marked line, and the result's error `no_network_rules` says nothing ran. About 20 ms a command.
+- **What is put on:** abstract Unix sockets and signals scoped at ABI 6 or more; TCP connect held to `agent.network_ports` at ABI 4 or more; bind not handled; nothing for files. With the network off, and where commands are not contained, nothing.
+- **The ports (the lead's from D15, told to the user):** `agent.network_ports`, default 22, 53, 80, 443, at most 64, on the Folders page; an empty list is no port rule; a value that is not valid falls back to the default.
+- **The interpreter** (`contain.interpreter`): the daemon's own resolved, else `/usr/bin/python3`; never one in a run's folders, the home folder, Tureen's own or what the profile hides. With none, no rules, and the words say why. **This is the seam for the Flatpak.**
+- **`containment.network`** (`{scoped, ports, why}`) is what is in force; the sentences (`contain.local_services(rules)`, `network_where(rules)`) are the engine's.
+- **What follows, measured:** a command cannot connect to its own TCP listener on a port outside the list (EACCES); a signal to bubblewrap's own first process is refused. **Not closed:** UDP, a local service on a listed port, hosts of the local network on listed ports.
+- **Not proved here:** the syscall numbers on x86-64 (the header marks them common; CI's `core` runs the file); kernels below ABI 6 (faked).
+
 ---
 
 ### Stop and look again
 
 The lead runs a New Agent run in the window against a test daemon, with a scripted model and a scratch folder holding a made repository: a file read, an edit asked about and answered, a contained command, a commit through the git tool, a revert. Then the same from `tureen run --folder`. It reads the record and the scratch folder, and checks nothing is left running. What it finds is written into this page before the Flatpak's packages.
+
+**What the lead found (2026-12-06, on `376b537`).** The walk is `walk2.py`, kept in the session's scratch folder and not in the tree. On the host (GTK 4.22, libadwaita 1.9, Python 3.14) under Broadway, with no session bus and no portals, it started the application's own window (`TureenApplication`), whose start attached to a daemon in a process of its own: `tests/daemon_child.py --app`, the application's kinds with the model scripted from `chat.json` and its keys in memory. Home, data, settings, cache and runtime folders were the walk's own. The folder was a scratch one holding a repository the walk made with a pinned git, granted at Ask Before Writing. Then `tureen run --host localhost --model test --folder` through the real launcher against the same daemon, on a pseudo-terminal of its own.
+
+| Step | In the window | From `tureen run --folder` |
+| --- | --- | --- |
+| The daemon's start | `Commands: contained (Landlock ABI 8)`; `containment.network` scoped, ports 22, 53, 80, 443. | The same daemon. |
+| `read notes.txt` | Unasked; the step shows the file's three lines. | "Read File: done". |
+| `edit notes.txt` | **Asked:** the card names the file, the class, "1 line added, 1 line removed" and the diff; Allow Once; the step shows the diff, Open Whole Diff and Revert. | **Asked on the terminal** with the same diff and `y`/`a`/`n`; answered `y`; "Answered: yes, once." |
+| `shell` (`echo`, `pwd`, list the stand-in home, read its marker, append to `.git/config`, count lines) | Unasked, "It ran in a sandbox with no network", exit 0. The home folder is empty inside, its marker "No such file or directory", `.git/config` "Read-only file system" and unchanged. | The same, one line with the command shortened in its middle. |
+| `git add`, `git commit` | Unasked (the folder's one answer of the run covers them); "It ran on this computer, outside the sandbox, as Tureen's git tool"; the commit is in the log. | The same; the commit is in the log. |
+| Revert on the edit's step | Asked first, in words that say what Revert cannot put back; "Reverted: the file is as it was before this change."; the file is as before, and git shows it modified against the new commit, as the question said. | Not walked: there is no revert from the terminal. |
+| The answer | The run completed. | On standard output alone; exit 0. The run began by saying the repository had uncommitted changes (the window's revert had left one), as C10 has it. |
+| At the end | The window closed, the daemon ended at its grace; no process of the walk was left; the scratch folder holds `notes.txt` and `.git` alone. | |
+
+**Found, for the user:**
+
+1. **"Allow Once" on the first change in an Ask Before Writing folder covers every later change there in that run, a commit included.** This is the trust level as decided ("asks once in each run before it first changes files here"), but the card's buttons are "Allow Once" and "Allow for This Run", and the terminal's "yes, once" and "yes, for the rest of this run"; in such a folder the two do the same, and nothing on the card says the answer covers the run's later changes there. Not changed.
+2. **A diff is headed `--- a//tmp/…`:** the absolute path after `a/` gives two slashes, in the card, the step and the terminal. Cosmetic. Not changed.
+3. **A slip of the walk's own, not the product's:** its first try ran under `dbus-run-session`, whose bus started the desktop's portal helpers, and one asked that bus for the secrets service; it timed out, nothing was read, and nothing was left running. The walk then ran with no bus and portals off. **Corrected later on 2026-12-06: it did harm.** The private bus also started a second `xdg-document-portal`, which unmounted the desktop's own `/run/user/UID/doc` (the journal: `run-user-1000-doc.mount: Deactivated` at 04:37:31). Until the user restarts that service or logs in again, no Flatpak application starts (`bwrap: Can't find source path /run/user/1000/doc/by-app/…`). Found when WP-185's trial could not start the installed Flatpak.
 
 ---
 
@@ -512,6 +811,22 @@ The lead runs a New Agent run in the window against a test daemon, with a script
 **Reads.** [Flatpak options](../os-agent-computer-tools-use.md#flatpak-options), [What was measured in the Flatpak](../os-agent-computer-tools-use.md#what-was-measured-in-the-flatpak), [CF7](../decisions/containment-and-flatpak.md#cf7-what-the-flatpak-offers-for-commands), [D3](../experiments/d3/results.md).
 
 **Done when.** The arguments are tested as data, with `in_flatpak()` faked. A real trial needs the built Flatpak run on the machine: **the lead asks before it,** and writes down what was run.
+
+**The trial, and the ending settled (2026-12-06, the lead; the user's go-ahead the same day).** Run inside the installed Tureen Flatpak (0.20.0, `org.gnome.Platform//51`, Flatpak 1.16.6, portal version 7) as `flatpak run --filesystem=SCRATCH --command=python3 io.github.jackrabbithanna.Tureen SCRATCH/inner.py`, with a clean environment, a one-run grant of the scratch folder, no override, and nothing of the app's data touched. The scripts and results are in [experiments/wp185-trial](../experiments/wp185-trial/). Each command was `sleep N & (sleep N &); setsid sleep N & echo started; sleep N`, every sleep under a minute.
+
+| Way | What happened |
+| --- | --- |
+| `flatpak-spawn --sandbox --expose-pids --watch-bus`, two commands at once | Each sandbox's first process (a `bwrap` whose parent is PID 1 here) was told apart by walking down to its own command. SIGKILL to that one PID ended all of that command's processes at once and none of the other's. **flatpak-spawn did not return by itself** and had to be ended too. |
+| The same, the command ending by itself with a background process left | flatpak-spawn returned 0; the leftover and the first process stayed. SIGKILL to the first process ended them and the pipe reached its end. |
+| **The portal called directly on one connection** (`Spawn` through Gio, flags sandbox, no network, expose PIDs, notify start) | `SpawnStarted` gave `(pid, relpid)`; **`relpid` is the sandbox's first process as this side sees it** (the walk agreed). |
+| `SpawnSignal(pid, SIGKILL, to the process alone)` | Answered ok; **everything was left** (5 processes). |
+| **`SpawnSignal(pid, SIGKILL, to the group)`** while it ran | **Everything gone in 4 ms,** the `setsid` child included; `SpawnExited (pid, 9)`; nothing left on the host. Twice. |
+| SIGKILL to `relpid` while the command still ran | Everything inside gone, **but the outer `bwrap` stayed on the host for good** (a child of `flatpak-portal`, waiting), and no `SpawnExited` came. The lead ended that one process by its exact PID. |
+| A command that ended by itself with a background process left, through the portal | `SpawnExited (pid, 0)`; the leftover and `relpid` stayed. `SpawnSignal` then answers `UnixProcessIdUnknown`. **SIGKILL to `relpid` ended them,** the pipe reached its end, nothing was left on the host. |
+
+**Settled from it:** commands are started by the portal's `Spawn` on the daemon's one connection, not by `flatpak-spawn`. **Stopping a command that runs is `SpawnSignal(pid, SIGKILL, group)`,** the portal's own call. **After a command has ended** (`SpawnExited`), what it left is ended by one SIGKILL to `relpid`, the one PID the daemon holds, checked first to be a `bwrap` whose parent is PID 1. `relpid` is never signalled while the command runs. Nothing like D3's kill-all step is built. If the daemon dies while a command runs, its processes stay until they end (the portal's watch of the bus sends only SIGINT to one group): written down, not closed.
+
+**A wrong turn in the trial:** its first try could not start the Flatpak at all, because the lead's walk that morning had unmounted the desktop's document portal (see "Stop and look again"); the user restarted it.
 
 ---
 
@@ -554,6 +869,17 @@ The lead runs a New Agent run in the window against a test daemon, with a script
 
 **Done when.** With the scripted server, where the sandbox starts: it connects contained, cannot read the home folder, and a child it starts is ended with it. The arguments are tested everywhere.
 
+**As built (2026-12-06, `72294eb`).** Built before the Flatpak's packages, which wait for the user's go-ahead. Reviewed by the lead (size M); proved on the host in the real sandbox (`tests/test_contain_real.py`, 42, eight runs).
+
+- **The row:** `mcp_servers.contained` and `contained_folders` (JSON `[{path, write}]`, at most 16), **schema version 29**; the record's `contained`, `containedFolders`, `suggestedFolders`; `servers/list` gained `sandbox: {available, why}`. Refused for a server over HTTP.
+- **The profile** (`contain.server_arguments`): WP-176's blocks with no walk: the home folder, Tureen's own, `/run`, `/tmp`, `/var/snap` hidden; the network on; the working folder writable (none: it starts in the sandbox's `/tmp`); further folders as set. No `.git` rule, no covers, **no Landlock** (asked of the user on 2026-12-06). A folder that is `/`, the home folder, Tureen's own, hidden, a system one or a `.git` is refused as saved and as started.
+- **It never starts uncontained:** no bubblewrap, a failed or unknown check, a folder or a command the sandbox would hide: not started, in words (`StartFailed`). One that fails inside says it was started there; the page offers Run Without Sandbox, asked first. Turning the switch on asks nothing.
+- **Servers are contained wherever the sandbox works, whatever `agent.contain` says** (the builder's, kept): with it off the daemon makes the check once for servers and logs `Servers: …`.
+- **Suggestions** (`contain.SERVER_BIND_BACKS`, `server_suggestions`) are made at each read and never stored; one becomes a further folder when the user adds it.
+- **The ending** is the one signal to bubblewrap; what was left is looked at for `runner.SETTLE_SECONDS`. Changing the switch or the folders ends the connection (`REACHED`) and keeps the accepted tools (`PROGRAM` unchanged).
+- `mcp/client.py` imports `tools.contain` and `tools.runner` where used: they load GLib, which the client's test forbids.
+- **Not built:** a per-server switch for no network (one line: `network=False`).
+
 ---
 
 ### WP-189. Documentation
@@ -578,7 +904,7 @@ The lead runs a New Agent run in the window against a test daemon, with a script
 | --- | --- | --- |
 | 1 | Background commands, and a command that outlives its call (C11). | Later. |
 | 2 | Approving a call with edits to its arguments. | Later. |
-| 3 | Landlock where there is no sandbox (C37); and Landlock under bwrap with the network on, if no kernel with ABI 9 could be had to test on. | When such a kernel is at hand. |
+| 3 | Landlock where there is no sandbox (C37). **Changed on 2026-12-05:** Landlock under bwrap with the network on is WP-192. | Later. |
 | 4 | Commands over SSH. | Later. |
 | 5 | A real pnpm tree under merged binds. | When the user allows pnpm on the machine (decision 4). |
 | 6 | The re-runs of D2, D3 and D8 on x86 Ubuntu and Fedora. | Gates before a release. |
@@ -593,6 +919,8 @@ The lead runs a New Agent run in the window against a test daemon, with a script
 ## Related
 
 - [Development plan](README.md), [step 2](step-2.md), [step 3](step-3.md), [step 4](step-4.md), [step 5](step-5.md), [step 6](step-6.md), [agent brief](agent-brief.md), [lead prompt](lead-prompt.md), [source map](source-map.md).
+
+- [Step 8](step-8.md), GNOME's search, Open with and quick ask, cut on 2026-12-06. The desktop tools of row 12 stay later.
 - [OS agent](../os-agent-computer-tools-use.md), [containment and the Flatpak](../decisions/containment-and-flatpak.md), [process model](../decisions/process-model.md), [settings storage](../decisions/settings-storage.md), [sections, names and where tools run](../decisions/sections-names-and-tools.md).
 - [Storage schema](../storage-schema.md), [settings inventory](../settings-inventory.md), [engine protocol](../engine-protocol.md), [command line](../tureen-cli.md), [MCP client](../mcp-client.md), [MCP server](../mcp-server.md).
 - Experiments: [D1](../experiments/d1/results.md), [D2](../experiments/d2/results.md), [D3](../experiments/d3/results.md), [D8](../experiments/d8/results.md), [D9](../experiments/d9/results.md), [D14](../experiments/d14/results.md), [D15](../experiments/d15/results.md).

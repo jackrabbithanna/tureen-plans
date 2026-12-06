@@ -169,7 +169,7 @@ The transport is `src/engine/`: `wire.py` (framing), `peer.py` (who is at the ot
 | Lines | The daemon reads lines of up to 16 MiB and writes up to 256 MiB, which is what a client reads. U+0085, U+2028 and U+2029 are escaped as well as the newline. A line that is not JSON gets -32700, a batch or a non-object -32600, both with a null id, and the connection goes on; a line over the limit is answered and the connection closed. An id is a string or a whole number. |
 | Before `initialize` | Any request gets -32600 and the connection goes on; a second `initialize` gets -32600. A connection that has not sent it in 10 s is closed. |
 | Versions | Checked before anything else in `initialize`. Another `protocolVersion`, another major or an unreadable `A2A-Version` or `agUiProtocolVersion`: -32009, with the daemon's versions in `data`. A missing `A2A-Version` is 0.3, as A2A says, and refused. A client that does not list `EXT` in `A2A-Extensions` gets -32008. |
-| `clientInfo.kind` | Chooses the profile: `window`, `notification` and `search` start from `tab`, `command` from `cli`, `mcp` from `mcp`. Another kind is -32602. |
+| `clientInfo.kind` | Chooses the profile: `window`, `notification` and `search` start from `tab`, `command` from `cli`, `mcp` from `mcp`. Another kind is -32602. **Noted on 2026-12-06:** nothing connects as `search`. The search provider reads the database itself and never calls the daemon; the kind stays accepted and unused. |
 | `SendMessage` | Its result is A2A's `SendMessageResponse`, `{"task": …}`; the in-process call returns the task itself. That is the one difference between the two forms. |
 | A stream's end | The response is `{"reason": …}`. `finished`, `unsubscribed` (after a cancel, which is answered) and `deleted` are a clean end. `stopped`, `error` and `unclosed` are an interruption, which the client half reports apart from both an end and a truncation. |
 | Falling behind | Each connection has 8 MiB of outgoing lines. A reader for whom room does not come in 10 s, or whose socket takes nothing for 10 s, is closed with no response; so is one the engine drops at 2000 waiting items, and one for whom an item cannot be written. It joins again by number. |
@@ -1073,6 +1073,7 @@ What [step 7's packages](development/step-7.md) add to the engine's side. **Ture
 | A question's facts | A path with its diff, or a command with where it runs and the prefix a rule would cover. | WP-172, WP-174, WP-177 |
 | A command's output while it runs | An activity that replaces the last, at most twice a second. | WP-175 |
 | `changes/list`, `changes/revert` | A run's kept file changes; revert from a window, or from a command for a command's session. | WP-174 |
+| `modelSettings/get`, `modelSettings/set` | A model's own settings (`edit_format`); set from a window. **Added on 2026-12-05,** not in this page before. | WP-181 |
 
 #### What is not a plain call
 
@@ -1507,7 +1508,7 @@ What step 3 added to the protocol besides `models/resolve`, a rejection's code a
 
 **A command's own fields (WP-82).** A request record may carry `canAnswer` (true: a person at a terminal answers this run's approvals) and `yes` (a list of `paid`, `read`, `write` and `network`, each at most once; `execute` or anything else makes the record invalid), and since WP-88 `keep`. They are `records.COMMAND_FIELDS`, refused by their presence, before anything is stored, from a run of any profile but `cli`, which only a client of kind `command` starts; a marked client cannot start a run at all. A run of the `cli` profile has somebody to ask only with `canAnswer` (`executor.answerable`). `yes` goes to the settings store as the run's settings are resolved (`resolve_all(yes=)`) and to the policy.
 
-**The typed call (WP-82).** `typed` is the daemon's field, beside `settings` and `profile` (`records.DAEMON_FIELDS`), refused from every client. The engine writes it into the kept record of a `tool` run of the `cli` profile; the first call of that run equal to the request's name and arguments is then the call the user typed, and the policy does not ask about it when its class is `paid`, `network` or `read` (`policy.TYPED_CLASSES`). A typed `write` or `execute` call is checked as any call; the `mcp` profile has no typed call.
+**The typed call (WP-82).** `typed` is the daemon's field, beside `settings` and `profile` (`records.DAEMON_FIELDS`), refused from every client. The engine writes it into the kept record of a `tool` run of the `cli` profile; the first call of that run equal to the request's name and arguments is then the call the user typed, and the policy does not ask about it when its class is `paid`, `network` or `read` (`policy.TYPED_CLASSES`). A typed `write` or `execute` call is checked as any call; the `mcp` profile has no typed call. **Changed on 2026-12-05 (step 7, decision 6, WP-172):** a typed call of any class is not asked about, `write` and `execute` included; `policy.TYPED_CLASSES` is gone. The refusals stand for it: the blocked list, a protected path, a `read_only` folder, a deny rule, a limit, and a call marked always-ask.
 
 **The order of the policy check (WP-82).** Fixed refusals (a tool or source switched off; a `write` or `execute` call in a chat), allowed models, `deny` rules, the limits; then a call marked always-ask is asked, or refused `nobody` with nobody to ask; then typed, `yes`, the setting `approval.<class>`, `allow` rules and this run's answers; then ask, or refuse `nobody`. Neither typed nor `yes` lifts a refusal, a limit or an always-ask call. The same order runs again after a tool's `confirm`. A result's `allowedBy` gains `typed` and `yes`; a call a person allowed says `answer`.
 
@@ -1644,3 +1645,19 @@ RUN_FINISHED (result), the artifact text#1: the text step 2 stored
 ```
 
 A prompt runs as an agent's run: `STEP_STARTED "turn 1"`, the model's text and calls, their results, `STEP_FINISHED`, and so on to `RUN_FINISHED`.
+
+**As built on 2026-12-05 (step 7, to WP-181).** `changes/revert` is a window's call alone; "from a command for a command's session" is not built. `folders/list` also answers `containment` (`mode`, `cause`, `sentence`, `landlock`), and a folder's record carries `repositories` and `gitHeld`; `folders/update` takes `repositories: "rescan"`; a folder's secret environment values come in as `{"secret": "<value>"}` and are answered as `{"secret": true}`. A request of kind `tool` may carry `folder` and `allowedFolders`. `tools/list` takes `preset`, or a session's `contextId`, and lists by that preset's sources. A progress activity of an `os` tool may carry `output`. A question's facts gained `change` (a write's diff), `where` and `stoppable` (a command), `git` (a git operation); a result's metadata gained `facts`. A `TOOL_CALL_START` made from a search/replace block carries `block`. The `CUSTOM` event `io.github.jackrabbithanna.Tureen:editFormat` suggests the other edit format.
+
+**As built on 2026-12-05 (WP-182).** A question's facts gained `notes` (`[{kind, text}]`) and, for a command, `seconds`. `changes/revert` takes `forced`, a list of change ids. The `CUSTOM` event `io.github.jackrabbithanna.Tureen:uncommitted` (`{folder, text}`) says a run started in a repository with uncommitted changes.
+
+**As built on 2026-12-05 (WP-183).** `folders/add` takes `shown`; a refusal's data may carry `path`, and `moved` is a reason. A folder's record gained `suggestedBinds`, `holdsOwn` and `networkSentence`; `containment.sentence` is filled in the contained mode too. The notice `notifications/folders/list_changed` (`{}`) is sent when the granted folders change.
+
+**As built on 2026-12-06 (WP-184).** An agent request from a command may carry `runGrants` (`[{path, homeConfirmed?}]`): folders granted for that run alone, checked as `folders/add` checks one, kept in the run's record and never in the store. A write's and an edit's result metadata carry `facts` (`path, created, added, removed`).
+
+**As built on 2026-12-06 (WP-179).** A folder's record gained `remotes` (`[{repository, remotes: [{name, address}], unread, now?}]`). A git question's facts gained `remote`, `address`, `branch`, `commits`, `head`, `transport`, `host`, and a pull's answer `reaches`.
+
+**As built on 2026-12-06 (WP-191).** A folder's record gained `showSecrets`, which `folders/add` and `folders/update` take. A command's result facts gained `covered`.
+
+**As built on 2026-12-06 (WP-192).** `folders/list`'s `containment` gained `network` (`{scoped, ports, why}`): the Landlock rules a contained command with the network on runs under.
+
+**As built on 2026-12-06 (WP-188).** A server's record gained `contained`, `containedFolders` (`[{path, write}]`) and `suggestedFolders`; `servers/add`, `servers/update` and the test of a server take the first two for a server over stdio. `servers/list` gained `sandbox` (`{available, why}`).

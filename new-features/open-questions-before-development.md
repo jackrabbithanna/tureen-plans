@@ -45,7 +45,7 @@ Questions of scope and product, not of engineering. Only you can answer these.
 | B11 | **Decided on 2026-11-27: GNOME only.** **Other desktops.** Is anything beyond GNOME worth a later look? | None. | [Open questions](gnome-desktop-integration.md#open-questions) |
 | B13 | **Decided on 2026-11-27: no snap for now. The host type stands.** **How much to lean on Ubuntu.** A host type for Ubuntu's Inference Manager, installing its models from Tureen, a snap of Tureen. | The host type, yes; the rest open. | [Ubuntu](ubuntu-inference-and-warty.md#open-questions) |
 | B15 | **Decided on 2026-11-27: later, after the MCP server.** **Tureen's models for other programs over an OpenAI-form endpoint,** beside the MCP server, and through it perhaps as a provider inside Inference Manager. | A candidate; paid models never behind an endpoint with no token. | [Local or remote](ubuntu-inference-and-warty.md#local-or-remote) |
-| B14 | **Decided on 2026-11-27: kept, small and late in the order. Looked at again when Warty's design is published (E7).** **Quick ask, with Ubuntu's launcher coming:** build it, shrink it, or leave it out? | None. | [Rival or neighbour](ubuntu-inference-and-warty.md#rival-or-neighbour) |
+| B14 | **Decided on 2026-11-27: kept, small and late in the order. Looked at again when Warty's design is published (E7).** **Quick ask, with Ubuntu's launcher coming:** build it, shrink it, or leave it out? | None. | [Rival or neighbour](ubuntu-inference-and-warty.md#rival-or-neighbour) **Noted on 2026-12-06:** quick ask is cut as the last packages of [step 8](development/step-8.md), with a stop before it where Warty's design is read if it is out. |
 | B12 | **Decided on 2026-11-27: agent work. Conductor, then the OS agent, as the build order has it.** **Which opportunities to aim at.** A model evaluation bench, a local model router for other agents, desktop automation, private document work. The choice orders the build. | Not in the plans; raised in conversation. | [Build order](architecture.md#build-order) |
 
 ## C. Design questions within one feature
@@ -118,9 +118,9 @@ These can be settled one plan at a time, after groups A and B.
 
 | | Question | Leaning | Where |
 | --- | --- | --- | --- |
-| C27 | **Answered on 2026-11-27: off until switched on in Tureen. Titles only unless a second switch is on.** Search provider: on by default? Titles only, or message text too? | None. | [Search provider](gnome-desktop-integration.md#6-search-provider) |
+| C27 | **Answered on 2026-11-27: off until switched on in Tureen. Titles only unless a second switch is on.** Search provider: on by default? Titles only, or message text too? | None. | [Search provider](gnome-desktop-integration.md#6-search-provider) **Noted on 2026-12-06:** results are the sessions the sidebar lists, only. |
 | C28 | **Answered, by C38 on 2026-11-27: nothing on the bus approves. A notification opens the window on the card.** Approve a paid call from a notification, or always open the window first? | None. | [Notifications](gnome-desktop-integration.md#1-notifications) |
-| C29 | **Answered on 2026-11-27: the "quick" role's model with a small picker, in a slim view of its own.** Quick ask: one default model, or a picker in the small window? Its own view, or the main window's chat borrowed? | None. | [Quick ask](gnome-desktop-integration.md#8-quick-ask) |
+| C29 | **Answered on 2026-11-27: the "quick" role's model with a small picker, in a slim view of its own.** Quick ask: one default model, or a picker in the small window? Its own view, or the main window's chat borrowed? | None. | [Quick ask](gnome-desktop-integration.md#8-quick-ask) **Changed on 2026-12-06:** no "quick" role; a setting, `quick_ask.model`, with the default model behind it. The picker and the slim view stand. |
 | C30 | **Answered on 2026-11-27, by A1: application actions only.** The engine is driven over the daemon's socket, so no D-Bus interface mirrors it, and the hand-off approver is not built. | Settled. | [D-Bus interface](gnome-desktop-integration.md#7-d-bus-interface) |
 
 ### The engine protocol

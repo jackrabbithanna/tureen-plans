@@ -13,6 +13,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 5](step-5.md) | Step 5's packages, each in detail, and what was decided for them on 2026-12-04 |
 | [Step 6](step-6.md) | Step 6's packages, each in detail, and what was decided for them on 2026-12-04 |
 | [Step 7](step-7.md) | Step 7's packages, each in detail, and what was decided for them on 2026-12-05 |
+| [Step 8](step-8.md) | Step 8's packages, each in detail, and what was decided for them on 2026-12-06 |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
 | [Lead prompt](lead-prompt.md) | The prompt for the session that runs a package with subagents |
@@ -355,31 +356,58 @@ Cut into packages on 2026-12-05. Each package's detail is on [the step's own pag
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-170](step-7.md#wp-170-measurements-and-the-start-up-check) | Measurements, and the start-up check. | Written down; the lead stops if the profile does not hold. | M |
-| [WP-171](step-7.md#wp-171-folders) | Folders: their store, a session's folders, the path check. | Each kind of path, in a temporary folder. | M |
-| [WP-172](step-7.md#wp-172-policy-for-paths-and-commands) | Policy for paths and commands: rules, the blocked and unasked lists. | A yes to one write does not cover another tool's. | L |
-| [WP-173](step-7.md#wp-173-reading-tools) | Reading tools: `ls`, `find`, `grep`, `read`. | Each limit; a secret-pattern file asks. | M |
-| [WP-174](step-7.md#wp-174-writing-tools) | Writing tools: `write`, `edit`; the old content kept. | Each rung of matching; revert of one and all. | L |
-| [WP-175](step-7.md#wp-175-the-command-runner) | The command runner, through the reaper. | The time limit, a cancel, the environment held to its list. | L |
-| [WP-176](step-7.md#wp-176-the-bubblewrap-profile) | The bubblewrap profile. | A command cannot leave its folder; one signal ends it whole. | L |
-| [WP-177](step-7.md#wp-177-the-shell-tool) | The `shell` tool. | Unasked when contained; asked by rule otherwise. | M |
+| [WP-170](step-7.md#wp-170-measurements-and-the-start-up-check) | Measurements, and the start-up check. | Written down; the lead stops if the profile does not hold. **Done on 2026-12-05** (`5cc7402`); the profile holds. | M |
+| [WP-171](step-7.md#wp-171-folders) | Folders: their store, a session's folders, the path check. | Each kind of path, in a temporary folder. **Done on 2026-12-05** (`4c983e8`). | M |
+| [WP-172](step-7.md#wp-172-policy-for-paths-and-commands) | Policy for paths and commands: rules, the blocked and unasked lists. | A yes to one write does not cover another tool's. **Done on 2026-12-05** (`a44f17d`). | L |
+| [WP-173](step-7.md#wp-173-reading-tools) | Reading tools: `ls`, `find`, `grep`, `read`. | Each limit; a secret-pattern file asks. **Done on 2026-12-05** (`5513a7d`). | M |
+| [WP-174](step-7.md#wp-174-writing-tools) | Writing tools: `write`, `edit`; the old content kept. | Each rung of matching; revert of one and all. **Done on 2026-12-05** (`7989af6`). | L |
+| [WP-175](step-7.md#wp-175-the-command-runner) | The command runner, through the reaper. | The time limit, a cancel, the environment held to its list. **Done on 2026-12-05** (`7f5ec06`). | L |
+| [WP-176](step-7.md#wp-176-the-bubblewrap-profile) | The bubblewrap profile. | A command cannot leave its folder; one signal ends it whole. **Done on 2026-12-05** (`d134ec5`). | L |
+| [WP-177](step-7.md#wp-177-the-shell-tool) | The `shell` tool. | Unasked when contained; asked by rule otherwise. **Done on 2026-12-05** (`338e6e9`). | M |
 | | **Stop and look** | | |
-| [WP-178](step-7.md#wp-178-the-git-tool-local-work) | The git tool, local work. | A hook does not run; a planted repository is refused. | L |
-| [WP-179](step-7.md#wp-179-git-fetch-and-push) | Git fetch and push. | A push asks every time; a forced one is refused. | M |
-| [WP-180](step-7.md#wp-180-the-new-agent) | The New Agent: the preset, its prompt, the `os` source kept to it. | Conductor, a chat and an MCP client have none of its tools. | M |
-| [WP-181](step-7.md#wp-181-the-edit-format-for-each-model) | The edit format for each model. | The same change in each form. | M |
-| [WP-182](step-7.md#wp-182-the-window-cards-and-the-timeline) | The window: the diff and command cards, output, revert. | Each card with each warning. | L |
-| [WP-183](step-7.md#wp-183-the-window-folders) | The window: the folder picker and the Folders page. | A folder granted; each setting changed. | L |
-| [WP-184](step-7.md#wp-184-the-command-line) | The command line: `--folder`, typed calls. | A run with `--folder`; refused with no terminal and no grant. | M |
+| [WP-178](step-7.md#wp-178-the-git-tool-local-work) | The git tool, local work. | A hook does not run; a planted repository is refused. **Done on 2026-12-05** (`fe09199`). | L |
+| [WP-179](step-7.md#wp-179-git-fetch-and-push) | Git fetch and push. | A push asks every time; a forced one is refused. **Done on 2026-12-06** (`0b77160`). | M |
+| [WP-180](step-7.md#wp-180-the-new-agent) | The New Agent: the preset, its prompt, the `os` source kept to it. | Conductor, a chat and an MCP client have none of its tools. **Done on 2026-12-05** (`6f45d76`). | M |
+| [WP-181](step-7.md#wp-181-the-edit-format-for-each-model) | The edit format for each model. | The same change in each form. **Done on 2026-12-05** (`a2f61da`). | M |
+| [WP-182](step-7.md#wp-182-the-window-cards-and-the-timeline) | The window: the diff and command cards, output, revert. | Each card with each warning. **Done on 2026-12-05** (`0ad7bb3`). | L |
+| [WP-183](step-7.md#wp-183-the-window-folders) | The window: the folder picker and the Folders page. | A folder granted; each setting changed. **Done on 2026-12-05** (`e18d814`). | L |
+| [WP-184](step-7.md#wp-184-the-command-line) | The command line: `--folder`, typed calls. | A run with `--folder`; refused with no terminal and no grant. **Done on 2026-12-06** (`1c32e32`). | M |
 | | **Stop and look** | | |
 | [WP-185](step-7.md#wp-185-the-flatpak-the-workspace) | The Flatpak: the workspace. | The arguments as data; a trial with the user's go-ahead. | L |
 | [WP-186](step-7.md#wp-186-the-flatpak-a-granted-folder) | The Flatpak: a granted folder. | The real path both ways. | M |
 | [WP-187](step-7.md#wp-187-the-flatpak-host-access) | The Flatpak: host access, through one guarded function. | The guard has one caller; a trial with the user's go-ahead. | L |
-| [WP-188](step-7.md#wp-188-a-stdio-mcp-server-contained) | A stdio MCP server, contained, by a switch. | It connects contained and is ended whole. | M |
+| [WP-188](step-7.md#wp-188-a-stdio-mcp-server-contained) | A stdio MCP server, contained, by a switch. | It connects contained and is ended whole. **Done on 2026-12-06** (`72294eb`). | M |
 | [WP-189](step-7.md#wp-189-documentation) | Documentation. | A test runs the page's first example. | S |
+| [WP-191](step-7.md#wp-191-secret-files-covered-in-the-sandbox) | Secret files covered in the sandbox (added 2026-12-05; built after WP-179). | A contained command cannot read a `.env`. **Done on 2026-12-06** (`9e28cbe`). | M |
+| [WP-192](step-7.md#wp-192-landlock-under-bwrap-with-the-network-on) | Landlock under bwrap with the network on (added 2026-12-05; built after WP-191). | A local listener and an abstract socket are not reached. **Done on 2026-12-06** (`376b537`). | M |
 | [WP-190](step-7.md#wp-190-closing-step-7) | Closing step 7: a real model, with the user's go-ahead. | The trial and the pages are written. | S |
 
 WP-172 to WP-175 need WP-171. WP-176 needs WP-170 and WP-175. WP-177 needs WP-172 and WP-176. WP-180 needs WP-174 and WP-177. WP-182 to WP-184 need WP-180. The Flatpak's packages come after the second stop. No package uses a real model before WP-190, and none works outside a folder it made.
+
+## Step 8: GNOME: search, Open with, quick ask
+
+Cut into packages on 2026-12-06. Each package's detail is on [the step's own page](step-8.md), with the [eight decisions](step-8.md#decided-on-2026-12-06) made for it and [the safety rules](step-8.md#the-packages) every package of it keeps. The cutting and the order are my proposal. It is the last step of the build order.
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-200](step-8.md#wp-200-measurements) | Measurements: the provider's start in both forms, a read beside a writer. | Written down; the provider's form is named. | M |
+| [WP-201](step-8.md#wp-201-the-read-only-reader) | The read-only reader: the version check, the switches, the query. | Off, a wrong version and a tool result all return nothing. | M |
+| [WP-202](step-8.md#wp-202-the-search-provider) | The search provider, its service file and its `.ini`. | Each method answers on a private bus; a result opens a session link. | L |
+| [WP-203](step-8.md#wp-203-the-search-switches) | The search switches, in Preferences. | The reader reads what Preferences wrote. | S |
+| [WP-204](step-8.md#wp-204-the-missing-actions) | The missing actions: New Agent. | The pinned lists hold five. | S |
+| | **Stop and look:** a list for the user to try | | |
+| [WP-205](step-8.md#wp-205-open-with-images) | Open with: images. | An image attaches to a new chat; nothing is sent. | M |
+| [WP-206](step-8.md#wp-206-open-with-documents) | Open with: documents. | Attach or import; Cancel does nothing. | M |
+| [WP-207](step-8.md#wp-207-rejoining-a-run-on-opening) | Rejoining a run on opening, in each kind of tab. | Each kind has its test. | M |
+| | **Stop and look:** a list for the user to try | | |
+| [WP-208](step-8.md#wp-208-the-quick-ask-session) | The quick ask session: shown nowhere, deleted on close. | In no list and no search; swept at the daemon's start. | M |
+| [WP-209](step-8.md#wp-209-the-quick-ask-view) | The quick ask view. | An answer streams; Escape leaves nothing; Continue leaves one chat. | L |
+| [WP-210](step-8.md#wp-210-the-quick-ask-command) | The quick ask command, `tureen quick-ask`. | The word reaches the action, with Tureen running and not. | S |
+| [WP-211](step-8.md#wp-211-the-global-shortcuts-portal-a-trial) | The Global Shortcuts portal: a trial, with the user's go-ahead. | The trial is written; built only if it worked. | M |
+| [WP-212](step-8.md#wp-212-documentation) | Documentation. | The page's names are held to the source. | S |
+| [WP-213](step-8.md#wp-213-closing-step-8) | Closing step 8. | The user's report and the pages are written. | S |
+
+WP-202 needs WP-200 and WP-201. WP-203 needs WP-201. WP-206 needs WP-205. WP-209 needs WP-208. WP-210 and WP-211 need WP-209. No package touches the desktop's session bus, the Shell or the user's keys: what only the real desktop can show is a list the user tries at each stop.
 
 ## Steps 2 to 8, in outline
 
@@ -393,7 +421,7 @@ Steps 2 and 3 are cut into packages, [above](#step-2-tools-policy-and-the-chats-
 | 5 | The MCP server | [MCP server](../mcp-server.md#phases) | Nothing **Decided on 2026-12-04:** all three of its phases; see [step 5's page](step-5.md). |
 | 6 | The MCP client | [MCP client](../mcp-client.md#phases) | Nothing **Decided on 2026-12-04:** its first three phases, and a server's questions; see [step 6's page](step-6.md). |
 | 7 | OS tools: files and shell | [OS agent](../os-agent-computer-tools-use.md#phases) | ~~C31, C33, and Landlock with the network on.~~ [Decided on 2026-11-28](../decisions/containment-and-flatpak.md#decided-on-2026-11-28-after-d15). Before it is built: a measurement of what hiding `/var/snap` breaks, of a real pnpm tree under merged binds, and of the git tool's second profile through `flatpak-spawn --host`. **Decided on 2026-12-05:** all three of its phases, native first; the first package measures what needs nothing installed, and the lead asks before each of the rest. See [step 7's page](step-7.md). |
-| 8 | The search provider, D-Bus actions, quick ask | [GNOME phases 2 and 3](../gnome-desktop-integration.md#phases) | Nothing |
+| 8 | The search provider, D-Bus actions, quick ask | [GNOME phases 2 and 3](../gnome-desktop-integration.md#phases) | Nothing **Corrected on 2026-12-06:** eight things were asked and decided; most of the D-Bus actions were already built in step 4. See [step 8's page](step-8.md). |
 
 ## Gates before a release
 
@@ -440,6 +468,10 @@ Eight questions on step 6 were asked and answered the same day: how much the ste
 
 Eight questions on step 7 were asked and answered: how much the step holds, whether a command in the sandbox is asked about, stopping an uncontained command, the three measurements, the git tool, a call typed by hand, a command's working folder, and stdio MCP servers. They are in [a table on step 7's page](step-7.md#decided-on-2026-12-05).
 
+## Decided on 2026-12-06
+
+Eight questions on step 8 were asked and answered: how much the step holds, what the search provider returns, how quick ask holds its exchange, quick ask's model, which process the provider is, quick ask's key, Open with, and the checks on a real desktop. They are in [a table on step 8's page](step-8.md#decided-on-2026-12-06).
+
 ## Still open in this plan
 
 1. The packages themselves, their order and their "done" tests have not been gone through one by one. Steps 2 to 8 are not yet cut into packages; that follows the review of [Tureen's own calls](../engine-protocol.md#tureens-own-calls), written on 2026-11-28. **On 2026-11-30 step 2 was cut** ([its page](step-2.md)); its packages have not been gone through one by one either, and what it leaves open is [listed there](step-2.md#left-open). Steps 3 to 8 are still outlines. **On 2026-12-01 step 3 was cut** ([its page](step-3.md)), with what it leaves open [listed there](step-3.md#left-open). Steps 4 to 8 are still outlines. **On 2026-12-02 step 4 was cut** ([its page](step-4.md)), with what it leaves open [listed there](step-4.md#left-open). Steps 5 to 8 are still outlines. **On 2026-12-04 step 5 was cut** ([its page](step-5.md)), with what it leaves open [listed there](step-5.md#left-open). Steps 6 to 8 are still outlines. **On 2026-12-05 step 5 was built and closed,** WP-130 to WP-143 on branch `agentic-architecture-step-5-mcp-server` (PR #36), CI green at `fd244d0`.
@@ -447,5 +479,7 @@ Eight questions on step 7 were asked and answered: how much the step holds, whet
    **On 2026-12-04 step 6 was cut** ([its page](step-6.md)), the same day as step 5. Steps 7 and 8 are still outlines.
 
    **On 2026-12-05 step 7 was cut** ([its page](step-7.md)). Step 8 is still an outline.
+
+   **On 2026-12-06 step 8 was cut** ([its page](step-8.md)). No step is an outline now; what follows step 8 is [the gates before a release](#gates-before-a-release).
 2. The wording of the README's statement on how the code was written. Decided on 2026-11-28: the lead drafts it after the user has read Flathub's policy, the user edits it, and it is committed as a small package of its own.
 3. The stop after WP-30, and the calls of WP-53 to WP-55 being written at the start of each package, are my choices and were not asked.

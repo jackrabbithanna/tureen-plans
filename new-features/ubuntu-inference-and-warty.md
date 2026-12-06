@@ -133,8 +133,8 @@ Every way in that a launcher might use is already in another plan. None needs Wa
 
 | If Warty… | Then Tureen is found through | Plan |
 | --- | --- | --- |
-| reads GNOME's search providers | Tureen's search provider: chats, collections, recipes | [Search provider](gnome-desktop-integration.md#6-search-provider) |
-| launches applications and their actions | Desktop-file actions: new chat, quick ask, a recipe | [Desktop actions](gnome-desktop-integration.md#2-desktop-actions-and-app-actions) |
+| reads GNOME's search providers | Tureen's search provider: chats, collections, recipes | [Search provider](gnome-desktop-integration.md#6-search-provider) **Decided on 2026-12-06:** chats only, the ones the sidebar lists; collections and recipes are left open ([step 8](development/step-8.md#decided-on-2026-12-06)). |
+| launches applications and their actions | Desktop-file actions: new chat, quick ask, a recipe | [Desktop actions](gnome-desktop-integration.md#2-desktop-actions-and-app-actions) **Noted on 2026-12-06:** the actions are New Chat, New Decision, New Image, New Conductor, with New Agent and Quick Ask **proposed** in step 8. A recipe is not one. |
 | calls tools over MCP | Tureen's MCP server: chat, decide, image, search a collection | [MCP server](mcp-server.md) |
 | runs commands | `tureen chat`, `tureen decide`, `tureen recipe` | [Command line](tureen-cli.md) |
 | talks D-Bus | Application actions, and the interface if one is built | [D-Bus interface](gnome-desktop-integration.md#7-d-bus-interface) |

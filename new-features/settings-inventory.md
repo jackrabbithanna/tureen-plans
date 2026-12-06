@@ -111,8 +111,8 @@ The shared policy. Each has a default for every profile.
 | --- | --- | --- | --- | --- |
 | Notify when an ordinary reply finishes and the window is unfocused (off) | Value | G | | [Notifications](gnome-desktop-integration.md#1-notifications) |
 | Search provider: message text too, or titles only (titles only, decided) | Value | G | | [Search provider](gnome-desktop-integration.md#6-search-provider) |
-| Search provider on or off | Not Tureen's: GNOME's own Settings, Search | | | [Search provider](gnome-desktop-integration.md#6-search-provider) |
-| Quick ask's model, if not the default model | Value | G | | [Open questions](gnome-desktop-integration.md#open-questions) |
+| Search provider on or off | Not Tureen's: GNOME's own Settings, Search | | | [Search provider](gnome-desktop-integration.md#6-search-provider) **Corrected on 2026-12-06:** Tureen has a switch of its own too, off to begin with, as C27 decided; **proposed** name `search.enabled` ([WP-203](development/step-8.md#wp-203-the-search-switches)). |
+| Quick ask's model, if not the default model | Value | G | | [Open questions](gnome-desktop-integration.md#open-questions) **Decided on 2026-12-06:** yes, `quick_ask.model`; empty means the default model. |
 | Whether a direct command saves its session | Value, if it becomes one; today's draft is an option, `--save` | G, C | | [Sessions](tureen-cli.md#sessions) |
 
 ### The window
@@ -192,7 +192,7 @@ The first draft had nine. All were decided on 2026-11-27, as the draft leaned.
 | I6 | Which settings a session may override. | **Only five groups:** limits, allowed models, role bindings, system prompts, approval. |
 | I7 | A record of who changed a policy value in `settings`. | **Yes:** a column for how it was last set. |
 | I8 | Is anything on the [not settings](#not-settings) list wanted as a setting? | **No.** The list stands. |
-| I9 | Settings the plans have not decided whether to have: an editable orchestrator prompt, the malware lookup, saving direct commands by default, a model picker in quick ask. | **Each is decided with its own plan,** not here. |
+| I9 | Settings the plans have not decided whether to have: an editable orchestrator prompt, the malware lookup, saving direct commands by default, a model picker in quick ask. | **Each is decided with its own plan,** not here. **Decided on 2026-12-06** for the last of them: quick ask has a small model picker, which writes `quick_ask.model`. |
 
 Still to do, none of it a question yet:
 

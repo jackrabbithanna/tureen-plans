@@ -197,6 +197,8 @@ The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The docu
 
 - **C20, interactive chat:** settled as built. There is no `-i`; `chat --continue ID` gives a follow-up (WP-87).
 - **C21, a bare question:** settled as built. A first word that is no command is status 2, and a question's message names `tureen chat` (WP-80).
+
+  **Proposed on 2026-12-06, for step 8:** one word is not a command and goes to the window, as a link does: `tureen quick-ask`, which opens quick ask and takes no arguments ([WP-210](development/step-8.md#wp-210-the-quick-ask-command)).
 - **C22, saving by default:** settled as built. A command's session is kept in the activity record unless `--no-log` or `activity.record_commands` says otherwise, and `--save` keeps it in the history (WP-88).
 - **C23, calls from outside the window in the history:** settled as built for commands. The sidebar, its suggestions and the window's search show origin `window` only; `history list --activity` lists the rest; the sweep removes them after `activity.keep_days`. The window's own activity list is step 4.
 - **C24, short host names:** settled as built. `--host` takes a host's id, name (case aside) or short name, in that order, and `hosts list` shows the short name (WP-85).

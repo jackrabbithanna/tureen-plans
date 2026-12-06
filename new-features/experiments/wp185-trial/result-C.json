@@ -1,0 +1,58 @@
+{
+ "fact": {
+  "pid1": [
+   0,
+   "bwrap",
+   "bwrap --args 71 -- python3 /tmp/claude-1000/s/011687275900/scratchpad/wp185-trial/innerC.p"
+  ],
+  "self": 2,
+  "work_seen": true,
+  "flatpak_id": "io.github.jackrabbithanna.Tureen"
+ },
+ "B.version": 7,
+ "B4.exited": {
+  "SpawnStarted": [
+   2420571,
+   7
+  ],
+  "SpawnExited": [
+   2420571,
+   0
+  ],
+  "left": [
+   7,
+   9
+  ],
+  "relpid_alive": true
+ },
+ "B4.signal_after_exit": {
+  "answered": "GDBus.Error:org.freedesktop.DBus.Error.UnixProcessIdUnknown: No such pid",
+  "left": [
+   7,
+   9
+  ]
+ },
+ "B4.kill_relpid": {
+  "left": [],
+  "eof": "done\n",
+  "eof2": ""
+ },
+ "B5.signal_group": {
+  "before": 5,
+  "left": [],
+  "gone_in_s": 0.004,
+  "host_pid": 2420596,
+  "SpawnExited": [
+   2420596,
+   9
+  ],
+  "relpid_gone": true
+ },
+ "end.left_here": {},
+ "end.bwraps": [
+  [
+   1,
+   0
+  ]
+ ]
+}

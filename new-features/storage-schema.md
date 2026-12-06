@@ -260,6 +260,8 @@ CREATE VIRTUAL TABLE message_search USING fts5(session_id UNINDEXED, message_uid
 
 As today, with `chat_id` renamed. Only current messages are indexed. The search provider reads titles only unless `search.message_text` is on, and then only what the user and the model wrote: it joins to `messages` and leaves out tool results (decided on 2026-11-27). The engine keeps them in step in the same transaction that changes `messages` or a title.
 
+**Proposed on 2026-12-06, for [step 8](development/step-8.md#wp-208-the-quick-ask-session):** a fourth session origin, `quick`, for quick ask's exchange. No list or search shows it; it is deleted when quick ask closes and swept when the daemon starts; Continue changes it to `window`. The search provider's reader holds the schema's version as one number and returns nothing at any other.
+
 **Found on 2026-11-28 (WP-14).** Search entries are removed by `message_uid` or `session_id`, not by rowid: `messages` and `sessions` have text keys, so VACUUM may renumber their rowids. Those FTS columns are unindexed, so each removal reads the table; it happens on replace, rename, delete and rebuild, not on an ordinary turn. `messages` has no index on `session_id`, so the cascade from deleting a session scans it. Both are left for the upgrade's schema version (WP-40) to settle: an integer key on `messages` used as the FTS rowid, and the index. Tool results are kept out of `message_search` itself, which is stricter than the page's "joins to `messages`".
 
 ### Drafts
@@ -338,8 +340,8 @@ The keys, from the inventory. Names and defaults are proposed; a default the pla
 | `mcp_server.http` | Switch | off (plans) | | |
 | `mcp_server.http_port` | Number | 7750 (decided on 2026-11-27) | | |
 | `notify.reply_finished` | Switch | off (plans) | | |
-| `search.message_text` | Switch | off: titles only (decided on 2026-11-27) | | |
-| `quick_ask.model` | Host and model, or null for the default | null | | |
+| `search.message_text` | Switch | off: titles only (decided on 2026-11-27) | | **Proposed on 2026-12-06:** beside it `search.enabled`, a switch, off ([step 8](development/step-8.md#wp-203-the-search-switches)). |
+| `quick_ask.model` | Host and model, or null for the default | null | | **Decided on 2026-12-06:** kept as written; there is no "quick" role. |
 
 **Proposed on 2026-12-02,** for step 4: `notify.approval` and `notify.run_finished` (switches, on) beside `notify.reply_finished`; `agent.system_prompt` is the editable part of the loop's prompt and `conductor.system_prompt` is not built, the preset's prompt being recorded with the session; `approval.remember` is removed. `limits.max_turns` gets its reader in WP-100 and its row in WP-105.
 
@@ -474,6 +476,8 @@ CREATE TABLE agent_folder_binds(
 - The plans say "a trust level per folder; the strictest folder named in the command applies" and do not name the levels. The three here were proposed on this page and accepted on 2026-11-27: `read_only` (nothing is written there), `ask` (writes ask once per run, as the plans' default), `trusted` (writes run unasked). No level lets a command run unasked; that is what `approval_rules` is for.
 
 **Changed on 2026-12-05, for [step 7](development/step-7.md#decided-on-2026-12-05).** "No level lets a command run unasked" holds only for a command that is not contained: inside the sandbox nothing is asked. A trust level governs the file tools' writes. **Proposed** there: a table `file_changes` for the content kept before each write ([WP-174](development/step-7.md#wp-174-writing-tools)); a column on `mcp_servers` for "run contained" ([WP-188](development/step-7.md#wp-188-a-stdio-mcp-server-contained)); a rule's "for this run" and `once_per_run` compared by source, path and command ([WP-172](development/step-7.md#wp-172-policy-for-paths-and-commands)).
+
+**As built on 2026-12-05 (step 7).** Version 26 ([WP-174](development/step-7.md#wp-174-writing-tools)): the table `file_changes(id, run_id, tool_call_id, path, before_artifact, before_mode, after_sha256, changed_at, reverted_at)`, a run store's table, for the content kept before each `write` and `edit`. Version 27 ([WP-178](development/step-7.md#wp-178-the-git-tool-local-work)): two columns on `agent_folders`, `repositories TEXT` (a JSON list of every `.git` entry and bare repository the folder held when it was granted or last looked at from a window; NULL when none was recorded) and `git_held TEXT NOT NULL DEFAULT '[]'` (what the check after a command found, which holds the git tool until a window looks again). A folder's secret environment values are in the keyring, the row holding `{"secret": true}` ([WP-175](development/step-7.md#wp-175-the-command-runner)).
 - `agent_folder_binds` is the folders bound back into the sandbox read-only when this is the working folder: `~/.cargo`, `~/.nvm`. Tureen suggests them and the user confirms once (decided on 2026-11-27, C32).
 - `network` is whether contained commands in this folder have the network: off unless the user turns it on (decided the same day; the switch waits on a measurement). `environment` is a JSON object of the variables the user lets through to commands here, beyond the short fixed list: name and value, typed in the folder's settings, with a secret value held in the keyring and marked `{"secret": true}` as an MCP server's are (decided on 2026-11-27, C35). `network` is still a **proposed** column. `hosts.short_name` (decided the same day, C24) is the name typed after `--host`: made from the host's name, unique, editable in the window; the upgrade fills it in.
 - `path` is as the daemon sees it. In the Flatpak that is a document-portal path, which is not the path a native install would store. The two keep separate databases, so they never meet.
@@ -700,3 +704,9 @@ The first draft had ten. They were gone through on 2026-11-27, with two more tha
 - [D13](experiments/d13/results.md): replay measured.
 - [D16](experiments/d16/results.md): the socket and drawing measured.
 - [Conductor: Storage](conductor.md#storage): the tables as first designed, now superseded in part.
+
+**As built on 2026-12-06 (WP-179).** `agent_folders.repositories` holds `{"paths": [...], "remotes": {"<.git path>": {keys, shown, config}}}`, the keys as hashes; the older list is still read, as having no record of remotes. The version is still 27.
+
+**As built on 2026-12-06 (WP-191): version 28.** `agent_folders.show_secrets INTEGER NOT NULL DEFAULT 0`: whether contained commands in the folder may read files that match the patterns of files that hold secrets.
+
+**As built on 2026-12-06 (WP-188): version 29.** `mcp_servers.contained INTEGER NOT NULL DEFAULT 0` and `mcp_servers.contained_folders` (JSON, `[{path, write}]`): whether a stdio server runs in a sandbox, and the further folders it is shown there.
