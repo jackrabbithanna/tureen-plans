@@ -710,3 +710,5 @@ The first draft had ten. They were gone through on 2026-11-27, with two more tha
 **As built on 2026-12-06 (WP-191): version 28.** `agent_folders.show_secrets INTEGER NOT NULL DEFAULT 0`: whether contained commands in the folder may read files that match the patterns of files that hold secrets.
 
 **As built on 2026-12-06 (WP-188): version 29.** `mcp_servers.contained INTEGER NOT NULL DEFAULT 0` and `mcp_servers.contained_folders` (JSON, `[{path, write}]`): whether a stdio server runs in a sandbox, and the further folders it is shown there.
+
+**As built on 2026-12-06 (WP-186): version 30.** `agent_folders.seen TEXT`: the path Tureen opens a folder at where it differs from its real one (the Flatpak's document portal); NULL natively.

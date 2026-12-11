@@ -1661,3 +1661,9 @@ A prompt runs as an agent's run: `STEP_STARTED "turn 1"`, the model's text and c
 **As built on 2026-12-06 (WP-192).** `folders/list`'s `containment` gained `network` (`{scoped, ports, why}`): the Landlock rules a contained command with the network on runs under.
 
 **As built on 2026-12-06 (WP-188).** A server's record gained `contained`, `containedFolders` (`[{path, write}]`) and `suggestedFolders`; `servers/add`, `servers/update` and the test of a server take the first two for a server over stdio. `servers/list` gained `sandbox` (`{available, why}`).
+
+**As built on 2026-12-06 (WP-185).** In the Flatpak `folders/list` gained `workspace` and `containment.kind`. Two calls of a window: `workspace/files` and `workspace/export`.
+
+**As built on 2026-12-06 (WP-186).** In the Flatpak a folder's record gained `seen`, `place` (`workspace`, `dialog`, `permission`) and `placeSentence`; `path` is always the real one.
+
+**As built on 2026-12-06 (WP-187).** `containment.kind` gained `host`: commands in this computer's bubblewrap, started through the Flatpak's host-command service.

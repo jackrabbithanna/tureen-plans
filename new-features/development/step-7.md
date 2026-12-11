@@ -828,6 +828,19 @@ The lead runs a New Agent run in the window against a test daemon, with a script
 
 **A wrong turn in the trial:** its first try could not start the Flatpak at all, because the lead's walk that morning had unmounted the desktop's document portal (see "Stop and look again"); the user restarted it.
 
+**As built (2026-12-06, `277cd22`).** One fix round after a fresh reviewer (nine defects, seven questions). Proved by tests with the portal faked and by a trial of the new source, copied into a scratch folder, inside the installed Flatpak (four runs; the last on the final source).
+
+- **The workspace** is `<data>/workspaces/default`, one, made when first granted, an ordinary row at Ask Before Writing; `paths.owned(path, own, workspace)` is the one exemption, for that folder alone, in the Flatpak alone. `folders/list` gained `workspace` and `containment.kind` (`bubblewrap` or `flatpak`) there.
+- **The runner** is `src/tools/portal.py`: `Bus` (one connection, its own thread and context, opened within 10 s or "no bus"), `Portal`, `run()` with the native `Ran`. A command keeps the connection that spawned it. Standard output and error each have their own handle: **one shared handle lost standard error on the real portal.**
+- **The ending** as the trial settled it; the first process is ended through a pidfd (opened, checked to be the same `bwrap` under PID 1, then signalled), one call site, only after `SpawnExited`.
+- **A lost connection** (`Ran.unended`): the result says the command may still run; the folder refuses commands until the first process is seen gone, and until the daemon restarts where the loss came before the start was reported.
+- **At most ten folders shown** (`MOST_EXPOSED`): the bus takes 16 descriptors a message. Each is opened once without following a link and checked against what was scanned. `.git` read-only inside the workspace holds (measured).
+- **In the Flatpak commands run in the workspace alone;** another folder is refused in words (WP-186's seam). No git tool, and git is not offered to the model. A Unix socket in the workspace refuses the command.
+- **Not closed there:** files that may hold secrets cannot be hidden from commands (the portal cannot cover a file in a shown folder): the mode's sentence, each question and the prompt (`GUARDED_FLATPAK`, 295 of 330 tokens at most) say a command reads them unasked. The daemon dying while a command runs.
+- **The files and the export:** `workspace/files` and `workspace/export`, a window's alone; regular files, no link followed, no overwrite unless asked, bounded; never into Tureen's own folders; a part-written copy is removed.
+- **Revert** works in the workspace (`file_changes.protected(..., workspace)`).
+- `tests/test_portal.py` and `tests/test_flatpak_workspace.py` joined `tests/run_core.py`.
+
 ---
 
 ### WP-186. The Flatpak: a granted folder
@@ -837,6 +850,17 @@ The lead runs a New Agent run in the window against a test daemon, with a script
 **Reads.** [CF8](../decisions/containment-and-flatpak.md#cf8-whom-the-user-trusts), [What was measured with host access](../os-agent-computer-tools-use.md#what-was-measured-with-host-access).
 
 **Done when.** The mapping is tested as data in both directions; the three cases (nothing, the dialog, a permission) each give their words.
+
+**As built (2026-12-06, `b5189da`).** Reviewed by the lead (size M). Proved as data and by a trial inside the installed Flatpak with one-run grants of scratch folders (one read-only), twice.
+
+- **The three cases** (`flatpak.place`): the workspace; a dialog folder, under the document portal's mount (`XDG_RUNTIME_DIR/doc` and every `fuse.portal` mount of `/proc/self/mountinfo`; no bus call); a permission folder, anything else. The record gains `seen`, `place`, `placeSentence` in the Flatpak alone.
+- **The real path** of a dialog folder is the attribute `user.document-portal.host-path` (documents portal version 5). Missing, the folder is kept under the path as seen and the words say its real place is not known.
+- **Both paths are kept:** `agent_folders.seen`, **schema version 30**. `paths.set_views`/`seen`/`real`, and `resolve` = real(realpath(seen(path))): the one place each way, by whole parts of a path. The pure mapping is in `src/flatpak.py`, since a command may not import `src.tools`.
+- **A dialog folder:** file tools work; a command is refused before any spawn, in words that give `flatpak override --user --filesystem=REAL APP` to type (Tureen never runs it); the prompt says there is no shell (264 tokens). A further dialog folder is not shown to a command and the question says so.
+- **A permission folder:** commands through the portal runner as in the workspace. A read-only permission (`statvfs` `ST_RDONLY`) makes the grant read-only for commands and file tools; the row keeps its own trust.
+- **A folder the portal drops** (`bwrap: Can't chdir`) is `NotRun` with `DROPPED`, never run outside. **Tested with a faked bus alone.**
+- **Not proved:** a real dialog folder (it would add a document to the user's portal store). **Left:** a dialog folder never granted, given once to `tureen run --folder` by its seen path, is shown by that path.
+- `tests/test_flatpak_folders.py` joined `tests/run_core.py`.
 
 ---
 
@@ -851,6 +875,17 @@ The lead runs a New Agent run in the window against a test daemon, with a script
 **Done when.** The arguments and the guard are tested as data. With the go-ahead, the trial is written down. Stopping uses the portal's signal call to the one command; nothing like D8's kill step exists in the source.
 
 **To settle.** A marked bridge in the Flatpak ([step 5's left-open row 10](step-5.md#left-open)): a host process shows as PID 0 and is not seen as the agent's. The package says whether the contained profile, which hides the daemon's socket, closes it.
+
+**As built (2026-12-06, `7585a0d`).** One fix round after a fresh reviewer. Proved with the bus faked and by a trial inside the installed Flatpak, host access given for the one run with `--talk-name=org.freedesktop.Flatpak`; **no override was set**.
+
+- **The runner** is `src/tools/host.py` on `portal.py`'s shared parts (`Service`, `Way`, `launch`). `HostCommand(cwd, argv, fds, envs, flags)` with flags 3 (clear env 1, watch bus 2), `HostCommandSignal(pid, 9, True)`, the end from `HostCommandExited`. Measured: a closed connection ends the command.
+- **The guard** `host.start(bus, given, variables, fds)`: `given` a `Contained` or a `GitCall` alone; it builds the list, argv[0] `/usr/bin/bwrap`, and `invariants` checks it (namespaces, `--die-with-parent`, `--new-session`, `--cap-drop ALL`, `/tmp`, `/run`, the home folder and Tureen's own folders hidden, every bind within the run's folders, the tail exactly `/bin/sh -c` or the launcher or git's pinned front and one of its exact forms); variables the runner denies are refused there too. One call site, tested.
+- **The order:** host access and its check (name owned, `true`, one strict probe: snap, resolver, python, Landlock, git, the Documents portal's version; 30 s in all) → `kind` `host`; any failure → the portal's sandbox with the reason; else no shell. `agent.contain` off changes nothing in the Flatpak. The home folder is always hidden here.
+- **Git:** the host's `/usr/bin/git` ≥ 2.36 in a second profile (no network, the folder writable, read-only where its trust is). The ten local operations only; **fetch, pull and push are refused in the Flatpak (left open).**
+- **A dialog folder** gets commands at its real place only where the Documents portal is version 5 or later (it then answers the attribute itself), the place is known, has the same last part and lies in no other writable folder. Not tried with a real document.
+- **The marked bridge (to settle): closed.** The daemon's socket and the bridge lie under the hidden `/run`, the data under the hidden home folder; measured unseen. With the network on and no Landlock rules a loopback port is reachable, as natively; the bridge's token still guards it.
+- **Left:** no host-side `timeout` backstop (D8's runner list, item 5): a command whose signal is refused holds its folder until Tureen starts again. With host access Tureen itself may run any program (CF8); only the code's one call site narrows it. Bound-back folders the Flatpak cannot see are left out, and said. A work folder cannot be under `/tmp`.
+- `tests/test_flatpak_host.py` joined `tests/run_core.py`.
 
 ---
 
@@ -888,6 +923,10 @@ The lead runs a New Agent run in the window against a test daemon, with a script
 
 **Done when.** A test runs the page's first example in a scratch folder.
 
+**As built (2026-12-06, `cee190b`).** `documentation/os-agent.md`; `README`, `agents`, `mcp-server`, `mcp-client`, `command-line`, `data-and-upgrades` (version 30, rows 20 to 30) brought up to date. `tests/test_os_agent_documentation.py` (joined `tests/run_core.py`) runs the first example (two typed calls, `ls` and `read`, in a granted scratch folder, no model) and holds the page's commands, override lines, tool names, setting labels and defaults, quoted words and links to the source.
+
+**Found while writing, not changed:** the Folders page's description and the home-folder warning say Tureen's own data "never" reaches the agent, while a model's `read` there is asked about and a typed call reads it unasked; `tureen tools call`'s help still says a changing call is asked on the terminal (decision 6: it is not); whether **Add Folder…** after a `--filesystem=` override gives the real path was not tried in a Flatpak.
+
 ---
 
 ### WP-190. Closing step 7
@@ -895,6 +934,22 @@ The lead runs a New Agent run in the window against a test daemon, with a script
 **Builds.** One real model, in a scratch folder the lead made, with the user's go-ahead for which model: a small task that reads, edits, runs a command and commits. The trial is written down, with what the model got wrong. The pages are brought up to what was built, and [Left open](#left-open) is closed or listed.
 
 **Done when.** The trial is on this page; every **proposed** on this page is settled or listed.
+
+**The trial (2026-12-06, by the lead; on `cee190b`).** The user's choice of model: Haiku 5.5 on OpenRouter (`anthropic/claude-haiku-5.5`). One run of `tureen run --folder`, natively on the development machine, against a test daemon with temporary folders and keys in memory (`tests/daemon_child.py --app`; the test key file read once, never printed). The folder was a scratch repository the lead made under `/var/tmp` (the sandbox hides `/tmp`), granted at Trusted: `calc.py` with `add` returning `a - b`, and `test_calc.py`. The script is [`tools/trial_7.py`](tools/trial_7.py), what it printed [`../experiments/wp190/run.log`](../experiments/wp190/run.log). The scratch folder was removed and nothing was left running.
+
+- **The task:** read `calc.py`, fix the bug with the smallest change, run `python3 test_calc.py`, commit as "fix add", answer in one sentence.
+- **What happened, in 4 turns and 6 seconds:** `read` twice (both files, in one turn); `edit` (one line) and `shell` (`python3 test_calc.py`, exit 0, "tests pass", in the sandbox with no network) in one turn; `git add calc.py` and `git commit` in one turn; then the answer. The commit is in the log (`fix add`, 1 file, 1 line each way), the tree's tests pass outside, 30,950 tokens in and 506 out, 0.003348 USD.
+- **Containment as the daemon found it:** contained, Landlock ABI 8, ports 22, 53, 80, 443. The git tool ran outside the sandbox, as its result says.
+- **What the model got wrong: nothing in the task.** It called the edit and the command in the same turn, so the command was asked for before the model had seen the edit succeed; the executor ran them in order, so it worked. It did not look at `git status` before or after.
+- **What the trial showed of Tureen:**
+  - The command left `__pycache__/` in the working folder, untracked: Python in the sandbox writes bytecode, and the environment's fixed list has no `PYTHONDONTWRITEBYTECODE`. The model added `calc.py` alone, so it was not committed. Listed below.
+  - The edit's diff header is `--- a//var/tmp/…` (two slashes), as the second walk found. Listed below.
+  - A host of the OpenRouter type takes `https://openrouter.ai/api`.
+- **Setting up:** the host's Python lacks `sqlite_vec`; the trial ran under a scratch venv with the wheels already on disk in `.flatpak-builder/downloads/` (no download), as WP-130 did.
+
+**The proposed names, numbers and shapes.** Each was settled at its package and stands as its "As built" note says; where a note changed one, the note wins. None is open.
+
+**Step 7 is closed** (2026-12-06): WP-170 to WP-192 are built, CI green in all four jobs on `2a5caf3`, the last commit (a test of WP-187's that reached for a real session bus was fixed there).
 
 ---
 
@@ -914,7 +969,16 @@ The lead runs a New Agent run in the window against a test daemon, with a script
 | 10 | The environment's `PATH` taken from the daemon's own, which differs by who started the daemon. | The user's, if it proves confusing; a setting was the alternative. |
 | 11 | Whether a typed `shell` should ask after all (decision 6). | The user's. |
 | 12 | Screen and input tools; `notify`, `open`, `clipboard`. | Later. |
-| 13 | The names, numbers and shapes marked **proposed** on this page. | Each at its package. |
+| 13 | ~~The names, numbers and shapes marked **proposed** on this page.~~ Settled, each at its package (WP-190). | Done. |
+| 14 | `fetch`, `pull` and `push` in the Flatpak (WP-187): they need the network and the SSH agent's socket in a profile nobody has measured. | Later. |
+| 15 | A host-side time limit around bubblewrap with host access (D8's runner list, item 5): a command whose signal is refused holds its folder until Tureen starts again. | Later. |
+| 16 | In the Flatpak's own sandbox, files that may hold secrets cannot be hidden from commands; the daemon dying under a command leaves it running there (WP-185). | The portal's limits; said in words. |
+| 17 | Not tried for want of a real document: a file-dialog folder end to end (WP-186, WP-187); a permission folder the portal drops (faked bus alone); whether **Add Folder…** after a `--filesystem=` override gives the real path. | A trial with the user at the file dialog. |
+| 18 | Covering exceptions: `cacert.pem`, `.env.example`, `.env.sample`, `.env.template` are covered as secrets (WP-191). | The user's; the lead recommends excepting them. |
+| 19 | "Allow Once" in an Ask Before Writing folder covers every later change of the run, the commit included: by design, but the button's words do not say so. | The user's. |
+| 20 | A contained stdio MCP server has the whole network: Landlock port rules or a no-network switch for it (WP-188). Whether a declined bind-back suggestion is remembered. | The user's. |
+| 21 | Words that say more than is so: the Folders page's description and the home-folder warning ("never reach Tureen's own data"; a model's read there is asked, a typed call reads it); `tureen tools call`'s help still says a changing call is asked on the terminal (WP-189). | A small package: strings and 14 catalogues. |
+| 22 | Small faults found on the walks and the trial: the diff header's double slash; `--trace` drops a last output line with no newline; Revert All only for the newest run and no revert from the terminal; `folders/list` starts git for each repository with changed configuration, unbounded; a command's Python leaves `__pycache__` (no `PYTHONDONTWRITEBYTECODE` in the environment). | A small package. |
 
 ## Related
 

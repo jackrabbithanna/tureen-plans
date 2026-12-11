@@ -373,14 +373,14 @@ Cut into packages on 2026-12-05. Each package's detail is on [the step's own pag
 | [WP-183](step-7.md#wp-183-the-window-folders) | The window: the folder picker and the Folders page. | A folder granted; each setting changed. **Done on 2026-12-05** (`e18d814`). | L |
 | [WP-184](step-7.md#wp-184-the-command-line) | The command line: `--folder`, typed calls. | A run with `--folder`; refused with no terminal and no grant. **Done on 2026-12-06** (`1c32e32`). | M |
 | | **Stop and look** | | |
-| [WP-185](step-7.md#wp-185-the-flatpak-the-workspace) | The Flatpak: the workspace. | The arguments as data; a trial with the user's go-ahead. | L |
-| [WP-186](step-7.md#wp-186-the-flatpak-a-granted-folder) | The Flatpak: a granted folder. | The real path both ways. | M |
-| [WP-187](step-7.md#wp-187-the-flatpak-host-access) | The Flatpak: host access, through one guarded function. | The guard has one caller; a trial with the user's go-ahead. | L |
+| [WP-185](step-7.md#wp-185-the-flatpak-the-workspace) | The Flatpak: the workspace. | The arguments as data; a trial with the user's go-ahead. **Done on 2026-12-06** (`277cd22`). | L |
+| [WP-186](step-7.md#wp-186-the-flatpak-a-granted-folder) | The Flatpak: a granted folder. | The real path both ways. **Done on 2026-12-06** (`b5189da`). | M |
+| [WP-187](step-7.md#wp-187-the-flatpak-host-access) | The Flatpak: host access, through one guarded function. | The guard has one caller; a trial with the user's go-ahead. **Done on 2026-12-06** (`7585a0d`). | L |
 | [WP-188](step-7.md#wp-188-a-stdio-mcp-server-contained) | A stdio MCP server, contained, by a switch. | It connects contained and is ended whole. **Done on 2026-12-06** (`72294eb`). | M |
-| [WP-189](step-7.md#wp-189-documentation) | Documentation. | A test runs the page's first example. | S |
+| [WP-189](step-7.md#wp-189-documentation) | Documentation. | A test runs the page's first example. **Done on 2026-12-06** (`cee190b`). | S |
 | [WP-191](step-7.md#wp-191-secret-files-covered-in-the-sandbox) | Secret files covered in the sandbox (added 2026-12-05; built after WP-179). | A contained command cannot read a `.env`. **Done on 2026-12-06** (`9e28cbe`). | M |
 | [WP-192](step-7.md#wp-192-landlock-under-bwrap-with-the-network-on) | Landlock under bwrap with the network on (added 2026-12-05; built after WP-191). | A local listener and an abstract socket are not reached. **Done on 2026-12-06** (`376b537`). | M |
-| [WP-190](step-7.md#wp-190-closing-step-7) | Closing step 7: a real model, with the user's go-ahead. | The trial and the pages are written. | S |
+| [WP-190](step-7.md#wp-190-closing-step-7) | Closing step 7: a real model, with the user's go-ahead. | The trial and the pages are written. **Done on 2026-12-06** (no commit: the trial is on the step's page; the last source commit is `cee190b`). | S |
 
 WP-172 to WP-175 need WP-171. WP-176 needs WP-170 and WP-175. WP-177 needs WP-172 and WP-176. WP-180 needs WP-174 and WP-177. WP-182 to WP-184 need WP-180. The Flatpak's packages come after the second stop. No package uses a real model before WP-190, and none works outside a folder it made.
 
@@ -478,7 +478,7 @@ Eight questions on step 8 were asked and answered: how much the step holds, what
 
    **On 2026-12-04 step 6 was cut** ([its page](step-6.md)), the same day as step 5. Steps 7 and 8 are still outlines.
 
-   **On 2026-12-05 step 7 was cut** ([its page](step-7.md)). Step 8 is still an outline.
+   **On 2026-12-05 step 7 was cut** ([its page](step-7.md)). Step 8 is still an outline. **On 2026-12-06 step 7 was closed:** WP-170 to WP-192 built, the trial with one real model on its page, what is left in its [Left open](step-7.md#left-open).
 
    **On 2026-12-06 step 8 was cut** ([its page](step-8.md)). No step is an outline now; what follows step 8 is [the gates before a release](#gates-before-a-release).
 2. The wording of the README's statement on how the code was written. Decided on 2026-11-28: the lead drafts it after the user has read Flathub's policy, the user edits it, and it is committed as a small package of its own.

@@ -1,0 +1,108 @@
+git init:     
+248754b start
+test_trial (__main__.Trial.test_trial) ... == containment: {"mode": "contained", "cause": null, "sentence": "Commands run in a sandbox: they can change only the run\u2019s folders, they see neither your home folder nor Tureen\u2019s own data, and the network is off unless a folder turns it on.", "landlock": 8, "network": {"scoped": true, "ports": [22, 53, 80, 443], "why": null}}
+== granted: {"path": "/var/tmp/tureen-wp190-mNIM9K/work", "trust": "trusted", "network": false, "repositories": ["/var/tmp/tureen-wp190-mNIM9K/work/.git"]}
+
+$ tureen run … [status 0] in 6.0 s
+--- standard error (trace)
+tureen: run 871119de-db8c-4601-887b-32c12dd9679a
+tureen: Turn 1
+tureen: Calls read with {"path": "calc.py"}
+tureen: Calls read with {"path": "test_calc.py"}
+tureen: read answered: /var/tmp/tureen-wp190-mNIM9K/work/calc.py (66 bytes) — all 6 lines:
+  
+  def add(a, b):
+      return a - b
+  
+  
+  def double(a):
+      return a * 2
+tureen: Turn 1: Read File: done
+tureen: read answered: /var/tmp/tureen-wp190-mNIM9K/work/test_calc.py (105 bytes) — all 5 lines:
+  
+  from calc import add, double
+  
+  assert add(2, 3) == 5, add(2, 3)
+  assert double(4) == 8
+  print("tests pass")
+tureen: Turn 1: Read File: done
+tureen: Turn 2
+tureen: Calls edit with {"path": "calc.py", "old_text": "    return a - b", "new_text": "    return a + b"}
+tureen: Calls shell with {"command": "python3 test_calc.py"}
+tureen: edit answered: Edited /var/tmp/tureen-wp190-mNIM9K/work/calc.py: 1 line added, 1 removed.
+  
+  --- a//var/tmp/tureen-wp190-mNIM9K/work/calc.py
+  +++ b//var/tmp/tureen-wp190-mNIM9K/work/calc.py
+  @@ -1,5 +1,5 @@
+   def add(a, b):
+  -    return a - b
+  +    return a + b
+   
+   
+   def double(a):
+tureen: Turn 2: Edit File: done · /var/tmp/tureen-wp190-mNIM9K/work/calc.py: 1 line added, 1 line removed
+tureen: shell answered: Exit code 0. It ran in a sandbox with no network, in /var/tmp/tureen-wp190-mNIM9K/work, for 0.1 seconds.
+  Its output:
+  tests pass
+tureen: Turn 2: Run Command: done · python3 test_calc.py · Exit code 0
+tureen: Turn 3
+tureen: Calls git with {"operation": "add", "paths": ["calc.py"]}
+tureen: Calls git with {"operation": "commit", "message": "fix add"}
+tureen: git answered: git add: Exit code 0. It ran on this computer, outside the sandbox, as Tureen's git tool, in /var/tmp/tureen-wp190-mNIM9K/work, for 0.1 seconds.
+  It printed nothing.
+tureen: Turn 3: Git: done · Operation: git add · Exit code 0
+tureen: git answered: git commit: Exit code 0. It ran on this computer, outside the sandbox, as Tureen's git tool, in /var/tmp/tureen-wp190-mNIM9K/work, for 0.1 seconds.
+  Its output:
+  [main a2d02ea] fix add
+   1 file changed, 1 insertion(+), 1 deletion(-)
+tureen: Turn 3: Git: done · Operation: git commit · Exit code 0
+tureen: Turn 4
+tureen: Tokens: 30950 in, 506 out
+tureen: Cost: 0.003348 USD
+
+--- standard output (answer)
+I changed `add` in calc.py from `a - b` to `a + b`, `python3 test_calc.py` now prints "tests pass", and the fix is committed as "fix add".
+
+
+== after: calc.py
+def add(a, b):
+    return a + b
+
+
+def double(a):
+    return a * 2
+
+== git log: a2d02ea fix add
+248754b start
+== git status: ?? __pycache__/
+== git show --stat: Trial <trial@example.invalid> fix add
+
+ calc.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+== test_calc.py outside: 0 tests pass
+== work folder: ['.git', '__pycache__', 'calc.py', 'test_calc.py']
+
+$ tureen history list [status 0]
+d3fb72be-4e75-4b20-98d5-14b17abaf005	2026-12-06 14:22	agent	In the working folder, test_ca...
+
+ERROR
+
+======================================================================
+ERROR: test_trial (__main__.Trial.test_trial)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/claude-1000/s/011687275900/scratchpad/wp190/trial.py", line 85, in test_trial
+    changes = client.connection.call('changes/list', {}, c.WAIT) if hasattr(client, 'connection') else {}
+              ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/jackrabbithanna/Projects/tureen/src/engine/connection.py", line 297, in call
+    raise waiting.error
+src.engine.errors.InvalidParamsError: (top): {} is not valid under any of the given schemas
+
+----------------------------------------------------------------------
+Ran 1 test in 9.500s
+
+FAILED (errors=1)
+FILE /var/tmp/tureen-wp190-mNIM9K/t/tcc0aq33kq6/tmpp8nq8abq/d/daemon.log
+
+
+SEE ABOVE
