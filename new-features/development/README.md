@@ -390,21 +390,22 @@ Cut into packages on 2026-12-06. Each package's detail is on [the step's own pag
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-200](step-8.md#wp-200-measurements) | Measurements: the provider's start in both forms, a read beside a writer. | Written down; the provider's form is named. | M |
-| [WP-201](step-8.md#wp-201-the-read-only-reader) | The read-only reader: the version check, the switches, the query. | Off, a wrong version and a tool result all return nothing. | M |
-| [WP-202](step-8.md#wp-202-the-search-provider) | The search provider, its service file and its `.ini`. | Each method answers on a private bus; a result opens a session link. | L |
-| [WP-203](step-8.md#wp-203-the-search-switches) | The search switches, in Preferences. | The reader reads what Preferences wrote. | S |
-| [WP-204](step-8.md#wp-204-the-missing-actions) | The missing actions: New Agent. | The pinned lists hold five. | S |
+| [WP-200](step-8.md#wp-200-measurements) | Measurements: the provider's start in both forms, a read beside a writer. | Written down; the provider's form is named. **Done on 2026-12-10** (no commit: [the results](../experiments/wp200/results.md)); the form is the small process, 182 ms against 573 ms. | M |
+| [WP-201](step-8.md#wp-201-the-read-only-reader) | The read-only reader: the version check, the switches, the query. | Off, a wrong version and a tool result all return nothing. **Done on 2026-12-10** (`b40328b`). | M |
+| [WP-202](step-8.md#wp-202-the-search-provider) | The search provider, its service file and its `.ini`. | Each method answers on a private bus; a result opens a session link. **Done on 2026-12-10** (`a943f1e`). | L |
+| [WP-203](step-8.md#wp-203-the-search-switches) | The search switches, in Preferences. | The reader reads what Preferences wrote. **Done on 2026-12-10** (`bb36a9b`). | S |
+| [WP-204](step-8.md#wp-204-the-missing-actions) | The missing actions: New Agent. | The pinned lists hold five. **Done on 2026-12-10** (`aed8802`). | S |
+| WP-204a | Added on 2026-12-11 at the stop: the daemon's notices on a native desktop, through `org.gtk.Notifications`. | The fake of the Shell's service is called first outside a Flatpak. **Done on 2026-12-11** (`50fc08f`). | M |
+| | **Stop and look:** a list for the user to try. Native half done on 2026-12-11 (see step 8); the rest moved to the next stop. | | |
+| [WP-205](step-8.md#wp-205-open-with-images) | Open with: images. | An image attaches to a new chat; nothing is sent. **Done on 2026-12-11** (`d06b105`). | M |
+| [WP-206](step-8.md#wp-206-open-with-documents) | Open with: documents. | Attach or import; Cancel does nothing. **Done on 2026-12-11** (`186378f`), after WP-207. | M |
+| [WP-207](step-8.md#wp-207-rejoining-a-run-on-opening) | Rejoining a run on opening, in each kind of tab. | Each kind has its test. **Done on 2026-12-11** (`28ca427`), before WP-206. | M |
 | | **Stop and look:** a list for the user to try | | |
-| [WP-205](step-8.md#wp-205-open-with-images) | Open with: images. | An image attaches to a new chat; nothing is sent. | M |
-| [WP-206](step-8.md#wp-206-open-with-documents) | Open with: documents. | Attach or import; Cancel does nothing. | M |
-| [WP-207](step-8.md#wp-207-rejoining-a-run-on-opening) | Rejoining a run on opening, in each kind of tab. | Each kind has its test. | M |
-| | **Stop and look:** a list for the user to try | | |
-| [WP-208](step-8.md#wp-208-the-quick-ask-session) | The quick ask session: shown nowhere, deleted on close. | In no list and no search; swept at the daemon's start. | M |
-| [WP-209](step-8.md#wp-209-the-quick-ask-view) | The quick ask view. | An answer streams; Escape leaves nothing; Continue leaves one chat. | L |
-| [WP-210](step-8.md#wp-210-the-quick-ask-command) | The quick ask command, `tureen quick-ask`. | The word reaches the action, with Tureen running and not. | S |
-| [WP-211](step-8.md#wp-211-the-global-shortcuts-portal-a-trial) | The Global Shortcuts portal: a trial, with the user's go-ahead. | The trial is written; built only if it worked. | M |
-| [WP-212](step-8.md#wp-212-documentation) | Documentation. | The page's names are held to the source. | S |
+| [WP-208](step-8.md#wp-208-the-quick-ask-session) | The quick ask session: shown nowhere, deleted on close. | In no list and no search; swept at the daemon's start. **Done on 2026-12-11** (`b6b49db`). | M |
+| [WP-209](step-8.md#wp-209-the-quick-ask-view) | The quick ask view. | An answer streams; Escape leaves nothing; Continue leaves one chat. **Done on 2026-12-11** (`327ea05`). | L |
+| [WP-210](step-8.md#wp-210-the-quick-ask-command) | The quick ask command, `tureen quick-ask`. | The word reaches the action, with Tureen running and not. **Done on 2026-12-11** (`b8deb88`). | S |
+| [WP-211](step-8.md#wp-211-the-global-shortcuts-portal-a-trial) | The Global Shortcuts portal: a trial, with the user's go-ahead. | The trial is written; built only if it worked. **Done on 2026-12-11** (`1155f47`); the Flatpak not tried yet. | M |
+| [WP-212](step-8.md#wp-212-documentation) | Documentation. | The page's names are held to the source. **Done on 2026-12-11** (`e39c21a`). | S |
 | [WP-213](step-8.md#wp-213-closing-step-8) | Closing step 8. | The user's report and the pages are written. | S |
 
 WP-202 needs WP-200 and WP-201. WP-203 needs WP-201. WP-206 needs WP-205. WP-209 needs WP-208. WP-210 and WP-211 need WP-209. No package touches the desktop's session bus, the Shell or the user's keys: what only the real desktop can show is a list the user tries at each stop.
@@ -429,6 +430,11 @@ Steps 2 and 3 are cut into packages, [above](#step-2-tools-policy-and-the-chats-
 - D12.
 - The checks each plan lists under "Checking".
 - The last release of the old line, which announces the upgrade and offers an export.
+- **Added at the close of step 8 (2026-12-11), gathered from [its "Left open"](step-8.md#left-open):**
+  - Step 8 in the Flatpak on a real desktop, none of which has been seen: desktop search and its switches, the provider started from the exported service file, the daemon's notices through the portal, Open With for a file from a folder the Flatpak cannot see, quick ask, its command (`flatpak run … quick-ask`) and the portal's key. It needs the same install as D12, and no native install of the same id beside it.
+  - The two tests that failed once each on the build machines (`test_socket`'s same-behaviour test, `test_daemon`'s stop under SIGTERM): explained or fixed.
+  - The version, its date and its metainfo entry; a database at schema version 31 is not opened by an earlier build.
+  - B14's second look at quick ask, once Warty's design is published (expected January 2027): not a gate unless the user makes it one.
 
 ## Decided on 2026-11-28
 

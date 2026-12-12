@@ -1,0 +1,125 @@
+Database migration needed: current version 0, target version 30
+Applying database migration to Version 2...
+Migration to Version 2 succeeded.
+Applying database migration to Version 3...
+Migration to Version 3 succeeded.
+Applying database migration to Version 4...
+Migration to Version 4 succeeded.
+Applying database migration to Version 5...
+Migration to Version 5 succeeded.
+Applying database migration to Version 6...
+Migration to Version 6 succeeded.
+Applying database migration to Version 7...
+Migration to Version 7 succeeded.
+Applying database migration to Version 8...
+Migration to Version 8 succeeded.
+Applying database migration to Version 9...
+Migration to Version 9 succeeded.
+Applying database migration to Version 10...
+Migration to Version 10 succeeded.
+Applying database migration to Version 11...
+Migration to Version 11 succeeded.
+Applying database migration to Version 12...
+Migration to Version 12 succeeded.
+Applying database migration to Version 13...
+Migration to Version 13 succeeded.
+Applying database migration to Version 14...
+Migration to Version 14 succeeded.
+Applying database migration to Version 15...
+Migration to Version 15 succeeded.
+Applying database migration to Version 16...
+Migration to Version 16 succeeded.
+Applying database migration to Version 17...
+Migration to Version 17 succeeded.
+Applying database migration to Version 18...
+Migration to Version 18 succeeded.
+Applying database migration to Version 19...
+Migration to Version 19 succeeded.
+Applying database migration to Version 20...
+Migration to Version 20 succeeded.
+Applying database migration to Version 21...
+Migration to Version 21 succeeded.
+Applying database migration to Version 22...
+Migration to Version 22 succeeded.
+Applying database migration to Version 23...
+Migration to Version 23 succeeded.
+Applying database migration to Version 24...
+Migration to Version 24 succeeded.
+Applying database migration to Version 25...
+Migration to Version 25 succeeded.
+Applying database migration to Version 26...
+Migration to Version 26 succeeded.
+Applying database migration to Version 27...
+Migration to Version 27 succeeded.
+Applying database migration to Version 28...
+Migration to Version 28 succeeded.
+Applying database migration to Version 29...
+Migration to Version 29 succeeded.
+Applying database migration to Version 30...
+Migration to Version 30 succeeded.
+messages 2 0.1
+messages 10000 195.7
+messages 10002 196.1
+messages 20000 448.8
+messages 20002 448.8
+messages 30000 733.0
+messages 30002 733.0
+messages 40000 1064.3
+messages 40002 1064.3
+messages 50000 1390.7
+messages 50002 1390.7
+messages 60000 1764.7
+messages 60002 1764.8
+messages 70000 2143.7
+messages 70002 2143.7
+messages 80000 2542.4
+messages 80002 2543.0
+messages 90000 2911.5
+messages 90002 2911.5
+{
+ "user_version": 30,
+ "journal_mode": "wal",
+ "page_size": 4096,
+ "sessions": 2000,
+ "by_kind": {
+  "agent": 195,
+  "chat": 1228,
+  "comparison": 119,
+  "conversation": 93,
+  "decision": 163,
+  "image": 202
+ },
+ "by_origin": {
+  "cli": 142,
+  "mcp": 68,
+  "window": 1790
+ },
+ "messages": 97952,
+ "by_role": {
+  "assistant": 48976,
+  "tool": 1099,
+  "user": 47877
+ },
+ "runs": 47877,
+ "run_events": 194805,
+ "title_search": 2000,
+ "message_search": 95968,
+ "message_search_tool": 214,
+ "text_chars": 70882212,
+ "schema_s": 0.08,
+ "write_s": 3169.5,
+ "total_s": 3170.0,
+ "written_messages": 97952,
+ "sizes_while_open": {
+  "tureen.db": 547127296,
+  "tureen.db-shm": 32768,
+  "tureen.db-wal": 7626152
+ },
+ "sizes_after_close": {
+  "tureen.db": 547237888
+ },
+ "python": "3.14.9 (main, Nov 10 2011, 15:00:00) [GCC 16.2.0]",
+ "flatpak_id": "io.github.jackrabbithanna.Gnollama",
+ "sqlite": "3.53.4"
+}
+exit=0

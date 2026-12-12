@@ -1,0 +1,42 @@
+{
+ "where": "sandbox",
+ "python": "3.14.9 (main, Nov 10 2011, 15:00:00) [GCC 16.2.0]",
+ "steps": {
+  "pass": {
+   "first": 27.8,
+   "median": 27.6,
+   "min": 26.6,
+   "max": 28.1
+  },
+  "import sqlite3": {
+   "first": 35.2,
+   "median": 35.95,
+   "min": 35.2,
+   "max": 37.9
+  },
+  "import gi": {
+   "first": 156.7,
+   "median": 156.25,
+   "min": 154.1,
+   "max": 157.1
+  },
+  "gi + Gio, GLib": {
+   "first": 199.3,
+   "median": 195.85,
+   "min": 191.8,
+   "max": 201.8
+  },
+  "gi + Gio, GLib + sqlite3 + json": {
+   "first": 205.0,
+   "median": 201.45,
+   "min": 199.9,
+   "max": 210.6
+  },
+  "gi + Gtk 4 + Adw (for scale)": {
+   "first": 244.5,
+   "median": 246.0,
+   "min": 241.8,
+   "max": 256.5
+  }
+ }
+}

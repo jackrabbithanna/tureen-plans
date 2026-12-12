@@ -1,0 +1,1634 @@
+{
+ "where": "sandbox",
+ "python": "3.14.9 (main, Nov 10 2011, 15:00:00) [GCC 16.2.0]",
+ "sqlite": "3.53.4",
+ "seconds": 20.0,
+ "files": {
+  "clean close (no -wal, no -shm)": {
+   "version": 30,
+   "journal_mode": "wal",
+   "sessions": 20,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": null,
+    "-shm": null,
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "e3b0c44298fc1c14",
+    "-shm": "fd4c9fda9cd3f9ae",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": [
+    "-shm",
+    "-wal"
+   ],
+   "expected_sessions": 20,
+   "correct": true
+  },
+  "clean close (no -wal, no -shm) immutable": {
+   "version": 30,
+   "journal_mode": "delete",
+   "sessions": 20,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": null,
+    "-shm": null,
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": null,
+    "-shm": null,
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db"
+   ],
+   "names_after": [
+    "tureen.db"
+   ],
+   "changed": [],
+   "expected_sessions": 20,
+   "correct": true
+  },
+  "-wal with frames, no -shm": {
+   "version": 30,
+   "journal_mode": "wal",
+   "sessions": 70,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "2395b6ea61c1ed7a",
+    "-shm": null,
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "2395b6ea61c1ed7a",
+    "-shm": "de37f846a1799782",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": [
+    "-shm"
+   ],
+   "expected_sessions": 70,
+   "correct": true
+  },
+  "-wal with frames, no -shm immutable": {
+   "version": 30,
+   "journal_mode": "delete",
+   "sessions": 20,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "caa70658a0de4a41",
+    "-shm": null,
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "caa70658a0de4a41",
+    "-shm": null,
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-wal"
+   ],
+   "changed": [],
+   "expected_sessions": 70,
+   "correct": false
+  },
+  "-wal and -shm present, writer gone": {
+   "version": 30,
+   "journal_mode": "wal",
+   "sessions": 70,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "2c9bddd5800f316a",
+    "-shm": "52818961e75b3fcd",
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "2c9bddd5800f316a",
+    "-shm": "780c06097790589f",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": [
+    "-shm"
+   ],
+   "expected_sessions": 70,
+   "correct": true
+  },
+  "-wal and -shm present, writer gone immutable": {
+   "version": 30,
+   "journal_mode": "delete",
+   "sessions": 20,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "d58fff3812c95fc4",
+    "-shm": "262d7e54f6f9e6e3",
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "d58fff3812c95fc4",
+    "-shm": "262d7e54f6f9e6e3",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": [],
+   "expected_sessions": 70,
+   "correct": false
+  },
+  "555 folder, -wal and -shm present (files writable)": {
+   "version": 30,
+   "journal_mode": "wal",
+   "sessions": 70,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "165384e28243156a",
+    "-shm": "153da6846a318b1a",
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "165384e28243156a",
+    "-shm": "e6efab8c12dd4af0",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": [
+    "-shm"
+   ],
+   "expected_sessions": 70,
+   "correct": true
+  },
+  "555 folder, -wal and -shm present (files writable) immutable": {
+   "version": 30,
+   "journal_mode": "delete",
+   "sessions": 20,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "dc7401e1cc7bdb7d",
+    "-shm": "6ff9c1787c7d3eec",
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "dc7401e1cc7bdb7d",
+    "-shm": "6ff9c1787c7d3eec",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": [],
+   "expected_sessions": 70,
+   "correct": false
+  },
+  "555 folder, -wal and -shm present (files read-only)": {
+   "version": 30,
+   "journal_mode": "wal",
+   "sessions": 70,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "13b5994f8bc0fabb",
+    "-shm": "f698b9410ab824c5",
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "13b5994f8bc0fabb",
+    "-shm": "f698b9410ab824c5",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": [],
+   "expected_sessions": 70,
+   "correct": true
+  },
+  "555 folder, -wal and -shm present (files read-only) immutable": {
+   "version": 30,
+   "journal_mode": "delete",
+   "sessions": 20,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "5c0261daa90c6966",
+    "-shm": "7ccb7d2bce23805e",
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "5c0261daa90c6966",
+    "-shm": "7ccb7d2bce23805e",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": [],
+   "expected_sessions": 70,
+   "correct": false
+  },
+  "555 folder, no -wal, no -shm": {
+   "ok": false,
+   "error": "OperationalError: SQLITE_READONLY_DIRECTORY: attempt to write a readonly database",
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": null,
+    "-shm": null,
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": null,
+    "-shm": null,
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db"
+   ],
+   "names_after": [
+    "tureen.db"
+   ],
+   "changed": [],
+   "expected_sessions": 20,
+   "correct": null
+  },
+  "555 folder, no -wal, no -shm immutable": {
+   "version": 30,
+   "journal_mode": "delete",
+   "sessions": 20,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": null,
+    "-shm": null,
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": null,
+    "-shm": null,
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db"
+   ],
+   "names_after": [
+    "tureen.db"
+   ],
+   "changed": [],
+   "expected_sessions": 20,
+   "correct": true
+  },
+  "555 folder, -wal with frames, no -shm": {
+   "ok": false,
+   "error": "OperationalError: SQLITE_CANTOPEN: unable to open database file",
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "d09eebc4a206cf39",
+    "-shm": null,
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "d09eebc4a206cf39",
+    "-shm": null,
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-wal"
+   ],
+   "changed": [],
+   "expected_sessions": 70,
+   "correct": null
+  },
+  "555 folder, -wal with frames, no -shm immutable": {
+   "version": 30,
+   "journal_mode": "delete",
+   "sessions": 20,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "3a004b00f0fdd715",
+    "-shm": null,
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "3a004b00f0fdd715",
+    "-shm": null,
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-wal"
+   ],
+   "changed": [],
+   "expected_sessions": 70,
+   "correct": false
+  },
+  "writer open and idle: first search": {
+   "version": 30,
+   "journal_mode": "wal",
+   "sessions": 21,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "45a6f51adb63b03e",
+    "-shm": "9a47fd9e8c0e9d8d",
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "45a6f51adb63b03e",
+    "-shm": "df28fa1803e3c2cc",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": [
+    "-shm"
+   ]
+  },
+  "writer open and idle: second search": {
+   "version": 30,
+   "journal_mode": "wal",
+   "sessions": 21,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "45a6f51adb63b03e",
+    "-shm": "df28fa1803e3c2cc",
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "45a6f51adb63b03e",
+    "-shm": "df28fa1803e3c2cc",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": []
+  },
+  "555 folder, writer live: search": {
+   "version": 30,
+   "journal_mode": "wal",
+   "sessions": 22,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "2dc3a1ab32b2fbcb",
+    "-shm": "a258d969bbfc8b7e",
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "2dc3a1ab32b2fbcb",
+    "-shm": "0e0d6a3dda3254f3",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": [
+    "-shm"
+   ],
+   "sees_writer_rows": true
+  },
+  "555 folder, writer live: search after another write": {
+   "version": 30,
+   "journal_mode": "wal",
+   "sessions": 23,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "12c7ecfbac91c805",
+    "-shm": "158a77bf1ed47aa7",
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "12c7ecfbac91c805",
+    "-shm": "de2e2aea84c6686b",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": [
+    "-shm"
+   ],
+   "sees_writer_rows": true
+  },
+  "writer closed: files left": [
+   "tureen.db"
+  ],
+  "no writer: first search on a clean close": {
+   "version": 30,
+   "journal_mode": "wal",
+   "sessions": 20,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": null,
+    "-shm": null,
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "e3b0c44298fc1c14",
+    "-shm": "fd4c9fda9cd3f9ae",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": [
+    "-shm",
+    "-wal"
+   ]
+  },
+  "no writer: second search": {
+   "version": 30,
+   "journal_mode": "wal",
+   "sessions": 20,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "e3b0c44298fc1c14",
+    "-shm": "fd4c9fda9cd3f9ae",
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "e3b0c44298fc1c14",
+    "-shm": "fd4c9fda9cd3f9ae",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": []
+  },
+  "no writer: third search": {
+   "version": 30,
+   "journal_mode": "wal",
+   "sessions": 20,
+   "found": 10,
+   "ok": true,
+   "files_before": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "e3b0c44298fc1c14",
+    "-shm": "fd4c9fda9cd3f9ae",
+    "-journal": null
+   },
+   "files_after": {
+    "db": "7138c1b9541d3cfa",
+    "-wal": "e3b0c44298fc1c14",
+    "-shm": "fd4c9fda9cd3f9ae",
+    "-journal": null
+   },
+   "names_before": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "names_after": [
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal"
+   ],
+   "changed": []
+  }
+ },
+ "live": [
+  {
+   "case": "keep",
+   "timeout_ms": 0,
+   "where": "sandbox",
+   "seconds": 20.0,
+   "reads": 41226,
+   "errors": 0,
+   "error_kinds": [],
+   "torn": 0,
+   "torn_examples": [],
+   "stale": 0,
+   "stale_examples": [],
+   "read_ms": {
+    "median": 0.42,
+    "p90": 0.96,
+    "p99": 1.31,
+    "max": 7.15
+   },
+   "reads_over_50ms": 0,
+   "reads_over_250ms": 0,
+   "open_ms": null,
+   "wal_at_open": null,
+   "writer": {
+    "status": 0,
+    "stopped": null,
+    "commits": 404,
+    "opens": 0,
+    "errors": [],
+    "error_count": 0,
+    "tx_ms_median": 2.285,
+    "tx_ms_max": 4568.71,
+    "begin_wait_ms_max": 0.05,
+    "begin_waits_over_10ms": 0,
+    "commit_ms_max": 4567.71,
+    "slow_tx": [
+     [
+      4568.71,
+      8,
+      0.03,
+      4567.71
+     ],
+     [
+      471.62,
+      724,
+      0.01,
+      436.56
+     ],
+     [
+      379.62,
+      941,
+      0.02,
+      322.83
+     ],
+     [
+      281.33,
+      20,
+      0.02,
+      279.69
+     ],
+     [
+      252.9,
+      15,
+      0.02,
+      251.08
+     ]
+    ],
+    "open_ms_max": null,
+    "messages": 15579,
+    "largest": 994,
+    "checkpoints": {
+     "RESTART": {
+      "count": 6,
+      "busy": 1,
+      "median_ms": 120.91499999999999,
+      "max_ms": 5032.81
+     },
+     "TRUNCATE": {
+      "count": 5,
+      "busy": 0,
+      "median_ms": 128.03,
+      "max_ms": 303.31
+     },
+     "PASSIVE": {
+      "count": 5,
+      "busy": 0,
+      "median_ms": 84.24,
+      "max_ms": 170.32
+     }
+    }
+   },
+   "files_after": [
+    "stop-keep-0",
+    "tureen.db",
+    "writer-keep-0.json",
+    "writer-keep-0.json.ready"
+   ]
+  },
+  {
+   "case": "keep",
+   "timeout_ms": 250,
+   "where": "sandbox",
+   "seconds": 20.0,
+   "reads": 39841,
+   "errors": 0,
+   "error_kinds": [],
+   "torn": 0,
+   "torn_examples": [],
+   "stale": 0,
+   "stale_examples": [],
+   "read_ms": {
+    "median": 0.41,
+    "p90": 0.97,
+    "p99": 1.32,
+    "max": 3.61
+   },
+   "reads_over_50ms": 0,
+   "reads_over_250ms": 0,
+   "open_ms": null,
+   "wal_at_open": null,
+   "writer": {
+    "status": 0,
+    "stopped": "row cap",
+    "commits": 506,
+    "opens": 0,
+    "errors": [],
+    "error_count": 0,
+    "tx_ms_median": 2.5,
+    "tx_ms_max": 1405.14,
+    "begin_wait_ms_max": 0.07,
+    "begin_waits_over_10ms": 0,
+    "commit_ms_max": 1404.09,
+    "slow_tx": [
+     [
+      1405.14,
+      10,
+      0.02,
+      1404.09
+     ],
+     [
+      1055.63,
+      133,
+      0.01,
+      1047.78
+     ],
+     [
+      382.68,
+      707,
+      0.02,
+      333.4
+     ],
+     [
+      370.69,
+      724,
+      0.02,
+      326.6
+     ],
+     [
+      342.14,
+      941,
+      0.01,
+      287.33
+     ],
+     [
+      285.96,
+      251,
+      0.02,
+      271.03
+     ]
+    ],
+    "open_ms_max": null,
+    "messages": 20002,
+    "largest": 994,
+    "checkpoints": {
+     "RESTART": {
+      "count": 7,
+      "busy": 0,
+      "median_ms": 162.73,
+      "max_ms": 3464.93
+     },
+     "TRUNCATE": {
+      "count": 7,
+      "busy": 0,
+      "median_ms": 113.99,
+      "max_ms": 409.0
+     },
+     "PASSIVE": {
+      "count": 6,
+      "busy": 0,
+      "median_ms": 191.135,
+      "max_ms": 229.63
+     }
+    }
+   },
+   "files_after": [
+    "stop-keep-250",
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal",
+    "writer-keep-250.json",
+    "writer-keep-250.json.ready"
+   ]
+  },
+  {
+   "case": "keep",
+   "timeout_ms": 1000,
+   "where": "sandbox",
+   "seconds": 20.0,
+   "reads": 35198,
+   "errors": 0,
+   "error_kinds": [],
+   "torn": 0,
+   "torn_examples": [],
+   "stale": 0,
+   "stale_examples": [],
+   "read_ms": {
+    "median": 0.46,
+    "p90": 1.06,
+    "p99": 1.8,
+    "max": 4.57
+   },
+   "reads_over_50ms": 0,
+   "reads_over_250ms": 0,
+   "open_ms": null,
+   "wal_at_open": null,
+   "writer": {
+    "status": 0,
+    "stopped": null,
+    "commits": 400,
+    "opens": 0,
+    "errors": [],
+    "error_count": 0,
+    "tx_ms_median": 3.9450000000000003,
+    "tx_ms_max": 3178.34,
+    "begin_wait_ms_max": 0.1,
+    "begin_waits_over_10ms": 0,
+    "commit_ms_max": 3137.31,
+    "slow_tx": [
+     [
+      3178.34,
+      707,
+      0.01,
+      3137.31
+     ],
+     [
+      346.1,
+      941,
+      0.04,
+      232.21
+     ],
+     [
+      308.76,
+      148,
+      0.02,
+      299.26
+     ],
+     [
+      260.47,
+      14,
+      0.02,
+      257.19
+     ]
+    ],
+    "open_ms_max": null,
+    "messages": 14830,
+    "largest": 994,
+    "checkpoints": {
+     "RESTART": {
+      "count": 6,
+      "busy": 0,
+      "median_ms": 176.42000000000002,
+      "max_ms": 2396.02
+     },
+     "TRUNCATE": {
+      "count": 5,
+      "busy": 0,
+      "median_ms": 211.31,
+      "max_ms": 3197.85
+     },
+     "PASSIVE": {
+      "count": 5,
+      "busy": 0,
+      "median_ms": 128.13,
+      "max_ms": 249.13
+     }
+    }
+   },
+   "files_after": [
+    "stop-keep-1000",
+    "tureen.db",
+    "writer-keep-1000.json",
+    "writer-keep-1000.json.ready"
+   ]
+  },
+  {
+   "case": "new",
+   "timeout_ms": 0,
+   "where": "sandbox",
+   "seconds": 20.0,
+   "reads": 6713,
+   "errors": 0,
+   "error_kinds": [],
+   "torn": 0,
+   "torn_examples": [],
+   "stale": 0,
+   "stale_examples": [],
+   "read_ms": {
+    "median": 1.94,
+    "p90": 4.07,
+    "p99": 8.67,
+    "max": 26.41
+   },
+   "reads_over_50ms": 0,
+   "reads_over_250ms": 0,
+   "open_ms": {
+    "median": 0.163,
+    "max": 5.32
+   },
+   "wal_at_open": {
+    "with_wal": 6713,
+    "without_wal": 0
+   },
+   "writer": {
+    "status": 0,
+    "stopped": "row cap",
+    "commits": 506,
+    "opens": 0,
+    "errors": [],
+    "error_count": 0,
+    "tx_ms_median": 2.66,
+    "tx_ms_max": 558.38,
+    "begin_wait_ms_max": 0.17,
+    "begin_waits_over_10ms": 0,
+    "commit_ms_max": 451.54,
+    "slow_tx": [
+     [
+      558.38,
+      716,
+      0.02,
+      414.1
+     ],
+     [
+      555.76,
+      724,
+      0.04,
+      451.54
+     ],
+     [
+      419.94,
+      3,
+      0.03,
+      418.7
+     ],
+     [
+      331.26,
+      15,
+      0.02,
+      329.59
+     ],
+     [
+      323.35,
+      941,
+      0.01,
+      264.64
+     ],
+     [
+      291.72,
+      280,
+      0.02,
+      276.28
+     ],
+     [
+      287.76,
+      9,
+      0.02,
+      286.64
+     ],
+     [
+      287.32,
+      244,
+      0.03,
+      270.13
+     ]
+    ],
+    "open_ms_max": null,
+    "messages": 20002,
+    "largest": 994,
+    "checkpoints": {
+     "RESTART": {
+      "count": 7,
+      "busy": 0,
+      "median_ms": 139.46,
+      "max_ms": 3432.87
+     },
+     "TRUNCATE": {
+      "count": 7,
+      "busy": 0,
+      "median_ms": 204.61,
+      "max_ms": 259.3
+     },
+     "PASSIVE": {
+      "count": 6,
+      "busy": 0,
+      "median_ms": 45.295,
+      "max_ms": 158.61
+     }
+    }
+   },
+   "files_after": [
+    "stop-new-0",
+    "tureen.db",
+    "tureen.db-shm",
+    "tureen.db-wal",
+    "writer-new-0.json",
+    "writer-new-0.json.ready"
+   ]
+  },
+  {
+   "case": "new",
+   "timeout_ms": 250,
+   "where": "sandbox",
+   "seconds": 20.0,
+   "reads": 8598,
+   "errors": 0,
+   "error_kinds": [],
+   "torn": 0,
+   "torn_examples": [],
+   "stale": 0,
+   "stale_examples": [],
+   "read_ms": {
+    "median": 1.64,
+    "p90": 2.94,
+    "p99": 4.52,
+    "max": 62.19
+   },
+   "reads_over_50ms": 2,
+   "reads_over_250ms": 0,
+   "open_ms": {
+    "median": 0.137,
+    "max": 3.34
+   },
+   "wal_at_open": {
+    "with_wal": 8598,
+    "without_wal": 0
+   },
+   "writer": {
+    "status": 0,
+    "stopped": null,
+    "commits": 435,
+    "opens": 0,
+    "errors": [],
+    "error_count": 0,
+    "tx_ms_median": 2.6,
+    "tx_ms_max": 1765.86,
+    "begin_wait_ms_max": 0.3,
+    "begin_waits_over_10ms": 0,
+    "commit_ms_max": 1764.17,
+    "slow_tx": [
+     [
+      1765.86,
+      15,
+      0.02,
+      1764.17
+     ],
+     [
+      1210.53,
+      941,
+      0.07,
+      1128.32
+     ],
+     [
+      1029.37,
+      5,
+      0.02,
+      1028.51
+     ],
+     [
+      600.63,
+      707,
+      0.02,
+      510.2
+     ],
+     [
+      521.17,
+      280,
+      0.05,
+      505.01
+     ],
+     [
+      517.23,
+      265,
+      0.03,
+      472.29
+     ],
+     [
+      377.73,
+      716,
+      0.02,
+      316.48
+     ],
+     [
+      348.12,
+      18,
+      0.01,
+      346.77
+     ]
+    ],
+    "open_ms_max": null,
+    "messages": 16803,
+    "largest": 994,
+    "checkpoints": {
+     "RESTART": {
+      "count": 6,
+      "busy": 0,
+      "median_ms": 278.815,
+      "max_ms": 1548.43
+     },
+     "TRUNCATE": {
+      "count": 6,
+      "busy": 0,
+      "median_ms": 137.8,
+      "max_ms": 190.45
+     },
+     "PASSIVE": {
+      "count": 5,
+      "busy": 0,
+      "median_ms": 95.71,
+      "max_ms": 197.55
+     }
+    }
+   },
+   "files_after": [
+    "stop-new-250",
+    "tureen.db",
+    "writer-new-250.json",
+    "writer-new-250.json.ready"
+   ]
+  },
+  {
+   "case": "new",
+   "timeout_ms": 1000,
+   "where": "sandbox",
+   "seconds": 20.0,
+   "reads": 8437,
+   "errors": 0,
+   "error_kinds": [],
+   "torn": 0,
+   "torn_examples": [],
+   "stale": 0,
+   "stale_examples": [],
+   "read_ms": {
+    "median": 1.9,
+    "p90": 2.99,
+    "p99": 4.0,
+    "max": 9.26
+   },
+   "reads_over_50ms": 0,
+   "reads_over_250ms": 0,
+   "open_ms": {
+    "median": 0.139,
+    "max": 1.26
+   },
+   "wal_at_open": {
+    "with_wal": 8437,
+    "without_wal": 0
+   },
+   "writer": {
+    "status": 0,
+    "stopped": null,
+    "commits": 210,
+    "opens": 0,
+    "errors": [],
+    "error_count": 0,
+    "tx_ms_median": 2.5949999999999998,
+    "tx_ms_max": 10503.74,
+    "begin_wait_ms_max": 0.06,
+    "begin_waits_over_10ms": 0,
+    "commit_ms_max": 10502.29,
+    "slow_tx": [
+     [
+      10503.74,
+      18,
+      0.01,
+      10502.29
+     ],
+     [
+      2908.88,
+      2,
+      0.02,
+      2908.43
+     ],
+     [
+      2704.06,
+      16,
+      0.02,
+      2702.45
+     ],
+     [
+      1434.51,
+      14,
+      0.02,
+      1433.07
+     ],
+     [
+      1381.31,
+      17,
+      0.03,
+      1379.07
+     ],
+     [
+      1089.17,
+      11,
+      0.02,
+      1087.79
+     ],
+     [
+      1066.01,
+      232,
+      0.02,
+      1048.98
+     ],
+     [
+      643.14,
+      265,
+      0.02,
+      613.02
+     ]
+    ],
+    "open_ms_max": null,
+    "messages": 10530,
+    "largest": 994,
+    "checkpoints": {
+     "RESTART": {
+      "count": 3,
+      "busy": 0,
+      "median_ms": 172.84,
+      "max_ms": 295.14
+     },
+     "TRUNCATE": {
+      "count": 3,
+      "busy": 0,
+      "median_ms": 141.0,
+      "max_ms": 274.0
+     },
+     "PASSIVE": {
+      "count": 2,
+      "busy": 0,
+      "median_ms": 299.95000000000005,
+      "max_ms": 518.09
+     }
+    }
+   },
+   "files_after": [
+    "stop-new-1000",
+    "tureen.db",
+    "writer-new-1000.json",
+    "writer-new-1000.json.ready"
+   ]
+  },
+  {
+   "case": "close",
+   "timeout_ms": 0,
+   "where": "sandbox",
+   "seconds": 20.0,
+   "reads": 5258,
+   "errors": 50651,
+   "error_kinds": [
+    [
+     "OperationalError",
+     "SQLITE_BUSY",
+     "database is locked"
+    ],
+    [
+     "OperationalError",
+     "SQLITE_BUSY_RECOVERY",
+     "database is locked"
+    ]
+   ],
+   "torn": 0,
+   "torn_examples": [],
+   "stale": 0,
+   "stale_examples": [],
+   "read_ms": {
+    "median": 1.89,
+    "p90": 2.87,
+    "p99": 4.85,
+    "max": 13.77
+   },
+   "reads_over_50ms": 0,
+   "reads_over_250ms": 0,
+   "open_ms": {
+    "median": 0.076,
+    "max": 1.26
+   },
+   "wal_at_open": {
+    "with_wal": 55694,
+    "without_wal": 215
+   },
+   "writer": {
+    "status": 0,
+    "stopped": null,
+    "commits": 238,
+    "opens": 237,
+    "errors": [],
+    "error_count": 0,
+    "tx_ms_median": 4.355,
+    "tx_ms_max": 6116.39,
+    "begin_wait_ms_max": 1.69,
+    "begin_waits_over_10ms": 0,
+    "commit_ms_max": 6115.63,
+    "slow_tx": [
+     [
+      6116.39,
+      3,
+      0.01,
+      6115.63
+     ],
+     [
+      918.87,
+      11,
+      0.01,
+      917.23
+     ],
+     [
+      575.55,
+      955,
+      0.01,
+      478.53
+     ],
+     [
+      436.24,
+      674,
+      0.01,
+      396.59
+     ],
+     [
+      289.83,
+      8,
+      0.02,
+      288.84
+     ],
+     [
+      276.81,
+      2,
+      0.01,
+      276.12
+     ],
+     [
+      273.0,
+      139,
+      0.01,
+      264.16
+     ]
+    ],
+    "open_ms_max": 10.76,
+    "messages": 8902,
+    "largest": 955,
+    "checkpoints": {
+     "RESTART": {
+      "count": 3,
+      "busy": 0,
+      "median_ms": 140.36,
+      "max_ms": 181.96
+     },
+     "TRUNCATE": {
+      "count": 3,
+      "busy": 0,
+      "median_ms": 200.6,
+      "max_ms": 595.44
+     },
+     "PASSIVE": {
+      "count": 3,
+      "busy": 0,
+      "median_ms": 47.87,
+      "max_ms": 189.99
+     }
+    }
+   },
+   "files_after": [
+    "stop-close-0",
+    "tureen.db",
+    "writer-close-0.json",
+    "writer-close-0.json.ready"
+   ]
+  },
+  {
+   "case": "close",
+   "timeout_ms": 250,
+   "where": "sandbox",
+   "seconds": 20.0,
+   "reads": 2680,
+   "errors": 30,
+   "error_kinds": [
+    [
+     "OperationalError",
+     "SQLITE_BUSY",
+     "database is locked"
+    ]
+   ],
+   "torn": 0,
+   "torn_examples": [],
+   "stale": 0,
+   "stale_examples": [],
+   "read_ms": {
+    "median": 1.81,
+    "p90": 3.22,
+    "p99": 106.43,
+    "max": 254.11
+   },
+   "reads_over_50ms": 49,
+   "reads_over_250ms": 2,
+   "open_ms": {
+    "median": 0.151,
+    "max": 1.89
+   },
+   "wal_at_open": {
+    "with_wal": 2710,
+    "without_wal": 0
+   },
+   "writer": {
+    "status": 0,
+    "stopped": null,
+    "commits": 312,
+    "opens": 311,
+    "errors": [],
+    "error_count": 0,
+    "tx_ms_median": 3.335,
+    "tx_ms_max": 400.88,
+    "begin_wait_ms_max": 0.04,
+    "begin_waits_over_10ms": 0,
+    "commit_ms_max": 328.05,
+    "slow_tx": [
+     [
+      400.88,
+      955,
+      0.01,
+      328.05
+     ]
+    ],
+    "open_ms_max": 14.48,
+    "messages": 11541,
+    "largest": 955,
+    "checkpoints": {
+     "RESTART": {
+      "count": 4,
+      "busy": 0,
+      "median_ms": 105.69,
+      "max_ms": 705.19
+     },
+     "TRUNCATE": {
+      "count": 4,
+      "busy": 0,
+      "median_ms": 81.785,
+      "max_ms": 315.85
+     },
+     "PASSIVE": {
+      "count": 4,
+      "busy": 0,
+      "median_ms": 72.985,
+      "max_ms": 188.83
+     }
+    }
+   },
+   "files_after": [
+    "stop-close-250",
+    "tureen.db",
+    "writer-close-250.json",
+    "writer-close-250.json.ready"
+   ]
+  },
+  {
+   "case": "close",
+   "timeout_ms": 1000,
+   "where": "sandbox",
+   "seconds": 20.0,
+   "reads": 2560,
+   "errors": 7,
+   "error_kinds": [
+    [
+     "OperationalError",
+     "SQLITE_BUSY",
+     "database is locked"
+    ]
+   ],
+   "torn": 0,
+   "torn_examples": [],
+   "stale": 0,
+   "stale_examples": [],
+   "read_ms": {
+    "median": 1.92,
+    "p90": 3.4,
+    "p99": 80.29,
+    "max": 1003.65
+   },
+   "reads_over_50ms": 33,
+   "reads_over_250ms": 6,
+   "open_ms": {
+    "median": 0.153,
+    "max": 2.47
+   },
+   "wal_at_open": {
+    "with_wal": 2567,
+    "without_wal": 0
+   },
+   "writer": {
+    "status": 0,
+    "stopped": null,
+    "commits": 281,
+    "opens": 280,
+    "errors": [],
+    "error_count": 0,
+    "tx_ms_median": 2.96,
+    "tx_ms_max": 1190.29,
+    "begin_wait_ms_max": 0.05,
+    "begin_waits_over_10ms": 0,
+    "commit_ms_max": 1188.75,
+    "slow_tx": [
+     [
+      1190.29,
+      9,
+      0.02,
+      1188.75
+     ],
+     [
+      503.67,
+      674,
+      0.01,
+      464.37
+     ],
+     [
+      400.82,
+      955,
+      0.01,
+      346.84
+     ],
+     [
+      389.62,
+      14,
+      0.02,
+      384.98
+     ]
+    ],
+    "open_ms_max": 16.57,
+    "messages": 10811,
+    "largest": 955,
+    "checkpoints": {
+     "RESTART": {
+      "count": 4,
+      "busy": 0,
+      "median_ms": 113.255,
+      "max_ms": 211.1
+     },
+     "TRUNCATE": {
+      "count": 4,
+      "busy": 0,
+      "median_ms": 206.79500000000002,
+      "max_ms": 272.16
+     },
+     "PASSIVE": {
+      "count": 3,
+      "busy": 0,
+      "median_ms": 34.57,
+      "max_ms": 58.52
+     }
+    }
+   },
+   "files_after": [
+    "stop-close-1000",
+    "tureen.db",
+    "writer-close-1000.json",
+    "writer-close-1000.json.ready"
+   ]
+  }
+ ]
+}

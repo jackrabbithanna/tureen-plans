@@ -262,6 +262,8 @@ As today, with `chat_id` renamed. Only current messages are indexed. The search 
 
 **Proposed on 2026-12-06, for [step 8](development/step-8.md#wp-208-the-quick-ask-session):** a fourth session origin, `quick`, for quick ask's exchange. No list or search shows it; it is deleted when quick ask closes and swept when the daemon starts; Continue changes it to `window`. The search provider's reader holds the schema's version as one number and returns nothing at any other.
 
+**As built on 2026-12-11 (WP-208): version 31.** `sessions.origin` takes `quick`. No listing, search, completion, count, export, pin or Clear History takes a session of it (`history.QUICK`, `is_listed`; `sessions/list` with no origin means every origin but it); `search_reader.SCHEMA_VERSION` is 31.
+
 **Found on 2026-11-28 (WP-14).** Search entries are removed by `message_uid` or `session_id`, not by rowid: `messages` and `sessions` have text keys, so VACUUM may renumber their rowids. Those FTS columns are unindexed, so each removal reads the table; it happens on replace, rename, delete and rebuild, not on an ordinary turn. `messages` has no index on `session_id`, so the cascade from deleting a session scans it. Both are left for the upgrade's schema version (WP-40) to settle: an integer key on `messages` used as the FTS rowid, and the index. Tool results are kept out of `message_search` itself, which is stricter than the page's "joins to `messages`".
 
 ### Drafts
@@ -712,3 +714,5 @@ The first draft had ten. They were gone through on 2026-11-27, with two more tha
 **As built on 2026-12-06 (WP-188): version 29.** `mcp_servers.contained INTEGER NOT NULL DEFAULT 0` and `mcp_servers.contained_folders` (JSON, `[{path, write}]`): whether a stdio server runs in a sandbox, and the further folders it is shown there.
 
 **As built on 2026-12-06 (WP-186): version 30.** `agent_folders.seen TEXT`: the path Tureen opens a folder at where it differs from its real one (the Flatpak's document portal); NULL natively.
+
+**As built on 2026-12-11 (WP-208): version 31.** `sessions` made again with `CHECK(origin IN ('window', 'cli', 'mcp', 'quick'))`, every row kept with its rowid, and `sessions_recent` made again (`run_store.migrate_quick_origin`). SQLite cannot change a CHECK, and `runs`, `artifacts`, `messages` and `drafts` name the table: the runner turns foreign keys off for such a migration (`database.REBUILDS`, outside its transaction), the new table is made as `sessions_v31`, filled, the old one dropped and the new one renamed, so the children's keys still name `sessions`; `PRAGMA foreign_key_check` of the four is empty before it commits, and foreign keys are on again after, whether it committed or not. Version 20 rebuilt `approval_rules` the other way (rename first), which only a table nothing names can take.

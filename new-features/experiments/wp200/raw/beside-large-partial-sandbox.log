@@ -1,0 +1,21 @@
+clean close (no -wal, no -shm) {"ok": true, "error": null, "correct": true, "sessions": 20, "changed": ["-shm", "-wal"], "names_after": ["tureen.db", "tureen.db-shm", "tureen.db-wal"]}
+clean close (no -wal, no -shm) immutable {"ok": true, "error": null, "correct": true, "sessions": 20, "changed": [], "names_after": ["tureen.db"]}
+-wal with frames, no -shm {"ok": true, "error": null, "correct": true, "sessions": 70, "changed": ["-shm"], "names_after": ["tureen.db", "tureen.db-shm", "tureen.db-wal"]}
+-wal with frames, no -shm immutable {"ok": true, "error": null, "correct": false, "sessions": 20, "changed": [], "names_after": ["tureen.db", "tureen.db-wal"]}
+-wal and -shm present, writer gone {"ok": true, "error": null, "correct": true, "sessions": 70, "changed": ["-shm"], "names_after": ["tureen.db", "tureen.db-shm", "tureen.db-wal"]}
+-wal and -shm present, writer gone immutable {"ok": true, "error": null, "correct": false, "sessions": 20, "changed": [], "names_after": ["tureen.db", "tureen.db-shm", "tureen.db-wal"]}
+555 folder, -wal and -shm present (files writable) {"ok": true, "error": null, "correct": true, "sessions": 70, "changed": ["-shm"], "names_after": ["tureen.db", "tureen.db-shm", "tureen.db-wal"]}
+555 folder, -wal and -shm present (files writable) immutable {"ok": true, "error": null, "correct": false, "sessions": 20, "changed": [], "names_after": ["tureen.db", "tureen.db-shm", "tureen.db-wal"]}
+555 folder, -wal and -shm present (files read-only) {"ok": true, "error": null, "correct": true, "sessions": 70, "changed": [], "names_after": ["tureen.db", "tureen.db-shm", "tureen.db-wal"]}
+555 folder, -wal and -shm present (files read-only) immutable {"ok": true, "error": null, "correct": false, "sessions": 20, "changed": [], "names_after": ["tureen.db", "tureen.db-shm", "tureen.db-wal"]}
+555 folder, no -wal, no -shm {"ok": false, "error": "OperationalError: SQLITE_READONLY_DIRECTORY: attempt to write a readonly database", "correct": null, "sessions": null, "changed": [], "names_after": ["tureen.db"]}
+555 folder, no -wal, no -shm immutable {"ok": true, "error": null, "correct": true, "sessions": 20, "changed": [], "names_after": ["tureen.db"]}
+555 folder, -wal with frames, no -shm {"ok": false, "error": "OperationalError: SQLITE_CANTOPEN: unable to open database file", "correct": null, "sessions": null, "changed": [], "names_after": ["tureen.db", "tureen.db-wal"]}
+555 folder, -wal with frames, no -shm immutable {"ok": true, "error": null, "correct": false, "sessions": 20, "changed": [], "names_after": ["tureen.db", "tureen.db-wal"]}
+writer idle {"ok": true, "changed": ["-shm"]} {"ok": true, "changed": []}
+555 live writer {"ok": true, "error": null, "sees_writer_rows": true, "changed": ["-shm"]} {"ok": true, "error": null, "sees_writer_rows": true, "changed": ["-shm"]}
+no writer: first search on a clean close {"ok": true, "changed": ["-shm", "-wal"], "names_after": ["tureen.db", "tureen.db-shm", "tureen.db-wal"]}
+no writer: second search {"ok": true, "changed": [], "names_after": ["tureen.db", "tureen.db-shm", "tureen.db-wal"]}
+no writer: third search {"ok": true, "changed": [], "names_after": ["tureen.db", "tureen.db-shm", "tureen.db-wal"]}
+{"case": "keep", "timeout_ms": 0, "reads": 94188, "errors": 0, "error_kinds": [], "torn": 0, "stale": 0, "read_ms": {"median": 0.2, "p90": 0.24, "p99": 0.38, "max": 25.22}, "reads_over_250ms": 0, "open_ms": null}
+   writer {"status": 0, "commits": 238, "opens": 0, "errors": [], "error_count": 0, "tx_ms_median": 3.505, "tx_ms_max": 3734.55, "begin_wait_ms_max": 0.03, "begin_waits_over_10ms": 0, "commit_ms_max": 3732.47, "slow_tx": [[3734.55, 13, 0.02, 3732.47], [1379.99, 311, 0.01, 1352.17], [815.17, 2683, 0.01, 477.55], [590.22, 20, 0.02, 587.57], [586.33, 1, 0.02, 585.84], [514.53, 117, 0.01, 503.6], [502.29, 193, 0.01, 476.69], [499.53, 14, 0.02, 497.35]], "open_ms_max": null, "messages": 10720, "largest": 2683, "checkpoints": {"RESTART": {"count": 3, "busy": 0, "median_ms": 111.78, "max_ms": 3634.07}, "TRUNCATE": {"count": 3, "busy": 0, "median_ms": 218.48, "max_ms": 480.62}, "PASSIVE": {"count": 3, "busy": 0, "median_ms": 226.9, "max_ms": 267.99}}}

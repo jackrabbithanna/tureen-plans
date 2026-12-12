@@ -1,0 +1,27 @@
+== manifest
+3:    "runtime": "org.gnome.Platform",
+4:    "runtime-version": "51",
+5:    "sdk": "org.gnome.Sdk",
+== (a) inside flatpak build _flatpak (the build folder runs on the SDK)
+/usr/bin/gapplication
+Usage:
+
+  gapplication COMMAND [ARGS…]
+NAME="GNOME"
+VERSION="51 (Flatpak runtime)"
+VERSION_ID="51"
+-rwxr-xr-x 3 jackrabbithanna jackrabbithanna 69280 Dec 31  1969 /usr/bin/gapplication
+== (b) the Platform runtime's own files
+org.gnome.Platform//51 at /home/jackrabbithanna/.local/share/flatpak/runtime/org.gnome.Platform/aarch64/51/983d5ef851fb53c560521c7eacc6c4c0a702cec3f0493900b28acd0009daab06
+      Commit: 983d5ef851fb53c560521c7eacc6c4c0a702cec3f0493900b28acd0009daab06
+        Date: 2026-11-23 18:39:52 +0000
+-rwxr-xr-x 3 jackrabbithanna jackrabbithanna 69280 Dec 31  1969 /home/jackrabbithanna/.local/share/flatpak/runtime/org.gnome.Platform/aarch64/51/983d5ef851fb53c560521c7eacc6c4c0a702cec3f0493900b28acd0009daab06/files/bin/gapplication
+-rwxr-xr-x 3 jackrabbithanna jackrabbithanna 69904 Dec 31  1969 /home/jackrabbithanna/.local/share/flatpak/runtime/org.gnome.Platform/aarch64/51/983d5ef851fb53c560521c7eacc6c4c0a702cec3f0493900b28acd0009daab06/files/bin/gdbus
+org.gnome.Sdk//51 at /home/jackrabbithanna/.local/share/flatpak/runtime/org.gnome.Sdk/aarch64/51/944294d2eb5d97f1ed4ea02c32639f1e889091fa33a29a605baeb1b0abfd0e81
+      Commit: 944294d2eb5d97f1ed4ea02c32639f1e889091fa33a29a605baeb1b0abfd0e81
+        Date: 2026-11-23 18:47:18 +0000
+-rwxr-xr-x 3 jackrabbithanna jackrabbithanna 69280 Dec 31  1969 /home/jackrabbithanna/.local/share/flatpak/runtime/org.gnome.Sdk/aarch64/51/944294d2eb5d97f1ed4ea02c32639f1e889091fa33a29a605baeb1b0abfd0e81/files/bin/gapplication
+-rwxr-xr-x 3 jackrabbithanna jackrabbithanna 69904 Dec 31  1969 /home/jackrabbithanna/.local/share/flatpak/runtime/org.gnome.Sdk/aarch64/51/944294d2eb5d97f1ed4ea02c32639f1e889091fa33a29a605baeb1b0abfd0e81/files/bin/gdbus
+== (c) the host
+/usr/bin/gapplication
+libglib2.0-bin: /usr/bin/gapplication

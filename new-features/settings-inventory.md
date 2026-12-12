@@ -111,8 +111,9 @@ The shared policy. Each has a default for every profile.
 | --- | --- | --- | --- | --- |
 | Notify when an ordinary reply finishes and the window is unfocused (off) | Value | G | | [Notifications](gnome-desktop-integration.md#1-notifications) |
 | Search provider: message text too, or titles only (titles only, decided) | Value | G | | [Search provider](gnome-desktop-integration.md#6-search-provider) |
-| Search provider on or off | Not Tureen's: GNOME's own Settings, Search | | | [Search provider](gnome-desktop-integration.md#6-search-provider) **Corrected on 2026-12-06:** Tureen has a switch of its own too, off to begin with, as C27 decided; **proposed** name `search.enabled` ([WP-203](development/step-8.md#wp-203-the-search-switches)). |
-| Quick ask's model, if not the default model | Value | G | | [Open questions](gnome-desktop-integration.md#open-questions) **Decided on 2026-12-06:** yes, `quick_ask.model`; empty means the default model. |
+| Search provider on or off | Not Tureen's: GNOME's own Settings, Search | | | [Search provider](gnome-desktop-integration.md#6-search-provider) **Corrected on 2026-12-06:** Tureen has a switch of its own too, off to begin with, as C27 decided; name `search.enabled` (built on 2026-12-11) ([WP-203](development/step-8.md#wp-203-the-search-switches)). |
+| Quick ask's model, if not the default model | Value | G | | [Open questions](gnome-desktop-integration.md#open-questions) **Decided on 2026-12-06:** yes, `quick_ask.model`; empty means the default model. | **Built on 2026-12-11** (WP-209).
+| Quick ask's key through the desktop's Global Shortcuts portal | Switch, off; written by Preferences' **Set Shortcut…** and **Turn Off**, and false again when the desktop's dialog is cancelled | G | | **Added on 2026-12-11:** `quick_ask.shortcut` ([WP-211](development/step-8.md#wp-211-the-global-shortcuts-portal-a-trial)). |
 | Whether a direct command saves its session | Value, if it becomes one; today's draft is an option, `--save` | G, C | | [Sessions](tureen-cli.md#sessions) |
 
 ### The window

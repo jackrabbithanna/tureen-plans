@@ -1,0 +1,45 @@
+{
+ "user_version": 30,
+ "journal_mode": "wal",
+ "page_size": 4096,
+ "sessions": 20,
+ "by_kind": {
+  "agent": 4,
+  "chat": 12,
+  "conversation": 1,
+  "decision": 1,
+  "image": 2
+ },
+ "by_origin": {
+  "cli": 1,
+  "mcp": 1,
+  "window": 18
+ },
+ "messages": 980,
+ "by_role": {
+  "assistant": 490,
+  "tool": 23,
+  "user": 467
+ },
+ "runs": 467,
+ "run_events": 1937,
+ "title_search": 20,
+ "message_search": 937,
+ "message_search_tool": 3,
+ "text_chars": 677971,
+ "schema_s": 0.43,
+ "write_s": 21.5,
+ "total_s": 22.6,
+ "written_messages": 980,
+ "sizes_while_open": {
+  "tureen.db": 5607424,
+  "tureen.db-shm": 32768,
+  "tureen.db-wal": 4268352
+ },
+ "sizes_after_close": {
+  "tureen.db": 5791744
+ },
+ "python": "3.14.9 (main, Nov 10 2011, 15:00:00) [GCC 16.2.0]",
+ "flatpak_id": "io.github.jackrabbithanna.Gnollama",
+ "sqlite": "3.53.4"
+}

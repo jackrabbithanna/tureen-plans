@@ -1,0 +1,36 @@
+{
+ "where": "native",
+ "python": "3.14.4 (main, Aug 20 2026, 10:41:58) [GCC 15.2.0]",
+ "steps": {
+  "pass": {
+   "first": 17.5,
+   "median": 18.45,
+   "min": 17.6,
+   "max": 21.8
+  },
+  "import sqlite3": {
+   "first": 25.3,
+   "median": 24.700000000000003,
+   "min": 23.7,
+   "max": 25.4
+  },
+  "import gi": {
+   "first": 117.7,
+   "median": 116.5,
+   "min": 114.2,
+   "max": 120.7
+  },
+  "gi + Gio, GLib": {
+   "first": 150.1,
+   "median": 147.2,
+   "min": 144.5,
+   "max": 164.4
+  },
+  "gi + Gio, GLib + sqlite3 + json": {
+   "first": 148.8,
+   "median": 152.15,
+   "min": 149.3,
+   "max": 154.9
+  }
+ }
+}
