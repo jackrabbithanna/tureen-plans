@@ -406,7 +406,7 @@ Cut into packages on 2026-12-06. Each package's detail is on [the step's own pag
 | [WP-210](step-8.md#wp-210-the-quick-ask-command) | The quick ask command, `tureen quick-ask`. | The word reaches the action, with Tureen running and not. **Done on 2026-12-11** (`b8deb88`). | S |
 | [WP-211](step-8.md#wp-211-the-global-shortcuts-portal-a-trial) | The Global Shortcuts portal: a trial, with the user's go-ahead. | The trial is written; built only if it worked. **Done on 2026-12-11** (`1155f47`); the Flatpak not tried yet. | M |
 | [WP-212](step-8.md#wp-212-documentation) | Documentation. | The page's names are held to the source. **Done on 2026-12-11** (`e39c21a`). | S |
-| [WP-213](step-8.md#wp-213-closing-step-8) | Closing step 8. | The user's report and the pages are written. | S |
+| [WP-213](step-8.md#wp-213-closing-step-8) | Closing step 8. | The user's report and the pages are written. **Done on 2026-12-11:** the last list was given, the user reported "Generally testing is good" and closed the step; no commit of its own (the pages are not in git). | S |
 
 WP-202 needs WP-200 and WP-201. WP-203 needs WP-201. WP-206 needs WP-205. WP-209 needs WP-208. WP-210 and WP-211 need WP-209. No package touches the desktop's session bus, the Shell or the user's keys: what only the real desktop can show is a list the user tries at each stop.
 
@@ -487,5 +487,7 @@ Eight questions on step 8 were asked and answered: how much the step holds, what
    **On 2026-12-05 step 7 was cut** ([its page](step-7.md)). Step 8 is still an outline. **On 2026-12-06 step 7 was closed:** WP-170 to WP-192 built, the trial with one real model on its page, what is left in its [Left open](step-7.md#left-open).
 
    **On 2026-12-06 step 8 was cut** ([its page](step-8.md)). No step is an outline now; what follows step 8 is [the gates before a release](#gates-before-a-release).
+
+   **On 2026-12-11 step 8 was closed:** WP-200 to WP-213 built, with WP-204a added; the user's reports of the two stops and the close are on its page, and what is left is in its [Left open](step-8.md#left-open) and in the gates below. Every step is built.
 2. The wording of the README's statement on how the code was written. Decided on 2026-11-28: the lead drafts it after the user has read Flathub's policy, the user edits it, and it is committed as a small package of its own.
 3. The stop after WP-30, and the calls of WP-53 to WP-55 being written at the start of each package, are my choices and were not asked.

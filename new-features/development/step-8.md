@@ -597,6 +597,10 @@ As the first stop: a list for the user, and their report written here before WP-
 
 *The Flatpak,* with the native install's files out of the desktop's way or on another user, since two installs of one id shadow each other (the first stop): the Flatpak half of the two earlier lists (desktop search off to begin with and found once switched on, the provider started from the exported service file; the daemon's notices, which there go through the portal; Open With for a file from a folder the Flatpak cannot see), and rows 1 to 10 above, with the Flatpak's command in row 6 and the portal's row in row 7, which was never tried there.
 
+**The user's report, 2026-12-11.** Asked about row 1 (whether anything but the install is needed for the launcher's **Quick Ask**: no, but the old daemon is ended first), then: "Generally testing is good, let's close out step 8". No row was reported one by one, and none was reported failing; the lead does not know which of rows 6 to 11 (the key on the command, the portal's row and key) were tried. The Flatpak half was not tried: it is a gate before a release ([Left open](#left-open), row 10).
+
+**Step 8 was closed on 2026-12-11,** at the user's word. WP-200 to WP-213 are built, with WP-204a added; the last code commit is `7904e63`. What CI said of the last commits is in [the baseline](baseline.md).
+
 **Every "proposed" of this page, settled (2026-12-11).** Each was built as proposed unless said.
 
 | Proposed | Settled |
