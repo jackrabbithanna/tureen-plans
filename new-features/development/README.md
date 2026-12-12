@@ -386,7 +386,7 @@ WP-172 to WP-175 need WP-171. WP-176 needs WP-170 and WP-175. WP-177 needs WP-17
 
 ## Step 8: GNOME: search, Open with, quick ask
 
-Cut into packages on 2026-12-06. Each package's detail is on [the step's own page](step-8.md), with the [eight decisions](step-8.md#decided-on-2026-12-06) made for it and [the safety rules](step-8.md#the-packages) every package of it keeps. The cutting and the order are my proposal. It is the last step of the build order.
+Cut into packages on 2026-12-06. Each package's detail is on [the step's own page](step-8.md), with the [eight decisions](step-8.md#decided-on-2026-12-06) made for it and [the safety rules](step-8.md#the-packages) every package of it keeps. The cutting and the order are my proposal. It is the last step of the build order. **Noted on 2026-12-11:** a [step 9](#step-9-the-loose-ends-three-features-the-flatpak-and-the-release-entry) was added that day.
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
@@ -410,6 +410,37 @@ Cut into packages on 2026-12-06. Each package's detail is on [the step's own pag
 
 WP-202 needs WP-200 and WP-201. WP-203 needs WP-201. WP-206 needs WP-205. WP-209 needs WP-208. WP-210 and WP-211 need WP-209. No package touches the desktop's session bus, the Shell or the user's keys: what only the real desktop can show is a list the user tries at each stop.
 
+## Step 9: the loose ends, three features, the Flatpak and the release entry
+
+Added and cut into packages on 2026-12-11, after a review of steps 1 to 8. Each package's detail is on [the step's own page](step-9.md), with the [nine decisions](step-9.md#decided-on-2026-12-11) made for it and [the safety rules](step-9.md#the-packages) every package of it keeps. The cutting and the order are my proposal.
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-220](step-9.md#wp-220-the-two-tests-that-failed-once) | The two tests that failed once: explained, and fixed where the fault is the daemon's. | A hundred delayed runs of each pass. | M |
+| [WP-221](step-9.md#wp-221-small-faults) | Small faults: the diff header, bytecode, `--trace`'s last line, git under `folders/list`, a cut reply's words, a bound on an image's pixels, a reload at teardown, the secrets' exceptions, a probe answered `{}`. | Nine tests, one for each. | M |
+| [WP-222](step-9.md#wp-222-the-chats-answering-onto-the-shared-code) | The chat's answering, onto the code the Agents tab and the Activity window share. | The chat's card tests pass unchanged. | M |
+| [WP-223](step-9.md#wp-223-a-changed-address-asks-for-the-key) | A host whose address changes asks for its key again. | The next request carries no key. | S |
+| [WP-224](step-9.md#wp-224-a-contained-servers-network-switch) | A contained stdio server's network switch (schema 32). | Off, a loopback listener is not reached. | M |
+| [WP-225](step-9.md#wp-225-replaced-turns-in-the-chat-and-the-export) | Replaced turns: hidden in the chat with a line that opens them; current turns in Markdown, everything in JSON. | A turn replaced twice draws once, with two behind it. | M |
+| [WP-226](step-9.md#wp-226-run-again-and-edit) | Run Again and Edit, in a chat. | Tests click each in a window; both refused while a run works. | L |
+| | **Stop and look:** a list for the user to try, native. | | |
+| [WP-227](step-9.md#wp-227-the-settings-file-and-its-export) | The settings file and `settings/export`. | One of everything exports with no secret in it. | M |
+| [WP-228](step-9.md#wp-228-import-what-is-applied-and-what-waits) | Import: plain settings applied, the rest waits for a window. | Each kind of change waits; a bad file changes nothing. | L |
+| [WP-229](step-9.md#wp-229-export-and-import-in-the-window-and-the-command) | Export and import in Preferences and `tureen settings`. | Two of three changes accepted and applied. | M |
+| [WP-230](step-9.md#wp-230-a-recipe-for-the-new-agent) | A recipe for the New Agent: `preset`, a folder given at the run. | A scripted model edits a file in the test's folder. | L |
+| [WP-231](step-9.md#wp-231-a-recipes-check) | A recipe's check by a command: the model is told, then the run fails. | Passes, fails then passes, fails for good, blocked, declined. | M |
+| [WP-232](step-9.md#wp-232-mcp-roots) | MCP roots, by a switch for each server (schema 33). | A New Agent's call gets the run's folders; a chat's an empty list. | M |
+| | **Stop and look again:** a list for the user to try, native. | | |
+| [WP-233](step-9.md#wp-233-words) | Words that say more than is so, in 14 catalogues. | `test_i18n` passes. | S |
+| [WP-234](step-9.md#wp-234-documentation) | Documentation. | The pages' names are held to the source. | M |
+| [WP-235](step-9.md#wp-235-the-flatpak-built-for-the-users-desktop) | The Flatpak, built for the user's desktop; the list written. | The bundle or the steps exist. | S |
+| [WP-236](step-9.md#wp-236-the-flatpak-on-a-real-desktop-with-d12) | **Stop:** the Flatpak on a real desktop, with D12. | The user's report, row by row. | M |
+| [WP-237](step-9.md#wp-237-what-the-flatpak-showed) | What the Flatpak showed: the daemon's notices there, at the least. | Each failed row fixed and tried again, or listed. | L |
+| [WP-238](step-9.md#wp-238-the-release-entry) | The release entry: version, date, metainfo, the README's statement. | The entry validates; CI green. | S |
+| [WP-239](step-9.md#wp-239-closing-step-9) | Closing step 9. | Every proposal settled or listed. | S |
+
+WP-220 to WP-224 need nothing of this step. WP-226 needs WP-222 and WP-225. WP-228 needs WP-227, WP-223 and WP-224. WP-229 needs WP-228. WP-231 needs WP-230. WP-237 needs WP-236. The Flatpak is installed by the user, at WP-236, and by nobody else; no package uses a real model or a real server without the user's word.
+
 ## Steps 2 to 8, in outline
 
 Steps 2 and 3 are cut into packages, [above](#step-2-tools-policy-and-the-chats-loop). Steps 4 to 8 are not yet. **On 2026-12-02 step 4 was cut too;** steps 5 to 8 are not yet. **On 2026-12-04 step 5 was cut;** steps 6 to 8 are not yet.
@@ -425,6 +456,8 @@ Steps 2 and 3 are cut into packages, [above](#step-2-tools-policy-and-the-chats-
 | 8 | The search provider, D-Bus actions, quick ask | [GNOME phases 2 and 3](../gnome-desktop-integration.md#phases) | Nothing **Corrected on 2026-12-06:** eight things were asked and decided; most of the D-Bus actions were already built in step 4. See [step 8's page](step-8.md). |
 
 ## Gates before a release
+
+**Noted on 2026-12-11:** [step 9](step-9.md) takes D12, step 8 in the Flatpak, the two tests and the version's entry from this list. Left as gates: the x86 Ubuntu and Fedora repeats, a 7.1 kernel for Landlock, and the old line's last release.
 
 - The x86 Ubuntu and Fedora repeats of the sandbox measurements.
 - D12.
@@ -478,6 +511,10 @@ Eight questions on step 7 were asked and answered: how much the step holds, whet
 
 Eight questions on step 8 were asked and answered: how much the step holds, what the search provider returns, how quick ask holds its exchange, quick ask's model, which process the provider is, quick ask's key, Open with, and the checks on a real desktop. They are in [a table on step 8's page](step-8.md#decided-on-2026-12-06).
 
+## Decided on 2026-12-11
+
+A review of steps 1 to 8 found step 8 untried in the Flatpak, small faults listed and not fixed, rows waiting for the user's word and three features in no step. The user decided there is a step 9 and what it holds; nine matters in all were asked and answered: how much the step holds, a recipe's success check, a failed check, what an import applies without asking, where Run Again and Edit are offered, how a replaced turn is shown, MCP roots, when the Flatpak is tried, and four rows of the earlier steps. They are in [a table on step 9's page](step-9.md#decided-on-2026-12-11).
+
 ## Still open in this plan
 
 1. The packages themselves, their order and their "done" tests have not been gone through one by one. Steps 2 to 8 are not yet cut into packages; that follows the review of [Tureen's own calls](../engine-protocol.md#tureens-own-calls), written on 2026-11-28. **On 2026-11-30 step 2 was cut** ([its page](step-2.md)); its packages have not been gone through one by one either, and what it leaves open is [listed there](step-2.md#left-open). Steps 3 to 8 are still outlines. **On 2026-12-01 step 3 was cut** ([its page](step-3.md)), with what it leaves open [listed there](step-3.md#left-open). Steps 4 to 8 are still outlines. **On 2026-12-02 step 4 was cut** ([its page](step-4.md)), with what it leaves open [listed there](step-4.md#left-open). Steps 5 to 8 are still outlines. **On 2026-12-04 step 5 was cut** ([its page](step-5.md)), with what it leaves open [listed there](step-5.md#left-open). Steps 6 to 8 are still outlines. **On 2026-12-05 step 5 was built and closed,** WP-130 to WP-143 on branch `agentic-architecture-step-5-mcp-server` (PR #36), CI green at `fd244d0`.
@@ -489,5 +526,7 @@ Eight questions on step 8 were asked and answered: how much the step holds, what
    **On 2026-12-06 step 8 was cut** ([its page](step-8.md)). No step is an outline now; what follows step 8 is [the gates before a release](#gates-before-a-release).
 
    **On 2026-12-11 step 8 was closed:** WP-200 to WP-213 built, with WP-204a added; the user's reports of the two stops and the close are on its page, and what is left is in its [Left open](step-8.md#left-open) and in the gates below. Every step is built.
+
+   **On 2026-12-11 a step 9 was added and cut** ([its page](step-9.md)), with what it leaves open [listed there](step-9.md#left-open). It is not built.
 2. The wording of the README's statement on how the code was written. Decided on 2026-11-28: the lead drafts it after the user has read Flathub's policy, the user edits it, and it is committed as a small package of its own.
 3. The stop after WP-30, and the calls of WP-53 to WP-55 being written at the start of each package, are my choices and were not asked.

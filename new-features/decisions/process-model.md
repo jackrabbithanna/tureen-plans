@@ -284,7 +284,7 @@ Answered on 2026-11-27, and no longer open: C38 (marked by descent, read-only, m
 
 1. Where the lock lives when there is no runtime folder (PM5, C39): a second lock in the data folder. [D11](../experiments/d11/results.md) supports it (2026-11-27): a cron job with nobody logged in has no runtime folder, by the PAM files read. It adds a rule, my reading: when `$XDG_RUNTIME_DIR` is unset a command uses `/run/user/<uid>` if it exists, is the user's own and is mode 700, or it would become a second engine beside a running daemon. Not measured: real SSH, real cron, lingering; the steps for you to run are in the results.
 2. The systemd units' details.
-3. The measurements: D5, D6, D11, D12.
+3. The measurements: D5, D6, D11, D12. **Noted on 2026-12-11:** D5 is measured (WP-58); D12 is [WP-236](../development/step-9.md#wp-236-the-flatpak-on-a-real-desktop-with-d12) of step 9.
 
 ## Next steps
 

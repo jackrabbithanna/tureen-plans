@@ -579,14 +579,14 @@ One real request for each tool, with the user's word, against LM Studio and its 
 | 11 | A tool name is at most 64 characters, which a prefixed MCP tool name may pass. | Step 6. **Placed on 2026-12-04:** [WP-154](step-6.md#wp-154-outside-tools-in-the-registry) rewrites and cuts the name to fit, and keeps the real one. |
 | 12 | `fetch_url` uses no proxy, so it fails where only a proxy reaches the web. | When someone needs it. |
 | 13 | `decide` sends its request even when the named model is not one of the host's decision models; the host then refuses it (seen in WP-73: LM Studio's 400 named another model to use). A check before sending would say so sooner. | With the role picker, step 4. **Cut on 2026-12-02:** [WP-105](step-4.md#wp-105-roles-allowed-models-and-guardrails). |
-| 14 | `generate_text` whose reply was cut at `max_tokens` while reasoning says "gave an empty reply", not that it was cut (seen in WP-73 at 60 tokens). | A small fix, any time. |
+| 14 | `generate_text` whose reply was cut at `max_tokens` while reasoning says "gave an empty reply", not that it was cut (seen in WP-73 at 60 tokens). | A small fix, any time. **Placed on 2026-12-11:** [WP-221](step-9.md#wp-221-small-faults). |
 | 15 | `generate_image` shows only its first image in a chat card: the result names one `artifactUrl`. | With the next change to the executor's results. |
 | 16 | Every unanswered call of a working run says Running: the log does not say which have started. | If it confuses; an event at a call's start would be a protocol change. |
 | 17 | Switches for tools grey by host, not by model; there is no check by model for the playground either. | With model capabilities work. |
 | 18 | `approval.remember` has no reader and no row. | When a card preselects an answer, if ever. **Proposed on 2026-12-02:** removed in [WP-105](step-4.md#wp-105-roles-allowed-models-and-guardrails). |
-| 19 | Older than step 2, found in WP-71: a tab closed after its connection was lost does not stop its run; image views decode an image whole, with no bound on pixels, and a tool's image may come from a host. | The first to the user to decide; the second a shared change to `decision_images.load`. |
-| 20 | Rules and settings rows in Preferences are not read again after the window attaches to a daemon again. | With the next Preferences work. |
-| 21 | Run Again and editing a turn are not in the chat view; `regenerate_params` and `edit_params` keep `toolNames` for when they are. | Their own package. |
+| 19 | Older than step 2, found in WP-71: a tab closed after its connection was lost does not stop its run; image views decode an image whole, with no bound on pixels, and a tool's image may come from a host. | The first to the user to decide; the second a shared change to `decision_images.load`. **Placed on 2026-12-11:** the bound on pixels is [WP-221](step-9.md#wp-221-small-faults); the closed tab stays open ([step 9, row 9](step-9.md#left-open)). |
+| 20 | Rules and settings rows in Preferences are not read again after the window attaches to a daemon again. | With the next Preferences work. **Placed on 2026-12-11:** [WP-229](step-9.md#wp-229-export-and-import-in-the-window-and-the-command). |
+| 21 | Run Again and editing a turn are not in the chat view; `regenerate_params` and `edit_params` keep `toolNames` for when they are. | Their own package. **Decided on 2026-12-11:** in chats only, a replaced turn hidden with a way to see it; [WP-225](step-9.md#wp-225-replaced-turns-in-the-chat-and-the-export), [WP-226](step-9.md#wp-226-run-again-and-edit). |
 
 ## Related
 

@@ -2,7 +2,7 @@
 
 Written on 2026-12-06. This page cuts step 8 of the [development plan](README.md) into packages, WP-200 to WP-213. The cutting, the order and the sizes are my proposal. What the user decided is in [one table](#decided-on-2026-12-06); everything else that is new is marked **proposed**.
 
-It is the last step in the build order. What comes after it is [release work](README.md#gates-before-a-release), which is not cut here.
+It is the last step in the build order. What comes after it is [release work](README.md#gates-before-a-release), which is not cut here. **Noted on 2026-12-11:** a [step 9](step-9.md) was added that day, and it holds the Flatpak pass, D12 and the release entry.
 
 ---
 
@@ -627,15 +627,15 @@ As the first stop: a list for the user, and their report written here before WP-
 | 2 | The portal's key binding. | **Built** (WP-211), natively. In the Flatpak it is untried: the last list. |
 | 3 | B14's second look at quick ask, if Warty's design is not out by the second stop. | **Open.** Not out on 2026-12-11; expected in January 2027. When it is published. |
 | 4 | The Files extension; a Shell extension; the desktop tools `notify`, `open`, `clipboard`. | Later (the GNOME page's phase 4). |
-| 5 | D12: `flatpak kill`, an update and logout against a running daemon; Background Apps; the Background portal. | A gate before a release. |
-| 6 | The x86 Ubuntu and Fedora re-runs; the old line's last release; the version, its date and its metainfo entry; the README's statement on AI. | Release work, not a step. |
+| 5 | D12: `flatpak kill`, an update and logout against a running daemon; Background Apps; the Background portal. | A gate before a release. **Placed on 2026-12-11:** [WP-236](step-9.md#wp-236-the-flatpak-on-a-real-desktop-with-d12), in step 9 by the user's decision. |
+| 6 | The x86 Ubuntu and Fedora re-runs; the old line's last release; the version, its date and its metainfo entry; the README's statement on AI. | Release work, not a step. **Placed on 2026-12-11:** the version, the metainfo entry and the README's statement are [WP-238](step-9.md#wp-238-the-release-entry); the re-runs and the old line's release stay gates. |
 | 7 | More file types under Open With. | Later, if wanted (decision 7). |
 | 8 | Step 4's rows 19 and 20 (what a question's notice names; Open from a cold start on a command's run). | When wanted. The first stop did not show them to matter. |
 | 9 | The names, numbers and shapes marked **proposed** on this page. | **Settled** on 2026-12-11: the table under [WP-213](#wp-213-closing-step-8). |
-| 10 | The Flatpak half of the three lists for the user (both stops and the last). | **Open.** Nothing of step 8 has been seen in the Flatpak on a real desktop. A gate before a release, with D12, which needs the same install. |
+| 10 | The Flatpak half of the three lists for the user (both stops and the last). | **Open.** Nothing of step 8 has been seen in the Flatpak on a real desktop. A gate before a release, with D12, which needs the same install. **Placed on 2026-12-11:** [WP-236](step-9.md#wp-236-the-flatpak-on-a-real-desktop-with-d12) and [WP-237](step-9.md#wp-237-what-the-flatpak-showed). |
 | 11 | A search result's opening does not bring an open window forward. | **Left** (no activation token for a search provider); said in `documentation/desktop.md`. |
-| 12 | Two tests that failed once each on the build machines and passed on the next run: `test_socket`'s same-behaviour test (a stream item with no `sequence` when one side subscribes mid-message) and `test_daemon`'s stop under SIGTERM with a run in progress ("The stream did not close"). | **Open.** The second may be a rare real race in the daemon's stop. The lead's recommendation: a small package after step 8. |
-| 13 | A chat continued from quick ask after a Retry shows the failed turn beside the retried one (the timeline does not leave a superseded turn out). | **Left,** said in the documentation; to be hidden if the user wants. |
+| 12 | Two tests that failed once each on the build machines and passed on the next run: `test_socket`'s same-behaviour test (a stream item with no `sequence` when one side subscribes mid-message) and `test_daemon`'s stop under SIGTERM with a run in progress ("The stream did not close"). | **Open.** The second may be a rare real race in the daemon's stop. The lead's recommendation: a small package after step 8. **Placed on 2026-12-11:** [WP-220](step-9.md#wp-220-the-two-tests-that-failed-once). |
+| 13 | A chat continued from quick ask after a Retry shows the failed turn beside the retried one (the timeline does not leave a superseded turn out). | **Left,** said in the documentation; to be hidden if the user wants. **Decided on 2026-12-11:** hidden, with a way to see it; [WP-225](step-9.md#wp-225-replaced-turns-in-the-chat-and-the-export). |
 | 14 | The tests' time limit is 90 minutes (the suite takes 41 to 57 on the build machines). | **Left** until the suite is cut or split. |
 | 15 | An older Tureen that is running takes `tureen quick-ask` and does nothing. | **Left:** a restart cures it. |
 

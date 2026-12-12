@@ -103,7 +103,7 @@ In the older protocol form a server can send requests back to the client; in the
 | --- | --- | --- |
 | Sampling | the server asks Tureen to run a model | Later, as a `generate_text` call under policy, off by default |
 | Elicitation | the server asks the user a question | Later, as a card in the timeline |
-| Roots | the server asks which folders it may use | Later, from the [OS agent](os-agent-computer-tools-use.md)'s folders |
+| Roots | the server asks which folders it may use | Later, from the [OS agent](os-agent-computer-tools-use.md)'s folders **Decided on 2026-12-11:** a switch for each server, off to begin with; a request during a New Agent's call is answered with that run's folders, any other with an empty list ([WP-232](development/step-9.md#wp-232-mcp-roots)). |
 | Resources, prompts | things to read, and prompt templates | Later: attach a resource to a chat; offer prompts in the composer |
 
 ## Where the tools appear

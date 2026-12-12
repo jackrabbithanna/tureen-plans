@@ -211,7 +211,7 @@ The command is `flatpak run io.github.jackrabbithanna.Tureen chat …`. The docu
 
 **Decided on 2026-12-01:** with no runtime folder a command looks for `/run/user/<uid>` and otherwise stops with a message; it never runs the engine itself, which sets aside the "No display" point under [How it starts](#how-it-starts). A newer command takes over only an idle older daemon. `tureen settings import` and `export` are not in step 3: their calls are not built.
 
-Decided on 2026-11-28: `tureen settings import` applies plain values and leaves policy values waiting for confirmation in the window; the exported file holds no secrets. See [Settings storage](decisions/settings-storage.md#still-open).
+Decided on 2026-11-28: `tureen settings import` applies plain values and leaves policy values waiting for confirmation in the window; the exported file holds no secrets. See [Settings storage](decisions/settings-storage.md#still-open). **Decided on 2026-12-11:** only plain settings are applied by the command; rules, allowed models, limits, role bindings, hosts, MCP servers and folder grants wait for the window ([step 9](development/step-9.md#wp-229-export-and-import-in-the-window-and-the-command)). `tureen recipe run` gains `--folder` for a recipe for the New Agent ([WP-230](development/step-9.md#wp-230-a-recipe-for-the-new-agent)).
 
 Decided on 2026-11-27, when every open question was gone through:
 

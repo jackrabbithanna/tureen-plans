@@ -338,7 +338,7 @@ All four of this list's questions were answered on 2026-11-27: descriptors (SS4)
    - **On import, plain values are applied.** Policy values (rules, allowed models, limits) are listed with what each would change and applied only when confirmed in Tureen's window, never from the command alone: a file could widen what a model may do.
    - **A secret marker becomes an entry that asks for its key.**
    - **The file's name is recorded** on every rule it brought (SS7).
-   - Not yet written: the file's exact keys, and what the command prints when policy values wait for confirmation.
+   - Not yet written: the file's exact keys, and what the command prints when policy values wait for confirmation. **Decided on 2026-12-11, for [step 9](../development/step-9.md#decided-on-2026-12-11):** an import applies plain settings only. Role bindings, hosts, MCP servers and folder grants wait for confirmation in the window as rules, allowed models and limits do. The keys are proposed in [WP-227](../development/step-9.md#wp-227-the-settings-file-and-its-export), and which settings count as plain in [WP-228](../development/step-9.md#wp-228-import-what-is-applied-and-what-waits).
 2. B8, named settings profiles: later.
 
 ## Next steps
