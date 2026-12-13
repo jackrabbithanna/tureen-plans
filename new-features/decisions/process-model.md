@@ -137,6 +137,16 @@ The first analysis asked whether a caller of `RequestApproval` could be trusted,
 | In the Flatpak | [D10](../experiments/d10/results.md): the socket and lock work across instances, and the instance that holds the daemon stays alive while it runs. Not measured: `flatpak kill`, an update of the app while the daemon runs, logout, and whether GNOME's background-apps list shows an instance kept alive only by the daemon. |
 | Output of a started daemon | A client must never wait for end of file on a pipe the daemon, or its sandbox, may hold. D8 and D10 were both caught by this. |
 
+**Measured on 2026-12-13 (D12, [WP-236](../development/step-9.md#wp-236-the-flatpak-on-a-real-desktop-with-d12)), on the user's desktop:** the Flatpak of step 9 (`f431a59`) on GNOME Shell 50.1 with xdg-desktop-portal 1.21.1, a long reply working and the window closed each time.
+
+| Matter | What was seen |
+| --- | --- |
+| `flatpak kill` | The daemon ends with everything in its sandbox. At the next start the run is closed as failed with the code `interrupted`, as after a native daemon is killed. |
+| An install of another build over it | The run goes on: the daemon stays on the deployment it was started from. A window started from the new deployment, in a sandbox of its own, attaches to it by the shared socket's folder (D10, seen on a desktop). The two builds had one version number, so the daemon was not asked to give way; with a later number the take-over rule above applies as natively. |
+| Logout and login | The daemon is ended by a signal it handles and closes its working runs itself, as cancelled: the chat shows the reply with **Stopped**, the word for a person's own stop. **This is not what the table above says of a logout** ("Runs are interrupted"): as built since WP-51, SIGTERM closes working runs as cancelled, natively too. **Decided by the user on 2026-12-13: closed as interrupted, saying why. Built in step 9, WP-237 (`311975d`):** on SIGTERM or SIGINT the working runs are failed with the code `interrupted` and "Interrupted: Tureen’s background service was ended, as at a logout or a shutdown", no notice is sent for them, and those waiting for an answer stay waiting. The "As built" row "Stopping" below is of 2026-11-30 and is so changed. |
+| GNOME's Background Apps | Tureen is not listed while only its daemon lives. Read from the portal's source and not tried further: its monitor counts a Flatpak as running only while the process that started the sandbox lives, which is the window; fixed on the portal's main branch alone (2026-10-28). **So the Background portal need not be asked for the daemon to go on,** and asking would not list it on this portal. Nothing of the desktop ends the daemon either: GNOME's backend allows a background app without asking, and the monitor ends one only where its stored permission is `no`. |
+| The daemon's notices | Taken by the portal in the Flatpak, though the daemon is not dumpable: the bus's peer there is Flatpak's proxy, whose `.flatpak-info` the portal reads. A reply finished with nobody attached and a run waiting for an answer each gave a notice, and each opened Tureen at its session. Nothing was built for it. |
+
 **As built on 2026-11-30 (WP-51).** `src/daemon.py`, with `engine/attach.py` (the client's side), `engine/lock.py` and `engine/reaper.py`.
 
 | Matter | As built |
@@ -274,7 +284,7 @@ Gone through on 2026-11-27.
 | Whether the keyring can be read with no desktop session, by the daemon. | D6 |
 | What a session-less shell has: a runtime folder, a user systemd instance. | PM5; D11 |
 | How long opening the engine takes today with no GTK (the import was measured in D4). | Part of D5 |
-| What `flatpak kill`, an update and logout do to a running daemon. | PM7; D12 |
+| What `flatpak kill`, an update and logout do to a running daemon. | PM7; D12. **Measured on 2026-12-13** (step 9, WP-236): see PM7. |
 
 ## Still open
 

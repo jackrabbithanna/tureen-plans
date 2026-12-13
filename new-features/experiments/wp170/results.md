@@ -173,7 +173,7 @@ Here it answered **contained**, in about 15 ms (one call on the host), and its r
 
 ### What WP-170 measured (2026-12-05)
 
-On the build machine (Ubuntu 26.04.1, aarch64, bubblewrap 0.11.1), outside `flatpak build`, with a measurement of its own ([WP-170 results](../experiments/wp170/results.md)):
+On the build machine (Ubuntu 26.04.1, aarch64, bubblewrap 0.11.1), outside `flatpak build`, with a measurement of its own ([WP-170 results](results.md)):
 
 - **The profile now proposed starts,** with `/var/snap` hidden and `.git` bound read-only: 11.7 ms median for `true`, against 0.9 ms without it (D2's narrower profile: 9.7 ms).
 - **D2's refusals hold under it,** but one: a hard link made before the run still writes out, as D2 found. No Unix socket on the filesystem is visible (with `/var/snap` visible, the CUPS snap's one); `systemd-run --user` finds no bus; the home folder is empty inside; bwrap inside it and a copied bwrap are refused. Ending bwrap's one PID at a time limit left nothing running, a `setsid` child included.

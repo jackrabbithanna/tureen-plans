@@ -608,7 +608,7 @@ As the first stop: a list for the user, and their report written here before WP-
 | How the bus is tested (WP-200) | As proposed: a private bus from `tests/notify_service.py`; never the desktop's. |
 | The reader's limits (WP-201) | 10 results, 2 characters, a snippet of 120. |
 | The provider's name and path, `LaunchSearch`, the idle exit of 30 s (WP-202) | As proposed. |
-| `search.enabled`, `search.message_text` (WP-203) | Both, switches, off. The first's label says "chats" though all six kinds are found: left, said in the documentation. |
+| `search.enabled`, `search.message_text` (WP-203) | Both, switches, off. The first's label says "chats" though all six kinds are found: left, said in the documentation. **Corrected on 2026-12-13** (step 9, WP-233, `a648d30`): "Show sessions in desktop search". |
 | The image types in the desktop file (WP-205); the document types (WP-206) | As proposed. |
 | Images and documents together (WP-206) | The images attach; one question for the documents; text attached goes into the same chat. **Changed by the user's decision of 2026-12-11:** a PDF is imported only; text is attached as `--file` does. |
 | A fourth origin, `quick` (WP-208) | Built, schema version 31. |
@@ -621,23 +621,25 @@ As the first stop: a list for the user, and their report written here before WP-
 
 ## Left open
 
-| | What | Where it goes |
-| --- | --- | --- |
-| 1 | Collections, recipes and an "Ask Tureen" result in desktop search. | Later, if wanted (decision 2). |
-| 2 | The portal's key binding. | **Built** (WP-211), natively. In the Flatpak it is untried: the last list. |
-| 3 | B14's second look at quick ask, if Warty's design is not out by the second stop. | **Open.** Not out on 2026-12-11; expected in January 2027. When it is published. |
-| 4 | The Files extension; a Shell extension; the desktop tools `notify`, `open`, `clipboard`. | Later (the GNOME page's phase 4). |
-| 5 | D12: `flatpak kill`, an update and logout against a running daemon; Background Apps; the Background portal. | A gate before a release. **Placed on 2026-12-11:** [WP-236](step-9.md#wp-236-the-flatpak-on-a-real-desktop-with-d12), in step 9 by the user's decision. |
-| 6 | The x86 Ubuntu and Fedora re-runs; the old line's last release; the version, its date and its metainfo entry; the README's statement on AI. | Release work, not a step. **Placed on 2026-12-11:** the version, the metainfo entry and the README's statement are [WP-238](step-9.md#wp-238-the-release-entry); the re-runs and the old line's release stay gates. |
-| 7 | More file types under Open With. | Later, if wanted (decision 7). |
-| 8 | Step 4's rows 19 and 20 (what a question's notice names; Open from a cold start on a command's run). | When wanted. The first stop did not show them to matter. |
-| 9 | The names, numbers and shapes marked **proposed** on this page. | **Settled** on 2026-12-11: the table under [WP-213](#wp-213-closing-step-8). |
-| 10 | The Flatpak half of the three lists for the user (both stops and the last). | **Open.** Nothing of step 8 has been seen in the Flatpak on a real desktop. A gate before a release, with D12, which needs the same install. **Placed on 2026-12-11:** [WP-236](step-9.md#wp-236-the-flatpak-on-a-real-desktop-with-d12) and [WP-237](step-9.md#wp-237-what-the-flatpak-showed). |
-| 11 | A search result's opening does not bring an open window forward. | **Left** (no activation token for a search provider); said in `documentation/desktop.md`. |
-| 12 | Two tests that failed once each on the build machines and passed on the next run: `test_socket`'s same-behaviour test (a stream item with no `sequence` when one side subscribes mid-message) and `test_daemon`'s stop under SIGTERM with a run in progress ("The stream did not close"). | **Open.** The second may be a rare real race in the daemon's stop. The lead's recommendation: a small package after step 8. **Placed on 2026-12-11:** [WP-220](step-9.md#wp-220-the-two-tests-that-failed-once). |
-| 13 | A chat continued from quick ask after a Retry shows the failed turn beside the retried one (the timeline does not leave a superseded turn out). | **Left,** said in the documentation; to be hidden if the user wants. **Decided on 2026-12-11:** hidden, with a way to see it; [WP-225](step-9.md#wp-225-replaced-turns-in-the-chat-and-the-export). |
-| 14 | The tests' time limit is 90 minutes (the suite takes 41 to 57 on the build machines). | **Left** until the suite is cut or split. |
-| 15 | An older Tureen that is running takes `tureen quick-ask` and does nothing. | **Left:** a restart cures it. |
+**Gone through on 2026-12-13, for [WP-239](step-9.md#wp-239-closing-step-9).** The last column says where each row stands as step 9 closes: closed, kept (it stands as written, to be taken up when wanted or when the user says) or later.
+
+| | What | Where it goes | At step 9's close |
+| --- | --- | --- | --- |
+| 1 | Collections, recipes and an "Ask Tureen" result in desktop search. | Later, if wanted (decision 2). | **Later.** |
+| 2 | The portal's key binding. | **Built** (WP-211), natively. In the Flatpak it is untried: the last list. **Tried by the user in the Flatpak on 2026-12-13** ([WP-236](step-9.md#wp-236-the-flatpak-on-a-real-desktop-with-d12), row 4): the shortcut set in Preferences opens quick ask. **Closed.** | **Closed.** |
+| 3 | B14's second look at quick ask, if Warty's design is not out by the second stop. | **Open.** Not out on 2026-12-11; expected in January 2027. When it is published. | **Later.** |
+| 4 | The Files extension; a Shell extension; the desktop tools `notify`, `open`, `clipboard`. | Later (the GNOME page's phase 4). | **Later.** |
+| 5 | D12: `flatpak kill`, an update and logout against a running daemon; Background Apps; the Background portal. | A gate before a release. **Placed on 2026-12-11:** [WP-236](step-9.md#wp-236-the-flatpak-on-a-real-desktop-with-d12), in step 9 by the user's decision. **Done on 2026-12-13,** the user's report on step 9's page and the answers in [PM7](../decisions/process-model.md#pm7-the-daemons-life): `flatpak kill` ends the daemon and the run is closed as interrupted at the next start; an install of the same version over it leaves the run going; a logout ends the daemon by a signal, its runs closed as interrupted since `311975d`; Background Apps does not list it. The Background portal is not asked. **Closed.** | **Closed.** |
+| 6 | The x86 Ubuntu and Fedora re-runs; the old line's last release; the version, its date and its metainfo entry; the README's statement on AI. | Release work, not a step. **Placed on 2026-12-11:** the version, the metainfo entry and the README's statement are [WP-238](step-9.md#wp-238-the-release-entry); the re-runs and the old line's release stay gates. **2026-12-13:** WP-238 waits for the user's number, date and statement. | **Later**: gates, and WP-238 with the user. |
+| 7 | More file types under Open With. | Later, if wanted (decision 7). | **Later.** |
+| 8 | Step 4's rows 19 and 20 (what a question's notice names; Open from a cold start on a command's run). | When wanted. The first stop did not show them to matter. | **Kept.** |
+| 9 | The names, numbers and shapes marked **proposed** on this page. | **Settled** on 2026-12-11: the table under [WP-213](#wp-213-closing-step-8). | **Closed.** |
+| 10 | The Flatpak half of the three lists for the user (both stops and the last). | **Open.** Nothing of step 8 has been seen in the Flatpak on a real desktop. A gate before a release, with D12, which needs the same install. **Placed on 2026-12-11:** [WP-236](step-9.md#wp-236-the-flatpak-on-a-real-desktop-with-d12) and [WP-237](step-9.md#wp-237-what-the-flatpak-showed). **Done on 2026-12-13:** rows 1 to 7 of [WP-236](step-9.md#wp-236-the-flatpak-on-a-real-desktop-with-d12) pass in the Flatpak on GNOME Shell 50.1; what it showed was built in [WP-237](step-9.md#wp-237-what-the-flatpak-showed) (`311975d`). **Closed.** | **Closed.** |
+| 11 | A search result's opening does not bring an open window forward. | **Left** (no activation token for a search provider); said in `documentation/desktop.md`. | **Kept.** |
+| 12 | Two tests that failed once each on the build machines and passed on the next run: `test_socket`'s same-behaviour test (a stream item with no `sequence` when one side subscribes mid-message) and `test_daemon`'s stop under SIGTERM with a run in progress ("The stream did not close"). | **Open.** The second may be a rare real race in the daemon's stop. The lead's recommendation: a small package after step 8. **Placed on 2026-12-11:** [WP-220](step-9.md#wp-220-the-two-tests-that-failed-once). **Done on 2026-12-12** (`b79a821`): both explained, the daemon's stop fixed. **Closed.** | **Closed.** |
+| 13 | A chat continued from quick ask after a Retry shows the failed turn beside the retried one (the timeline does not leave a superseded turn out). | **Left,** said in the documentation; to be hidden if the user wants. **Decided on 2026-12-11:** hidden, with a way to see it; [WP-225](step-9.md#wp-225-replaced-turns-in-the-chat-and-the-export). **Built on 2026-12-12** (`52a1bc6`): the turn asked again is shown, with "1 earlier version" under it. | **Closed.** |
+| 14 | The tests' time limit is 90 minutes (the suite takes 41 to 57 on the build machines). | **Left** until the suite is cut or split. | **Kept**: 76 minutes on one runner on 2026-12-13, the user's at [WP-238](step-9.md#wp-238-the-release-entry). |
+| 15 | An older Tureen that is running takes `tureen quick-ask` and does nothing. | **Left:** a restart cures it. | **Kept.** |
 
 ## Related
 

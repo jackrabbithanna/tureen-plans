@@ -516,20 +516,22 @@ The lead runs an agent run in a test daemon, with a scripted model and the scrip
 
 ## Left open
 
-| | What | Where it goes |
-| --- | --- | --- |
-| 1 | OAuth for hosted servers. Until then the Flatpak, which has HTTP only, reaches only servers that take a token in a header. | Later ([MC7](../decisions/mcp-sdk-or-own-code.md#mc7-oauth)); it is what would reopen the SDK for the client. |
-| 2 | Resources and prompts from a server; sampling; roots; a server's request to open a web address. | Later, as [the client's page](../mcp-client.md#what-servers-may-ask-of-tureen) has them. **Decided on 2026-12-11:** roots, by a switch for each server, off to begin with ([WP-232](step-9.md#wp-232-mcp-roots)); the rest stays later. |
-| 3 | stdio servers in the Flatpak, and containing a stdio server natively. | Step 7's containment (CF4). **Decided on 2026-12-05:** natively, a switch for each server, off to begin with ([WP-188](step-7.md#wp-188-a-stdio-mcp-server-contained)). In the Flatpak: still later. |
-| 4 | A server that costs money: no column says so, so no outside call is `paid`. | When one is wanted. |
-| 5 | Settings export and import as a whole; only the server list is done here. | Not placed in a step. **Placed on 2026-12-11:** [WP-227](step-9.md#wp-227-the-settings-file-and-its-export) to [WP-229](step-9.md#wp-229-export-and-import-in-the-window-and-the-command). |
-| 6 | A2A and ACP agents as further tool sources under the same trust rules. | Later. |
-| 7 | A server's own child that outlives it is left to end by itself (decision 4). | With step 7's containment, which can end a whole sandbox. **Noted on 2026-12-05:** closed for a server run contained ([WP-188](step-7.md#wp-188-a-stdio-mcp-server-contained)); it stands for the rest. |
-| 8 | Whether a typed call should ask for an outside `write` tool after all (decision 6). | The user's, if scripts prove it too open. |
-| 9 | The default of the switch for a model's answers (off), which was not asked on its own. | The user's. |
-| 10 | The names, times and shapes marked **proposed** on this page. | **Closed on 2026-12-05:** settled at WP-163. |
-| 11 | The first form's GET stream (a server's request not tied to a call is never received), and a probe answered `{}` with no `supportedVersions` failing the start instead of falling back to `initialize` (WP-161). | Later. **Placed on 2026-12-11:** the probe is [WP-221](step-9.md#wp-221-small-faults); the GET stream stays later. |
-| 12 | `mcp_client.max_tools` on no page; a removed server's log left behind (WP-162); an HTTP server's log holds only the connecting line (WP-163); a weak model may not take up `find_tools` (WP-163). | Later. |
+**Gone through on 2026-12-13, for [WP-239](step-9.md#wp-239-closing-step-9).** The last column says where each row stands as step 9 closes: closed, kept (it stands as written, to be taken up when wanted or when the user says) or later.
+
+| | What | Where it goes | At step 9's close |
+| --- | --- | --- | --- |
+| 1 | OAuth for hosted servers. Until then the Flatpak, which has HTTP only, reaches only servers that take a token in a header. | Later ([MC7](../decisions/mcp-sdk-or-own-code.md#mc7-oauth)); it is what would reopen the SDK for the client. | **Later.** |
+| 2 | Resources and prompts from a server; sampling; roots; a server's request to open a web address. | Later, as [the client's page](../mcp-client.md#what-servers-may-ask-of-tureen) has them. **Decided on 2026-12-11:** roots, by a switch for each server, off to begin with ([WP-232](step-9.md#wp-232-mcp-roots)); the rest stays later. **Roots built on 2026-12-12** (`375aa4c`, schema 33). | **Closed**, roots; later, the rest. |
+| 3 | stdio servers in the Flatpak, and containing a stdio server natively. | Step 7's containment (CF4). **Decided on 2026-12-05:** natively, a switch for each server, off to begin with ([WP-188](step-7.md#wp-188-a-stdio-mcp-server-contained)). In the Flatpak: still later. | **Closed natively**; later in the Flatpak. |
+| 4 | A server that costs money: no column says so, so no outside call is `paid`. | When one is wanted. | **Kept.** |
+| 5 | Settings export and import as a whole; only the server list is done here. | Not placed in a step. **Placed on 2026-12-11:** [WP-227](step-9.md#wp-227-the-settings-file-and-its-export) to [WP-229](step-9.md#wp-229-export-and-import-in-the-window-and-the-command). **Built on 2026-12-12** (`7bc4564`, `dad7d5d`, `5856e92`). **Closed.** | **Closed.** |
+| 6 | A2A and ACP agents as further tool sources under the same trust rules. | Later. | **Later.** |
+| 7 | A server's own child that outlives it is left to end by itself (decision 4). | With step 7's containment, which can end a whole sandbox. **Noted on 2026-12-05:** closed for a server run contained ([WP-188](step-7.md#wp-188-a-stdio-mcp-server-contained)); it stands for the rest. | **Kept.** |
+| 8 | Whether a typed call should ask for an outside `write` tool after all (decision 6). | The user's, if scripts prove it too open. | **Kept.** |
+| 9 | The default of the switch for a model's answers (off), which was not asked on its own. | The user's. | **Kept.** |
+| 10 | The names, times and shapes marked **proposed** on this page. | **Closed on 2026-12-05:** settled at WP-163. | **Closed.** |
+| 11 | The first form's GET stream (a server's request not tied to a call is never received), and a probe answered `{}` with no `supportedVersions` failing the start instead of falling back to `initialize` (WP-161). | Later. **Placed on 2026-12-11:** the probe is [WP-221](step-9.md#wp-221-small-faults); the GET stream stays later. **The probe built on 2026-12-12** (`e893d9a`). | **Closed**, the probe; later, the GET stream. |
+| 12 | `mcp_client.max_tools` on no page; a removed server's log left behind (WP-162); an HTTP server's log holds only the connecting line (WP-163); a weak model may not take up `find_tools` (WP-163). | Later. | **Later.** |
 
 ## Related
 

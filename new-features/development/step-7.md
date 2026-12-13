@@ -955,30 +955,32 @@ The lead runs a New Agent run in the window against a test daemon, with a script
 
 ## Left open
 
-| | What | Where it goes |
-| --- | --- | --- |
-| 1 | Background commands, and a command that outlives its call (C11). | Later. |
-| 2 | Approving a call with edits to its arguments. | Later. |
-| 3 | Landlock where there is no sandbox (C37). **Changed on 2026-12-05:** Landlock under bwrap with the network on is WP-192. | Later. |
-| 4 | Commands over SSH. | Later. |
-| 5 | A real pnpm tree under merged binds. | When the user allows pnpm on the machine (decision 4). |
-| 6 | The re-runs of D2, D3 and D8 on x86 Ubuntu and Fedora. | Gates before a release. |
-| 7 | An uncontained command's children that outlive it (decision 3). | A scope or a control group for each command, if "ask by rule" proves common. |
-| 8 | stdio MCP servers in the Flatpak. | Later (CF4). |
-| 9 | A recipe's success check by a command; MCP roots from the agent's folders. | Later; both can now be built. **Placed on 2026-12-11:** [WP-230](step-9.md#wp-230-a-recipe-for-the-new-agent), [WP-231](step-9.md#wp-231-a-recipes-check) and [WP-232](step-9.md#wp-232-mcp-roots). |
-| 10 | The environment's `PATH` taken from the daemon's own, which differs by who started the daemon. | The user's, if it proves confusing; a setting was the alternative. |
-| 11 | Whether a typed `shell` should ask after all (decision 6). | The user's. |
-| 12 | Screen and input tools; `notify`, `open`, `clipboard`. | Later. |
-| 13 | ~~The names, numbers and shapes marked **proposed** on this page.~~ Settled, each at its package (WP-190). | Done. |
-| 14 | `fetch`, `pull` and `push` in the Flatpak (WP-187): they need the network and the SSH agent's socket in a profile nobody has measured. | Later. |
-| 15 | A host-side time limit around bubblewrap with host access (D8's runner list, item 5): a command whose signal is refused holds its folder until Tureen starts again. | Later. |
-| 16 | In the Flatpak's own sandbox, files that may hold secrets cannot be hidden from commands; the daemon dying under a command leaves it running there (WP-185). | The portal's limits; said in words. |
-| 17 | Not tried for want of a real document: a file-dialog folder end to end (WP-186, WP-187); a permission folder the portal drops (faked bus alone); whether **Add Folder…** after a `--filesystem=` override gives the real path. | A trial with the user at the file dialog. **Placed on 2026-12-11:** [WP-236](step-9.md#wp-236-the-flatpak-on-a-real-desktop-with-d12), row 6. |
-| 18 | Covering exceptions: `cacert.pem`, `.env.example`, `.env.sample`, `.env.template` are covered as secrets (WP-191). | The user's; the lead recommends excepting them. **Decided on 2026-12-11:** the four are not covered; [WP-221](step-9.md#wp-221-small-faults). |
-| 19 | "Allow Once" in an Ask Before Writing folder covers every later change of the run, the commit included: by design, but the button's words do not say so. | The user's. **Decided on 2026-12-11:** the words say what it covers; [WP-233](step-9.md#wp-233-words). |
-| 20 | A contained stdio MCP server has the whole network: Landlock port rules or a no-network switch for it (WP-188). Whether a declined bind-back suggestion is remembered. | The user's. **Decided on 2026-12-11:** a switch for the network, on to begin with ([WP-224](step-9.md#wp-224-a-contained-servers-network-switch)). Whether a declined suggestion is remembered stays open. |
-| 21 | Words that say more than is so: the Folders page's description and the home-folder warning ("never reach Tureen's own data"; a model's read there is asked, a typed call reads it); `tureen tools call`'s help still says a changing call is asked on the terminal (WP-189). | A small package: strings and 14 catalogues. **Placed on 2026-12-11:** [WP-233](step-9.md#wp-233-words). |
-| 22 | Small faults found on the walks and the trial: the diff header's double slash; `--trace` drops a last output line with no newline; Revert All only for the newest run and no revert from the terminal; `folders/list` starts git for each repository with changed configuration, unbounded; a command's Python leaves `__pycache__` (no `PYTHONDONTWRITEBYTECODE` in the environment). | A small package. **Placed on 2026-12-11:** [WP-221](step-9.md#wp-221-small-faults), but for Revert All and a revert from the terminal, which are features ([step 9, row 8](step-9.md#left-open)). |
+**Gone through on 2026-12-13, for [WP-239](step-9.md#wp-239-closing-step-9).** The last column says where each row stands as step 9 closes: closed, kept (it stands as written, to be taken up when wanted or when the user says) or later.
+
+| | What | Where it goes | At step 9's close |
+| --- | --- | --- | --- |
+| 1 | Background commands, and a command that outlives its call (C11). | Later. | **Later.** |
+| 2 | Approving a call with edits to its arguments. | Later. | **Later.** |
+| 3 | Landlock where there is no sandbox (C37). **Changed on 2026-12-05:** Landlock under bwrap with the network on is WP-192. | Later. | **Later.** |
+| 4 | Commands over SSH. | Later. | **Later.** |
+| 5 | A real pnpm tree under merged binds. | When the user allows pnpm on the machine (decision 4). | **Kept.** |
+| 6 | The re-runs of D2, D3 and D8 on x86 Ubuntu and Fedora. | Gates before a release. | **Later**: a gate. |
+| 7 | An uncontained command's children that outlive it (decision 3). | A scope or a control group for each command, if "ask by rule" proves common. | **Kept.** |
+| 8 | stdio MCP servers in the Flatpak. | Later (CF4). | **Later.** |
+| 9 | A recipe's success check by a command; MCP roots from the agent's folders. | Later; both can now be built. **Placed on 2026-12-11:** [WP-230](step-9.md#wp-230-a-recipe-for-the-new-agent), [WP-231](step-9.md#wp-231-a-recipes-check) and [WP-232](step-9.md#wp-232-mcp-roots). **Built on 2026-12-12** (`43a0392`, `0373972`, `375aa4c`). **Closed.** | **Closed.** |
+| 10 | The environment's `PATH` taken from the daemon's own, which differs by who started the daemon. | The user's, if it proves confusing; a setting was the alternative. | **Kept.** |
+| 11 | Whether a typed `shell` should ask after all (decision 6). | The user's. | **Kept.** |
+| 12 | Screen and input tools; `notify`, `open`, `clipboard`. | Later. | **Later.** |
+| 13 | ~~The names, numbers and shapes marked **proposed** on this page.~~ Settled, each at its package (WP-190). | Done. | **Closed.** |
+| 14 | `fetch`, `pull` and `push` in the Flatpak (WP-187): they need the network and the SSH agent's socket in a profile nobody has measured. | Later. | **Later.** |
+| 15 | A host-side time limit around bubblewrap with host access (D8's runner list, item 5): a command whose signal is refused holds its folder until Tureen starts again. | Later. | **Later.** |
+| 16 | In the Flatpak's own sandbox, files that may hold secrets cannot be hidden from commands; the daemon dying under a command leaves it running there (WP-185). | The portal's limits; said in words. | **Kept.** |
+| 17 | Not tried for want of a real document: a file-dialog folder end to end (WP-186, WP-187); a permission folder the portal drops (faked bus alone); whether **Add Folder…** after a `--filesystem=` override gives the real path. | A trial with the user at the file dialog. **Placed on 2026-12-11:** [WP-236](step-9.md#wp-236-the-flatpak-on-a-real-desktop-with-d12), row 6. **Tried by the user on 2026-12-13:** a folder chosen in the file dialog is named by its real path and the file tools work in it, each change asked about; no command runs there without the permission, as the tab says. A folder the portal drops and a folder after a `--filesystem=` override were not tried, the second left to the user's wish by its row: kept ([step 9, row 30](step-9.md#left-open)). | **Closed**, the file dialog; kept, the two not tried. |
+| 18 | Covering exceptions: `cacert.pem`, `.env.example`, `.env.sample`, `.env.template` are covered as secrets (WP-191). | The user's; the lead recommends excepting them. **Decided on 2026-12-11:** the four are not covered; [WP-221](step-9.md#wp-221-small-faults). **Built on 2026-12-12** (`e893d9a`). **Closed.** | **Closed.** |
+| 19 | "Allow Once" in an Ask Before Writing folder covers every later change of the run, the commit included: by design, but the button's words do not say so. | The user's. **Decided on 2026-12-11:** the words say what it covers; [WP-233](step-9.md#wp-233-words). **Built on 2026-12-13** (`a648d30`): one line on the card and the terminal, no button changed; see step 9, WP-233. | **Closed.** |
+| 20 | A contained stdio MCP server has the whole network: Landlock port rules or a no-network switch for it (WP-188). Whether a declined bind-back suggestion is remembered. | The user's. **Decided on 2026-12-11:** a switch for the network, on to begin with ([WP-224](step-9.md#wp-224-a-contained-servers-network-switch)). Whether a declined suggestion is remembered stays open. **Built on 2026-12-12** (`14564c9`, schema 32). | **Closed**, the switch; kept, the suggestion. |
+| 21 | Words that say more than is so: the Folders page's description and the home-folder warning ("never reach Tureen's own data"; a model's read there is asked, a typed call reads it); `tureen tools call`'s help still says a changing call is asked on the terminal (WP-189). | A small package: strings and 14 catalogues. **Placed on 2026-12-11:** [WP-233](step-9.md#wp-233-words). **Built on 2026-12-13** (`a648d30`). | **Closed.** |
+| 22 | Small faults found on the walks and the trial: the diff header's double slash; `--trace` drops a last output line with no newline; Revert All only for the newest run and no revert from the terminal; `folders/list` starts git for each repository with changed configuration, unbounded; a command's Python leaves `__pycache__` (no `PYTHONDONTWRITEBYTECODE` in the environment). | A small package. **Placed on 2026-12-11:** [WP-221](step-9.md#wp-221-small-faults), but for Revert All and a revert from the terminal, which are features ([step 9, row 8](step-9.md#left-open)). **Built on 2026-12-12** (`e893d9a`), the five faults but for the two features. **Closed.** | **Closed.** |
 
 ## Related
 

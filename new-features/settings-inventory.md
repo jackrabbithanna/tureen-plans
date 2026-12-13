@@ -27,7 +27,7 @@ Jump to: [How to read](#how-to-read-the-tables) · [The inventory](#the-inventor
 
 Every run keeps a copy of what it started with, so that layer is not listed.
 
-**Policy** is marked where a setting decides what a model may do or spend. Those are the ones a command the agent runs must not be able to change ([SS7](decisions/settings-storage.md#ss7-settings-the-agent-must-not-change)).
+**Policy** is marked where a setting decides what a model may do or spend. Those are the ones a command the agent runs must not be able to change ([SS7](decisions/settings-storage.md#ss7-settings-the-agent-must-not-change)). **Step 9 (noted on 2026-12-13):** a second mark, which the tables here have no column for: every setting says whether a settings file's import applies it at once or it waits for confirmation in the window (`imports`: `apply` or `confirm`). Only `notify.approval`, `notify.reply_finished` and `notify.run_finished` are applied; every other key waits ([WP-228](development/step-9.md#wp-228-import-what-is-applied-and-what-waits)).
 
 ## The inventory
 
@@ -92,6 +92,8 @@ The shared policy. Each has a default for every profile.
 | The protocol form a server answered with, and when | Column on the server; kept by Tureen, not set by the user | | | [C57](open-questions-before-development.md) |
 | Time limits for starting a server (60 s, decided) and for one call | Value, two; a server may have its own | G | | [What others do](mcp-client.md#what-others-do) |
 | Look a package up in a malware database before starting it | Value | G | | [What others do](mcp-client.md#what-others-do) **Not built:** C19 did not take it (noted on 2026-12-04). |
+| The network of a stdio server run in a sandbox (on). **Added in step 9** ([WP-224](development/step-9.md#wp-224-a-contained-servers-network-switch)); a column on the server, `mcp_servers.contained_network`. | Switch | G | Yes | [Server configuration](mcp-client.md#server-configuration) |
+| Tell this server the agent's folders (off). **Added in step 9** ([WP-232](development/step-9.md#wp-232-mcp-roots)); a column on the server, `mcp_servers.roots`. | Switch | G | Yes | [What servers may ask of Tureen](mcp-client.md#what-servers-may-ask-of-tureen) |
 | Secret environment values and headers | Not a setting: in the keyring, named from the server's row | | | [Server configuration](mcp-client.md#server-configuration) |
 
 ### Tureen as an MCP server
@@ -111,7 +113,7 @@ The shared policy. Each has a default for every profile.
 | --- | --- | --- | --- | --- |
 | Notify when an ordinary reply finishes and the window is unfocused (off) | Value | G | | [Notifications](gnome-desktop-integration.md#1-notifications) |
 | Search provider: message text too, or titles only (titles only, decided) | Value | G | | [Search provider](gnome-desktop-integration.md#6-search-provider) |
-| Search provider on or off | Not Tureen's: GNOME's own Settings, Search | | | [Search provider](gnome-desktop-integration.md#6-search-provider) **Corrected on 2026-12-06:** Tureen has a switch of its own too, off to begin with, as C27 decided; name `search.enabled` (built on 2026-12-11) ([WP-203](development/step-8.md#wp-203-the-search-switches)). |
+| Search provider on or off | Not Tureen's: GNOME's own Settings, Search | | | [Search provider](gnome-desktop-integration.md#6-search-provider) **Corrected on 2026-12-06:** Tureen has a switch of its own too, off to begin with, as C27 decided; name `search.enabled` (built on 2026-12-11) ([WP-203](development/step-8.md#wp-203-the-search-switches)). **Step 9 (noted on 2026-12-13):** in the Flatpak GNOME's own switch for Tureen is off to begin with (Flatpak's export of the provider's file says so), and the Desktop Search group says it there ([WP-237](development/step-9.md#wp-237-what-the-flatpak-showed)); the switches' words say sessions where they said chats ([WP-233](development/step-9.md#wp-233-words)). |
 | Quick ask's model, if not the default model | Value | G | | [Open questions](gnome-desktop-integration.md#open-questions) **Decided on 2026-12-06:** yes, `quick_ask.model`; empty means the default model. | **Built on 2026-12-11** (WP-209).
 | Quick ask's key through the desktop's Global Shortcuts portal | Switch, off; written by Preferences' **Set Shortcut…** and **Turn Off**, and false again when the desktop's dialog is cancelled | G | | **Added on 2026-12-11:** `quick_ask.shortcut` ([WP-211](development/step-8.md#wp-211-the-global-shortcuts-portal-a-trial)). |
 | Whether a direct command saves its session | Value, if it becomes one; today's draft is an option, `--save` | G, C | | [Sessions](tureen-cli.md#sessions) |
@@ -173,7 +175,7 @@ In `settings`, a policy value also records how it was last set (decided, I7), as
 5. **Fewer settings than expected are plain values a person would type.** Most of the count is lists and rules. A Preferences dialog built from descriptors ([SS4](decisions/settings-storage.md#ss4-described-as-data)) covers the values; the lists each need a page of their own whatever is decided there.
 6. **Two things are already where they belong.** The default host is a column on `hosts` today, and a host being paid is a fact about a host. Neither needs a setting.
 7. **The search provider reads one setting on its own.** It opens the database read-only and must see whether message text may be searched. A row in `settings` serves it with no notice needed, as SS3 expected.
-8. **Nothing found argues for a file.** The one case where a file's form matters, the MCP server list as `mcpServers` JSON, is import and export.
+8. **Nothing found argues for a file.** The one case where a file's form matters, the MCP server list as `mcpServers` JSON, is import and export. **Step 9 (noted on 2026-12-13):** still so for where settings are kept. Step 9 built a settings file of Tureen's own for carrying the global layers to another computer, exported and imported, never read as a layer ([WP-227](development/step-9.md#wp-227-the-settings-file-and-its-export) to [WP-229](development/step-9.md#wp-229-export-and-import-in-the-window-and-the-command)).
 
 **Added on 2026-12-01,** for [step 3](development/step-3.md#wp-88-the-activity-record): how many days a command's session is kept (30, decided on 2026-11-27), and whether commands are recorded at all (yes, C22). Their names, `activity.keep_days` and `activity.record_commands`, are proposed. Both are global only. The row above that makes "whether a direct command saves its session" an option is older than C22.
 
@@ -202,6 +204,8 @@ Still to do, none of it a question yet:
 - Descriptors and versions ([SS4](decisions/settings-storage.md#ss4-described-as-data), [SS5](decisions/settings-storage.md#ss5-versions-and-migration)).
 
 **Added on 2026-12-02,** for [step 4](development/step-4.md): the role `orchestrator`; `notify.approval` and `notify.run_finished`; `agent.system_prompt` as the one editable prompt; `approval.remember` removed (proposed). Recipes stay "not settings": they are documents in a table of their own, and a recipe's values are the recipe layer.
+
+**Added on 2026-12-13, for [step 9](development/step-9.md):** no setting key was added or removed. Added: the `imports` mark on every descriptor; the two switches of a server above, which are columns of the server and not keys; and the settings file. Fixed bounds that are not settings, as the size limits above: an image decoded of at most 64 million pixels; a settings file of at most 1 MiB and 1,000 entries, eight imports waiting; a recipe's check of at most 500 characters and three tries; the git started under a folder listing, eight at once for five seconds. The four file names not covered as secrets (`.env.example`, `.env.sample`, `.env.template`, `cacert.pem`) are a constant; `agent.guarded_files` holds only what the user adds. A recipe's `preset` and `check` are the document's fields, and its folder is given at each run and kept nowhere.
 
 ## Related
 

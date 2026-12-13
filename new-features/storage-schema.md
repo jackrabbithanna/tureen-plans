@@ -245,11 +245,11 @@ CREATE TABLE message_artifacts(
 ```
 
 - `uid` is AG-UI's `messageId`.
-- `position` is the message's place in the conversation. **One current message at each place** (`messages_current`) replaces the old rule of one completed attempt for a turn. A run that supersedes a message clears `is_current` on the old one and puts its own at the same place. The log keeps both.
+- `position` is the message's place in the conversation. **One current message at each place** (`messages_current`) replaces the old rule of one completed attempt for a turn. A run that supersedes a message clears `is_current` on the old one and puts its own at the same place. The log keeps both. **Step 9 (noted on 2026-12-13):** no column changed for replaced turns. The reader works out which runs were replaced from the log by the store's own rule (`reader.replaced_runs`; a run that never began replaces nothing), a chat now sends `supersedes` (Run Again and Edit), and the chat kind refuses one that names current messages which are not a whole tail of the session's current turns ([WP-225](development/step-9.md#wp-225-replaced-turns-in-the-chat-and-the-export), [WP-226](development/step-9.md#wp-226-run-again-and-edit)).
 - What is left out, on purpose: thinking, token counts, timings, log probabilities, the request as sent. A tab gets those from the log.
 - `message_artifacts` is the images and files of a message, in order, so that a model's context can be built without the log.
 
-Used by: building what is sent to a model (current messages of the session, in order); search; export; the sidebar's preview.
+Used by: building what is sent to a model (current messages of the session, in order); search; export; the sidebar's preview. **Step 9 (noted on 2026-12-13):** a chat's Markdown export has current turns only; its JSON export has every message, one of a replaced turn carrying `"replacedBy": <the id of the run that replaced it>` ([WP-225](development/step-9.md#wp-225-replaced-turns-in-the-chat-and-the-export), `52a1bc6`).
 
 ### Search
 
@@ -296,7 +296,7 @@ Secrets stay in the keyring. Window state (size, maximized) is not in the databa
 Three things are the same in every table here:
 
 - **A profile** is one of `tab`, `cli`, `mcp`, `agent` ([Policy](architecture.md#policy)).
-- **How a row arrived** is two columns. The first says by what: `preferences`, `approval` (an answer on an approval card or prompt), `command` (`tureen settings`), `import`, or `default` (written when the database was made). The second names it: for an approval, the run's id. This is the record [SS7](decisions/settings-storage.md#ss7-settings-the-agent-must-not-change) asks for.
+- **How a row arrived** is two columns. The first says by what: `preferences`, `approval` (an answer on an approval card or prompt), `command` (`tureen settings`), `import`, or `default` (written when the database was made). The second names it: for an approval, the run's id. This is the record [SS7](decisions/settings-storage.md#ss7-settings-the-agent-must-not-change) asks for. **Step 9 (noted on 2026-12-13):** a settings import writes `import` with the file's name, from the window and from `tureen settings import` alike; nothing writes `command`. Hosts and roles record no origin ([WP-228](development/step-9.md#wp-228-import-what-is-applied-and-what-waits)).
 - **Only the daemon writes them.** A client changes a setting by asking it.
 
 #### `settings`: single values
@@ -523,7 +523,7 @@ CREATE TABLE mcp_server_tools(
 - `protocol_form` and `protocol_probed_at` are what [C57](open-questions-before-development.md) decided to keep: the form the server answered with, and when. Tureen writes them; the user does not.
 - A row in `mcp_server_tools` exists only for a tool the user changed. A tool the server offers with no row is on, at the server's trust level.
 - **Changing a server's `command`, `arguments` or `url` removes its rules and its tools' rows.** The rule "always allow this server's tool" was given to a particular program; a different program under the same name has not earned it. Decided on 2026-11-27.
-- Import and export as `mcpServers` JSON read and write these rows. A server that arrives by import is marked so, and arrives with `is_enabled` off. Decided on 2026-11-27.
+- Import and export as `mcpServers` JSON read and write these rows. A server that arrives by import is marked so, and arrives with `is_enabled` off. Decided on 2026-11-27. **Step 9 (noted on 2026-12-13):** that form carries neither `contained`, `contained_folders`, `contained_network` nor `roots`; Tureen's settings file carries all four. A server added by a confirmed settings import is marked `import` with the file's name and arrives off; one changed by it is switched off in the same update ([WP-228](development/step-9.md#wp-228-import-what-is-applied-and-what-waits)).
 
 **Changed on 2026-12-04, for [step 6](development/step-6.md#decided-on-2026-12-04).** A tool the server offers that the user has not accepted is **off**, not on: the line above that says otherwise is replaced. Accepting keeps a fingerprint of the tool's name, description, input schema and hints, and a tool whose fingerprint changes goes off until looked at. **Proposed**, for [WP-150](development/step-6.md#wp-150-the-server-list)'s migration: `mcp_servers.is_required`, `mcp_servers.model_answers`, a table for each server's tool list as last read with the accepted fingerprints, and the settings `mcp_client.idle_seconds` (600) and `mcp_client.max_tools` (40). The re-probe time is proposed at 30 days.
 
@@ -599,8 +599,9 @@ The busy timeout and the two-process write test in the overview's [list](archite
 | A model's context | Current `messages` of the session by `position`, with `message_artifacts`. |
 | A list of runs (the decision and image tabs, `ListTasks`) | `runs`: `request`, `state`, `usage`, times. Results from `artifacts`. |
 | `SubscribeToTask` | `run_changes` after a `generation`. |
-| Export | `messages`, or the log for a full export. |
+| Export | `messages`, or the log for a full export. **Step 9 (noted on 2026-12-13):** Markdown from the current turns; JSON from every run's messages, the replaced ones marked ([WP-225](development/step-9.md#wp-225-replaced-turns-in-the-chat-and-the-export)). |
 | The daemon on starting | `runs` not finished and in the working state: each is closed with `RUN_ERROR`, as the [specification](engine-protocol.md#9-the-daemon-restarts-while-a-run-waits) says. |
+| The daemon told to end (SIGTERM, SIGINT), **since step 9** ([WP-237](development/step-9.md#wp-237-what-the-flatpak-showed), `311975d`) | `runs` in the working state: each is closed by the daemon itself with `RUN_ERROR` and the code `interrupted`, where it had closed them as cancelled; runs that wait for an answer are left waiting. |
 
 How long a long session takes to open by replay was not known when this was designed. Text is stored joined, so a reply is three rows however long it is; a session of a few hundred turns is a few thousand rows. Measured on 2026-11-27, on a Raspberry Pi with the database on an SD card ([D13](experiments/d13/results.md)), with the key as it is now:
 
@@ -648,6 +649,8 @@ Decided on 2026-11-27:
 A later upgrade's backup copies the database only, as now. It would hold no artifact files. That matters only for a migration that changes the files, and none is planned.
 
 **As built in step 4 (2026-12-04).** Two versions: **21**, the `orchestrator` role ([`roles`](#roles)); **22**, the `recipes` table and its index on the folded name ([`recipes`](#recipes)). Each is one migration in `src/database.py`'s list, with the backup every upgrade makes. A database at version 21 upgrades and keeps its data (tested in WP-113).
+
+**As built in step 9 (2026-12-12).** Two versions, each with the usual backup: **32**, `mcp_servers.contained_network` ([WP-224](development/step-9.md#wp-224-a-contained-servers-network-switch)); **33**, `mcp_servers.roots` ([WP-232](development/step-9.md#wp-232-mcp-roots)). A database at version 33 is not opened by an earlier build. The notes at [the end of the page](#related) have each column.
 
 A database from a newer version is refused, as now. An older version of Tureen opening the new database is refused by the same check, which is what the warning is for.
 
@@ -716,3 +719,7 @@ The first draft had ten. They were gone through on 2026-11-27, with two more tha
 **As built on 2026-12-06 (WP-186): version 30.** `agent_folders.seen TEXT`: the path Tureen opens a folder at where it differs from its real one (the Flatpak's document portal); NULL natively.
 
 **As built on 2026-12-11 (WP-208): version 31.** `sessions` made again with `CHECK(origin IN ('window', 'cli', 'mcp', 'quick'))`, every row kept with its rowid, and `sessions_recent` made again (`run_store.migrate_quick_origin`). SQLite cannot change a CHECK, and `runs`, `artifacts`, `messages` and `drafts` name the table: the runner turns foreign keys off for such a migration (`database.REBUILDS`, outside its transaction), the new table is made as `sessions_v31`, filled, the old one dropped and the new one renamed, so the children's keys still name `sessions`; `PRAGMA foreign_key_check` of the four is empty before it commits, and foreign keys are on again after, whether it committed or not. Version 20 rebuilt `approval_rules` the other way (rename first), which only a table nothing names can take.
+
+**As built on 2026-12-12 (WP-224): version 32.** `mcp_servers.contained_network INTEGER NOT NULL DEFAULT 1` (`mcp_servers.migrate_server_network`): whether a contained stdio server's sandbox has the network; every server kept before has it on. A server over HTTP keeps the column and nothing reads it. `search_reader.SCHEMA_VERSION` is 32.
+
+**As built on 2026-12-12 (WP-232): version 33.** `mcp_servers.roots INTEGER NOT NULL DEFAULT 0` (`mcp_servers.migrate_server_roots`): whether the server is told the folders of a New Agent's run that asks while one of its calls waits; off for every server kept before. `search_reader.SCHEMA_VERSION` is 33.

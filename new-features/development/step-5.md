@@ -611,24 +611,26 @@ After WP-138 an outside call can be asked about, by the client or on Tureen's ca
 
 ## Left open
 
-| | What | Where it goes |
-| --- | --- | --- |
-| 1 | Resources for collections and their documents; prompts for recipes. | Later, as [the server's phases](../mcp-server.md#phases) have it. |
-| 2 | The agent as a tool; `compare` and `converse`; collection management as tools. | Later. |
-| 3 | A2A and AG-UI on the HTTP listener (EP10, EP11); an OpenAI-form endpoint (B15); MCP over ACP (EP8). | Later; none asked. |
-| 4 | A token by file or variable, for HTTP with no keyring. | With host keys, after D6 is measured. |
-| 5 | A program under the user's login that says it is a window. | Trusted, by decision 5. Reopened only if Tureen is to defend against the user's own programs. |
-| 6 | A switch or a list of models for each outside client, not one for all. | When wanted. |
-| 7 | An `outputSchema` for each tool. `generate_text`'s depends on the schema the caller gives. | When a client needs one. |
-| 8 | Which form clients other than Claude Code and goose send; whether a late first answer pins a client's choice (E11). Claude Code 2.1.337 opened with the second form and asked by elicitation (the trial, 2026-12-05). | When one is tried. |
-| 9 | A cold page cache at start: not measurable without `sudo`. | Noted. |
-| 10 | A marked bridge in the Flatpak: a host process is not seen as started by Tureen's agent. | With step 7's containment. **Placed on 2026-12-05:** to settle in [WP-187](step-7.md#wp-187-the-flatpak-host-access). |
-| 11 | `artifacts/read` takes any id from any engine client. An MCP connection reads only its own session's (WP-133); the engine's own call is not narrowed. | The user's. |
-| 12 | The names and shapes marked **proposed** on this page and on the pages it links to. | **Closed on 2026-12-04:** each was settled at its package, as its As-built note says (WP-131's opening line, WP-133's resource link, WP-135's `mcp_server.tools`, WP-136's no shortening, WP-138's one retention value and no Keep, WP-139's life and sessions). |
-| 13 | CI's Flatpak jobs install the GNOME SDK with `--no-static-deltas`, and try once more after a minute (`.github/workflows/validation.yml`, `91614cc`, 2026-12-04). It works around Flathub's CDN, which from `b8fdc42` to `3dce98d` answered the static deltas' superblocks with HTTP 503 (one run, a redirect loop on the `.flatpakrepo`); core passed throughout. Fetching objects one by one may make the install slower; that was not measured. | Review once Flathub's deltas are served again: put the deltas back (drop the flag, perhaps keep the retry) and see that the jobs pass. **Placed on 2026-12-11:** [WP-238](step-9.md#wp-238-the-release-entry). |
-| 14 | Keep in history for an `mcp` session (WP-138's proposal). Every `mcp` session is kind `tool`: no history section lists `tool` sessions (`history.LISTED`) and the sweep takes every `tool` session whatever its origin (`run_store.stale_sessions`), so a kept one would show nowhere and still be swept. Built as for a command's tool session: Delete, no Keep. Decided by the user on 2026-12-04. | Later: where kept tool sessions are shown, and how the sweep spares them. |
-| 15 | Showing who approved an outside call (`answeredBy: "client"`, stored since WP-137) in `history show` and the window; `history show`'s one word `refused` for `nobody`, `rejected` and `unanswered`, and its `Why:` repeating `Result:` (second stop and look). | When the record's words are next worked on. |
-| 16 | The conformance suite's fixture tools (`test_simple_text`, `test_tool_with_progress`, …) in the test daemon: about 30 scenarios now test nothing of Tureen's because only the suite's reference server has them (WP-141). | When wanted. |
+**Gone through on 2026-12-13, for [WP-239](step-9.md#wp-239-closing-step-9).** The last column says where each row stands as step 9 closes: closed, kept (it stands as written, to be taken up when wanted or when the user says) or later.
+
+| | What | Where it goes | At step 9's close |
+| --- | --- | --- | --- |
+| 1 | Resources for collections and their documents; prompts for recipes. | Later, as [the server's phases](../mcp-server.md#phases) have it. | **Later.** |
+| 2 | The agent as a tool; `compare` and `converse`; collection management as tools. | Later. | **Later.** |
+| 3 | A2A and AG-UI on the HTTP listener (EP10, EP11); an OpenAI-form endpoint (B15); MCP over ACP (EP8). | Later; none asked. | **Later.** |
+| 4 | A token by file or variable, for HTTP with no keyring. | With host keys, after D6 is measured. | **Kept.** |
+| 5 | A program under the user's login that says it is a window. | Trusted, by decision 5. Reopened only if Tureen is to defend against the user's own programs. | **Closed.** |
+| 6 | A switch or a list of models for each outside client, not one for all. | When wanted. | **Kept.** |
+| 7 | An `outputSchema` for each tool. `generate_text`'s depends on the schema the caller gives. | When a client needs one. | **Kept.** |
+| 8 | Which form clients other than Claude Code and goose send; whether a late first answer pins a client's choice (E11). Claude Code 2.1.337 opened with the second form and asked by elicitation (the trial, 2026-12-05). | When one is tried. | **Kept.** |
+| 9 | A cold page cache at start: not measurable without `sudo`. | Noted. | **Kept.** |
+| 10 | A marked bridge in the Flatpak: a host process is not seen as started by Tureen's agent. | With step 7's containment. **Placed on 2026-12-05:** to settle in [WP-187](step-7.md#wp-187-the-flatpak-host-access). | **Closed** (WP-187). |
+| 11 | `artifacts/read` takes any id from any engine client. An MCP connection reads only its own session's (WP-133); the engine's own call is not narrowed. | The user's. | **Kept.** |
+| 12 | The names and shapes marked **proposed** on this page and on the pages it links to. | **Closed on 2026-12-04:** each was settled at its package, as its As-built note says (WP-131's opening line, WP-133's resource link, WP-135's `mcp_server.tools`, WP-136's no shortening, WP-138's one retention value and no Keep, WP-139's life and sessions). | **Closed.** |
+| 13 | CI's Flatpak jobs install the GNOME SDK with `--no-static-deltas`, and try once more after a minute (`.github/workflows/validation.yml`, `91614cc`, 2026-12-04). It works around Flathub's CDN, which from `b8fdc42` to `3dce98d` answered the static deltas' superblocks with HTTP 503 (one run, a redirect loop on the `.flatpakrepo`); core passed throughout. Fetching objects one by one may make the install slower; that was not measured. | Review once Flathub's deltas are served again: put the deltas back (drop the flag, perhaps keep the retry) and see that the jobs pass. **Placed on 2026-12-11:** [WP-238](step-9.md#wp-238-the-release-entry). **Done on 2026-12-13 (`2adcb59`):** the flag is out, the second try kept; both Flatpak jobs passed. | **Closed.** |
+| 14 | Keep in history for an `mcp` session (WP-138's proposal). Every `mcp` session is kind `tool`: no history section lists `tool` sessions (`history.LISTED`) and the sweep takes every `tool` session whatever its origin (`run_store.stale_sessions`), so a kept one would show nowhere and still be swept. Built as for a command's tool session: Delete, no Keep. Decided by the user on 2026-12-04. | Later: where kept tool sessions are shown, and how the sweep spares them. | **Later.** |
+| 15 | Showing who approved an outside call (`answeredBy: "client"`, stored since WP-137) in `history show` and the window; `history show`'s one word `refused` for `nobody`, `rejected` and `unanswered`, and its `Why:` repeating `Result:` (second stop and look). | When the record's words are next worked on. | **Kept.** |
+| 16 | The conformance suite's fixture tools (`test_simple_text`, `test_tool_with_progress`, …) in the test daemon: about 30 scenarios now test nothing of Tureen's because only the suite's reference server has them (WP-141). | When wanted. | **Kept.** |
 
 ## Related
 
