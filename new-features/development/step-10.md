@@ -1,0 +1,886 @@
+# Step 10: what is built before the release
+
+Written on 2026-12-13. This page cuts step 10 of the [development plan](README.md) into packages, from WP-240 on. **It is being written: sixteen packages are defined so far, in two parts,** and the user may describe more, each added here as it is given. What the user gave and decided is in the tables of [the first part](#decided-on-2026-12-13) and of [the second](#decided-on-2026-12-13-for-the-host-types); what is still marked **proposed** is the lead's and is settled when its package starts.
+
+**WP-240 and WP-241 were made final on 2026-12-13,** the day the page was written: seven matters were asked and answered, and the one package of the first draft became two. Neither is built.
+
+**WP-242 to WP-255 were defined the same day:** two host types, [Anthropic and Google Gemini](#the-anthropic-and-gemini-host-types), and four things the user chose to build with them. Nine matters were asked and answered. None is built, and nothing of the two APIs was measured: the first of these packages does that, and this page is brought up to date from what it finds.
+
+It was not in the build order. Step 9 was closed on 2026-12-13 without the release's version, since the user wants more built before 1.0.0 ([WP-238](step-9.md#wp-238-the-release-entry)). Step 10 is that.
+
+The title is a working one, to be changed when the step's packages are all named.
+
+---
+
+## What step 10 is
+
+- **What is built between step 9's close and the release.** Each package is described by the user, in a page of their own or in a session, and cut here.
+- **The first part is two packages, from one page of the user's,** [max-completion-tokens-prompt.md](../max-completion-tokens-prompt.md): the output cap worked out for each model ([WP-240](#wp-240-the-output-cap-worked-out-for-each-model)), and a fault seen on a real run, a reply cut off while the model was still reasoning ([WP-241](#wp-241-a-reply-cut-off-as-it-reasoned)).
+- **The second part is fourteen packages, asked for in the session:** a host type for [Anthropic and one for Google Gemini](#the-anthropic-and-gemini-host-types), so that credit with each company reaches its models directly; a model's reasoning carried between turns, for those two and for OpenAI; and prompt caching on every host that takes it, exact token counts, a PDF attached to a chat, and web search by the host ([WP-242](#wp-242-the-two-apis-measured) to [WP-255](#wp-255-documentation)).
+- **The branch** is `agentic-architecture-step-10-subagents`, cut from `agentic-architecture` after step 9 was merged into it (PR #40, `b9b0663`), and one commit ahead of it, at `52edd69`. Its name says subagents are among what follows. Nothing of them is on this page until the user describes them.
+
+It does not hold the release entry, the README's statement, or what needs another machine or the old line: those stay [gates before a release](README.md#gates-before-a-release). The release text drafted in step 9 is brought up to date with what this step builds, at its close.
+
+## What the source has today
+
+Read by me on 2026-12-13, on `agentic-architecture-step-10-subagents` at `52edd69`. Every point is my own reading, and each package checks again what it builds on. **Nothing of either package is built.**
+
+**The run that showed the fault.** Read from the stored events, the database opened read-only (session `b7f41281-f444-4f10-8d75-4e9697271ea8`, run 1, sequences 14 to 25).
+
+- **Turn 1** wrote a file (`TOOL_CALL_RESULT`, "a new file of 74 lines").
+- **Turn 2 is reasoning and nothing else:** one reasoning message of 14,045 characters, which begins "Good, I've created the script. Now let me make it executable and test it." and goes on with `<tool_call> <function=shell> <parameter=command>` as text. Then a text message that starts and ends with nothing in it.
+- **The run ended `TASK_STATE_COMPLETED`, outcome `success`,** with no status message. Its closing metadata has `doneReason: "length"`; the usage of that reply is 4096 output tokens, the cap exactly; 12.9 seconds; `qwen/qwen3.5-9b` on OpenRouter.
+- **The reply's own figures:** `contextEstimate` has `output_allowance: 4096`, the system prompt at 730 tokens and the tools' definitions at 4115.
+
+**A reply of reasoning alone, cut at its length.**
+
+- **`chat_run.said_nothing`** (`src/chat_run.py:1219`) gives (unsaid, reasoned, failure). `reasoned` is false where `done_reason` is `length`, by design ("unless the host cut it short at its length"), so such a reply is never asked again, and no failure is made for it: the failure for an empty reply needs a reply with no reasoning.
+- **The loop** (`src/agent/loop.py:1118` to `1145`): `empty` needs no reasoning and a reason other than `length`; `cut` needs calls. A reply of reasoning alone, cut, has neither, so there is no failure and no mark, and it falls to `_Answer(reply.text)` with `''`. The run completes.
+- **The cut-call case has a path:** the calls are dropped, the mark `again: cut` is kept on the reply's end, the next request carries `CUT_OFF` as a note, and a second cut fails the run with the code `length`.
+- **The marks** are `reasoned`, `empty` and `cut` (`loop.py:124`). `loop.state` reads the last one from the log; `widgets/agent_view.turn_note` has a line for each (`agent_view.py:346` to `352`).
+- **The chat kind** (`chat_run.py:1563` to `1583`): the same reply ends `COMPLETE` and the turn closes with an empty answer. Its comment says so: "A reply cut short at its length ends as a reply cut short always did." A chat does ask again once after reasoning alone (`'retry'`). What a person sees of the cut is one field among the reply's figures, "Finish: length" (`bubbles.py:222`). Quick ask is a chat, and follows the chat kind.
+- **The single response** ends any reply as complete and closes with its text (`generate_run.py:165`). It imports from `chat_run` already, not `said_nothing`.
+- **A comparison's column** ends such a reply as answered (`comparison.py:449` to `453`, `column.ended = ANSWERED`). A column can already fail alone, the others going on (`column.subagent.fail`).
+- **A model-to-model turn already fails** on a reply with no text, in general words: "The model returned no usable text answer. Retry this turn." (`model_conversation.py:474`). It does not say why.
+- **`generate_text` says it in words** since step 9 ([WP-221](step-9.md#wp-221-small-faults)): "was cut: it reached its token limit before it gave any text, having spent them on reasoning".
+
+**The output cap.**
+
+- **The setting** is `agent.max_output_tokens` (`settings_registry.py:38` and `:163`): a number, default `DEFAULT_MAX_OUTPUT = 4096`, minimum 0, nullable, for each profile, a session may override it, `imports='confirm'`. Its help reads "0 or empty leaves it to the host."
+- **An emptied field is stored as null today, and null means "leave it to the host".** Preferences draws a nullable number as an `Adw.EntryRow` with an Apply button; empty text is written as `None`; a **Reset to Default** button shows while the layer holds a value (`widgets/setting_rows.py`). Nothing on the row says what empty means.
+- **Who reads it.** `AgentKind._sending` (`loop.py:753`) sets `num_predict` on the stretch's wire, once, where the value is a positive int and the model's capabilities do not leave `num_predict` out. `_Stretch.output` (`loop.py:552`) is that `num_predict`, and is what the context's measure keeps for the reply. `_summarise` (`loop.py:1030`) hands the setting to `summary.cap`, which takes the smaller of it and a quarter of the context, else `CAP` (1024); and `stretch.output` to `summary.keep`, which keeps word for word half of what the context has left after the reply's cap, the system prompt and the tools.
+- **A request is not sent** where its estimate and the reply's cap pass the context (`Fullness.over`), and is warned of from 80% (`NEAR`), the cap counted in both.
+- **The model's own most for a reply,** `max_completion_tokens`, is in the details from OpenRouter (`providers/openrouter.py:51`), Vercel (`vercel.py:80`) and the OpenAI platform (`openai_platform.py:137`). Ollama, LM Studio and the plain OpenAI-compatible type give none. Nothing reads it today.
+- **The context** is `agent.context.window(details, options, per_request, loaded)`: `limit`, what the model is loaded with, and `most`. **On a host that sets the context for each request (Ollama) the limit is often not known when the stretch begins:** it is asked of the host once, after the run's first request has loaded the model (`loop.py:968` to `971`), and the stretch's window is set again there.
+- **The cap of a chat, a single response, a comparison and a model-to-model conversation** is not this setting: it is the tab's own option "Maximum output tokens" (`widgets/options_panel.py`), or the host's.
+- **What every request holds, from the stored runs** (the chat estimate's parts): the New Agent's system prompt and tools are 730 and 4,115 tokens; a recipe for the New Agent's, 729 and 2,241. No Conductor's run is stored.
+
+**Where the user's page and the source differ.** None changes what is wanted.
+
+| | The page | The source |
+| --- | --- | --- |
+| 1 | Line numbers: `chat_run.py:1199` and `:1541`; `loop.py:750`, `:754`, `:1021`, `1109–1131`; `summary.py:198` and `:206`; `openrouter.py:50`. | `chat_run.py:1219` and `:1563`; `loop.py:753`, `:757`, `:1030`, `1118–1145`; `summary.py:200` and `:208`; `openrouter.py:51`. The packages go by names, not lines. |
+| 2 | Empty or null is "the new default: automatic"; 0 sends no cap "as today". | Today **both** 0 and empty send no cap. A stored null changes its meaning; see [what follows](#what-follows-from-these). |
+| 3 | `_sending` computes the cap. | `_sending` runs once, before the first request. On Ollama the context is learned after it. |
+| 4 | "The context estimate's `output_allowance`" and "the `contextEstimate` metadata on each reply". | Those are the chat's estimate (`context.estimate_context`), which reads the wire's `num_predict` and so follows by itself. The loop's own figure is `output` in the reply's `context` (`Fullness.figures`), from `_Stretch.output`. Both must agree. |
+| 5 | "A model at a 4096 context must still work." | The New Agent's system prompt and tools are about 4,845 tokens by estimate, more than such a context: its request is not sent today, whatever the cap. See [the figures](#the-share-in-figures). |
+| 6 | The chat's failure may say "Raise Maximum reply length". | That setting is the agent's. A chat's cap is its own option or the host's. |
+| 7 | Two kinds, the agent's loop and the chat. | Three more ask a chat model and meet the same reply; one of them fails it already, in general words. |
+
+## Decided on 2026-12-13
+
+**What the user's page gives.** The user gave the work as [a page of their own](../max-completion-tokens-prompt.md), written on 2026-12-12.
+
+| | Matter | Given |
+| --- | --- | --- |
+| 1 | A reply that is only reasoning and was cut off at its length | **It must not end as an empty success,** in an agent's run or in a chat. The window shows the run or the turn as ended, with the reason. |
+| 2 | Calls a model wrote as text in its reasoning | **Never parsed and never run.** |
+| 3 | The output cap | **Worked out for each model by default; a flat value only where nothing is known.** |
+| 4 | What the setting means | **Empty: automatic,** the new default. **0: no cap is sent.** **A positive number: the person's fixed cap.** Preferences shows "automatic" and lets a person return to it. |
+| 5 | The automatic cap | The model's `max_completion_tokens` where its details give one; never more than a share of the loaded context that leaves room for the system prompt, the tools and some history; a flat fallback, a named constant, only where neither is known. |
+| 6 | A fixed cap above the model's most | **Limited to the model's most,** so the host does not refuse the request; the help text says so. |
+| 7 | Where the cap is worked out | **One function, pure and tested,** used by the request, the context's measure and the summary, so that every place agrees. |
+| 8 | A recipe's or a session's cap | Still settable. [Step 4's row 25](step-4.md#left-open) (whether a recipe's cap may only tighten) is left as it is, with a note on how "automatic" fits it. |
+
+**Asked and answered.** Two rounds of questions the same day, after the page's first draft. The user chose the recommended answer each time.
+
+| | Matter | Decided |
+| --- | --- | --- |
+| 9 | A ceiling on the automatic cap | **32,768,** a named constant. A fixed number is never brought down to it. |
+| 10 | The same reply in the single response, a comparison and a model-to-model conversation | **All three, by the one rule,** with no retry in any. |
+| 11 | A chat's reply of reasoning alone, cut | **Failed at once,** in words. Not asked again. |
+| 12 | The context's share | **A quarter** of the context the model is loaded with. |
+| 13 | The cutting | **Two packages:** the cap first, then the reply cut off as it reasoned. |
+| 14 | How Preferences shows automatic | **The word "Automatic" on the empty row,** dim, at the row's end. Emptying the field and applying, or Reset to Default, returns to it. |
+| 15 | A reasoning that holds a literal `<tool_call>` or `<function=` | **The note to the model and the failure add a sentence** that says the model wrote its calls as text, which Tureen does not run. |
+
+**Settled by the lead,** where the user's page left the choice to the builder:
+
+- **The flat fallback is 8192,** the page's own example: `FLAT_OUTPUT`.
+- **A fixed number is brought down to the model's most only,** not to the context's share: it is the person's word, and a request that then does not fit is not sent and says why, as today.
+- **A context learned after the run's first request has the cap worked out again.**
+- **The mark** is `again: 'cutReasoning'`, the note a constant `CUT_REASONING`, and the failure's code `length` in every kind.
+
+### What follows from these
+
+- **Decision 4 changes what a stored null means.** Today an emptied field is null and sends no cap; after WP-240 it is automatic. Nothing is migrated: no release has shipped the setting, and a default is not stored. A person who emptied the field to leave the cap to the host types 0. The same goes for a session's override and a settings file that holds null. The package says so in the user documentation.
+- **Decision 7 and the Ollama case meet.** The cap depends on the context, and the context may be learned after the run's first request. So the cap is not the stretch's, fixed at `_sending`: where the stretch's window is set again, the cap is worked out again, and the wire and the measure follow. The first request of such a run goes with the cap for a context not known.
+- **Decision 5 makes a cut-off reply longer and dearer where the model loops.** The stored reply looped until 4096 tokens, in 13 seconds. Decision 9's ceiling bounds it: at 32,768 the same loop runs eight times as long, twice, since the model is told once and asked again. `limits.cost_budget` counts it.
+- **Decision 12 takes room from the history.** The cap is counted in the context's measure, so the older work is summarised sooner: when a request passes three quarters of the context, where 4096 in a 256K context left 98%.
+- **Decisions 1 and 10 need words that differ by kind.** An agent's failure names its setting. The four other kinds' names the tab's own "Maximum output tokens" where the request named a cap, and the host where it did not. The words are made in one place for those four.
+- **Decision 13 orders the two:** the cap first, since the failure's words name the cap that was sent.
+
+### The share in figures
+
+The automatic cap is the least of the model's own most, a quarter of the context and 32,768. What is then left for the history, by the stored runs' sizes of what every request holds:
+
+| Context | Cap | Left, the New Agent (4,845) | Left, a recipe for the New Agent (2,970) |
+| --- | --- | --- | --- |
+| 4,096 | 1,024 | It does not fit. | 102 |
+| 8,192 | 2,048 | 1,299 | 3,174 |
+| 32,768 | 8,192 | 19,731 | 21,606 |
+| 131,072 | 32,768 | 93,459 | 95,334 |
+| 262,144 | 32,768, the ceiling | 224,531 | 226,406 |
+
+- **Today's flat 4096 leaves nothing at 8,192** for the New Agent: 8,192 less 4,096 less 4,845 is below zero. A quarter makes that context usable, barely.
+- **No cap makes the New Agent fit a 4,096 context.** Its tools alone are larger. The request is not sent and the run says why, as today.
+- **A summary keeps word for word half of what is left** (`summary.keep`).
+- **A Conductor's row is missing:** no run of one is stored. WP-240 measures it, with `_fixed`, and adds the row.
+
+### Kept
+
+The small-model rules of [the architecture](../architecture.md#small-local-models): a reply of reasoning alone, not cut, is asked again once; an empty reply that counted tokens is an error that names the host; nothing Tureen writes uses a model's own tool markers. The cut-call path, as built in step 4. Step 4's decision 6 (a recipe may only tighten what the user's settings allow), which does not cover this setting today. C28 and C38: a settings file's value for this key still waits for the window (`imports='confirm'`).
+
+## How the pieces fit
+
+```
+the setting: empty, 0 or a number ──┐
+the model's most for a reply ───────┼──> one function ──> the cap ──> the request's `num_predict`
+the context it is loaded with ──────┘                        ├──> what the context's measure keeps for the reply
+                                                             └──> the summary's cap, and what it keeps word for word
+
+a reply ends ──> the one rule ──> text, or calls ──────────────────────> as today
+                      ├─ reasoning alone ──────────────────────────────> as today (asked again once, where the kind does)
+                      └─ reasoning alone, cut at its length
+                            ├─ an agent's run ──> told once (`again`) ──> cut again ──> the run fails, `length`, in words
+                            ├─ a chat's turn, a single response ──────────────────────> it fails, `length`, in words
+                            ├─ a comparison's column ─────────────────────────────────> that column fails, in words
+                            └─ a model-to-model turn ─────────────────────────────────> it fails as today, the words naming why
+```
+
+- **The cap is worked out in one place and read in three.** A host that takes no cap gets none, and nothing is kept for the reply, as today.
+- **The rule for a reply that said nothing is one function,** beside `said_nothing`, read by all five kinds. None works it out for itself.
+
+## The Anthropic and Gemini host types
+
+Asked for by the user on 2026-12-13, in the session, after WP-240 and WP-241 were made final: two host types, so that credit held with each company reaches its models directly, with what its own API has that a gateway may not pass on. In the user's words it is "likely similar to what we did for OpenAI", with decision models, image models and the rest checked for each. It is cut into fourteen packages, [WP-242](#wp-242-the-two-apis-measured) to [WP-255](#wp-255-documentation). None is built.
+
+**Nothing in this part was measured.** Both APIs are read from their documentation, and the first package measures them with real keys before anything is built on them, as [OpenAI's was](../../openai-provider.md). A point the documentation did not settle is marked **to be measured**.
+
+### What the source has today, for a host type
+
+Read by me on 2026-12-13, at `52edd69`.
+
+- **A host type is one module and three registrations.** `src/providers/openai_platform.py` (531 lines) is the nearest model: a fixed address, a key, and an API of the company's own, translated to and from the shapes Tureen keeps. A type is named in `providers/registry.py` (`PROVIDERS`, by `kind`), `providers/__init__.py` (`LAZY`) and `src/meson.build`. No source outside `src/providers/` names a kind: the host editor and every view read the class's `label`, `key_url`, `fixed_url`, `requires_key` and `is_paid`, and its `Capabilities`.
+- **What a type can do is its `Capabilities`** (`providers/base.py`): embeddings, thinking levels, structured output, tools, log probabilities, decisions and their images and boxes, image generation and references, and what is left out of a request (`left_out`). A view offers what the flags say and nothing else.
+- **No company's library is used.** Every type speaks through `providers/transport.py`: libsoup, Gio cancellation, the key read from the keyring when a request is sent. It sends the key as `Authorization: Bearer` (`transport.py:285`). Both new APIs take it in a header of their own.
+- **A model's reasoning is not carried between turns.** A reply's thinking is kept as text and shown. The protocol has an event for what a provider wants back unread, `REASONING_ENCRYPTED_VALUE` (`engine/events.py`, `reasoning_encrypted_value`), and `engine/reader.py` marks the item it names. No kind writes it, and `chat_run.context_of` gives a provider nothing of it. OpenAI's page has it [open](../../openai-provider.md#open).
+- **The agent's loop changes what it sends.** A summary takes the place of earlier turns. A note (`NUDGE`, `CUT_OFF`, the stuck-loop warning, `agent/loop.py:959–963`) is added to one request and is not in the next.
+- **Cached tokens are read, and none are asked for.** A host's count of them is `prompt_eval_cached_count` (`openai.py:402`, `openai_platform.py:529`), shown as "Cached: N tokens" (`bubbles.py:210`) and priced where the model lists a cache-read price (`chat_run.py:1200–1214`). The usage event has a field for tokens written to a cache (`cacheWriteInputTokens`, `engine/events.py:357`) that no provider fills. No request carries a cache marker.
+- **The context's measure is an estimate that the last reply corrects.** `agent/context.py`: `estimate` counts bytes, and `before` and `ratio` scale it by what the last reply counted. A run's first request, and one after a large result, have only the estimate.
+- **A chat takes images and nothing else.** The attach button offers image types (`widgets/chat_input.py:399–413`), and a message's `images` are artifact ids (`chat_run.py:550`, `:1096–1104`). `sent_files.MAGIC` knows a PDF by its first bytes, and Knowledge takes a PDF's text out (`knowledge.py:118`).
+- **Tureen has no web search.** `fetch_url` (`tools/web.py`) reads a page whose address it is given.
+- **A host's own values** are four columns of `hosts`: `provider`, `credential_id`, `is_paid` and `short_name`. The schema is at version 33.
+- **Tests that name a host type by hand** (found by `openai_official`): `test_agent_summary.py`, `test_architecture.py`, `test_cloud.py`, `test_decision_providers.py`, `test_image_providers.py`, `test_knowledge_images.py`, `test_openai_platform.py`, `test_settings.py`, `test_settings_store.py`, `test_window_imports.py`.
+
+### What the two APIs give
+
+Anthropic's is read from the Claude API reference that comes with Claude Code (its copy dated 2026-11-03) and the index of platform.claude.com. Google's is read from aistudio.google.com/docs, where the ai.google.dev pages now lead, on 2026-12-13.
+
+| | Anthropic | Google Gemini |
+| --- | --- | --- |
+| Chat, comparison, model-to-model, agent runs | The Messages API, streamed | The Interactions API, streamed, nothing stored (`store: false`) |
+| The model list | Each model's limits and a tree of what it supports | Each model's limits, its methods, and whether it thinks |
+| Thinking | Adaptive, with an effort from low to max. Its text only as a summary, on request. On the newest models it cannot be turned off. | A level from minimal to xhigh, by model. A summary on request. |
+| What the model wants back | Signed thinking blocks | Thought steps, each with a signature |
+| Knowledge (embeddings) | **None** | `gemini-embedding-2`, text and images; `gemini-embedding-001`, text |
+| Images | **None** | Six image models, on the Interactions API |
+| Decisions | **None** | `gemini-decision-1`, on a Decisions API of its own |
+| A token count | A call for it | A call for it |
+| Prompt caching | Asked for by a marker; read and written tokens counted | Done by the host; explicit caching is not on the Interactions API yet |
+| A PDF as input | A `document` block | A `document` part |
+| Web search by the host | A server tool | The `google_search` tool |
+| Prices in the model list | No | No |
+| Log probabilities | No | None found |
+
+**Anthropic.**
+
+- **One endpoint for every kind of chat:** `POST https://api.anthropic.com/v1/messages`, the key in `x-api-key`, the API's version in `anthropic-version` (`2026-10-21`). A stream is server-sent events: `message_start`, `content_block_start`, `_delta` and `_stop`, `message_delta` with the stop reason and the usage, `message_stop`.
+- **The model list tells what OpenAI's did not.** `GET /v1/models` gives each model's `max_input_tokens`, `max_tokens` and a `capabilities` tree: image input, structured outputs, the kinds of thinking, the effort levels. No table by hand is needed for limits. Whether the tree says that thinking cannot be turned off is **to be measured**.
+- **`max_tokens` is required** on every request.
+- **Sampling is refused.** At this version of the API a request with a temperature, Top P or Top K is refused on every model.
+- **Thinking.** `thinking: {type: "adaptive"}` and `output_config.effort` (low, medium, high, xhigh, max). The reasoning itself is never returned: a summary is, when asked for (`display: "summarized"`); by default the block is empty. Opus 5.5 and Fable 5.2 refuse a request that turns thinking off. Haiku 4.5 still takes a token budget in place of an effort.
+- **The stop reasons** are `end_turn`, `max_tokens`, `stop_sequence`, `tool_use`, `pause_turn` and `refusal`.
+- **A refusal is a reply, not an error:** HTTP 200, `stop_reason: "refusal"`, a category in `stop_details`. A beta (`fallbacks`, header `server-side-fallback-2026-07-01`) runs a declined request on another model within the same call, on the models that have it. Haiku 5.5 does not.
+- **A thinking block is signed and bound to the conversation before it.** It is sent back unchanged in a history that only grows, or every block is left out. A history changed before a block makes that block invalid, and the newest models refuse the request. A beta (`thinking-binding-controls-2026-08-01`, `prefix_mismatch_behavior: "drop_block"`) has the server drop such a block and go on.
+- **No assistant prefill, and no forced tool choice** on the newest models.
+- **Structured output** is `output_config.format` with a JSON schema. There is no JSON mode without a schema.
+- **No embeddings, no image generation, no decision model.** Its index has an embeddings guide and no endpoint.
+
+**Google.**
+
+- **Two chat APIs.** The Interactions API (`POST https://generativelanguage.googleapis.com/v1beta/interactions`, the key in `x-goog-api-key`) is "the simplest and recommended way to build". `generateContent` is "still supported for existing integrations, but is considered a legacy API".
+- **Stateless use is allowed and is what Tureen wants:** no `previous_interaction_id`, the whole history in each request, `store: false`. Stored interactions are otherwise kept 55 days on the paid tier and one day on the free one.
+- **The shape of a history sent whole is not on the overview page:** its examples pass one string. The steps are named (`thought`, `function_call`, `function_result`, `model_output`). **To be measured.**
+- **A stream** is `step.start`, `step.delta` and `step.stop`. A thought's summary comes as deltas of type `thought_summary`, and its signature as the last delta, of type `thought_signature`.
+- **Thinking** is `generation_config.thinking_level`, and the levels differ by model: Gemini 4's Carbon takes low to high; Neon and Hydrogen add xhigh; the Flash-Lite models take minimal to high and think least by default. `thinking_summaries: "auto"` asks for summaries. The model list says only whether a model thinks.
+- **`max_output_tokens` covers thinking and the answer together.** A reply that reaches it has the status `incomplete`.
+- **Thought steps are to be sent back exactly as received,** the documentation says, also after a change of model. What the API does when they are left out is not written. **To be measured.**
+- **The model list** (`GET /v1beta/models`) gives `inputTokenLimit`, `outputTokenLimit`, `supportedGenerationMethods`, `thinking` and the default sampling values. How an image model or the decision model is told from a chat model by it is **to be measured.**
+- **Embeddings** are `:embedContent` and `:batchEmbedContents` on a model. `gemini-embedding-2` takes 8,192 tokens of text, images (six a request), audio, video and PDF, gives 128 to 3,072 dimensions (3,072 by default), and takes the task as words before the text, not as a field. An input over the limit is cut short without a word.
+- **Images** are the Interactions API with `response_format: {type: "image"}`: a media type, an aspect ratio, a size (1K, 2K, 4K, and 8K on `gemini-nano-banana-3`), a background on that model alone, up to 14 reference images. Every image carries a SynthID watermark.
+- **Decisions** are `POST /v1beta/decisions` with `gemini-decision-1`: a shared input of text, images, audio, video or PDF, and 1 to 1,000 questions of type `noul`, `choice` or `score`, System One's own names. Each answer has its probabilities and a confidence. There are no box questions. The context is 262,144 tokens, and only input is charged.
+- **Not on the Interactions API yet:** explicit caching, and the batch API.
+
+### Decided on 2026-12-13, for the host types
+
+Three rounds of questions in the session. The numbers go on from [the first part's](#decided-on-2026-12-13).
+
+| | Matter | Decided |
+| --- | --- | --- |
+| 16 | How Tureen talks to the two | **Its own transport,** a provider module for each, as OpenAI's. No library of either company. Asked because the Claude API's own guidance is to use its library; the project's rule is its own code, as for [MCP](../decisions/mcp-sdk-or-own-code.md). |
+| 17 | Gemini's chat API | **Interactions, stateless,** `store: false` on every request. Not `generateContent`. |
+| 18 | A model's reasoning between turns | **A package first, for all three hosts:** one mechanism, used by Anthropic and Gemini from their first day and by OpenAI after. |
+| 19 | Real keys | **A key file for each, and about $5 each** for the measuring and the stops. |
+| 20 | What is built beyond plain chat | **Prompt caching, exact token counts, a PDF as input, web search by the host.** Of the first, in the user's words: "I want to add prompt caching / cache_control support to all hosts, including OpenRouter and Vercel, that can be a separate development package". |
+| 21 | Cost | **Unknown, as OpenAI's:** no table of prices. Cost budget does not count these hosts. |
+| 22 | A request Anthropic declines | **A switch on the host, on to begin with,** for the fallback: another model answers, and the reply says which. Off, the refusal is shown in words. |
+| 23 | Web search by the host | **Chats and agent runs:** a switch in a chat, and a tool an agent's session may have on, governed by Network access once for a run and counted against Maximum tool calls. |
+| 24 | A PDF on a host that takes no documents | **Not offered there.** No text taken out in its place. |
+
+**Settled by the lead:**
+
+- **The kinds are `anthropic` and `gemini`,** and the labels "Anthropic" and "Google Gemini" (**proposed**).
+- **Each API is measured before it is built on,** in a package of its own, since OpenAI's page shows how much of a model table came only from sending requests.
+- **A table by hand only where the list does not tell:** none for Anthropic's limits; one for Gemini's thinking levels and its image models' settings.
+- **Neither company's OpenAI-compatible endpoint is used.** Each would be a second way in that loses what the host type is for.
+- **Decisions are not made up on Anthropic** from a chat model and a schema: it has no decision model, and an answer without probabilities is not what the Decisions tab shows.
+- **Prompt caching is one package for every host,** after both types exist, since it changes what the agent sends more than what any one provider does.
+
+### What follows from these, for the host types
+
+- **An Anthropic host has chats, comparisons, model-to-model conversations and agent runs, and no Knowledge, Images or Decisions.** The views go by `Capabilities` already.
+- **"0: no cap is sent" cannot hold on Anthropic.** There the provider sends the model's own most, which its list gives. [WP-240](#wp-240-the-output-cap-worked-out-for-each-model)'s function is unchanged.
+- **On both, the cap covers thinking and the answer together,** which is the case [WP-241](#wp-241-a-reply-cut-off-as-it-reasoned) was written for: `max_tokens` and `incomplete` are both a reply cut at its length.
+- **On an Anthropic host the sampling options are left out** and shown as such (`left_out`), and thinking Off is not offered for a model that cannot turn it off.
+- **What the loop changes can cost a model its earlier reasoning.** A block made before a summary is left out after it. What a note does to the blocks after it is measured first ([WP-242](#wp-242-the-two-apis-measured)).
+- **Nothing is kept by Google beyond the request,** by `store: false`. What each company keeps of a request all the same is said in the documentation ([WP-255](#wp-255-documentation)).
+- **Cost budget does not bound a run on these hosts.** Maximum turns, Maximum tool calls and asking before a paid host still do.
+- **The fallback and web search are each had by some models only.** Each is offered by model, from the list where it tells and from the measuring where it does not.
+- **A search the host runs cannot be asked about one at a time.** It is asked about once for a run, and counted after it is made.
+
+### How the host types fit
+
+```
+a host of type `anthropic` ──> providers/anthropic.py ──> api.anthropic.com
+                                   /v1/models   /v1/messages   /v1/messages/count_tokens
+a host of type `gemini` ─────> providers/gemini.py ─────> generativelanguage.googleapis.com
+                                   /v1beta/models   /interactions   :embedContent   /decisions
+                 both over providers/transport.py, the key in the host's own header, read when sent
+
+a reply ──> text, thinking as a summary, calls ───────────────────────> as from every host
+        └─> what the host wants back, unread ──> REASONING_ENCRYPTED_VALUE ──> the store
+the next request ──> `context_of` ──> made by this host type and model, and after the last summary?
+                                          ├─ yes ──> sent back as it came
+                                          └─ no ───> left out
+```
+
+- **What a host wants back is kept unread and returned unread,** to the type and model that made it and to no other.
+- **Every view goes by `Capabilities`:** a new type adds a module, and no view learns its name.
+
+## The packages
+
+One at a time, in this order. Sizes are S, M and L, and are guesses. **More rows follow if the user describes more.**
+
+| Package | What | Size |
+| --- | --- | --- |
+| [WP-240](#wp-240-the-output-cap-worked-out-for-each-model) | The output cap, worked out for each model | L |
+| [WP-241](#wp-241-a-reply-cut-off-as-it-reasoned) | A reply cut off as it reasoned | L |
+| | **[Stop and look](#stop-and-look):** a list for the user to try, native, with the model that showed the fault | |
+| [WP-242](#wp-242-the-two-apis-measured) | The two APIs, measured with real keys. No source. | L |
+| [WP-243](#wp-243-reasoning-carried-between-turns) | Reasoning carried between turns: what a host wants back, kept unread and returned | L |
+| [WP-244](#wp-244-the-anthropic-host-type) | The Anthropic host type: chats, comparisons, model-to-model, agent runs | L |
+| [WP-245](#wp-245-anthropics-refusals) | Anthropic's refusals: in words, and the host's switch for the fallback | M |
+| [WP-246](#wp-246-the-gemini-host-type-chat) | The Gemini host type: chat, on the Interactions API with nothing stored | L |
+| | **[Stop and look: the two hosts](#stop-and-look-the-two-hosts)** | |
+| [WP-247](#wp-247-gemini-embeddings) | Gemini embeddings: text and images | M |
+| [WP-248](#wp-248-gemini-images) | Gemini images | M |
+| [WP-249](#wp-249-gemini-decisions) | Gemini decisions | M |
+| [WP-250](#wp-250-openais-reasoning-carried) | OpenAI's reasoning, carried | S |
+| | **[Stop and look: Gemini's other kinds](#stop-and-look-geminis-other-kinds)** | |
+| [WP-251](#wp-251-prompt-caching-for-every-host-that-takes-it) | Prompt caching, for every host that takes it, OpenRouter and Vercel among them | L |
+| [WP-252](#wp-252-exact-token-counts) | Exact token counts, where a host has a call for them | M |
+| [WP-253](#wp-253-a-pdf-attached-to-a-chat) | A PDF attached to a chat, where the host and model read documents | L |
+| [WP-254](#wp-254-web-search-by-the-host) | Web search by the host, in chats and agent runs | L |
+| [WP-255](#wp-255-documentation) | Documentation | M |
+| | **[Stop and look: the last](#stop-and-look-the-last)** | |
+
+**What depends on what.** WP-240 needs nothing of this step. WP-241 needs WP-240: its failure names the cap that was sent.
+
+- **WP-242** needs the two key files and nothing built. It may be run before WP-240 if the keys are there first.
+- **WP-243** needs WP-242: what breaks a signed block decides what it does at a note.
+- **WP-244 and WP-246** need WP-240 (the cap, and the model's own most), WP-241 (a reply cut at its length), WP-242 and WP-243. Neither needs the other.
+- **WP-245** needs WP-244. **WP-247, WP-248 and WP-249** each need WP-246 and none of the others. **WP-250** needs WP-243.
+- **WP-251 to WP-254** need both host types. WP-253 follows WP-251, since a document is sent again on every turn. WP-254 needs WP-243.
+- **WP-255** is last.
+
+Every package also meets the [agent brief](agent-brief.md)'s "done": the tests it touched pass, `ruff` and `mypy` are clean, and nothing is left running.
+
+**Safety, for every package of this step.** [Step 9's rules](step-9.md#the-packages), whole, with these changes:
+
+- **Data.** Never Tureen's real data folder, database or keyring, but for one thing: the stored run named above may be read, with the database opened read-only (`file:…?mode=ro`), while the daemon is live. Nothing is written there.
+- **Models.** A scripted model throughout. A real one only at a stop, on the user's word, and then a free or the cheapest one; none is installed or loaded.
+- **The two companies' APIs,** from WP-242 on: a real request only where the package's "done" names one, with the cheapest model that shows the point, and what it was charged is reported. **About $5 for each company over the whole step** (decision 19), with a running total kept on this page. The keys are two files the user makes, **proposed** `~/.config/tureen-test/anthropic.key` and `~/.config/tureen-test/gemini.key`, beside the others: read when a request is sent, never printed, and never in a log, a fixture, a page or a commit. Nothing that names the user's account goes into a fixture. No request is made to provoke a refusal or a safety block.
+- **Signals.** None but the reaper's one. Never a process group, PID 0 or -1, `killall`, `pkill` or `os.killpg`. Every process a test starts ends by itself at a deadline.
+- **The disk** has about 9 GB free (2026-12-13): a builder still copies no large file and says what it wrote.
+- **Tests.** A builder runs the test files it touched and the ones its package names, headless, as the repository's test setup does. The whole suite runs in CI.
+- **Strings.** A package that adds or changes one translates it in all 14 catalogues.
+
+---
+
+### WP-240. The output cap, worked out for each model
+
+**Builds.**
+
+- **The setting:** default null, which is automatic; 0 sends no cap; a positive number is fixed. `DEFAULT_MAX_OUTPUT` goes.
+- **Its label and help** say the three meanings, and that a number above the model's own most is brought down to it.
+- **One pure function** in `src/agent/context.py` (the name **proposed:** `output_cap(setting, window, details, takes) -> Optional[int]`, None for no cap sent), with its constants beside it, `FLAT_OUTPUT = 8192` and the ceiling of 32,768 (the name **proposed:** `AUTO_MOST`):
+  - a host or model that takes no cap (`num_predict` in `left_out`): None, whatever the setting;
+  - 0: None;
+  - a positive number: the smaller of it and the model's `max_completion_tokens`;
+  - null: the least of the model's `max_completion_tokens`, a quarter of `window.limit` and the ceiling, of those that are known; `FLAT_OUTPUT` where neither of the first two is.
+- **Three readers, one number:** `_sending` (the request's `num_predict`), `_Stretch.output` (the measure, and through the wire the chat estimate's `output_allowance`), and `_summarise` (`summary.cap` and `summary.keep`). `summary.cap` no longer reads the setting for itself: it is given the cap, and keeps its own quarter and its `CAP` for a run with none.
+- **A context learned after the first request** (`loop.py`, where `asked_loaded` is set) has the cap worked out again, and the wire and the measure set again with it.
+- **Preferences:** the word "Automatic", dim, at the end of the row while its field is empty. Built for any number that may be empty: an optional word on the descriptor for its empty state, drawn by `SettingRow`; only this setting gives one. Emptying the field and applying returns to automatic, and so does Reset to Default. Wherever else the row is drawn, it follows.
+- **A recipe and a session** may still hold a number or 0. Null in either is automatic. The recipe's Changes list says "automatic" for null, not an empty value. `documentation/recipes.md` says today that this setting has no direction and a recipe's value replaces the person's: it gains what null and 0 mean there.
+- **The settings file** ([WP-227](step-9.md#wp-227-the-settings-file-and-its-export), [WP-228](step-9.md#wp-228-import-what-is-applied-and-what-waits)): a stored null exports and imports as null; an import that sets the key still waits for the window.
+- **The Conductor's row** of [the figures](#the-share-in-figures), measured from the real preset with `_fixed`, and the table checked against the function.
+
+**Reads.**
+
+- [The user's page](../max-completion-tokens-prompt.md), "Change 2".
+- `src/agent/context.py`'s module text, on what a context is for each kind of host.
+- [Step 4](step-4.md), the output cap's point and [row 25](step-4.md#left-open); [settings storage](../decisions/settings-storage.md), the settings of step 4; [Conductor](../conductor.md), "Cost and context".
+
+**Touches.** `src/agent/context.py`; `src/agent/loop.py` (`_sending`, `_Stretch`, `_request`, `_summarise`); `src/agent/summary.py`; `src/settings_registry.py`, `src/settings_descriptors.py`; `src/widgets/setting_rows.py`; the recipe's Changes list (`src/widgets/recipe_form.py`, as found); `po/`, 14 catalogues; `documentation/agents.md` and `documentation/recipes.md`; their tests.
+
+**Tests that list this by hand,** to be changed and run before the builder reports:
+
+- `tests/test_settings_store.py:171` (`'agent.max_output_tokens': (4096, {}, True, True)`), and `:198` and `:533`, which name the key.
+- `tests/test_preferences.py:848` (resolves to `DEFAULT_MAX_OUTPUT`), and `:748` to `:762`.
+- `tests/test_settings_file.py` and `tests/test_settings_import.py`, which set the key: null must travel as automatic.
+- `tests/test_agent_summary.py`, `test_agent_cost.py`, `test_cli_agent.py` and `test_agent_view.py`, which set the key to a number, and `test_agent_cost.py`, which patches `AgentKind._wire`.
+- **Every loop test that sets nothing and reads the cap sent, `output` in a reply's `context`, or `output_allowance`:** they hold 4096 without naming the setting. Found by what fails in `tests/test_agent_*.py`, `test_chat_run.py`, `test_recipe_agent.py` and `test_workspace.py`, not by a search for the key.
+- `tests/test_model_tools.py`'s leak tests, which hold every run's kept settings.
+- The documentation's tests (`test_*documentation*`), where they hold a page's defaults to the source.
+- `tests/test_i18n.py`.
+
+**New tests.**
+
+- **The function, as a table:** details with `max_completion_tokens` and a large context; the same with a `max_completion_tokens` larger than the context's quarter; a local model at a 4096 context with none; nothing known (the flat fallback); a model's most above the ceiling; a fixed number below the model's most, above it, and above the ceiling (kept); 0; a model that takes no cap.
+- **One loop test that the cap sent, `output` in the reply's `context`, `output_allowance` and the summary's cap agree;** and one with a context learned after the first request.
+- **Preferences:** the empty row reads "Automatic", takes a number, and returns to automatic when emptied and when reset.
+- **The settings file and a recipe:** null travels and reads as automatic.
+
+**Pages changed with it.** `documentation/agents.md:88` (the default and the three meanings; that an emptied field no longer leaves the cap to the host); `documentation/recipes.md:140`; [step 4](step-4.md)'s point on the output cap and row 25; [settings storage](../decisions/settings-storage.md)'s list of step 4's settings; [Conductor](../conductor.md)'s point on cost and context; [engine protocol](../engine-protocol.md)'s on turns and steps; [settings inventory](../settings-inventory.md); [source map](source-map.md). The plan's pages among them, all but the source map, have a dated note since 2026-12-13 that says the change is planned and not built; the package adds what was built beside each. The two pages under `documentation/` say what the application does and are changed only with the code. Unrelated 4096s (read sizes, fixtures, a context's size) are left alone.
+
+**Out of scope.** The cap of a chat, a single response, a comparison and a model-to-model conversation, which stays the tab's own option. `generate_text`'s `max_tokens`. Whether a recipe's cap may only tighten. Showing the cap in use in the Agents tab.
+
+**Done when.** The table's rows pass. The three readers agree in a test, and again after a context is learned late. Preferences returns to automatic both ways. `test_i18n` passes. The builder's report has the Conductor's figures.
+
+---
+
+### WP-241. A reply cut off as it reasoned
+
+**Builds.**
+
+- **The rule, in one place** beside `chat_run.said_nothing`: no text, no call, reasoning, and `done_reason` `length`. It also says whether the reasoning holds a literal `<tool_call>` or `<function=`. `said_nothing`'s three answers are kept as they are for every other reply. All five kinds read it; nothing found in a reasoning is parsed.
+- **An agent's run treats it as a cut call.** The reply's end keeps the mark `again: 'cutReasoning'`, the next request carries the note `CUT_REASONING`, and a second such reply fails the run with the code `length`. The note is a constant beside `CUT_OFF` and `NUDGE`, English as they are (**proposed:** "Your last reply was cut off at its length limit while you were still reasoning, so it gave no answer and no tool call. Reason briefly, then answer or call a tool. Tool calls go in the tool-call channel, never as text in your reasoning.").
+- **The agent's failure names the cause and the remedy** (**proposed:** "The model’s reply was cut off at its length limit of {0} tokens while it was still reasoning, even when told so. Raise Maximum reply length, or turn thinking off for this model."). The number is the cap that was sent, since with an automatic cap a person has no other way to know it; where none was sent, the words say the host cut it.
+- **A chat's turn fails at once,** in words, with the code `length`. Quick ask follows and keeps its Retry.
+- **A single response** fails its run the same way.
+- **A comparison's column** fails alone, in the same words, and the other columns go on.
+- **A model-to-model turn** fails as it does today; its words name the cause in place of "returned no usable text answer" where the reply was cut as it reasoned.
+- **The words of those four** are made by one function, and name the tab's "Maximum output tokens" where the request named a cap, and the host where it did not (**proposed:** "The reply was cut off at its length limit of {0} tokens while the model was still reasoning, so it gave no answer. Raise Maximum output tokens, or turn thinking off.").
+- **The added sentence,** in the note and in every failure, where the reasoning holds the literal markers (**proposed:** "The model wrote its tool calls as text in its reasoning, which Tureen does not run.").
+- **The window.** The agent view's turn line says the reply was cut off as it reasoned and the model was told (`turn_note`, a new string). A failed run reads as ended, with the failure's words, and not as working. The chat, the single response, a comparison's column and a model-to-model turn each show the failure where they show any other.
+- **The terminal.** `tureen run` and `tureen chat` print the failure and end with the status a failed run has; so does any command that starts one of the other kinds. Checked, not assumed.
+
+**Reads.**
+
+- [The user's page](../max-completion-tokens-prompt.md), "Change 1". The stored run, read-only.
+- [Architecture: small local models](../architecture.md#small-local-models); [Conductor](../conductor.md), "How a turn ends"; [engine protocol](../engine-protocol.md), "Turns and steps" and the small-model rule.
+- Who reads `again`: `loop.state`, `agent_view.turn_note`, and whatever in `src/cli` prints a turn. Who reads a run's failure code.
+- How each of the three other kinds fails a run, a column and a turn today, and what its view draws of it.
+
+**Touches.** `src/chat_run.py` (the rule, the words, the chat's turn); `src/agent/loop.py` (the mark, the note, the failure); `src/generate_run.py`, `src/comparison.py`, `src/model_conversation.py`; `src/widgets/agent_view.py`, and the other four views only where a failure's words are not drawn already; `po/`, 14 catalogues; `documentation/agents.md` and the page of each other kind where it says how a reply ends; their tests.
+
+**Tests that list this by hand.** `tests/test_i18n.py`. Any test that counts the marks or the turn notes of the agent view. The tests of the three other kinds that hold a reply with no text as complete: each is read, and changed only where its reply is reasoning alone and cut.
+
+**New tests.**
+
+- **The rule, as a table:** text; calls; reasoning alone, not cut; reasoning alone, cut; the same with `<tool_call>`, and with `<function=`; nothing at all, cut; reasoning and text, cut (not this case).
+- **The loop:** a scripted reply of reasoning alone, cut, is told once (the note is in the next request, the mark on the reply's end), and a second fails the run with the code `length` and the words, the cap's number in them. One with `<tool_call>` in its reasoning has the added sentence and runs nothing. A reply of reasoning alone that was not cut is asked again as before. The cut-call path is unchanged.
+- **The chat kind:** the turn ends failed, with the code and the words, and is not asked again.
+- **The single response, a comparison and a model-to-model conversation:** one test each; in the comparison the other column answers.
+- **The window:** the agent view draws the turn's line and the failed run's end; each other view draws its failure.
+
+**Pages changed with it.** [Architecture](../architecture.md#small-local-models)'s table; [Conductor](../conductor.md)'s "How a turn ends"; [engine protocol](../engine-protocol.md)'s two points; [step 4](step-4.md)'s point on the output cap; the user documentation named above.
+
+**Out of scope.** Finding a loop inside one reply as it streams. Any reading of calls from a model's text. A reply cut off after it gave some text, which is an answer cut short, as it always was. `generate_text`, which says it already.
+
+**Done when.** The stored run's turn 2, replayed by a scripted model, is told once and then fails in words in the loop, and fails in words in each of the four other kinds. The rule's table passes. `test_i18n` passes.
+
+---
+
+### Stop and look
+
+After WP-241, native, with a list written by the lead. On the user's word, with the model that showed the fault (`qwen/qwen3.5-9b` on OpenRouter, thinking on) and the same task:
+
+- the run goes on past turn 2 where the automatic cap gives the model room, or ends as failed with the words where it loops again; either way it does not end as an empty success;
+- the reply's figures show the cap that was sent;
+- Preferences: empty reads "Automatic"; 0 and a number; back to empty, and by Reset to Default;
+- a small local model at a small context, under a Conductor, still answers;
+- a chat, a single response and one column of a comparison, each with thinking on and a small "Maximum output tokens", end as failed, in words;
+- **the words themselves,** read by the user: the note to the model and the failures stay **proposed** until then.
+
+What the user reports is written here.
+
+---
+
+### WP-242. The two APIs, measured
+
+**Builds.** No source. Scripts in `docs/new-features/experiments/wp242/` that send requests to both APIs through Tureen's own `Transport`, and a `results.md` beside them, as [OpenAI's page](../../openai-provider.md) has its "checked against" part.
+
+**Measured on Anthropic,** with `claude-haiku-5-5`, and one request on a dearer model only where Haiku cannot show the point:
+
+- the model list: its pages, every field, the `capabilities` tree of each model, and whether it says that thinking cannot be turned off;
+- a stream of text, of a thinking summary and of a tool call: every event as it comes, and the usage at the end;
+- each of Tureen's thinking levels sent to each model, and which are taken;
+- a reply cut at `max_tokens` while it thought (WP-241's case);
+- a history as Tureen keeps one: two user messages in a row, a note in the middle, an assistant message with calls and no text, results, an image;
+- **thinking blocks:** a history with every block sent back; with none; with a note in one request and not in the next; after a summary; and each again with `drop_block`: which is refused, and which loses blocks without a word;
+- structured output with one of Tureen's schemas, and a request for JSON with no schema;
+- Tureen's own tool definitions sent whole;
+- the errors: a wrong key, an unknown model, an input too long, a rate limit's headers;
+- the fallback: that the request is taken with the beta, and which field would name the model that answered. **No refusal is provoked:** its shape is taken from the documentation;
+- caching: a marker, the same request twice, the two counts, and the least that caches;
+- the count call against the usage of the same request;
+- a PDF of two pages as a `document`, and one search by the server tool.
+
+**Measured on Google,** on the free tier where it serves, else with the cheapest Flash-Lite model:
+
+- the model list: its pages, every field, the methods of each family, and how a chat, an embedding, an image and a decision model are told apart;
+- **the Interactions API with nothing stored:** the shape of a history of several turns with calls and results; where `store: false` goes; whether the `Api-Revision` header is needed;
+- a stream of text, of a thought's summary and signature and of a function call, the names in `usage`, and the statuses;
+- the names in `generation_config` for the sampling options, the cap, stop words and a seed; the thinking levels each model takes;
+- **thought steps:** a history with them sent back; without them; after a summary and a note: which is refused;
+- Tureen's tool definitions, since a function's declaration takes part of JSON Schema only;
+- structured output; the errors and a safety block's shape;
+- cached tokens in the usage, and the count call;
+- embeddings: the reply as JSON, the most inputs in one request, an image, a dimension asked for;
+- one image, the smallest, on the cheapest image model, and the settings each image model refuses;
+- one decision with the three kinds of question and one image;
+- a PDF, and one search;
+- what the free tier serves and at what rate.
+
+**Reads.** `src/providers/transport.py`, `src/providers/openai_platform.py`, [OpenAI's page](../../openai-provider.md); Google's index at `aistudio.google.com/llms.txt` and the references it lists for interactions, models, embeddings, tokens and decisions; Anthropic's at `platform.claude.com/llms.txt`.
+
+**Touches.** `docs/new-features/experiments/wp242/` only. Replies kept as fixtures have no key, account, organisation or request id in them.
+
+**Out of scope.** Any source change. Any model but the cheapest that shows a point. A refusal provoked on purpose. Audio, video and the live APIs.
+
+**Done when.** `results.md` answers every point above or says why it could not, with what each host was charged. The lead then brings this page up to date from it, and whatever changes a decision goes to the user before WP-243 starts.
+
+---
+
+### WP-243. Reasoning carried between turns
+
+**Builds.** One way for a provider to get back what its model made, used by no real host yet.
+
+- **A provider's chunk may carry parts for Tureen to keep unread** (a `carried` list on the message, the name **proposed**): each is what the provider will want back, as it made it, with where it stood in the reply: before the text, or with a call.
+- **Each kind that asks a chat model writes them** as `REASONING_ENCRYPTED_VALUE`, on the reasoning, the message or the call they belong to. The type and model that made a part are kept with it. How is the builder's reading of [the protocol's decision](../decisions/engine-interface-and-protocol.md), which names a field of the next draft for it, and is put to the lead before code.
+- **`context_of` gives them back with the message they came with.** The request's history carries them to the provider, in order.
+- **They go only to the type and model that made them.** For any other they are taken out before the provider is called, in one place, so that no provider is sent a key it does not know. A type says it takes them by a flag of `Capabilities` (**proposed** `carries_reasoning`).
+- **Left out after a summary:** what was made before a summary is not sent after it. A branch of a chat keeps what was made before the point it branches from.
+- **What a note does** follows [WP-242](#wp-242-the-two-apis-measured): if a note in one request and not in the next costs the blocks after it, the lead puts to the user whether the notes are to stay in what is sent.
+- **Thinking's text is unchanged:** shown, searched and exported as today. What is carried is never shown, searched or exported, and never reaches a tool, a recipe's output or an MCP client.
+
+**Reads.** `src/engine/events.py`, `src/engine/reader.py:653`, `src/chat_run.py` (`context_of`, the writer of a reply's events, the chunk's reading at `:919`), `src/agent/loop.py` (the summary, the notes), [engine protocol](../engine-protocol.md), [storage schema](../storage-schema.md#run_events).
+
+**Touches.** `src/chat_run.py`, `src/providers/base.py`, `src/agent/loop.py`, `src/agent/summary.py`; the scripted provider of the tests. No schema change: the event is stored as every event is.
+
+**Tests that list this by hand.** `tests/test_checklist.py:56` (the events), `tests/test_engine_records.py`, `tests/test_reader.py`; the tests that list the flags of `Capabilities`; `tests/provider_fixture.py`.
+
+**New tests.** A scripted provider that makes a part with a reply and refuses a request where it is missing or changed: a chat of three turns, an agent's run with calls, a comparison's column, a model-to-model turn. A change of model, and of host, in a chat: nothing is sent to the other. After a summary: nothing from before it. A branch. A provider without the flag is never given the key. An export and a search hold nothing of it.
+
+**Out of scope.** Any real host. Encrypting what is kept: it is in the database as the rest of a run is. Carrying across an import or an export.
+
+**Done when.** The scripted provider's four kinds pass. The size a part adds to `run_events` is reported for a part of 4 KiB over a run of 30 turns.
+
+---
+
+### WP-244. The Anthropic host type
+
+**Builds.** `src/providers/anthropic.py`, kind `anthropic`, label "Anthropic", the fixed address `https://api.anthropic.com`, a key required, paid by type.
+
+- **The key goes in `x-api-key`,** with `anthropic-version`. The builder reads how `Transport`'s `prepare` gives a key its header and names this one there.
+- **The model list,** every page, to Tureen's details: the context from `max_input_tokens`, `max_completion_tokens` from `max_tokens`, and images, structured output and the thinking levels from `capabilities`.
+- **A chat, streamed.** The system prompt apart; text, images, calls and results as content blocks; a history's results gathered as the API wants them. The events to Tureen's chunks: text, thinking from the summary, calls whole at the end of their block, and a last chunk with the stop reason and the usage.
+- **`max_tokens` on every request:** the cap [WP-240](#wp-240-the-output-cap-worked-out-for-each-model) works out, and the model's own most where none is to be sent.
+- **Thinking:** `adaptive`, the summary asked for, and Tureen's levels onto `effort`. Off is offered only for a model that takes it. A model with a budget and no effort is offered with thinking on or off (**proposed**).
+- **Sampling is left out** and said to be (`left_out`). Stop words are sent.
+- **Structured output** by schema. A request for JSON with no schema is refused in words unless WP-242 found a way.
+- **Tools** with the choice left to the model.
+- **The stop reasons:** `max_tokens` is `length`, so [WP-241](#wp-241-a-reply-cut-off-as-it-reasoned)'s rule holds here; `tool_use` and `end_turn` as every host's; `refusal` fails in words until [WP-245](#wp-245-anthropics-refusals).
+- **The usage:** input, output, and the cached and written counts, with the input given whole as the other types give it.
+- **Thinking blocks carried** by [WP-243](#wp-243-reasoning-carried-between-turns), with `drop_block` if WP-242 showed it is needed for a request never to fail on one.
+- **The errors** in Tureen's words: the key, the model, the rate, an overloaded host, an input too long (`too_long`).
+- **A page,** `docs/anthropic-provider.md`, as [OpenAI's](../../openai-provider.md): what each kind has, the requests, what was checked against the real API and what it cost.
+
+**Reads.** WP-242's results (`docs/new-features/experiments/wp242/results.md`); `src/providers/openai_platform.py`, `base.py`, `transport.py`, `registry.py`, `__init__.py`; the Claude API reference's pages for streaming, thinking and errors.
+
+**Touches.** `src/providers/anthropic.py`, `registry.py`, `__init__.py`, `transport.py`, `src/meson.build`; `po/`.
+
+**Tests that list this by hand.** The ten files [named above](#what-the-source-has-today-for-a-host-type), each read for whether a new kind belongs in its list; `tests/test_i18n.py`.
+
+**New tests.** `tests/test_anthropic.py`, from WP-242's fixtures: the list, a stream of each kind, each stop reason, the usage's sum, each error, a history of every shape Tureen keeps, the cap sent when the setting is 0, the levels by model, what is left out.
+
+**Out of scope.** Refusals' fallback (WP-245). Caching, the count call, PDF, web search (WP-251 to WP-254). Sign-in without a key. Claude through a cloud company. Batches, files, the server's own compaction and memory.
+
+**Done when.** The tests pass. A chat, a comparison's column, a model-to-model turn and an agent's run of several calls are made on the real API with `claude-haiku-5-5`, and the page says what was checked and spent. The host editor shows the type with no source outside `src/providers/` changed for it.
+
+---
+
+### WP-245. Anthropic's refusals
+
+**Builds.**
+
+- **A refusal in words:** a reply that ends `refusal` fails with a code of its own (**proposed** `refusal`) and a sentence that names the category the host gave. What had streamed of it is treated as WP-242 and the reference say.
+- **A switch on a host** of a type that has a fallback: "Let another model answer a declined request" (**proposed**), on to begin with. A column of `hosts`, version 34 of the schema (**proposed**), shown in the host editor for such a type alone.
+- **On,** a request to a model that has the fallback asks for it (`fallbacks: "default"`, the beta's header). Off, or on a model without it, nothing is asked.
+- **The reply says which model answered** where it was not the one asked: in its figures, and in its stored model. A comparison's column and a model-to-model turn show it too.
+- **What was carried for the model asked is not sent to the one that answered.**
+
+**Reads.** WP-242's results on the fallback; the Claude API reference's part on refusals; `src/settings_store.py:52` and `:663–678` (a host's own values), the host editor, `src/bubbles.py`.
+
+**Touches.** `src/providers/anthropic.py`, `src/settings_store.py` or `src/database.py` (the column), the host editor, `src/bubbles.py`, the kinds' failure words; `po/`.
+
+**Tests that list this by hand.** The tests that hold the schema's version and `hosts`' columns; `tests/test_i18n.py`; the tests that list failure codes.
+
+**New tests.** A scripted refusal in each kind, with the switch off and on; a model without the fallback; the model that answered, shown and stored; the upgrade from 33, with its backup.
+
+**Out of scope.** A fallback of Tureen's own to another host. A refusal provoked on the real API.
+
+**Done when.** The tests pass, and one real request with the switch on is taken by the API. [Storage schema](../storage-schema.md) has the column.
+
+---
+
+### WP-246. The Gemini host type: chat
+
+**Builds.** `src/providers/gemini.py`, kind `gemini`, label "Google Gemini", the fixed address `https://generativelanguage.googleapis.com`, a key required, paid by type. A person on the free tier may mark their host as not paid, as for any host.
+
+- **The key goes in `x-goog-api-key`.**
+- **The model list,** every page: the context, `max_completion_tokens` from `outputTokenLimit`, whether it thinks. What kind a model is comes from its methods where they tell, and from a short table by hand where they do not. Speech, music, video, live and agent models are not listed.
+- **A chat on the Interactions API,** `store: false` on every request, the whole history each time, in the shape WP-242 found. The stream to Tureen's chunks: text, thinking from the summaries, calls, and a last chunk with the status and the usage.
+- **The cap** as `max_output_tokens`. A status of `incomplete` is `length`.
+- **Thinking levels by model,** from a table by hand, measured, with a careful default for a model not in it. `thinking_summaries: "auto"`. **Proposed:** Tureen's Off sends `minimal` where the model takes it and is not offered elsewhere.
+- **The sampling options the API takes,** and the rest left out and said to be.
+- **Tools,** each definition brought to what a declaration takes; a part of a schema that cannot be brought is said in the failure, not dropped without a word.
+- **Structured output** by schema.
+- **Images as input.**
+- **Thought steps carried** by [WP-243](#wp-243-reasoning-carried-between-turns), as received.
+- **The errors** in Tureen's words, a safety block among them by its code.
+- **A page,** `docs/gemini-provider.md`, begun here and added to by the next three packages.
+
+**Reads.** WP-242's results (`docs/new-features/experiments/wp242/results.md`); Google's references for interactions and models; `src/providers/openai_platform.py`, `base.py`, `transport.py`.
+
+**Touches.** `src/providers/gemini.py`, `registry.py`, `__init__.py`, `transport.py`, `src/meson.build`; `po/`.
+
+**Tests that list this by hand.** The ten files [named above](#what-the-source-has-today-for-a-host-type); `tests/test_i18n.py`.
+
+**New tests.** `tests/test_gemini.py`, from WP-242's fixtures: the list and the kinds of model, a stream of each kind, `incomplete`, the usage, each error, a history of every shape, `store: false` on every request the module can make, the levels by model, a tool's definition brought down and one that cannot be.
+
+**Out of scope.** Embeddings, images, decisions (the next three). `generateContent`. Stored interactions and `previous_interaction_id`. Google's own search, code and URL tools (search is WP-254). Sign-in by OAuth. Vertex AI.
+
+**Done when.** The tests pass. A chat, a comparison's column, a model-to-model turn and an agent's run of several calls are made on the real API with the cheapest model, and the page says what was checked and spent.
+
+---
+
+### Stop and look: the two hosts
+
+After WP-246, native, with a list written by the lead. On the user's word, with a host of each type and the cheapest model of each:
+
+- a host of each type is added by its key, and its models are listed with their limits;
+- a chat with thinking on shows the summary as the reply's thinking;
+- an agent's run of several turns with tools ends, and its figures show the cap [WP-240](#wp-240-the-output-cap-worked-out-for-each-model) worked out;
+- Knowledge, Images and Decisions do not offer the Anthropic host;
+- an Anthropic host's editor has the switch, and sampling options are shown as left out;
+- **the labels and the new words,** read by the user.
+
+What the user reports is written here.
+
+---
+
+### WP-247. Gemini embeddings
+
+**Builds.** Knowledge on a Gemini host.
+
+- **`embed`** by `:batchEmbedContents`, in batches of what WP-242 found, and `list_embedding_models`.
+- **`gemini-embedding-2`:** text and images (`image_embeddings`), six images a request at most; the task as the words the documentation gives, before a query and before a document, if the builder finds that `embed` is told which it is given, and none if not.
+- **`gemini-embedding-001`:** text, the task as its field, and vectors made unit length by Tureen where it gives a size that is not.
+- **The limit** (`embedding_context`): 8,192 and 2,048 tokens. Since the host cuts a long input short without a word, Tureen's own pieces are held under it.
+- **The size of a vector:** what a collection asks for, as on an OpenAI host. **Proposed** for a new collection: 768, since 3,072 is 12 KiB a piece. Put to the user at the package's start.
+
+**Reads.** `src/providers/base.py:222–263`, `:393–403`; `openai_platform.py`'s `embed` and `embedding_context`; `docs/multi-modal-embeddings.md`; `tests/test_knowledge_hosts.py`, `test_knowledge_images.py`.
+
+**Touches.** `src/providers/gemini.py`; `docs/gemini-provider.md`; `po/` if a string is new.
+
+**Tests that list this by hand.** `tests/test_knowledge_hosts.py`, `tests/test_knowledge_images.py`, `tests/test_cloud.py`.
+
+**New tests.** Batches, an image, a size asked for and one refused, an input at the limit, a vector made unit length, each error.
+
+**Out of scope.** Audio, video and PDF as what is embedded. The batch API.
+
+**Done when.** The tests pass, and a small collection of text and one image is made and searched on the real API.
+
+---
+
+### WP-248. Gemini images
+
+**Builds.** Images on a Gemini host.
+
+- **`list_image_models`** and **`image_parameters`** by model, from a table by hand, measured: the aspect ratios, the sizes, the media types, a background on the one model that has it, how many reference images.
+- **`generate_image`** on the Interactions API with `response_format: {type: "image"}` and `store: false`; the image read from the reply's steps; text beside it kept as the reply's text.
+- **Reference images** (`image_references`), up to what the model takes.
+- **A wait long enough** for the largest sizes, which the documentation puts at 300 seconds or more.
+
+**Reads.** `docs/image-generation.md`; `openai_platform.py`'s `generate_image` and `image_parameters`; `src/providers/imaging.py`; `tests/test_image_providers.py`.
+
+**Touches.** `src/providers/gemini.py`; `docs/gemini-provider.md`; `po/` if a string is new.
+
+**Tests that list this by hand.** `tests/test_image_providers.py`.
+
+**New tests.** Each model's settings, a setting a model does not take, references, a reply with text and an image, a safety block.
+
+**Out of scope.** Upsampling, layered SVG, editing over several turns by a stored interaction. Video and music.
+
+**Done when.** The tests pass, and one image at the smallest size is made on the real API with the cheapest image model. The documentation's note that every image carries a SynthID watermark is on the page for WP-255.
+
+---
+
+### WP-249. Gemini decisions
+
+**Builds.** Decisions on a Gemini host, as [OpenAI's](../../openai-provider.md) are: Tureen's request in System One's shape, translated to and from the company's.
+
+- **`list_decision_models`:** `gemini-decision-1`, from the list where it tells, else by hand.
+- **`decide`** to `POST /v1beta/decisions`: the state as the input, images beside it, each question with its instructions and criteria. `noul`, `choice` and `score` keep their names.
+- **The answers back:** a `noul`'s probability, a choice with its probabilities, a score with its legend and probabilities, a confidence for each, and the usage.
+- **`decision_capabilities`:** no box questions; 1,000 questions; images in the formats WP-242 found.
+- **A safety block** in words, by its code.
+
+**Reads.** `docs/decision-interaction-type.md`, `docs/typesafe-ai-system-one.md`; `src/providers/systemone.py`; `openai_platform.py`'s `decide`; `tests/test_decision_providers.py`.
+
+**Touches.** `src/providers/gemini.py`; `docs/gemini-provider.md`; `po/` if a string is new.
+
+**Tests that list this by hand.** `tests/test_decision_providers.py`.
+
+**New tests.** Each kind of question both ways, a box refused in words, an image, the limits, each error.
+
+**Out of scope.** Audio, video and PDF as a decision's input.
+
+**Done when.** The tests pass, and one decision of the three kinds with an image is made on the real API, from the Decisions tab's own request.
+
+---
+
+### WP-250. OpenAI's reasoning, carried
+
+**Builds.** [WP-243](#wp-243-reasoning-carried-between-turns)'s mechanism on the OpenAI host type: a reasoning model's encrypted reasoning asked for with each reply, kept unread, and sent back in the next request's input. The builder reads OpenAI's reference for how it is asked for with nothing stored there, and measures it with the cheapest reasoning model, under what is left of that host's allowance.
+
+**Reads.** `src/providers/openai_platform.py:316–322`, `:488–493`; [OpenAI's page](../../openai-provider.md#open).
+
+**Touches.** `src/providers/openai_platform.py`; `docs/openai-provider.md` (its first open point closed).
+
+**Tests that list this by hand.** `tests/test_openai_platform.py`.
+
+**New tests.** A reply with reasoning to carry; the next request holds it; a model that does not reason is asked for none; a change of model sends none.
+
+**Out of scope.** OpenRouter's and Vercel's reasoning details.
+
+**Done when.** The tests pass, and a run of three turns on the real API sends back what it was given.
+
+---
+
+### Stop and look: Gemini's other kinds
+
+After WP-250, native, on the user's word:
+
+- a collection of text and an image, made and searched on a Gemini host;
+- one image, with a setting changed;
+- one decision of each kind of question;
+- an agent's run on each of the three companies' hosts, with thinking on, of several turns.
+
+What the user reports is written here.
+
+---
+
+### WP-251. Prompt caching, for every host that takes it
+
+**Builds.**
+
+- **What an agent sends is the same from one request to the next up to what is new.** A test holds two requests of one run against each other: the tools, the system prompt and the earlier messages are the same bytes. What is found to change (an order, a time, a note) is fixed or put last.
+- **Anthropic:** cache markers, placed by one rule in the provider: after the tools and the system prompt, and at the end of the history, within the four the API allows.
+- **OpenRouter and Vercel:** the same markers for the models that take them through each, as each gateway's own documentation gives them. The builder reads both and measures with the cheapest model that takes one.
+- **OpenAI and Gemini** cache by themselves: nothing is sent, and their counts are read.
+- **A local host** keeps its own, and nothing changes there.
+- **The figures:** tokens read from a cache as today; tokens written to one new, in the usage event's own field and in a reply's figures.
+- **Cost:** where a model lists a price for writing to a cache, a reply's cost counts it.
+- **No switch (proposed).** It is on wherever the host takes it. If the measuring shows that a chat of one message pays more for it, the lead puts a switch to the user.
+
+**Reads.** `src/agent/loop.py` (`_sending`, how the tools and the prompt are put together), `src/chat_run.py:1200–1214`, `src/engine/events.py:357–375`, `src/bubbles.py:210`, `src/model_summary.py:106–108`, `src/providers/openrouter.py`, `vercel.py`, `openai.py:402`; each company's page on caching.
+
+**Touches.** `src/providers/anthropic.py`, `openrouter.py`, `vercel.py`, `openai.py`, `gemini.py`; `src/agent/loop.py`; `src/chat_run.py`; `src/bubbles.py`; `po/`.
+
+**Tests that list this by hand.** `tests/test_openrouter.py`, `tests/test_vercel.py`, `tests/test_cloud.py`; the tests that list a reply's figures; `tests/test_i18n.py`.
+
+**New tests.** The two requests of a run, byte for byte. Where the markers are, by provider and by model. The counts read, shown and priced. A host that takes none is sent none.
+
+**Out of scope.** A cache kept for an hour. Google's explicit caches. A cache shared between sessions on purpose.
+
+**Done when.** The tests pass. An agent's run of five turns on each of Anthropic, OpenRouter and Vercel shows tokens read from the cache from its second turn, and the page says what each run was charged with and without.
+
+---
+
+### WP-252. Exact token counts
+
+**Builds.** A provider may count a request before it is sent (**proposed** `count`, and a flag of `Capabilities`): Anthropic's and Gemini's count calls.
+
+- **The context's measure asks for it where being wrong matters (proposed):** on a run's first request, and when the estimate is at or over the share at which the loop acts (`NEAR`). Elsewhere the estimate, corrected by the last reply as today, is kept.
+- **A count that fails or is late** leaves the estimate, and nothing is said.
+- **The reply's figures** say whether the context was counted or estimated.
+
+**Reads.** `src/agent/context.py` (`estimate`, `before`, `ratio`, `measure`), `src/agent/loop.py` where it measures; WP-242's results on both calls.
+
+**Touches.** `src/agent/context.py`, `src/agent/loop.py`, `src/providers/base.py`, `anthropic.py`, `gemini.py`.
+
+**Tests that list this by hand.** The tests of the context's measure, `tests/test_agent_summary.py`; the tests that list the flags.
+
+**New tests.** A count used, one that fails, one over its time; a host without one; the share that makes the loop summarise, reached by a count where the estimate was under it.
+
+**Out of scope.** A count in a chat's composer. A tokeniser of Tureen's own.
+
+**Done when.** The tests pass, and the first request of a real run on each host shows the count beside what the reply then reported. **The lead says at the package's start what the measuring showed the estimate to be off by:** if it is little, the package is put to the user to drop.
+
+---
+
+### WP-253. A PDF attached to a chat
+
+**Builds.**
+
+- **A model says whether it reads documents** (a flag by model, as for images). Anthropic's and Gemini's models that do are marked from the list or the measuring.
+- **The composer takes a PDF** where the host and the model read documents. Elsewhere the attach button does not offer one, and one dropped or pasted is refused in words.
+- **A message's documents** are kept as its images are, as artifacts, and sent on every later turn as the history is.
+- **The providers** send each as a `document`: Anthropic's block, Google's part. Each company's limit on size and pages is checked before sending and said in words.
+- **The context's measure** counts a document by its pages, at a figure measured for each host.
+- **A change to a model that reads none:** the documents are left out and the chat says so, as for images.
+- **The command line** takes a PDF with a chat where it takes an image.
+
+**Reads.** `src/widgets/chat_input.py:399–413`, `src/widgets/chat_view.py` (`_checked`, `_dispatch`), `src/chat_run.py:385–394`, `:550`, `:1096–1104`, `src/sent_files.py`, `src/cli/files.py`, `src/agent/context.py:29`; [engine protocol](../engine-protocol.md) on a file sent with a request.
+
+**Touches.** The composer and the chat view; `src/chat_run.py`; `src/sent_files.py`; `src/agent/context.py`; `src/providers/base.py`, `anthropic.py`, `gemini.py`; `src/cli/`; `po/`.
+
+**Tests that list this by hand.** The tests of a chat's attachments and of `sent_files`; the tests that list the flags; `tests/test_i18n.py`; the layout tests if the composer's row changes.
+
+**New tests.** A PDF taken and refused by host and model; sent again on the next turn; left out after a change of model; over a limit; counted in the measure; from the command line.
+
+**Out of scope.** A PDF's text taken out for a host that reads none (decision 24). Other documents. A PDF on an OpenAI host or through a gateway. A PDF to an agent's run by a tool.
+
+**Done when.** The tests pass, and a question about a PDF of two pages is answered on each real host.
+
+---
+
+### WP-254. Web search by the host
+
+**Begins with its open points put to the user:** whether a recipe may name the search; whether Anthropic's fetching of a page is offered with it; what the price of a search is on each host and how it is shown; whether the sources are kept with the reply.
+
+**Builds,** as decided (23) and subject to those answers:
+
+- **A model says whether its host can search.**
+- **In a chat,** a switch "Let the host search the web" (**proposed**), off to begin with, shown for such a model alone. Turning it on is asked about as Network access says.
+- **In an agent's run,** a tool the session may have on, of the network class. It is asked about once for the run, since no one search can be stopped to ask.
+- **Each search the host made is written to the log as a call with its result,** after the fact, and counts against Maximum tool calls. When the count is spent the tool is not offered in the next request, and where the host takes a limit for one request it is given what is left.
+- **What the host wants back with a search** is carried by [WP-243](#wp-243-reasoning-carried-between-turns).
+- **A turn the host pauses** is sent again to go on.
+- **The searches and their sources show in the reply** as steps, and a source is a link.
+- **Never for an MCP client,** and never for a host or model that does not say it can.
+- **A search's results are text from outside,** marked as `fetch_url`'s are.
+
+**Reads.** `src/tools/web.py`, `src/tools/policy.py`, `src/tools/executor.py:115`, `:1259`, `src/tools/types.py` (`Risk`), `src/settings_policy.py`, `src/tools/tureen.py`; each company's page on its search tool; WP-242's one search on each.
+
+**Touches.** `src/providers/anthropic.py`, `gemini.py`, `base.py`; `src/tools/`; `src/agent/loop.py`; `src/chat_run.py`; the chat's and the agent's views; `po/`.
+
+**Tests that list this by hand.** The tests that list the tools, the classes and the events; `tests/test_i18n.py`; the layout tests if a row is added.
+
+**New tests.** A scripted host that searches: asked once, counted, withheld when the count is spent; a pause; sources shown; an MCP client's request never has it; a model that cannot is never sent it.
+
+**Out of scope.** A search tool of Tureen's own. Search on an OpenAI host or through a gateway. The hosts' code and URL tools.
+
+**Done when.** The tests pass, and one search in a chat and one in an agent's run are made on each real host.
+
+---
+
+### WP-255. Documentation
+
+**Builds.** The pages a person reads, for what this part built.
+
+- **`documentation/hosts-and-providers.md`:** the two types, how a key is had for each, and their columns in "What each host type supports".
+- **`documentation/chats.md`, `agents.md`, `knowledge.md`, `images.md`, `decisions.md`, `tool-calling.md`, `structured-output.md`, `command-line.md`:** what differs on these hosts (no sampling on Anthropic, thinking that cannot be off, the fallback, a PDF, the search, caching's figures).
+- **What each company keeps and sees:** that nothing is stored by Google by Tureen's request, what each says it keeps all the same, that a search's words go to a search engine, that every image from Google carries a watermark, that the free tier's terms differ. Each from the company's own page, with its date.
+- **That Cost budget does not count these hosts.**
+- **`README.md`'s list of host types,** and the release text of step 9 brought up to date.
+
+**Reads.** The three provider pages; every package's report.
+
+**Touches.** `documentation/`, `README.md`. No source.
+
+**Tests that list this by hand.** None known. The link check is run.
+
+**Done when.** The link check is clean, and every statement about what a company keeps has its source and date.
+
+---
+
+### Stop and look: the last
+
+After WP-255, native, on the user's word:
+
+- an agent's run on each host shows tokens read from the cache;
+- a PDF in a chat on each of the two hosts, and the attach button on a local host;
+- the search in a chat, and in an agent's run with Maximum tool calls set low;
+- the documentation's pages, read by the user.
+
+What the user reports is written here.
+
+---
+
+## Left open
+
+| | What | Where it goes |
+| --- | --- | --- |
+| 1 | Whether a recipe's cap, like `limits.parallel_tool_calls`, may only tighten ([step 4's row 25](step-4.md#left-open)). With an automatic cap there is no one number to be tighter than: a recipe's number would be compared with what automatic gives for the model at the run. | The user's; left as it is (decision 8). |
+| 2 | A loop inside one reply, seen as it streams (the stored reasoning repeats made-up `git` calls), stopped before the cap. | Later, if wanted: a design of its own. The stuck-loop warning of step 4 counts calls across turns, not text within one. The ceiling (decision 9) bounds what such a loop costs. |
+| 3 | A model that writes its calls as text in its reasoning is a fault of the model or the host's template. Tureen says so and runs nothing. | Kept (decisions 2 and 15). |
+| 4 | Preferences cannot show a number for automatic: it differs by model. The number is in each reply's figures. | When wanted: the Agents tab could say the cap in use beside the context's fullness. |
+| 5 | The words of the note and the failures. | The user's, at the stop. |
+| 6 | The names marked **proposed** on this page (`output_cap`, `AUTO_MOST`). | Settled by the lead at the start of WP-240. |
+| 7 | The gates before a release, unchanged by this step; the release text is brought up to date at its close. | [The README](README.md#gates-before-a-release). |
+| 8 | Everything of the two APIs marked **to be measured**. | [WP-242](#wp-242-the-two-apis-measured); this page is brought up to date from it. |
+| 9 | Whether Tureen's notes stay in what is sent, if a note costs a model the reasoning after it. | The user's, after WP-242, before [WP-243](#wp-243-reasoning-carried-between-turns). |
+| 10 | Sign-in without a key: Anthropic's console profiles, Google's OAuth. | Later, if wanted. Every host type has a key today. |
+| 11 | Claude and Gemini through a cloud company (Bedrock, Vertex AI, Foundry). | Later, if wanted: each is a type of its own, with its own sign-in. |
+| 12 | Gemini's speech, music, video, live and agent models, and audio, video and PDF as what is embedded or decided on. | Not listed by the type. Later, if wanted. |
+| 13 | A decision on an Anthropic host, from a chat model and a schema, without probabilities. | Not built (settled by the lead). The user's, if wanted. |
+| 14 | OpenRouter's own decisions endpoint, in alpha, found while this was read. | Later: Tureen reaches decision models on OpenRouter as System One today. |
+| 15 | Prices for these hosts: a dated table, or figures a person types. | Not built (decision 21). When a list gives prices, cost follows as on a gateway. |
+| 16 | A switch for prompt caching; a cache kept for an hour. | [WP-251](#wp-251-prompt-caching-for-every-host-that-takes-it) proposes none. The user's, if the measuring shows a cost. |
+| 17 | Whether exact token counts earn their request, since the estimate is corrected by each reply. | The lead reports at the start of [WP-252](#wp-252-exact-token-counts); the user may drop it. |
+| 18 | A PDF on an OpenAI host and through a gateway; web search on an OpenAI host. | Later: each is a flag on a type that is already there. |
+| 19 | Web search's four points: recipes, fetching, the price, the sources. | The user's, at the start of [WP-254](#wp-254-web-search-by-the-host). |
+| 20 | The size of a vector for a new collection on a Gemini host. | The user's, at the start of [WP-247](#wp-247-gemini-embeddings). |
+| 21 | The names and words marked **proposed** in the second part: the labels, `carried`, `carries_reasoning`, `count`, the switches' words, the key files' names, Off as `minimal`. | The lead's at each package's start; the words are the user's at the stops. |
+
+## Related
+
+- [Development plan](README.md), [step 9](step-9.md), [step 4](step-4.md), [agent brief](agent-brief.md), [lead prompt](lead-prompt.md), [source map](source-map.md), [baseline](baseline.md).
+- [The user's page for WP-240 and WP-241](../max-completion-tokens-prompt.md).
+- For the host types: [the OpenAI host type](../../openai-provider.md), [multiple providers](../../multiple-providers.md), [image generation](../../image-generation.md), [multi-modal embeddings](../../multi-modal-embeddings.md), [the decision interaction type](../../decision-interaction-type.md), [System One](../../typesafe-ai-system-one.md), [storage schema](../storage-schema.md), [MCP: a library or own code](../decisions/mcp-sdk-or-own-code.md), [the protocol's decision](../decisions/engine-interface-and-protocol.md).
+- [Conductor](../conductor.md), [engine protocol](../engine-protocol.md), [architecture](../architecture.md), [settings storage](../decisions/settings-storage.md), [settings inventory](../settings-inventory.md).

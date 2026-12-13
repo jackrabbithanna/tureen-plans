@@ -296,6 +296,8 @@ The Vercel AI Gateway's final usage chunk carries a `cost` (see Phase 8), so thi
 
 ## Out of scope
 
+**Noted on 2026-12-13:** two more host types, Anthropic and Google Gemini, are planned in [step 10 of the new-features plan](new-features/development/step-10.md#the-anthropic-and-gemini-host-types), as the OpenAI type was added after this plan. Neither is built.
+
 - Decision models. They have their own interaction type, recorded in [Decision interaction type](decision-interaction-type.md).
 - A fork or a rename of the application.
 - The OpenAI Responses API and `/v1/completions`.

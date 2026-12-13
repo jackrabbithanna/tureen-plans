@@ -146,7 +146,7 @@ A chat model not in the table is treated as one that reasons with low, medium an
 
 ## Open
 
-- Encrypted reasoning items are not carried between turns. History is stored in Ollama's shape, so a reasoning model starts each turn's thinking afresh.
+- Encrypted reasoning items are not carried between turns. History is stored in Ollama's shape, so a reasoning model starts each turn's thinking afresh. **Noted on 2026-12-13, planned and not built:** step 10 carries them, by one mechanism for this type, Anthropic's and Gemini's ([WP-243](new-features/development/step-10.md#wp-243-reasoning-carried-between-turns), [WP-250](new-features/development/step-10.md#wp-250-openais-reasoning-carried)).
 - The model table must be updated as OpenAI adds models. An unknown model gets the conservative defaults above.
 - `minimal` (gpt-5 family) is not offered, since the application has no level for it.
 
