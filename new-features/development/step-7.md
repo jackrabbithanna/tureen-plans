@@ -603,7 +603,7 @@ Afterwards: the scratch folder held `.git`, `made.txt` and `notes.txt`; the daem
 - **Where there is no shell** (the mode is `None` or `no_shell`) the `shell` tool is not offered at all and the prompt says so.
 - **The window:** "New Agent" in the main menu after "New Conductor" (`win.new_agent`), and in a New Agent tab a "Working Folder" drop-down of the granted folders, read once as the tab opens, with Run off and a line that says why while none is chosen or none is granted. **WP-183 replaces the drop-down with the picker and must re-read the list when it changes. Nothing in the window can grant a folder until then.**
 - **Images:** `read` keeps an image as `image#n`, and the model looks at it with `view_image`, as the Conductor's tools do.
-- **This page was wrong about sub-agents (found 2026-12-05).** The source has no sub-agent that takes a tool set: what the timeline shows as a sub-agent is another model asked by `generate_text`, `decide` or `generate_image`, with no tools and no history. "Sub-agents get the OS tools only where the orchestrator's run has them" has nothing to act on, and nothing was built for it; a test shows `generate_text` from a New Agent run sends its model no tools and nothing of the folder.
+- **This page was wrong about sub-agents (found 2026-12-05).** The source has no sub-agent that takes a tool set: what the timeline shows as a sub-agent is another model asked by `generate_text`, `decide` or `generate_image`, with no tools and no history. "Sub-agents get the OS tools only where the orchestrator's run has them" has nothing to act on, and nothing was built for it; a test shows `generate_text` from a New Agent run sends its model no tools and nothing of the folder. **Noted on 2026-12-13:** step 10 plans the sub-agent that takes a tool set ([WP-257](step-10.md#wp-257-a-sub-agent-in-a-run)), under this page's rule: the OS tools only where its parent's run has them, and the same folders.
 
 ---
 
@@ -959,13 +959,13 @@ The lead runs a New Agent run in the window against a test daemon, with a script
 
 | | What | Where it goes | At step 9's close |
 | --- | --- | --- | --- |
-| 1 | Background commands, and a command that outlives its call (C11). | Later. | **Later.** |
+| 1 | Background commands, and a command that outlives its call (C11). **Placed on 2026-12-13:** [WP-266](step-10.md#wp-266-commands-that-keep-running), not built. | Later. | **Later.** |
 | 2 | Approving a call with edits to its arguments. | Later. | **Later.** |
 | 3 | Landlock where there is no sandbox (C37). **Changed on 2026-12-05:** Landlock under bwrap with the network on is WP-192. | Later. | **Later.** |
 | 4 | Commands over SSH. | Later. | **Later.** |
 | 5 | A real pnpm tree under merged binds. | When the user allows pnpm on the machine (decision 4). | **Kept.** |
 | 6 | The re-runs of D2, D3 and D8 on x86 Ubuntu and Fedora. | Gates before a release. | **Later**: a gate. |
-| 7 | An uncontained command's children that outlive it (decision 3). | A scope or a control group for each command, if "ask by rule" proves common. | **Kept.** |
+| 7 | An uncontained command's children that outlive it (decision 3). **Noted on 2026-12-13:** settled before code in [WP-266](step-10.md#wp-266-commands-that-keep-running). | A scope or a control group for each command, if "ask by rule" proves common. | **Kept.** |
 | 8 | stdio MCP servers in the Flatpak. | Later (CF4). | **Later.** |
 | 9 | A recipe's success check by a command; MCP roots from the agent's folders. | Later; both can now be built. **Placed on 2026-12-11:** [WP-230](step-9.md#wp-230-a-recipe-for-the-new-agent), [WP-231](step-9.md#wp-231-a-recipes-check) and [WP-232](step-9.md#wp-232-mcp-roots). **Built on 2026-12-12** (`43a0392`, `0373972`, `375aa4c`). **Closed.** | **Closed.** |
 | 10 | The environment's `PATH` taken from the daemon's own, which differs by who started the daemon. | The user's, if it proves confusing; a setting was the alternative. | **Kept.** |

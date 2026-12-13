@@ -211,6 +211,8 @@ Still to do, none of it a question yet:
 
 **Also noted on 2026-12-13, for step 10's host types, planned and not built:** no setting key is decided. Two switches are planned and neither is a key of the registry as planned: on a host of the Anthropic type, whether another model may answer a declined request, a column of `hosts` as `is_paid` is ([WP-245](development/step-10.md#wp-245-anthropics-refusals)); and in a chat, whether the host may search the web, off to begin with and asked about as Network access says ([WP-254](development/step-10.md#wp-254-web-search-by-the-host)). Where the chat's switch is kept is that package's to say. Prompt caching has no switch as proposed ([WP-251](development/step-10.md#wp-251-prompt-caching-for-every-host-that-takes-it)).
 
+**Also noted on 2026-12-13, for step 10's sub-agents, planned and not built:** two keys are proposed, both limits, by profile and by session, which a recipe may tighten: how many sub-agents a run may have at work at once (`limits.agents_at_once`, 3; [WP-257](development/step-10.md#wp-257-a-sub-agent-in-a-run)) and a run's time limit (`limits.max_minutes`, none; [WP-263](development/step-10.md#wp-263-a-time-limit-for-a-run)). The names are settled at each package's start. Whether a project's instructions file is read is not a key: it is a value of a granted folder ([WP-264](development/step-10.md#wp-264-a-projects-instructions-file)). Whether the sub-agent tools are on is a session's tool switch, on for a New Agent ([WP-262](development/step-10.md#wp-262-the-views)).
+
 ## Related
 
 - [Settings storage](decisions/settings-storage.md): the decision this inventory serves.

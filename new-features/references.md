@@ -81,7 +81,7 @@ Worth a look later: the original Pi repository (to see what Tau changed), `dogta
 | A local engine server, hardened | `goose/crates/goose/src/acp/transport/`, `goose/ui/desktop/src/gooseServe.ts` |
 | A recipe format | `goose/crates/goose/src/recipe/mod.rs`, `goose/documentation/docs/guides/recipes/recipe-reference.md` |
 | A chain of permission checks | `goose/crates/goose/src/permission/permission_inspector.rs`, `permission_judge.rs` |
-| Delegating to sub-agents | `goose/crates/goose/src/agents/platform_extensions/summon.rs` |
+| Delegating to sub-agents | `goose/crates/goose/src/agents/platform_extensions/summon.rs`, `agents/subagent_handler.rs`, `prompts/subagent_system.md`; `codex/codex-rs/core/src/tools/handlers/multi_agents_spec.rs`, `core/src/agent/child_config.rs`, `core/src/agent/role.rs`, `agent-roles/`, `agent-graph-store/`; `software-agent-sdk/openhands-tools/openhands/tools/task/` (`definition.py`, `manager.py`), `openhands-sdk/openhands/sdk/subagent/`. Read on 2026-12-13 for [step 10](development/step-10.md#what-three-other-agents-do). |
 | A blocking agent loop in Python | `software-agent-sdk/openhands-sdk/openhands/sdk/conversation/impl/local_conversation.py` (`run`), `sdk/agent/agent.py` (`step`), `sdk/agent/response_dispatch.py` |
 | An event log on disk and crash recovery | `software-agent-sdk/openhands-sdk/openhands/sdk/conversation/event_store.py`, `conversation/state.py` |
 | Streaming text that becomes a stored event | `software-agent-sdk/.../sdk/agent/stream_context.py`, `openhands-agent-server/openhands/agent_server/session_protocol.py` |

@@ -1,10 +1,12 @@
 # Step 10: what is built before the release
 
-Written on 2026-12-13. This page cuts step 10 of the [development plan](README.md) into packages, from WP-240 on. **It is being written: sixteen packages are defined so far, in two parts,** and the user may describe more, each added here as it is given. What the user gave and decided is in the tables of [the first part](#decided-on-2026-12-13) and of [the second](#decided-on-2026-12-13-for-the-host-types); what is still marked **proposed** is the lead's and is settled when its package starts.
+Written on 2026-12-13. This page cuts step 10 of the [development plan](README.md) into packages, from WP-240 on. **It is being written: twenty-eight packages are defined so far, in three parts,** and the user may describe more, each added here as it is given. What the user gave and decided is in the tables of [the first part](#decided-on-2026-12-13), of [the second](#decided-on-2026-12-13-for-the-host-types) and of [the third](#decided-on-2026-12-13-for-sub-agents); what is still marked **proposed** is the lead's and is settled when its package starts.
 
 **WP-240 and WP-241 were made final on 2026-12-13,** the day the page was written: seven matters were asked and answered, and the one package of the first draft became two. Neither is built.
 
 **WP-242 to WP-255 were defined the same day:** two host types, [Anthropic and Google Gemini](#the-anthropic-and-gemini-host-types), and four things the user chose to build with them. Nine matters were asked and answered. None is built, and nothing of the two APIs was measured: the first of these packages does that, and this page is brought up to date from what it finds.
+
+**WP-256 to WP-267 were defined the same day:** [sub-agents](#sub-agents-and-what-else-an-agent-has-elsewhere), which the user asked about, and four more things an agent has elsewhere. Eight matters were asked and answered. None is built.
 
 It was not in the build order. Step 9 was closed on 2026-12-13 without the release's version, since the user wants more built before 1.0.0 ([WP-238](step-9.md#wp-238-the-release-entry)). Step 10 is that.
 
@@ -17,7 +19,8 @@ The title is a working one, to be changed when the step's packages are all named
 - **What is built between step 9's close and the release.** Each package is described by the user, in a page of their own or in a session, and cut here.
 - **The first part is two packages, from one page of the user's,** [max-completion-tokens-prompt.md](../max-completion-tokens-prompt.md): the output cap worked out for each model ([WP-240](#wp-240-the-output-cap-worked-out-for-each-model)), and a fault seen on a real run, a reply cut off while the model was still reasoning ([WP-241](#wp-241-a-reply-cut-off-as-it-reasoned)).
 - **The second part is fourteen packages, asked for in the session:** a host type for [Anthropic and one for Google Gemini](#the-anthropic-and-gemini-host-types), so that credit with each company reaches its models directly; a model's reasoning carried between turns, for those two and for OpenAI; and prompt caching on every host that takes it, exact token counts, a PDF attached to a chat, and web search by the host ([WP-242](#wp-242-the-two-apis-measured) to [WP-255](#wp-255-documentation)).
-- **The branch** is `agentic-architecture-step-10-subagents`, cut from `agentic-architecture` after step 9 was merged into it (PR #40, `b9b0663`), and one commit ahead of it, at `52edd69`. Its name says subagents are among what follows. Nothing of them is on this page until the user describes them.
+- **The third part is twelve packages, asked for in the session:** [sub-agents](#sub-agents-and-what-else-an-agent-has-elsewhere), started and spoken to by an agent as its tools, inside its own run; and a time limit for a run, a project's instructions file, a plan the agent keeps and commands that keep running ([WP-256](#wp-256-the-loop-reads-the-log-by-owner) to [WP-267](#wp-267-documentation-of-the-third-part)).
+- **The branch** is `agentic-architecture-step-10-subagents`, cut from `agentic-architecture` after step 9 was merged into it (PR #40, `b9b0663`), and one commit ahead of it, at `52edd69`. Its name says subagents are among what follows, and since 2026-12-13 they are the third part.
 
 It does not hold the release entry, the README's statement, or what needs another machine or the old line: those stay [gates before a release](README.md#gates-before-a-release). The release text drafted in step 9 is brought up to date with what this step builds, at its close.
 
@@ -278,6 +281,100 @@ the next request ──> `context_of` ──> made by this host type and model, 
 - **What a host wants back is kept unread and returned unread,** to the type and model that made it and to no other.
 - **Every view goes by `Capabilities`:** a new type adds a module, and no view learns its name.
 
+## Sub-agents, and what else an agent has elsewhere
+
+Asked by the user on 2026-12-13, in the session, after the host types were cut: "I want to know if we made agents a tool, and can we add that if not. Would this make it possible to have subagents. In this way our OS tools agent could be fully featured to match codex or other agents."
+
+**The answers.** Agents were not made a tool. One can be added, and it is what a sub-agent is. With it, and with four more things the user chose, the New Agent has what Codex and its like have. It is cut into twelve packages, [WP-256](#wp-256-the-loop-reads-the-log-by-owner) to [WP-267](#wp-267-documentation-of-the-third-part). None is built.
+
+### What the source has today, for sub-agents
+
+Read on 2026-12-13, at `52edd69`, by a reader I sent, with the file and line of each point; I checked the ones marked ✓ myself. Each package checks again what it builds on.
+
+- **No run starts another agent.** `generate_text` (`src/tools/tureen.py:596–732`) asks another model once, "with no history and no tools": one call and its result in the log, nothing written while it runs. No tool, no step of a recipe and no path of the engine starts an agent's run. [Step 7 found the same](step-7.md) on 2026-12-05 ✓.
+- **Tureen's MCP server offers the single-request tools alone** (`src/mcp/server.py:638–652`): each call is one run of the kind `tool`. `tureen run` starts an agent's run, and nothing a model can call does.
+- **The engine was built for sub-agents, and little uses it.** `RunContext.subagent` takes a parent sub-agent and a parent call (`engine/run.py:437`). Every event takes a `subagentRunId` ✓. `runs/stopSubagent` stops one and what is under it, by hooks a kind sets (`engine/engine.py:450–470`). A sub-agent still open when a stretch ends is closed as suspended and may go on under the same id (`engine/engine.py:668–673`). The reader nests one under another (`engine/reader.py:905–919`), and the timeline has a row for one, indented by depth, with a Stop (`widgets/timeline.py:693–754`).
+- **Who uses it today:** a comparison's columns (`comparison.py:369`), an outside MCP server being started (`tools/starting.py:166`), and a server's question (`tools/executor.py:1741`). The protocol's page says "each sub-recipe"; nothing writes one.
+- **The loop already passes over events that have an owner** (`agent/loop.py:305`, `:317`, `:386`, `:416`, `:437`; `chat_run.py:507–509` ✓). A child's work in the same log is therefore unseen by its parent's model. Nothing yet reads the log as a child would.
+- **A tool cannot reach its run.** `ToolContext` has no `RunContext`, no event and no interrupt (`tools/types.py:181–240`). The one call that waits across stretches is an outside server's question, held in memory and lost at a restart (`tools/executor.py:1694–1791`).
+- **The calls of one reply run side by side,** up to `limits.parallel_tool_calls`, and are put in order where a write's path meets another's or one is a command (`tools/executor.py:760`, `:1984–2045`). Nothing orders calls between agents.
+- **Turns and tool calls are counted from the log each time,** not kept (`agent/loop.py:302–305`, `tools/executor.py:2240` ✓).
+- **Two presets,** `conductor` and `agent` (`agent/presets.py:40` ✓). A recipe's run has one of them, and a prompt recipe runs as the same loop on the same run (`agent/player.py:291`, `:562`).
+- **A recipe holds what a named agent needs** (`agent/recipe.py` ✓): a prompt and its instructions, typed variables, roles, tools that may only narrow, settings that may only tighten, a schema for its answer, a preset, a check.
+- **Not there at all** ✓: a project's instructions file; a plan the agent writes (the activity events carry only a call's progress, `tools/executor.py:913–938`); a command that outlives its call; a time limit for a run.
+- **Not checked by the reader:** whether a sub-agent's text, which `run_derived.py:88–119` turns into message rows of the session, could reach a model by another way than `context_of`. [WP-256](#wp-256-the-loop-reads-the-log-by-owner) checks it.
+
+### What three other agents do
+
+Read from their sources on this machine on 2026-12-13 by a reader I sent (Codex at `9e51c74` and goose at `51f875e`, both of 2026-11-26, and OpenHands' software-agent-sdk). I have not read the files myself. The files are in [the references](../references.md).
+
+| | Codex | goose | OpenHands' SDK |
+| --- | --- | --- | --- |
+| The tools | `spawn_agent`, `send_input`, `wait_agent`, `resume_agent`, `close_agent` | `delegate` | `task` |
+| Waiting | The parent goes on working. It waits when it chooses, and is told when a child ends. | The parent's turn waits for the children | The call waits |
+| At once | 6 | 5 | 1, unless a setting is raised |
+| Children of children | None by default | None | None by the agents built in |
+| The child's model | The parent's, unless the call, a setting or a role names one | The parent's, unless a recipe, the environment or the call names one | The parent's, unless its definition names one |
+| Its tools | The parent's; a role may take some away | The parent's extensions, or fewer | What its definition lists, and no more |
+| Folder, sandbox, approvals | The parent's, never wider | The parent's | The parent's; **a definition may turn asking off, and with no handler set a child's calls run unasked** |
+| What it sees of the parent | Its task, or a copy of the whole history | Its task, and a text of context | Its task |
+| Named agents | Roles: three built in, and files in a folder | Recipes, and agent files | Markdown files |
+| What comes back | Its last message, whole | An answer given through a tool | Its last message |
+| A child's question | To the person, marked with the child | To the person, through the parent, not marked | To the application's handler |
+| Limits | One budget for the tree | A turn limit for a child | A turn and a cost limit for a child |
+| Kept as | A thread of its own, linked | A session of its own, linked | A conversation under the parent's |
+
+All three tell their models the same things: delegate sparingly; two children must not write the same files; a child is not alone in the code. Codex's words go further: not to start a sub-agent unless the person or the project's instructions ask for one.
+
+### Decided on 2026-12-13, for sub-agents
+
+Two rounds of questions in the session. The numbers go on from [the host types'](#decided-on-2026-12-13-for-the-host-types).
+
+| | Matter | Decided |
+| --- | --- | --- |
+| 25 | How a parent uses sub-agents | **In the background, as Codex:** it starts one and goes on working, waits when it chooses, sends more, and closes one. The lead recommended a call that waits; the user chose this. |
+| 26 | A named sub-agent | **A recipe.** No second format. |
+| 27 | An agent's run as a tool for a client of Tureen's MCP server, or for `tureen tools call` | **Later, a package of its own.** |
+| 28 | What else is cut now | **All four offered:** a project's instructions file, a plan the agent keeps, commands that keep running, a time limit for a run. |
+| 29 | Where a sub-agent lives | **Inside the parent's run.** In the user's words: "we can document 'sessions of their own, linked' as an option for later". |
+| 30 | The parent answers while sub-agents work | **The run waits for them.** Each one's answer is given to the parent, who gets a turn to use it. |
+| 31 | The instructions file | **A switch on each folder, asked once.** Read, it is the project's words, below Tureen's rules, and never widens what a run may do. |
+| 32 | The tools' switch in a new session | **On for the New Agent.** Off for a Conductor, where it is a switch. |
+
+**Settled by the lead,** each **proposed** until its package starts:
+
+- **The tools are named after Codex's:** `spawn_agent`, `wait_agent`, `send_input`, `close_agent`, `list_agents`. A model that has used the one knows the other.
+- **A child begins with its task alone,** not a copy of the parent's history.
+- **Its model is the parent's** unless the call names a role or an allowed model, checked as `generate_text`'s is.
+- **Its tools and folders are the parent's or fewer, never more.** [Step 6](step-6.md) and [step 7](step-7.md) wrote this rule before there was anything for it to act on.
+- **No children of children.** A child is not offered the five tools.
+- **Three at once,** by a setting.
+- **The run's limits are the tree's:** Maximum tool calls, the cost and the time are counted over every agent. Each agent has its own turns.
+- **The five are not tools of the ordinary kind,** since a tool cannot reach its run: they are the loop's own, as `find_tools` is.
+
+### What follows from these, for sub-agents
+
+- **One run holds a tree of agents,** in one log, each event marked with whose it is. History has one entry for it.
+- **A run ends when every agent of it has ended.** A parent that answers early is given what comes in and answers again.
+- **Nothing of an agent is kept that the log does not hold.** A stretch that ends for a question closes every agent as suspended, and each goes on from the log, after a restart of the daemon too.
+- **A question from any agent is the run's question,** and names who asks. An answer "for this run" covers the tree.
+- **What tells a parent that a child has ended is a message kept in the log,** not a note added to one request: a note costs a host its cache and a model its reasoning ([WP-251](#wp-251-prompt-caching-for-every-host-that-takes-it), [WP-243](#wp-243-reasoning-carried-between-turns)).
+- **Agents on one local model take turns,** since a loaded model takes one request at a time. Sub-agents are quicker than one agent only across hosts, or on a host that serves several requests at once.
+- **The four other things are built after sub-agents, and each says what it is for a child:** the time covers the tree, a child reads the same instructions file, each agent has its own plan, a command belongs to the agent that started it.
+- **On for the New Agent (decision 32) means its instructions say when to delegate.** The words are proposed by the lead and are the user's at the stop.
+
+### How sub-agents fit
+
+```
+the run: one log, one set of limits, one set of answers
+ └─ the parent ── turn ── turn ── turn ────── waits ── turn ── answers ──> the run ends when all have ended
+       │ spawn_agent            ▲ told, in a kept message: "a has answered"
+       ├─ child a, its events marked a ── turn ── turn ── answers ─┘
+       └─ child b, its events marked b ── turn ── must ask ──> every agent comes to its next safe point
+                                                               the stretch ends with the question, naming b
+                                                               answered ──> each goes on from the log
+```
+
 ## The packages
 
 One at a time, in this order. Sizes are S, M and L, and are guesses. **More rows follow if the user describes more.**
@@ -303,6 +400,20 @@ One at a time, in this order. Sizes are S, M and L, and are guesses. **More rows
 | [WP-253](#wp-253-a-pdf-attached-to-a-chat) | A PDF attached to a chat, where the host and model read documents | L |
 | [WP-254](#wp-254-web-search-by-the-host) | Web search by the host, in chats and agent runs | L |
 | [WP-255](#wp-255-documentation) | Documentation | M |
+| | **[Stop and look: caching, a PDF and search](#stop-and-look-caching-a-pdf-and-search)** | |
+| [WP-256](#wp-256-the-loop-reads-the-log-by-owner) | The loop reads the log by owner. No behaviour changes. | M |
+| [WP-257](#wp-257-a-sub-agent-in-a-run) | A sub-agent in a run: `spawn_agent` and `wait_agent` | L |
+| [WP-258](#wp-258-talking-to-a-sub-agent-and-ending-one) | Talking to a sub-agent, and ending one; the run waits for its agents | L |
+| [WP-259](#wp-259-approvals-questions-and-limits-over-a-runs-agents) | Approvals, questions and limits over a run's agents | L |
+| [WP-260](#wp-260-agents-in-one-folder) | Agents in one folder | M |
+| [WP-261](#wp-261-a-recipe-as-a-sub-agent) | A recipe as a sub-agent | M |
+| [WP-262](#wp-262-the-views) | The views: the timeline, the cards, the Activity window, the commands, the switches | L |
+| | **[Stop and look: sub-agents](#stop-and-look-sub-agents)** | |
+| [WP-263](#wp-263-a-time-limit-for-a-run) | A time limit for a run | S |
+| [WP-264](#wp-264-a-projects-instructions-file) | A project's instructions file | M |
+| [WP-265](#wp-265-a-plan-the-agent-keeps) | A plan the agent keeps | M |
+| [WP-266](#wp-266-commands-that-keep-running) | Commands that keep running | L |
+| [WP-267](#wp-267-documentation-of-the-third-part) | Documentation of the third part | M |
 | | **[Stop and look: the last](#stop-and-look-the-last)** | |
 
 **What depends on what.** WP-240 needs nothing of this step. WP-241 needs WP-240: its failure names the cap that was sent.
@@ -312,7 +423,8 @@ One at a time, in this order. Sizes are S, M and L, and are guesses. **More rows
 - **WP-244 and WP-246** need WP-240 (the cap, and the model's own most), WP-241 (a reply cut at its length), WP-242 and WP-243. Neither needs the other.
 - **WP-245** needs WP-244. **WP-247, WP-248 and WP-249** each need WP-246 and none of the others. **WP-250** needs WP-243.
 - **WP-251 to WP-254** need both host types. WP-253 follows WP-251, since a document is sent again on every turn. WP-254 needs WP-243.
-- **WP-255** is last.
+- **WP-255** is the last of the second part.
+- **The third part needs nothing of the second** but its order: it changes the same loop as WP-240, WP-241, WP-243 and WP-251, and is built after them. **WP-256** comes first; **WP-257** needs it; **WP-258** to **WP-262** each need WP-257, in this order, WP-262 last. **WP-263** to **WP-266** need WP-256 to WP-259, since each says what it is for a child, and none needs another of the four. **WP-267** is last.
 
 Every package also meets the [agent brief](agent-brief.md)'s "done": the tests it touched pass, `ruff` and `mypy` are clean, and nothing is left running.
 
@@ -839,13 +951,344 @@ What the user reports is written here.
 
 ---
 
-### Stop and look: the last
+### Stop and look: caching, a PDF and search
 
 After WP-255, native, on the user's word:
 
 - an agent's run on each host shows tokens read from the cache;
 - a PDF in a chat on each of the two hosts, and the attach button on a local host;
 - the search in a chat, and in an agent's run with Maximum tool calls set low;
+- the documentation's pages, read by the user.
+
+What the user reports is written here.
+
+---
+
+### WP-256. The loop reads the log by owner
+
+**Builds.** No behaviour changes. Every place that reads a run's log for the agent's loop takes whose events it reads, and none is given an owner but by a test.
+
+- **The readers:** the turns, the replies, what is counted, the summaries (`agent/loop.py:302–437`); `context_of` (`chat_run.py:487` on); `agent/summary.py`, `agent/stuck.py`, `agent/saving.py`, `agent/blocks.py`; the executor's reading of calls and results (`tools/executor.py`, `_fold`).
+- **Which counts are an agent's and which the run's** is said in one place: turns, a summary and the stuck check are an agent's; tool calls and cost are the run's.
+- **The writers:** one object that holds the owner, so that the loop's code writes a step, a message and a call without naming it each time.
+- **Checked:** that a sub-agent's text reaches a model by no way but `context_of` (the message rows of `run_derived.py:88–119`).
+- **Measured:** what a request's reading costs on a log of 2,000 turns shared by four owners, since each request reads the session's events whole.
+
+**Reads.** The files above; `src/engine/run.py:389–440`; `src/engine/ordering.py`.
+
+**Touches.** `src/agent/`, `src/chat_run.py`, `src/tools/executor.py`.
+
+**Tests that list this by hand.** The tests of the loop, the summary, the stuck check and the blocks: every one passes unchanged.
+
+**New tests.** A log written by hand with the run's own events and two owners': each reader gives each owner its own and the run its own as before.
+
+**Out of scope.** Anything that starts a sub-agent.
+
+**Done when.** The tests pass, no test of the loop was changed to pass, and the measure is reported.
+
+---
+
+### WP-257. A sub-agent in a run
+
+**To settle, before code.** How the loop's own tools reach the run, since a `Tool` cannot: the builder proposes from how `find_tools` is offered, and the lead decides.
+
+**Builds.**
+
+- **`spawn_agent`** `{task, name?, role? or model?, tools?}` answers at once with the child's id and name.
+- **A child** is the same loop on a thread of its own, inside the parent's stretch, reading and writing by its owner ([WP-256](#wp-256-the-loop-reads-the-log-by-owner)). It is announced with the call that started it. Its first message is its task.
+- **Its instructions** are the preset's, with words for a child (**proposed**) and the same folder rules.
+- **Its tools** are the parent's switched on, or the fewer the call names. Never the five of this part.
+- **Its model** is the parent's, or the role or allowed model the call names, checked by the policy as `generate_text`'s is: a paid host is asked about.
+- **`wait_agent`** `{agents, seconds?}` answers when one of them has ended or the time has passed, with each one's state and, where it ended, its answer.
+- **A child's answer** is kept as a text under a handle, and given in the result up to the length a tool's text is shown at.
+- **A child that fails** is a result for the parent. The run goes on.
+- **Stopping one:** a child sets the hook `runs/stopSubagent` calls, so the timeline's Stop works.
+- **A stretch that ends** brings each child to its next safe point. On the next stretch the loop finds in the log which were working and starts each again under its id. The same after the daemon starts again.
+- **How many at once:** a setting (**proposed** `limits.agents_at_once`, 3, from 1 to 8). One more is refused in a result that says to wait.
+- **A spawn is a tool call** and is counted as one.
+- **The reader puts a child under the call that started it** (`parentToolCallId`, kept and unused today).
+- **Until [WP-259](#wp-259-approvals-questions-and-limits-over-a-runs-agents),** a child's call that would have to ask is refused in words.
+
+**Reads.** `src/agent/loop.py` whole, `src/agent/player.py:291`, `:443`, `:562`, `src/engine/run.py`, `src/engine/engine.py:450–470`, `:668–673`, `src/comparison.py:369–398` (streams side by side under sub-agents), `src/tools/finding.py`, `src/engine/reader.py:905–978`, [engine protocol](../engine-protocol.md).
+
+**Touches.** `src/agent/` (a module of its own for the five), `src/tools/executor.py`, `src/engine/reader.py`, `src/settings_policy.py`; `po/`.
+
+**Tests that list this by hand.** The tests that list the tools, the settings and their descriptors, the events; `tests/test_i18n.py`.
+
+**New tests.** Scripted models throughout. A parent starts two and waits for both. One fails. One is stopped alone. A pause while a child works, and its going on. A new engine on the same store goes on. A child is offered no spawn. One over the number at once. The parent's context holds the result and nothing else of a child. The log passes the protocol's ordering rules.
+
+**Out of scope.** Sending to a child, closing one, the run that waits ([WP-258](#wp-258-talking-to-a-sub-agent-and-ending-one)). Questions from a child (WP-259). Recipes (WP-261). Views beyond what the timeline draws already (WP-262).
+
+**Done when.** The tests pass, and a scripted run of a parent and two children is read back by `tureen history show` with each child's work under its call.
+
+---
+
+### WP-258. Talking to a sub-agent, and ending one
+
+**Builds.**
+
+- **`send_input`** `{agent, message, interrupt?}`. To a working child the message is taken at its next step, as the person's steering is by the run; with `interrupt` its request is stopped first. To a child that has ended, it starts the child again on its own history, under the same id.
+- **`close_agent`** `{agent}` stops a working child and ends it for good: nothing more is sent to it.
+- **`list_agents`** gives each child's name, state and turns.
+- **The parent is told when a child ends,** before its next request: a message kept in the log, as the run's words, with the child's name and its answer's handle. Once for each ending.
+- **The run waits (decision 30).** A parent's reply with no call, while a child works, does not end the run: its text is kept, the run waits for the next child to end, and the parent is told and asked again. The run ends on a reply with no call when no child works.
+- **A parent at its turn limit with children at work** is asked about as the limit is today.
+
+**Reads.** WP-257's module; `src/engine/run.py` (`steering`, `safe_point`); `src/agent/loop.py:833–889`.
+
+**Touches.** `src/agent/`; `po/`.
+
+**Tests that list this by hand.** As WP-257's.
+
+**New tests.** A message to a working child, taken at its next step; one that interrupts; one to an ended child, which goes on with its history. A close. The parent told once. A parent that answers early is asked again and answers with what came in. Two requests of the parent, byte for byte the same up to what is new, with a child ending between them.
+
+**Out of scope.** The person writing to a child. A child writing to another.
+
+**Done when.** The tests pass.
+
+---
+
+### WP-259. Approvals, questions and limits over a run's agents
+
+**To settle, before code,** written by the lead into [the engine's page](../engine-protocol.md) first: how one agent's question stops the rest. **Proposed:** every other agent comes to its next safe point, as for Pause, and the stretch ends with the question, so that the person is asked at once. The other way, where the rest go on until none can, asks late.
+
+**Builds.**
+
+- **A child's call is decided by the same policy** as the parent's: the folders and their trust, the rules, the classes, a paid host, a role.
+- **A question names who asks,** on the interrupt and on its card. An answer for this run, or for good, covers every agent of the run. "No" is that child's result.
+- **Maximum tool calls and the cost are the run's,** counted over every agent, and asked about once for all.
+- **Maximum turns is each agent's:** the parent's as today; a child's the same number afresh (**proposed**). A child at its limit ends with what it has and says so. Only the run's own limits are asked about.
+- **With nobody to ask,** a child's question ends as the run's would by today's rule.
+- **An outside MCP server** is started once for the run and shared. A server's question inside a child's call is the child's.
+- **The person's steering goes to the parent.**
+
+**Reads.** `src/tools/executor.py` (`_settle`, `_approval`, `resume`, `_fold`, `request_limit`), `src/tools/policy.py`, `src/engine/events.py:327`, [engine protocol](../engine-protocol.md) on interrupts and on pausing.
+
+**Touches.** `src/tools/executor.py`, `src/tools/policy.py`, `src/agent/`; [engine protocol](../engine-protocol.md); `po/`.
+
+**Tests that list this by hand.** The tests of the executor's questions and limits; those that list the interrupts' reasons and fields.
+
+**New tests.** A child asks while another works: the question is asked, named, and each goes on after it. An answer for the run covers a second child. Tool calls of three agents reach the limit together. A child at its turns. An unattended run. A restart with a question open.
+
+**Out of scope.** A budget for one child. An approval policy for a child wider or narrower than the run's, but through a recipe ([WP-261](#wp-261-a-recipe-as-a-sub-agent)).
+
+**Done when.** The tests pass, and the engine's page says what was built.
+
+---
+
+### WP-260. Agents in one folder
+
+**Builds.**
+
+- **The executor's ordering holds across the agents of a run:** a write whose path meets another's, a command, and a git call that changes wait their turn, whoever's they are.
+- **An edit to a file another agent changed since this one read it** fails with words that say to read it again, if the builder finds that `edit` and `write` do not already.
+- **Revert covers a child's changes** as the run's. Whose each change was is kept where the builder finds the changes are kept.
+- **The words (proposed, the user's at the stop):** to a parent, to divide the work so that no two agents write the same files; to a child, that it is not alone in the folder and does not undo another's change.
+
+**Reads.** `src/tools/executor.py:760`, `:1984–2045`, `src/tools/os_write.py`, `src/tools/git.py`, `src/agent/saving.py`, [storage schema](../storage-schema.md#run_changes).
+
+**Touches.** `src/tools/executor.py`, `src/tools/os_write.py`, `src/agent/`; `po/`.
+
+**Tests that list this by hand.** The tests of the ordering and of Revert.
+
+**New tests.** Two children write one file: one after the other, the second on what the first left or refused. Two commands in one folder. Revert All after both.
+
+**Out of scope.** A work tree for each child. Reverting one agent's changes alone.
+
+**Done when.** The tests pass.
+
+---
+
+### WP-261. A recipe as a sub-agent
+
+**Builds.**
+
+- **`spawn_agent` takes `recipe` and `variables`** in place of a task: a saved prompt recipe, run as a child.
+- **It can only narrow.** Its tools are among the parent's. Its settings tighten the run's. Its allowed models are among the run's, and its roles are bound as a recipe's are. A recipe for the New Agent runs only under a New Agent, in the run's folders. None may start children of its own.
+- **Its answer fits its schema** where it has one, and is given to the parent as JSON.
+- **Its check** runs as it does for a recipe run alone.
+- **A variable of the type `file`** takes a path inside the run's folders or a handle, decided as a `read` is: a model must not make a recipe read what it could not.
+- **Which recipes:** the session chooses, in its tool panel, as an outside server's tools are chosen. Those chosen are named to the model with their descriptions and variables.
+
+**Reads.** `src/agent/recipe.py`, `src/agent/player.py`, `src/settings_store.py` (`check_recipe`), `documentation/recipes.md`.
+
+**Touches.** `src/agent/`, the session's settings (`agent/presets.py`, `agent/request.py`); `po/`.
+
+**Tests that list this by hand.** The tests of a recipe's checks and of a session's request.
+
+**New tests.** A recipe run as a child with variables. One that names a tool the parent lacks. One for the New Agent under a Conductor. An answer that does not fit. A file variable outside the folders. A recipe not chosen.
+
+**Out of scope.** A recipe of fixed steps as a child. A recipe that starts children. Agent files as other tools read them.
+
+**Done when.** The tests pass.
+
+---
+
+### WP-262. The views
+
+**Builds.**
+
+- **The timeline:** each agent a group under the call that started it, with its name, its state (working, waiting for an answer, ended, failed, stopped), its turns, its Stop and its answer. The head of the run says how many agents there are and how many work.
+- **An approval card** says which agent asks.
+- **The Activity window** lists a run's agents under it.
+- **`tureen run`** marks each line with its agent's name, and `tureen history show` shows the tree.
+- **The session's tool panel:** a group for the five tools, on for a New Agent and off for a Conductor (decision 32), and the recipes a session's agents may run ([WP-261](#wp-261-a-recipe-as-a-sub-agent)).
+- **Preferences:** how many agents at once.
+- **A notification** for a child's question says who asks.
+- **An export and a search** mark a child's words with its name.
+
+**Reads.** `src/widgets/timeline.py:102–120`, `:693–754`, `:1536`, `src/widgets/agent_view.py:559`, `:631`, `src/activity_window.py:197`, `src/cli/runner.py`, `src/cli/history.py`, `src/run_derived.py`.
+
+**Touches.** `src/widgets/`, `src/activity_window.py`, `src/cli/`, `src/preferences.py`; `po/`.
+
+**Tests that list this by hand.** The layout tests; the tests of the timeline's rows, of the command's output and of the tool panel; `tests/test_i18n.py`.
+
+**New tests.** A run of three agents drawn, with one waiting. Stop on one. The command's output of the same run. An export.
+
+**Out of scope.** A view of a child as a session of its own.
+
+**Done when.** The tests pass.
+
+---
+
+### Stop and look: sub-agents
+
+After WP-262, native, with a list written by the lead. Scripted first; then, on the user's word, a real model, free or the cheapest:
+
+- a New Agent is asked for a piece of work in three parts and starts children for them;
+- one child asks to write, and the card names it;
+- one child is stopped from the timeline, and the parent goes on;
+- the parent answers early and is given what comes in;
+- the daemon is ended and started while two children work, and the run goes on;
+- a recipe is run as a child;
+- **the words to the models,** read by the user: when to delegate, and that a child is not alone.
+
+What the user reports is written here.
+
+---
+
+### WP-263. A time limit for a run
+
+**Builds.** A limit among the others (**proposed** `limits.max_minutes`, none by default, as Cost budget is): by profile, by session, and tightened by a recipe.
+
+- **It counts time worked,** from the log's own times: not time spent waiting for the person.
+- **It covers every agent of the run.**
+- **Reached, it is asked about** as the other limits are, where somebody can be asked, and the run fails in words where nobody can.
+- **A command running when it is reached** ends by its own limit.
+- **`tureen run`** may lower it for a run.
+
+**Reads.** `src/settings_policy.py:28–44`, `src/tools/policy.py` (`turn_limit`, `budget_limit`), `src/tools/executor.py:1122–1138`, `src/cli/run.py:180–186`.
+
+**Touches.** `src/settings_policy.py`, `src/tools/policy.py`, `src/tools/executor.py`, `src/cli/run.py`, Preferences; `po/`.
+
+**Tests that list this by hand.** The tests that list the settings and the limits; `src/widgets/recipe_dialogs.py:34`'s list; `tests/test_i18n.py`.
+
+**New tests.** Time worked over two stretches with a wait between. Reached with children. Raised. Unattended.
+
+**Out of scope.** A limit for one child.
+
+**Done when.** The tests pass.
+
+---
+
+### WP-264. A project's instructions file
+
+**Builds.**
+
+- **The file is `AGENTS.md`, at the top of the working folder** (**proposed:** that name and place alone, to begin with).
+- **A switch on the folder's grant** (decision 31): a column of `agent_folders`, version 35 of the schema (**proposed**), holding not asked, yes or no. The first New Agent's run in a folder that has the file asks whether to read it, and the answer is kept. It is changed in Preferences, on the Folders page.
+- **`tureen run --folder`** in a folder with no grant asks on the terminal, for that run. With nobody to ask, the file is not read.
+- **Read, it follows Tureen's own rules in the instructions,** under words that say it is the project's own text and changes nothing of what the run may do. At most a size (**proposed** 32 KiB), cut with words beyond it.
+- **It is text and nothing else:** no tool, folder, trust level, limit or answer follows from it.
+- **Read once, as a run starts,** so that what is sent stays the same through the run.
+- **A child reads the same,** and so does a recipe's run for the New Agent.
+- **The head of the run says that it was read,** and its size is in the context's measure.
+
+**Reads.** `src/agent/loop.py:215`, `:279`, `:730–750`, `src/settings_store.py:123–131`, the Folders page of Preferences, `src/cli/folders.py`.
+
+**Touches.** `src/agent/loop.py`, `src/settings_store.py`, Preferences, `src/cli/`; `po/`.
+
+**Tests that list this by hand.** The tests that hold the schema's version and `agent_folders`' columns; the tests of the instructions' text; `tests/test_i18n.py`.
+
+**New tests.** Asked once and kept; yes, no, and changed. A file over the size. A file that tells the model to use a tool the session has off: the policy refuses as before. No grant and nobody to ask. The upgrade.
+
+**Out of scope.** Other names, and files deeper in the folder. A file in the person's own settings for every project.
+
+**Done when.** The tests pass. [Storage schema](../storage-schema.md) has the column.
+
+---
+
+### WP-265. A plan the agent keeps
+
+**Builds.**
+
+- **A tool of the loop's own** (**proposed** `update_plan`): the whole plan each time, a list of steps, each pending, in work or done.
+- **Written as an activity of the type `plan`,** which the protocol has for this, with its owner.
+- **Not asked about and not counted** against Maximum tool calls (**proposed**).
+- **Shown at the head of the run,** and in a child's group for a child's own. `tureen run` prints a change.
+- **A summary keeps the newest plan** word for word.
+- **On for both presets (proposed).**
+
+**Reads.** `src/engine/events.py:235–242`, `src/engine/reader.py:937`, `src/tools/executor.py:913–938`, `src/agent/summary.py`, `src/tools/finding.py`.
+
+**Touches.** `src/agent/`, `src/widgets/`, `src/cli/runner.py`; `po/`.
+
+**Tests that list this by hand.** The tests that list the tools and the activity types; the layout tests.
+
+**New tests.** A plan written, changed and finished. One of a child. Kept through a summary. A plan too long.
+
+**Out of scope.** A plan the person approves before work begins.
+
+**Done when.** The tests pass.
+
+---
+
+### WP-266. Commands that keep running
+
+**To settle, before code.** Whether input sent to a running command is asked about as a command is, where commands are not contained. Pipes or a pseudo-terminal. What a command's children that outlive it are held by, natively.
+
+**Builds.**
+
+- **A command still running at its time limit is handed back, not ended** (**proposed**): with a handle, its output so far, and the words that it runs on.
+- **A tool for a running command** (**proposed** `command`): wait again, read what it has written since, send it input, stop it.
+- **It lives at most the longest a command may** (`agent.command_seconds_max`), and is then ended.
+- **It belongs to the agent that started it.** It is ended when that agent ends, when the run ends or is stopped, and when the daemon goes.
+- **It does not hold its folder's turn** while it runs, or nothing else could be done there.
+- **Contained as it was started.** Where a command is not contained, what Tureen cannot end is said, as today.
+- **Its output** is cut as a command's is, and kept whole as a file.
+
+**Reads.** `src/tools/os_shell.py`, `src/tools/runner.py`, `src/tools/contain.py`, [the OS agent's page](../os-agent-computer-tools-use.md) on long commands, [step 7](step-7.md)'s open rows 1 and 7.
+
+**Touches.** `src/tools/os_shell.py`, `src/tools/runner.py`, `src/tools/executor.py`; `po/`.
+
+**Tests that list this by hand.** The tests of the shell tool and the runner; those that list the tools.
+
+**New tests.** A command handed back, waited for, and ended by itself. Input. Stop. The longest life. Its agent ends. The run is stopped. **Every test ends what it started by its own process id and at a deadline: no group, no `pkill`, no `killall`, never PID 0 or -1.**
+
+**Out of scope.** Commands over SSH. A terminal the person types into.
+
+**Done when.** The tests pass, natively and as the Flatpak's tests run, and nothing is left running after them.
+
+---
+
+### WP-267. Documentation of the third part
+
+**Builds.** `documentation/agents.md` (sub-agents, the plan, the time limit, and its "Not built yet"), `os-agent.md` (the instructions file, commands that keep running, agents in one folder, and its "Not built yet"), `recipes.md` (a recipe as a sub-agent), `command-line.md`, `tool-calling.md`. That agents on one local model take turns. That a project's instructions are another's words.
+
+**Touches.** `documentation/`. No source.
+
+**Done when.** The link check is clean.
+
+---
+
+### Stop and look: the last
+
+After WP-267, native, on the user's word:
+
+- a folder with an `AGENTS.md` is asked about once, and the run's head says it was read;
+- a run keeps a plan, and a child its own;
+- a build that outlasts its limit is handed back, waited for, and stopped;
+- a run reaches its time limit;
 - the documentation's pages, read by the user.
 
 What the user reports is written here.
@@ -877,10 +1320,21 @@ What the user reports is written here.
 | 19 | Web search's four points: recipes, fetching, the price, the sources. | The user's, at the start of [WP-254](#wp-254-web-search-by-the-host). |
 | 20 | The size of a vector for a new collection on a Gemini host. | The user's, at the start of [WP-247](#wp-247-gemini-embeddings). |
 | 21 | The names and words marked **proposed** in the second part: the labels, `carried`, `carries_reasoning`, `count`, the switches' words, the key files' names, Off as `minimal`. | The lead's at each package's start; the words are the user's at the stops. |
+| 22 | A sub-agent as a session of its own, linked to its parent, as the other agents keep one. | An option for later (decision 29, the user's words). It would let a child be carried on by hand; limits, answers, Revert and stopping would have to reach across sessions. |
+| 23 | An agent's run as a tool for a client of Tureen's MCP server, and for `tureen tools call`. | Later, a package of its own (decision 27): who answers its questions, what it may spend, which folders. |
+| 24 | A child given a copy of its parent's history, as Codex may. | Later, if wanted. A child begins with its task alone. |
+| 25 | Agent files as other tools read them (`.agents/agents`), beside recipes. | Not built (decision 26). The user's, if wanted. |
+| 26 | Children of children. | Not built (settled by the lead). A setting, if wanted. |
+| 27 | A place for agents to write to each other; a work tree for each child; the person writing to a child; a budget for one child. | Later, each a design of its own. |
+| 28 | A recipe of fixed steps as a child. | Later. [WP-261](#wp-261-a-recipe-as-a-sub-agent) runs prompt recipes. |
+| 29 | How one agent's question stops the rest; how the loop's own tools reach the run; input to a running command, pipes or a pseudo-terminal. | Each settled before code, at [WP-259](#wp-259-approvals-questions-and-limits-over-a-runs-agents), [WP-257](#wp-257-a-sub-agent-in-a-run) and [WP-266](#wp-266-commands-that-keep-running). |
+| 30 | Other names for a project's instructions file, files deeper in a folder, and one of the person's own for every project. A plan the person approves before work begins. | Later, if wanted. |
+| 31 | The names, numbers and words marked **proposed** in the third part: the five tools, `limits.agents_at_once` and 3, `limits.max_minutes`, `update_plan`, `command`, the 32 KiB, a child's turns, the words to the models. | The lead's at each package's start; the words are the user's at the stops. |
 
 ## Related
 
 - [Development plan](README.md), [step 9](step-9.md), [step 4](step-4.md), [agent brief](agent-brief.md), [lead prompt](lead-prompt.md), [source map](source-map.md), [baseline](baseline.md).
 - [The user's page for WP-240 and WP-241](../max-completion-tokens-prompt.md).
+- For sub-agents: [Conductor](../conductor.md), [the OS agent](../os-agent-computer-tools-use.md), [step 6](step-6.md), [step 7](step-7.md), [the references](../references.md), [the protocol's decision](../decisions/engine-interface-and-protocol.md).
 - For the host types: [the OpenAI host type](../../openai-provider.md), [multiple providers](../../multiple-providers.md), [image generation](../../image-generation.md), [multi-modal embeddings](../../multi-modal-embeddings.md), [the decision interaction type](../../decision-interaction-type.md), [System One](../../typesafe-ai-system-one.md), [storage schema](../storage-schema.md), [MCP: a library or own code](../decisions/mcp-sdk-or-own-code.md), [the protocol's decision](../decisions/engine-interface-and-protocol.md).
 - [Conductor](../conductor.md), [engine protocol](../engine-protocol.md), [architecture](../architecture.md), [settings storage](../decisions/settings-storage.md), [settings inventory](../settings-inventory.md).
