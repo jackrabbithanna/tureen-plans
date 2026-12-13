@@ -1,0 +1,52 @@
+{
+ "service": "anthropic",
+ "name": "error-too-long",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 16,
+   "messages": [
+    {
+     "role": "user",
+     "content": "(\"heron \" 1,100,000 times)"
+    }
+   ]
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "error": {
+  "words": "{'type': 'invalid_request_error', 'message': 'prompt is too long: 2200057 tokens > 1000000 maximum'}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "invalid_request_error",
+    "message": "prompt is too long: 2200057 tokens > 1000000 maximum"
+   },
+   "request_id": "[removed]"
+  }
+ },
+ "status": 400,
+ "seconds": 2.35,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:39:53 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-ac74c2d92efecac6dc045d3d713a5f12-35fb08ab2efe6ba9-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none",
+  "x-should-retry": "false"
+ }
+}

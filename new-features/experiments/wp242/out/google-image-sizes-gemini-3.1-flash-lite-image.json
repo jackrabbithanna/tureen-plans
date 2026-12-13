@@ -1,0 +1,49 @@
+{
+ "service": "google",
+ "name": "image-sizes-gemini-3.1-flash-lite-image",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.1-flash-lite-image",
+   "store": false,
+   "input": [
+    {
+     "type": "text",
+     "text": "A red circle."
+    }
+   ],
+   "response_format": {
+    "type": "image",
+    "image_size": "3K"
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"The value '3K' is not supported for 'response_format.image_size'. Supported values: '512', '1K', '2K', '4K', '8K'.\", 'code': 'invalid_request'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_request",
+  "body": {
+   "error": {
+    "message": "The value '3K' is not supported for 'response_format.image_size'. Supported values: '512', '1K', '2K', '4K', '8K'.",
+    "code": "invalid_request"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.3,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "148",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:46:21 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

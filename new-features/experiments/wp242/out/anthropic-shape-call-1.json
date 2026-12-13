@@ -1,0 +1,109 @@
+{
+ "service": "anthropic",
+ "name": "shape-call-1",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 300,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Weather in Oslo? Use the tool."
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011ChzD92PVNBKSW6PeQz6uH",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "tool_use",
+    "id": "toolu_01TA4JJ9SBmJJcUN5Ud84u34",
+    "name": "get_weather",
+    "input": {
+     "city": "Oslo"
+    },
+    "caller": {
+     "type": "direct"
+    }
+   }
+  ],
+  "container": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 381,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 51,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 0.54,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:37:23Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:37:23Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:37:23Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:37:23Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:37:23 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-07e1e619dede3a33a3e43afb9c679ca9-6635546e47fa29b4-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

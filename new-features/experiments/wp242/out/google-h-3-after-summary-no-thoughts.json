@@ -1,0 +1,91 @@
+{
+ "service": "google",
+ "name": "h-3-after-summary-no-thoughts",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Summary of the work so far: the weather in Oslo was asked for and is 4 degrees with snow. Lima is still to be looked up."
+      }
+     ]
+    },
+    {
+     "id": "call_15137958233940855049",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Lima"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_15137958233940855049",
+     "result": [
+      {
+       "type": "text",
+       "text": "19 degrees, cloud"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "generation_config": {
+    "thinking_level": "high",
+    "thinking_summaries": "auto"
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'Function call is missing a thought_signature in functionCall parts. This is required for tools to work correctly, and missing thought_signature may lead to degraded model performance. Additional data, function call `default_api:get_weather` , position 2. Please refer to https://aistudio.google.com/docs/thought-signatures for more details.', 'code': 'invalid_request'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_request",
+  "body": {
+   "error": {
+    "message": "Function call is missing a thought_signature in functionCall parts. This is required for tools to work correctly, and missing thought_signature may lead to degraded model performance. Additional data, function call `default_api:get_weather` , position 2. Please refer to https://aistudio.google.com/docs/thought-signatures for more details.",
+    "code": "invalid_request"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.26,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "266",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:41:17 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

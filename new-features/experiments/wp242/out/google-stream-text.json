@@ -1,0 +1,52 @@
+{
+ "service": "google",
+ "name": "stream-text",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "stream": true,
+   "input": "Name three primary colours, one per line."
+  },
+  "headers": {}
+ },
+ "lines": [
+  "event: interaction.created",
+  "data: {\"interaction\":{\"object\":\"interaction\",\"model\":\"gemini-3.5-flash-lite\"},\"event_type\":\"interaction.created\"}",
+  "event: interaction.status_update",
+  "data: {\"status\":\"in_progress\",\"event_type\":\"interaction.status_update\"}",
+  "event: step.start",
+  "data: {\"index\":0,\"step\":{\"type\":\"thought\"},\"event_type\":\"step.start\"}",
+  "event: step.delta",
+  "data: {\"index\":0,\"delta\":{\"signature\":\"EqQBCqEBAVjVB3tDI4Xy9SOuPXrHxNN1v+RrUnyYIa1V0MZ3hri/xILZBi3QNJ1OfLW0JnBeoI5Iwrk3+Mf7wEwMfGO/I0PbhjgyF7AqmgPMHeSETboMvp2ffHSbfptm9uvnkn6wDO9xWlJJwzyqrq3xvr0x3L8QDjiAtGQAwGMEe1X0MOb1wAxWJvIgI70YNlJzJYu31/lkp1F3o+HGdAWt2nD/PaY=\",\"type\":\"thought_signature\"},\"event_type\":\"step.delta\"}",
+  "event: step.stop",
+  "data: {\"index\":0,\"event_type\":\"step.stop\"}",
+  "event: step.start",
+  "data: {\"index\":1,\"step\":{\"type\":\"model_output\"},\"event_type\":\"step.start\"}",
+  "event: step.delta",
+  "data: {\"index\":1,\"delta\":{\"text\":\"Red\\n\",\"type\":\"text\"},\"event_type\":\"step.delta\"}",
+  "event: step.delta",
+  "data: {\"index\":1,\"delta\":{\"text\":\"Blue\\nYellow\",\"type\":\"text\"},\"event_type\":\"step.delta\"}",
+  "event: step.stop",
+  "data: {\"index\":1,\"event_type\":\"step.stop\"}",
+  "event: interaction.completed",
+  "data: {\"interaction\":{\"status\":\"completed\",\"usage\":{\"total_tokens\":15,\"total_input_tokens\":10,\"input_tokens_by_modality\":[{\"modality\":\"text\",\"tokens\":10}],\"total_cached_tokens\":0,\"total_output_tokens\":5,\"total_tool_use_tokens\":0,\"total_thought_tokens\":0,\"initial_input_tokens\":10},\"created\":\"2026-12-13T18:41:00Z\",\"updated\":\"2026-12-13T18:41:00Z\",\"service_tier\":\"standard\",\"object\":\"interaction\",\"model\":\"gemini-3.5-flash-lite\"},\"event_type\":\"interaction.completed\"}",
+  "event: done",
+  "data: [DONE]"
+ ],
+ "status": 200,
+ "seconds": 0.86,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "text/event-stream",
+  "date": "Sun, 13 Dec 2026 18:41:00 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

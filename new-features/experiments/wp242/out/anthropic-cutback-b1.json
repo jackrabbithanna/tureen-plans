@@ -1,0 +1,107 @@
+{
+ "service": "anthropic",
+ "name": "cutback-b1",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 40,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Twelve people sit at a round table. In how many ways can they be seated so that no two of three named rivals are adjacent? Work it out with care."
+    }
+   ],
+   "output_config": {
+    "effort": "max"
+   },
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized"
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011ChzDx78JqQ3AF1ESVsTUD",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "I'm working out a seating problem: twelve people around a round table, counting the arrangements where three named rivals are not sitting next to each other.\n\n",
+    "signature": "CAQS3QUKEwgUGAI4AUIIdGhpbmtpbmfgAQESDJ+8ktXMU1s4A2zajhoMiFXmN6xt2JJKuNuwIjAY8k6cJDXODxT+8JsAqDLRR54L1sQpflEBV9Ub8P7JqlwkSpPvZT610p8rSJAb/Bgq9wQzgNVmNUGz0C+MKPvbGWGH10w+NdOhIEG8QpNOUteVVg16hLecfno6wwTVg9tyIFmZS8Smv1gPm4wEW6g2/AphPAf33AXghhCRXvUIk0Vh9q/Iv+GPTjD1kGDf+xibLhGjY+O8dWsPrIUrpvVy6Zu9gRbm2pazLgN+kWVPeYv+6aUbu5C23O9Wf7bDCM3nDQ2sMA9iZQnK//IDk+DDf1KWgSzMp4EYJc1hVTDJj/sriDtzmq15aOefJSu+tNiY/89wO6NjFcCYVUCOFcOrg1SzDoIDa244gadY2RkgWmixJXG6NJbYjvtitNR77qEkIKWvPL6DNJY89SzpqvB1+vBlI82mdKAsVlOaPxa/CWLjU5iVYa0nxENDRG4WtMMRNlgx0dhuCoXWOfVJzRwqAuIkUna2rGF7jVooKhJqgeNRe8ckKjZcGs0EamrKczGkz96XZbi7uKnFKxeXSypq8coW5GHNAILj2NWdbQBLtJqXj+yfW4G8UO7ys/Q1Us2T5sbae/AjrplpoyHLTqUsNPkK/M6xRT5QFZnTDdrKn1qeEypMXcaam/wF1XoSBXv7a++Nq4HADQPozeq2uK+KoRWUlBjVB67fE7RxdH0w02tIWK7qZC6ZM9hvl1zSDRWW03UjWHW3QbLHrn4MIPfUGqR4G0lHYdtwi4Y02D0F/msD3sEmcccIh7Lz2hu4iJ2n6LeCeqKX+hJqqXwyQa29p35jrnQd+mYwylfPX9nY5t+SLjFeUj9uvmeZ/OmHqM2PV9gud6grjG+mPtgH1UFfKKWQwYRMY60JmF660Sc9C3Qzrsr8x9xThFWOP9DDF8YVvqkgmjfeFoNvGAE="
+   }
+  ],
+  "container": null,
+  "stop_reason": "max_tokens",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 411,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 40,
+   "output_tokens_details": {
+    "thinking_tokens": 40
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 1.19,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:48:02Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:48:03Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:48:02Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:48:02Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:48:03 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-71f548948b142af65c9fdf65562aac01-41a7d006c04c7def-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

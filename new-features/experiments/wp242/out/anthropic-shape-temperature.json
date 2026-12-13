@@ -1,0 +1,73 @@
+{
+ "service": "anthropic",
+ "name": "shape-temperature",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 20,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Say OK."
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   },
+   "temperature": 0.5
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "error": {
+  "words": "{'type': 'invalid_request_error', 'message': 'temperature: Extra inputs are not permitted'}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "invalid_request_error",
+    "message": "temperature: Extra inputs are not permitted"
+   },
+   "request_id": "[removed]"
+  }
+ },
+ "status": 400,
+ "seconds": 0.2,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:37:29 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-169afd85499da05e052bfaccde2e627e-1706b1eb77e5cc32-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none",
+  "x-should-retry": "false"
+ }
+}

@@ -1,0 +1,111 @@
+{
+ "service": "anthropic",
+ "name": "cutback-2-block-left-out",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 600,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Twelve people sit at a round table. In how many ways can they be seated so that no two of three named rivals are adjacent? Work it out with care."
+    },
+    {
+     "role": "user",
+     "content": "Your last reply was cut off at its length limit while you were still reasoning, so it gave no answer and no tool call. Reason briefly, then answer or call a tool."
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   },
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized"
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011ChzDv2C5yMiG2Ryo2oztm",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "I'm working through the seating count: 12 people at a round table, so there are (12-1)! = 39,916,800 circular arrangements to start from. The task is to count only those where the three rivals A, B, and C are all non-adjacent to each other.\n\nI'm checking the gap method: arrange the 9 others in a circle, pick 3 of the 9 gaps for the rivals, and assign them, which gives a bijection with the circular arrangements.\n\n",
+    "signature": "CAQShBEKEwgUGAI4AUIIdGhpbmtpbmfgAQESDDttMobfl1HQCTPvuBoMw39GqUQzWOjhXlABIjBO8LndmbqNzfTZ+iyzsWYu7KCIMjiYRUU5Jgs5B/dXn/yQ3zRCXcmVSMiTtuiYii0qnhDBfd408gzKZgfLu8Fk+JgUZ2mA9xGmLdtWqD5KYpgj5aNy14/kM1TeXbOrIrA5BFU0w33oJjlewdKSpbt8vyropnD/uR6hksn5O9Ng4BEmtIvT2FMYu89ASK8YK8Uo5jP38G0iKxqvd63Q0cG0nCUxF8unKlBC54YX0h7GPI3PkVS4J6jd5aPujqZmFy/IlEmXOeu8dCWAkhnOJMpDZFTGBe8UnwKgJd1tLDAhAyIcEHqhLN1PV5fyWryEzllhYeUWzIfH6MZbp+GOm1YfE+2R5MRzCswuBi9nl3cfDmDR22Uru0E7+rXVrVQ2ROiktEpE6MlMJthEauuwWb5YgLugZkSFLlPSsYTXo5FXRMp0/fmJOsrQtiZus99Thl+ROvKQY+CBPqreSW0xYYjld4z/wDuM9OGDHwhQthJD3RBo0SkaJzuD/5e2/aLDgbZspejJCnrrIcKKBqrIjmqo3wo89xeTxE6KEMRTjdcqwqLs3x94P66yqRG3Ow3troigDkoMrmdGBonz+fp630XOytoKzdr2HqCn6d+39pRcf+JqHalZ+mWs5jJzlXeUJC/t59qQVEZhwPFhEDttCldTnnbjTXIYXN1LiBENA1uL809/iozPeSH+FOCyycMlRSsVm6hZAHQW8eqmQuWec5FYT2gLzDq5655TLoviD4LL/OWoAJvIsyC7sf4+frB+NUl6NuadTmqLzvbcmCOJp5wRCiFTYF6sVoGMFpaeQkWSj9i00Csp3vjY75bCsiDq3vc/UU7dhClhoHiJak7AJUXaPusJ98hvsjBxFPBbAlHa6OvTBok7Msy+R6eaOBBNLPG791+/5StNECu6kDAv9zK8eAsWuh5bcML1TtJHoRbNJZqIl5M3VKXLFWRSwsBxtNpDZ+F2YMFcLVJXtncopJImqQHGTUqqpRHAQW0LV/qrrNO1QK/GpqvRyyMgeE6gCU+C9bDzrM3PptoC/q/CwCnA8n/gf5Zk5f2Vy0OX4cXkXJnxfJI/3y5AQkam/xXpvyj5WYAhYt8tCvgkI1kFjXqSkjkBNl1z6oOalNwUHJu0ZE5py4nGye/7V8MPqtvbI1Zf1lkC30bUijgRaw+y1InT/gLufGQuhWuV53/MApEk8JYfkKh1ppksJiWSP7ef9BkmKjuhHwOU3Q20mZKNe0vBc8AYLb7YQDpZC6s4vAUfU3Ee4Qxdo1OT+IVLhDIs7bYz6WaD2SVBdZgxNIBVT44ZTakMVlLQYEI/YE7J2hRCRE/1nBIVamH+WM0QVd6xdie0JAZHbLxwNO9Uy3qnx32kQ9t0zSKUUe3SxmjDI1ej3IVPnFsF4sOIIroMLZNC/HxSs9OEf/O7vQpkwwbXev1liq/0xK/qLsOrsdvybDTDXP/oARihVDTtsxjuVcAVaI08c2YmgV+p0JlSQMTDOsmg35EwWD1s74ZybbgJoBCPt1or5Gc0zxubabXt9QC3jpeU5Y6qR1CJo2xTmaAZHcN6aTYT9CWmtcfTxFEalec1yNen+DmEV0+rCErY4UpTLDZWZT8UktqDCh5FZW34wbXeJLPousfiniwhHF3mWqqeH/wDeTm4Bc+EV5W8/Qmx2jyRtcdLYk8eA+WKKUpUJ9u219m8er+uksk7PTS3qGXUSbKjZe9RDAxqEfK92mzHSs2EC0USedCmVsG47sZjt9qQVHUIuczHcyAedp5whof/U9YJlRi08/1OHRxfD4CEGI1x6iJ1S+d8i5lweH5EgDJcuAyj6o7JES37eHdW88LJrjLW+q7q3PK32v5ScZs7Ak+xFbwwtLHSxicbmPsER/mZxVuUUAPv3vs+iFykjIMQBZKxzn/ZEcbcjph9bIYMpZhNNchsquAc21bNmjti3BayBF+etnezrvt8ApoiWQgqgr+MppGQhucBuq6Gh8DkiGhQOPgnLOGioBGb7uHJy/dE+aTDyNRs0T3PxGTLltErq16ZeGl4aLE7OgGwvWgCEiOSQlbU03n2ipzZBgVpWN0NoAtU3XjWyiZ9hhpSeTJdLC6XyCBchQ11+kg/GZk177kthl5x3ef4GTraSwTlCNZ7dJflbFqZmiV5A4DdOwxptmGZQih8qvfwKGH66mnBM0ExEtM1DnJ4A9lwdtgJgcMQrFwPumbv1sCufF0t/lcWKGIb2S5d4xVMsGBKTMZ3sgEwh2J0KA1wLsr3OBCG5WWxELifdTeq0LhJ8F9n/C7/5mNXa31u4cji3U1DahM7NpuBd1hyLD1zCVx4ejx1QHp8D2NFa88iYE542a4leFmpVPAP22FZ3mjR2MQy8FA8RMJUJJQ4uoD/Woi956qZtKv9nlUcxY2m/rLSvtfSPEl77LLJCON0zzdKn0yPcUvviqJVb1GtZHRP/MdP0FOlbr7xY8nMBDSPCCbWXsDVN4FDgkFupfgFXzZj1hafUTb2CZbDXACTUI9sYXADZWsMwdXHZaw/qoJSNYx2SNkt0E6nfk3FymZ7j97sHKJm+xKbiZr2+nYpmmS8iZnbkmREfi3BzEgZn5wyRE7JvBiPw2/iSG3GAdA44v1KT6jAC4S/DacAyRVW4X+zsbJMOD/xfSba/mAUqbwChb4aPW1KQqiOCPbbMEdYbA5OWv8s2IOpMuHth/PmM6qeRqhMGRNjqm2X2mVNBSMhioYXdGbQvBhmR+JTS1F8TNIoIUJt1Afm3aFpBAjZ+DzU5BfkAcN4E+k3DCPP2V7EfeGLApZcKovBA5+SEv0/uycwtKXqpcuKhOkG4CoMrEVQ9Fys26h0h9AZOxgB"
+   }
+  ],
+  "container": null,
+  "stop_reason": "max_tokens",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 464,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 600,
+   "output_tokens_details": {
+    "thinking_tokens": 600
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 4.04,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:47:34Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "399000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:47:37Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:47:33Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2399000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:47:34Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:47:37 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-f7bcf472d0d10d7b4b71598f52b28981-b2b48dc8dfa44929-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

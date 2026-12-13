@@ -1,0 +1,47 @@
+{
+ "service": "anthropic",
+ "name": "error-no-messages",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 16,
+   "messages": []
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "error": {
+  "words": "{'type': 'invalid_request_error', 'message': 'messages: at least one message is required'}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "invalid_request_error",
+    "message": "messages: at least one message is required"
+   },
+   "request_id": "[removed]"
+  }
+ },
+ "status": 400,
+ "seconds": 0.18,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:39:31 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-55bd378b42ece73a969d9f073ab544af-ddf08d65c3b4afc8-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none",
+  "x-should-retry": "false"
+ }
+}

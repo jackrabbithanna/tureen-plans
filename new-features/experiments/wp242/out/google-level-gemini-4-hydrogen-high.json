@@ -1,0 +1,55 @@
+{
+ "service": "google",
+ "name": "level-gemini-4-hydrogen-high",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-4-hydrogen",
+   "store": false,
+   "input": "Say OK.",
+   "generation_config": {
+    "max_output_tokens": 16,
+    "thinking_level": "high"
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "incomplete",
+  "usage": {
+   "total_tokens": 53,
+   "total_input_tokens": 37,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 37
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 0,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 16,
+   "initial_input_tokens": 37
+  },
+  "created": "2026-12-13T18:44:22Z",
+  "updated": "2026-12-13T18:44:22Z",
+  "service_tier": "standard",
+  "continuation_token": "CrQCCq8CAVjVB3uhUK89aBO0WeXpRwNuSniSItZLnwh7Gth0vIWlM9yP7+x+P8edVSlxPfGenck8VnxKlmCyNLBgpvoxNYlb1zy3PAVkvWhxZbbtFsPUv0dqGGZ3nGmEMpZICTUKzEmY5M9POhDsh5i2QTaXIQV2WA9/tiFcVyGsZnt3aW/AeRD+ZHD0SX/m8QY5qOzzXeuCaLsObuGZNSM8qP9m270+5zjuKqGDk6y91T+IRgpRKII01XFZwxfT4sG9/VfedPJVVSjXoUTvFWYJMIE0TLMxq85zr3MOgyoOqSKwPMDOGlMHawTysZAeoUJ9dDa+ZEg73Gk+H3gu/8W7zdryvbu7Er9e6PsdZwULfIolo1+3qRlxON583ft9F74dYTlvXR8x7OlbdudWvbCNO9ETECUQJQ==",
+  "object": "interaction",
+  "model": "gemini-4-hydrogen"
+ },
+ "status": 200,
+ "seconds": 0.81,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:44:22 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

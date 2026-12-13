@@ -1,0 +1,158 @@
+{
+ "service": "anthropic",
+ "name": "tb-3-after-summary-drop",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 2000,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Summary of the work so far: the weather in Oslo was asked for and is 4 degrees with snow. Lima is still to be looked up."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "I only made one call so far, to Oslo, which returned 4 degrees and snow, so the user's claim that I repeated calls isn't accurate. I'll briefly point that out, then make the Lima call as originally requested, one call per reply.\n\n",
+       "signature": "CAQS3wgKEAgUGAI4AUIIdGhpbmtpbmcSDBsxxAE4WhRj8hJqLRoMe2psfkJoHRS1mg1hIjDdRK4T/w0xXJUPUh/t1N06u2MFDAAdEti2UjBdqZMPmIroihlZQ3t8joksa6bWbtYq/AfYYcxNRZ7dz3ZMUkgJGmw3VS3w5crH22iQRPMg/1/w0X7TSl44jJLA2jEKam1kvp6lR+qczLciguBvdf5DZssbcdsqiEDTX/CdH7KV1LprNGai9nQYXbaJkZ6POy6YxDNInrRUeYB+lQAePPYoCjg4jWN7YizBtJBAjencSUBZgW4G4MQ6HUBuZs+Hs+a3zCOQh17zyLTI/QkRDnGtsxjVo4ZgZanj7gzyoqCwsi6jAdQi2EP7oyuxpabDumGVbj5JTJ8rx2qyEYEvy7ZpOVSjyBSPa34ogM6gnjgoM49+dTNkWesUmaPsKJfi20qKJiOgKhz/IJaJT0gZl8LdXBugcFTveygyN7nGVt0iHtO9DdffWbv7FlhjPU2Fde76ToUGzCbqDttK2rFPfm7R6edV0hsCVNN7FekOrFlJeCCoPuh4Pxz8cHBO+veYFQlvkkg5dbckIcB1rOvVgWHV7wPHoO5SOenQ/h55bJ9XXlM8iyeWlfE+HXSWPH0fC68FOUJFHYSrSfv1hITYqV1AEryu1W4cjPb9ZSxHs7RFjY2sozx4nJewweD339xtMCoxT2JYFoGzPPz9ithnOFUTKN1gMbb3MmOdjov/gG0so1IjmEsvqRZYL1+xgzXeOcqwo5gxTKjhJRs+LlvwL3/pbC8NQlmPdYOFQqnO2qlTo1c0/Rhg+wBRPzg/Vv+d+0iUh9umFd3jmrM71Luj482XummFcTwbthWzbNs6vnm4Bo0FzzTQ00/nKde10BTXMdXUhiuswXqlCyTSz8Km8JfTAxndVjYBDhtq1jYSO4K9aC8/OcAgDtRrIogSC6amGoBRimvhBIj8hUm9ej1LwwENwrInUpS92GJ+6qyuTZezDlHZtBEBrdBzNgphcuhWmI94sXSKReThfMnhDaRzVXgI33QvJO6nFlqkwmKtqxMKrEJB0rIj5gRPSOGyhwqlUqfcii42mQaXLGI9a2Ld3xYh9s8MrISQKdW3kT5IARb5DjXfjyQlA1HK6G4cNtxi1lLSfDUPvOgr0KzQmZu7oUWZ6CMyruDTdD54s2JhxpGPHXekpD0ZOplF6xeSb0DC3Ue2ADaYSqHG+xVRyL4olAwcdmwDT22n/XuQKaItw4xf+Cud/4S8GC6afqImtpG7JAfNx2Ku652qVC/UUXb6Ri2+v58q0g2KjJJegoes+0O6qNQIDqGTZwyHHdFLjKFbMNER7RLqvxjmchsqxTfk9eGkMbWPr5ADwYOv0wWxumprZ+Lx2n3Qc27VQlo1qn0ObZ5UVwieimpT/mO2+JNzHFWdctRe3wRlhjGEeCN+Og1XB6FBY7NvPvlltieb+vnXgFJF2VPsqSi8Pe7FHEADZrwYAQ=="
+      },
+      {
+       "type": "text",
+       "text": "I've only called the tool once so far, for Oslo, which returned 4 degrees and snow. I'll move on to Lima now."
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_01DgUPNtCjpGcmqAjSZd5FbP",
+       "name": "get_weather",
+       "input": {
+        "city": "Lima"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01DgUPNtCjpGcmqAjSZd5FbP",
+       "content": "19 degrees, cloud"
+      }
+     ]
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   },
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized",
+    "block_binding": {
+     "prefix_mismatch_behavior": "drop_block"
+    }
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21",
+   "anthropic-beta": "thinking-binding-controls-2026-08-01"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011ChzD8JLetJasdscFrTWmT",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "I'm looking up the weather in Lima: it's 19 degrees and cloudy, so I'll report that. I'll also keep in mind that the earlier Oslo lookup is something the summary records, not something I can check in this conversation.\n\n",
+    "signature": "CAQSmggKEAgUGAI4AUIIdGhpbmtpbmcSDASrEwV7kskrSh8giBoMfbGW6a9duALmjR1jIjBD9Yv3IHEo2T8YlW0apWjqTqSI8aVElcS+Mq901o4WZX31oQHDGOS7cAOj7wgO0BEqtwd0OSgW3h97PZxvQ3VEqLsAMrUjYIoJN4+FXaoXjpWhJGZBjfbZ3Q/n/isF5AHDXA1Lfr0OEp9q0sNpPyd/+8BfrU8LNM23BOwSradW/vgdi/3mZ2CP0wGFNSOQZwv39NppaIwDMKvzIsmXyv1Js6usUems/kiScMCdRiFoEZ10kFTMAsPShLgED0eWgSnN0+yk1z4MBqZUKyasLCryFT3Y48UQswMHqFi5UEhV+Tfdp9rKRTkvasqpwIQ7a0O8bFrdS4AMiRU19A1SbnEfsal96oyutZXFHLL+/fYkQGY3kYecW0d1TjB4TlR1kap7zMbQgq3j67SmcKl40u0cWHe2kHaPSUcWqDyFchv5y0NQRF3fKjpcOxTN5Q4qyGTfip1NCYn0YREzR1bsfTGeDmfRZ3RzwgLmiucsCZOmmD66fw8sQ3J1rT3A5HZ7LSF5GtDdWz6OWpDUDRKt6PfahctzykOy526tjvVhNN+VGXmVisTFt2cmeT8bTv04YZpWeGFzifuTp/bEK9SIvJ1H0z0ZyERVUKarzdccKfW7mJskBR/q1vVQBtnO4fGIv/rcFk5fzY3b69dRQoX4xtf+02bYta0HMq4eMBNjeGpUbL1Rjz5SgDp9hEd6VxCEXCe2T+vX4q13M7dPxBhnrgPxvaH7cQ0UB8m6RMWSMNzywpdwY/fJ0RySFl3sgX4ApMIyI3Ekkswu5dStaf6JBm1Nafu7Hn0Ek+0oS3merQEFQJi4IFihJfhx03Uc127e7z3zqE8vip3w97uzPTUUD3BSTtweFhCogFD5wimkQ8QzjFU43cthK3tp+Wfv04Yc5NNSWnUY/ZPl9vSyLeMd2IBdC+gEa9kVYhkE4NgjDeT1jfdEV3z3cAQleXruim2sQ14urkl9Pv8UnZGS8uoHtiH5EKH9fava6M1oiWKpQ5NPwznsaaD4h/c9lfsDyrKmrq+p2Z4ZZlVHI7mqLfAMNqAda+ehUzHMHB/Gqf0Nus4Hc0sDBbgX81aWdkmaD8LGds+YV6KRGv2KQrV/boBppDXDOl2sebMU8beVKTGmWnUbOiDyBkUCzKf44qBnOq0W7Bx9ku7UPVDnH66j0UwO5/D6iDkiHPZjw2I25o88A4XsYE6Z3Dj8LMZRuA4B9vK8To7lMBMH3Q3TDaItDNeI5jPJqEXVXt72auSBXM7WEn+CfGvC0Lb3G8hNmQ49gqWWsyffMyaV7B9SX0dT9rI9zWJYWUwxa5dHiXD2PALFRUwafaTHsluVxSB4IMYYAQ=="
+   },
+   {
+    "type": "text",
+    "text": "Oslo is 4 degrees with snow. Lima is 19 degrees and cloudy."
+   }
+  ],
+  "container": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 516,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 176,
+   "output_tokens_details": {
+    "thinking_tokens": 143
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "input_transformations": [
+   {
+    "type": "thinking_dropped",
+    "path": "messages.1.content.0",
+    "reason": "prefix_binding_mismatch"
+   }
+  ],
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 1.54,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:37:13Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:37:14Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:37:13Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:37:13Z",
+  "anthropic-thinking-prefix-mismatch": "kind=blocks_replaced; pattern=unknown; block=messages.1.content.0; sections=messages; changed_validated=messages.0.content.0; position=at; item=text; removed=6; inserted=1; modified=0; messages_delta=-2",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:37:14 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-bde28054df671e4318da4e349314bf24-07e99c76a1e08701-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

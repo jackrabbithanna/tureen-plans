@@ -1,0 +1,90 @@
+{
+ "service": "anthropic",
+ "name": "level-claude-opus-5-medium",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-opus-5",
+   "max_tokens": 16,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Say OK."
+    }
+   ],
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized"
+   },
+   "output_config": {
+    "effort": "medium"
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-opus-5",
+  "id": "msg_011ChzCwM4ohcRqDqqnNxTRx",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "The user wants me to reply with just \"OK,\" so I'll keep it simple and respond with that.\n\n",
+    "signature": "CAIS1wMKwwIIFBgCKkCz5KTXllqlWrptIITvg47wVXVe83hB4JffX69gDHpxAnZhZXTS0KTzvyp4THXmP6SeXqIF9jMfl2J9D0M8GqN0Mg1jbGF1ZGUtb3B1cy01OAFCCHRoaW5raW5nWiRjMmQ0NDQ3ZC1jZjI4LTRhYTMtODE2NC01ODllMjAxMWUwNziaAQ8KDWNsYXVkZS1vcHVzLTWoAcbK+9gGwgE6CAQQABoMAtqKA083BeLDBCatIAEyBBJxzyU6BDgzI4pCBDgzI4pKBDgzI4pQAFoE2QXhVmACaAFwANoBYAoWcHJlZml4X2JlZm9yZV9ibG9ja192MRIgMt11JdQpjbWgr4tQF8SBkq9m2wDNtrRsvLOe5zHRU3EiADIgwsATyGqckuIvlm89hhd2j4t6RMkCrcwJe/oeCYr7Th9ICeABARIMydloU67cbeLQjyteGgzPGwpj8AGEdp/NUuAiMOTUCPZQ41I+Rnaug/oWDTmV461Y6iSXjdBoqN2HHw9hJ2MrfNef2s9EsN5oMxI3eypBxEBXW7bwIT4FPhqB/V0m84CXW6YJja9Paqx+7eMWGrmyYWPu+SUhUDAoTqEiViRvi9rFibfI9vAhyfMtXUuuY2sYAQ=="
+   }
+  ],
+  "container": null,
+  "stop_reason": "max_tokens",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 11,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 16,
+   "output_tokens_details": {
+    "thinking_tokens": 16
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 1.45,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:34:45Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:34:46Z",
+  "anthropic-ratelimit-requests-limit": "1000",
+  "anthropic-ratelimit-requests-remaining": "999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:34:45Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:34:45Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:34:46 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-f6b8d88990e211b7ef4d30a43789fcc2-6d77d16ec6881094-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

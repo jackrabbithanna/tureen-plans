@@ -1,0 +1,125 @@
+{
+ "service": "anthropic",
+ "name": "cutback-b2-block-kept",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 2500,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Twelve people sit at a round table. In how many ways can they be seated so that no two of three named rivals are adjacent? Work it out with care."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "I'm working out a seating problem: twelve people around a round table, counting the arrangements where three named rivals are not sitting next to each other.\n\n",
+       "signature": "CAQS3QUKEwgUGAI4AUIIdGhpbmtpbmfgAQESDJ+8ktXMU1s4A2zajhoMiFXmN6xt2JJKuNuwIjAY8k6cJDXODxT+8JsAqDLRR54L1sQpflEBV9Ub8P7JqlwkSpPvZT610p8rSJAb/Bgq9wQzgNVmNUGz0C+MKPvbGWGH10w+NdOhIEG8QpNOUteVVg16hLecfno6wwTVg9tyIFmZS8Smv1gPm4wEW6g2/AphPAf33AXghhCRXvUIk0Vh9q/Iv+GPTjD1kGDf+xibLhGjY+O8dWsPrIUrpvVy6Zu9gRbm2pazLgN+kWVPeYv+6aUbu5C23O9Wf7bDCM3nDQ2sMA9iZQnK//IDk+DDf1KWgSzMp4EYJc1hVTDJj/sriDtzmq15aOefJSu+tNiY/89wO6NjFcCYVUCOFcOrg1SzDoIDa244gadY2RkgWmixJXG6NJbYjvtitNR77qEkIKWvPL6DNJY89SzpqvB1+vBlI82mdKAsVlOaPxa/CWLjU5iVYa0nxENDRG4WtMMRNlgx0dhuCoXWOfVJzRwqAuIkUna2rGF7jVooKhJqgeNRe8ckKjZcGs0EamrKczGkz96XZbi7uKnFKxeXSypq8coW5GHNAILj2NWdbQBLtJqXj+yfW4G8UO7ys/Q1Us2T5sbae/AjrplpoyHLTqUsNPkK/M6xRT5QFZnTDdrKn1qeEypMXcaam/wF1XoSBXv7a++Nq4HADQPozeq2uK+KoRWUlBjVB67fE7RxdH0w02tIWK7qZC6ZM9hvl1zSDRWW03UjWHW3QbLHrn4MIPfUGqR4G0lHYdtwi4Y02D0F/msD3sEmcccIh7Lz2hu4iJ2n6LeCeqKX+hJqqXwyQa29p35jrnQd+mYwylfPX9nY5t+SLjFeUj9uvmeZ/OmHqM2PV9gud6grjG+mPtgH1UFfKKWQwYRMY60JmF660Sc9C3Qzrsr8x9xThFWOP9DDF8YVvqkgmjfeFoNvGAE="
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": "Your last reply was cut off at its length limit while you were still reasoning, so it gave no answer and no tool call. Reason briefly, then answer or call a tool."
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   },
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized"
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011ChzDxC1F4ivAvsgRwf3e7",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "I'm working out the circular seating count with three rivals kept apart, starting from (12-1)! total arrangements. I'm fixing A's seat as the reference point so the remaining seats are measured relative to it, and I'm considering where B and C can sit without touching A.\n\nI'm checking that B and C can't sit next to each other among the nine seats left open to them, which gives 28 unordered pairs and 56 ordered ones. Multiplying by the 9! ways to seat everyone else gives 20,321,280 arrangements with A fixed, and I'll note that multiplying by 12 would count rotations as distinct.\n\n",
+    "signature": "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"
+   },
+   {
+    "type": "text",
+    "text": "**Answer: 20,321,280** arrangements, counting rotations of the table as the same seating.\n\n1. Seat one rival, A, at a fixed spot. This removes rotational symmetry, leaving 11! = 39,916,800 total seatings.\n2. A has two neighbours, so B and C cannot sit in the two seats next to A. That leaves 9 available seats in a row (positions 2 through 10 going around from A). Those seats are not adjacent to each other across A's position, so the only adjacencies among them are consecutive pairs in the row.\n3. Choose 2 of the 9 seats for B and C with no two consecutive. The number of unordered pairs is C(9,2) − 8 = 36 − 8 = 28. Since B and C are distinct, there are 28 × 2 = 56 ordered placements.\n4. The other 9 people fill the remaining 9 seats in 9! = 362,880 ways.\n5. Total: 56 × 362,880 = **20,321,280**.\n\nIf rotations are counted as distinct seatings, multiply by 12 to get 243,855,360."
+   }
+  ],
+  "container": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 511,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 902,
+   "output_tokens_details": {
+    "thinking_tokens": 544
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 4.7,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:48:03Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "399000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:48:07Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:48:03Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2399000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:48:03Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:48:07 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-fcc9facf0a02f729cd8cff2c3dadf836-2bf6c1fd814f0e44-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

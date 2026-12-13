@@ -1,0 +1,48 @@
+{
+ "service": "google",
+ "name": "embed-image-on-001",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/models/gemini-embedding-001:embedContent",
+  "body": {
+   "content": {
+    "parts": [
+     {
+      "inline_data": {
+       "mime_type": "image/png",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4IydHEmIY1TCqYfhqAACaMxgQdGu1YAAAAABJRU5ErkJggg=="
+      }
+     }
+    ]
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'code': 400, 'message': 'The text content is empty.', 'status': 'INVALID_ARGUMENT'}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "code": 400,
+    "message": "The text content is empty.",
+    "status": "INVALID_ARGUMENT"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.3,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "118",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:45:59 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

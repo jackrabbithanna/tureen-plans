@@ -1,0 +1,116 @@
+{
+ "service": "google",
+ "name": "foreign-dummy-thought-context",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Weather in Oslo? Use the tool."
+      }
+     ]
+    },
+    {
+     "type": "thought",
+     "signature": "context_engineering_is_the_way_to_go"
+    },
+    {
+     "type": "function_call",
+     "id": "call_1",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_1",
+     "result": [
+      {
+       "type": "text",
+       "text": "4 degrees, snow"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 95,
+   "total_input_tokens": 83,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 83
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 12,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 83
+  },
+  "created": "2026-12-13T18:41:55Z",
+  "updated": "2026-12-13T18:41:55Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EqMBCqABAVjVB3vUB515azijvrTdc+90y6KAiKXkf0UKglpAueeOk3jHp98sD17BvMS9xdLusZx7as/hRp4tRG110nrqOwfSXbsKbsDv7m6xEzH0AOa8PUquau/fXcCRv8iAn9+hKJmxk5nccndENMIQFeXbaX5YDqj1KxlO3Zo8IETjw/BU63ZZKyv4rfjWNun5DASnA1xgarHu0igVQJ5F77Kd2g==",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "The current weather in Oslo is 4 degrees with snow.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.5-flash-lite"
+ },
+ "status": 200,
+ "seconds": 0.74,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:41:55 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

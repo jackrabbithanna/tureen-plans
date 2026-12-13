@@ -1,0 +1,58 @@
+{
+ "service": "google",
+ "name": "stream-thought",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "stream": true,
+   "input": "A farmer has 17 sheep, sells 5, buys twice what is left, then loses a third of the flock. How many sheep? Think it through, then answer in one line.",
+   "generation_config": {
+    "thinking_level": "high",
+    "thinking_summaries": "auto"
+   }
+  },
+  "headers": {}
+ },
+ "lines": [
+  "event: interaction.created",
+  "data: {\"interaction\":{\"object\":\"interaction\",\"model\":\"gemini-3.5-flash-lite\"},\"event_type\":\"interaction.created\"}",
+  "event: interaction.status_update",
+  "data: {\"status\":\"in_progress\",\"event_type\":\"interaction.status_update\"}",
+  "event: step.start",
+  "data: {\"index\":0,\"step\":{\"type\":\"thought\"},\"event_type\":\"step.start\"}",
+  "event: step.delta",
+  "data: {\"index\":0,\"delta\":{\"content\":{\"text\":\"**Solving the sheep word problem**\\n\\nI am tackling the classic word problem about the 17 sheep. Since the text was cut off before detailing the events, I am setting up the initial conditions and preparing to process any subsequent additions or subtractions to arrive at the final count efficiently.\\n\\n\",\"type\":\"text\"},\"type\":\"thought_summary\"},\"event_type\":\"step.delta\"}",
+  "event: step.delta",
+  "data: {\"index\":0,\"delta\":{\"signature\":\"Es8RCswRAVjVB3vR6G/2kieNBIm+eTprULkjWY8x6ZEuoY1kg74RB1SeMNSRUmxiUQfqenGZXXSHbDfuXZget4oIORtqQAtQde8CWUN7GNu8k9guNVc0azh6cpZFMsNZQlwy9UpGQQ1d0xNob7tvnueH38Wf+evSiTJuUirg3j/QdhPbohPeXn+pilNsRrch+l+jHwAlwz2E/SVpCdR7j6fZ8N6U9DmGBQok3JPlriODjet1WBCKkBOiUGWDvE49lS7FtRVHN7OPb3VDArp3Is5UEATQ0TwcVa2l535q9ABtxgH0MMEiau4LL840yjRHXMmJiBb5WkfKBTBCDpzX/2OLZxp04kHRgSOK/Vqi+B99CxNTLMh1zfQlCFGri1VeYsdubLT0dUKBS29NDIT8ENxCv/ZkcXTvn76lyTW9uCs0NDEypP3Jap/QkMpA37mwOZZNOJ6qbVs6ssWHUV+zzkmMyTa2P10Ad49kpkcZm4fzts5DybQ1aOznOn9UaNyYz0kLHGvgyAQRCwjgOMBMmTjtf5DuFtGMqRQ67uwInmiDlfR4UtH1Zp5Xav//qLJQ4vF/898+xC9evnXfVRNnGNDtw7BvW5D5e+Ag6oli80uDY/H4kUZ0D8AxNi2lKSKdYpGYXUH5OhXUnJQmflyq6dzLOaAt0PCXcGdoD+1ZgeOI+xshKydO0L89h9wDRyh7X1BstL/N6hFkS9xkxm3IPvDshyHA9B4f6A3H2mO4Fxw6Y8jhI/wzrahwy5lAofCVr/xyd742CdU26zPtob68cwKuC1kdB5JZsdMwwT8DIfymP1I4ZGBKF5nrVqJ1VztmBVHwYPt9K9uGUz2BWQGlrJz8nVlnyrkRMw9rE/gJLamS0ntpFNa7MhCRvL/WcY8LQCYXw1s00tbweZUSzKmkxmzJm2bcAPGoCKf+LUrBPtGFTFOdDEVa6fsi0ISOxl94asJA1T/2Eyxs5Rx0Z9B0sNX6q7THxl5Bg1YPOjz/RmGA1E+uww4LlC8AQMeDxPEPll9SOMErRq/RfYu8uv9xud17K6mxocUCRrdmoMHin/1KzpW8K4fVLAVQ4oG8avHnj5+7AXoInjnPuMFaiaoDf0E7IUceZCU7gUv6zQ9N4G0SBXT6ekTjCKbHZn5yJCisQILpS6T9me+TkIwIM/nNox1/j2KjvbqB4rMj0Uo603tUUwwT/8vwrlJVntVEdyrWg1vCpuDkPu4qfEpbDovj9dZyiNDZbeCygTJBwkbvzgz4ZyI2AUCRDGsnOu+nB0rInscLsTXvciCnhlioNDn8SOaEW48XbQbdezWucnjltp87keBWNeM6uG2zcqkvAOJmOtS6UhCeboEvP14Fz0/uRWXGDGEYgDLT3wP+qZWzM6Vq6c9/gdMcd8eSwVOcucyA5XCB00ULE4QkPrRNQrcW1+VNew6gvqEieuzfcMRIURwPrm+0SPsxRLh/saIq48PrMETvNwJ88O4J0/isOR4UxPCownmBrkrqQGLSQXZtsI/sF1ZG52G7Jw/gPO2dOeiUaXIVEDS5EM7ElWKbB/AQWf5a/Ba1QGLOuu2f/B78v6IqByQyoTRmE5vUPGruphavKvuNZPbt4dM7GrgWHimQ19Uwi/U261Py49O9O78BD4dy4icBgFVXuvb0Wiu3JifEszLUHfkLWb8TVnGbdSe1O2u5EN8qI8rp25oy+5oBkRcYx710hsPXLSGWPNbvlPcGOjokPalZmgrcV02ovU9/JSodawS16DJykgYk2QIi9XMoRKkilWr7gUDab2N1P1AxYSp8EwkC75uzQur3bzTok25gfvcxI+eNTukzZiII3nue3PVZHacyWovIEcrOtdb3A9b7f4ED1IqGPOSWjsvhcvH7a4ZoXGqw2H128Wv8CJujOsCn/DOIK6oAGf2Ee4PMkzMDL3Pbw4/T257Zam6ZIrq7iyXAG5Nbxp7Dd3jeWZFTcVckyVAe59auyHdztXRuIA7Sggj9sSgjJVkU6DO1rA8yxdov0Vwv9Nb1FQF5AYbUfAGQFAjTgIS/3Jt72SCMYD0E85wTM1Xy382RYo4lyS9cj7S7au2lfpFnEWgZtWYZUiEtUPMDwk/g5IBWA/5gARTNMLLJXZPYnfSpC39IxSwyn/hho+n5yP05f7EIkRVnPWp0eqJs2Sf5ZzOh1t6ak6BFoWuPXmK0lld4eGcPbR/yj8C53bThgsdiuMWfppwWyPAAl8XSwWBlyYu14L7GDEc75lqPig5zKGzFqt5Wdl6DtwARPaGIxHnGzcjFM2VGf0Iep4sbwovw4ZcYriugxHkyowTRbkWI1nkRH4g1OnlSg8DB8U/vupLMjBkfRdWZaE7XAYNvbAgAbUiAXpOwKqdFkgDlcuriPHhQjkOz515X770UCLV9aUSvf/y9dvGD0Lu/+/cpMuHtCvCAAEjtQmBT38zLNOSnt1SKO3ZOTgca10ZUaVPwKzqs7/EHowkOgvEOE8Urt1nFQD6f6refDgEosyj/vh0HnIYH7xmilkhe5UvcXiJ2s2gZsliddcqyFAMSEQU3AIz7NFqux4R9gGprc/pHuBrl3zCZoR1O9RZLqkjwf3eKBH4UGDbU5s3MDJxS3ap6uusDUgW4h5+jpuT5QGKZnbWJ1Je2pOMyX7q0EVmBGjqSOe0SufpivUf49Ga6v6TI00J+VyTS4V7OOz2ZAIctTZ8Q6w4ctVW5p9op9jou1BSpFp227X9pVC1x51VthmichSqyYUPCucerxaoDw33ijZzk/Xr2sdulaSZ8jXjzw/k3q3z+BBufYNov7wlUrPgJ/1wsc+0/3aXHoNUiSIiANxac2qhVkkMhNcHH/81vL9+t0H6iM1PWK1Zo1c+icv96qZ6ZOtkOBbmo/e6L/BpRjKH7kkXuIiu86O5ZbvIxGjN+0vJ55axKA11e0E2HiPZoJysUToVStB625VK+7H7J5C4yH9ZWyHrV6F8Vz8k3daDpaWq594fJMraT5LDPBlVI+rMfBmJ5AIc38RA=\",\"type\":\"thought_signature\"},\"event_type\":\"step.delta\"}",
+  "event: step.stop",
+  "data: {\"index\":0,\"event_type\":\"step.stop\"}",
+  "event: step.start",
+  "data: {\"index\":1,\"step\":{\"type\":\"model_output\"},\"event_type\":\"step.start\"}",
+  "event: step.delta",
+  "data: {\"index\":1,\"delta\":{\"text\":\"Starting with 17, selling 5 leaves 12; buying\",\"type\":\"text\"},\"event_type\":\"step.delta\"}",
+  "event: step.delta",
+  "data: {\"index\":1,\"delta\":{\"text\":\" twice that (24) makes 36; losing a third (12) leaves **24** sheep.\",\"type\":\"text\"},\"event_type\":\"step.delta\"}",
+  "event: step.stop",
+  "data: {\"index\":1,\"event_type\":\"step.stop\"}",
+  "event: interaction.completed",
+  "data: {\"interaction\":{\"status\":\"completed\",\"usage\":{\"total_tokens\":661,\"total_input_tokens\":41,\"input_tokens_by_modality\":[{\"modality\":\"text\",\"tokens\":41}],\"total_cached_tokens\":0,\"total_output_tokens\":40,\"total_tool_use_tokens\":0,\"total_thought_tokens\":580,\"initial_input_tokens\":41},\"created\":\"2026-12-13T18:41:02Z\",\"updated\":\"2026-12-13T18:41:02Z\",\"service_tier\":\"standard\",\"object\":\"interaction\",\"model\":\"gemini-3.5-flash-lite\"},\"event_type\":\"interaction.completed\"}",
+  "event: done",
+  "data: [DONE]"
+ ],
+ "status": 200,
+ "seconds": 2.08,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "text/event-stream",
+  "date": "Sun, 13 Dec 2026 18:41:01 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

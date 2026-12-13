@@ -1,0 +1,143 @@
+{
+ "service": "anthropic",
+ "name": "tb-3-note-gone",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 2000,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Find the weather in Oslo with the tool. When you have it, find the weather in Lima with a second call. One city for each call, never two calls in one reply. Then say which is warmer."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "I'm going to make the calls one at a time: Oslo first, then Lima once I have the Oslo result. Starting with Oslo.\n\n",
+       "signature": "CAQSyAUKEAgUGAI4AUIIdGhpbmtpbmcSDJa7oSO++Pne/MglfRoMqL/nR07F2KdAfnKTIjAVjYF9OYKX8d/7S4EaqFqRGYbN4adsQ6rYDCziil+SDGy1Y4Y2qYTpD0GNTZsMswkq5QTrvaL4s/W9ML7J+I1BIFH9OO+le2/8rEp9D3FXnpiCoYOYDAEIlgz6I0ktIyzhb/yZwxbShs6onaGNwZdzGjtPfz95tKIoN79/RQr1mHb8OvLWtvfTZiE3jQuD7eOXAClsWfec0kiCp8Kxc3en5+4MmaYIxWhfhn6Z2ID2uVgr1iCywtspty+sKfWU3u48k28GIG1EfVFlGaDEpHKChM7URREddvQzU4mfLlRuXIHeR/KEPS3MR1rTQrLHBBt7t/X/+WrrkAgLCzgtOXfXI/fodzWm/lGpEcjOy1wMwUm1aNpRJBmbxtg2Q9IHk2Ft3qAVgbwNNw7TOoFw2bOXydeHMv45a8ZFvHjDldB5E8aKIryRhfkYF9LmB+UUrMln/owio/Etri4SDYq2gFLzsPa9aTl4pifNsfRsI8bqk5c3OS1bU+i1MsNeyiRlz56SCPIkvZyRm7EhrvCmqaxH4yM2500u6jqZrKUo3SJ9qO21pLRCDZp6OOAxKfYpXrK2Yq4rlJ/NpxzxZQJvqiRHfk8h2iwT+VyNZqimlUGGfAeUFUAvgOQDUTYvzwaGPd3mJ2LW9acixb7fkneIoVYhawqac0/RNL0JX17b/+NHZWcWshul4zPCDH1YqMbBfP9yNATwPFkhGbxs6JYWng9JA4N2iTMHdOsT7cNL3Qu5xk9xOU80Gw5PdWuwCh+lpCmpbD2/qZXBa1zg2Fe6NEHouFMjwXQxmroO64VtVPON7UlUrvGERAFveJPNTWzhINizgOBjWDIIHv/Gu4ZrONSArH7PQC4swqPwr5qDjNllmoiCYlZXbKa6GAE="
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_01FnmbiBMtoU8jjL2eyu8wW7",
+       "name": "get_weather",
+       "input": {
+        "city": "Oslo"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01FnmbiBMtoU8jjL2eyu8wW7",
+       "content": "4 degrees, snow"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "I only made one call so far, to Oslo, which returned 4 degrees and snow, so the user's claim that I repeated calls isn't accurate. I'll briefly point that out, then make the Lima call as originally requested, one call per reply.\n\n",
+       "signature": "CAQS3wgKEAgUGAI4AUIIdGhpbmtpbmcSDBsxxAE4WhRj8hJqLRoMe2psfkJoHRS1mg1hIjDdRK4T/w0xXJUPUh/t1N06u2MFDAAdEti2UjBdqZMPmIroihlZQ3t8joksa6bWbtYq/AfYYcxNRZ7dz3ZMUkgJGmw3VS3w5crH22iQRPMg/1/w0X7TSl44jJLA2jEKam1kvp6lR+qczLciguBvdf5DZssbcdsqiEDTX/CdH7KV1LprNGai9nQYXbaJkZ6POy6YxDNInrRUeYB+lQAePPYoCjg4jWN7YizBtJBAjencSUBZgW4G4MQ6HUBuZs+Hs+a3zCOQh17zyLTI/QkRDnGtsxjVo4ZgZanj7gzyoqCwsi6jAdQi2EP7oyuxpabDumGVbj5JTJ8rx2qyEYEvy7ZpOVSjyBSPa34ogM6gnjgoM49+dTNkWesUmaPsKJfi20qKJiOgKhz/IJaJT0gZl8LdXBugcFTveygyN7nGVt0iHtO9DdffWbv7FlhjPU2Fde76ToUGzCbqDttK2rFPfm7R6edV0hsCVNN7FekOrFlJeCCoPuh4Pxz8cHBO+veYFQlvkkg5dbckIcB1rOvVgWHV7wPHoO5SOenQ/h55bJ9XXlM8iyeWlfE+HXSWPH0fC68FOUJFHYSrSfv1hITYqV1AEryu1W4cjPb9ZSxHs7RFjY2sozx4nJewweD339xtMCoxT2JYFoGzPPz9ithnOFUTKN1gMbb3MmOdjov/gG0so1IjmEsvqRZYL1+xgzXeOcqwo5gxTKjhJRs+LlvwL3/pbC8NQlmPdYOFQqnO2qlTo1c0/Rhg+wBRPzg/Vv+d+0iUh9umFd3jmrM71Luj482XummFcTwbthWzbNs6vnm4Bo0FzzTQ00/nKde10BTXMdXUhiuswXqlCyTSz8Km8JfTAxndVjYBDhtq1jYSO4K9aC8/OcAgDtRrIogSC6amGoBRimvhBIj8hUm9ej1LwwENwrInUpS92GJ+6qyuTZezDlHZtBEBrdBzNgphcuhWmI94sXSKReThfMnhDaRzVXgI33QvJO6nFlqkwmKtqxMKrEJB0rIj5gRPSOGyhwqlUqfcii42mQaXLGI9a2Ld3xYh9s8MrISQKdW3kT5IARb5DjXfjyQlA1HK6G4cNtxi1lLSfDUPvOgr0KzQmZu7oUWZ6CMyruDTdD54s2JhxpGPHXekpD0ZOplF6xeSb0DC3Ue2ADaYSqHG+xVRyL4olAwcdmwDT22n/XuQKaItw4xf+Cud/4S8GC6afqImtpG7JAfNx2Ku652qVC/UUXb6Ri2+v58q0g2KjJJegoes+0O6qNQIDqGTZwyHHdFLjKFbMNER7RLqvxjmchsqxTfk9eGkMbWPr5ADwYOv0wWxumprZ+Lx2n3Qc27VQlo1qn0ObZ5UVwieimpT/mO2+JNzHFWdctRe3wRlhjGEeCN+Og1XB6FBY7NvPvlltieb+vnXgFJF2VPsqSi8Pe7FHEADZrwYAQ=="
+      },
+      {
+       "type": "text",
+       "text": "I've only called the tool once so far, for Oslo, which returned 4 degrees and snow. I'll move on to Lima now."
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_01DgUPNtCjpGcmqAjSZd5FbP",
+       "name": "get_weather",
+       "input": {
+        "city": "Lima"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01DgUPNtCjpGcmqAjSZd5FbP",
+       "content": "19 degrees, cloud"
+      }
+     ]
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   },
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized"
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "error": {
+  "words": "{'type': 'invalid_request_error', 'message': 'messages.3.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation. Remove the block, or set `thinking.block_binding.prefix_mismatch_behavior` to \"drop_block\". That setting requires the `thinking-binding-controls-2026-08-01` value in the `anthropic-beta` header. Content that preceded this block when it was created is missing from this request, starting at `messages.2.content.0`.'}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "invalid_request_error",
+    "message": "messages.3.content.0: Invalid `signature` in `thinking` block. The block is bound to a different conversation. Remove the block, or set `thinking.block_binding.prefix_mismatch_behavior` to \"drop_block\". That setting requires the `thinking-binding-controls-2026-08-01` value in the `anthropic-beta` header. Content that preceded this block when it was created is missing from this request, starting at `messages.2.content.0`."
+   },
+   "request_id": "[removed]"
+  }
+ },
+ "status": 400,
+ "seconds": 0.18,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-thinking-prefix-mismatch": "kind=blocks_removed; pattern=reminder_stripped; block=messages.3.content.0; sections=messages; changed_validated=messages.2.content.0; position=after; item=text; removed=1; inserted=0; modified=0; messages_delta=0; thinking_total=2; rejected_blocks=1; rejected_turns=1",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:37:09 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-2ff74fa543d2057b28db0537ca8623ca-74b0430fb8fcb45d-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none",
+  "x-should-retry": "false"
+ }
+}

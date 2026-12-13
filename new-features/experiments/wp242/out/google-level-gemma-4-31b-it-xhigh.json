@@ -1,0 +1,44 @@
+{
+ "service": "google",
+ "name": "level-gemma-4-31b-it-xhigh",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemma-4-31b-it",
+   "store": false,
+   "input": "Say OK.",
+   "generation_config": {
+    "max_output_tokens": 16,
+    "thinking_level": "xhigh"
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'Thinking level is not supported for this model.', 'code': 'invalid_request'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_request",
+  "body": {
+   "error": {
+    "message": "Thinking level is not supported for this model.",
+    "code": "invalid_request"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.22,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "105",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:43:01 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "service": "google",
+ "name": "embed-7-images-one-content",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/models/gemini-embedding-2:embedContent",
+  "body": {
+   "content": {
+    "parts": [
+     {
+      "inline_data": {
+       "mime_type": "image/png",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4IydHEmIY1TCqYfhqAACaMxgQdGu1YAAAAABJRU5ErkJggg=="
+      }
+     },
+     {
+      "inline_data": {
+       "mime_type": "image/png",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4IydHEmIY1TCqYfhqAACaMxgQdGu1YAAAAABJRU5ErkJggg=="
+      }
+     },
+     {
+      "inline_data": {
+       "mime_type": "image/png",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4IydHEmIY1TCqYfhqAACaMxgQdGu1YAAAAABJRU5ErkJggg=="
+      }
+     },
+     {
+      "inline_data": {
+       "mime_type": "image/png",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4IydHEmIY1TCqYfhqAACaMxgQdGu1YAAAAABJRU5ErkJggg=="
+      }
+     },
+     {
+      "inline_data": {
+       "mime_type": "image/png",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4IydHEmIY1TCqYfhqAACaMxgQdGu1YAAAAABJRU5ErkJggg=="
+      }
+     },
+     {
+      "inline_data": {
+       "mime_type": "image/png",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4IydHEmIY1TCqYfhqAACaMxgQdGu1YAAAAABJRU5ErkJggg=="
+      }
+     },
+     {
+      "inline_data": {
+       "mime_type": "image/png",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4IydHEmIY1TCqYfhqAACaMxgQdGu1YAAAAABJRU5ErkJggg=="
+      }
+     }
+    ]
+   },
+   "outputDimensionality": 128
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'code': 400, 'message': 'Unable to submit request because the model supports at most 6 image parts per input instance, but 7 were provided at index 0. Learn more: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-embeddings-api', 'status': 'INVALID_ARGUMENT'}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "code": 400,
+    "message": "Unable to submit request because the model supports at most 6 image parts per input instance, but 7 were provided at index 0. Learn more: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-embeddings-api",
+    "status": "INVALID_ARGUMENT"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.2,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "252",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:46:00 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

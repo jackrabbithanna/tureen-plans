@@ -1,0 +1,44 @@
+{
+ "service": "google",
+ "name": "level-gemini-4-argon-high",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-4-argon",
+   "store": false,
+   "input": "Say OK.",
+   "generation_config": {
+    "max_output_tokens": 16,
+    "thinking_level": "high"
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'This model models/gemini-4-argon is no longer available to new users. Please update your code to use models/gemini-4-carbon for the latest features and improvements.', 'code': 'not_found'}",
+  "status": 404,
+  "kind": "status",
+  "code": "not_found",
+  "body": {
+   "error": {
+    "message": "This model models/gemini-4-argon is no longer available to new users. Please update your code to use models/gemini-4-carbon for the latest features and improvements.",
+    "code": "not_found"
+   }
+  }
+ },
+ "status": 404,
+ "seconds": 0.21,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "166",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:44:09 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

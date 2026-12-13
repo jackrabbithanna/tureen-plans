@@ -1,0 +1,122 @@
+{
+ "gemma-4-26b-a4b-it": {
+  "default": "incomplete",
+  "minimal": "completed",
+  "low": "400 Thinking level is not supported for this model.",
+  "medium": "400 Thinking level is not supported for this model.",
+  "high": "incomplete",
+  "xhigh": "400 Thinking level is not supported for this model."
+ },
+ "gemma-4-31b-it": {
+  "default": "incomplete",
+  "minimal": "completed",
+  "low": "400 Thinking level is not supported for this model.",
+  "medium": "400 Thinking level is not supported for this model.",
+  "high": "incomplete",
+  "xhigh": "400 Thinking level is not supported for this model."
+ },
+ "gemini-3-flash-preview": {
+  "default": "incomplete",
+  "minimal": "completed",
+  "low": "incomplete",
+  "medium": "incomplete",
+  "high": "incomplete",
+  "xhigh": "400 Thinking level THINKING_LEVEL_XHIGH is not supported for this model. Please retry with oth"
+ },
+ "gemini-3.1-pro-preview": {
+  "default": "incomplete",
+  "minimal": "400 Thinking level THINKING_LEVEL_MINIMAL is not supported for this model. Please retry with o",
+  "low": "incomplete",
+  "medium": "incomplete",
+  "high": "incomplete",
+  "xhigh": "400 Thinking level THINKING_LEVEL_XHIGH is not supported for this model. Please retry with oth"
+ },
+ "gemini-3.1-flash-lite-preview": {
+  "default": "completed",
+  "minimal": "completed",
+  "low": "incomplete",
+  "medium": "incomplete",
+  "high": "incomplete",
+  "xhigh": "400 Thinking level THINKING_LEVEL_XHIGH is not supported for this model. Please retry with oth"
+ },
+ "gemini-3.1-flash-lite": {
+  "default": "completed",
+  "minimal": "completed",
+  "low": "incomplete",
+  "medium": "incomplete",
+  "high": "incomplete",
+  "xhigh": "400 Thinking level THINKING_LEVEL_XHIGH is not supported for this model. Please retry with oth"
+ },
+ "gemini-3.5-flash": {
+  "default": "incomplete",
+  "minimal": "completed",
+  "low": "incomplete",
+  "medium": "incomplete",
+  "high": "incomplete",
+  "xhigh": "400 Thinking level THINKING_LEVEL_XHIGH is not supported for this model. Please retry with oth"
+ },
+ "gemini-3.5-flash-lite": {
+  "default": "completed",
+  "minimal": "completed",
+  "low": "completed",
+  "medium": "incomplete",
+  "high": "incomplete",
+  "xhigh": "400 Thinking level THINKING_LEVEL_XHIGH is not supported for this model. Please retry with oth"
+ },
+ "gemini-3.6-flash": {
+  "default": "incomplete",
+  "minimal": "completed",
+  "low": "incomplete",
+  "medium": "incomplete",
+  "high": "incomplete",
+  "xhigh": "400 Thinking level THINKING_LEVEL_XHIGH is not supported for this model. Please retry with oth"
+ },
+ "gemini-3.7-flash": {
+  "default": "incomplete",
+  "minimal": "400 Thinking level THINKING_LEVEL_MINIMAL is not supported for this model. Please retry with o",
+  "low": "completed",
+  "medium": "incomplete",
+  "high": "incomplete",
+  "xhigh": "400 Thinking level THINKING_LEVEL_XHIGH is not supported for this model. Please retry with oth"
+ },
+ "gemini-3.8-flash": {
+  "default": "incomplete",
+  "minimal": "400 Thinking level THINKING_LEVEL_MINIMAL is not supported for this model. Please retry with o",
+  "low": "completed",
+  "medium": "incomplete",
+  "high": "incomplete",
+  "xhigh": "400 Thinking level THINKING_LEVEL_XHIGH is not supported for this model. Please retry with oth"
+ },
+ "gemini-4-argon": {
+  "default": "404 This model models/gemini-4-argon is no longer available to new users. Please update your c",
+  "minimal": "404 This model models/gemini-4-argon is no longer available to new users. Please update your c",
+  "low": "404 This model models/gemini-4-argon is no longer available to new users. Please update your c",
+  "medium": "404 This model models/gemini-4-argon is no longer available to new users. Please update your c",
+  "high": "404 This model models/gemini-4-argon is no longer available to new users. Please update your c",
+  "xhigh": "404 This model models/gemini-4-argon is no longer available to new users. Please update your c"
+ },
+ "gemini-4-carbon": {
+  "default": "completed",
+  "minimal": "400 Thinking level THINKING_LEVEL_MINIMAL is not supported for this model. Please retry with o",
+  "low": "completed",
+  "medium": "incomplete",
+  "high": "incomplete",
+  "xhigh": "400 Thinking level THINKING_LEVEL_XHIGH is not supported for this model. Please retry with oth"
+ },
+ "gemini-4-hydrogen": {
+  "default": "incomplete",
+  "minimal": "400 Thinking level THINKING_LEVEL_MINIMAL is not supported for this model. Please retry with o",
+  "low": "incomplete",
+  "medium": "incomplete",
+  "high": "incomplete",
+  "xhigh": "incomplete"
+ },
+ "gemini-4-neon": {
+  "default": "incomplete",
+  "minimal": "400 Thinking level THINKING_LEVEL_MINIMAL is not supported for this model. Please retry with o",
+  "low": "incomplete",
+  "medium": "incomplete",
+  "high": "incomplete",
+  "xhigh": "incomplete"
+ }
+}

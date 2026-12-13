@@ -1,0 +1,37 @@
+{
+ "service": "anthropic",
+ "name": "pdf-count-none",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages/count_tokens",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "messages": [
+    {
+     "role": "user",
+     "content": "x"
+    }
+   ]
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "input_tokens": 9
+ },
+ "status": 200,
+ "seconds": 0.22,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-length": "18",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:39:48 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-robots-tag": "none"
+ }
+}

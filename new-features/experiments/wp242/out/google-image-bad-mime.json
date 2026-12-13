@@ -1,0 +1,49 @@
+{
+ "service": "google",
+ "name": "image-bad-mime",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.1-flash-lite-image",
+   "store": false,
+   "input": [
+    {
+     "type": "text",
+     "text": "A plain red circle on white."
+    }
+   ],
+   "response_format": {
+    "type": "image",
+    "mime_type": "image/webp"
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"The value 'image/webp' is not supported for 'response_format.mime_type'. Supported values: 'image/jpeg', 'image/png'.\", 'code': 'invalid_request'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_request",
+  "body": {
+   "error": {
+    "message": "The value 'image/webp' is not supported for 'response_format.mime_type'. Supported values: 'image/jpeg', 'image/png'.",
+    "code": "invalid_request"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.19,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "143",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:46:12 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

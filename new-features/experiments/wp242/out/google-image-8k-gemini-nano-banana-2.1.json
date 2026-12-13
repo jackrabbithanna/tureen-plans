@@ -1,0 +1,49 @@
+{
+ "service": "google",
+ "name": "image-8k-gemini-nano-banana-2.1",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-nano-banana-2.1",
+   "store": false,
+   "input": [
+    {
+     "type": "text",
+     "text": "A red circle."
+    }
+   ],
+   "response_format": {
+    "type": "image",
+    "image_size": "8K"
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"Unsupported image_size '8K'. Supported values are: 1K, 2K, 4K, 512, 512P, 512PX.\", 'code': 'invalid_request'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_request",
+  "body": {
+   "error": {
+    "message": "Unsupported image_size '8K'. Supported values are: 1K, 2K, 4K, 512, 512P, 512PX.",
+    "code": "invalid_request"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.35,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "126",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:46:42 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

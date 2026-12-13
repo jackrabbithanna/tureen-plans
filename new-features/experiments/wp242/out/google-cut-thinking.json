@@ -1,0 +1,67 @@
+{
+ "service": "google",
+ "name": "cut-thinking",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "input": "Twelve people sit at a round table. In how many ways can they be seated so that no two of three named rivals are adjacent? Work it out with care.",
+   "generation_config": {
+    "thinking_level": "high",
+    "thinking_summaries": "auto",
+    "max_output_tokens": 40
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "incomplete",
+  "usage": {
+   "total_tokens": 71,
+   "total_input_tokens": 34,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 34
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 0,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 37,
+   "initial_input_tokens": 34
+  },
+  "created": "2026-12-13T18:42:45Z",
+  "updated": "2026-12-13T18:42:45Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "",
+    "summary": [
+     {
+      "text": "**Initial Problem-Solving Approach: Seating Twelve People Around a Circular Table**\n\nAs I approach this combinatorial problem, my immediate instinct is to reframe it using complementary counting. With 12 people to seat around a round table, the total number of unconstrained circular permutations is $(12-1)! = 11!$. However, managing the adjacency constraint for the three named rivals (let's call them $A$, $B$, and $C$) directly via inclusion-exclusion can become tedious due to overlapping forbidden adjacencies (e.g., $A$ next to $B$, $B$ next to $C$, and the triple adjacency). \n\nInstead, I realize it's far cleaner to fix the positions of the non-rivals first to establish the framework, and then insert the rivals into the available gaps. There are $12 - 3 = 9$ non-rivals. The number of ways to arrange 9 people in a circle is $(9-1)! = 8!$. \n\nOnce the 9 non-rivals are seated, they create 9 distinct gaps (or \"slots\") between them where the rivals could potentially sit. To ensure that no two rivals are adjacent, I must choose 3 distinct gaps out of the 9 available for $A$, $B$, and $C$ to occupy. This ensures that every rival is separated by at least one non-rival. The number of ways to choose 3 distinct gaps from 9 is given by the binomial coefficient $\\binom{9}{3}$.\n\nFinally, within those 3 chosen gaps, the 3 distinct rivals can be permuted among themselves in $3!$ ways. \n\nPutting it all together, my total valid seating arrangements should be calculated as:\n$$\\text{Total Arrangements} = (9! \\text{ circular permutations of non-rivals}) \\times \\binom{9}{3} \\times 3!$$\n\nLet me double-check the math to ensure conceptual soundness. Alternatively, multiplying $\\binom{9}{3}$ by $3!$ is equivalent to $P(9,3) = 9 \\times 8 \\times 7$. So the final computation is $8! \\times 9 \\times 8 \\times 7$. This elegantly avoids the pitfalls of direct inclusion-exclusion while strictly satisfying the condition that no two rivals share an edge.\n\n",
+      "type": "text"
+     }
+    ],
+    "type": "thought"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.5-flash-lite"
+ },
+ "status": 200,
+ "seconds": 2.65,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:42:45 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

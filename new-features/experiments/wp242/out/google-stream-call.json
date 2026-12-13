@@ -1,0 +1,78 @@
+{
+ "service": "google",
+ "name": "stream-call",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "stream": true,
+   "input": "What is the weather in Oslo and in Lima? Use the tool.",
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "generation_config": {
+    "thinking_level": "low",
+    "thinking_summaries": "auto"
+   }
+  },
+  "headers": {}
+ },
+ "lines": [
+  "event: interaction.created",
+  "data: {\"interaction\":{\"object\":\"interaction\",\"model\":\"gemini-3.5-flash-lite\"},\"event_type\":\"interaction.created\"}",
+  "event: interaction.status_update",
+  "data: {\"status\":\"in_progress\",\"event_type\":\"interaction.status_update\"}",
+  "event: step.start",
+  "data: {\"index\":0,\"step\":{\"type\":\"thought\"},\"event_type\":\"step.start\"}",
+  "event: step.delta",
+  "data: {\"index\":0,\"delta\":{\"signature\":\"EqQBCqEBAVjVB3ueKXPoOOJTarZVeaxAg3O40DAbXLwEqENikx/T8gKUpwQjBR/KkWg66xBpHP+kA/pX2CftMM+b73a3ksC/L9s76ECqs6vheeJQ/7KXDVNhN8hiZGWHLocENGxtouju7R26oMRJFyc+V08rH6opLJJSEVeYOP8MkZ9D+4hfYQFkBXK7wdO2l0mr3t30QdIIUNhNWlCYXXOaz0KDzgk=\",\"type\":\"thought_signature\"},\"event_type\":\"step.delta\"}",
+  "event: step.stop",
+  "data: {\"index\":0,\"event_type\":\"step.stop\"}",
+  "event: step.start",
+  "data: {\"index\":1,\"step\":{\"id\":\"call_10522095462963957479\",\"type\":\"function_call\",\"name\":\"get_weather\",\"arguments\":{}},\"event_type\":\"step.start\"}",
+  "event: step.delta",
+  "data: {\"index\":1,\"delta\":{\"arguments\":\"{\\\"city\\\":\\\"Oslo\\\"}\",\"type\":\"arguments_delta\"},\"event_type\":\"step.delta\"}",
+  "event: step.stop",
+  "data: {\"index\":1,\"event_type\":\"step.stop\"}",
+  "event: step.start",
+  "data: {\"index\":2,\"step\":{\"id\":\"call_10522095462963955486\",\"type\":\"function_call\",\"name\":\"get_weather\",\"arguments\":{}},\"event_type\":\"step.start\"}",
+  "event: step.delta",
+  "data: {\"index\":2,\"delta\":{\"arguments\":\"{\\\"city\\\":\\\"Lima\\\"}\",\"type\":\"arguments_delta\"},\"event_type\":\"step.delta\"}",
+  "event: step.stop",
+  "data: {\"index\":2,\"event_type\":\"step.stop\"}",
+  "event: interaction.completed",
+  "data: {\"interaction\":{\"status\":\"requires_action\",\"usage\":{\"total_tokens\":93,\"total_input_tokens\":60,\"input_tokens_by_modality\":[{\"modality\":\"text\",\"tokens\":60}],\"total_cached_tokens\":0,\"total_output_tokens\":33,\"total_tool_use_tokens\":0,\"total_thought_tokens\":0,\"initial_input_tokens\":60},\"created\":\"2026-12-13T18:41:02Z\",\"updated\":\"2026-12-13T18:41:02Z\",\"service_tier\":\"standard\",\"object\":\"interaction\",\"model\":\"gemini-3.5-flash-lite\"},\"event_type\":\"interaction.completed\"}",
+  "event: done",
+  "data: [DONE]"
+ ],
+ "status": 200,
+ "seconds": 0.65,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "text/event-stream",
+  "date": "Sun, 13 Dec 2026 18:41:02 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

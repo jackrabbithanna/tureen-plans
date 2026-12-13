@@ -1,0 +1,112 @@
+{
+ "service": "google",
+ "name": "decision",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/decisions",
+  "body": {
+   "model": "gemini-decision-1",
+   "input": [
+    {
+     "type": "text",
+     "text": "A customer sent this picture of the paint sample they received. They ordered green."
+    },
+    {
+     "type": "image",
+     "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4IydHEmIY1TCqYfhqAACaMxgQdGu1YAAAAABJRU5ErkJggg==",
+     "mime_type": "image/png"
+    }
+   ],
+   "questions": {
+    "is_red": {
+     "type": "noul",
+     "instructions": "Is the sample in the picture red?"
+    },
+    "colour": {
+     "type": "choice",
+     "instructions": "Which colour is the sample?",
+     "criteria": {
+      "red": "",
+      "green": "",
+      "blue": "",
+      "other": "Any other colour."
+     }
+    },
+    "mismatch": {
+     "type": "score",
+     "instructions": "How far is the sample from what was ordered?",
+     "criteria": [
+      "The same colour.",
+      "A near shade.",
+      "A different colour altogether."
+     ]
+    }
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "answers": {
+   "is_red": {
+    "confidence": 0.9105660059172968,
+    "noul": 0.9105660059172968,
+    "type": "noul"
+   },
+   "colour": {
+    "confidence": 0.9746812402243407,
+    "choice": "red",
+    "probabilities": {
+     "red": 0.9746812402243407,
+     "blue": 0.0008023724754642493,
+     "green": 0.007188487924655304,
+     "other": 0.017327899375539725
+    },
+    "type": "choice"
+   },
+   "mismatch": {
+    "confidence": 0.9769008444830878,
+    "score": 1.9751081152421461,
+    "probabilities": {
+     "0": 0.0017927292409416005,
+     "1": 0.02130642627597064,
+     "2": 0.9769008444830878
+    },
+    "legend": {
+     "0": "The same colour.",
+     "2": "A different colour altogether.",
+     "1": "A near shade."
+    },
+    "type": "score"
+   }
+  },
+  "usage": {
+   "total_tokens": 1319,
+   "total_input_tokens": 1319,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 230
+    },
+    {
+     "modality": "image",
+     "tokens": 1089
+    }
+   ],
+   "total_output_tokens": 0
+  }
+ },
+ "status": 200,
+ "seconds": 0.81,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "395",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:46:02 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

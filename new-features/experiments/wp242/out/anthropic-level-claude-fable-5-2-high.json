@@ -1,0 +1,90 @@
+{
+ "service": "anthropic",
+ "name": "level-claude-fable-5-2-high",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-fable-5-2",
+   "max_tokens": 16,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Say OK."
+    }
+   ],
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized"
+   },
+   "output_config": {
+    "effort": "high"
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-fable-5-2",
+  "id": "msg_011ChzCuM7j6TXuUvV3cUA6R",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "The user wants me to reply with \"OK,\" and the thinking so far only starts that reply, so I'll just say OK.\n\n",
+    "signature": "CAQSgAUKEwgUGAI4AUIIdGhpbmtpbmfgAQESDKxMmpwlGTaNJe8KqhoMaxwtliC7phRWzofHIjCiVKIbneDAxbtfwz94DcPBhabPL/bl6WQtQRdckmE3M7jgGYmcFCqFfo7BOb1pU5UqmgTRoOOIXeWt7a5CwGbNvF2VCfK4NMbIZGOoLqEwICYcb/DB7tYSD4w8mXrtQqTA6354OoeFJfX/Wtqgmda0QU8fsubxv/1tU9KjxVjcWkMRcrgiAog30+JXg9g/r+bhKd3PgOXo1yQFRHyVW1Nlu+yV1BmoQAoWdyNdDRPfXet2Ccn53p/XlZdFo9Ecw1HW38XHbO8dqKX8NFB+OotMRJc/VI/XjEEg+m82VSMeGbjmu6Q7TrK7/UYcB0/roy8zXZ50eb+Z6PVrymFEvcE7LWUM4OjHxXIP5dmgtFmILqddVmfXMNa0D+A6PmNPxjwyOM2ULQ5txCiuxFvBovUoPuLbf9+iMEJktRJeglNNvjI5ofMcO+CyQwWBlN9U3Jw7gZwMM83ux0xUsXmDF8PwHZRluXwecGqBprIgZ5oBb2pDyMrJsZ4TxYx4QFgfz4eAWx7U5nk98LwKs/IlJAmMVNdaNApsLdSj/CbzM59iun3kvFge0kj4a8jWPPG0SJqE3hAlI8NM/2wyzgJTIvxJRctE40rBaueL5UDH4Ee1t1vDx1SlZq8aS4jl+vxY2eftUvGrmOyEhw8rBYARzDdt7SbT8wnr6KoK8JcjRw0rs2t1yPVa9C6kio4xbE0T2Tln5jVWq2fidSE4TmEIzi6/Jd6Nc8G5HkVyeKIFQtPydZsceS910rQDZ560yMA4BAmDxyt6qvgLdUcZwynIGAE="
+   }
+  ],
+  "container": null,
+  "stop_reason": "max_tokens",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 13,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 16,
+   "output_tokens_details": {
+    "thinking_tokens": 16
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 0.94,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "500000",
+  "anthropic-ratelimit-input-tokens-remaining": "500000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:34:18Z",
+  "anthropic-ratelimit-output-tokens-limit": "100000",
+  "anthropic-ratelimit-output-tokens-remaining": "100000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:34:18Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:34:17Z",
+  "anthropic-ratelimit-tokens-limit": "600000",
+  "anthropic-ratelimit-tokens-remaining": "600000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:34:18Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:34:18 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-f1363e4a7064ddc304a01dc82ed538b4-5f979df24f8d3937-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

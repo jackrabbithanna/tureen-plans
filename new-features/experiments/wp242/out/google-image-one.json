@@ -1,0 +1,83 @@
+{
+ "service": "google",
+ "name": "image-one",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.1-flash-lite-image",
+   "store": false,
+   "input": [
+    {
+     "type": "text",
+     "text": "A plain red circle on a white ground, flat, no text."
+    }
+   ],
+   "response_format": {
+    "type": "image",
+    "aspect_ratio": "1:1",
+    "image_size": "1K",
+    "mime_type": "image/jpeg"
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 1425,
+   "total_input_tokens": 15,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 15
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 1410,
+   "output_tokens_by_modality": [
+    {
+     "modality": "image",
+     "tokens": 1120
+    }
+   ],
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 15
+  },
+  "created": "2026-12-13T18:46:34Z",
+  "updated": "2026-12-13T18:46:34Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "(733988 characters)",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "data": "(400405 bytes, kept as one-image.jpg)",
+      "mime_type": "image/jpeg",
+      "type": "image"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.1-flash-lite-image"
+ },
+ "status": 200,
+ "seconds": 3.21,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:46:34 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

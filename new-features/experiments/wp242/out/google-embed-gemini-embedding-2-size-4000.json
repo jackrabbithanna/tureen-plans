@@ -1,0 +1,47 @@
+{
+ "service": "google",
+ "name": "embed-gemini-embedding-2-size-4000",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/models/gemini-embedding-2:embedContent",
+  "body": {
+   "model": "models/gemini-embedding-2",
+   "content": {
+    "parts": [
+     {
+      "text": "The heron stands in the reeds."
+     }
+    ]
+   },
+   "outputDimensionality": 4000
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'code': 400, 'message': 'Unable to submit request because the outputDimensionality value is not supported. Change the value and try again. Learn more: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-embeddings: Unable to submit request because it has a outputDimensionality value of 4000 but the supported range is from 1 (inclusive) to 3073 (exclusive). Update the value and try again.', 'status': 'INVALID_ARGUMENT'}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "code": 400,
+    "message": "Unable to submit request because the outputDimensionality value is not supported. Change the value and try again. Learn more: https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/text-embeddings: Unable to submit request because it has a outputDimensionality value of 4000 but the supported range is from 1 (inclusive) to 3073 (exclusive). Update the value and try again.",
+    "status": "INVALID_ARGUMENT"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.24,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "306",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:45:54 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

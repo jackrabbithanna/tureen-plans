@@ -1,0 +1,55 @@
+{
+ "service": "google",
+ "name": "decision-box",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/decisions",
+  "body": {
+   "model": "gemini-decision-1",
+   "input": [
+    {
+     "type": "text",
+     "text": "A customer sent this picture of the paint sample they received. They ordered green."
+    },
+    {
+     "type": "image",
+     "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4IydHEmIY1TCqYfhqAACaMxgQdGu1YAAAAABJRU5ErkJggg==",
+     "mime_type": "image/png"
+    }
+   ],
+   "questions": {
+    "where": {
+     "type": "box",
+     "instructions": "Where is the red area?"
+    }
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"The value 'box' is not supported for 'type' at 'questions.where'. Supported values: 'choice', 'noul', 'score'.\", 'code': 'invalid_request'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_request",
+  "body": {
+   "error": {
+    "message": "The value 'box' is not supported for 'type' at 'questions.where'. Supported values: 'choice', 'noul', 'score'.",
+    "code": "invalid_request"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.16,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "141",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:46:03 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

@@ -1,0 +1,121 @@
+{
+ "service": "google",
+ "name": "foreign-earlier-turn",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Weather in Oslo? Use the tool."
+      }
+     ]
+    },
+    {
+     "type": "function_call",
+     "id": "call_1",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_1",
+     "result": [
+      {
+       "type": "text",
+       "text": "4 degrees, snow"
+      }
+     ]
+    },
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Thanks. Is that cold for Oslo in winter?"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 161,
+   "total_input_tokens": 94,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 94
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 67,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 94
+  },
+  "created": "2026-12-13T18:41:59Z",
+  "updated": "2026-12-13T18:41:59Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EqQBCqEBAVjVB3uPa9eFQnkqpr8tM5nMEfX166mG6+ju+gmrK+myiQVLLh0iWF9lgXkauPp10FzXaM/01/jYSWWRtDYKTPGQ9YWNdWs2IidQ0MQgDVplawQy2hSv68ful3aD5gsv011fKLiFu6aqIUG5cIuErHbvPmTc7hsXQiZtxFZo2RzyEhgC5EOGRkddri3eMuS7Su/6OQruVuB1GeiXwvUpxfk=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "Yes, 4°C (about 39°F) is actually a bit mild for the dead of winter in Oslo, where average temperatures typically sit right around or below freezing (0°C / 32°F). However, because there is snow, it's definitely brisk and feels like classic winter weather!",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.5-flash-lite"
+ },
+ "status": 200,
+ "seconds": 0.82,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:41:59 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

@@ -1,0 +1,91 @@
+{
+ "service": "anthropic",
+ "name": "cache-system-1",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 16,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Say OK."
+    }
+   ],
+   "system": [
+    {
+     "type": "text",
+     "text": "You are terse. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. The heron stands in the reeds. ",
+     "cache_control": {
+      "type": "ephemeral"
+     }
+    }
+   ]
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011ChzDJxzdAA4Peeccqg5K9",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "text",
+    "text": "OK"
+   }
+  ],
+  "container": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 11,
+   "cache_creation_input_tokens": 4408,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 4408,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 4,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 0.66,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "1998000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:39:38Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:39:38Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:39:38Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2398000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:39:38Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:39:38 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-8d664ef2fe54743f57b60f6ecd5997fd-58143a6795b06b43-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

@@ -1,0 +1,125 @@
+{
+ "service": "google",
+ "name": "r-2-string",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Weather in Oslo and in Bergen? Use the tool for each, in one go."
+      }
+     ]
+    },
+    {
+     "signature": "EqQBCqEBAVjVB3sjKgW054V2mwIubvZymeCk6Xt1YAa7iBfD2FcZLRkzCjpTus7hEsGpY7FWuRy2OszGbcSKmam++wDlwoeqvGi9whf5j9LM6SHZGARaaGpiB/txU5gqU5vCOntKtFlZyrkfWEuYhvzuqzvBEBUu4tKqPmqgV38nwMJ/4bT/wzx6Q2UI8nJIrjVyP1y00qtxNRyF6Ik7YqqGLnSKVNU=",
+     "type": "thought"
+    },
+    {
+     "id": "call_16568720129340942084",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "id": "call_16568720129340943273",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Bergen"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_16568720129340942084",
+     "result": "4 degrees"
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_16568720129340943273",
+     "result": "4 degrees"
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 147,
+   "total_input_tokens": 127,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 127
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 20,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 127
+  },
+  "created": "2026-12-13T18:48:45Z",
+  "updated": "2026-12-13T18:48:45Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EqQBCqEBAVjVB3tiWb5B5Po5UxQYW7rgerY4oMPlEeOfd+2pdpZap6/td3dVj5F3mZUcvW732FS50AzSCvdM/To2QHvfahBRUEo0AaeeDmJnc6gX2ebsa/+nus9RkJzSYtoYOVUYtDpYUylfH/qA5O3EwHQsEpGd3kHt2TTmRr7PmMtYbbiwNaTHHWJti2kmZEI1EfO3zPAWKpcmKVlCnolJBx6rQRQ=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "The weather in Oslo is 4 degrees, and in Bergen, it is also 4 degrees.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.5-flash-lite"
+ },
+ "status": 200,
+ "seconds": 0.61,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:48:45 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

@@ -1,0 +1,141 @@
+{
+ "service": "anthropic",
+ "name": "shape-error-result",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 200,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Weather in Oslo? Use the tool."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "toolu_01TA4JJ9SBmJJcUN5Ud84u34",
+       "name": "get_weather",
+       "input": {
+        "city": "Oslo"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01TA4JJ9SBmJJcUN5Ud84u34",
+       "content": "The tool failed: no such city.",
+       "is_error": true
+      }
+     ]
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011ChzD9BKWRoP3crBrAv7ov",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "CAQSkQcKEAgUGAI4AUIIdGhpbmtpbmcSDPTATOTBlNHkTzJeiRoMxZ6b09crputOnkTRIjCjcUYP0m+q9WdPuU3+vbpxBkeLTHFYDCo8qpKQ2V8jDdKoCNGdHkiCaCs8U4L1pEUqrgbshmzQecPfHy7VIX6xoGS4BPS0T4aaAHjITL4kXsuEOgt8WsKH4HP+ZZnU2nmO4oFVZRG8i7MXq8ZxP8aq+ghcyaVzLwijfQly77+4RlhVVt7I+DpQlg0ZGIgVQk5ojeJ5WrRlk9OITINrvkyOVbEooZsy6lN4b2yVRSOLVCgWtYE50HHqIAu+RRgcGNuKeGr5XxcEaiX/ePVt3FUZ5Cg3/0c+mjXcgEtPrj7oqbyac9CvOukza721Yf9rQQemwL50ypABcw4zDR9g8ITbGhWrWuLVAGTFTeWhzq0huZMgNenqzsOcgL0KwyBtJYrFugEfoxsuT7sctB9ndLqZB6MyPyVseUmYjyNItfg1KzV+n5ipf0fVcQw0u7Sd2HNlDyqhLOeMFavcXnycAmkiUxiVimUvdm+BXhA1AWaH3RGcGEu+AA1Gn/Z6ZAhGrL/5ZmgcKI5ExXtB5cr1iCRvASDY8pHWwTPjN24VXzkBtZI1PMmv5WxpsSxhEb5Kl0rxLIA8FhGHsWLkHlFZcGJsrzc/83MXMksFzGIY+cqmVnBju1Tx0J5ms2XTQuCTQTbsS5LSSE2EyHBX8Um5CfoI5OvmBAunBi8XHSoc3fiu3f1S6NbEc6A1M8f8ShR6XT+dmBvX8MuZ8dlrxWXKmCwTN0DdyUFVTKOcYTHA774Z+78RBx1byqbmPEnJozTMKP3PcECluBqunfDUCLpIMh/0w04eBrVhpVtoqxZrA4iRn6St4WmQYcLUf1u5ev29dVjOjZIF9sHR2LIaz0OmJcA4WHJgrg+4ngPQHHNuwFZsHSqryhLRSWn2LmNBZkoydyGRRG9JkFqTXCJGPLnO7wjsm33RqVrxwYKVTP2AmZTB9QcNm7yNxxd1o/NV1yyCyeJvW8eOaBuVA4uzzknoHggUcOhi6WRF6kQ+oGS3se+zjdbIFCRez5uwtkz/cdLJ9wNdc8jn+b4Q+C378xzngklOYsWNytCVNDqQlO8O6bVgqqGaEILE758EzRHFo7xHucRhG1y0LVacsC9YebJpeb9aBGju7EXiXo1wYkJx+Qu+sS8eko6tXd+KWSWojShqdLaZGAE="
+   },
+   {
+    "type": "tool_use",
+    "id": "toolu_01Wbqp285Msr2Gu97uNiaud8",
+    "name": "get_weather",
+    "input": {
+     "city": "Oslo, Norway"
+    },
+    "caller": {
+     "type": "direct"
+    }
+   }
+  ],
+  "container": null,
+  "stop_reason": "tool_use",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 453,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 168,
+   "output_tokens_details": {
+    "thinking_tokens": 112
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 1.36,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:37:25Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:37:26Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:37:25Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:37:25Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:37:26 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-b925ee939ef9fbf35f790d5309cde358-148c21d430fc7e34-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

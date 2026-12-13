@@ -1,0 +1,63 @@
+{
+ "service": "google",
+ "name": "decision-gif",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/decisions",
+  "body": {
+   "model": "gemini-decision-1",
+   "input": [
+    {
+     "type": "image",
+     "data": "R0lGODlhAQABAIAAAP8AAAAAACwAAAAAAQABAAACAkQBADs=",
+     "mime_type": "image/gif"
+    }
+   ],
+   "questions": {
+    "red": {
+     "type": "noul",
+     "instructions": "Is the picture mostly red?"
+    }
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "answers": {
+   "red": {
+    "confidence": 0.8791308160844469,
+    "noul": 0.8791308160844469,
+    "type": "noul"
+   }
+  },
+  "usage": {
+   "total_tokens": 1179,
+   "total_input_tokens": 1179,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 90
+    },
+    {
+     "modality": "image",
+     "tokens": 1089
+    }
+   ],
+   "total_output_tokens": 0
+  }
+ },
+ "status": 200,
+ "seconds": 0.6,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "167",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:46:04 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

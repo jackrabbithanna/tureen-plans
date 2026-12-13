@@ -1,0 +1,102 @@
+{
+ "service": "google",
+ "name": "h-1",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Find the weather in Oslo with the tool. When you have it, find the weather in Lima with a second call. One city for each call, never two calls in one reply. Then say which is warmer."
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "generation_config": {
+    "thinking_level": "high",
+    "thinking_summaries": "auto"
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "requires_action",
+  "usage": {
+   "total_tokens": 301,
+   "total_input_tokens": 89,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 89
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 17,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 195,
+   "initial_input_tokens": 89
+  },
+  "created": "2026-12-13T18:41:09Z",
+  "updated": "2026-12-13T18:41:09Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EuYGCuMGAVjVB3uWxZiY6ClubypPDSjioreiJIiCdjjmrxGtQXxT4npGjxnr2EpxXAr5DfO5K2IFiSFSQJj/Pm+Ko/mXRDwBB2j1xTHgSvT84OJaMmFxvmwkiUnxrwkXGGh2dsbLEbgJ3mPG3uuScCqhEJkBvmqNYhgdkHNC18zZ/nsmPaxDnvRzVbN4xqPS7uRn5Wb3dRbxF8qPPvwA0R2wQncKO+j6LuYbwg+9PiQ/fvnyUkiotjr+fFSsrGuHe4hU4CnvyryC8spLIqNpxLD9NCCMXv/k7LF+Oc46GN0UBDR4p3D6VfXEomqX2RAO1DpkXNYFK3dr/RXOpTE8CtvMWufFS0oE2BWI1nVwT+DSCnBN4F2zAn8b9qrJ5XqoG57sY3bO8+XTYCtV75xGJlLDWpCjYFHiJ4W0vFtqegoIxbbXuxJI2NFior9ODo+YZsom5aWBQKwYQSM8Gqbmh2quTKgXUQVI2jX7geRuP9SS67B9lnqVJIfnZkvZ1GdcXiUnp9qHUXNn5OrfQiy7m17RTcCwMDVUze7Bn8Kp170dabsobheKO5NKkyX5y5oR/RafUhQCQsZStst4EzsrjZfQ19MDlo1MFPn1sjkfTAqjsqdMIKcV7Hzx2ifAmA8zqb/+mXRMYUF6nM1pkZH1YfE1y4YDsSlMryBLvVb+9Kw45J/hrGFqxjazC8y8NbBiyZfDEDoQgDggLCWWrXV1SCwOHE3VB4Oo6T1Qfg4XDhzifx7yhzxkQr7qF24CW7nZLSxt4jAQ787/sRe1qW5NoUBhfCnjxV8gHiM5T23yrDoA9zekytH7eBE/qqmyaVoeMw2epssgyNdg8psebKuuhYZnt/wdusk6+w01NRAJqjv5eySQon2z/SBIjPLwckTOYHLjczD8NMR/AyGZ5Xts1vrkaeLidIS7/ngHz3yUzvxEMBE4bwrMhMAdG5cmOatrJ34XkL8HwYGKR6pKKGqnLIjs7dD+WeN83+WXrzCHZPZilNO6DyS1cezuoEe/XJOFwKYwGyrFqO0qbJhXzgIFOjbv1wpguRcKLJUcV9jH2ixKP/qeje4clb5sK1M/qVdp/2Ljy176fxykqdpFs2QYKrAag54jYSlOAGxGf9mECCmHpb23ojZSfzIUBOdLHOK9xV0v/GjXmvPw",
+    "summary": [
+     {
+      "text": "**Planning the Weather Comparison Strategy**\n\nI need to determine which city—Oslo or Lima—is warmer by retrieving the current weather for both locations. To adhere strictly to the constraints, I must proceed sequentially rather than gathering the data all at once: I will make a single tool call to check the weather in Oslo first, wait for the response, and then make a second tool call for Lima in my subsequent turn. Once I have the temperature data for both cities, I will conclude by comparing them to answer the user's question accurately. For now, my immediate priority is simply initiating the first request for Oslo.\n\n",
+      "type": "text"
+     }
+    ],
+    "type": "thought"
+   },
+   {
+    "id": "call_13053518205096744872",
+    "type": "function_call",
+    "name": "get_weather",
+    "arguments": {
+     "city": "Oslo"
+    }
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.5-flash-lite"
+ },
+ "status": 200,
+ "seconds": 1.98,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:41:09 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

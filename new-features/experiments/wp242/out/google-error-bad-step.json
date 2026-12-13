@@ -1,0 +1,45 @@
+{
+ "service": "google",
+ "name": "error-bad-step",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "input": [
+    {
+     "type": "tool",
+     "content": "x"
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"The value 'tool' is not supported for 'type' at 'input[0]'. Supported values: 'audio', 'code_execution_call', 'code_execution_result', 'document', 'file_search_call', 'file_search_result', 'function_call', 'function_result', 'google_maps_call', 'google_maps_result', 'google_search_call', 'google_search_result', 'image', 'mcp_server_tool_call', 'mcp_server_tool_result', 'model_output', 'processing_call', 'processing_result', 'system_input', 'text', 'thought', 'tool_search_call', 'tool_search_result', 'url_context_call', 'url_context_result', 'user_input', 'video'.\", 'code': 'invalid_request'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_request",
+  "body": {
+   "error": {
+    "message": "The value 'tool' is not supported for 'type' at 'input[0]'. Supported values: 'audio', 'code_execution_call', 'code_execution_result', 'document', 'file_search_call', 'file_search_result', 'function_call', 'function_result', 'google_maps_call', 'google_maps_result', 'google_search_call', 'google_search_result', 'image', 'mcp_server_tool_call', 'mcp_server_tool_result', 'model_output', 'processing_call', 'processing_result', 'system_input', 'text', 'thought', 'tool_search_call', 'tool_search_result', 'url_context_call', 'url_context_result', 'user_input', 'video'.",
+    "code": "invalid_request"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.19,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "286",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:44:32 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

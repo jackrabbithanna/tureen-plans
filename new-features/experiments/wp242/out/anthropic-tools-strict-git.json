@@ -1,0 +1,145 @@
+{
+ "service": "anthropic",
+ "name": "tools-strict-git",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 16,
+   "messages": [
+    {
+     "role": "user",
+     "content": "Say OK."
+    }
+   ],
+   "tools": [
+    {
+     "name": "git",
+     "description": "Work with the git repository at the top of the working folder, outside the sandbox. operation is one of: status; diff {paths, staged: the staged changes}; log {count: 1 to 200, default 20; ref; paths}; show {ref, default HEAD; paths}; add {paths}; commit {message}: commits what is staged; branch {name}: makes a branch at HEAD, or lists them with no name; switch {name, create: make it first}; restore {paths, staged}: puts the working tree back as staged, discarding changes (asked every time), or with staged unstages them; stash {action: push (with message), list, pop or apply, the latest}; fetch {remote: by its name, default the branch's upstream remote, else origin}; pull: fetches the upstream and fast-forwards the current branch, never merging diverged ones; push {remote, branch: the current one}: pushes the current branch to the same name, asked every time, never forced, no tags. Only remotes the folder had when it was granted are reached, over SSH with the user's SSH agent (or https for a public fetch). Give only the fields of the operation. paths are inside the working folder; ref names a commit. There is no merge, rebase, reset, tag or deletion, and no remote is added or changed. Files that hold secrets are left out of diff, show and add unless a path names one exactly. The user's global git configuration is not read, nor a global ignore file it names (~/.config/git/ignore is). Commands in the shell may read git but not change it.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "operation": {
+        "type": "string",
+        "enum": [
+         "status",
+         "diff",
+         "log",
+         "show",
+         "add",
+         "commit",
+         "branch",
+         "switch",
+         "restore",
+         "stash",
+         "fetch",
+         "pull",
+         "push"
+        ],
+        "description": "What to do."
+       },
+       "paths": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "minLength": 1
+        },
+        "minItems": 1,
+        "description": "Files or folders, relative to the working folder."
+       },
+       "staged": {
+        "type": "boolean",
+        "description": "diff: the staged changes; restore: unstage."
+       },
+       "count": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 200,
+        "description": "log: how many commits."
+       },
+       "ref": {
+        "type": "string",
+        "minLength": 1,
+        "description": "A branch, tag or commit, with ~n or ^n."
+       },
+       "message": {
+        "type": "string",
+        "minLength": 1,
+        "description": "commit, stash push: the message."
+       },
+       "name": {
+        "type": "string",
+        "minLength": 1,
+        "description": "branch, switch: the branch."
+       },
+       "create": {
+        "type": "boolean",
+        "description": "switch: make the branch first."
+       },
+       "action": {
+        "type": "string",
+        "enum": [
+         "push",
+         "list",
+         "pop",
+         "apply"
+        ],
+        "description": "stash: what to do."
+       },
+       "remote": {
+        "type": "string",
+        "minLength": 1,
+        "description": "fetch, push: a remote by its name."
+       },
+       "branch": {
+        "type": "string",
+        "minLength": 1,
+        "description": "push: the current branch."
+       }
+      },
+      "required": [
+       "operation"
+      ],
+      "additionalProperties": false
+     },
+     "strict": true
+    }
+   ]
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "error": {
+  "words": "{'type': 'invalid_request_error', 'message': \"tools.0.custom: For 'integer' type, properties maximum, minimum are not supported\"}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "invalid_request_error",
+    "message": "tools.0.custom: For 'integer' type, properties maximum, minimum are not supported"
+   },
+   "request_id": "[removed]"
+  }
+ },
+ "status": 400,
+ "seconds": 0.17,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:39:13 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-20e77f23845b84fa7ea32b63c8ab6a87-f9c6cbcc4826c93e-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none",
+  "x-should-retry": "false"
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "service": "google",
+ "name": "level-gemini-3.1-flash-lite-default",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.1-flash-lite",
+   "store": false,
+   "input": "Say OK.",
+   "generation_config": {
+    "max_output_tokens": 16
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 6,
+   "total_input_tokens": 4,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 4
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 2,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 4
+  },
+  "created": "2026-12-13T18:43:38Z",
+  "updated": "2026-12-13T18:43:38Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "ErcBCrQBAVjVB3vfxu2KWyoyc+JvEQ2mSmFU/zN6W96jSlMKdDhkOJ/g6IMTkVrWhSxRfiyaBcrXR4mwFcv5Y5OdJikyG2fhswhRrbYm5XtN2vyfy29JNIz5r/N7bAsxpJg8uRPzGB/Y10LbyOxLiIsb3OO7QFr7ka9B5ApmLBweu6ApQmi3PQ8s2JQvb3m/FQu1bjEIIAHFa2hKYMG6Xv4W08+okQ7JceODU57EQioJ+21HEDD6as/E",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "OK.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "status": 200,
+ "seconds": 0.68,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:43:38 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

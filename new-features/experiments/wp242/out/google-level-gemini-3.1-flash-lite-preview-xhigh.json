@@ -1,0 +1,44 @@
+{
+ "service": "google",
+ "name": "level-gemini-3.1-flash-lite-preview-xhigh",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.1-flash-lite-preview",
+   "store": false,
+   "input": "Say OK.",
+   "generation_config": {
+    "max_output_tokens": 16,
+    "thinking_level": "xhigh"
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'Thinking level THINKING_LEVEL_XHIGH is not supported for this model. Please retry with other thinking level.', 'code': 'invalid_request'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_request",
+  "body": {
+   "error": {
+    "message": "Thinking level THINKING_LEVEL_XHIGH is not supported for this model. Please retry with other thinking level.",
+    "code": "invalid_request"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.22,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "150",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:43:37 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

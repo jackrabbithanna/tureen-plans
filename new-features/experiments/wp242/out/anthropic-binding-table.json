@@ -1,0 +1,106 @@
+{
+ "claude-fable-5-2": {
+  "adaptive": "taken",
+  "adaptive+summarized": "taken",
+  "disabled": "400 {'type': 'invalid_request_error', 'message': 'thinking.disabled.block_binding: Extra inputs are not permitted'}",
+  "enabled": "400 {'type': 'invalid_request_error', 'message': '\"thinking.type.enabled\" is not supported for this model. Use \"thinking.type.adaptive\" and \"output_config",
+  "between_tools": "400 {'type': 'invalid_request_error', 'message': 'thinking.between_tools.block_binding: Extra inputs are not permitted'}",
+  "header alone, no thinking field": "taken"
+ },
+ "claude-haiku-5-5": {
+  "adaptive": "taken",
+  "adaptive+summarized": "taken",
+  "disabled": "400 {'type': 'invalid_request_error', 'message': 'thinking.disabled.block_binding: Extra inputs are not permitted'}",
+  "enabled": "400 {'type': 'invalid_request_error', 'message': '\"thinking.type.enabled\" is not supported for this model. Use \"thinking.type.adaptive\" and \"output_config",
+  "between_tools": "400 {'type': 'invalid_request_error', 'message': 'thinking.between_tools.block_binding: Extra inputs are not permitted'}",
+  "header alone, no thinking field": "taken"
+ },
+ "claude-sonnet-5-5": {
+  "adaptive": "taken",
+  "adaptive+summarized": "taken",
+  "disabled": "400 {'type': 'invalid_request_error', 'message': 'thinking.disabled.block_binding: Extra inputs are not permitted'}",
+  "enabled": "400 {'type': 'invalid_request_error', 'message': '\"thinking.type.enabled\" is not supported for this model. Use \"thinking.type.adaptive\" and \"output_config",
+  "between_tools": "400 {'type': 'invalid_request_error', 'message': 'thinking.between_tools.block_binding: Extra inputs are not permitted'}",
+  "header alone, no thinking field": "taken"
+ },
+ "claude-opus-5-5": {
+  "adaptive": "taken",
+  "adaptive+summarized": "taken",
+  "disabled": "400 {'type': 'invalid_request_error', 'message': 'thinking.disabled.block_binding: Extra inputs are not permitted'}",
+  "enabled": "400 {'type': 'invalid_request_error', 'message': '\"thinking.type.enabled\" is not supported for this model. Use \"thinking.type.adaptive\" and \"output_config",
+  "between_tools": "400 {'type': 'invalid_request_error', 'message': 'thinking.between_tools.block_binding: Extra inputs are not permitted'}",
+  "header alone, no thinking field": "taken"
+ },
+ "claude-fable-5-1": {
+  "adaptive": "taken",
+  "adaptive+summarized": "taken",
+  "disabled": "400 {'type': 'invalid_request_error', 'message': 'thinking.disabled.block_binding: Extra inputs are not permitted'}",
+  "enabled": "400 {'type': 'invalid_request_error', 'message': '\"thinking.type.enabled\" is not supported for this model. Use \"thinking.type.adaptive\" and \"output_config",
+  "between_tools": "400 {'type': 'invalid_request_error', 'message': 'thinking.between_tools.block_binding: Extra inputs are not permitted'}",
+  "header alone, no thinking field": "taken"
+ },
+ "claude-opus-5": {
+  "adaptive": "taken",
+  "adaptive+summarized": "taken",
+  "disabled": "400 {'type': 'invalid_request_error', 'message': 'thinking.disabled.block_binding: Extra inputs are not permitted'}",
+  "enabled": "400 {'type': 'invalid_request_error', 'message': '\"thinking.type.enabled\" is not supported for this model. Use \"thinking.type.adaptive\" and \"output_config",
+  "between_tools": "400 {'type': 'invalid_request_error', 'message': 'thinking.between_tools.block_binding: Extra inputs are not permitted'}",
+  "header alone, no thinking field": "taken"
+ },
+ "claude-sonnet-5": {
+  "adaptive": "taken",
+  "adaptive+summarized": "taken",
+  "disabled": "400 {'type': 'invalid_request_error', 'message': 'thinking.disabled.block_binding: Extra inputs are not permitted'}",
+  "enabled": "400 {'type': 'invalid_request_error', 'message': '\"thinking.type.enabled\" is not supported for this model. Use \"thinking.type.adaptive\" and \"output_config",
+  "between_tools": "400 {'type': 'invalid_request_error', 'message': 'thinking.between_tools.block_binding: Extra inputs are not permitted'}",
+  "header alone, no thinking field": "taken"
+ },
+ "claude-fable-5": {
+  "adaptive": "taken",
+  "adaptive+summarized": "taken",
+  "disabled": "400 {'type': 'invalid_request_error', 'message': 'thinking.disabled.block_binding: Extra inputs are not permitted'}",
+  "enabled": "400 {'type': 'invalid_request_error', 'message': '\"thinking.type.enabled\" is not supported for this model. Use \"thinking.type.adaptive\" and \"output_config",
+  "between_tools": "400 {'type': 'invalid_request_error', 'message': 'thinking.between_tools.block_binding: Extra inputs are not permitted'}",
+  "header alone, no thinking field": "taken"
+ },
+ "claude-opus-4-8": {
+  "adaptive": "taken",
+  "adaptive+summarized": "taken",
+  "disabled": "400 {'type': 'invalid_request_error', 'message': 'thinking.disabled.block_binding: Extra inputs are not permitted'}",
+  "enabled": "400 {'type': 'invalid_request_error', 'message': '\"thinking.type.enabled\" is not supported for this model. Use \"thinking.type.adaptive\" and \"output_config",
+  "between_tools": "400 {'type': 'invalid_request_error', 'message': 'thinking.between_tools.block_binding: Extra inputs are not permitted'}",
+  "header alone, no thinking field": "taken"
+ },
+ "claude-opus-4-7": {
+  "adaptive": "taken",
+  "adaptive+summarized": "taken",
+  "disabled": "400 {'type': 'invalid_request_error', 'message': 'thinking.disabled.block_binding: Extra inputs are not permitted'}",
+  "enabled": "400 {'type': 'invalid_request_error', 'message': '\"thinking.type.enabled\" is not supported for this model. Use \"thinking.type.adaptive\" and \"output_config",
+  "between_tools": "400 {'type': 'invalid_request_error', 'message': 'thinking.between_tools.block_binding: Extra inputs are not permitted'}",
+  "header alone, no thinking field": "taken"
+ },
+ "claude-sonnet-4-6": {
+  "adaptive": "taken",
+  "adaptive+summarized": "taken",
+  "disabled": "400 {'type': 'invalid_request_error', 'message': 'thinking.disabled.block_binding: Extra inputs are not permitted'}",
+  "enabled": "taken",
+  "between_tools": "400 {'type': 'invalid_request_error', 'message': 'thinking.between_tools.block_binding: Extra inputs are not permitted'}",
+  "header alone, no thinking field": "taken"
+ },
+ "claude-opus-4-6": {
+  "adaptive": "taken",
+  "adaptive+summarized": "taken",
+  "disabled": "400 {'type': 'invalid_request_error', 'message': 'thinking.disabled.block_binding: Extra inputs are not permitted'}",
+  "enabled": "taken",
+  "between_tools": "400 {'type': 'invalid_request_error', 'message': 'thinking.between_tools.block_binding: Extra inputs are not permitted'}",
+  "header alone, no thinking field": "taken"
+ },
+ "claude-haiku-4-5-20251001": {
+  "adaptive": "400 {'type': 'invalid_request_error', 'message': 'adaptive thinking is not supported on this model'}",
+  "adaptive+summarized": "400 {'type': 'invalid_request_error', 'message': 'adaptive thinking is not supported on this model'}",
+  "disabled": "400 {'type': 'invalid_request_error', 'message': 'thinking.disabled.block_binding: Extra inputs are not permitted'}",
+  "enabled": "taken",
+  "between_tools": "400 {'type': 'invalid_request_error', 'message': 'thinking.between_tools.block_binding: Extra inputs are not permitted'}",
+  "header alone, no thinking field": "taken"
+ }
+}

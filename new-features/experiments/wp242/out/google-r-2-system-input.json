@@ -1,0 +1,109 @@
+{
+ "service": "google",
+ "name": "r-2-system-input",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Weather in Oslo and in Bergen? Use the tool for each, in one go."
+      }
+     ]
+    },
+    {
+     "signature": "EqQBCqEBAVjVB3sjKgW054V2mwIubvZymeCk6Xt1YAa7iBfD2FcZLRkzCjpTus7hEsGpY7FWuRy2OszGbcSKmam++wDlwoeqvGi9whf5j9LM6SHZGARaaGpiB/txU5gqU5vCOntKtFlZyrkfWEuYhvzuqzvBEBUu4tKqPmqgV38nwMJ/4bT/wzx6Q2UI8nJIrjVyP1y00qtxNRyF6Ik7YqqGLnSKVNU=",
+     "type": "thought"
+    },
+    {
+     "id": "call_16568720129340942084",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "id": "call_16568720129340943273",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Bergen"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_16568720129340942084",
+     "result": "4 degrees"
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_16568720129340943273",
+     "result": "4 degrees"
+    },
+    {
+     "type": "system_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Answer in French."
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"Role 'developer' is not supported. Please use a valid role: MODEL, USER.\", 'code': 'invalid_request'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_request",
+  "body": {
+   "error": {
+    "message": "Role 'developer' is not supported. Please use a valid role: MODEL, USER.",
+    "code": "invalid_request"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.24,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "127",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:48:50 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "service": "anthropic",
+ "name": "error-not-found",
+ "request": {
+  "method": "GET",
+  "path": "/v1/models/claude-not-a-model",
+  "body": null,
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "error": {
+  "words": "{'type': 'not_found_error', 'message': 'model: claude-not-a-model'}",
+  "status": 404,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "not_found_error",
+    "message": "model: claude-not-a-model"
+   },
+   "request_id": "[removed]"
+  }
+ },
+ "status": 404,
+ "seconds": 0.21,
+ "response_headers": {
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cache-control": "private, no-store",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:39:31 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none",
+  "x-should-retry": "false"
+ }
+}

@@ -1,0 +1,160 @@
+{
+ "service": "google",
+ "name": "h-3-first-thought-gone",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Find the weather in Oslo with the tool. When you have it, find the weather in Lima with a second call. One city for each call, never two calls in one reply. Then say which is warmer."
+      }
+     ]
+    },
+    {
+     "id": "call_13053518205096744872",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_13053518205096744872",
+     "result": [
+      {
+       "type": "text",
+       "text": "4 degrees, snow"
+      }
+     ]
+    },
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "You have made the same call several times with the same result. Try something else, or answer."
+      }
+     ]
+    },
+    {
+     "signature": "EpMECpAEAVjVB3sttWb2M2Qr9Lyb6FC5IC0w4yQ7dNUBMEgP9VBaQIuEzEI5qf3Kmh6WTh/yOp88Qi8iSLbz6bmi8fZ8//dKKSxGExcatpoi/LnoDi3yTOb5yXpvl1Ufx/5k+i2af+RmbmN1ZumgQ99Aw922BbtI+WaieAOhCz62Em10ZBmGLzhB8fUxzANcBI+hYiOpiFtk3aPZxDB7isVJGbp77Gq4cGGeEhwzZ0U/wpOQOKXBO3rHeGS7aS0ZcjaL0bCsp85VkFs2KFNjVlTQaaxc9Ig2i2IOdGuMUryuMqjtjW573Ksyq9m0/E5/v7LlrePMBeSPERSgBjgRJKgpsGH6mQdco/i1nt1Hum9ykhg4p9inbvQ8+5Yp2e+WQFp0F272ghTcih80sP08JsUr6MPP9M4Uftdbft57h9mmDAqeCnaYSXnZol0qUnArDvJhuBoCGo4KA9K63eM2pIZxmnYtF7mrZsFhoMCI66buLSJktDffVfTqw2Q1Rdh540q4REKX987FB6ti77tzC4eBoOSu8IyH7ZsshvbuSlLEEH+G9GjPusyXduZdOlJih3EuzsKElBnx1ny3APjrH/85oA55N4I/yKKP7jwXRWSIL95KZ4oZJnT6eIsEhJS/oRD/kzPjKOkZaeawpAW109vksrlN/ktxg5GZtSAQlbD6P0axJpu/dUvBODpP5RNYByaEUbG0",
+     "summary": [
+      {
+       "text": "**Managing Weather API Calls and Constraints**\n\nI notice the system prompt is warning me about making the same call repeatedly with identical results, but looking back, I've actually only made one call so far (`Oslo`), which successfully returned the current conditions (4 degrees and snow). \n\nNow, I need to proceed with my next objective, which is to check the weather for Lima. I am strictly mindful of the system constraint limiting me to \"one city for each call, never two calls in one reply.\" Therefore, my immediate next step is to execute a single function call to `get_weather(city='Lima')`.\n\n",
+       "type": "text"
+      }
+     ],
+     "type": "thought"
+    },
+    {
+     "id": "call_15137958233940855049",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Lima"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_15137958233940855049",
+     "result": [
+      {
+       "type": "text",
+       "text": "19 degrees, cloud"
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "generation_config": {
+    "thinking_level": "high",
+    "thinking_summaries": "auto"
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 324,
+   "total_input_tokens": 265,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 265
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 15,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 44,
+   "initial_input_tokens": 265
+  },
+  "created": "2026-12-13T18:41:16Z",
+  "updated": "2026-12-13T18:41:16Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "ErMCCrACAVjVB3uZXzTNH27zgMs9RQ+hfKXcm9Lwqq/YY9W+dSdiRmoNMgrSED++0YWv6H727JfFsYyJxE8Vow7kFM5O35UR1+bfgMc1SZI+oMfJwzlUMh1Lx1/V4hkzALNANgaQVpXrBluhSpNfBGxaDNjnm4KfBmGNobH1y1J7BM59rdHX/dgf78MIZoKFswxXqcsElPOpJb/KHGmhC/PGKkzIN9uw7c3zaRZBAv5AalJh1TA42QSP6f6irr9WevQwzW9O1SFGMXx33RzJGVJ8c4/5L8xxeVqbZ1qNoB02Li3Cw+KxkZsxvfnAcIGHFeXg+99ODqKFW5cHTN9k6k/OlNgj+FXP/l6ZNFIC7BPhIza0Sx2kBqKB1tuWs4zo+DpJilry96w9FFdaot0jr9ZIjEiNMw==",
+    "summary": [
+     {
+      "text": "**Evaluating Temperature Data to Determine the Warmer Location**\n\nI need to process the current weather data for Oslo (4 degrees, snow) and Lima (19 degrees, cloud). By comparing these two temperature values, I can easily deduce that 19 degrees is higher than 4 degrees. Therefore, Lima is the warmer of the two locations.\n\n",
+      "type": "text"
+     }
+    ],
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "Lima is warmer than Oslo (19 degrees compared to 4 degrees).",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.5-flash-lite"
+ },
+ "status": 200,
+ "seconds": 1.69,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:41:16 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

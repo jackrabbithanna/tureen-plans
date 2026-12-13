@@ -1,0 +1,120 @@
+{
+ "service": "anthropic",
+ "name": "shape-image",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 50,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "image",
+       "source": {
+        "type": "base64",
+        "media_type": "image/png",
+        "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4IydHEmIY1TCqYfhqAACaMxgQdGu1YAAAAABJRU5ErkJggg=="
+       }
+      },
+      {
+       "type": "text",
+       "text": "What colour is this square? One word."
+      }
+     ]
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011ChzD9HpgXuUnBbsav9dgA",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "CAQSiQUKEAgUGAI4AUIIdGhpbmtpbmcSDHfcFAah7YS5RpVPmBoMgWcym/7tw47awyMSIjCQpqLCoPQUMbTpEXYnyNg8wDWdtBE2Asy7dyFDGNo+BG1VquoSr8+8/utRZ5oGVs0qpgSAZSEyRhCz+lEB0hvQBR5DY2R5AeFSJu0K/aJwMlJcyvdDWj/nr5Lplw7QMSSrwrRIfmIbj5lsGBqTVZaSneaWxt64YPeI/KCIgwKyDVqDJK81qV4DqMwbYFlOqd3JxCBtwVXYms0sCFAEm1N+xNlIjmPw2XTimJ1//VieQe03KV3YVyb4gQwpHbUD8k7uu/54U9Yk/d2ubyZb8q4K0Jrkyj/neGMsnbkbqwOHbFlKURYyTH6/OaXMYp0GyJADl2M/lVlEsazCYiHSYMOF2ylcgupq2DGJQYS/bg1gSLTjPMZUZN15eaJWnrF5ND9AWiYLucos9m8nMZZqfZ72OwlNZJ9EQ0qevwsMkjKBnWyn7S9JGT4NLPdeVWla+sbmHhbFk+gpHAWUGMvM7LtDIjci6x7tIdJfGXtglILGe9mC1TrdgbEdArgjCbCYDiklhtzH7Ay0kTa+4Tr1iCQ15MBrl7nN44KjE/aR28kjSQsZ58NcO3e3SHTjyLwL4kwzCsPTAywu5RouGM20d+SuyMaeLUSwu6wzWOqKi/0S0axHqHi9KUp0OA5vOaNmWSFyMGnulQXU4OIlXpNQZW+o3PjtBviOEUTtCkuXu9XRR85l1g7fM+7QZJhfcK4ZD3VaRSTrfxt7NeBCeYTwOX5tk1F2zx6PYqWNV8W2QIpIkf0lZs+fmnC2sgRZywXeypJGPV3jLXz7OrStx2+A+dXwCDnk4VSUWe/8GAE="
+   },
+   {
+    "type": "text",
+    "text": "Red"
+   }
+  ],
+  "container": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 380,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 20,
+   "output_tokens_details": {
+    "thinking_tokens": 16
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 0.63,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:37:27Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:37:27Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:37:27Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:37:27Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:37:27 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-54ba2a78271902535b274e69e826653d-9b1f7d75671bbf10-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

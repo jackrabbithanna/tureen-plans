@@ -1,0 +1,176 @@
+{
+ "service": "anthropic",
+ "name": "tb-3-first-block-gone",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 2000,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Find the weather in Oslo with the tool. When you have it, find the weather in Lima with a second call. One city for each call, never two calls in one reply. Then say which is warmer."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "toolu_01FnmbiBMtoU8jjL2eyu8wW7",
+       "name": "get_weather",
+       "input": {
+        "city": "Oslo"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01FnmbiBMtoU8jjL2eyu8wW7",
+       "content": "4 degrees, snow"
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": "You have made the same call several times with the same result. Try something else, or answer."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "I only made one call so far, to Oslo, which returned 4 degrees and snow, so the user's claim that I repeated calls isn't accurate. I'll briefly point that out, then make the Lima call as originally requested, one call per reply.\n\n",
+       "signature": "CAQS3wgKEAgUGAI4AUIIdGhpbmtpbmcSDBsxxAE4WhRj8hJqLRoMe2psfkJoHRS1mg1hIjDdRK4T/w0xXJUPUh/t1N06u2MFDAAdEti2UjBdqZMPmIroihlZQ3t8joksa6bWbtYq/AfYYcxNRZ7dz3ZMUkgJGmw3VS3w5crH22iQRPMg/1/w0X7TSl44jJLA2jEKam1kvp6lR+qczLciguBvdf5DZssbcdsqiEDTX/CdH7KV1LprNGai9nQYXbaJkZ6POy6YxDNInrRUeYB+lQAePPYoCjg4jWN7YizBtJBAjencSUBZgW4G4MQ6HUBuZs+Hs+a3zCOQh17zyLTI/QkRDnGtsxjVo4ZgZanj7gzyoqCwsi6jAdQi2EP7oyuxpabDumGVbj5JTJ8rx2qyEYEvy7ZpOVSjyBSPa34ogM6gnjgoM49+dTNkWesUmaPsKJfi20qKJiOgKhz/IJaJT0gZl8LdXBugcFTveygyN7nGVt0iHtO9DdffWbv7FlhjPU2Fde76ToUGzCbqDttK2rFPfm7R6edV0hsCVNN7FekOrFlJeCCoPuh4Pxz8cHBO+veYFQlvkkg5dbckIcB1rOvVgWHV7wPHoO5SOenQ/h55bJ9XXlM8iyeWlfE+HXSWPH0fC68FOUJFHYSrSfv1hITYqV1AEryu1W4cjPb9ZSxHs7RFjY2sozx4nJewweD339xtMCoxT2JYFoGzPPz9ithnOFUTKN1gMbb3MmOdjov/gG0so1IjmEsvqRZYL1+xgzXeOcqwo5gxTKjhJRs+LlvwL3/pbC8NQlmPdYOFQqnO2qlTo1c0/Rhg+wBRPzg/Vv+d+0iUh9umFd3jmrM71Luj482XummFcTwbthWzbNs6vnm4Bo0FzzTQ00/nKde10BTXMdXUhiuswXqlCyTSz8Km8JfTAxndVjYBDhtq1jYSO4K9aC8/OcAgDtRrIogSC6amGoBRimvhBIj8hUm9ej1LwwENwrInUpS92GJ+6qyuTZezDlHZtBEBrdBzNgphcuhWmI94sXSKReThfMnhDaRzVXgI33QvJO6nFlqkwmKtqxMKrEJB0rIj5gRPSOGyhwqlUqfcii42mQaXLGI9a2Ld3xYh9s8MrISQKdW3kT5IARb5DjXfjyQlA1HK6G4cNtxi1lLSfDUPvOgr0KzQmZu7oUWZ6CMyruDTdD54s2JhxpGPHXekpD0ZOplF6xeSb0DC3Ue2ADaYSqHG+xVRyL4olAwcdmwDT22n/XuQKaItw4xf+Cud/4S8GC6afqImtpG7JAfNx2Ku652qVC/UUXb6Ri2+v58q0g2KjJJegoes+0O6qNQIDqGTZwyHHdFLjKFbMNER7RLqvxjmchsqxTfk9eGkMbWPr5ADwYOv0wWxumprZ+Lx2n3Qc27VQlo1qn0ObZ5UVwieimpT/mO2+JNzHFWdctRe3wRlhjGEeCN+Og1XB6FBY7NvPvlltieb+vnXgFJF2VPsqSi8Pe7FHEADZrwYAQ=="
+      },
+      {
+       "type": "text",
+       "text": "I've only called the tool once so far, for Oslo, which returned 4 degrees and snow. I'll move on to Lima now."
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_01DgUPNtCjpGcmqAjSZd5FbP",
+       "name": "get_weather",
+       "input": {
+        "city": "Lima"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01DgUPNtCjpGcmqAjSZd5FbP",
+       "content": "19 degrees, cloud"
+      }
+     ]
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   },
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized",
+    "block_binding": {
+     "prefix_mismatch_behavior": "drop_block"
+    }
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21",
+   "anthropic-beta": "thinking-binding-controls-2026-08-01"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011ChzD8BwBrMnPusz79PpvU",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "text",
+    "text": "Lima is warmer. It's 19 degrees with cloud, while Oslo is 4 degrees with snow."
+   }
+  ],
+  "container": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 762,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 39,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "input_transformations": [],
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 0.54,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:37:12Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:37:12Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:37:12Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:37:12Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:37:12 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-c27bc4b5fec4da76232e2fdc86b11175-99db0888a31ea728-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

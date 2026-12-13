@@ -1,0 +1,167 @@
+{
+ "service": "anthropic",
+ "name": "tb-3-no-blocks",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 2000,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Find the weather in Oslo with the tool. When you have it, find the weather in Lima with a second call. One city for each call, never two calls in one reply. Then say which is warmer."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "toolu_01FnmbiBMtoU8jjL2eyu8wW7",
+       "name": "get_weather",
+       "input": {
+        "city": "Oslo"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01FnmbiBMtoU8jjL2eyu8wW7",
+       "content": "4 degrees, snow"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "I've only called the tool once so far, for Oslo, which returned 4 degrees and snow. I'll move on to Lima now."
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_01DgUPNtCjpGcmqAjSZd5FbP",
+       "name": "get_weather",
+       "input": {
+        "city": "Lima"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01DgUPNtCjpGcmqAjSZd5FbP",
+       "content": "19 degrees, cloud"
+      }
+     ]
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   },
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized"
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011ChzD868SXGh6orPzggZf8",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "I'm comparing the two readings: Oslo is at 4 degrees with snow, and Lima is at 19 degrees with cloud, so Lima is clearly warmer. The tool only says \"degrees\" without naming a unit, so I'll mention that briefly and keep the answer simple.\n\n",
+    "signature": "CAQS/gUKEAgUGAI4AUIIdGhpbmtpbmcSDEOB1VYLI960xQoj6BoMnuO0WWzsUGVERLTtIjAE2/qSxRG5ttd7wID3dfCRKk6qHWVFUFxh6iEIsw0EIZqgWoHAiuat7ar5dy4UaooqmwVVzGf2Ft3Yy71/BWarfs6ZVeoZUnTlv6z5yJWMuXCBxz3PhxezrRU9NAp9ALBYkWKCnFlRdHFSt5MvubnZmKSs9MZ9lEzooQkvBre5XuXYfG1xE3VqwimnesgWDtgMSRHXcqsOCOAC8NJWtYXehtumFaVYpJHtpNivR3+fhTUt4Nwl3s/rk2E2wemS6C35PFPZLltnPdbxrZG+thrtWKnxEQ8p5AF0fiwOZnDzLgWzLfjFeMFG2BL7ph5zMzCGzaoXOh8xcw9uOzKDmZRPrxDY2JApPm/C6ofoVLS5Us36sWyjY58NNvq4AqG2GJOjqPry6AMEWW9McBsQrMIO6dbrK3RF53sRq7u4MYv2YZsix0RfHrSAAuc7j4bj/SOo8oamc9T+m4nBcjbnVwBa5rhQkYKJO79pTYTNRyg2LjD3gnuiBhlmnW2WVgTXJ59aqbK2DM1tRPRDdZ/9C1vzQfMXbevA9ed+uumvEjM3XAvB8g09prt/eE6YlTnta0CCjzzTcnUvKRruYfialYrQ6A+nNfvCH4JXFnaqPbbBH+19caOzgr0UNNEIW2Vu9JnNvfnZMiBS/508rjbogiampC4rXHnvQRmY8Qe2fdu2UVB1zzsEqGMVV5NNfb3JS1i5tW2v96OnrUFm26JlvFmmWS3pzdKpzOG2dl4FA20MvrPmnFENwRNNiU/V/3Mfml48tGYdV2J2PAKPtcowkoiQHGldTlYhR1HDA3WI43l65ZXpqNVc1U0xEjY/D6Ymh3Gp3RjpyTzf+IkgSKbfLPMPycrTa0O6S+HBsiVdCznyH4z4knXU+Z8t2thICdmgx0Txld6NUu1KozO3KlVUdImflurfKx+kTd/hWfrWDrvrZMFXcbuw39zoF3fKOUkAGAE="
+   },
+   {
+    "type": "text",
+    "text": "Lima is warmer. It's 19 degrees with cloud, while Oslo is 4 degrees with snow. The tool didn't specify a unit, but the 15-degree gap is the same either way."
+   }
+  ],
+  "container": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 593,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 132,
+   "output_tokens_details": {
+    "thinking_tokens": 66
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 1.36,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:37:11Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:37:11Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:37:10Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:37:11Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:37:11 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-a37a5c12407ea1e710d615b77262a42a-5776f466213d8d81-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

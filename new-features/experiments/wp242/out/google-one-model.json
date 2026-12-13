@@ -1,0 +1,43 @@
+{
+ "service": "google",
+ "name": "one-model",
+ "request": {
+  "method": "GET",
+  "path": "/v1beta/models/gemini-3.5-flash-lite",
+  "body": null,
+  "headers": {}
+ },
+ "body": {
+  "name": "models/gemini-3.5-flash-lite",
+  "version": "3.5-flash-lite-07-2026",
+  "displayName": "Gemini 3.5 Flash Lite",
+  "description": "Gemini 3.5 Flash Lite",
+  "inputTokenLimit": 1048576,
+  "outputTokenLimit": 65536,
+  "supportedGenerationMethods": [
+   "generateContent",
+   "countTokens",
+   "createCachedContent",
+   "batchGenerateContent"
+  ],
+  "temperature": 1,
+  "topP": 0.95,
+  "topK": 64,
+  "maxTemperature": 2,
+  "thinking": true
+ },
+ "status": 200,
+ "seconds": 0.19,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "265",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:47:53 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

@@ -1,0 +1,79 @@
+{
+ "service": "google",
+ "name": "models-page",
+ "request": {
+  "method": "GET",
+  "path": "/v1beta/models?pageSize=3",
+  "body": null,
+  "headers": {}
+ },
+ "body": {
+  "models": [
+   {
+    "name": "models/gemini-2.5-flash-preview-tts",
+    "version": "gemini-2.5-flash-exp-tts-2025-05-19",
+    "displayName": "Gemini 2.5 Flash Preview TTS",
+    "description": "Gemini 2.5 Flash Preview TTS",
+    "inputTokenLimit": 8192,
+    "outputTokenLimit": 16384,
+    "supportedGenerationMethods": [
+     "countTokens",
+     "generateContent"
+    ],
+    "temperature": 1,
+    "topP": 0.95,
+    "topK": 64,
+    "maxTemperature": 2
+   },
+   {
+    "name": "models/gemini-2.5-pro-preview-tts",
+    "version": "gemini-2.5-pro-preview-tts-2025-05-19",
+    "displayName": "Gemini 2.5 Pro Preview TTS",
+    "description": "Gemini 2.5 Pro Preview TTS",
+    "inputTokenLimit": 8192,
+    "outputTokenLimit": 16384,
+    "supportedGenerationMethods": [
+     "countTokens",
+     "generateContent",
+     "batchGenerateContent"
+    ],
+    "temperature": 1,
+    "topP": 0.95,
+    "topK": 64,
+    "maxTemperature": 2
+   },
+   {
+    "name": "models/gemma-4-26b-a4b-it",
+    "version": "001",
+    "displayName": "Gemma 4 26B A4B IT",
+    "description": "Gemma 4 26B A4B IT",
+    "inputTokenLimit": 262144,
+    "outputTokenLimit": 32768,
+    "supportedGenerationMethods": [
+     "generateContent",
+     "countTokens"
+    ],
+    "temperature": 1,
+    "topP": 0.95,
+    "topK": 64,
+    "maxTemperature": 2,
+    "thinking": true
+   }
+  ],
+  "nextPageToken": "Chltb2RlbHMvZ2VtbWEtNC0yNmItYTRiLWl0"
+ },
+ "status": 200,
+ "seconds": 0.24,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "418",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Sun, 13 Dec 2026 18:44:33 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

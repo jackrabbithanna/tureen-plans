@@ -1,0 +1,115 @@
+{
+ "service": "anthropic",
+ "name": "cutback-b2-block-left-out",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 2500,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Twelve people sit at a round table. In how many ways can they be seated so that no two of three named rivals are adjacent? Work it out with care."
+    },
+    {
+     "role": "user",
+     "content": "Your last reply was cut off at its length limit while you were still reasoning, so it gave no answer and no tool call. Reason briefly, then answer or call a tool."
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   },
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized"
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011ChzDxYM7EcZn8G6uwfQ1H",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "I'm working out how many circular seatings of 12 people there are, which comes to 11! before any restriction. Next I need to count only the arrangements where A, B, and C are never next to each other.\n\nI'm checking the count by fixing A at one seat, which leaves B and C only the seats away from A's neighbors, then choosing non-adjacent seats for them among the nine remaining positions. The product comes to 20,321,280, and I'm testing whether that fraction of the 11! total looks reasonable, then verifying the multiplication.\n\nI'm checking the total of 110 ordered pairs against 9!, which gives 39,916,800 and confirms the 56/110 fraction is consistent. Then I'm settling on 20,321,280 as the answer, noting that the count assumes rotations are identical, and that with labeled seats it would be 243,855,360.\n\n",
+    "signature": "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"
+   },
+   {
+    "type": "text",
+    "text": "**Answer: 20,321,280** arrangements, counting rotations of the table as the same seating.\n\n1. **Total seatings:** Twelve distinct people around a round table can be seated in 11! = 39,916,800 ways.\n\n2. **Fix A's seat:** Rotations are identical, so fix rival A at seat 0. The seats adjacent to A are seats 1 and 11.\n\n3. **Place B and C:** B and C must avoid seats 1 and 11, so they go in seats 2–10, which form a line of 9 seats. They also cannot be adjacent to each other.\n   - Choosing 2 non-adjacent seats from a line of 9 gives C(8, 2) = 28 ways.\n   - B and C can be assigned to those two seats in 2 ways, giving 56.\n\n4. **Seat the other 9 people:** The remaining 9 people fill the 9 leftover seats in 9! = 362,880 ways.\n\n5. **Total:** 56 × 362,880 = **20,321,280**.\n\nAs a check, the same count with A fixed gives 110 possible ordered seat pairs for B and C in total (11 × 10). Of these, 56 are valid, and 110 × 9! = 39,916,800 matches the total from step 1.\n\nIf the seats are labeled, so that rotations count as different, multiply by 12 to get 243,855,360."
+   }
+  ],
+  "container": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 464,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 1176,
+   "output_tokens_details": {
+    "thinking_tokens": 732
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 5.73,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:48:08Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "399000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:48:13Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:48:08Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2399000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:48:08Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:48:13 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-ea3b7161d8d554ecba693762885cb9fc-a7674baf0c7cd0b6-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

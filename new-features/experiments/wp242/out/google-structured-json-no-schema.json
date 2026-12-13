@@ -1,0 +1,69 @@
+{
+ "service": "google",
+ "name": "structured-json-no-schema",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "input": "Give a JSON object with a key \"a\" set to 1.",
+   "response_format": {
+    "type": "text",
+    "mime_type": "application/json"
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 26,
+   "total_input_tokens": 16,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 16
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 10,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 16
+  },
+  "created": "2026-12-13T18:42:48Z",
+  "updated": "2026-12-13T18:42:48Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EqQBCqEBAVjVB3vXO0RmhAaBYG5+6SjpDbvixNv9hPCubs2GU3Vy7JEEjzYbd4zmTjKJSZ60MjBMfZzrbcwwhsibRoEdFXBWoEghGJdc88KGJ02pVjkvfcq62GDEaih178HKERt44b3fD/kQ4y2jpb5tW46n8huYHWdZm7iELCbMYzmItJ5EH7fLXuYcJavJ6rYOEkHTmNythp9DSG3xeOxhqJElNE4=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "{\n  \"a\": 1\n}",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.5-flash-lite"
+ },
+ "status": 200,
+ "seconds": 0.55,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:42:48 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

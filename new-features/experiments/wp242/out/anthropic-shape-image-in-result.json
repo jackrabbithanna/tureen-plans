@@ -1,0 +1,146 @@
+{
+ "service": "anthropic",
+ "name": "shape-image-in-result",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 100,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Weather in Oslo? Use the tool."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "toolu_01TA4JJ9SBmJJcUN5Ud84u34",
+       "name": "get_weather",
+       "input": {
+        "city": "Oslo"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01TA4JJ9SBmJJcUN5Ud84u34",
+       "content": [
+        {
+         "type": "text",
+         "text": "A picture of the sky there:"
+        },
+        {
+         "type": "image",
+         "source": {
+          "type": "base64",
+          "media_type": "image/png",
+          "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGO4IydHEmIY1TCqYfhqAACaMxgQdGu1YAAAAABJRU5ErkJggg=="
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011ChzD9LY9E4ZQ5tPi5RUMv",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "CAQS1wYKEAgUGAI4AUIIdGhpbmtpbmcSDGFRHZmMm7VCrsxPqRoMj3oLlWNJZFC8A4l0IjD5hSi8nUZgk82F8BLgqakiRIOtLuybcWzDfYE5Yt4d/Lw186cKAmRxzp3x0lkT4/Uq9AVa7HxbwWYtwYGM2RTh6FwEwEbFVNTeFZV97inePOVvirqU7PSMVdMRdz0lilyxc7cifjSeTaYDxcAWDnOFPPn1LIJrKL8nf3O6lL5V29oaEugxz0xVtI2mz1lMSaNzQZAvkTeNwB93Cj7cB1d6V1pGGsmf3lf5MVatJPlwijO2BNBwIboelEiS/zypxAkTMalNrVRmfa/TF/xM40I9/DFR1HGKlbmHILdtWvR08l5lLoNebrVZ0pU3IoJXkgRQGgXsp3uCKSdna4TfzKOtdix0kNhq7ULEF2hydDhg0IDqFhYy8Ie342bAXKN0QwapfJiJwLCk008/3/MIzGpWOuP3wNQW1WV1eY8/Jbtsk47ZWq0h0YHV2jocbWF9w0D3uiDPoDBu4wlybg6YP5b8qhEXyTmoh3v+K2Jh9hy8Hw6vQMWBdoNXAS1HmOScTZ23e/zd2H/V93IX+ITt4bc6sKYUL96Ayhdt5ql8BUkEpjb94bG9mj3MZZu18RX4Vjm7WGcETZn/yI7r0Ast2H8Oss358chQwql3JexDuakhnD9HvfWiL1uGUQ18vleLN3zU15i61tu0pjH3Tvvz7KOZMXiMZzmArrJ1QqbxV2oaMXJ6L4wh2lREl7fu5ZjOPVY6tGeHd0pULh+Wm2fUqx+kZzf793o0yZNFDZ+vOJM5FFcMfTfWYzd8pLcNoljfQ5tC1JTmvmVJAd3rd5oenbOH2YKDIU77vqzcqICluf9VSHGEzXQCT/cTztkObY2DDlpwnmV403Y759Cr5l6hnU+gW3rl+k4/SVB4byNpI2qNgWyYJo2uuFH06gv5PPq2rfnFtiWBx5j0D1EmCIF4FsAGFv6PZOXXQvJX8nND3shUtdyhGEEyZkcxZ832woMyALF+acPX92stLruRgH/UsD6WLND/q75BDwYt+L3lxeg/eTIO9jCCg+Log9Nq9RvW9Ev1g1Pove1nfrXCKTqOGO7o/ycC1H6uIxb4Ezjl+C0YHj6yPDOLFL0YAQ=="
+   },
+   {
+    "type": "text",
+    "text": "I couldn't get Oslo's weather. The tool returned a small red image instead of we"
+   }
+  ],
+  "container": null,
+  "stop_reason": "max_tokens",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 468,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 100,
+   "output_tokens_details": {
+    "thinking_tokens": 73
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 0.83,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:37:27Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:37:28Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:37:27Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:37:27Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:37:28 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-0750ca1056b256e1c55d32c2246e9141-b4745da17bde41be-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

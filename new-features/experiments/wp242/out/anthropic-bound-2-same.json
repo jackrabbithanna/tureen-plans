@@ -1,0 +1,142 @@
+{
+ "service": "anthropic",
+ "name": "bound-2-same",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 300,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Think step by step about which of Oslo and Bergen is likelier to be colder in December and why, then call the tool for the colder one only."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "I'm weighing Oslo against Bergen for December: Oslo sits further inland and east at about 60°N, so it's likely the colder of the two. I'll call the tool for Oslo only.\n\nBergen is on the west coast, where the North Atlantic drift and prevailing westerlies keep winters milder, with December averages near 3°C against roughly -1°C for Oslo. Oslo sits further inland and east, sheltered from the sea and open to cold continental air from the east and northeast, so it's the colder city. I'll call the weather tool for Oslo only.\n\nI'm settling on the step-by-step comparison: both cities sit near 60°N, so latitude won't separate them, and the difference comes from Bergen's Atlantic coast versus Oslo's inland position. I'll lay out how each factor pushes December temperatures.\n\nI'm recalling rough December averages for both cities: Bergen around 3°C and Oslo a bit below zero, which puts the gap at roughly four degrees.\n\nI'm checking the Bergen and Oslo December figures, which I put at about 3°C and -1°C, and I'm deciding to keep them as rough values rather than false precision. I'll keep the answer short, as the system asks, and lay out the reasoning in a brief numbered list before making the one tool call.\n\nI'm laying out the last reasons: Oslo sits inland at the head of the Oslofjord, so it gets more continental air and cold high-pressure spells, with more frost and snow. Typical December means are about 3°C for Bergen and -1°C for Oslo, so Oslo is the likelier colder city. I'll check Oslo's weather now.\n\n",
+       "signature": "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"
+      },
+      {
+       "type": "text",
+       "text": "1. Both cities sit near 60°N, so latitude doesn't separate them.\n2. Bergen is on the west coast, where Atlantic currents and westerly winds keep winters mild.\n3. Oslo is inland at the head of the Oslofjord, so it gets more continental air and cold high-pressure spells.\n4. Typical December means are roughly 3°C for Bergen and -1°C for Oslo.\n\nOslo is the likelier colder one."
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_01MFiNdsYLMHcRHoJLoFK5TH",
+       "name": "get_weather",
+       "input": {
+        "city": "Oslo"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01MFiNdsYLMHcRHoJLoFK5TH",
+       "content": "4 degrees, snow"
+      }
+     ]
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   },
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized"
+   },
+   "system": "You are terse. Today is Sunday."
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011ChzE5SoBfiq17S5P7v3VE",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "text",
+    "text": "Oslo is 4°C with snow right now."
+   }
+  ],
+  "container": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 2249,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 17,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 0.62,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "1999000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T18:49:42Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T18:49:42Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T18:49:41Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2399000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T18:49:42Z",
+  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 18:49:42 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "traceresponse": "00-494962f703c4306ab5150ea2f48e9153-fb6e0d7f3551bdee-01",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}
