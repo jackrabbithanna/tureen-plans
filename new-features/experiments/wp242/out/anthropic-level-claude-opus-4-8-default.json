@@ -67,7 +67,6 @@
   "anthropic-ratelimit-tokens-limit": "2400000",
   "anthropic-ratelimit-tokens-remaining": "2400000",
   "anthropic-ratelimit-tokens-reset": "2026-12-13T18:35:11Z",
-  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
   "cf-cache-status": "DYNAMIC",
   "content-encoding": "br",
   "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
@@ -75,7 +74,6 @@
   "date": "Sun, 13 Dec 2026 18:35:11 GMT",
   "server": "cloudflare",
   "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
-  "traceresponse": "00-59ca8a32668c89e8c5687aa07f702acb-899ecbbfd8941aed-01",
   "vary": "Accept-Encoding",
   "x-robots-tag": "none"
  }

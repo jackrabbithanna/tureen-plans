@@ -1,0 +1,90 @@
+{
+ "service": "google",
+ "name": "pdf-gemma-4-26b-a4b-it",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemma-4-26b-a4b-it",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "document",
+       "data": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUiA1IDAgUl0gL0NvdW50IDIgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNyAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA2MSA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDcyIDcyMCBUZCAoVGhlIGhlcm9uIG9uIHBhZ2Ugb25lIGlzIGdyZXkuKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNiAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNyAwIFIgPj4gPj4gPj4KZW5kb2JqCjYgMCBvYmoKPDwgL0xlbmd0aCA2OSA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDcyIDcyMCBUZCAoVGhlIGtldHRsZSBvbiBwYWdlIHR3byBob2xkcyAzIGxpdHJlcy4pIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNyAwIG9iago8PCAvVHlwZSAvRm9udCAvU3VidHlwZSAvVHlwZTEgL0Jhc2VGb250IC9IZWx2ZXRpY2EgPj4KZW5kb2JqCnhyZWYKMCA4CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMjEgMDAwMDAgbiAKMDAwMDAwMDI0NyAwMDAwMCBuIAowMDAwMDAwMzU4IDAwMDAwIG4gCjAwMDAwMDA0ODQgMDAwMDAgbiAKMDAwMDAwMDYwMyAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDggL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjY3MwolJUVPRgo=",
+       "mime_type": "application/pdf"
+      },
+      {
+       "type": "text",
+       "text": "What colour is the heron, and how much does the kettle hold? One line."
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 2328,
+   "total_input_tokens": 2222,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 18
+    },
+    {
+     "modality": "image",
+     "tokens": 2204
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 12,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 94,
+   "initial_input_tokens": 2222
+  },
+  "created": "2026-12-18T02:40:57Z",
+  "updated": "2026-12-18T02:40:57Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EiYKJGUyNDgzMGE3LTVjZDYtNDJmZS05OThiLWVlNTM5ZTcyYjljMw==",
+    "summary": [
+     {
+      "text": "The user wants to know two things based on the provided document:\n1. The color of the heron.\n2. How much the kettle holds.\n\nLooking at the document:\n- Page 1 says: \"The heron on page one is grey.\"\n- Page 2 says: \"The kettle on page two holds 3 litres.\"\n\nFinal answer should be one line.\n\"The heron is grey, and the kettle holds 3 litres.\"",
+      "type": "text"
+     }
+    ],
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "The heron is grey, and the kettle holds 3 litres.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemma-4-26b-a4b-it"
+ },
+ "status": 200,
+ "seconds": 8.37,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 02:40:57 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

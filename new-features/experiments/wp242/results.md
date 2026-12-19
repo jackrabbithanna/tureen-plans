@@ -155,6 +155,24 @@ The last matches the pattern Tureen's `too_long` already has. A rate limit was n
 - **A response format's schema** (`output_config.format`): `minimum`, `maximum` and `maxItems` are refused ("For 'integer' type, property 'minimum' is not supported"), and an object without `additionalProperties: false` at any depth. Taken: `minLength`, `maxLength`, `pattern`, `enum`, `const`, `minItems`, `anyOf`, a list of types, `default`, `description`, `format`, a property not required, an array at the top.
 - 87 more requests, about one cent.
 
+### Added for WP-244's builder's questions (`a7.py`)
+
+- **`max_tokens` at the model's own most** (128,000 on Haiku 5.5), streamed: taken.
+- **A thinking block whose signature was changed** (one character, emptied, or not a signature) is refused with HTTP 400, "messages.1.content.0: Invalid `signature` in `thinking` block", **with `drop_block` as without it.** `drop_block` covers a history that changed before a block, not a block that is not the host's own. With the signature gone: "messages.1.content.0.thinking.signature: Field required". So a request refused for what it carried has to be sent again without it.
+- **The block's text changed** (the summary) with its signature kept: taken, nothing dropped. The summary is not what is signed.
+- **Haiku 4.5** (`enabled`, a budget of 1,024): its block is taken back, with the binding and without, and also with the system prompt changed, with nothing dropped: no binding to the history on that model.
+- **Blocks kept in the history beside `thinking: disabled`** (Haiku 5.5, Haiku 4.5): taken.
+- 20 requests, under one cent (Haiku 4.5 is ten times Haiku 5.5's price).
+
+### Added for WP-244's review: a history made on another host (`a8.py`)
+
+- **A call's id must match `^[a-zA-Z0-9_-]+$`.** `call_abc123`, a UUID, one character and 200 characters are taken; `functions.get_weather:0`, an id with a space, with `/`, `+` or `=`, or with an accented letter is refused ("messages.1.content.0.tool_use.id: String should match pattern …").
+- **Ids must be unique within one reply** ("`tool_use` ids must be unique"); the same id in two turns is taken.
+- **A text block must hold more than spaces.** Empty: "text content blocks must be non-empty". Spaces alone, as an assistant's or a user's only content: "text content blocks must contain non-whitespace text". (Spaces alone beside a call were taken.) A user message of the empty string: "user messages must have non-empty content". A result of the empty string is taken.
+- **A call's name the tools do not list, a name with a dot and a slash, and calls in the history with no tools sent:** all taken.
+- **The conversation must end with a user message:** "This model does not support assistant message prefill." A history that ends with results is taken.
+- 22 requests, a tenth of a cent.
+
 ## Google
 
 ### The model list
@@ -252,6 +270,26 @@ A level a model does not take is a 400 that names it. With no level sent, the Fl
 
 **What follows.** Nothing Tureen does to the history before a thought costs it. What must hold is that a call of the open turn goes with the thought that came with it, so on this host a thought is kept or dropped with its reply, never alone. The one case left is a call Tureen has no thought for in the open turn: a run carried on by another model or host before its turn ended, or a part lost. For that the fixed word is taken today; writing the call and its result as text always holds.
 
+### Added for WP-246's builder's questions (`g6.py`, 2026-12-13)
+
+- **A text of nothing is refused** in a user's input and in a model's output ("Missing text in content of type text."); spaces alone, and a `content` that is an empty list, are taken. An empty `input` list is refused. A history may begin or end with a model's output.
+- **A thought sent back with a summary whose text is empty is refused the same way.** A stream's thought often has no summary at all (only `thought_signature`); sent back with `summary` left out, as an empty list, or with other words, it is taken: the summary is not what is signed.
+- **A call's id may be anything:** Anthropic's and OpenAI's shapes, dots and a colon, a space, an accented letter, 200 characters, the empty string, and the same id in two turns are all taken. **The same id twice in one reply is refused** ("Request contains an invalid argument.").
+- A result of the empty string, a result with no call before it, a call's name the tools do not list, a name with a dot and a slash, and empty arguments: all taken.
+- **A tool with no `parameters`** is taken, as is one with an empty object.
+- **`thinking_summaries: "auto"`** is taken by every model tried (`gemma-4-31b-it`, `gemini-3.1-flash-lite`), and **every chat model in the list has `thinking: true`**; the entries with no `thinking` field are speech, music, transcription and agent models. So nothing has to be looked up before a chat.
+- `gemini-3.1-pro-preview-customtools` takes `low` and `high` and refuses `minimal` and `xhigh`, as `gemini-3.1-pro-preview` does. No `gemini-3.8-flash-lite` chat model is listed.
+- 49 requests, about a cent.
+
+### Added for WP-246's review: orders in the open turn (`g7.py`, `gemini-3.5-flash`)
+
+- **Each reply of the open turn that calls needs its own thought:** a second reply's call with no thought is refused though the first reply's had one.
+- The fixed word before the first reply's call and the real thought before the second's, the other way round, and the word before both: all taken.
+- **With text before the call:** text, word, call; word, text, call; a real thought, text, call; text, a real thought, call: all taken. Text and then the call with no thought: refused.
+- Two calls after one fixed word, their results in either order: taken. The word with thinking at `minimal`: taken.
+- **A thought whose signature is empty does not count:** refused as a missing signature.
+- 16 requests, under a cent.
+
 ### Tureen's tool definitions
 
 All 15 are taken whole as `tools: [{type: "function", name, description, parameters}]` (3,933 input tokens), and the model called `ls` rightly. No schema word was refused by the Interactions API.
@@ -304,6 +342,26 @@ All 15 are taken whole as `tools: [{type: "function", name, description, paramet
 
 **By model:** `8K` is refused by `gemini-3-pro-image`, `gemini-3.1-flash-image` and `gemini-nano-banana-2.1` with the same list of sizes, and `gemini-2.5-flash-image` took it and made an image (one made that was not meant: $0.039). The first check of a size gives one list for every model, so the list in an error is not the model's own. The table by hand comes from the documentation and is corrected by what a model refuses.
 
+### Added for WP-248's brief: each image model's sizes, from refused requests alone (`g8.py`, 2026-12-13)
+
+Every request asked for a transparent background, which each of these models refuses before it makes anything ("Transparent image generation is not supported by this model."). **The size is checked first,** so a size the model does not take is refused as "Image size 512 is not supported for this model" and one it takes falls through to the background's refusal. No image was made; nothing was charged. `gemini-nano-banana-3`, which has a background by the documentation, was not asked.
+
+| Model | `512` | `1K` | `2K` | `4K` | `8K` |
+| --- | --- | --- | --- | --- | --- |
+| `gemini-3.1-flash-lite-image` | no | **yes** | **no** | **no** | no |
+| `gemini-3.1-flash-image`, `-preview` | yes | yes | yes | yes | no |
+| `gemini-nano-banana-2.1` | no | yes | yes | yes | no |
+| `gemini-3-pro-image`, `-preview` | no | yes | yes | yes | no |
+| `nano-banana-pro-preview` | rate-limited before it was asked: it is counted as `gemini-3-pro-image` by the limit's own words, and its description is that model's |
+| `gemini-2.5-flash-image` | not asked: it took `8K` in the first round and made an image of its one size |
+| `gemini-nano-banana-3` | not asked; by the documentation `512` to `8K` and a background |
+
+- **So the list in a size's error is not a model's own, in either wording:** `gemini-3.1-flash-lite-image` takes `1K` alone.
+- **The aspect ratios** `21:9`, `1:8` and `4:5` passed the model's check on all seven.
+- **How many reference images a model takes could not be learnt this way:** 15 and 17 images fall through to the background's refusal, so the count is checked later or not at all. Fourteen is the documentation's number.
+- **A rate limit, met by accident** (20 requests a minute on `gemini-3-pro-image`, Tier 1): HTTP 429, `{"error": {"message": "Rate limit exceeded for model … Please retry in 27s …", "code": "too_many_requests"}}`, with a `retry-after: 27` header. So Google does send `retry-after` on a 429.
+- 77 requests, all refused, nothing charged.
+
 ### One decision
 
 `POST /v1beta/decisions` with `gemini-decision-1`, an input of text and one image, and the three kinds of question in one request:
@@ -334,6 +392,106 @@ This key is on a paid tier: it reaches models the price list marks "Not availabl
 - **Free:** `gemini-4-hydrogen`, `gemini-3.8-flash`, `gemini-3.6-flash`, `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite`, `gemini-3-flash-preview`, both embedding models, the Gemma models.
 - **Paid only:** `gemini-4-carbon`, `gemini-4-neon`, `gemini-3.1-pro-preview`, every image model.
 - **The rates** by model are shown in AI Studio for the account and are not in a reply's headers. What the free tier sends may be used to improve Google's products, by the price list.
+
+## OpenAI: reasoning carried (for WP-250, `o1.py`, 2026-12-13)
+
+On `gpt-5.4-nano`, the cheapest listed model that reasons (`gpt-5-nano` and `gpt-4.1-nano` are no longer listed), over the Responses API with `store: false`, streamed. 36 requests, under a cent.
+
+- **Asked for** by `include: ["reasoning.encrypted_content"]`; taken with nothing stored, on a model that reasons, on one that does not (`gpt-4.1-mini`), and with effort `none`. Where the model did not reason there is no item.
+- **It comes** as an output item, `response.output_item.done` with `item: {type: "reasoning", id: "rs_…", summary: […], content: […], encrypted_content: "…"}` (about 2,700 characters for 25 reasoning tokens), **before** the `function_call` or the `message` it led to. One item for a reply; a reply that did not reason has none. Not streamed, the same item is in `output`.
+- **Sent back** as an input item at its place, before its call or its text. Taken: the item whole as it came; without its `id`; **as `{type: "reasoning", encrypted_content, summary: []}` alone**; before a call in Tureen's own shape (no `id`, no `status`); before a text in Tureen's shape (`{role: "assistant", content}` as a string or as `output_text` parts); with a different effort on the next request; with `include` left off the next request.
+- **`summary` is required** (an empty list will do): without it, 400 `missing_required_parameter`, `input[1].summary`.
+- **Order is free:** the item alone with no call or text after it, after its call, twice, first of all and last of all were each taken.
+- **Tampered or empty `encrypted_content`:** HTTP 400, `{"code": "invalid_encrypted_content", "type": "invalid_request_error", "message": "The encrypted content for item rs_… could not be verified. Reason: Encrypted content could not be decrypted or parsed."}`.
+- **Another model** (`gpt-5.4-mini`) and **a model that does not reason** (`gpt-4.1-mini`) take the item and do not count it: the input was 121 tokens with it as without, against 146 on the model that made it. Tureen's filter sends it to neither.
+- **An item with its `id` and no `encrypted_content`** is taken and not counted (121): with nothing stored there is nothing for the id to find.
+- **A call with no reasoning before it** (what Tureen sends today) is taken, as before.
+- **The usage:** `output_tokens_details.reasoning_tokens`, within `output_tokens`; the carried item is in `input_tokens` on the model that made it (25 tokens here).
+- **Three turns** with every item carried, and a further turn by the user after them, all taken.
+- A reply's `message` item has a `phase` field now; nothing here reads it.
+
+## OpenRouter and Vercel: cache markers (for WP-251, `c1.py`, 2026-12-17)
+
+On `anthropic/claude-haiku-5.5` through each gateway's chat completions API, with a system prompt of about 2,650 tokens and two tools. 86 requests, about two cents on each gateway.
+
+| How it is marked | OpenRouter | Vercel |
+| --- | --- | --- |
+| `cache_control: {type: "ephemeral"}` on a text part of a message's content | wrote 2,655, then read 2,655 | wrote 2,655, then read 2,655 |
+| the same field on the message itself | wrote, then read | wrote, then read |
+| the field at the top of the request | wrote 2,732, then read | **nothing: ignored** |
+| `providerOptions: {gateway: {caching: "auto"}}` | **nothing: ignored** | wrote 2,733, then read |
+| a part of the last user message | wrote, then read | wrote, then read |
+| streamed | the same | the same |
+
+- **So the one form both take is the marker on a content part.**
+- **The usage:** read from a cache is `usage.prompt_tokens_details.cached_tokens` on both. **Written** is `usage.prompt_tokens_details.cache_write_tokens` on OpenRouter and **`usage.cache_creation_input_tokens`, at the top of the usage, on Vercel.** `prompt_tokens` holds both on both. Each gives `usage.cost`, which counts them (a write at 1.25 times the input price, a read at a tenth).
+- **A run of four requests in Tureen's own shapes** (the system prompt's part marked, and a part of the last message, which from the second request is a `tool` message whose content is a list of one marked text part): each request read all that came before and wrote the 50 to 62 new tokens. **Charged, by each gateway's own `cost`: $0.00029 with the markers against $0.00124 without on OpenRouter, $0.00028 against $0.00132 on Vercel** (the first request of the marked run read a cache an earlier attempt had written; a cold first request costs $0.00038, which makes a cold run about $0.0006, half of the unmarked).
+- **One request alone pays more:** $0.000368 with a marker against $0.000304 without, 21% more, for a cache nothing reads. Put to the user on 2026-12-17: **always on, no switch.**
+- **A marker sent to a model that is not Anthropic's is let pass by both gateways,** on a system part, at the top, and on a `tool` message's part: `openai/gpt-5.4-nano` (which cached 1,792 by itself on the second request), `google/gemini-3.1-flash-lite`, Mistral's nano and, on OpenRouter, an NVIDIA model. None wrote anything; none refused.
+- **Prices in the two lists:** OpenRouter's model entry has `pricing.input_cache_read`, `input_cache_write` and `input_cache_write_1h`; Vercel's has `input_cache_read` and `input_cache_write`.
+- **From the documentation, not measured:** four markers at most; five minutes; the least that caches is 512 tokens on Haiku 5.5, Sonnet 5.5, Opus 5.5 and 5, 1,024 on Sonnet 5 and Opus 4.8, 2,048 on Opus 4.7, 4,096 on Opus 4.6 and Haiku 4.5; OpenRouter keeps a conversation on one upstream company once it has cached.
+
+### Added the same day: Gemini through each gateway, and Anthropic's own API (`c1.py big`, `c2.py`)
+
+- **A Gemini model through OpenRouter takes the marker:** with a prompt of 7,035 tokens, `google/gemini-3.1-flash-lite` and `google/gemini-3.5-flash-lite` wrote 7,033 on the first marked request and read 7,033 on the next two; the first marked request cost less than the first plain one ($0.00077 against $0.00176), and the later ones the same or less ($0.00018 against $0.00039 on 3.1). Plain, each cached by itself from the second request. **Through Vercel a Gemini model ignores the marker** and caches by itself. (The 2,347-token prompt of the first round was under what Gemini caches.)
+- ~~So the markers are sent, by the model's name: on OpenRouter to `anthropic/…` and `google/gemini…`; on Vercel to `anthropic/…`.~~ **Corrected the same day at the review (below): `anthropic/…` alone on both.** Alibaba's Qwen is documented on OpenRouter and was not measured: not sent.
+- **Anthropic's own API, Haiku 5.5, thinking on and bound with `drop_block`, a loop of three requests with tools:** a marker on the system prompt's block and one on the last block of the last message, which moves with each request, **dropped no thinking block** (`input_transformations: []` each time) and read all that came before: written 2,682 then 161 then 90, read 0 then 2,682 then 2,843. The field at the top of the request did the same (2,681/195/64 written, 0/2,681/2,876 read). Without either: nothing written or read.
+- **Left open 37, measured: a turn's knowledge passages, on its message in its own run only.** A chat of three turns, each with about 1,800 tokens of passages, no tools. Where the passages stay on their messages, turn 2 read 4,417 and turn 3 read 6,241 (all that came before). **Where they are gone after their own run, as Tureen sends it, turns 2 and 3 each read 2,526, the system prompt alone, and wrote the rest (1,924 and 1,956): nothing of the history is ever read from the cache,** and each turn pays a quarter more on its history and passages than with no marker at the end of the history. The same must hold for a note joined to a message and for a cancelled round's words in another language: a change at a message ends what is read at that message.
+
+### Added for WP-251's review: two markers on a Gemini model through OpenRouter (`c1.py loop … parts-long`)
+
+The reviewer saw that the Gemini measurement above had one marker, on the system prompt, where the build sent two. A loop of four requests with tools on `google/gemini-3.1-flash-lite`, a system prompt of about 7,100 tokens:
+
+| What is marked | Each request | The four together |
+| --- | --- | --- |
+| the system prompt and the end of the history (as built) | **wrote the whole prompt again every time** (`cache_write_tokens` 7,102, 7,124, 7,148, 7,173, `cached_tokens` the same, and `prompt_tokens` twice the prompt, 14,203 to 14,345): about $0.0026 each | **$0.0103** |
+| the system prompt alone | wrote 7,076 once, then read 7,076: $0.00079, then $0.00021 to $0.00022 | $0.0014 |
+| nothing | cached by itself on the second and fourth (6,069 and 6,039), nothing on the first and third: $0.0018, $0.00044, $0.0018, $0.00047 | $0.0045 |
+
+- **So a marker that moves makes a Gemini model write a new cache of everything at each request, at more than the plain price.** The system prompt's marker alone is the cheapest here, but what it does to a long history (whether the host still caches by itself what comes after an explicit cache) is not known.
+- **Decided by the lead, 2026-12-17: no marker to a Gemini model on OpenRouter.** It caches by itself, as it does through Vercel and on Google's own API, and as the plan says of Gemini. OpenRouter marks `anthropic/…` alone.
+- **A usage whose parts overlap:** a marked Gemini request gave `cached_tokens` and `cache_write_tokens` both the whole prompt. The written count is kept only where it fits beside the cached one within the prompt.
+
+## A PDF: which models read one, and the limits (for WP-253, `g9.py`, 2026-12-17)
+
+- **Every chat model a Gemini host lists and still serves read the PDF of two pages** over the Interactions API (`{type: "document", data, mime_type: "application/pdf"}` before the text) and answered rightly: 18 of the 22 names; `gemini-2.5-pro`, `-flash`, `-flash-lite` and `gemini-4-argon` are 404 "no longer available to new users". **Counted as image tokens: 1,040 for the two pages (520 a page) on every Gemini model, 2,204 (1,102 a page) on the two Gemma models.**
+- **Anthropic** (measured in WP-242): a `document` block, 3,185 input tokens for the same two pages, about 1,580 a page. Its list says which models read one: `capabilities.pdf_input.supported`.
+- **From the documentation, not measured.** Anthropic: `{"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": …}}`, "Place PDFs before text"; a request of 128 MB at most; **600 pages a request, 100 where the request's context window is under 1M tokens;** no password or encryption; a page is 1,500 to 3,000 text tokens and an image of at most 1,568. Google: **1,000 pages;** 50 MB a file by the page's summary (not confirmed word for word); 258 tokens a page on Gemini 2.5, about 560 at the default resolution after it.
+
+## The search tool: which Gemini models take it (for WP-254, `g10.py`, `g11.py`, 2026-12-17)
+
+- **Every chat model a Gemini host lists and still serves takes `tools: [{type: "google_search"}]`:** all 18, the Gemma ones too, asked for one word with the tool offered. None searched (`grounding_tool_count` absent), so nothing was charged for a search.
+- **The search tool beside a function tool in one request is taken:** six models (3.1 and 3.5 Flash-Lite, 3.8 Flash, 4 Carbon, Gemma 4 31B, 3.1 Pro preview) each called the function with the search offered beside it.
+- Anthropic's list says which models search: `capabilities.server_tools.web_search.supported`.
+
+### Added the same day: one search, and what the next turn takes back of it (`s1.py`, `s2.py`)
+
+**Anthropic, Haiku 5.5, the older tool `{"type": "web_search_20250305", "name": "web_search", "max_uses": 2}`** (kept: `out/anthropic-search-web_search_20250305-*.json`, `out/anthropic-search-back-*.json`):
+
+- **It is taken, and is the simpler of the two:** one search gave `thinking`, `server_tool_use` (`id` `srvtoolu_…`, `name`, `input.query`, `caller`), `web_search_tool_result` (`tool_use_id`, `content`: a list of `web_search_result` with `title`, `url`, `encrypted_content`, `page_age`), `thinking`, then three `text` blocks, the middle one with `citations: [{type: "web_search_result_location", url, title, cited_text, encrypted_index}]`. **No code-execution block and no container** (`container: null`), where `web_search_20260318` brought both. **14,713 input tokens** for the one search, against 26,742. `usage.server_tool_use.web_search_requests: 1`.
+- **The next turn, the reply sent back:**
+
+  | The assistant's content | With thinking bound (`drop_block`) |
+  | --- | --- |
+  | whole | 200, nothing dropped; 12,208 input tokens |
+  | the thinking and the two search blocks in order, then **one text block of the three joined, no citations** | 200, nothing dropped; 12,189 |
+  | the thinking kept, **the two search blocks left out** | 200; the second thinking block dropped (`prefix_binding_mismatch`); 3,093 |
+  | a result without its `encrypted_content` | **400,** "encrypted_content: Field required" |
+  | whole, **the search tool no longer among the tools** | 200; both thinking blocks dropped (without `drop_block` it is the 400 of a changed tool list); the search blocks are taken with no search tool offered; 9,263 |
+  | the texts alone, no thinking | 200; 3,026 with the tool, 496 without: **the tool's own instructions are about 2,500 tokens of every request that offers it** |
+
+- So: **the two blocks go back whole and in their order among the thinking blocks; the text may be one block and needs no citations; what a search read costs about 9,000 tokens of every later request that holds it.**
+
+**Google, `gemini-3.5-flash-lite`, `tools: [{type: "google_search"}]`** (kept: `out/google-search-plain-*.json`):
+
+- One search, not streamed: steps `google_search_call` (`id`, `signature`, `arguments.queries`, `search_type`), `google_search_result` (`call_id`, a `signature` of 13,592 characters, `result: [{search_suggestions: <HTML>}]`), `thought`, `model_output` whose text part has `annotations: [{type: "url_citation", start_index, end_index, url, title}]`. 21 input tokens; `usage.grounding_tool_count: [{type: "google_search", count: 1}]`.
+- **The next turn takes anything:** the steps whole; the two search steps left out with the thought kept; the outputs alone; with and without the tool offered: 200 each time, 75 input tokens each time. With the thought left out too and the tool offered it searched again though asked not to. **So nothing of a search has to go back to a Gemini host.**
+
+### Added for WP-254's review (`s3.py`, 2026-12-17)
+
+- **A changed `max_uses` is a changed tool list:** the kept reply sent back whole with `max_uses` 2 (as it was made) dropped nothing; with 1 or with 5, both thinking blocks were dropped (`prefix_binding_mismatch`). The first build sent what was left of Maximum tool calls, a different number at almost every request. **So `max_uses` is one number for a whole run.**
+- **The search beside structured output is taken on both hosts:** Anthropic (`output_config.format`) searched once and answered in the schema; Google (`response_format`) the same.
+- **A Gemini reply that searched and then called a function, sent back in its open turn:** with the search steps and with them left out (the thought and the call kept), 200 and an answer both times.
 
 ## What each host was charged
 

@@ -1,0 +1,62 @@
+{
+ "service": "openai",
+ "name": "include-minimal-gpt-5.4-nano",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-5.4-nano",
+   "input": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Say OK."
+      }
+     ]
+    }
+   ],
+   "store": false,
+   "stream": true,
+   "max_output_tokens": 2000,
+   "reasoning": {
+    "summary": "auto",
+    "effort": "minimal"
+   },
+   "include": [
+    "reasoning.encrypted_content"
+   ]
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'code': 'unsupported_value', 'message': \"Unsupported value: 'minimal' is not supported with the 'gpt-5.4-nano' model. Supported values are: 'none', 'low', 'medium', 'high', and 'xhigh'.\", 'param': 'reasoning.effort', 'type': 'invalid_request_error'}",
+  "status": 400,
+  "kind": "status",
+  "code": "unsupported_value",
+  "body": {
+   "error": {
+    "code": "unsupported_value",
+    "message": "Unsupported value: 'minimal' is not supported with the 'gpt-5.4-nano' model. Supported values are: 'none', 'low', 'medium', 'high', and 'xhigh'.",
+    "param": "reasoning.effort",
+    "type": "invalid_request_error"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.28,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-length": "285",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 01:08:40 GMT",
+  "openai-processing-ms": "15",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

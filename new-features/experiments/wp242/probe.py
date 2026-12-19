@@ -22,9 +22,12 @@ SERVICES = {
     'anthropic': ('https://api.anthropic.com', 'anthropic.key', 'x-api-key',
                   {'anthropic-version': '2026-10-21'}),
     'google': ('https://generativelanguage.googleapis.com', 'google.key', 'x-goog-api-key', {}),
+    'openai': ('https://api.openai.com', 'openai.key', 'Authorization', {}),  # WP-250: sent as a bearer token
+    'openrouter': ('https://openrouter.ai', 'openrouter.key', 'Authorization', {}),  # WP-251
+    'vercel': ('https://ai-gateway.vercel.sh', 'vercel.key', 'Authorization', {}),  # WP-251
 }
 # Headers and fields of a reply that name the account or the one request.
-SCRUB_HEADERS = re.compile(r'(request-id|organization|cf-ray|set-cookie|x-cloud-trace|traceparent|server-timing|'
+SCRUB_HEADERS = re.compile(r'(request-id|organization|openai-project|x-vercel|x-generation|x-clerk|workspace|traceresponse|cf-ray|set-cookie|x-cloud-trace|traceparent|server-timing|'
                            r'x-goog-.*id|x-request)', re.I)
 SCRUB = re.compile(r'"(request_id|organization_id|organization|account_id|workspace_id)"\s*:\s*"[^"]*"')
 
@@ -53,7 +56,7 @@ def call(service, name, method, path, body=None, stream=False, headers=None, tim
         with open(os.path.expanduser('~/.config/tureen/' + key_file)) as handle:
             key = handle.read().strip()
         request = message.get_request_headers()
-        request.replace(key_header, key)
+        request.replace(key_header, 'Bearer ' + key if key_header == 'Authorization' else key)
         for field, value in {**fixed, **(headers or {})}.items():
             request.replace(field, value)
         kept['message'] = message

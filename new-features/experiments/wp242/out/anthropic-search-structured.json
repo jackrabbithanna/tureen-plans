@@ -1,0 +1,200 @@
+{
+ "service": "anthropic",
+ "name": "search-structured",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 1200,
+   "tools": [
+    {
+     "type": "web_search_20250305",
+     "name": "web_search",
+     "max_uses": 1
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Search the web once for the tallest mountain in Norway and give it with its height."
+    }
+   ],
+   "output_config": {
+    "format": {
+     "type": "json_schema",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "mountain": {
+        "type": "string"
+       },
+       "metres": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "mountain",
+       "metres"
+      ],
+      "additionalProperties": false
+     }
+    }
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011Ci8bYSoAP2EkifmevnhS9",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "CAQSqwYKEAgkGAI4AUIIdGhpbmtpbmcSDB1pQhGd/9Dv8/Z6TBoMbq2dawtw4WUaKAtoIjBMR4jPzic+tdt/zIlQbxy1Mp/LmbXECt9twM5/hU15rMA4VsEqFBXvMwBvAOx/Q20qyAUssex4cWLXe5PI92wh9AAdier9JKXsLcg2wljjm3TK1XBbSOcN0sUQvIPa1bo7pcOg8hma+VKkgue2BXPPxAM7PxYBZsSuaBx11Yt/MN/5PvQUwFOUspXA6GhB9Wg9pFgEPiYAgiL5DO+6oYz5hT7/ly2U5uCI2nntC9D81URsnHXFFNBvkkk3mw81NQirFy6p71bofkze4oHOWC2DrVBMRmYz4I4MVGu1107JXWgRNEiiq3CXZMSVntOCj9AYkYDRfU/d7Tur8bt/Ck8urGNE3/hX+1aj1m8LDk5jxBwTWc+g5yzMe6mngqbxA5JwWPtxX6nAzONVwy0QhNnh01L4MPw2zjEYziK2qSBCq1Yb9r3/QUM+kH3k7Q2uRHQymifelr2IGj+JBBgjSeoc+CW6YbrojYMg+3xLR40fR0CLx13/mv2+M6NRv9r1Ka3RCrFBGKXHRJbO8B6kSZxluA3chwsw618I+Xt47vaFWTf0/orwIIsBK9I2gmcEiv2021tZWr8b9ZG0mMwVzoaJLJN4h5NfsjN4hp4slbZJ149TGMiakymNHrZ0FxnxSP4aq+8gE8WJ+zxlu5WHDYcZsSgFoRvDpLbGOKs99LUfKQBXmfMq2WZFmQDjug2yKGpQUqgVDegFym/d3IBXu5Cq2HuNHp99/3y3GYcAz+bm0Rdm6SF3jjFJJic263OC6kvqrErvTOZmVTPr0kD4IgDPHzy2OT5XrjVjlkML+ogqY4Vo4qezg4xNxY2IXtViMawMNc8kpZI/gCoKyrt59GNxtrQQjSVExj62jRcFvdnN0+ZyIDcOxmHFoCRdgL77GxSTyr4C+rb2MtXnSLa4J3nTBxQTv6YX3QR33DmNLY0ImoQSgWGGe8FCCmHDyC3HBP+I/hiCRo3D7T2dwR5fhHyJwl/kEh1am0LiWdm55m9R1OtyryskdKwZfOg6GAE="
+   },
+   {
+    "type": "server_tool_use",
+    "id": "srvtoolu_01XWMR28GhDCXP8NCtU3rPca",
+    "name": "web_search",
+    "input": {
+     "query": "tallest mountain in Norway height"
+    },
+    "caller": {
+     "type": "direct"
+    }
+   },
+   {
+    "type": "web_search_tool_result",
+    "tool_use_id": "srvtoolu_01XWMR28GhDCXP8NCtU3rPca",
+    "content": [
+     {
+      "type": "web_search_result",
+      "title": "Highest Mountains in Norway - Swedish Nomad",
+      "url": "https://www.swedishnomad.com/highest-mountains-in-norway/",
+      "encrypted_content": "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",
+      "page_age": "2592 days ago"
+     },
+     {
+      "type": "web_search_result",
+      "title": "Mountains in Norway",
+      "url": "https://www.visitnorway.com/things-to-do/nature-attractions/mountains/",
+      "encrypted_content": "Ev4ICioIFhgCIiRjMmQ0NDQ3ZC1jZjI4LTRhYTMtODE2NC01ODllMjAxMWUwNzgSDPgPdwHrlxtB/wxR+BoM+9VVTabPI+2lgi09IjDsb2/hCPD2SprBdb9BbdyiAopCq66wtBaUa9chiVelarwiyK0XayrlXYirss8pya0qgQhAYXKZZ1j5rJiW33PmWk8ibjS48SyIQA6SGvSHrU/TktAqc3RF9uaRhKu3wO/9hntB9gV80ACRqYhdEzmwAvrd0YexJE8BVrFRcOV6dHV6uDGsmR8ei4JT+kZldvySI1fASIdBmvrK5qrZ+trKo2lHGwUVDPYdBLGH7slQuC2bwMls0MT41FYD/3R57E4ZhU9mcJe8crlppIjhG59On5gmEbOsDaFdjAjGNOZQGj8eNujlaaI1PRvMai+n0UDmPPXPtfykT3JwLUy1aLz9bjjB/c5+JlPyxZI/9YcwE3ntKeckezP4MUQWkCtV5nWcWFKqNgEhEYTqX5kkGkFHgkYkBgRYkLZBu6z6z7qhy+nIBTHoO56U43lpehRc4sUdgglk5siRBbNCsiIBozaSEAjK1jjs7p2zy/rV8j/YeDuyym8MSf7fLuNGrYzRYVaugpVWX2qLSLxrQ5BdCRornu/1aVN8MHl1jaP0CN/HrOV73ZxETNQs1J5mhpnqGbxDJSlu67/QZh9vt5973OInYK+th4vpKV9nfkcDYJqWH0u27I90vA0RcwqiwUvneIm03I2vchmz4551W48fBi72bm8N9BE8OD60xuFNdgDkFETZwpNXeivgXEEXQJjHlmZ+1Coybg2sUhoOzSJQ6+EQxFbeu0p0WQOudD4VFLvAiVFsejo9EszIF9dubdKlzxKFae8Au3OHPS5pXpN0NrHehR3q2wqZndDCTcXe9cvSRzd352Rqo/EyAOauXYIB9tTlU/qdYwb2XtGEuGIMhWqppHoWOUoa/eK++ivY5tXeZMt+tXtxuMNp8XMaG5mM8zC/B16EjFx7VS/PaRyMa0cvEyQlLN+yQ/BrrQO/fRsYk16bASnTWrDoxLfQIT/6yJATn2vl6roWT59+0YxAgjVhZenVOWymVOd5Bc76BdADnsdzJQkMLL58IBPBZe677z4Rh4X4JiKT/vt3G05FtOF7HpnsQ860ZRnq2jc1JfcuzIWwIW+bbu1pvvbs4XC0Lg9SfLcfyIryjDMImmsZjZEbx1Q/fs7xg24XBo1PkEBLF3M4XHP9ooK1bC55BolaKW3v9M8XekdhTYz8j7QwxApBvCwxcgTkuTtOd8IqwEZ17YjbMpFh9tHYpD1Bots9dMFlBJupP/wSSAHPiyNz5j86mP6ZUWEYj7oEdeB7k/EHdHGpeVPoEYkCVrlhvnEQEVhtxvwkQPDc5a8zsFAOw2xyF8oJDCNP7hqHOAQTAfxiffac+cJ9HMbS5TjJIJpoPUF5HrOGFapnYIxmXuCb4op52A0RQueE3OPCs39nlpkwfMHwqaZaPdP/QLGkGh7M8VPXFveQFfAw7poEepvuxB6P2NyEzxgD",
+      "page_age": "1583 days ago"
+     },
+     {
+      "type": "web_search_result",
+      "title": "The Highest Mountains In Norway",
+      "url": "https://www.worldatlas.com/articles/the-highest-mountains-in-norway.html",
+      "encrypted_content": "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",
+      "page_age": "3425 days ago"
+     },
+     {
+      "type": "web_search_result",
+      "title": "The Highest Mountains in Norway - Life in Norway",
+      "url": "https://www.lifeinnorway.net/highest-mountains/",
+      "encrypted_content": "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",
+      "page_age": "57 days ago"
+     },
+     {
+      "type": "web_search_result",
+      "title": "Sn%C3%B8hetta",
+      "url": "https://en.wikipedia.org/wiki/Sn%C3%B8hetta",
+      "encrypted_content": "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",
+      "page_age": null
+     },
+     {
+      "type": "web_search_result",
+      "title": "Trollsteineggje",
+      "url": "https://en.wikipedia.org/wiki/Trollsteineggje",
+      "encrypted_content": "Eq8NCioIFhgCIiRjMmQ0NDQ3ZC1jZjI4LTRhYTMtODE2NC01ODllMjAxMWUwNzgSDGAL015uUrS/vGBUiRoMWPloPqOOUmr5IejcIjB5eApuWBcJAxvnGnTJYF4sLBqIu/nWG/T3A0BOnmpcnLNeXTtRhDrsojZbBJylGSsqsgztKmNmeoZKFkgu3bED8IuPZlW23CS2ISikUcAjjS5bviJ8EQerqufHOSQaV1FfcmrgavYBq3/u6L/LXPMcDw9bdkrHKy3JfjMVtpsPPiX+SVKzsI0MNfokmvWy+dGElemEBjtGYkqShSy7kA7+Tzbm1rHtu49DaNUUPbJC85I7L5he6g82z88LUbUTcQX/U9PEcp4j5UHLh+gi3X/mDDNHIshWbFLYSlZq41fS2sX186a7w6ETqjPSd7FajD+RAz51ms+KltJ5NDOYkk/KX3977/5w1OMNHJS8mnz+eQPFgc1kxcbLnjqRylhk5CtXYisQ+tRj1c5d5M6icmP6+OfDYJDol8QPtG5BHcCJJ/IssC24tukThcPn8YC92IkHPWKbanXswzKBnOC0t98sN3ESVgcMgfAK6Wf5Eq+VXxuV+hcwX65BDbYIhhjTBbOKXV+CzVMo37lxih7XVPcypWu9N4T5MZ6/5s39xw/xQhDUR76hIO3DXfMDyIFMV6B/ny6GsODurz7OYpJWlb1TjE7Sxmjc2poDfJ2nq0GTW7TzwrVyD7KNK3O8oeQBlHOjCiLQNTyEsZZCzwkSzNtstwasIfnxVPopMdpjHshdSz+0uZB7fXdg66GcHqi3DvJTHoPUcrt9rLi3VGxzf7PFut7QIB+5HCfcmNHnwhTApNOA68J9dvPH+xWN9/AUZkv/RbBj4y0JpC3kNKlBudIqPYjAqQ0/UlAkgg0+tdAq4KlcfdL/LUDfcNLmtWicZpRUgAMaIP730EHTvQgU3azRXVhIAibdsMcrYRX+KJNFbLrF1eASEtbj3NO/WTCb8AiHdKT25gQEy5eYT701do3nOWRHn4UYilxuGxAOLmmjbUW/0yBkbSJVC3h4Iy3TEuzdL1kT/rmOE5rjosqcXW/QmstWKwj/ney9CSjV/NvWwmAoDjNUnGUtkebhM90ax39md/3UltJYMmClTy0SDLQ1PD2BXDZTf7L98cwHTmHOrsQ3VZ7m7mr9oCcwiyD4hBBt/F1u2FcF0jfVjIPU6zlT3C8r4BlJV64lFPHuR6nw8ZfrD60y+dNfYT68uXNiqeyfMWs4u1MvcMaWPuLCkhH0Nedjr4FSGBJ8Rbb2Y1c9CLCARemQBZ5MxHmwUFvaFm9q2Kdc/Jp9P9SR/+8WFvrNa9a6LxT3Mt5K3FezMtGOzCnuXSVr3DWb5xFl9AaLTw43lulMSNeamzC4d5OlTO2bJRKl73wIjl+nLdSUR/vslyB2DYfk8v+M2PhLGVdrxgC/OQtSsIvm5vleWsE1zlFdLKO1oPdmLhf95Qu/h/skJVIm54Jl2pXUA/9tgMwcDDu2NqfnFUN2oPk7SymiRifPUi0U8cKfEB64zo2EuohVD0TVvH1oiNeFisz6bAKYfY4rykCwrA1Ubx1o4fpyfxoKjJPUt6WahooikWvbZ/dUhpnPWAuZmKne2oaaod8WaIgJD4nKMoXG6rZz7D5puvb6qI32H76U1in2b6uOFEtWbKxRZ/gbxOApiCjpUiUYchTQToJJUB/SamvpQeOX6lwAGGw/ui6Z0s7Bp09ix75tPc4O7zTiITkJ2FKR88DF8f2lDW5RTdoXA/l5KZbhUSeOaH8WBP354JbHAzFe81Q0YJct7Q4MCASHBY+28PYIm/dc8obcOta2JjyLAQ+bMlBTknnv3QKBNIbukcVXO6CzvA5i+3WF3RFcjJPR7K/8EjRpfGh1vhyrD4bRkrA8mnl6GQZJl+fAIRPFgdV0mL8Awev2mthaQnfeYDCWIpX1QEU1jQBj2+Y6hpxVpaD759TjkCLE7vPyf5xGIkEYJh9sGdziinDk25i6izPwMRP6sE85jRdhIJqxF3N6VgI0BuxdKsdRrBwZRn0hdkUrnR69aZ5YliENGHm3HSEP7p9JEBtH73BB5GqTG4leuiVTUeiibIiR0RFMyrTqDeIMq4EKFS7rqu21TynZkNQp14jkv/gCAT6/1cR9eB4Y3KjTI8MH7cXYymFg02Kz2yzBXdszDRiDI7yArSyAqYfsT41xtASqmXXa/twcPyaEtUb1RqBIafDicJi1VEPyrWG/mNG55MTElTMpQgzo5zBA214tqz68npGUWBgD",
+      "page_age": null
+     },
+     {
+      "type": "web_search_result",
+      "title": "Njunis",
+      "url": "https://en.wikipedia.org/wiki/Njunis",
+      "encrypted_content": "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",
+      "page_age": null
+     },
+     {
+      "type": "web_search_result",
+      "title": "Vesle Galdh%C3%B8piggen",
+      "url": "https://en.wikipedia.org/wiki/Vesle_Galdh%C3%B8piggen",
+      "encrypted_content": "EtUNCioIFhgCIiRjMmQ0NDQ3ZC1jZjI4LTRhYTMtODE2NC01ODllMjAxMWUwNzgSDOSEg/aZijfbS9DzwhoM68LEj8Dp2LVdGLaPIjDgRpU2ftpIwZbzE/Lp1sX9IVHtt0p+Lhl722LOFIf9DYSmyiKvP+VDy0kiAGvAakUq2AxHEMHRh8CP14T2CHvaJjiWh3Lx5f0V4cw6YV21C4Sz6ROO0Uq4eYzCtshrcz0ITqU/RyBM6OT5SIIRcLD9TMMfqGK6E/hBcByJs3fAOoR1g31+6Qjhh4LGOilLeeDvulX5qDhYkDXi4wyXdx64xGdoSWSVw1gPAgmdckoHTl5besMAHYk09hcKWMdNRE5L9iyf/ajR3rf+F388fooUr2kFXX/1+F6BxCHheGFKdZw8PqfrOJ6A8vA+M7HLswVVdjQrzuz7/GoinB0e734WYTJzYwuXLn1YaZIbR1wRa6n8yvWD+Rx8QvQooWiGP1RN0veP9243rfgdwx05FQbq/cARyXe1e5DNyIth/3nGdvRpNGqSWsHnBlPNI3+9RgpbDEW9WD8gCnwYgjo3f6jUKBDP9wRb8guvdEqxYcIjQnoDNeiTG8K8W0nf5KWpfWlOZrJcPFtC2cTjtF+aLD0AuK8RCsA/u54uU5+6zoOW8gTqUAWuYAI9FHuvgkHUxnYrMk5ZijgNcoOO9pEMQ06MIfZjnd3x2qv4mu3PImqUdBOCpur1zKIhtssTW4LvWGoaYqtUCLtr2MgBCrD0UpLuZ8ACcHZAtfHV6hJRMVZpY0tX5lofl8ant8rPTLsPW316CftIOZLYvUVKS4cz1QT8yyztI42ZjY94jM675sFt5z/1LJhpUzqSPYWMn8g6UbwwdQlw9h3BtKuu+dcHJCCFxOZBE0Pm7xwLPROIySkmJQW0HI4jfFVD1SogKn76PVyzIm/fuefe4+7DHPRIUgaZOZSoHbd1Sbm+wLi5u6Re30LJ0jTfnL8Inwk6s69SpivswXvWbJ5pnpGjhNfUcdxb0ZSJj7r+CAl5xQ+SyFJx9oft8u3t1HG8D6rJlRV9dEcaMAo411yVXzFRATWQ0b45UVev+5QnZuvbcxGLlbV1rKYBfMKwc9yC78PmEe4zeStX7aCn2/EBmlEheEMKP0+z15k13JgsI64c0ja/sw9/RIN8HSkZC9jK1UFiIE7fuVw6Kvt4UMdB8ms7ACXbUcUX8hfbLtD4lzBDAm9RthkLF3LfUE5dTbfB5Cb9+IfEfOE2WlDJ97dRi19Subz9TECYkGFClu/hnbWYbuvatKdo/pKlp/uYloArx55N2fFXwt+/PW5yKCIhWCs9mT7X6SJtEAMkJhGeuu4EpJ4iS4tHvYsop86H5tHrzRUL/K0+BaIagiGt7K0RPFhY5sV1pJ9PU9AGx7cyBKxdZSL8xwJGtnPQsOYd4mqHZeEOTN4Qt9FI7M8jkQ+63F+UgEs0oXdiPcE4MfafAYN38GASfaA2whcIdWldFlKdAxbsv+VBwRw/fWwlJi35nuChTjWgft4krX8mVHgSYF+thrHWz3jg21kLEzgrAdHkNlmQ7+onUCl//HIUt+LcitIt3fn1Th/y/NoKPZFzzCZ4s1fIhDhLfURy3SkZ2WKksAdHfGSlIp+XEhaxVKeKL91fP5f0Q80cipekIhMe2R2Z48qtSzC1Zh68u51r3qrIp/LbK/GzQS8PlqlbHHxmCmF60+7S4txLoPzmC8HUqJd75WGECSwDGBeOStOpSxh09Wgyv1urzqUegb+IlHlv4RbypyDCyhfuAdceG5FMsZndnhyaTPXSVmGC8rCJJQ70kLfn2nmWI++OQOUQDVoK+z9gSnjoRTdH422cuqSIipC4tizegRkSlNB7N3qPZKmbRbLnXnVjyv+kdRazbApHwBDLnYk72O8yQLxoLv4C7lRNlkKTNmViglJXr4Pl0bFsl5ButCuge8x5YMhv9r8YfRazyl0AgJLm6wZgqJIusfcqs8GtaWqXJYwjDia/9/nOtJQ85Jolmav6xTeRnl9W9SgofRIMehfefhoe7FRNUqUQJmN4HGs2H5LiK3q5o6Zo2GwkR6nlK8rZZXohLcgSdRI1evpRmpvd/HKzy0DpXM0Ohiu0/ghAd0Csj40UWt0TJUZTR5VCe3/f8liBE2iNFtt6Pet9ZiISileYoBzppp1GETMlhEIWP4mExj22o5wowr0fFby919+dgKfYvEPkUbvDxBC3ey7SAJ82nAaUNfy49Wl0oyb4wVcF4LHlhHt5/8ib/pSqzRcSXNwfBZGmKILeYOVtbohukAQ36f2fBJ1mVWWsZu+uJ6Y5MGEZty8tSr2TGAM=",
+      "page_age": null
+     },
+     {
+      "type": "web_search_result",
+      "title": "Galdhøpiggen - Jotunheimen",
+      "url": "https://jotunheimen.com/places/galdhoepiggen/",
+      "encrypted_content": "ErQJCioIFhgCIiRjMmQ0NDQ3ZC1jZjI4LTRhYTMtODE2NC01ODllMjAxMWUwNzgSDHyYW4RxjysBhcTnbxoMWsf+yndayDzIguXtIjDmsTDDG2SEhmDf1zwegLGT9fWvyo46Vp1uuSxInC2/WywtskBnzA5cJk+sEpXLmugqtwhl61QexWqbDcfHhT5Ez6IxD98gA56zRFFyPQf81xr2sSBTa6R5N1yv+hB44quebLu0ZIvTaqxQPH8AUww+kpqnWxvkeZkClvi8yteO1llxeCEYjYUmWmiwfQbkejfVgni4M++bmSiJC8DgxfDPjswxNzBAYNfddEzN3BDKRI8672NxSBAIPdnqp9RH6vTaXBESxT5NtVkdFzKx87gJbvp/xRSE37RB8K2i83lBre0s8c7nbcquCx172CnErU8FU0cAE3+8OF5CqltdTsQHDfq9Ybcoz61As9sUA4pR2tAUK6RTDmi8mAu+Y+dO8avND1h3mSTsRHuMK5EQc33uuXUyU+XPoH7FzIM0VWGTzvtRlHTvrLwgS6hIN77T+ISg28Hijh+4w+yusXK/vts0n3OVW1RRG6oP7P55RiqQRkw1MzjxRazEs2GSg6Nwi32UOzsGI+NQdbUaPdZfo1iftF7+ivUiCnMM12XFF0ApprlHjscq2Uw0TKqRgQvDZt/VVT/gmWv3LqjPSz+uu9xAvyi/7mkOYD0zz1bUnwEFXiSZY5Mcdh55nUcALkJX3EKW8ykcq4dPbLvpwyIy5X/Ppag069aMt2rg7/nPb2Upt120FWzIVUQE55Sny5gdeu1Gps0hunBRz8NKiW+PYUyXfICCTSQAODf6v100b4rk0347GNBc1+gWB+oe889ySRKM9kVaioESclrKLqEXiRMjXdSfjumrWoLNB/GPNQFBjiJRCkMkNrG5ZBS5NnvDSHM9lzHyyYVDbzUlzvDsT4WV2OJXJlQ9ag6w8K2ZJ80bcgcehgx69zNrd/qUMchS9JcNQij0riY2f41efty/uii4puudAk9NivNw1FVe0SmY++tGy8Vq9oa/EHZowK2iHmD3mv5n47AP31zvayZR3Cn5IhtkYqW1Dh5OI4kXcv+lclD73KHCYtBKpSYFJ4d6m8mEaM8Wg1SzlV92statcZqAh48gxhkFB85pvIGsuWn01cG+otfXRljuO6Ymyby2fK9LDvpfJEshaEIEHFPgZVNOWOvJpMAAGNgJmlAeKSphw+YjoyESdmbh3Qx+ceJZVimzWHUQqZOyfIGy9hB48mbvq65a2QKILsecSZXOxbJ29DiVNoJVYY2JwolQgoW2+Q/6401k8sW+0wnr564r2EnOZdn+qdVRaEE+1zayLBtVjTBPm3WopNy0Lo7gYbDIpsvTynbPGJ7OssS2+kpZLlt0YmzgLLrF64j4ys7rMUw4ahUki070ISsfMU5COnM/jy+kmSoJlcW02LOnIABFuxYsL0Uj0EvNXO+7OqJ2oZBgTX/AfW3nT4zmw9XuxMcQfa4jurpSrwte9bP9J0NatBHGNiX/zwZJdX6wiN3ZG5xlJSeUs67Ln5zpy/cQEg/VYE+yzTiYi7HjMciA8Hx7mhC2bXgh15kqyf5pkRgD",
+      "page_age": null
+     }
+    ],
+    "caller": {
+     "type": "direct"
+    }
+   },
+   {
+    "type": "text",
+    "text": "{\"mountain\": \"Galdhøpiggen\", \"metres\": 2469}"
+   }
+  ],
+  "container": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 12884,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 161,
+   "output_tokens_details": {
+    "thinking_tokens": 76
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard",
+   "server_tool_use": {
+    "web_search_requests": 1,
+    "web_fetch_requests": 0
+   }
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 3.85,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "1989000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-18T04:56:00Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-18T04:55:59Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-18T04:55:56Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2389000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-18T04:55:59Z",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 04:55:59 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

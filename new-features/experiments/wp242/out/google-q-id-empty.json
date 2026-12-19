@@ -1,0 +1,119 @@
+{
+ "service": "google",
+ "name": "q-id-empty",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.1-flash-lite",
+   "store": false,
+   "generation_config": {
+    "max_output_tokens": 60
+   },
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Weather in Oslo, then Lima."
+      }
+     ]
+    },
+    {
+     "type": "function_call",
+     "id": "",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "",
+     "result": "4 degrees"
+    },
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Thanks. Say OK."
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 93,
+   "total_input_tokens": 91,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 91
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 2,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 91
+  },
+  "created": "2026-12-14T00:12:43Z",
+  "updated": "2026-12-14T00:12:43Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "ErYBCrMBAVjVB3t47dtMS3kcaTPKtYUaaZtEQQFnesK0B5snCue8u+8qFXoRWyOSzoLTyKkff61deiRe8DBROie/q+IJZVbQwZyGSSEXmWvY3/oYZXc7SjGhX6pkG7TadR7BOghBiwhn9GEZFZkuRalzutLNgFcoDM5x+Ctn4BUbK+M8/lAdtykXlN7yqIn5+aHicteQt+X76RE2OBlY+yqyQu0pKMGsP1eW1TBV4rF6h8JBciy7YM8=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "OK.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "status": 200,
+ "seconds": 0.57,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 00:12:43 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

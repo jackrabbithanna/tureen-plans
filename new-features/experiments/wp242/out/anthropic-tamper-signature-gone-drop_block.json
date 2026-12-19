@@ -1,0 +1,110 @@
+{
+ "service": "anthropic",
+ "name": "tamper-signature-gone-drop_block",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 200,
+   "system": "You are terse. Today is Sunday.",
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized",
+    "block_binding": {
+     "prefix_mismatch_behavior": "drop_block"
+    }
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": "Think step by step about which of Oslo and Bergen is likelier to be colder in December and why, then call the tool for the colder one only."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "I'm weighing Oslo against Bergen for December: Oslo sits further inland and east at about 60°N, so it's likely the colder of the two. I'll call the tool for Oslo only.\n\nBergen is on the west coast, where the North Atlantic drift and prevailing westerlies keep winters milder, with December averages near 3°C against roughly -1°C for Oslo. Oslo sits further inland and east, sheltered from the sea and open to cold continental air from the east and northeast, so it's the colder city. I'll call the weather tool for Oslo only.\n\nI'm settling on the step-by-step comparison: both cities sit near 60°N, so latitude won't separate them, and the difference comes from Bergen's Atlantic coast versus Oslo's inland position. I'll lay out how each factor pushes December temperatures.\n\nI'm recalling rough December averages for both cities: Bergen around 3°C and Oslo a bit below zero, which puts the gap at roughly four degrees.\n\nI'm checking the Bergen and Oslo December figures, which I put at about 3°C and -1°C, and I'm deciding to keep them as rough values rather than false precision. I'll keep the answer short, as the system asks, and lay out the reasoning in a brief numbered list before making the one tool call.\n\nI'm laying out the last reasons: Oslo sits inland at the head of the Oslofjord, so it gets more continental air and cold high-pressure spells, with more frost and snow. Typical December means are about 3°C for Bergen and -1°C for Oslo, so Oslo is the likelier colder city. I'll check Oslo's weather now.\n\n"
+      },
+      {
+       "type": "text",
+       "text": "1. Both cities sit near 60°N, so latitude doesn't separate them.\n2. Bergen is on the west coast, where Atlantic currents and westerly winds keep winters mild.\n3. Oslo is inland at the head of the Oslofjord, so it gets more continental air and cold high-pressure spells.\n4. Typical December means are roughly 3°C for Bergen and -1°C for Oslo.\n\nOslo is the likelier colder one."
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_01MFiNdsYLMHcRHoJLoFK5TH",
+       "name": "get_weather",
+       "input": {
+        "city": "Oslo"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01MFiNdsYLMHcRHoJLoFK5TH",
+       "content": "4 degrees, snow"
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21",
+   "anthropic-beta": "thinking-binding-controls-2026-08-01"
+  }
+ },
+ "error": {
+  "words": "{'type': 'invalid_request_error', 'message': 'messages.1.content.0.thinking.signature: Field required'}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "invalid_request_error",
+    "message": "messages.1.content.0.thinking.signature: Field required"
+   },
+   "request_id": "[removed]"
+  }
+ },
+ "status": 400,
+ "seconds": 0.16,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 21:52:03 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none",
+  "x-should-retry": "false"
+ }
+}

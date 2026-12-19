@@ -959,13 +959,13 @@ The lead runs a New Agent run in the window against a test daemon, with a script
 
 | | What | Where it goes | At step 9's close |
 | --- | --- | --- | --- |
-| 1 | Background commands, and a command that outlives its call (C11). **Placed on 2026-12-13:** [WP-266](step-10.md#wp-266-commands-that-keep-running), not built. | Later. | **Later.** |
+| 1 | Background commands, and a command that outlives its call (C11). **Built on 2026-12-19** in [WP-266](step-10.md#wp-266-commands-that-keep-running): handed back at the limit and reached with the tool `command`. | Later. | **Later.** |
 | 2 | Approving a call with edits to its arguments. | Later. | **Later.** |
 | 3 | Landlock where there is no sandbox (C37). **Changed on 2026-12-05:** Landlock under bwrap with the network on is WP-192. | Later. | **Later.** |
 | 4 | Commands over SSH. | Later. | **Later.** |
 | 5 | A real pnpm tree under merged binds. | When the user allows pnpm on the machine (decision 4). | **Kept.** |
 | 6 | The re-runs of D2, D3 and D8 on x86 Ubuntu and Fedora. | Gates before a release. | **Later**: a gate. |
-| 7 | An uncontained command's children that outlive it (decision 3). **Noted on 2026-12-13:** settled before code in [WP-266](step-10.md#wp-266-commands-that-keep-running). | A scope or a control group for each command, if "ask by rule" proves common. | **Kept.** |
+| 7 | An uncontained command's children that outlive it (decision 3). **Settled on 2026-12-18** in [WP-266](step-10.md#wp-266-commands-that-keep-running): natively nothing new holds them; only the one process is ended and what may remain is said. | A scope or a control group for each command, if "ask by rule" proves common. | **Kept.** |
 | 8 | stdio MCP servers in the Flatpak. | Later (CF4). | **Later.** |
 | 9 | A recipe's success check by a command; MCP roots from the agent's folders. | Later; both can now be built. **Placed on 2026-12-11:** [WP-230](step-9.md#wp-230-a-recipe-for-the-new-agent), [WP-231](step-9.md#wp-231-a-recipes-check) and [WP-232](step-9.md#wp-232-mcp-roots). **Built on 2026-12-12** (`43a0392`, `0373972`, `375aa4c`). **Closed.** | **Closed.** |
 | 10 | The environment's `PATH` taken from the daemon's own, which differs by who started the daemon. | The user's, if it proves confusing; a setting was the alternative. | **Kept.** |

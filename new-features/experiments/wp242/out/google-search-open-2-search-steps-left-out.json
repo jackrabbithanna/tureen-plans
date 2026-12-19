@@ -1,0 +1,114 @@
+{
+ "service": "google",
+ "name": "search-open-2-search-steps-left-out",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "tools": [
+    {
+     "type": "google_search"
+    },
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "First search the web once for the capital of Norway. Then call get_weather for that city. Then say the weather in one line."
+      }
+     ]
+    },
+    {
+     "signature": "EqMBCqABAVjVB3uvD8KCCIaWX+odlEYNOyZ4avFeS2jU4GyDu4byASXVY3CDxlqW+3m4EI0QezL2wK3Q4/8DlkvlIQxJ+aIqo3XkADemyHlOolaEUexDo8yweQjMBcCf3qf5Qwe9oT+BdWZ9x+eHJ48rvSeCvukZ/iwLYp1pwaK8oYen8/ysDfIP01hN8qHR1tG4GIAog+ueC10S//I7F/LgMMmZlg==",
+     "type": "thought"
+    },
+    {
+     "id": "call_3359980842906584137",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_result",
+     "call_id": "call_3359980842906584137",
+     "name": "get_weather",
+     "result": "4 degrees, snow"
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 119,
+   "total_input_tokens": 108,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 108
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 11,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 108
+  },
+  "created": "2026-12-18T04:56:04Z",
+  "updated": "2026-12-18T04:56:04Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EqMBCqABAVjVB3ufarCYB64gmbMjx7m75fZqOD+B+G54ZdQIRox+hxR2WN1EO+ySxSuYQYNVhjIQ3AC3k3rxttRrWN23ozoZj3YCCDnXc1zhMH13vZmWkzylnVTWKyymrVvCVfNPnPlbeNu+GqnM4tL0KS/v+oHYrmhGLO4UMAmqS0DDCy/6DydHgbP/dh1b8jnFACxL5nyNxml2a48G/g6woSOWNw==",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "The weather in Oslo is 4 degrees with snow.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.5-flash-lite"
+ },
+ "status": 200,
+ "seconds": 0.65,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 04:56:04 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

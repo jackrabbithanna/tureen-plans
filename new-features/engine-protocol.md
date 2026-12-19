@@ -427,7 +427,7 @@ All from **AG-UI**, with its fields. Tureen uses the start, content and end form
 | `STEP_STARTED`, `STEP_FINISHED` | One per step of an agent loop or a recipe, and one per turn of a model-to-model conversation. |
 | `TEXT_MESSAGE_START`, `_CONTENT`, `_END` | A model's reply. `_CONTENT` carries an increment to append. With the role `user`: a message sent to the working run, at the point the engine took it into account. |
 | `REASONING_START`, `REASONING_MESSAGE_START`, `_CONTENT`, `_END`, `REASONING_END` | A model's thinking, where the host gives it. |
-| `REASONING_ENCRYPTED_VALUE` | Provider material Tureen keeps and returns unread. **Step 10 (noted on 2026-12-13, planned and not built):** no kind writes it today and nothing is returned; [WP-243](development/step-10.md#wp-243-reasoning-carried-between-turns) has each kind that asks a chat model write what a provider's reply carried, and `context_of` return it to the host type and model that made it, for Anthropic's signed thinking, Gemini's thought steps and OpenAI's encrypted reasoning. |
+| `REASONING_ENCRYPTED_VALUE` | Provider material Tureen keeps and returns unread. **WP-243 built on 2026-12-13 (`85cedfa`):** one event for each part a reply carried, written as the reply ends whole, `subtype: message`, `entityId` the reply's text message; under Tureen's metadata `provider` (the host type), `hostId`, `model`, `encryptedValueType` where the provider names one (the field AG-UI's next draft gives the event itself) and `call`, the model's own id of the call a part goes with. A chat's turn, an agent's turn, a comparison's column and a model-to-model turn write it; a single response does not. A subscriber is sent it as any event, and no view draws it. No real host type carries anything until WP-244. **As planned, before:** no kind writes it today and nothing is returned; [WP-243](development/step-10.md#wp-243-reasoning-carried-between-turns) has each kind that asks a chat model write what a provider's reply carried, and `context_of` return it to the host type and model that made it, for Anthropic's signed thinking, Gemini's thought steps and OpenAI's encrypted reasoning. |
 | `TOOL_CALL_START`, `_ARGS`, `_END` | A tool call. Today's providers give a call whole, at the end of the reply, so `_ARGS` comes once with all the arguments. |
 | `TOOL_CALL_RESULT` | A tool's result: text, or a list of content parts. |
 | `SUBAGENT_STARTED`, `_FINISHED`, `_ERROR` | Each model of a comparison; each sub-recipe. **Step 10 (noted on 2026-12-13, planned and not built):** nothing writes a sub-recipe today. [WP-257](development/step-10.md#wp-257-a-sub-agent-in-a-run) has an agent start another inside its own run, announced with the call that started it, and [WP-261](development/step-10.md#wp-261-a-recipe-as-a-sub-agent) a recipe run as one. A question from a sub-agent is the run's interrupt, with its `subagentRunId`; how it stops the run's other agents is written here before [WP-259](development/step-10.md#wp-259-approvals-questions-and-limits-over-a-runs-agents) is built. |
@@ -1700,3 +1700,72 @@ What [step 9](development/step-9.md) added or changed in the protocol. The notes
 | A daemon told to end fails its working runs as `interrupted` ([WP-237](development/step-9.md#wp-237-what-the-flatpak-showed)) | The take-over; the engine's stop |
 
 No event and no reason to wait was added in step 9.
+
+**As built on 2026-12-17 (WP-253): a PDF's pages.** `artifacts/write` takes an optional `pages` (an integer of 1 or more, refused for any type but a PDF's) and the daemon keeps its own count, never the client's: it counts a PDF's pages as it stores the file, null for one it cannot read. A draft's attachment in `drafts/get` and a context message's document carry `pages` where the store has one. A run's end may say `historyDocumentsOmitted`, as `historyImagesOmitted` is said, where earlier PDFs were left out for a model that reads none.
+
+**As built on 2026-12-18 (WP-256, WP-257): the agents of one run.** No event and no call is new. An agent's run may hold sub-agents the model started with `spawn_agent` ([step 10](development/step-10.md#wp-257-a-sub-agent-in-a-run)):
+
+- **Each event of a sub-agent carries its id as `subagentRunId`;** the run's first agent's carry none. A reader of the log for a model takes one owner's events alone.
+- **`SUBAGENT_STARTED`** names the call that started it in `parentToolCallId`, and holds the sub-agent's record under Tureen's key as `agent`: `name`, `number`, `target` and `tools`. The reader puts the sub-agent under that call.
+- **A sub-agent's end:** `SUBAGENT_FINISHED` with `result` `{handle, artifactUrl}`, its answer kept as a text of the run, and the loop's closing figures in its metadata; `SUBAGENT_ERROR` with the loop's code for a failure, or `cancelled` for one stopped (`runs/stopSubagent`, or the run's end); `SUBAGENT_FINISHED` with the outcome `suspended` where the stretch ended to wait.
+- **A sub-agent that was suspended is announced again,** under the same id and the same `parentToolCallId`, first in the next stretch, and goes on from the log. The ordering rules hold what is announced for each stretch, so this needs no change to them.
+- **A run that ends** (its first agent's answer, a failure, a stop) ends each working sub-agent first: none is left suspended in a run that will not go on. A waiting run that is cancelled is the exception: its sub-agents stay suspended in the log.
+- **A sub-agent asks nothing:** no interrupt carries a sub-agent's id yet ([WP-259](development/step-10.md#wp-259-approvals-questions-and-limits-over-a-runs-agents) changes this).
+- **Inside the engine,** a kind may look at a pause without taking it (`RunContext.pause_asked`) and close what one sub-agent left open as a stop closes everything (`RunContext.close_owned`). Neither is on the wire.
+- **The setting** `limits.agents_at_once` (3, from 1 to 8) is a run's, by profile and session.
+
+**Settled on 2026-12-18, before [WP-259](development/step-10.md#wp-259-approvals-questions-and-limits-over-a-runs-agents) is built: how one agent's question stops the rest.** Written by the lead first, as the package asks; what is built is added under it.
+
+- **A question from any agent is the run's question.** The stretch ends with `RUN_FINISHED` and the outcome `interrupt`, as for any question, holding every interrupt that is open then, whoever asked.
+- **Every other agent comes to its next safe point first,** as for a pause: an agent in the middle of a request or a round of calls finishes it, and no agent begins a new request once one has asked. So the person is asked as soon as the turns in flight have ended, and no agent works on while the run waits. The other way, where the rest go on until none can, would ask late and was not taken.
+- **Each agent that waits is written suspended** before the stretch's closing event: the one that asked with its interrupts' ids (`SUBAGENT_FINISHED`, outcome `{type: suspended, interruptIds}`), the others with none. The run's first agent has no such event; it waits as it does today.
+- **An interrupt names who asks:** a sub-agent's carries its id as `subagentRunId`, and under Tureen's key `agent`: `{id, name}`. The first agent's carries neither, as today.
+- **Questions that come together are asked together.** If two agents ask at their safe points, the stretch ends with both sets of interrupts. A limit of the run (Maximum tool calls, the cost budget) that more than one agent reaches is one interrupt for all of them.
+- **The answer opens the next stretch,** as today (`resume`, by interrupt id). Each agent takes up its own calls with the answers given for them, and each that was suspended is announced again and goes on. An answer "for this run" or "for good" is the run's, and covers every agent's later calls. A "no" is the result of that agent's call.
+- **With nobody to ask,** a sub-agent's call that would be asked about is refused as the run's own would be, and the stretch does not end.
+- **After a restart of the daemon** with a question open, the answer is taken the same way: nothing of an agent is kept that the log does not hold.
+
+**As built on 2026-12-18 (WP-258): a sub-agent announced again, and what its parent is told.** No event and no call is new.
+
+- **A sub-agent that has ended may be announced again in the same stretch,** under the same id, the same `parentToolCallId` and the same parent, to go on (its parent sent it more to do). One still active is refused, as before, and so is one that names another parent. A reader makes a further item for it under the same call.
+- **A sub-agent announced again can be stopped alone again** (`runs/stopSubagent`): the run forgets that it was stopped before.
+- **A sub-agent closed by its parent** ends with `SUBAGENT_ERROR`, code `closed`.
+- **A reply an interrupt cut** ends with `interrupted: true` under Tureen's key. It is kept in the log and never sent back to a model.
+- **What a parent is told of an ending** is a `user` text message of the run's first agent whose start carries `agentEnded` under Tureen's key, the sub-agent's id: the run's words, not the person's. A client that draws the person's messages should not draw it as one.
+- **A run does not complete while a sub-agent works:** its first agent's reply with no call is kept as a reply, and the stretch stays open until every sub-agent has ended and its ending was told.
+
+**As built on 2026-12-18 (WP-259): how one agent's question stops the rest.** Built as settled above, with these points added or made exact.
+
+- **The outcome:** one `RUN_FINISHED` whose interrupt outcome holds every open question of the run's agents. Each waiting sub-agent ends the stretch with `SUBAGENT_FINISHED` and the outcome `suspended`; the one that asked names its `interruptIds`. The run's first agent writes no such event.
+- **Who asks:** a sub-agent's interrupt carries `subagentRunId` and, under Tureen's key, `agent: {id, name}`; its message begins with the sub-agent's name. The first agent's interrupt is as it was, byte for byte.
+- **A limit of the run** (tool calls, cost) is one interrupt that names no agent. Where several agents reached it, its `calls` hold every agent's waiting calls; each call's own start says whose it is.
+- **A question and a pause never go out together.** Where a question is open as the stretch ends, the pause is dropped.
+- **A sub-agent stopped or closed after it asked** asks nothing: its question is left out, its waiting calls get their stopped result. Where nothing is then left to ask, the stretch does not end.
+- **`expiresAt`** of each question counts from the stretch's end.
+- **The next stretch:** the first agent's calls are taken up first; each suspended sub-agent is then announced again and takes up its own. Where taking up the first agent's calls ends the run, each sub-agent's waiting call gets a result with the code `run_ended` and each sub-agent an end.
+- **A server's question inside a sub-agent's call** that is put to nobody is recorded as a sub-agent whose `parentSubagentRunId` is that sub-agent.
+- **`close_owned`** also closes the calls an owner started in an earlier stretch and took up in this one.
+
+**As built on 2026-12-18 (WP-260, WP-261): agents in one folder, and a recipe as a sub-agent.**
+
+- **A call that did not run:** where the stretch ends to wait while a call still waits its turn behind another agent's call on the same files, the call ends `cancelled` with the code `not_run`. It is not counted toward Maximum tool calls.
+- **An agent's request record gains `agentRecipes`:** a list of saved prompt recipe ids, the recipes the run's agents may start as sub-agents, in the order they are named to the model. It is filled as `tools` is: from the request, else from the session's settings. An id the request names that is no saved prompt recipe is refused as the run starts.
+- **A recipe's sub-agent** is announced as any sub-agent; under Tureen's key its record holds `recipe: {id, name, updatedAt}`, the recipe's `document` as it was at the spawn and the `values`.
+
+**As built on 2026-12-18 (WP-262): what the views read, and the default.**
+
+- **The five tools of sub-agents are part of the New Agent's default tools** where a run's kind offers them: a run or a session that names no tools has them. `tools/list` for a New Agent's preset or session lists them in its default. Never a Conductor's, a recipe's or a sub-agent's.
+- **A sub-agent announced again** is a further item of the reader's, named by its stretch; a view takes the items of one `subagentRunId` for one agent, and its state from the last.
+- **An agent's state for a person:** working; waiting for an answer (its suspended end names interrupts); waiting (suspended with none); ended; failed; stopped (`cancelled`, and `closed`). Under a run that has ended, one left suspended or working is stopped.
+
+**As built on 2026-12-18 (WP-263, WP-264): a time limit, and a project's instructions file.**
+
+- **A limit's question** (`tureen:limit`) may name the key `limits.max_minutes`: `value` the setting's minutes, `raised` what was granted (a fraction is possible), `over` how far past, `raise` what Allow More adds (the setting and how far over). A run that meets it with nobody to ask ends with `RUN_ERROR`, code `limit`.
+- **A folder's record** has `instructions`: `ask`, `yes` or `no`. `folders/update` takes it; `folders/add` does not.
+- **`CUSTOM` `tureen:instructions`**, the run's own, written at most once, before the run's first request: `{folder, file, bytes, cut, content, text}`. `content` is the file's text as every request of the run sends it; `text` is the note a view shows. A view never shows `content`.
+- **The question whether to read the file** is a `tureen:question` with the options `read_instructions` and `skip_instructions` (kinds `allow_always` and `reject_always` where the answer is kept on a grant, `allow_once` and `reject_once` for a folder granted for the run alone), and Tureen's member `instructions: {folder, file}`.
+
+**As built on 2026-12-18 (WP-265): an agent's plan.** An `ACTIVITY_SNAPSHOT` of the type `plan`: `messageId` `plan` for the run's first agent, `plan-{subagentRunId}` for a sub-agent (with its `subagentRunId`); each stands in place of the one before. Its content is `{steps: [{step, status}], explanation?, callId}`, a status one of `pending`, `in_progress`, `completed`. A summary's value may carry `plan: {plan: [...], explanation?}`. A result of `update_plan` keeps the fact `plan: true` and is allowed `by` `own`.
+
+**As built on 2026-12-19 (WP-266): commands that keep running.** A result of `shell` may keep the facts `running: true` and `handle` (`c1`…): the command was handed back. The tool `command` (source `os`) takes `{handle, action, seconds?, input?, close?}`; its `wait`, `read` and `stop` are allowed `by` `running`; a wait that only waited carries the waiting mark and is not counted. A question about `send` has `askEvery` and offers once or no alone.
+

@@ -1,0 +1,133 @@
+{
+ "service": "google",
+ "name": "o-d-real-then-word",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Find the weather in Oslo with the tool. When you have it, find the weather in Lima with a second call. One city for each call, never two calls in one reply. Then say which is warmer."
+      }
+     ]
+    },
+    {
+     "signature": "EpwDCpkDAVjVB3tE5lp2mghWv3C+lBpx8pKEFgQ/6bcsM7U8MrCQrgal2+DpzeY9+P1V80S9uNCcshg0txK7gzKmdikc+O9Tcvb60OuiwnqtfqX+sNM6jl+ec64vIKD4leEJqAZtPXLG6q8jW4+CS4RB72yYNcqPi+N3sFbTJvAFmYQDSp3qGSQePSahcBZ8JRPX+53HyKnXTJhyMkXEikx4aIm9xOY7OzXbEoJ27OZVzqxItr+1ynTP1LJsNDoR6THdsCPAI0We5cc3y87Y0kLH4aswZB2NJtkZ7hsPjxXQ6IbJC2JzRF2mOF6X/03R+VpOUa9zypOpXBizhkSNA+LIjrjhNRnb71qTK+XUocnxJbStHjLAgdAHy0pErGDH4dSvU4VYTxf73zbaenLfjQOtVCyFV/vyEKlzhoJjqz3+qBzytQsIF6yEFYnsv+XSY3LUkkhlLvoj3z9252pbbP3PBGmlY2t0zjkLaf3ESd4btCyfxYrX12ZVwIDnDD8U97YjTYFpX58IIMN5FR0DxJacZgLCRs590lPkuDTfDg==",
+     "type": "thought"
+    },
+    {
+     "id": "call_6146063004732425139",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_6146063004732425139",
+     "result": "4 degrees, snow"
+    },
+    {
+     "type": "thought",
+     "signature": "skip_thought_signature_validator"
+    },
+    {
+     "id": "call_5960133678612815313",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Lima"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_5960133678612815313",
+     "result": "21 degrees, clear"
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "generation_config": {
+    "thinking_level": "low",
+    "max_output_tokens": 400
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 547,
+   "total_input_tokens": 216,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 216
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 34,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 297,
+   "initial_input_tokens": 216
+  },
+  "created": "2026-12-14T00:20:54Z",
+  "updated": "2026-12-14T00:20:54Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EpQKCpEKAVjVB3tMldcT7g8Ds8OQBGaWBTZf+lqUCSMAw34xnhX00zZInXPRXUmcCebfglIgnzvwy0Zv7aMWenE9BzB79gGS4+4EOjl3mqegwQ5tyWBQS/M3YvXhZ5dgClqRBwEZLwx7+3IenERCz4mw/RvqPg9b26g7/jJI7BtDrZ2y8jOhMtEzpovq0mKTHgWTkD0Pt1ETJ1x8ncBZD3WMBMDhha+eHeomLZaTPLAd1K82Ha4Svew8UXaNwRDfOQeLCV9JcehXaVC+p5uC3DHFshU5+WN5EBo8HIKFylDbm7CfcBeZY7nFfO7PF7oCSZO/0m64AWQPpllt8Ctg/OI/JCxt23EDIamP1kj5mpLyn1IoBUCRiWqEHfchPCzZhOTltLpNH83AYleHbFSkNldoySbHuN/YB5cnnujcTbKTiMhofPPWCpiagAi/sSkirqIYJnTPbDfDXt+Rt8hpNfC6+2T4AskTLXaUBEmg/2tw3koZVf2P/0vXGxzOnXxpyhYPG6tQfO3ysQCTn184fU1NIEium7jwJbvZORmAdNQPYMrvQXfzjQL0yaF9aN1yRI3V6Un5Z6oWZhafMfhL8PhaGw06ixmXXZtVvwyDGRhx5dXrakfRw/S+3zSzjF7g4PkrS62SSBOOO5uXJ/d0odHmAcN5Y09al7FIscFA+EVCa5THaEKfXaQpxELB7rVE4dQOeKfQnDgnMiDlrlvv8jYQvbCAmyGEDHor2mJdkBnAEvdGA/tv7SlONMup61dl94unmIKO2iOkq8X4dr4WU/DROdDkjn2996Bll5qNcQGdCC8OdVBI5qHCOo+uc5ei+tgJ3to2dAnQ3ZXByAi90YozR/0q2AtQrqD6ypxCuY59YGUv+E9rK1c02U8HRAX3sbsjiEU1mngAe3NTk1fnGHAzrBDBmkmyHzURRZ1DkbOH9NrO9pf5MDGZCMauR1PLbVUXgXhbg43YqCd/5Fm+K1IHCJE+AF0O4/VybRThs9Rl9zlqLqOmR9lt6F+I82HFiWaHvdCeh1rYVEvUScMVZ9XixqAS7x1Kf90KN9VoKTd6BViN1DN7rRYme8f4ke6ffQFQm06VN9zrzuAf4CG5ftjCBjNzdkGxgDkfKJZMsOa2+PhfRfVHQecIJiIkOhVTsLnzYkBURJ84JQ3F25AAhP/rNVy7S07QcGuzR16KjBlKhADvIB8BgnZ1OkSdZbWiepHc9kQHU3guaKXez2nSM8RPiCdYnNKSDtn+WaA77N5VJAhz+yTCcNBq8saW/1t4EI9Z3cQAJaNX+rBBg+1k1rvA7Scjx34DpCUOZr8IN2kVXa4eOG5VP7hB2r1mNOStm/j+5rgvXppwtELgwobuvFb+sPEVujM6NwYFhIw1NEI8HSU7AoE4+tPnuE+WNeX/yDbSgoV9/ZzKIpp+cRwX37a5yJYJFp/Hq1PJPh0kb0Vz9U6Bx6Oo+10dOX/ZwMEZ8khyCGioQAy7DUHKvcCjK4ZQlPi2BAjSU1f68nFA4qcM36EoVAUjQOj1yWlcxI0XFtwuYCUDkzoYSGNF8ws2jHUE3nAw/GtIkWoNRQvu8tGmDd1sQTa/Wc9MPygzhAtSdnV1odcqE0CyFEtGZfDytgVV8PsB2FesdQ6L5P72dwJawKc1HeJOjZ7kA3zsfH+3Rylnu7I2JqPK6N3Sym6CcstVWyfcw9T18f+KRN7AefnfyQoCPyC8/9NmK0k1GHwwYOX+g2sucw==",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "The weather in Oslo is 4°C with snow, and the weather in Lima is 21°C and clear. \n\nLima is warmer than Oslo.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.6-flash"
+ },
+ "status": 200,
+ "seconds": 2.32,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 00:20:54 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

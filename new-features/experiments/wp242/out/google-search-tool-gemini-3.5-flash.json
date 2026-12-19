@@ -1,0 +1,80 @@
+{
+ "service": "google",
+ "name": "search-tool-gemini-3.5-flash",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash",
+   "store": false,
+   "tools": [
+    {
+     "type": "google_search"
+    }
+   ],
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Without searching, reply with the one word OK."
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 85,
+   "total_input_tokens": 11,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 11
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 1,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 73,
+   "initial_input_tokens": 11
+  },
+  "created": "2026-12-18T02:43:21Z",
+  "updated": "2026-12-18T02:43:21Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "Eq8DCqwDAVjVB3vJVPZSFYmPKa+guVc8WU1lZrYybXzUjYiVR6hHP0K0nWHd5K5r50sFeGIIzZpu1gAodkqYB4mxGmISeas5HU06bx/Ln6LuQxnWzWEmJwXlebkfUXmVfFMPrmrCSTjSmyxxO/clnZyfOhQJ3xValsKURmq6a0ev+BRGCLgEHMHB9tHp7djt7QdpyOoedzWFKJw8ewf6WiXSuggN9XmCh5w5X0DLBmOJKDIzuD8ox6d+lRuvZrUUNgYXea8I+/Z7Lx1ImwYj1CzUWVSvCpxPtLWeZPEkeaogK2VGbwt25XOojOtEntVBVdknPNczTFMbrHzXW9aKOXthNca20DGi7gHR5tM6zn2ULVv4zYk0Kt7Gq/FwkG+sdKs+/PZRHMzDZHy+qEZs1sQwgRsMF9Fay2G8+ehhLQU1iupCaMtgDnh/UZgEccfO8fov90l8c3LJQ7TS+6X5s8767uB00KP+HKpNFjp9R6SdRRcuT98mDger/t+uJR0pd1hh1noJBDFc2QtdMOhXvzFsFGV6TZhRYWRtZJa/N2DMzsAZG9S5dFjemlgqp9Uzgwk=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "OK",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.6-flash"
+ },
+ "status": 200,
+ "seconds": 1.47,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 02:43:21 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

@@ -163,6 +163,40 @@ no picture: that is the fixture, not the card. It calls no model and touches no 
 approval card and the section's sidebar, at one size, in English and the light style. Change the size in
 `Capture.window` and the script in `test_capture` to look at other states. It is not in git and not in CI.
 
+## `capture_subagents.py`: a run's sub-agents captured to PNG
+
+Written on 2026-12-18 for the stop after step 10's WP-262. Like `capture_agent.py`: Broadway inside `flatpak build`,
+a temporary HOME and XDG folders, the window's snapshot rendered to a texture and saved as PNG, read back with Gdk
+and said `BLANK` when a sample of its pixels holds 8 values or fewer; 1100×800, the light style, English. It calls no
+model and touches no real data. It writes five captures to `_build/stop-and-look/`:
+
+- `sub-a-timeline.png`: the run of three agents written by hand (`tests/subagent_log.py`, with b running a recipe
+  and a waiting for an answer) on the timeline the Agents tab and the Activity window share
+  (`agent_view.AgentRows`), drawn over the tests' memory engine as `tests/test_subagent_drawn.py` draws it, in a
+  window of its own, from its top;
+- `sub-b-approval.png`: the same timeline at a's approval card, which names the agent that asks;
+- `sub-c-tools.png`: the real window over a real engine (`test_agent_view.AgentCase`), a new New Agent tab, the
+  Tools expander open at the Sub-agents group, two saved recipes listed, one that cannot run (it needs
+  `kit_network`, switched off for the capture) saying why;
+- `sub-d-activity.png`: the Activity window's page of a command's run whose model, scripted, starts two
+  sub-agents and waits for them: the facts line with the count, the run's list of sub-agents, the timeline (a real
+  run, not the scene written by hand: the Activity window reads the store);
+- `sub-e-preferences.png`: Preferences' Tools page at "Agents at once".
+
+```sh
+D=$PWD/docs/new-features/development/tools
+flatpak build --share=network --filesystem=$D _flatpak sh -c 'meson compile -C _build >/dev/null
+  gtk4-broadwayd :89 >/dev/null 2>&1 & B=$!; sleep 2
+  GDK_BACKEND=broadway BROADWAY_DISPLAY=:89 TUREEN_REQUIRE_DISPLAY=1 PYTHONDONTWRITEBYTECODE=1 timeout 300 \
+    dbus-run-session -- python3 -W ignore::DeprecationWarning '"$D"'/capture_subagents.py "$PWD" \
+    "$PWD/_build/src/tureen.gresource"
+  R=$?; kill $B; exit $R'
+```
+
+It builds on `subagent_log`, `test_timeline.MemoryEngine`, `AgentCase` and the tab's attributes (`tools_expander`,
+`agents_list`, `agent_switches`), the Activity window's `page` and Preferences' `setting_rows`: if they change, so
+must it. It is not in git and not in CI.
+
 ## `walk_command.py`: a command's run, waiting, noticed and answered in the window
 
 Written on 2026-12-03 for step 4's "Stop and look again", after WP-112. Three runs of `tureen run --ask-window`

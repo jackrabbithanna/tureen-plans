@@ -1,0 +1,86 @@
+{
+ "service": "google",
+ "name": "search-tool-gemini-4-carbon",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-4-carbon",
+   "store": false,
+   "tools": [
+    {
+     "type": "google_search"
+    }
+   ],
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Without searching, reply with the one word OK."
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 293,
+   "total_input_tokens": 230,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 230
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 2,
+   "output_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 2
+    }
+   ],
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 61,
+   "initial_input_tokens": 230
+  },
+  "created": "2026-12-18T02:43:30Z",
+  "updated": "2026-12-18T02:43:30Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "ErUDCrIDAVjVB3vzbsdtAkWJ5vyrsdHHNdBDJ/ovhybF8StY5g0SkBRTSnJ0H9dgiZjcnInw2g1X1ICRgs/l55lsqVC3fM1f6Z/JhztAgoUD9v3P5wyxrAZZHS/MzHAf6hYNsh/mScYQ06GlEKfL4z+7U2/G4G3kJFg1HcJ8nFqiIyP7aPxXJ/3YVTfKT2ZYVZmBLba2lhw2IFdxtPL66oDPEeJuHa4gxpMvH6wjDunmLBOmgRqU98O3IYv5/kqbBXMrq0StNxglN/L9dr/el5dbh66ezUdpSPdPt55S56lZwGkyH4HhJlWnkbvzFiWOu0u2+uFVTIMmF/ud95Byv9h4PIoiMY942jpHPWx3icGWhSU2ld5kFROYCIqH4I7RkYfSe8HlLspR29uWcXXqCqFwC6N0heokmle83YSNn/wo2Z9D8ssycDhC3BoKDRJnigcJPjwUA6tTZy2Qh2FLyEbHDcg1tk/C4HTK8uVOm4SDwXCNrKSgAW0tvqDMFrHB1pVdWvVzhCpW3nOhm4X7ax5xOivmQ7oYlThJD7w2qsvVEqYHQi+hdtuCh6X2jSNBspg951fhi6A=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "OK",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-4-carbon"
+ },
+ "status": 200,
+ "seconds": 2.69,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 02:43:30 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

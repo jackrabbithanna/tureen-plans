@@ -61,7 +61,6 @@
  "seconds": 0.17,
  "response_headers": {
   "accept-encoding": "gzip, identity",
-  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
   "cf-cache-status": "DYNAMIC",
   "content-encoding": "br",
   "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
@@ -69,7 +68,6 @@
   "date": "Sun, 13 Dec 2026 20:25:19 GMT",
   "server": "cloudflare",
   "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
-  "traceresponse": "00-fdae06431a2c4d04480830c89eb0ef51-cc859a668390b9f2-01",
   "vary": "Accept-Encoding",
   "x-robots-tag": "none",
   "x-should-retry": "false"

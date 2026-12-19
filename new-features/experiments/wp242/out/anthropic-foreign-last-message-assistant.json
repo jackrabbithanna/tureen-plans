@@ -1,0 +1,74 @@
+{
+ "service": "anthropic",
+ "name": "foreign-last-message-assistant",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 40,
+   "thinking": {
+    "type": "disabled"
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": "Weather in Oslo, then Lima."
+    },
+    {
+     "role": "assistant",
+     "content": "It is"
+    }
+   ],
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ]
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "error": {
+  "words": "{'type': 'invalid_request_error', 'message': 'This model does not support assistant message prefill. The conversation must end with a user message.'}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "invalid_request_error",
+    "message": "This model does not support assistant message prefill. The conversation must end with a user message."
+   },
+   "request_id": "[removed]"
+  }
+ },
+ "status": 400,
+ "seconds": 0.18,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 22:52:23 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none",
+  "x-should-retry": "false"
+ }
+}

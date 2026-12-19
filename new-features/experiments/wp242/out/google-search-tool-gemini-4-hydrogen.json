@@ -1,0 +1,86 @@
+{
+ "service": "google",
+ "name": "search-tool-gemini-4-hydrogen",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-4-hydrogen",
+   "store": false,
+   "tools": [
+    {
+     "type": "google_search"
+    }
+   ],
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Without searching, reply with the one word OK."
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 260,
+   "total_input_tokens": 230,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 230
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 2,
+   "output_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 2
+    }
+   ],
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 28,
+   "initial_input_tokens": 230
+  },
+  "created": "2026-12-18T02:43:31Z",
+  "updated": "2026-12-18T02:43:31Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EpkCCpYCAVjVB3sTXIV0jYFbZbYPaFDuqfZU4oG3b9K5tpoxEX3qYTI1EjBQGQ7Rsiq44TvRinqL2NyWJW5PKuwrTTfUkVGD3xg3TxjhenpQRkWFsoVTUOK37oJeJdw0/HgoGbYmWnomDXlGLzFXldB0f9HYFQp24g61QYUIPFt3Upvm7eLGHLHXo6Xo5veR5r65scwRmqrlycoOlfV7cvt0CP6Ai7R1qWJOk95AEPYJPaN6s0BQy84xlWsO/LdG6A7CUj1QdnUfKbvw91TOZzygejYsFLKyvKhbMS76u/A6euNyGWVTFXuq4BBvY8hnfySqfXYu6p63xuKtU66pyl2jPZmEBJFR7Kh8y3EIZ5Grmo4JHUY1hgPeW5U=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "OK",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-4-hydrogen"
+ },
+ "status": 200,
+ "seconds": 1.28,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 02:43:31 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

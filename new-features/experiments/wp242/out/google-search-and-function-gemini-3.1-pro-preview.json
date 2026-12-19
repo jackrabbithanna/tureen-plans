@@ -1,0 +1,95 @@
+{
+ "service": "google",
+ "name": "search-and-function-gemini-3.1-pro-preview",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.1-pro-preview",
+   "store": false,
+   "tools": [
+    {
+     "type": "google_search"
+    },
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Without searching, call get_weather for Oslo."
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "requires_action",
+  "usage": {
+   "total_tokens": 220,
+   "total_input_tokens": 56,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 56
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 17,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 147,
+   "initial_input_tokens": 56
+  },
+  "created": "2026-12-18T02:43:56Z",
+  "updated": "2026-12-18T02:43:56Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EowFCokFAVjVB3ui7qBNCkQFCrAjgC1Q/G+KNBQ5UxeFlHMjFLNHqg6vJnwZK6sy9KQxW6aZibmnLeANrURkMpu3WHs3apTMrh/hvFIh97omfFfzlUwKiB6LVXRuqzQrOldFbTa0KL6af8hduyAZsTexSHMvjO/AgInfXZk1siAY4nEjcrZWHRkGGob8I0St5ZhbmCQliOQG3NKXuUVjTbQH2fqWNQYk8eZYotz8gMqxujZJ3kayvcakW2BncJiVtLyDtIWWSgueynZ5AeP0TQweIqpLEr4BBQcs8cVFFL8kIGJgJiv0i4Angs/UzIrrn3j7fvHYeRgOWBqnYkXoeH0JWAZmbFPljeGvlpqG0oQ/rIs9U+d+aKIdmfJc+smJuac/5ECvLwWFmud9gKZhalWC2Vw9aNl7M6nSD03eylV3GgdlHTxwt7cdZpXl7QezCKiCLoTgstjCpkWZt2UPk/2dAoCoMY/IL6Ia+ASxarQN0/0CHLpy9qkIVykeagbsujtIE21ZCWi9t5BL0Y/POLAOjy8F/H2/Q1kYPKp/XBqbtyI5oqm9X2ugPRLhEwMwAuSi2r/dUVz2LFy+jRPD2mUQhF3dQ6dogOHfLINliCjf+JE/4Elo1PCfWkFn3A4xA73hKAn5pRq6Kv5gpvN29S80NT1tjzO0WB8SdY9lFS1PJ90HS0ut+WU76Kfa37I2xWBA8ytpZ4UEhe8KxkInoJ3/r7OkfAWEyNz+mFh+87S/0SB22iXvX2a0sTFtx9Pqp6+RofVyXVBjS7IFPPXQ9sZynqETucd1PWrEJdzEoiquxH5bcEQLTruW8NxLUx9U7h9hnUdH3Z19W64iirG2wy7TR3Hd7dGUGPciv+37Bw==",
+    "type": "thought"
+   },
+   {
+    "id": "call_1992285337528408409",
+    "type": "function_call",
+    "name": "get_weather",
+    "arguments": {
+     "city": "Oslo"
+    }
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.1-pro-preview"
+ },
+ "status": 200,
+ "seconds": 3.7,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 02:43:56 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

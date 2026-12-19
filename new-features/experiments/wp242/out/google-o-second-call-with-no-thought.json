@@ -1,0 +1,104 @@
+{
+ "service": "google",
+ "name": "o-second-call-with-no-thought",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Find the weather in Oslo with the tool. When you have it, find the weather in Lima with a second call. One city for each call, never two calls in one reply. Then say which is warmer."
+      }
+     ]
+    },
+    {
+     "signature": "EpwDCpkDAVjVB3tE5lp2mghWv3C+lBpx8pKEFgQ/6bcsM7U8MrCQrgal2+DpzeY9+P1V80S9uNCcshg0txK7gzKmdikc+O9Tcvb60OuiwnqtfqX+sNM6jl+ec64vIKD4leEJqAZtPXLG6q8jW4+CS4RB72yYNcqPi+N3sFbTJvAFmYQDSp3qGSQePSahcBZ8JRPX+53HyKnXTJhyMkXEikx4aIm9xOY7OzXbEoJ27OZVzqxItr+1ynTP1LJsNDoR6THdsCPAI0We5cc3y87Y0kLH4aswZB2NJtkZ7hsPjxXQ6IbJC2JzRF2mOF6X/03R+VpOUa9zypOpXBizhkSNA+LIjrjhNRnb71qTK+XUocnxJbStHjLAgdAHy0pErGDH4dSvU4VYTxf73zbaenLfjQOtVCyFV/vyEKlzhoJjqz3+qBzytQsIF6yEFYnsv+XSY3LUkkhlLvoj3z9252pbbP3PBGmlY2t0zjkLaf3ESd4btCyfxYrX12ZVwIDnDD8U97YjTYFpX58IIMN5FR0DxJacZgLCRs590lPkuDTfDg==",
+     "type": "thought"
+    },
+    {
+     "id": "call_6146063004732425139",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_6146063004732425139",
+     "result": "4 degrees, snow"
+    },
+    {
+     "id": "call_5960133678612815313",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Lima"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_5960133678612815313",
+     "result": "21 degrees, clear"
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "generation_config": {
+    "thinking_level": "low",
+    "max_output_tokens": 400
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'Function call is missing a thought_signature in functionCall parts. This is required for tools to work correctly, and missing thought_signature may lead to degraded model performance. Additional data, function call `default_api:get_weather` , position 4. Please refer to https://aistudio.google.com/docs/thought-signatures for more details.', 'code': 'invalid_request'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_request",
+  "body": {
+   "error": {
+    "message": "Function call is missing a thought_signature in functionCall parts. This is required for tools to work correctly, and missing thought_signature may lead to degraded model performance. Additional data, function call `default_api:get_weather` , position 4. Please refer to https://aistudio.google.com/docs/thought-signatures for more details.",
+    "code": "invalid_request"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.26,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "266",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Mon, 14 Dec 2026 00:20:56 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

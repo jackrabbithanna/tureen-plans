@@ -1,0 +1,118 @@
+{
+ "service": "google",
+ "name": "q-id-anthropic-id",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.1-flash-lite",
+   "store": false,
+   "generation_config": {
+    "max_output_tokens": 60
+   },
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Weather in Oslo, then Lima."
+      }
+     ]
+    },
+    {
+     "type": "function_call",
+     "id": "toolu_01AbCdEfGhIjKlMnOpQrStUv",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "toolu_01AbCdEfGhIjKlMnOpQrStUv",
+     "result": "4 degrees"
+    },
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Thanks. Say OK."
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "requires_action",
+  "usage": {
+   "total_tokens": 107,
+   "total_input_tokens": 91,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 91
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 16,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 91
+  },
+  "created": "2026-12-14T00:12:39Z",
+  "updated": "2026-12-14T00:12:39Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "ErYBCrMBAVjVB3s+9zskqyvxC6/XrMcpR/32uVUaJgcqYlEwEzkUY5Ndw5KM3nraJWBIaBGYos5pss3Nj6L66bLiC2PfQgtV7dd1vFDtUoxvBAZ//Psj16Gf9Gp2NzjK4mUDXLJ5hJHnFMavLuB0053GraFyaD31ReJPLgmYHLfDXTRgTtuX6by50zc51pWFrf0nZvaYoceWoOH86yclz/8A+odkaD6io6TpObNY/tH94mJLngnq62U=",
+    "type": "thought"
+   },
+   {
+    "id": "call_2735581065473653724",
+    "type": "function_call",
+    "name": "get_weather",
+    "arguments": {
+     "city": "Lima"
+    }
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "status": 200,
+ "seconds": 0.65,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 00:12:39 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

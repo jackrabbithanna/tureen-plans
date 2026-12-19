@@ -1,0 +1,74 @@
+{
+ "service": "google",
+ "name": "img-refs-4-gemini-3.1-flash-lite-image",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.1-flash-lite-image",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "image",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFUlEQVR4nGNgkJMjDY1qGNUwfDUAAMplPAGrGLvZAAAAAElFTkSuQmCC",
+       "mime_type": "image/png"
+      },
+      {
+       "type": "image",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGPgkpMjCTGMahjVMHw1AAAlVUYBBBP7rAAAAABJRU5ErkJggg==",
+       "mime_type": "image/png"
+      },
+      {
+       "type": "image",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFklEQVR4nGMQkZMjCTGMahjVMHw1AACANlABIPZ2MQAAAABJRU5ErkJggg==",
+       "mime_type": "image/png"
+      },
+      {
+       "type": "image",
+       "data": "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAFElEQVR4nGOQIxEwjGoY1TB8NQAA2xdaAfXQglkAAAAASUVORK5CYII=",
+       "mime_type": "image/png"
+      },
+      {
+       "type": "text",
+       "text": "A plain red circle on white."
+      }
+     ]
+    }
+   ],
+   "response_format": {
+    "type": "image",
+    "background": "transparent"
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'Transparent image generation is not supported by this model.', 'code': 'invalid_request'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_request",
+  "body": {
+   "error": {
+    "message": "Transparent image generation is not supported by this model.",
+    "code": "invalid_request"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.28,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "113",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Mon, 14 Dec 2026 00:53:11 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

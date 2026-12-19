@@ -218,3 +218,5 @@ Still to do, none of it a question yet:
 - [Settings storage](decisions/settings-storage.md): the decision this inventory serves.
 - [Storage schema](storage-schema.md#settings): the `settings` table.
 - [Policy](architecture.md#policy): the profiles and risk classes.
+
+**Built on 2026-12-18:** both keys are as proposed. `limits.agents_at_once` (3, 1 to 8; WP-257, shown by WP-262) and `limits.max_minutes` (a whole number of minutes, none by default; WP-263, `1a96e35`), each by profile and by session; a recipe tightens the second, and a recipe run as a sub-agent brings neither.

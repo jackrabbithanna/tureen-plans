@@ -1,0 +1,129 @@
+{
+ "service": "google",
+ "name": "o-two-calls-word-before-first",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Find the weather in Oslo with the tool. When you have it, find the weather in Lima with a second call. One city for each call, never two calls in one reply. Then say which is warmer."
+      }
+     ]
+    },
+    {
+     "type": "thought",
+     "signature": "skip_thought_signature_validator"
+    },
+    {
+     "type": "function_call",
+     "id": "a",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_call",
+     "id": "b",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Lima"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "a",
+     "result": "4"
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "b",
+     "result": "21"
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "generation_config": {
+    "thinking_level": "low",
+    "max_output_tokens": 400
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 173,
+   "total_input_tokens": 151,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 151
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 22,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 151
+  },
+  "created": "2026-12-14T00:21:01Z",
+  "updated": "2026-12-14T00:21:01Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EqwBCqkBAVjVB3t7LR0d8tGV0kJm/RMXTpz6W9GzuAI0n/taq5eeKr9wNexKWQxvrii5qtC4Y9rKD4urk+c3ZWS9aeRsYe3sU7GpQd53BQ1tkrEFNQ74PvPTSOzH7Ogu5OGTA3z2tyBP15QGnZlJzgXY5xeLLsUBu61DueddynmsXdXN0jSM9BdsOiydXKqUVDth8zO0P8FnSOtq5WFu1c8lvsg625ohTwZ+5jTTmg==",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "Lima is warmer than Oslo (Lima is 21°C, while Oslo is 4°C).",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.6-flash"
+ },
+ "status": 200,
+ "seconds": 1.08,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 00:21:01 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

@@ -1,0 +1,177 @@
+{
+ "service": "anthropic",
+ "name": "search-back-result-without-encrypted",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 300,
+   "tools": [
+    {
+     "type": "web_search_20250305",
+     "name": "web_search",
+     "max_uses": 2
+    },
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized",
+    "block_binding": {
+     "prefix_mismatch_behavior": "drop_block"
+    }
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": "Search the web once: what is the tallest mountain in Norway? One line, with the source."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "CAQSoAYKEAgkGAI4AUIIdGhpbmtpbmcSDBS5g1GQdjmLLd0nCxoMPRYBW9dYGFs9WQGfIjAGwbblhVR4YuVJwUqCQbRAWBf2whAU5GpAGKyBRW12cr4nMq1R1BHrVeo9KSziVA8qvQUCKtthE+OQ2DcYGOotoIh/K0v+ri7+hPMtRx+BBGcuXCo1oQhwyB/2CvOcuMYZjvsCKaskfvFmXLK9Iwnuc/cv6aZKSbIVUfSTkJhypQLdqykNUZmEubOZc7YkyAchgc6xAiXCveDVPcF+RIH+k7OGQtoRHIv9bwco5GrLaKpArKSXxskzhNLTdIUwqD8BBuO8pfhjRF16fTvkK/PYIet3FPi6dekDVZEi8FH1QRN0yJvpx8bCD7LYfmU4Xwq5muB7lGfGl2PcJO90kJU2BLPf13G7ruaXSdIdxTPJavKkffOuV/jWF5CYBS5we7ebAC2tzUDJUVOzmIPJce98m32rmF+fIgiiIR3HTFN6MvIpJwAWUlYhQg0BAtlDhGXfzzFvKK9KrccQH2z6HOD+l3sl9eNtQ6jIb3OA7Y2mQ9NKVeH0TW+nCITmDgAqW1YvitGIEOhzNwduT9jIMjlD7i7KAEKh9rrMhlEFmYgSZF/w3NrBngV1fqqF0OEnEX8Yvq7yxkAa2Ys04qshazKTdYevHflHQCLkfc8W2PhlvQUTtfGqZwXqTjEpLiJ0MBiPC2Ps8Z3rXwpmyvvrlLq1QElHSugqNUXWgTsvDLiuoSqwrJlHBFBXgZdMGOcGb7HkQlD64GRETHyX0FnSo+57fVL2kNCvAsJ93UODD2E/6C4eYxaljofZkOphrU8yim6utbNkphymv0V0SQyy8IqwTOfeH49Y4QNSmf/r7tC+ZJVYOzdLUEQMM4BXivEOqcM86dkSRmk6f45/aT0B2XPe7EL9bNM5UzQVe1r3TBXXXfuSKfbQroxiO6yFSnGfQ34xQ26PFBdRpTt7iBc6XqhaVWH8ROCFJosPcpJ0fh/ZGEryPoz9mcQK2wPudC5L986K7r/i8oabJ5Cefg6ZbeEBiXIshEHPaSa2uBkW7h++OhgB"
+      },
+      {
+       "type": "server_tool_use",
+       "id": "srvtoolu_012Vxe1BhFfC2gYRBVE5b7bM",
+       "name": "web_search",
+       "input": {
+        "query": "tallest mountain in Norway"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      },
+      {
+       "type": "web_search_tool_result",
+       "tool_use_id": "srvtoolu_012Vxe1BhFfC2gYRBVE5b7bM",
+       "content": [
+        {
+         "type": "web_search_result",
+         "title": "Highest Mountains in Norway - Swedish Nomad",
+         "url": "https://www.swedishnomad.com/highest-mountains-in-norway/",
+         "page_age": "2592 days ago"
+        },
+        {
+         "type": "web_search_result",
+         "title": "The Highest Mountains In Norway",
+         "url": "https://www.worldatlas.com/articles/the-highest-mountains-in-norway.html",
+         "page_age": "3425 days ago"
+        },
+        {
+         "type": "web_search_result",
+         "title": "Mountains in Norway",
+         "url": "https://www.visitnorway.com/things-to-do/nature-attractions/mountains/",
+         "page_age": "1583 days ago"
+        },
+        {
+         "type": "web_search_result",
+         "title": "The Highest Mountains in Norway including Stunning Photos of Each Peak - Discovery UK",
+         "url": "https://www.discoveryuk.com/travel-and-exploration/the-highest-mountains-in-norway/",
+         "page_age": "1408 days ago"
+        },
+        {
+         "type": "web_search_result",
+         "title": "The Highest Mountains in Norway - Life in Norway",
+         "url": "https://www.lifeinnorway.net/highest-mountains/",
+         "page_age": "57 days ago"
+        },
+        {
+         "type": "web_search_result",
+         "title": "Sn%C3%B8hetta",
+         "url": "https://en.wikipedia.org/wiki/Sn%C3%B8hetta",
+         "page_age": null
+        },
+        {
+         "type": "web_search_result",
+         "title": "Trollsteineggje",
+         "url": "https://en.wikipedia.org/wiki/Trollsteineggje",
+         "page_age": null
+        },
+        {
+         "type": "web_search_result",
+         "title": "Hamperokken",
+         "url": "https://en.wikipedia.org/wiki/Hamperokken",
+         "page_age": null
+        },
+        {
+         "type": "web_search_result",
+         "title": "Vesle Galdh%C3%B8piggen",
+         "url": "https://en.wikipedia.org/wiki/Vesle_Galdh%C3%B8piggen",
+         "page_age": null
+        }
+       ],
+       "caller": {
+        "type": "direct"
+       }
+      },
+      {
+       "type": "thinking",
+       "thinking": "",
+       "signature": "CAQSlgsKEAgkGAI4AUIIdGhpbmtpbmcSDACRnVssb5jdBatkyBoMN80tAd0IgGL02FLjIjBDTGZGzexwH5NRw1E6SXPXhHqvBWcAaCctX0J2Uo9dT+8L5vV2D7b1scPB3sZ/wp4qswpTv4CGoG65J5UqtZ09ygZivj8yARW6AijdfyB0HLnOzSQ4d1X0V0bthWEQn7o2bBBxDAIXuofoffXI/kQsy+ROlFmvOYLNADzfoTrtBA7WXDVYqFHK/WOSDyhfazwZMA+aNCHg+VU9lwFDdnXtH861SZJ6OZQY16FFc7OPJtG6opVv6/6eTgTzyYbs+6KJ2yEPcSNqgFNq1YwVVda/4oSBQ2zVUgbAQQgQfn08SqaBiyFWp6gWPjB0Lc1C+mkXu4QGERadCTDQgJGz5GZWSEbRs2XvYvbCO9V/KVXb5ruUbTtG78melD6lEU5ojbnEmX48tLeOqclXRb87/Yii6WS3k4m1oSvzZfjaHslmNzlo8gpnuC2nNkj7WSuTm9ZCQW0KhGmOpGX22IUHkOgIFdxuLPsZvyq6GeelI99P0l1wWqvBoGnhdUFwGLxPWA8iOoYFAwKl9n730hK5TjJ6AyUoI7Ny8N4grVn9jyxvKuniFqAgIAKFr59drxVY9vBB9ox2oVhDPcBSk1HF2pp12j4vVgnag65XEAN1l+mMOhBmCBC6wVCmH2JQ5olmggNxxIV3jJeYPloqzc3DDK0oEXRteKFEzxP5ZHcx0JTcaaLHQxL/MsWYu4Na5X7hk7uC76ZSZDBIScX9cqL4onKkqmKM6jd6TbS5TvrY8WvOFx970UZLjxeIXcfXAQGdLkujW5m0MjpNXcJ8gCrp4corIulHGEGS1V3seEvXLMcQVLetJqMAh5pQ1SBXF7BJVX9H0vZhOYy75xs5Fg46feyRJsnrS22yyc+34nE8KMHHXSLebpnH/2W9D0b3jVtbJnD67B6MUCNNkfnHLU7bKGC/5dNMjStJr/WGYEn42gKc9f3uWflBqF/0s0j1JhpItLugBQqz8u7T04gHHDaKi9P6mDMkayvGwOtinciqV/qVMlApS/h/OgmINpXtVavyfZ4epEL5jLTK8ci4cYRCgfwZUfRzaeeQQZKtkKgf9OkUD5wG0r4++kKKBoa0E06xIFg7Vc+/WYnF5yLeI6TYf8N4JyQU6GjGgENhmh4sk/E7cU4xZieo2GS2zP3xBg7dbShwSL0XsRsEKxe/YybdU9VMWhyETv+BhBlkAQCdtWxxAJWy1Ga2atBZLJsc0A4X6VWfEEpu8D9PJJkbfpAYJwscezKvjRbk7f93x0o+1umJIU/px3HBRDFb57zet6PjVNZ9WkE6oZjdf8kRu57iR4KSRztZtFlC7DOSuZm/V8NN9UXKSFj7r6USXBYJBbbpvrbb0+fwaFEGh58bVH9IOsincUi35lFboKXSnrkAV8xOb93l7EQYY6mx9uFo7sfuOjhdb879gT0WjZqUAjWmBTH2XD8mRk/pwVf+Hz+zEU/jJZ1o5q84QN4U8AeXe9oNyMW/Hb3sf42tsw1BbUsa9lo+Uo6jbrzAglJZ9ICyjIXLDLvBmL6+M8jtEfYwl5j8XTcMdk7k20CxG0/XRB2PzIqQcuVn6rRzu9r2c/d2r45AfT7d9pFg9t0qW9LEeBMltxEMzaNQyrcGWqps1gnHDcPpHBmQ4aoKY0Ui+AlDgp5bdpxig7CZrjDCFCuF7ZEJtfiAFI3iFpMYk8ydqtZHz7LkDHSH3SqKIhvMTHgRZX6k45gI5V6hSWGq/FxVYZ0D9z2/ZXwH697EG+d2aRmdk3caKFTfLuAotEMqUNFnL9/vHlj88CV0bjncSX5NgMoCQYgBS95n1dw0Xg5ixvmAWA4qzCofgMCQXKtb+577dDpuc8gUGSm8VxgB"
+      },
+      {
+       "type": "text",
+       "text": "Galdhøpiggen, rising 2,469 m in Jotunheimen, is the country's highest peak, according to VisitNorway's mountains guide.\n\nSource: https://www.visitnorway.com/things-to-do/nature-attractions/mountains/"
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": "Without searching again: in which county is it? One line."
+    }
+   ]
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21",
+   "anthropic-beta": "thinking-binding-controls-2026-08-01"
+  }
+ },
+ "error": {
+  "words": "{'type': 'invalid_request_error', 'message': 'messages.1.content.2.web_search_tool_result.content.list[RequestWebSearchResultBlock].0.encrypted_content: Field required'}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "invalid_request_error",
+    "message": "messages.1.content.2.web_search_tool_result.content.list[RequestWebSearchResultBlock].0.encrypted_content: Field required"
+   },
+   "request_id": "[removed]"
+  }
+ },
+ "status": 400,
+ "seconds": 0.17,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 03:18:53 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none",
+  "x-should-retry": "false"
+ }
+}

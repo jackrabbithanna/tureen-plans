@@ -1,0 +1,118 @@
+{
+ "service": "vercel",
+ "name": "loop-none-3",
+ "request": {
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "body": {
+   "model": "anthropic/claude-haiku-5.5",
+   "messages": [
+    {
+     "role": "system",
+     "content": "loop-none You are a careful assistant that works in a folder of text files. Rule 1: when a file is named, read it before you speak of it, and say only what its text supports; number 1 is 7919. Rule 2: when a file is named, read it before you speak of it, and say only what its text supports; number 2 is 15838. Rule 3: when a file is named, read it before you speak of it, and say only what its text supports; number 3 is 23757. Rule 4: when a file is named, read it before you speak of it, and say only what its text supports; number 4 is 31676. Rule 5: when a file is named, read it before you speak of it, and say only what its text supports; number 5 is 39595. Rule 6: when a file is named, read it before you speak of it, and say only what its text supports; number 6 is 47514. Rule 7: when a file is named, read it before you speak of it, and say only what its text supports; number 7 is 55433. Rule 8: when a file is named, read it before you speak of it, and say only what its text supports; number 8 is 63352. Rule 9: when a file is named, read it before you speak of it, and say only what its text supports; number 9 is 71271. Rule 10: when a file is named, read it before you speak of it, and say only what its text supports; number 10 is 79190. Rule 11: when a file is named, read it before you speak of it, and say only what its text supports; number 11 is 87109. Rule 12: when a file is named, read it before you speak of it, and say only what its text supports; number 12 is 95028. Rule 13: when a file is named, read it before you speak of it, and say only what its text supports; number 13 is 102947. Rule 14: when a file is named, read it before you speak of it, and say only what its text supports; number 14 is 110866. Rule 15: when a file is named, read it before you speak of it, and say only what its text supports; number 15 is 118785. Rule 16: when a file is named, read it before you speak of it, and say only what its text supports; number 16 is 126704. Rule 17: when a file is named, read it before you speak of it, and say only what its text supports; number 17 is 134623. Rule 18: when a file is named, read it before you speak of it, and say only what its text supports; number 18 is 142542. Rule 19: when a file is named, read it before you speak of it, and say only what its text supports; number 19 is 150461. Rule 20: when a file is named, read it before you speak of it, and say only what its text supports; number 20 is 158380. Rule 21: when a file is named, read it before you speak of it, and say only what its text supports; number 21 is 166299. Rule 22: when a file is named, read it before you speak of it, and say only what its text supports; number 22 is 174218. Rule 23: when a file is named, read it before you speak of it, and say only what its text supports; number 23 is 182137. Rule 24: when a file is named, read it before you speak of it, and say only what its text supports; number 24 is 190056. Rule 25: when a file is named, read it before you speak of it, and say only what its text supports; number 25 is 197975. Rule 26: when a file is named, read it before you speak of it, and say only what its text supports; number 26 is 205894. Rule 27: when a file is named, read it before you speak of it, and say only what its text supports; number 27 is 213813. Rule 28: when a file is named, read it before you speak of it, and say only what its text supports; number 28 is 221732. Rule 29: when a file is named, read it before you speak of it, and say only what its text supports; number 29 is 229651. Rule 30: when a file is named, read it before you speak of it, and say only what its text supports; number 30 is 237570. Rule 31: when a file is named, read it before you speak of it, and say only what its text supports; number 31 is 245489. Rule 32: when a file is named, read it before you speak of it, and say only what its text supports; number 32 is 253408. Rule 33: when a file is named, read it before you speak of it, and say only what its text supports; number 33 is 261327. Rule 34: when a file is named, read it before you speak of it, and say only what its text supports; number 34 is 269246. Rule 35: when a file is named, read it before you speak of it, and say only what its text supports; number 35 is 277165. Rule 36: when a file is named, read it before you speak of it, and say only what its text supports; number 36 is 285084. Rule 37: when a file is named, read it before you speak of it, and say only what its text supports; number 37 is 293003. Rule 38: when a file is named, read it before you speak of it, and say only what its text supports; number 38 is 300922. Rule 39: when a file is named, read it before you speak of it, and say only what its text supports; number 39 is 308841. Rule 40: when a file is named, read it before you speak of it, and say only what its text supports; number 40 is 316760. Rule 41: when a file is named, read it before you speak of it, and say only what its text supports; number 41 is 324679. Rule 42: when a file is named, read it before you speak of it, and say only what its text supports; number 42 is 332598. Rule 43: when a file is named, read it before you speak of it, and say only what its text supports; number 43 is 340517. Rule 44: when a file is named, read it before you speak of it, and say only what its text supports; number 44 is 348436. Rule 45: when a file is named, read it before you speak of it, and say only what its text supports; number 45 is 356355. Rule 46: when a file is named, read it before you speak of it, and say only what its text supports; number 46 is 364274. Rule 47: when a file is named, read it before you speak of it, and say only what its text supports; number 47 is 372193. Rule 48: when a file is named, read it before you speak of it, and say only what its text supports; number 48 is 380112. Rule 49: when a file is named, read it before you speak of it, and say only what its text supports; number 49 is 388031. Rule 50: when a file is named, read it before you speak of it, and say only what its text supports; number 50 is 395950. Rule 51: when a file is named, read it before you speak of it, and say only what its text supports; number 51 is 403869. Rule 52: when a file is named, read it before you speak of it, and say only what its text supports; number 52 is 411788. Rule 53: when a file is named, read it before you speak of it, and say only what its text supports; number 53 is 419707. Rule 54: when a file is named, read it before you speak of it, and say only what its text supports; number 54 is 427626. Rule 55: when a file is named, read it before you speak of it, and say only what its text supports; number 55 is 435545. Rule 56: when a file is named, read it before you speak of it, and say only what its text supports; number 56 is 443464. Rule 57: when a file is named, read it before you speak of it, and say only what its text supports; number 57 is 451383. Rule 58: when a file is named, read it before you speak of it, and say only what its text supports; number 58 is 459302. Rule 59: when a file is named, read it before you speak of it, and say only what its text supports; number 59 is 467221."
+    },
+    {
+     "role": "user",
+     "content": "List the folder, then read alpha.txt, then beta.txt, one call in each reply, and say which holds the larger number."
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "toolu_01Qafw7TKayeGWqSVNemN4XH",
+       "type": "function",
+       "function": {
+        "name": "ls",
+        "arguments": "{}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "toolu_01Qafw7TKayeGWqSVNemN4XH",
+     "content": "alpha.txt\nbeta.txt\nnotes.txt"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "toolu_01DJrwkda2oGzuPur2NXRj57",
+       "type": "function",
+       "function": {
+        "name": "read",
+        "arguments": "{\"name\": \"alpha.txt\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "toolu_01DJrwkda2oGzuPur2NXRj57",
+     "content": "The number here is 417."
+    }
+   ],
+   "max_tokens": 700,
+   "stream": true,
+   "stream_options": {
+    "include_usage": true
+   },
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "description": "Read one text file by name.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "name"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "ls",
+      "description": "List the files of the folder.",
+      "parameters": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "lines": [
+  "data: {\"id\":\"gen_01MA3AKGDMY28B0PWYFSFWTBYQ\",\"object\":\"chat.completion.chunk\",\"created\":1797555602,\"model\":\"anthropic/claude-haiku-5.5\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"logprobs\":null,\"finish_reason\":null}],\"system_fingerprint\":\"fp_4ug5z487cr\"}",
+  "data: {\"id\":\"gen_01MA3AKGDMY28B0PWYFSFWTBYQ\",\"object\":\"chat.completion.chunk\",\"created\":1797555602,\"model\":\"anthropic/claude-haiku-5.5\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"id\":\"toolu_01Jv1HNUTqn3fdX8X42Do7sK\",\"type\":\"function\",\"function\":{\"name\":\"read\",\"arguments\":\"\"}}]},\"logprobs\":null,\"finish_reason\":null}],\"system_fingerprint\":\"fp_4ug5z487cr\"}",
+  "data: {\"id\":\"gen_01MA3AKGDMY28B0PWYFSFWTBYQ\",\"object\":\"chat.completion.chunk\",\"created\":1797555602,\"model\":\"anthropic/claude-haiku-5.5\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"{\\\"name\\\": \\\"beta.txt\"}}]},\"logprobs\":null,\"finish_reason\":null}],\"system_fingerprint\":\"fp_4ug5z487cr\"}",
+  "data: {\"id\":\"gen_01MA3AKGDMY28B0PWYFSFWTBYQ\",\"object\":\"chat.completion.chunk\",\"created\":1797555602,\"model\":\"anthropic/claude-haiku-5.5\",\"choices\":[{\"index\":0,\"delta\":{\"tool_calls\":[{\"index\":0,\"function\":{\"arguments\":\"\\\"}\"}}]},\"logprobs\":null,\"finish_reason\":null}],\"system_fingerprint\":\"fp_4ug5z487cr\"}",
+  "data: {\"id\":\"gen_01MA3AKGDMY28B0PWYFSFWTBYQ\",\"object\":\"chat.completion.chunk\",\"created\":1797555602,\"model\":\"anthropic/claude-haiku-5.5\",\"choices\":[{\"index\":0,\"delta\":{\"provider_metadata\":{\"anthropic\":{\"usage\":{\"input_tokens\":2882,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":49,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\",\"output_tokens_details\":{\"thinking_tokens\":0}},\"cacheCreationInputTokens\":0,\"stopSequence\":null,\"iterations\":null,\"container\":null,\"contextManagement\":null},\"gateway\":{\"routing\":{\"originalModelId\":\"anthropic/claude-haiku-5.5\",\"resolvedProvider\":\"anthropic\",\"fallbacksAvailable\":[\"bedrock\",\"claudeaws\",\"vertexAnthropic\"],\"canonicalSlug\":\"anthropic/claude-haiku-5.5\",\"finalProvider\":\"anthropic\",\"modelAttemptCount\":1,\"modelAttempts\":[{\"canonicalSlug\":\"anthropic/claude-haiku-5.5\",\"success\":true,\"providerAttemptCount\":1,\"providerAttempts\":[{\"provider\":\"anthropic\",\"credentialType\":\"system\",\"success\":true,\"startTime\":1797555601869,\"endTime\":1797555602364,\"statusCode\":200}]}],\"totalProviderAttemptCount\":1,\"affinity\":{\"pinned\":true,\"pinnedProvider\":\"anthropic\"},\"clientSessionId\":\"142bfcf666fa670b435ac0db41f3400c\",\"clientSessionIdSource\":\"fingerprint\"},\"cost\":\"0.0003127\",\"marketCost\":\"0.0003127\",\"surchargeCost\":\"0\",\"gatewayCost\":\"0.0003127\",\"inferenceCost\":\"0.0003127\",\"inputInferenceCost\":\"0.0002882\",\"outputInferenceCost\":\"0.0000245\",\"generationId\":\"gen_01MA3AKGDMY28B0PWYFSFWTBYQ\"}}},\"logprobs\":null,\"finish_reason\":\"tool_calls\"}],\"usage\":{\"prompt_tokens\":2882,\"completion_tokens\":49,\"total_tokens\":2931,\"cost\":0.0003127,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":null,\"upstream_inference_prompt_cost\":0,\"upstream_inference_completions_cost\":0},\"completion_tokens_details\":{\"reasoning_tokens\":0,\"image_tokens\":0},\"cache_creation_input_tokens\":0,\"market_cost\":0.0003127,\"gateway_cost\":0.0003127},\"system_fingerprint\":\"fp_4ug5z487cr\",\"generationId\":\"gen_01MA3AKGDMY28B0PWYFSFWTBYQ\"}",
+  "data: [DONE]"
+ ],
+ "status": 200,
+ "seconds": 0.87,
+ "response_headers": {
+  "access-control-allow-headers": "Content-Type, Content-Encoding, Authorization, DPoP, ai-gateway-auth-method, ai-gateway-protocol-version, ai-model-id, ai-language-model-id, ai-language-model-specification-version, ai-image-model-specification-version, ai-embedding-model-specification-version, ai-decision-model-specification-version, ai-evaluation-model-specification-version, ai-extraction-model-specification-version, ai-language-model-streaming, ai-reporting-tags, ai-reporting-user, http-referer, x-title, x-ai-gateway-api-key, x-api-key, anthropic-beta, anthropic-version, idempotency-key, x-vercel-ai-gateway-team, x-vercel-gateway-extended-time, x-session-id, x-session-affinity, TypeSafe-Danger-Zone-Images, TypeSafe-Danger-Zone-Long-Context",
+  "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+  "access-control-allow-origin": "*",
+  "access-control-expose-headers": "retry-after, x-ai-gateway-token-count, x-should-retry, www-authenticate, dpop-nonce",
+  "cache-control": "no-cache, no-transform",
+  "content-type": "text/event-stream",
+  "date": "Fri, 18 Dec 2026 01:00:02 GMT",
+  "server": "Vercel",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-matched-path": "/v1/chat/completions"
+ }
+}

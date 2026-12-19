@@ -1,0 +1,121 @@
+{
+ "service": "google",
+ "name": "q-stream-thought-back-summary-changed",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Think about which of Oslo and Bergen is likelier colder in December, then call the tool for the colder one only."
+      }
+     ]
+    },
+    {
+     "type": "thought",
+     "signature": "EoUGCoIGAVjVB3sBB1PuTMRNQgkqC46j9Tl27KZErIhVlblvBP+dX/nwKcONehoV4DH4qwxpgzfDnCPbCh5wxYpdknOwjKykkCsZw97kYZHU//KduyyqaiPUC4Av15254wBOls2JBJ0a0+lYHEvfImqUX5g1RTnLuZ8enbKs7QxRkVsFUNNSgi21DWihVSnKPKiT4kPL+5WC5zFkHx1W1dH/jD9KYXfaptHJQBRIgD+nqME5KqKGoGISwjzYiFkIMsnmN7fAkEw7cFV7+KbebLlGTSxDUYXWYhcIGZmG7ozqLqZykoe5gEP9rWz341ol5QE4VpEfyb8ZJF9+Y3mpEIEnffrC3yT/qTaJCVqLy16wwoHCnfsb+eeWI2KWapK2CdRSiB55emRiijf+p4Tsxj6KxcYujZSo4rh+OUqSOBPKJ6gQrawlzSd52YNGA5xBAhtooBkZ9RNFoPCN3bnRyh/hgdK93VYc2JXJrmMXMb6dO9+vDHJb+WOG0JsJ54GEVnLynwPOw7WwA2xRbCimg0e83DG1oF3DG6KE2KA7i4RoKXbKcP65zEnN0C2Mt7U6Llf4Ii4OGUrj4I//yN+B0IgtS5xc4OVfGni3cmWcyYyq54JXZ8HgvK2dX3XRUM9lYfZX6fwHhicQVKF8sZt2BtwJ+pWbLOcyZDBcna/e3ja4w/3B34FID9S6ZWQ52s1ICbSQOmn+Ah6W+Sm9V/D7hOyLF/SmhVrWC1T+6SHBNqWVQMuciDH8znR9PV4M1S3MBL86DBN3DFW7q4VoHIzLCzMwdN8nOJz/gYGDR3IYufWQxftbSsqHyd/2SE+ipjg5q6PMgx1VxfYRMKDYCbquW9Ti8ulUUsQhmca5VdtBA6Qt8ub0qvP52AbFnpA0gJKxfy/8GiLuhD1KcJd6RkjEFnG4/s6Khmc27+5nsAMFjgoE4yUGhwXbhnJH0jmOSclu60qv0UZEhJslKt/2EkK1hfzfoHg6TIfoyryFFUb9p49JggfB+ji+CMR818EisCzYap9xyy1Pops=",
+     "summary": [
+      {
+       "type": "text",
+       "text": "Other words."
+      }
+     ]
+    },
+    {
+     "type": "function_call",
+     "id": "call_16717493103503112445",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_16717493103503112445",
+     "result": "2 degrees, snow"
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "generation_config": {
+    "thinking_level": "low",
+    "max_output_tokens": 200
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 261,
+   "total_input_tokens": 227,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 227
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 34,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 227
+  },
+  "created": "2026-12-14T00:13:07Z",
+  "updated": "2026-12-14T00:13:07Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "Eq0BCqoBAVjVB3s4W7CEOvjLxIiOBFsSU99qp2QxSEVlYVleHNe3snnX85RgT+LJk+nAR38XzscWFmtrX2ZuJEZCV0G7hr0v101UZBe661MnwYWcyTXkXdkcJXipirG4OHMwzlowO25Lqqo4kHf4R2XqYrIQMViZwu9/QlCQ8nQoIeiPziCwiv3RKjaxfUfGUsy8e4Y71sSeGZkLkSSXTaPMkEP4qYrvdPkgICQrnF0=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "Oslo is typically colder than Bergen in December due to its continental climate, whereas Bergen benefits from a milder coastal maritime climate. I have checked the weather for Oslo accordingly.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.6-flash"
+ },
+ "status": 200,
+ "seconds": 1.18,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 00:13:07 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

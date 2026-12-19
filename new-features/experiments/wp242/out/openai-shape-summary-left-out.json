@@ -1,0 +1,79 @@
+{
+ "service": "openai",
+ "name": "shape-summary-left-out",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-5.4-nano",
+   "input": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "What is 17 times 23? Think, then answer in one line."
+      }
+     ]
+    },
+    {
+     "type": "reasoning",
+     "encrypted_content": "gAAAAABrH0Gv0XRCrEegXoxMHPFjGGmzn6ChQhyfMcnS_GpvOOVTtBGjps9iDerNmzEPGey7oHHZGEYMgU3lXyen3OIpAQtyKMq1VSy8iG21X8GpSciZGGd7wQMP_bzkEE5__ykcuPlzdpYfkkpgEXQ9fA1w9ZIMLgGgj2UQvtOc8G6P_thxmQrbGrbuTUavy5TTiVc3vZrYr25FDyoyhvXmCAGt1MWE5T3HtfgxSc72YTUlPsL8m8RQ-ni-1jdr4froQEfXl1ZFzhSP0YwM8pSI9WVJ8rGfhSYtkE3JGgvOka1fJBFtZ2U7_CBGh1eWegFRYS0w6aHNKwZVQRLRHUpKNjCPV2H9DIY2b9qP80hGuIAGvgK8FKJG2UMMjp05-aAhCLhM3JfVWDw_CqCm8HhYluOVdKrO28mFFVBImtWLezKLQdHtqzpFUlQTajkQo5x8ueWMu3-6VU2iYroe34896JZKn6gT4S37Navjerg3IUEo82nBlhMC4EnJfdRW5z65G3EP0PbSUQY8RceQa7zXHaERXORztAo-sRvkSZ5_8PEjNDDbD3zh10gtXMBAbNd0fQKScsSx71DeMklDLaJZGsFYXNwBKN2vBHsuNaKIAwIjqKQ5LnMv5EFo9ad8cKcDjqLre3fkRFLxeOwi-BRW2fObPnldlh9gaBQtyfHQd5q41vI-zPoeI_w3IjzMjNGX_H2LUC0VMg8rXaxkiBT-dcUt59Rvx9xrNFOmbAReEhevxav9PotcE2UUiTFMyUYznEEKtclFEPxQjU1pmjE1JKPTwtAgjUyZ5Y11Y1waX4UPXTn6SAAZ7ZUqs778QEX2wWX4jVXUiQm-LzUObsKzFsP-6rG4MZV7Y5zFGT4JLEHEoejkkTZzcHcgQNlzchY9pk4_t6Hw2SJ1S9kM8Y1pAxNCqCE8xkvXGC8c_pMSMeU8JeN6JW_r-64r4kQdHEGmbXojJfx9HKfx0DPtfus3MUNMAmqlHl5br-MKSHa6hl8_D67JQvPAbnmG7-o1p0xFpAl1TB98BsoWjh6OYxiZhuu5K5ZuZ6OxRVeKL67Laz5RkdxBQxDZjgO6gtb4wZHn7ezMAcKk940wTowLWuzc-INGKphzKcmnu8cAx7hP4fevfI6j36lQu2KPUDee5UEP3xsc4lEFS6M3hWUaFy_rkniEvvjEk7Oq7zDWtDeKWWWvxv8tMOBFiO2LmMprSZIN0fAkL7GLgVhqu0Zzh0OHkO0LVW1ghSxGU0Z92uwMghxvHdWWX3c8zazMcvNTdtxTSSZ0NxCTt7YGGwuJespKyTqZnqqmAfd8RSyPxDpISb0_SWzDm6k0VcjSmszYQ08dhk7iIo8WATKJ7xDaHEoVn7ooiZJLR74RHiTopiUEmU-OrvZ-saV1SsHQI1WFAPLnGFXQmbRRAvDgfjqnXuwK1X5nqMi3w1y9rlMRLOX8sObJX3nB5AfXIpm4sLubIugKjc9NWGVXFGM2wjBUKTUSGwuzGReoFewYoDa1AdpDAHLRZV6uKSiG2keS88uS-jJmRM1pI6M77EQKX23uBGIGhhNmrUB78-rUuz_uUGKs50uVMwhRStkx4-mq6Rh_PfUH5LESd2XJpWzRoJEDc4UHQHAPVn-qheEwkvSr6atWqD-ie0Xab1vnb6hdp1boPFY7luS2SVFJJZylE_Flc8FQB_otvXUVX4Kji8YPqok6oMYJ5b8ZnoZbYifDCQE0QA9CYnPKB7WHqLS4BzGScdh4I3Hani3SsO41KNZLTNgfsrQQ_EZzrVdG1rPxfm9M4d2r-7lH1MQU2cpqzBhbfmqkxg3CdbNZYvQRrFev0DH2VJwwfjSXE3vDbxDvDl0FnO-FjZzbFllru1ZfcU3GDOadyvXilNttroMaTrXRUiIkL4mTvyYy4ZGGSoRN4loSDCc1e3ttxVP1rS-pWsKrgDlFri1dLEvBgNpnOx_x-mAL3LjPvogdYmDPnUl_j1rlYU-RvBpgEg4up1BKUbwRCJdV4nBPMEJu2UyYQstcKiSxrMd0XIOPrcT895QdZatIJCqIkm38qa7nMKa-omibtFLWGjWPum1d1mlGUDJI2SvfVTg1DS6yaljjtpZh7G5F81At3Ocx3_hqTDXMFT0bdtiWy4iXgIT1JzbONGgxhYyrnnQlF7a3aP0MkObNqfRwPhGhQWkO-z-GwXHqyf1bbCF2G8sTvTvwWi2cw7hU51jDMVu959DhfAasLTZQ59V4Icb2tE5Vbc44_pbtgeuwd15tm9WKqjRzP_Ao7RzFNwNIo4DzJTX0RocJb89DjfZga6O4fU4jwwZaR2WtXx4uKmK7fHkiZnqB5kSE1pEwxQ6kpBT591mnAnDgZmU899B8sXS1ExLQbRCx9zMasG1ql-M5WsH7v6Jx5jy2l_cQ7-mzBpYhMYSBKvUWkRJ7sU_NymBi12MWG3ytflCL3Z39Z0YeSJMriMdmDqusxZcEcH_2Zyg23pO4h2cbW_YZ5crO0grY-llvlexY-iM5nl33gbKTdPPidkbdAhOcBaMN3XucoZiuV8lMyrtlS5zUMMtiXtx6CxJeyWH0VA-N2CSzKqkA6QtbTnnRKF0bEEq1AR_It4ijMzm0shh4k9sAc0XonqjBDyJei_7b3HouGl0ZqJYJKXsFusmL5A=="
+    },
+    {
+     "role": "assistant",
+     "content": "17 × 23 = **391**"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "And 18 times 23?"
+      }
+     ]
+    }
+   ],
+   "store": false,
+   "stream": true,
+   "max_output_tokens": 2000,
+   "reasoning": {
+    "summary": "auto",
+    "effort": "low"
+   },
+   "include": [
+    "reasoning.encrypted_content"
+   ]
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"Missing required parameter: 'input[1].summary'.\", 'type': 'invalid_request_error', 'param': 'input[1].summary', 'code': 'missing_required_parameter'}",
+  "status": 400,
+  "kind": "status",
+  "code": "missing_required_parameter",
+  "body": {
+   "error": {
+    "message": "Missing required parameter: 'input[1].summary'.",
+    "type": "invalid_request_error",
+    "param": "input[1].summary",
+    "code": "missing_required_parameter"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.32,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-length": "197",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 01:09:07 GMT",
+  "openai-processing-ms": "19",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

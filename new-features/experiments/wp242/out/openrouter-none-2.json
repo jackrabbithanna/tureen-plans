@@ -1,0 +1,125 @@
+{
+ "service": "openrouter",
+ "name": "none-2",
+ "request": {
+  "method": "POST",
+  "path": "/api/v1/chat/completions",
+  "body": {
+   "model": "anthropic/claude-haiku-5.5",
+   "messages": [
+    {
+     "role": "system",
+     "content": "none You are a careful assistant that works in a folder of text files. Rule 1: when a file is named, read it before you speak of it, and say only what its text supports; number 1 is 7919. Rule 2: when a file is named, read it before you speak of it, and say only what its text supports; number 2 is 15838. Rule 3: when a file is named, read it before you speak of it, and say only what its text supports; number 3 is 23757. Rule 4: when a file is named, read it before you speak of it, and say only what its text supports; number 4 is 31676. Rule 5: when a file is named, read it before you speak of it, and say only what its text supports; number 5 is 39595. Rule 6: when a file is named, read it before you speak of it, and say only what its text supports; number 6 is 47514. Rule 7: when a file is named, read it before you speak of it, and say only what its text supports; number 7 is 55433. Rule 8: when a file is named, read it before you speak of it, and say only what its text supports; number 8 is 63352. Rule 9: when a file is named, read it before you speak of it, and say only what its text supports; number 9 is 71271. Rule 10: when a file is named, read it before you speak of it, and say only what its text supports; number 10 is 79190. Rule 11: when a file is named, read it before you speak of it, and say only what its text supports; number 11 is 87109. Rule 12: when a file is named, read it before you speak of it, and say only what its text supports; number 12 is 95028. Rule 13: when a file is named, read it before you speak of it, and say only what its text supports; number 13 is 102947. Rule 14: when a file is named, read it before you speak of it, and say only what its text supports; number 14 is 110866. Rule 15: when a file is named, read it before you speak of it, and say only what its text supports; number 15 is 118785. Rule 16: when a file is named, read it before you speak of it, and say only what its text supports; number 16 is 126704. Rule 17: when a file is named, read it before you speak of it, and say only what its text supports; number 17 is 134623. Rule 18: when a file is named, read it before you speak of it, and say only what its text supports; number 18 is 142542. Rule 19: when a file is named, read it before you speak of it, and say only what its text supports; number 19 is 150461. Rule 20: when a file is named, read it before you speak of it, and say only what its text supports; number 20 is 158380. Rule 21: when a file is named, read it before you speak of it, and say only what its text supports; number 21 is 166299. Rule 22: when a file is named, read it before you speak of it, and say only what its text supports; number 22 is 174218. Rule 23: when a file is named, read it before you speak of it, and say only what its text supports; number 23 is 182137. Rule 24: when a file is named, read it before you speak of it, and say only what its text supports; number 24 is 190056. Rule 25: when a file is named, read it before you speak of it, and say only what its text supports; number 25 is 197975. Rule 26: when a file is named, read it before you speak of it, and say only what its text supports; number 26 is 205894. Rule 27: when a file is named, read it before you speak of it, and say only what its text supports; number 27 is 213813. Rule 28: when a file is named, read it before you speak of it, and say only what its text supports; number 28 is 221732. Rule 29: when a file is named, read it before you speak of it, and say only what its text supports; number 29 is 229651. Rule 30: when a file is named, read it before you speak of it, and say only what its text supports; number 30 is 237570. Rule 31: when a file is named, read it before you speak of it, and say only what its text supports; number 31 is 245489. Rule 32: when a file is named, read it before you speak of it, and say only what its text supports; number 32 is 253408. Rule 33: when a file is named, read it before you speak of it, and say only what its text supports; number 33 is 261327. Rule 34: when a file is named, read it before you speak of it, and say only what its text supports; number 34 is 269246. Rule 35: when a file is named, read it before you speak of it, and say only what its text supports; number 35 is 277165. Rule 36: when a file is named, read it before you speak of it, and say only what its text supports; number 36 is 285084. Rule 37: when a file is named, read it before you speak of it, and say only what its text supports; number 37 is 293003. Rule 38: when a file is named, read it before you speak of it, and say only what its text supports; number 38 is 300922. Rule 39: when a file is named, read it before you speak of it, and say only what its text supports; number 39 is 308841. Rule 40: when a file is named, read it before you speak of it, and say only what its text supports; number 40 is 316760. Rule 41: when a file is named, read it before you speak of it, and say only what its text supports; number 41 is 324679. Rule 42: when a file is named, read it before you speak of it, and say only what its text supports; number 42 is 332598. Rule 43: when a file is named, read it before you speak of it, and say only what its text supports; number 43 is 340517. Rule 44: when a file is named, read it before you speak of it, and say only what its text supports; number 44 is 348436. Rule 45: when a file is named, read it before you speak of it, and say only what its text supports; number 45 is 356355. Rule 46: when a file is named, read it before you speak of it, and say only what its text supports; number 46 is 364274. Rule 47: when a file is named, read it before you speak of it, and say only what its text supports; number 47 is 372193. Rule 48: when a file is named, read it before you speak of it, and say only what its text supports; number 48 is 380112. Rule 49: when a file is named, read it before you speak of it, and say only what its text supports; number 49 is 388031. Rule 50: when a file is named, read it before you speak of it, and say only what its text supports; number 50 is 395950. Rule 51: when a file is named, read it before you speak of it, and say only what its text supports; number 51 is 403869. Rule 52: when a file is named, read it before you speak of it, and say only what its text supports; number 52 is 411788. Rule 53: when a file is named, read it before you speak of it, and say only what its text supports; number 53 is 419707. Rule 54: when a file is named, read it before you speak of it, and say only what its text supports; number 54 is 427626. Rule 55: when a file is named, read it before you speak of it, and say only what its text supports; number 55 is 435545. Rule 56: when a file is named, read it before you speak of it, and say only what its text supports; number 56 is 443464. Rule 57: when a file is named, read it before you speak of it, and say only what its text supports; number 57 is 451383. Rule 58: when a file is named, read it before you speak of it, and say only what its text supports; number 58 is 459302. Rule 59: when a file is named, read it before you speak of it, and say only what its text supports; number 59 is 467221."
+    },
+    {
+     "role": "user",
+     "content": "Say OK."
+    }
+   ],
+   "max_tokens": 60,
+   "stream": false,
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "description": "Read one text file by name.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "name": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "name"
+       ]
+      }
+     }
+    },
+    {
+     "type": "function",
+     "function": {
+      "name": "ls",
+      "description": "List the files of the folder.",
+      "parameters": {
+       "type": "object",
+       "properties": {}
+      }
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "id": "gen-1797555545-n0Vink4YbKQRxfwjeBf6",
+  "object": "chat.completion",
+  "created": 1797555545,
+  "model": "anthropic/claude-haiku-5.5",
+  "provider": "Claude Platform on AWS",
+  "system_fingerprint": null,
+  "service_tier": "default",
+  "choices": [
+   {
+    "index": 0,
+    "logprobs": null,
+    "finish_reason": "stop",
+    "native_finish_reason": "end_turn",
+    "message": {
+     "role": "assistant",
+     "content": "OK",
+     "refusal": null,
+     "reasoning": null,
+     "reasoning_details": [
+      {
+       "type": "reasoning.text",
+       "signature": "CAQSsQYKEAgkGAI4AUIIdGhpbmtpbmcSDEhw8T/3vR6DqdPKoBoMb+KGU2KwaVfyWRj9IjArdFXMOTh0UZGWi0AfNJ8XRirCsTIXW14okyIeDLMTE2BC1nM7QWz0SX6B6RrAtDIqzgVdIFmzDLu+vXnKpzXhgswO7q3y6CE0pNzp4Td/vQY6nYGI6v97flVT2VwQw0hetqe2eUNlkQfDoCUJPXVsmvmp72YpOckSee/MrqfXK3nsGqkJWRpuFMRCKC0ewbKIJvDNF3fhCFFH2jh5M2uIknYlYRhwWDboxesCv5DNeM5eduV0ClLsaCbvw3AQhsoXSbejusKiOzrRf2ZR4yiqBKdD9wLy7DUEoP50EwfvtwYmL6Qgai1QfI5emw1OjcCe81nUU80AIEy0iT7OITYjdg7G4wmdDm52is7UQXTUtGV9T4GevSNkkh2u+Msk+6s7M76Dv1q5K1YCkf9T9lcSxuSgq+uvaoc0m5XYD/NQfiMG4BBwuJnZR9VEnrE8ZH2yFPWl97UnsXuHR6G/v/GxN0SWKdoSa7ScAju+haiHr7uNDPIC7NVh00jGgMA4j1ks8iIxeMmgfx89hPkVo7ncvv53z6n1RuVNH8ULcMFVQvZgg6tEWq0BsfCUP0QhK1Qss3FGvruMKGztB7osyTwJoDeyU34rgGoBYmK99KfJ4+N6oMVLWRguBl/IIt08fSt3koKXBnC3DZ2BbYlIHFIwFABzplWbeLVISy8W9DpB5M6Di+OoCuBtu+AWDwX4yZy0WWmzPeO1AgzPYmLlusoXyUMcEwM2PXN8dY7fzDAlg25Q1EB0BRm42w2v8N7C+1gaNb/FeL7z6nSMcm1ENASHK3y6pgVUUkaxNFtO/U8O02f3a65lx5Vgt7qQbYYFb62gsHe0KAmB7g8fNvyHrfk3UflegYuwp70Vy2Pfsxd5Jh98QBELtabCy5QlbAL/E+V51PdlLZsmbfqfkSUOcvOPkYDdpwNFxnRump0Wafi/nJHptZ683SFkNjI56RIR2YIugXYz3xwXHk38n0FKK2qRMnMQ7qExaZmcVV+FSy8O+HGe5gzuQwQ59RnpYTdBB3QnGAE=.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+       "format": "anthropic-claude-v1",
+       "index": 0
+      }
+     ]
+    }
+   }
+  ],
+  "usage": {
+   "prompt_tokens": 2736,
+   "completion_tokens": 59,
+   "total_tokens": 2795,
+   "cost": 0.0003031,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 0.0003031,
+    "upstream_inference_prompt_cost": 0.0002736,
+    "upstream_inference_completions_cost": 2.95e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 55,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  }
+ },
+ "status": 200,
+ "seconds": 0.96,
+ "response_headers": {
+  "access-control-allow-origin": "*",
+  "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray,Accept-Ranges,Content-Range",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 00:59:06 GMT",
+  "permissions-policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+  "referrer-policy": "no-referrer, strict-origin-when-cross-origin",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=63072000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "x-openrouter-release": "api;9be53fd6-94ed-41a2-bb9f-4af428db05b5"
+ }
+}

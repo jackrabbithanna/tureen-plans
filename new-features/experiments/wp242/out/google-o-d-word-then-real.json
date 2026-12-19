@@ -1,0 +1,133 @@
+{
+ "service": "google",
+ "name": "o-d-word-then-real",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Find the weather in Oslo with the tool. When you have it, find the weather in Lima with a second call. One city for each call, never two calls in one reply. Then say which is warmer."
+      }
+     ]
+    },
+    {
+     "type": "thought",
+     "signature": "skip_thought_signature_validator"
+    },
+    {
+     "id": "call_6146063004732425139",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_6146063004732425139",
+     "result": "4 degrees, snow"
+    },
+    {
+     "signature": "Ep8CCpwCAVjVB3tdmETxrWxiIn8PT4jsdUFvUrj7Rnp66jYF1ppPcEVISQsDkN3Q/OcpSk33heUNBXlGXKHIbl9l6ezCA1JTx7HlvdLQDwHZslvoxogfsWreMtO+B6r89XNo4s6Ljzct4l9RiIkWYPmmIg9buMhYfEuOTa7B2QjUnIX3hd2O+P7+3rwVSNG4/1swFUUCPFIa0jEuzqXwk9e1zT4Y5eQBEELEDss7Gl+pZMW0oqrCWf6NxfqSB+VPf5njuf5n/GLokeTRlgeO+Ho0HC274PLt7uIqJJAOM4oWHdPKeQI83eyRs4PmF9avh8SDDRFsIABZBrASx7LX/kcG7jx7hI5bH3IAKDlGLm2UXMqY1ZuIgJPo05jj8+ric2A=",
+     "type": "thought"
+    },
+    {
+     "id": "call_5960133678612815313",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Lima"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_5960133678612815313",
+     "result": "21 degrees, clear"
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "generation_config": {
+    "thinking_level": "low",
+    "max_output_tokens": 400
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 251,
+   "total_input_tokens": 184,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 184
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 32,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 35,
+   "initial_input_tokens": 184
+  },
+  "created": "2026-12-14T00:20:52Z",
+  "updated": "2026-12-14T00:20:52Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EpoCCpcCAVjVB3sTCetLPnRu/+sug1FgfJx1O1miyLvvE3Rg+loFLDsDF4oxf6F8fal8Y40n0JwPZPQeUA/UKeikqOtPSOZzHJ5PUvjA7xKBkqT8dqo5hegwbsnmkDJzFq+Zh1QDBDCqaIkdzLEHT6Zx48BMiZbiqLQODlqHz2WwNgyn4RDH0WPqDT9aPOBBjciT5nUzL2kydUL3TOSeid4m5h/wP45jIgZvYP40tc7pFN3EWwOca0stp2dKhE5exTNdfrb9jqxXAa4RttWfifRXhNX77hvt/FeC4NURgQL+sSxwuB0yu0tT731zxWR9WGpU4LcqTw4lvqLWWIxpaHV4rZa9KljvUNeb9PCcijusxGSleGg83q+uTucf",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "The current weather in Oslo is 4°C with snow, while in Lima it is 21°C and clear. Lima is warmer than Oslo.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.6-flash"
+ },
+ "status": 200,
+ "seconds": 1.0,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 00:20:52 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

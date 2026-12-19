@@ -1,0 +1,84 @@
+{
+ "service": "google",
+ "name": "pdf-gemini-3.1-pro-preview-customtools",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.1-pro-preview-customtools",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "document",
+       "data": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUiA1IDAgUl0gL0NvdW50IDIgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNyAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA2MSA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDcyIDcyMCBUZCAoVGhlIGhlcm9uIG9uIHBhZ2Ugb25lIGlzIGdyZXkuKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNiAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNyAwIFIgPj4gPj4gPj4KZW5kb2JqCjYgMCBvYmoKPDwgL0xlbmd0aCA2OSA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDcyIDcyMCBUZCAoVGhlIGtldHRsZSBvbiBwYWdlIHR3byBob2xkcyAzIGxpdHJlcy4pIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNyAwIG9iago8PCAvVHlwZSAvRm9udCAvU3VidHlwZSAvVHlwZTEgL0Jhc2VGb250IC9IZWx2ZXRpY2EgPj4KZW5kb2JqCnhyZWYKMCA4CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMjEgMDAwMDAgbiAKMDAwMDAwMDI0NyAwMDAwMCBuIAowMDAwMDAwMzU4IDAwMDAwIG4gCjAwMDAwMDA0ODQgMDAwMDAgbiAKMDAwMDAwMDYwMyAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDggL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjY3MwolJUVPRgo=",
+       "mime_type": "application/pdf"
+      },
+      {
+       "type": "text",
+       "text": "What colour is the heron, and how much does the kettle hold? One line."
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 1360,
+   "total_input_tokens": 1058,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 18
+    },
+    {
+     "modality": "image",
+     "tokens": 1040
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 12,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 290,
+   "initial_input_tokens": 1058
+  },
+  "created": "2026-12-18T02:41:20Z",
+  "updated": "2026-12-18T02:41:20Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EvkICvYIAVjVB3tUSWD/J/in5qSOHPhVQ81yeLyaVNip54aJ+90s/q8nOmVMWsg6ve0IsVRpCa260dKASg/NBRaQSDz0ZmQJLAeViiK+LtehKMXZ21yN08BuLjFcIrmVMaArEruQXamcyIcmZLvi7+lsFPsucvcTZcw1/kFpCoIy3vyTpR8xp3W+GOGCu44WlOm7OP+gukl3BqpBOxQcV91wT4+O5kCHm7rE4OtHmBF3Lc0t3rISRj/vP7QJuiB8CsaZ6+jdkqETrxmiD/mg+MGt7viuUG4haATXNSOmoxNK8AHjgow3DyUp5QDEU3xEtEaE7ccuHQuyUfdyTHq/LmKPEQ/jJOnjq+wmwNBBxFtZpUPB/S9179Rxfa61sdMelGHk/0C0MUJbkrE+VQPYj+7DEMFoRmMH0Be8F8TFHCUwwSY5KwL3ewj48ZON3G5ue03c6vboKR8kT7b9fl+5Ekr/jZd9k0A6EEBtKvSR1X5qc/QTEGPl5TomZ5RjXJYnd4FVNIRtruTWQ0qudKllxqYi3nRSOouLh6e2ihUY9jPTFufOsU1fkkem17tyRpzva2rk2wBGi8MU5wXpOw9LkHzsHJSxRKFgEXrrDfw5uLbbXIHFogSaUwmBPpKBriIMGzk9S3BRHiqnyBsyCxmcXXliR9WAnN3MlztaUFwFzkr3UUf2vU2MCjn0coc8sKy6xMLH+x4FvIeQ7ur6GssYP3VIaUrb0Gr/J9ft/fGY2aASFvrZ8Byj9nvjdpIcQ0IMl5yejrTg4+2BicVeZ54ESUL/LCM5V7KDdy1YESIEWG3LnDk2IFtS9EodGFwTbPulyrhFcTyDjLGT8tqMyoX7UL2+4gvKvNl/3tmg8FIsmc3/smNsai3kIeITtw0fhbNRNbo9yQrNH50OPIvT6eBz4z8Fw4ssOQKOn5dE3CBu1/dY0cBr359nfFrYC8Da4fBW+mxUFU86q8ivFV0oc/9cwgHhFlv5ecWcj5euvJPtyhDUb/UaXcJGoMKZduqkkTLBRQg7ZQ3Ikuu2eYp7yRfuaa+zVY8z8mQwf8gtOmxHTBcbLQr5L1UkbTJDU7Ix0kmxCRIbzL9XmaFESqCGG7zRzfV3MFZtm9pl6yvb4HTr/X/r3+fZTyPwFgiHGYNeA8fnCK9+qismEzM4BBRaBOt9AxtQnDVVd9/hQ18Ss33xesyIkH8wW1ihB5TnelP9hl2nPUUn/X9eojp57Ucg7MKVrYcFVfyZMSONXGCDw5TE2Eyn4X3RYrkaLfIGiU4X1gyF3CyDbxCtZzWeeoRCjDYAwnO4hMknsk2mZNjolyXkt4tPu9Zfnqpk8TQjPvaKJV8exlC2GjHZnDfWHwo1A1X9WX6/VK1BnRBZMXfKVnKy0OgV0cty5SOdeQ+V8ywk8yAUN1OXhw4Xlvybh0Og2D4osHFft+q9mizZE9/fLml0EoF/7HOtKL4SKVo7m0QNTTElt52oNr+wobZmWyOWvN/7UAbGo3HHbHA03umBGQjR90jkKP0JV1eHLDz8SVg=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "The heron is grey and the kettle holds 3 litres.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.1-pro-preview-customtools"
+ },
+ "status": 200,
+ "seconds": 3.8,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 02:41:20 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

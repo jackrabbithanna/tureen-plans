@@ -1,0 +1,123 @@
+{
+ "service": "google",
+ "name": "o-real-then-text-then-call",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Find the weather in Oslo with the tool. When you have it, find the weather in Lima with a second call. One city for each call, never two calls in one reply. Then say which is warmer."
+      }
+     ]
+    },
+    {
+     "signature": "EpwDCpkDAVjVB3tE5lp2mghWv3C+lBpx8pKEFgQ/6bcsM7U8MrCQrgal2+DpzeY9+P1V80S9uNCcshg0txK7gzKmdikc+O9Tcvb60OuiwnqtfqX+sNM6jl+ec64vIKD4leEJqAZtPXLG6q8jW4+CS4RB72yYNcqPi+N3sFbTJvAFmYQDSp3qGSQePSahcBZ8JRPX+53HyKnXTJhyMkXEikx4aIm9xOY7OzXbEoJ27OZVzqxItr+1ynTP1LJsNDoR6THdsCPAI0We5cc3y87Y0kLH4aswZB2NJtkZ7hsPjxXQ6IbJC2JzRF2mOF6X/03R+VpOUa9zypOpXBizhkSNA+LIjrjhNRnb71qTK+XUocnxJbStHjLAgdAHy0pErGDH4dSvU4VYTxf73zbaenLfjQOtVCyFV/vyEKlzhoJjqz3+qBzytQsIF6yEFYnsv+XSY3LUkkhlLvoj3z9252pbbP3PBGmlY2t0zjkLaf3ESd4btCyfxYrX12ZVwIDnDD8U97YjTYFpX58IIMN5FR0DxJacZgLCRs590lPkuDTfDg==",
+     "type": "thought"
+    },
+    {
+     "type": "model_output",
+     "content": [
+      {
+       "type": "text",
+       "text": "I will look up Oslo first."
+      }
+     ]
+    },
+    {
+     "id": "call_6146063004732425139",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_6146063004732425139",
+     "result": "4 degrees, snow"
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "generation_config": {
+    "thinking_level": "low",
+    "max_output_tokens": 400
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "requires_action",
+  "usage": {
+   "total_tokens": 235,
+   "total_input_tokens": 190,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 190
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 16,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 29,
+   "initial_input_tokens": 190
+  },
+  "created": "2026-12-14T00:20:59Z",
+  "updated": "2026-12-14T00:20:59Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "ErECCq4CAVjVB3tC+eQWbwroTDP2XuG9k9qm/a3ell3aK4pPPaJarHgleWLFPUy0V3nIjgEdjSYNptvo4kLkP+30VBqITmzMYqf1mdqckalgaY/48c3i9Sezr9cPmXdEAuo9NhP6SQ/c7pWAxhzChAf60jMN0A+f6YIUcuv9SSisXlyPSC42fszaioigkoOMROWEFpoYNH3pzjFPlg3cCMrQJ2yXqohSv6cFRCcKu5aHO2XpJpPnCMKGTW+2IKa7ZYcxm4/ixWX8NoWamQ2jiXhyURjXNsXRzKCJxEscIiRXlW4iH9IcTZxJcX7oQAhNSTDzRmyJSEKFo8cM/aZjxqBF7SuX2qvheC2J4lvEVSbV1kbc7FeXznGhBFxoJPOaB2ucOP5G9mgHTSzRzrZbAKdNPPE=",
+    "type": "thought"
+   },
+   {
+    "id": "call_14559826566052695540",
+    "type": "function_call",
+    "name": "get_weather",
+    "arguments": {
+     "city": "Lima"
+    }
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.6-flash"
+ },
+ "status": 200,
+ "seconds": 1.25,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 00:20:59 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

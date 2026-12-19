@@ -1,0 +1,80 @@
+{
+ "service": "google",
+ "name": "search-tool-gemini-pro-latest",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-pro-latest",
+   "store": false,
+   "tools": [
+    {
+     "type": "google_search"
+    }
+   ],
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Without searching, reply with the one word OK."
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 85,
+   "total_input_tokens": 11,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 11
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 2,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 72,
+   "initial_input_tokens": 11
+  },
+  "created": "2026-12-18T02:43:11Z",
+  "updated": "2026-12-18T02:43:11Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EtYDCtMDAVjVB3v4vK3vHPoWvJBFlMVq7cxz49owMpycol7PrLmjAGeYjR5P7cK2Yc4M4HEZEuvO444X7gK+k+dyNjU1c3AU+2EdGcyb+aOqrj+4FLR2zRPE3i8UL7QOzG50iInc0KL1i5XE7xyWTpuJ9GdxAHyrZ99gv1s1mrQSjzW9dGWwemcTNr3OYpCYO03Wmk42e+zBeLcEj3kz8fw1hCsNUYiKlleLTrgSxS/q2blhyWY4jdqaQ5YV7goUcyae1zBz778MWtZ9BTSnDtu4xrmSc4rAdpDcRXTBw5Jh8hBOp5zpgi0fXZuMGXzwpXeWwC5aEdxVIUYi7pDgKc5xAau8ZPnCe9y4K64OrBWAS0sp285OMLaOq7wWgaaBunekp2Sn5f6bUPBUgH+H8z9P089GXF2rbrhWfJcPPr8ankWg66TCPY9Wy/47VoHzwEp/eLuATDlPO07QfM8bVbLlTjY7YFK0GVJc0ZeQdtu08hIz21KS1BuY6QisH0MVtW2D9UwNwUcI997m2HXIiQnk7XbCyT/k87CZy26/KPhRbhuqs8jzUvtCLKLIGkhNXxquapMk87n2PcnyF7IGJbhEmE0k0lmy5czKoXtGNQPagpNOKUFdV/o=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "OK.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.1-pro-preview"
+ },
+ "status": 200,
+ "seconds": 2.7,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 02:43:11 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

@@ -1,0 +1,116 @@
+{
+ "service": "google",
+ "name": "search-plain-1",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "tools": [
+    {
+     "type": "google_search"
+    }
+   ],
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Search the web once: what is the tallest mountain in Norway? One line, with the source."
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 66,
+   "total_input_tokens": 21,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 21
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 45,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "grounding_tool_count": [
+    {
+     "type": "google_search",
+     "count": 1
+    }
+   ],
+   "initial_input_tokens": 21
+  },
+  "created": "2026-12-18T03:18:06Z",
+  "updated": "2026-12-18T03:18:06Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "id": "call_7888144598796405163",
+    "signature": "Eq4CCqsCCAISpgIBWNUHe3vu4jG1DMt4JJaQ7kfmitvd3TxPMGjQ2TDCJ0FT3IjJev3/apTFnoJAli6Wkdcu4bNccj6/AjmHaucbyhAnP889VRjxKrajT+MNBQEOkw2J17lOb+DIfkEKkOIkVbGIjGBmjzRbU6Urjd1oVQD2WCJPwwA122Y+Gojdn2dAT6s3qM6AOB5gr3cVUVpH7kLxU+4u5umeO/hwUMuMIa344uBDLUyOZG3w7mH/knVIWbTb5v9ca8yaGsTJiUBnC5DaBv7GtzkT4INz+NFBQzkXJWO25mVwPwvXjIYZKeptVnmVeKMWVu8TxgLfKjj647+Aa25Ua3h+f1ko8M9v/886pcGrmjV3+mAq1ufQJcTEJwGE5B6fj0P4DyQfN4SXy6KVZDk=",
+    "type": "google_search_call",
+    "arguments": {
+     "queries": [
+      "tallest mountain in Norway"
+     ]
+    },
+    "search_type": "web_search"
+   },
+   {
+    "call_id": "call_7888144598796405163",
+    "signature": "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",
+    "type": "google_search_result",
+    "result": [
+     {
+      "search_suggestions": "<style>\n.container {\n  align-items: center;\n  border-radius: 8px;\n  display: flex;\n  font-family: Google Sans, Roboto, sans-serif;\n  font-size: 14px;\n  line-height: 20px;\n  padding: 8px 12px;\n}\n.chip {\n  display: inline-block;\n  border: solid 1px;\n  border-radius: 16px;\n  min-width: 14px;\n  padding: 5px 16px;\n  text-align: center;\n  user-select: none;\n  margin: 0 8px;\n  -webkit-tap-highlight-color: transparent;\n}\n.carousel {\n  overflow: auto;\n  scrollbar-width: none;\n  white-space: nowrap;\n  margin-right: -12px;\n}\n.headline {\n  display: flex;\n  margin-right: 4px;\n}\n.gradient-container {\n  position: relative;\n}\n.gradient {\n  position: absolute;\n  transform: translate(3px, -9px);\n  height: 36px;\n  width: 9px;\n}\n@media (prefers-color-scheme: light) {\n  .container {\n    background-color: #fafafa;\n    box-shadow: 0 0 0 1px #0000000f;\n  }\n  .headline-label {\n    color: #1f1f1f;\n  }\n  .chip {\n    background-color: #ffffff;\n    border-color: #d2d2d2;\n    color: #5e5e5e;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #f2f2f2;\n  }\n  .chip:focus {\n    background-color: #f2f2f2;\n  }\n  .chip:active {\n    background-color: #d8d8d8;\n    border-color: #b6b6b6;\n  }\n  .logo-dark {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #fafafa 15%, #fafafa00 100%);\n  }\n}\n@media (prefers-color-scheme: dark) {\n  .container {\n    background-color: #1f1f1f;\n    box-shadow: 0 0 0 1px #ffffff26;\n  }\n  .headline-label {\n    color: #fff;\n  }\n  .chip {\n    background-color: #2c2c2c;\n    border-color: #3c4043;\n    color: #fff;\n    text-decoration: none;\n  }\n  .chip:hover {\n    background-color: #353536;\n  }\n  .chip:focus {\n    background-color: #353536;\n  }\n  .chip:active {\n    background-color: #464849;\n    border-color: #53575b;\n  }\n  .logo-light {\n    display: none;\n  }\n  .gradient {\n    background: linear-gradient(90deg, #1f1f1f 15%, #1f1f1f00 100%);\n  }\n}\n</style>\n<div class=\"container\">\n  <div class=\"headline\">\n    <svg class=\"logo-light\" width=\"18\" height=\"18\" viewBox=\"9 9 35 35\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\">\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M42.8622 27.0064C42.8622 25.7839 42.7525 24.6084 42.5487 23.4799H26.3109V30.1568H35.5897C35.1821 32.3041 33.9596 34.1222 32.1258 35.3448V39.6864H37.7213C40.9814 36.677 42.8622 32.2571 42.8622 27.0064V27.0064Z\" fill=\"#4285F4\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 43.8555C30.9659 43.8555 34.8687 42.3195 37.7213 39.6863L32.1258 35.3447C30.5898 36.3792 28.6306 37.0061 26.3109 37.0061C21.8282 37.0061 18.0195 33.9811 16.6559 29.906H10.9194V34.3573C13.7563 39.9841 19.5712 43.8555 26.3109 43.8555V43.8555Z\" fill=\"#34A853\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M16.6559 29.8904C16.3111 28.8559 16.1074 27.7588 16.1074 26.6146C16.1074 25.4704 16.3111 24.3733 16.6559 23.3388V18.8875H10.9194C9.74388 21.2072 9.06992 23.8247 9.06992 26.6146C9.06992 29.4045 9.74388 32.022 10.9194 34.3417L15.3864 30.8621L16.6559 29.8904V29.8904Z\" fill=\"#FBBC05\"/>\n      <path fill-rule=\"evenodd\" clip-rule=\"evenodd\" d=\"M26.3109 16.2386C28.85 16.2386 31.107 17.1164 32.9095 18.8091L37.8466 13.8719C34.853 11.082 30.9659 9.3736 26.3109 9.3736C19.5712 9.3736 13.7563 13.245 10.9194 18.8875L16.6559 23.3388C18.0195 19.2636 21.8282 16.2386 26.3109 16.2386V16.2386Z\" fill=\"#EA4335\"/>\n    </svg>\n    <svg class=\"logo-dark\" width=\"18\" height=\"18\" viewBox=\"0 0 48 48\" xmlns=\"http://www.w3.org/2000/svg\">\n      <circle cx=\"24\" cy=\"23\" fill=\"#FFF\" r=\"22\"/>\n      <path d=\"M33.76 34.26c2.75-2.56 4.49-6.37 4.49-11.26 0-.89-.08-1.84-.29-3H24.01v5.99h8.03c-.4 2.02-1.5 3.56-3.07 4.56v.75l3.91 2.97h.88z\" fill=\"#4285F4\"/>\n      <path d=\"M15.58 25.77A8.845 8.845 0 0 0 24 31.86c1.92 0 3.62-.46 4.97-1.31l4.79 3.71C31.14 36.7 27.65 38 24 38c-5.93 0-11.01-3.4-13.45-8.36l.17-1.01 4.06-2.85h.8z\" fill=\"#34A853\"/>\n      <path d=\"M15.59 20.21a8.864 8.864 0 0 0 0 5.58l-5.03 3.86c-.98-2-1.53-4.25-1.53-6.64 0-2.39.55-4.64 1.53-6.64l1-.22 3.81 2.98.22 1.08z\" fill=\"#FBBC05\"/>\n      <path d=\"M24 14.14c2.11 0 4.02.75 5.52 1.98l4.36-4.36C31.22 9.43 27.81 8 24 8c-5.93 0-11.01 3.4-13.45 8.36l5.03 3.85A8.86 8.86 0 0 1 24 14.14z\" fill=\"#EA4335\"/>\n    </svg>\n    <div class=\"gradient-container\"><div class=\"gradient\"></div></div>\n  </div>\n  <div class=\"carousel\">\n<a class=\"chip\" href=\"https://www.google.com/search?q=tallest+mountain+in+Norway&client=app-vertex-grounding&safesearch=active\">tallest mountain in Norway</a>\n  </div>\n</div>"
+     }
+    ]
+   },
+   {
+    "signature": "EqQBCqEBAVjVB3v22EgK0uvTOs4kSmaGXgxR2ocx3UILeNZfbGaTwLqYWBGX93Za7t23kqMdn9OFcs7OWnYHraM3ywLddkeKRPbkdWXxAKVY31XoveoetF/FcXmRxbRzDN/xEDowT48nVz9d6C+5wfpvIeBJYwvCCapJI0ikcnaCBKvfPSUDsIsQy0OSONMrd83K1PdEwZLyhvR17XdFZaajiADl79g=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "The tallest mountain in Norway is Galdhøpiggen, standing at 2,469 meters (8,100 feet) above sea level. (Source: Wikipedia)",
+      "annotations": [
+       {
+        "start_index": 0,
+        "end_index": 102,
+        "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE6wjC2p5_R3InuTSTgiZo6CeIzP7P6szqN1BwHWZF4qfVZxl6jvMcJWH-Zz99DUxVJbn5nK7U9qkso7IeQF1Xn_QU5UasbKFjg5vu2QA0fNWVDxwa-0ohK_u9RYFl_PLmEsbXj",
+        "title": "wikipedia.org",
+        "type": "url_citation"
+       }
+      ],
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.5-flash-lite"
+ },
+ "status": 200,
+ "seconds": 1.39,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 03:18:06 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

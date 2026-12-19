@@ -1,0 +1,43 @@
+{
+ "service": "google",
+ "name": "q-input-empty-list",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.1-flash-lite",
+   "store": false,
+   "generation_config": {
+    "max_output_tokens": 60
+   },
+   "input": []
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'Input contents must be provided in request.', 'code': 'invalid_request'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_request",
+  "body": {
+   "error": {
+    "message": "Input contents must be provided in request.",
+    "code": "invalid_request"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.23,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "99",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Mon, 14 Dec 2026 00:12:38 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

@@ -24,7 +24,6 @@
  "seconds": 0.56,
  "response_headers": {
   "accept-encoding": "gzip, identity",
-  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
   "cf-cache-status": "DYNAMIC",
   "content-length": "19",
   "content-security-policy": "default-src 'none'; frame-ancestors 'none'",

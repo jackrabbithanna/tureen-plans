@@ -1,0 +1,80 @@
+{
+ "service": "openai",
+ "name": "shape-empty-encrypted",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-5.4-nano",
+   "input": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "What is 17 times 23? Think, then answer in one line."
+      }
+     ]
+    },
+    {
+     "type": "reasoning",
+     "encrypted_content": "",
+     "summary": []
+    },
+    {
+     "role": "assistant",
+     "content": "17 × 23 = **391**"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "And 18 times 23?"
+      }
+     ]
+    }
+   ],
+   "store": false,
+   "stream": true,
+   "max_output_tokens": 2000,
+   "reasoning": {
+    "summary": "auto",
+    "effort": "low"
+   },
+   "include": [
+    "reasoning.encrypted_content"
+   ]
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'code': 'invalid_encrypted_content', 'message': 'The encrypted content  could not be verified. Reason: Encrypted content could not be decrypted or parsed.', 'param': None, 'type': 'invalid_request_error'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_encrypted_content",
+  "body": {
+   "error": {
+    "code": "invalid_encrypted_content",
+    "message": "The encrypted content  could not be verified. Reason: Encrypted content could not be decrypted or parsed.",
+    "param": null,
+    "type": "invalid_request_error"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.18,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-length": "240",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 01:09:08 GMT",
+  "openai-processing-ms": "13",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

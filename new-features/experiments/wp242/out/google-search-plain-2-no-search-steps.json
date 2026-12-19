@@ -1,0 +1,111 @@
+{
+ "service": "google",
+ "name": "search-plain-2-no-search-steps",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash-lite",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Search the web once: what is the tallest mountain in Norway? One line, with the source."
+      }
+     ]
+    },
+    {
+     "signature": "EqQBCqEBAVjVB3v22EgK0uvTOs4kSmaGXgxR2ocx3UILeNZfbGaTwLqYWBGX93Za7t23kqMdn9OFcs7OWnYHraM3ywLddkeKRPbkdWXxAKVY31XoveoetF/FcXmRxbRzDN/xEDowT48nVz9d6C+5wfpvIeBJYwvCCapJI0ikcnaCBKvfPSUDsIsQy0OSONMrd83K1PdEwZLyhvR17XdFZaajiADl79g=",
+     "type": "thought"
+    },
+    {
+     "content": [
+      {
+       "text": "The tallest mountain in Norway is Galdhøpiggen, standing at 2,469 meters (8,100 feet) above sea level. (Source: Wikipedia)",
+       "annotations": [
+        {
+         "start_index": 0,
+         "end_index": 102,
+         "url": "https://vertexaisearch.cloud.google.com/grounding-api-redirect/AUZIYQE6wjC2p5_R3InuTSTgiZo6CeIzP7P6szqN1BwHWZF4qfVZxl6jvMcJWH-Zz99DUxVJbn5nK7U9qkso7IeQF1Xn_QU5UasbKFjg5vu2QA0fNWVDxwa-0ohK_u9RYFl_PLmEsbXj",
+         "title": "wikipedia.org",
+         "type": "url_citation"
+        }
+       ],
+       "type": "text"
+      }
+     ],
+     "type": "model_output"
+    },
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Without searching again: in which county is it? One line."
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "google_search"
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 95,
+   "total_input_tokens": 75,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 75
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 20,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 75
+  },
+  "created": "2026-12-18T03:18:07Z",
+  "updated": "2026-12-18T03:18:07Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EqQBCqEBAVjVB3tE4itTJwiYqxDMezFhNwPY0LVY83P6St7fhsbWxCI0MAVgMPnX8q3fMESGt/tkS8HfFa0RTYFwYxuK2rbwPAwLCiTqbeLxonz5TZwhJyKP3UDwvvamhML18MEKC4+lZBZYy1EqqWOITvcDR1l3UcGBQxwEHuxD3HrGAMndnA1LGoqi/+TFFWmNjaxl85OZ9c0mxqUNTlDsQVBHdto=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "Galdhøpiggen is located in Innlandet county (specifically in the municipality of Lom).",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.5-flash-lite"
+ },
+ "status": 200,
+ "seconds": 0.65,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 03:18:07 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

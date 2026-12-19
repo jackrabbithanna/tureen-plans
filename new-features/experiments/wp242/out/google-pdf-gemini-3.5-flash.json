@@ -1,0 +1,84 @@
+{
+ "service": "google",
+ "name": "pdf-gemini-3.5-flash",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "document",
+       "data": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUiA1IDAgUl0gL0NvdW50IDIgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNyAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA2MSA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDcyIDcyMCBUZCAoVGhlIGhlcm9uIG9uIHBhZ2Ugb25lIGlzIGdyZXkuKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNiAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNyAwIFIgPj4gPj4gPj4KZW5kb2JqCjYgMCBvYmoKPDwgL0xlbmd0aCA2OSA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDcyIDcyMCBUZCAoVGhlIGtldHRsZSBvbiBwYWdlIHR3byBob2xkcyAzIGxpdHJlcy4pIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNyAwIG9iago8PCAvVHlwZSAvRm9udCAvU3VidHlwZSAvVHlwZTEgL0Jhc2VGb250IC9IZWx2ZXRpY2EgPj4KZW5kb2JqCnhyZWYKMCA4CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMjEgMDAwMDAgbiAKMDAwMDAwMDI0NyAwMDAwMCBuIAowMDAwMDAwMzU4IDAwMDAwIG4gCjAwMDAwMDA0ODQgMDAwMDAgbiAKMDAwMDAwMDYwMyAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDggL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjY3MwolJUVPRgo=",
+       "mime_type": "application/pdf"
+      },
+      {
+       "type": "text",
+       "text": "What colour is the heron, and how much does the kettle hold? One line."
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 1180,
+   "total_input_tokens": 1058,
+   "input_tokens_by_modality": [
+    {
+     "modality": "image",
+     "tokens": 1040
+    },
+    {
+     "modality": "text",
+     "tokens": 18
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 13,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 109,
+   "initial_input_tokens": 1058
+  },
+  "created": "2026-12-18T02:41:23Z",
+  "updated": "2026-12-18T02:41:23Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "ErwECrkEAVjVB3sHbKt32q5K6KmWn9nFis1lyQCaAlIG89z5RZKUJ5bcJXmgVf4XtdOLvSaNgR7iFFlc542un8Mkest0IaTaUpoQF0qc2G+JquT6L7H0dQXNH4IeaPA0dQ/admSBP82qQgjdPFjov+v+A8Cp4mR3bqVslKPUrNI4PhqMHM6W9SlgrHKhRrEXF5RtiviUBVZ3i0MRFpSHz7QG/QoFsQ7MHBI8PBQ7XwvIarUv9bybH86TzZh3mWmJj6zyrvxKOxAl0RUQKUjMDJKw/pO3cvGoGjKFPZhAHTi4TWo9LPVjManqhmszg/Usj6G1qq6R+SWK07dfiQ3fRjyr3nyVK1TGsE6zBrvtmkC2BAN4BWC9QOAVZGVR/fpZ8zswJ+AEM/01hFm9XJb1mdnzem8We6kZMY4ncUcdvNJj1BLbNkhAg7ZIRq3KQTlhGGEmlG+MyBIDKSkFRgVK8wl9uUYLSjui98ZcaY38FTHBy9HZjDCPO9bWXXecWuokuZtPkffFVLFg6lnGpPvg0MohpMyOpfTu+YimMJ3Fi8/J31zfZUHX9YWjyrAZdjSaG2xuiAnzCbZRuXE9SR22cswyKZMmmjxBNlfNYL3h51l+30jw80eQi94NNVsMbBq0wcpO5QwGmoZ07FQp9uHeyxn9O/oGqFPZt5VtnjtOesFRSiOvs6FlRkqScNR6BGm2tPlAtyXMSwef94IKoyOpJzUBwGpeMy98tehVvdSGE4nHT7bkqd4N6F7CTsiLiSU=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "The heron is grey, and the kettle holds 3 litres.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.6-flash"
+ },
+ "status": 200,
+ "seconds": 1.81,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 02:41:23 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

@@ -68,13 +68,15 @@ A chat model not in the table is treated as one that reasons with low, medium an
   - `text.format` as `json_object`, or `json_schema` with `strict: false`.
   - Tools are flattened to `{type: "function", name, description, parameters, strict: false}`; strict mode would refuse a schema that leaves anything open.
   - `top_logprobs` with `include: ["message.output_text.logprobs"]`.
+  - `include: ["reasoning.encrypted_content"]` on a reasoning model, and each reasoning item a reply carried sent back at its place (see Open).
 - The stream:
   - Text deltas, with their logprobs, which already have the Chat Completions shape.
   - Reasoning summary deltas, each part a paragraph of its own.
   - Function calls by `output_index`.
   - `response.completed` ends with `stop` or `tool_calls`; `response.incomplete` ends with `length` for `max_output_tokens`.
   - `response.failed` and `error` events raise with OpenAI's message.
-  - Usage maps to the prompt, output and cached token counts.
+  - Usage maps to the prompt, output, cached and reasoning token counts.
+  - A reasoning item's encrypted content is kept on the last chunk (see Open).
 
 **Embeddings.**
 - `dimensions` works on `text-embedding-3-*`. `text-embedding-ada-002` refuses it in OpenAI's words.
@@ -146,7 +148,17 @@ A chat model not in the table is treated as one that reasons with low, medium an
 
 ## Open
 
-- Encrypted reasoning items are not carried between turns. History is stored in Ollama's shape, so a reasoning model starts each turn's thinking afresh. **Noted on 2026-12-13, planned and not built:** step 10 carries them, by one mechanism for this type, Anthropic's and Gemini's ([WP-243](new-features/development/step-10.md#wp-243-reasoning-carried-between-turns), [WP-250](new-features/development/step-10.md#wp-250-openais-reasoning-carried)).
+- ~~Encrypted reasoning items are not carried between turns.~~ **Closed on 2026-12-13 by [WP-250](new-features/development/step-10.md#wp-250-openais-reasoning-carried),** on [WP-243](new-features/development/step-10.md#wp-243-reasoning-carried-between-turns)'s mechanism, as measured in WP-242 (`experiments/wp242/results.md`, "OpenAI: reasoning carried"):
+  - **Asked for:** `include: ["reasoning.encrypted_content"]` on every request to a model whose row in the table has efforts, beside `message.output_text.logprobs` where logprobs are asked; still `store: false`. A model that does not reason is asked for none.
+  - **Kept:** each `response.output_item.done` whose item is `reasoning` with a non-empty `encrypted_content` becomes one part on the reply's last chunk, `{value: <the encrypted content>, type: "reasoning", call: <the place of the call it came before>}`, with no `call` where it came before the text or before nothing. An item with no or empty content is not kept. The summary is shown as thinking, as before, and is not in the part. Only the item's end is read: the content it began with is not the same.
+  - **Sent back:** through `carried_for`, to the same host, type and model only, also from before an agent's summary (`carries_reasoning`, `carries_past_summary`: the API takes an item alone, in any order). Each as `{type: "reasoning", encrypted_content, summary: []}` (no `id`; `summary` is required) before its call, or before the reply's text where it has no call; one whose call is not in the reply goes before the first call. A value that is not a non-empty string is left out.
+  - **The one resend:** an HTTP 400 with the code `invalid_encrypted_content`, before anything streamed, on a request that held an item, is sent once more with none; the refused items are not carried again while the application runs (`base.keep_refused`), and the last chunk says `reasoning_resent_count`. This is what a key changed in place to another organisation's meets. No other error is resent, nor one in the stream.
+  - **The usage:** `eval_reasoning_count` from `output_tokens_details.reasoning_tokens`; `eval_count` stays `output_tokens`, which holds them.
+  - **Real check (the lead):** a run of three turns on the real API that sends back what it was given.
+
+    | Date | Model | Turns | Items sent back | Refused | Resent |
+    |------|-------|-------|-----------------|---------|--------|
+    | 2026-12-13 | `gpt-5.4-nano`, thinking High | an agent's run of four requests (`ls`, `read`, `read`, the answer), through Tureen's own engine on a scratch store | the first reply's one item, sent back with each of the three later requests | none | none |
 - The model table must be updated as OpenAI adds models. An unknown model gets the conservative defaults above.
 - `minimal` (gpt-5 family) is not offered, since the application has no level for it.
 

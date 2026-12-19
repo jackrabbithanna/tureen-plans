@@ -1,0 +1,132 @@
+{
+ "service": "google",
+ "name": "o-text-then-word-then-call",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.5-flash",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Find the weather in Oslo with the tool. When you have it, find the weather in Lima with a second call. One city for each call, never two calls in one reply. Then say which is warmer."
+      }
+     ]
+    },
+    {
+     "type": "model_output",
+     "content": [
+      {
+       "type": "text",
+       "text": "I will look up Oslo first."
+      }
+     ]
+    },
+    {
+     "type": "thought",
+     "signature": "skip_thought_signature_validator"
+    },
+    {
+     "id": "call_6146063004732425139",
+     "type": "function_call",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "call_6146063004732425139",
+     "result": "4 degrees, snow"
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "generation_config": {
+    "thinking_level": "low",
+    "max_output_tokens": 400
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "requires_action",
+  "usage": {
+   "total_tokens": 154,
+   "total_input_tokens": 131,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 131
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 23,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 131
+  },
+  "created": "2026-12-14T00:20:57Z",
+  "updated": "2026-12-14T00:20:57Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "Eq0BCqoBAVjVB3tTvn+V7I7IF7mI0UQh3Ym66/eBis/hJbVbdGBt1x6On7uGRJ1adOUYm4Idlpyp9DM4K0beTjkHevuJ2Q9uc7W/0zIzwQp1ZVHc2rti/wDVUfs718JLOGgod1llpmS5kXOUAqwxvbVcpzP5n2NJVoqudw8Pmti541sSPTYiXIDpEK6+ZD/hFNwOGeYkEv33oXjArkssqvCTgDtuaPjm2Znk7g1kHbU=",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "Now I will look up Lima.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   },
+   {
+    "id": "call_3824435369498606156",
+    "type": "function_call",
+    "name": "get_weather",
+    "arguments": {
+     "city": "Lima"
+    }
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.6-flash"
+ },
+ "status": 200,
+ "seconds": 0.73,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 00:20:57 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

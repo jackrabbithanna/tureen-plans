@@ -1,0 +1,183 @@
+{
+ "service": "anthropic",
+ "name": "cache-parts-3",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 1500,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "system": [
+    {
+     "type": "text",
+     "text": "loop-parts. You are terse. Rule 1: say only what a tool result supports; number 1 is 7919. Rule 2: say only what a tool result supports; number 2 is 15838. Rule 3: say only what a tool result supports; number 3 is 23757. Rule 4: say only what a tool result supports; number 4 is 31676. Rule 5: say only what a tool result supports; number 5 is 39595. Rule 6: say only what a tool result supports; number 6 is 47514. Rule 7: say only what a tool result supports; number 7 is 55433. Rule 8: say only what a tool result supports; number 8 is 63352. Rule 9: say only what a tool result supports; number 9 is 71271. Rule 10: say only what a tool result supports; number 10 is 79190. Rule 11: say only what a tool result supports; number 11 is 87109. Rule 12: say only what a tool result supports; number 12 is 95028. Rule 13: say only what a tool result supports; number 13 is 102947. Rule 14: say only what a tool result supports; number 14 is 110866. Rule 15: say only what a tool result supports; number 15 is 118785. Rule 16: say only what a tool result supports; number 16 is 126704. Rule 17: say only what a tool result supports; number 17 is 134623. Rule 18: say only what a tool result supports; number 18 is 142542. Rule 19: say only what a tool result supports; number 19 is 150461. Rule 20: say only what a tool result supports; number 20 is 158380. Rule 21: say only what a tool result supports; number 21 is 166299. Rule 22: say only what a tool result supports; number 22 is 174218. Rule 23: say only what a tool result supports; number 23 is 182137. Rule 24: say only what a tool result supports; number 24 is 190056. Rule 25: say only what a tool result supports; number 25 is 197975. Rule 26: say only what a tool result supports; number 26 is 205894. Rule 27: say only what a tool result supports; number 27 is 213813. Rule 28: say only what a tool result supports; number 28 is 221732. Rule 29: say only what a tool result supports; number 29 is 229651. Rule 30: say only what a tool result supports; number 30 is 237570. Rule 31: say only what a tool result supports; number 31 is 245489. Rule 32: say only what a tool result supports; number 32 is 253408. Rule 33: say only what a tool result supports; number 33 is 261327. Rule 34: say only what a tool result supports; number 34 is 269246. Rule 35: say only what a tool result supports; number 35 is 277165. Rule 36: say only what a tool result supports; number 36 is 285084. Rule 37: say only what a tool result supports; number 37 is 293003. Rule 38: say only what a tool result supports; number 38 is 300922. Rule 39: say only what a tool result supports; number 39 is 308841. Rule 40: say only what a tool result supports; number 40 is 316760. Rule 41: say only what a tool result supports; number 41 is 324679. Rule 42: say only what a tool result supports; number 42 is 332598. Rule 43: say only what a tool result supports; number 43 is 340517. Rule 44: say only what a tool result supports; number 44 is 348436. Rule 45: say only what a tool result supports; number 45 is 356355. Rule 46: say only what a tool result supports; number 46 is 364274. Rule 47: say only what a tool result supports; number 47 is 372193. Rule 48: say only what a tool result supports; number 48 is 380112. Rule 49: say only what a tool result supports; number 49 is 388031. Rule 50: say only what a tool result supports; number 50 is 395950. Rule 51: say only what a tool result supports; number 51 is 403869. Rule 52: say only what a tool result supports; number 52 is 411788. Rule 53: say only what a tool result supports; number 53 is 419707. Rule 54: say only what a tool result supports; number 54 is 427626. Rule 55: say only what a tool result supports; number 55 is 435545. Rule 56: say only what a tool result supports; number 56 is 443464. Rule 57: say only what a tool result supports; number 57 is 451383. Rule 58: say only what a tool result supports; number 58 is 459302. Rule 59: say only what a tool result supports; number 59 is 467221. Rule 60: say only what a tool result supports; number 60 is 475140. Rule 61: say only what a tool result supports; number 61 is 483059. Rule 62: say only what a tool result supports; number 62 is 490978. Rule 63: say only what a tool result supports; number 63 is 498897. Rule 64: say only what a tool result supports; number 64 is 506816. Rule 65: say only what a tool result supports; number 65 is 514735. Rule 66: say only what a tool result supports; number 66 is 522654. Rule 67: say only what a tool result supports; number 67 is 530573. Rule 68: say only what a tool result supports; number 68 is 538492. Rule 69: say only what a tool result supports; number 69 is 546411. Rule 70: say only what a tool result supports; number 70 is 554330. Rule 71: say only what a tool result supports; number 71 is 562249. Rule 72: say only what a tool result supports; number 72 is 570168. Rule 73: say only what a tool result supports; number 73 is 578087. Rule 74: say only what a tool result supports; number 74 is 586006. Rule 75: say only what a tool result supports; number 75 is 593925. Rule 76: say only what a tool result supports; number 76 is 601844. Rule 77: say only what a tool result supports; number 77 is 609763. Rule 78: say only what a tool result supports; number 78 is 617682. Rule 79: say only what a tool result supports; number 79 is 625601. Rule 80: say only what a tool result supports; number 80 is 633520. Rule 81: say only what a tool result supports; number 81 is 641439. Rule 82: say only what a tool result supports; number 82 is 649358. Rule 83: say only what a tool result supports; number 83 is 657277. Rule 84: say only what a tool result supports; number 84 is 665196. Rule 85: say only what a tool result supports; number 85 is 673115. Rule 86: say only what a tool result supports; number 86 is 681034. Rule 87: say only what a tool result supports; number 87 is 688953. Rule 88: say only what a tool result supports; number 88 is 696872. Rule 89: say only what a tool result supports; number 89 is 704791.",
+     "cache_control": {
+      "type": "ephemeral"
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Think step by step about which of Oslo and Lima is likelier to be colder today. Find the weather in Oslo with the tool. When you have it, find the weather in Lima with a second call. One city for each call, never two calls in one reply. Then say which is warmer."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "I'm going to call get_weather for Oslo first, and then Lima in a second call, since only one call goes out per reply. The number rules in the system prompt don't really bear on this, so I'll set them aside and keep to what the tool result actually supports. I'll make just the Oslo call this turn.\n\n",
+       "signature": "CAQSiQcKEAgkGAI4AUIIdGhpbmtpbmcSDMp3kC+jhT+SU6oMuRoM6ZAtHgmenlFcc7OuIjDQ4zDQIBuEHdO9JGizL9w7H3NIu3BVQs7oGcuDoKVA72CsmEFDARj/cijosJDqZW0qpgYy+3SqPSLqPUpR/p6h/jhS5EkgWfsm5QCWI3ptwXWLJEui+PoSshP0HdpFvAAr4xW8fpNvsq2IhsLxf0RwHzD2YCe7ChBM0nQBy+BxKL0hLwCZdDKkJrJquqkChIH2VvwC64N2+Ih25jBRLFRD7Naj928dS1O0/fgSKvGkWYWdt28rx1sWixv7PzPjEm0tCJ6kTcjlNa5cFOdxvp69ZUgdyy2I3jJBWGsdhNPBp750FiIBdj0D1EjZatGvL1+MZz7Dd0QVX6O3/KJAPLEXOTV7yoyZYNQSU6w+//1aDf8BmSI7y/mHYVlwYDUQY18tw1zz7PAUXhplvxiIux4RpQhbNNAtVTKUPq14C+p7jdb+rjiVTQpBBn9IXk9KvMlAtlCfonm7hftbpBgc9rNY/YWxkDASGM7EttCPhcnW6PLoajAnarh65s7uHaiykXFT09mRFQpPs7D/jBwrKjUfNH/W8PAAZZvaY+ezUf8kcCm2EJEaiwxkrdcTqLCso5W7KgU1q3k9NMTrfg/Oi2ctRCeqTMOG9Ia7JsitbcIvkavirprTKr/aH0ES0Hh3h/WzK97kNA0kp72pfXVw5koJ5yh2pUbJ5pV1pVrKhUs//0FNrfLqW3gla8lLbf2ooYR0/m0mogpKcLZySm5UKwhfR7eD3r7RBe8O5h7ELb2waMwcFwp0+/r4bJGzp0QWf/kvT1jde+fmb721+KtwJz1WlmXmR6qO/rsKajB6XTdl7fsEWdShHckmlKuFDfWSQTpXWdsRpr7S4b3VjMSh6jtPzQU5JVe4Hz9K1L8JBzF9rFAPFJ4usZsRlPlEQ9PxWQrp5OHSH1+7Baco9n32koV/UZTOGWQP8YEJz1ETS7/ts2K6MdXma4lW+JAJHPq+xnrQ11aQFOo8pMhtwviVSvc6tuu5r3daUkpszWs04QaSr2ghG03XV5fE+ehto0MQie0c/9DwX4x3gxbNd9HvRLsxi+FfcjTT0Psmr2uQe6tzEuqbH+o09tRYAxSYLo9kY0vvZALkF5KvhlqHtOp+n89ANWftzhs31ISv92cVebWR9v733e+2ZASt8BgB"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_012DzbakEHRM8NbQfG1kcLwu",
+       "name": "get_weather",
+       "input": {
+        "city": "Oslo"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_012DzbakEHRM8NbQfG1kcLwu",
+       "content": "4 degrees, snow"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "I'm making the Lima call now, since only one call goes out per reply.\n\n",
+       "signature": "CAQShAYKEAgkGAI4AUIIdGhpbmtpbmcSDLWzQgTXTdbiY4ct9BoMQSisGzDk61uVY91jIjBgNv9QWAEKCAHDINVsqH7WKrgh8TXkeQjWewmZzYk6YWpxcMW5TZCIAdfbnajcMmIqoQXuL+AxouXCOSgk8j6eDnU7jcnk3b1IL2oyfG9MFZ+ROO/jZgVhfcS0J8emS+kfnYlBcfz7ElHDapN9D0sOdYG6eEKHJrfBSw+25LvITEjx7FKuGN+tCPZ/ytaFqKNlhf860LkS82JAhlVHLCZ/thF9AVxWY0IbLioLR7+9gmx/VbkQw9yRGWKaIa5DaigRcjd2vDQPoLH0pyytDug+z8BESqiyKc2JEPHVyuiVFcYQpSFe8tPo+WN81bsvZszL1/ycca5TfXRF63vtPLAz+175rQig0Cfu/V3WHMpqrrC6oD01aCeFpXrzGi5+owqm498evH4PXSeJ/51Wtn6+et6WpWm73/uF7RWAHwhzttl29bU2Vb+KhytYjReCrTDcXJyvlruEEBAQu8UrJoCVNHBFIxE3Btk3E63KGbTgP/eSI3ISz81m0wC7/j3JnEV3Nu1CDWauQsRCoZrBgXCEMHtD3N5b8VGQNXRmuYjBHafGff6Io9w+AirOw97O3ypxooKtOcupR6eyY5q54lYzevMbfkbgtwATut3Xug8WaSUb3+W3E3ja9oXigX+Wwc4rgGXW1Tpjmjl3WDm/S3/38eK3LIqFtfuxjOwT2U292aoZ0gonwO1pJJcIrdG631q0IF6iPWGOGuJcVRmCEV8uKgpAn5dsLZCcxFAQMbSNkTLFP/Uzsf+/0s9st4bNPjQkVvYeDkyc1m0xO+I11VSXzh+7hcK0UrfwjU+3AhysduDqWR7Sx8drj0s13D5sXKqo7LKkzHEIgU5YQLPuCD3Vsb7paNrFzTvaF9z0OdqDO8t0/aqtUQaEQpi5d+flsuySgH7j/+btjS6GiSeQdYHPsWLvS05dJ2EmqUOmXgWEWEguT0AoyhE7Wap1gWtnplUEz0HFGAE="
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_017wVq6FQ2GtPy2PDDUo4sX4",
+       "name": "get_weather",
+       "input": {
+        "city": "Lima"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_017wVq6FQ2GtPy2PDDUo4sX4",
+       "content": "19 degrees, cloud",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ]
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   },
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized",
+    "block_binding": {
+     "prefix_mismatch_behavior": "drop_block"
+    }
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21",
+   "anthropic-beta": "thinking-binding-controls-2026-08-01"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011Ci8QaG3H7Howzy7pzT3CV",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "text",
+    "text": "Oslo: 4 degrees, snow. Lima: 19 degrees, cloud.\n\nLima is warmer. Oslo is likelier to be colder today."
+   }
+  ],
+  "container": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 2,
+   "cache_creation_input_tokens": 90,
+   "cache_read_input_tokens": 2843,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 90,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 55,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "input_transformations": [],
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 0.9,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-18T02:32:06Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-18T02:32:06Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-18T02:32:05Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-18T02:32:06Z",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 02:32:06 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

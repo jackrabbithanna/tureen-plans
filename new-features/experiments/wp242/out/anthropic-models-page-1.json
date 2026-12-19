@@ -201,7 +201,6 @@
  "status": 200,
  "seconds": 0.28,
  "response_headers": {
-  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
   "cache-control": "private, no-store",
   "cf-cache-status": "DYNAMIC",
   "content-encoding": "br",

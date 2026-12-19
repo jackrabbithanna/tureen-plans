@@ -1,0 +1,142 @@
+{
+ "service": "google",
+ "name": "q-id-repeated-across-turns",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.1-flash-lite",
+   "store": false,
+   "generation_config": {
+    "max_output_tokens": 60
+   },
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Weather in Oslo, then Lima."
+      }
+     ]
+    },
+    {
+     "type": "function_call",
+     "id": "c1",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Oslo"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "c1",
+     "result": "4 degrees"
+    },
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "And Lima?"
+      }
+     ]
+    },
+    {
+     "type": "function_call",
+     "id": "c1",
+     "name": "get_weather",
+     "arguments": {
+      "city": "Lima"
+     }
+    },
+    {
+     "type": "function_result",
+     "name": "get_weather",
+     "call_id": "c1",
+     "result": "4 degrees"
+    },
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Thanks. Say OK."
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 128,
+   "total_input_tokens": 126,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 126
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 2,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 126
+  },
+  "created": "2026-12-14T00:12:44Z",
+  "updated": "2026-12-14T00:12:44Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "ErcBCrQBAVjVB3u378rglDQhVUg+M0Ii4w4P4xzM12UKz2xighq6Aci5CG5D7JgoddT1gYhq/QH1qXMshynTw66l3x9mM6atlehrxq/s4DBPQFnijmwA/zF9uixGwlajF2dCf9Zvo34e5SdPF0DBzaW0lRPXZKOXp0fnMx7QdIJl0nglMyRLGXI6kfiFoLHLFjyRK7a6cqEFjZouU6fGwPyePNcp8Cp3uRd1HTxVXDFLnK8dIDiU6jms",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "OK.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "status": 200,
+ "seconds": 0.79,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 00:12:44 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

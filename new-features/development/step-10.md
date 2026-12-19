@@ -2,7 +2,7 @@
 
 Written on 2026-12-13. This page cuts step 10 of the [development plan](README.md) into packages, from WP-240 on. **It is being written: twenty-eight packages are defined so far, in three parts,** and the user may describe more, each added here as it is given. What the user gave and decided is in the tables of [the first part](#decided-on-2026-12-13), of [the second](#decided-on-2026-12-13-for-the-host-types) and of [the third](#decided-on-2026-12-13-for-sub-agents); what is still marked **proposed** is the lead's and is settled when its package starts.
 
-**WP-240 and WP-241 were made final on 2026-12-13,** the day the page was written: seven matters were asked and answered, and the one package of the first draft became two. **Both were built the same day** (`1353a57`, `e3024ca`), and [the stop after them](#stop-and-look) has its list.
+**WP-240 and WP-241 were made final on 2026-12-13,** the day the page was written: seven matters were asked and answered, and the one package of the first draft became two. **Both were built the same day** (`1353a57`, `e3024ca`), and [the stop after them](#stop-and-look) has its list. **WP-243 was built the same day** (`85cedfa`), WP-244 (`71391d7`), WP-245 (`240f1bf`), WP-246 (`31aeaf9`), WP-247 (`0264fdd`), WP-248 (`f67ff45`), WP-249 (`d776373`) and WP-250 (`7d25c9f`).
 
 **WP-242 to WP-255 were defined the same day:** two host types, [Anthropic and Google Gemini](#the-anthropic-and-gemini-host-types), and four things the user chose to build with them. Nine matters were asked and answered. None is built. **The two APIs were measured on 2026-12-13** ([WP-242's results](../experiments/wp242/results.md)), and this page was brought up to date from it the same day: what was marked "to be measured" now says what was found.
 
@@ -437,7 +437,7 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 
 - **Data.** Never Tureen's real data folder, database or keyring, but for one thing: the stored run named above may be read, with the database opened read-only (`file:…?mode=ro`), while the daemon is live. Nothing is written there.
 - **Models.** A scripted model throughout. A real one only at a stop, on the user's word, and then a free or the cheapest one; none is installed or loaded.
-- **The two companies' APIs,** from WP-242 on: a real request only where the package's "done" names one, with the cheapest model that shows the point, and what it was charged is reported. **About $5 for each company over the whole step** (decision 19), with a running total kept on this page. **So far, by list price: Anthropic $0.07, Google $0.11** (WP-242 and three more points for WP-244's brief, 2026-12-13). The keys are two files the user makes, `~/.config/tureen/anthropic.key` and `~/.config/tureen/google.key` as the user made them (2026-12-13), beside the others: read when a request is sent, never printed, and never in a log, a fixture, a page or a commit. Nothing that names the user's account goes into a fixture. No request is made to provoke a refusal or a safety block.
+- **The two companies' APIs,** from WP-242 on: a real request only where the package's "done" names one, with the cheapest model that shows the point, and what it was charged is reported. **About $5 for each company over the whole step** (decision 19), with a running total kept on this page. **So far, by list price: Anthropic about $0.21, Google about $0.34, OpenAI under $0.01, OpenRouter about $0.07, Vercel about $0.04** (2026-12-17, WP-254: seven searches on Anthropic at $0.01 and some 200,000 input tokens on Haiku 5.5, eight on Google at $0.014, for the brief's two probes, the review's three and the real check run twice) (2026-12-17: for WP-251, about 120 requests on OpenRouter and 60 on Vercel for the brief, the review and the real checks, 20 on Anthropic; for WP-253's and WP-254's briefs, 42 on Google, a PDF of two pages to each chat model and the search tool offered and not used) (OpenAI: 36 requests on `gpt-5.4-nano` for WP-250's brief and 20 for its real checks) (WP-242; 129 more Anthropic requests for WP-244's brief, its builder's questions and its review; WP-244's real checks, 26 requests; WP-245's, 8; for WP-246, 65 Google requests for its builder's questions and its review and 36 for its real checks; WP-247's two collections; 77 refused image requests for WP-248's brief, which cost nothing; WP-248's one image, $0.035; 2026-12-13). The keys are two files the user makes, `~/.config/tureen/anthropic.key` and `~/.config/tureen/google.key` as the user made them (2026-12-13), beside the others: read when a request is sent, never printed, and never in a log, a fixture, a page or a commit. Nothing that names the user's account goes into a fixture. No request is made to provoke a refusal or a safety block.
 - **Signals.** None but the reaper's one. Never a process group, PID 0 or -1, `killall`, `pkill` or `os.killpg`. Every process a test starts ends by itself at a deadline.
 - **The disk** has about 9 GB free (2026-12-13): a builder still copies no large file and says what it wrote.
 - **Tests.** A builder runs the test files it touched and the ones its package names, headless, as the repository's test setup does. The whole suite runs in CI.
@@ -556,7 +556,7 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the tests i
 - **The terminal, checked by test:** `tureen run` and `tureen chat` print the failure to the error stream and end with status 1. No command starts a single response, a comparison or a model-to-model conversation.
 - **Noted and left, by the lead:** a reply of spaces with reasoning, cut, is still a reply, as `said_nothing` has it; rows 34 to 36 of [left open](#left-open).
 - **Tests:** every file that touches a changed module, passing but the three layout tests that always time out here: `test_agent_cost` 53, `test_chat_run` 203, `test_generate_run` 18, `test_comparison_run` 52, `test_model_conversation_run` 66, `test_cli_chat` 41, `test_cli_agent` 55, `test_agent_view` 89, `test_chat_view` 145, `test_comparison_view` 16, `test_quick_ask` 66, `test_model_conversation` 17 (one baseline failure), `test_window_modes` 5, `test_i18n` 5, and 40 more files by module; the delayed aid on the five window files; ruff and mypy clean. One test was seen to fail with the rule read after the calls were cleared.
-- **New strings, six,** in all 14 catalogues, each still **proposed** until the user reads it at the stop:
+- **New strings, six,** in all 14 catalogues. **Read and accepted by the user on 2026-12-13,** as they are:
   1. "The reply was cut off as the model reasoned. The model was told." (the agent view's turn line)
   2. "The model’s reply was cut off at its length limit of {0} tokens while it was still reasoning, even when told so. Raise Maximum reply length, or turn thinking off for this model."
   3. "The host cut the model’s reply off at its length limit while it was still reasoning, even when told so. Turn thinking off for this model, or use a model with more room for a reply."
@@ -590,7 +590,7 @@ After WP-241, native, with a list written by the lead. On the user's word, with 
 
 **Also told:** each of the loop's marks has its own "once", so a model that alternates between kinds of empty reply runs to Maximum turns and is not failed by them ([left open](#left-open) 34, the user's if wanted); and "Raise Maximum reply length" cannot help where the cap sent is already the model's own most.
 
-**The user's report, 2026-12-13, row 2** (`qwen/qwen3.5-9b` on OpenRouter, thinking on, the prompt that showed the fault): turn 2 failed with the host's own words ("Upstream error from PrimeIntellect … temporarily available"), and the run went on; turn 3 read "The reply was cut off as the model reasoned. The model was told."; in turn 4 the model reasoned briefly and answered. "All this behavior in Tureen seemed correct." The cap for that model works out at 32,768 (its most is 40,960 and its context 262,144, by OpenRouter's list that day). The other rows and the words are not yet reported.
+**The user's report, 2026-12-13, row 2** (`qwen/qwen3.5-9b` on OpenRouter, thinking on, the prompt that showed the fault): turn 2 failed with the host's own words ("Upstream error from PrimeIntellect … temporarily available"), and the run went on; turn 3 read "The reply was cut off as the model reasoned. The model was told."; in turn 4 the model reasoned briefly and answered. "All this behavior in Tureen seemed correct." The cap for that model works out at 32,768 (its most is 40,960 and its context 262,144, by OpenRouter's list that day). **The words, the same day:** "The new proposed strings in WP-241. I have reviewed and accept them." The six strings are final; the lead takes the two notes to the model, listed with them, as accepted too, and said so. Not yet reported: rows 1 and 3 to 6, and WP-240's "Automatic" with the setting's help.
 
 What else the user reports is written here.
 
@@ -668,6 +668,20 @@ What else the user reports is written here.
 
 **Done when.** The scripted provider's four kinds pass. The size a part adds to `run_events` is reported for a part of 4 KiB over a run of 30 turns.
 
+
+**Done on 2026-12-13** (`85cedfa`), by a builder on Opus who gave its design to the lead before any code, read by a reviewer who saw the diff and this page and not the builder's report, with one fix round.
+
+- **The event:** one `REASONING_ENCRYPTED_VALUE` for each part, `subtype: 'message'`, `entityId` the reply's text message, written as the reply ends, before its `TEXT_MESSAGE_END`. Under Tureen's metadata (`ev.carried_metadata`): `provider`, `hostId`, `model`, `encryptedValueType` and, for a part of a call, `call`, the model's own id of that call. **Not `subtype: 'tool-call'`,** as this page had it: the log's call ids are made after the reply ends, so nothing could name the call then.
+- **Only a reply the host gave whole** writes its parts (`_Reply.whole`): one cut at its length keeps them; one stopped, or failed as it streamed, writes none. A single response writes none; a comparison writes and gives none back; a model-to-model turn gives a participant its own turns' parts of this run, and an earlier conversation's are left out.
+- **On a chunk:** `message['carried'] = [{'value', 'type'?, 'call'?}]`, `call` the place of a call in the chunk's `tool_calls`. **On a message from `context_of`:** the same with `provider`, `hostId`, `model` and `summarised`, `call` the place among the calls sent; a part whose call is not sent goes with it.
+- **The one place** is `providers.base.carried_for(messages, capabilities, host_id, kind, model)`, called by `chat_run.prepare` (a chat and an agent) and by a model-to-model turn. A part goes to the host, type and model that made it; a connection or a part with no host id gets and matches nothing; one made before the latest summary goes only where `carries_past_summary`. The summary's request, the question's answerer, `generate_text` and a comparison build messages of their own and hold none.
+- **The flags:** `Capabilities.carries_reasoning` and `carries_past_summary`, both false, set by no real type yet.
+- **The notes** are made by `loop.told(warn)` from the replies' ends (`again`, `callsAsText`, `warned`) and placed by `context_of(..., notes=)`: after the reply and its results, the warning after the results of its call, in every later request and every later run of the session, until a summary takes the reply. Nothing new is stored. **The first request's place changed too:** a note used to stand last, and now stands after its reply, which differs only where a message the person sent came between. `RunStore.context_details` reads each reply's end for this (`END_KEYS`, never its log probabilities).
+- **The summary's cut** measures the messages as the request sends them (`given`).
+- **Measured:** a part of 4 KiB over 30 turns adds 130,987 bytes to `run_events`, about 4,366 a part. The five notes, once all are sent, add 319 tokens to each later request by estimate (nudge 28, cut call 52, cut reasoning 75, with the calls-as-text sentence 92, warning 72): 6,908 over 30 turns.
+- **Nothing of a part** is in an export, the search index, the messages table, a tool's result or what the MCP server gives a client, each held by a test. `tureen run --json` and `tureen chat --json` print the event as it is ([left open](#left-open) 38).
+- **Noted and left:** a warning after a reply that was skipped as empty stands before its malformed-call note, in the same place every time; [left open](#left-open) 37 to 39.
+- **Tests:** `tests/test_carried.py`, 65 with their twins over the socket (one left out there, since a window answers the question), **added to `tests/run_core.py`**; expectations changed in `test_agent_cost`, `test_agent_stuck` and `test_run_store` as the notes' place requires. Every file that touches a changed module was run, 99 files, passing but the three layout tests that always time out here and two that failed under load and passed alone (`test_chat_view`, `test_search_provider`). Seen to fail: the cut's measure with the filter gone, a stopped reply with the check gone, the summary's mark inverted and "any summary marks all". ruff and mypy clean. No new string.
 ---
 
 ### WP-244. The Anthropic host type
@@ -700,6 +714,21 @@ What else the user reports is written here.
 
 **Done when.** The tests pass. A chat, a comparison's column, a model-to-model turn and an agent's run of several calls are made on the real API with `claude-haiku-5-5`, and the page says what was checked and spent. The host editor shows the type with no source outside `src/providers/` changed for it.
 
+
+**Done on 2026-12-13** (`71391d7`), by a builder on Opus, read by a reviewer who saw the diff, this page and the brief and not the builder's report, with one fix round; the real checks by the lead.
+
+- **The type** is `src/providers/anthropic.py`, as above. `anthropic-version: 2026-10-21`. Redirects are not followed.
+- **A model's entry for a request.** `chat()` has no channel for a model's details, and thinking and `max_tokens` need the list's tree, so the type keeps each model's entry for 300 seconds, filled by the list and by `show_model`, and asks `GET /v1/models/{id}` itself only when none is held; a refresh that fails uses the one held.
+- **Thinking, as built:** "Model default" asks for adaptive thinking with its summary on every model that has it, which turns thinking on for Opus 4.8, 4.7, 4.6 and Sonnet 4.6, whose own default is none; Off is how to have none. **The lead's call; the user's at [the stop](#stop-and-look-the-two-hosts).** A model the list does not describe is sent no `thinking` and offered no level.
+- **A history another host made** (measured at the review): a call's id is made to fit `^[a-zA-Z0-9_-]+$` and unique within its reply, the same for the call and its result; text of nothing or of spaces is left out, and a user's message left empty is sent as `(empty)`. A history that ends with the model's own message is refused by the API, and nothing is done for it.
+- **What is carried:** each `thinking` and `redacted_thinking` block whole, as JSON, before the text or with the call it came before; a block after the text began with no call after it is not carried, since Tureen keeps a reply's text as one string and its place cannot be given back. `drop_block` and its beta on every request whose thinking is `adaptive` or `enabled`, and no part and no binding beside `disabled` or `between_tools`.
+- **A request refused for what it carried** (HTTP 400 before anything streamed, parts held, not too long) is sent once more without any, and those parts are not carried again while the daemon runs (their fingerprints kept in memory). Measured: a block with a signature that is not the host's own is refused with `drop_block` as without it. This is [left open](#left-open) 39's answer for this type.
+- **[Left open](#left-open) 35, settled here:** a reply cut at its length with thinking tokens and no thinking text (the summary may be empty) is told once as WP-241 has it: `chat_run.cut_reasoning` and `said_nothing` read `eval_reasoning_count`, which this type gives from `usage.output_tokens_details.thinking_tokens`. No other type gives that count yet (WP-246, WP-250).
+- **New figures on a reply's end,** kept and not drawn (`records.METRIC_KEYS`): `eval_reasoning_count`, `reasoning_dropped_count` (blocks the host said it dropped), `reasoning_resent_count`. The usage event's `reasoningTokens` stays empty until [WP-250](#wp-250-openais-reasoning-carried).
+- **Where the plan did not fit:** two changes outside `src/providers/` (`chat_run.py`, `records.py`), both for the point above. `Capabilities` cannot say "a schema and no JSON mode", so JSON with no schema is refused in words by `check()` and by the request. No `retry-after` (the transport gives a type no headers). No `is_error` on a result Tureen's history does not mark as failed. The joining of a note to a user's message is unchanged ([left open](#left-open) 37).
+- **Real checks** (the lead, `claude-haiku-5-5`, through the real `Runtime` on a scratch store with the key held in memory; harness `/var/tmp/tureen-step10/real/`): a chat of two turns, a comparison of two columns, a model-to-model conversation of two turns and an agent's run of `ls`, `read`, `read` and an answer, each once with thinking on and once at `max`. All complete. At `max` the chat's second request and the agent's later requests gave the earlier blocks back, nothing was dropped and nothing sent again. Under one cent. The page `docs/anthropic-provider.md` has the table and what was not checked.
+- **Tests:** `tests/test_anthropic.py`, 39, from replies kept at WP-242, with a loopback server, **added to `tests/run_core.py`**; rows in `test_chat_run` and `test_agent_summary`; the hand-kept lists in `test_settings`, `test_cloud`, `test_settings_store`, `test_architecture` and `test_window_imports`. 30 files run by the builder, all passing; ruff and mypy clean. Seen to fail: the key's redaction with the secret not given to the transport.
+- **New strings, seven,** in all 14 catalogues, **proposed** until the user reads them at the stop: "Anthropic"; "Anthropic requires {0}."; "The host has no such model, or this key may not use it: {0}"; "The host is busy or could not answer. Try again later."; "{host} takes structured output only with a JSON schema: it has no JSON mode."; "The model declined to answer (category: {0})."; "The model declined to answer."
 ---
 
 ### WP-245. Anthropic's refusals
@@ -724,6 +753,18 @@ What else the user reports is written here.
 
 **Done when.** The tests pass, and one real request with the switch on is taken by the API. [Storage schema](../storage-schema.md) has the column.
 
+
+**Done on 2026-12-13** (`240f1bf`), by a builder on Opus with one fix round, read by the lead.
+
+- **The code** is `refusal` (`providers.transport.REFUSAL`): a provider raises `Declined`, and `failure_code(exc)` gives a kind its code, for every type. A chat's turn, a single response and a comparison's column fail with it; an agent's run fails at once, is not asked again and sends no note; a model-to-model turn fails as a turn does, in the words. What had streamed stays, and a refused reply writes no carried part.
+- **The switch:** `Capabilities.refusal_fallback` (the type can), `hosts.refusal_fallback INTEGER NOT NULL DEFAULT 1` (**version 34,** `settings_store.migrate_refusal_fallback`, on for every host kept before), `refusalFallback` in the engine's host calls, the host's record, a settings file and an import, where a file that does not name it changes nothing. A provider is given its host's switch by `registry.connection`.
+- **Asked for** as `fallbacks: "default"` with the beta `server-side-fallback-2026-07-01`, with the switch on and a model whose entry names a fallback; the list and the entry requests always send that beta, since `allowed_fallback_models` comes only with it.
+- **A reply another model answered** (a `fallback` block, or a `fallback_message` among `usage.iterations` on a turn sent straight to that model): the text before the switch stays, the calls and blocks before it are dropped, **nothing of it is carried back,** and its last chunk has `answered_by`, kept with the reply's figures (`records.METRIC_KEYS`) and drawn as "Answered by: {0}" under a chat's reply, a comparison's column and a model-to-model turn. A reply keeps no model of its own in the log, so the figures are where it is stored.
+- **Not counted:** the usage stays the attempt's that made the message; a declined attempt is charged by the host and is not in Tureen's figures. Said on the page.
+- **Where the plan did not fit:** `documentation/data-and-upgrades.md` and its test had to change with the schema, in this package and not at WP-255. `host_store` reads hosts with `SELECT *`, since four upgrade tests open a store pinned at an older version; the application runs every migration before any store is read.
+- **Real:** a chat of two turns on `claude-sonnet-5-5` with the switch on: both requests held `fallbacks` and both betas in one header, and completed; on `claude-haiku-5-5`, which has no fallback, nothing was asked. $0.004.
+- **Tests:** a refusal scripted before any output and mid-stream in each kind, the switch off and on, a reply served by a fallback three ways, the upgrade from 33 with its backup, the editor's row (delayed aid: 45 handoffs), the host calls; the schema's version pinned by hand in 18 test files, each brought to 34. 105 files run by the builder, passing but the one layout test that always times out here; ruff and mypy clean.
+- **New strings, three,** in all 14 catalogues, **proposed** until the user reads them at the stop: "Let another model answer a declined request" (the editor's row and the import window); "Where the model has one, a request it declines is passed to another model of this host, and the reply names the model that answered."; "Answered by: {0}".
 ---
 
 ### WP-246. The Gemini host type: chat
@@ -755,6 +796,23 @@ What else the user reports is written here.
 
 **Done when.** The tests pass. A chat, a comparison's column, a model-to-model turn and an agent's run of several calls are made on the real API with the cheapest model, and the page says what was checked and spent.
 
+
+**Done on 2026-12-13** (`31aeaf9`), by a builder on Opus, read by a fresh reviewer, one fix round.
+
+- **The module** is `src/providers/gemini.py`, kind `gemini`, label "Google Gemini", paid by type, the key in `x-goog-api-key`, redirects not followed. `POST /v1beta/interactions`, streamed, **`store: false` at the top of every body.**
+- **The list:** `GET /v1beta/models` by `pageSize=1000` and `pageToken`; a chat model is an entry that has `generateContent` and is not an embedding, image, speech, music, transcription, live or agent model (22 of the 70 on the day). The context and the most a reply holds are the entry's `inputTokenLimit` and `outputTokenLimit`.
+- **Thinking** by a table by name (the longest prefix at a `-`): the levels WP-242 measured for each row; a model not in it is offered On alone and sent no level. **Nothing is looked up before a chat:** every chat model in the list had `thinking: true` on the day, and `thinking_summaries: "auto"` is taken by all that were tried, so it goes on every request.
+- **The history** as steps: `user_input`, `model_output`, `thought`, `function_call`, `function_result` with its call's `name` and `call_id`. Blank text is left out (measured refused); a result with no call is not sent; **ids are made unique within a reply** (the same id twice in one reply is refused; any other shape is taken).
+- **Carried:** a reply's `thought` step, whole, as one part before its call (`Capabilities.carries_reasoning` and `carries_past_summary` both on). A thought with no signature is no thought (measured: refused as missing), and a summary item with empty text is never sent (measured refused; the summary is not what is signed).
+- **The open turn** (after the last user input): each reply that calls needs its own thought before its call (measured). Where Tureen has none, the fixed word `skip_thought_signature_validator` is sent as the thought's signature; with text before the call it stands after the text. Earlier turns need none.
+- **The one resend:** an HTTP 400 before anything streamed, on a request that held a thought or the word, is sent once more with no thoughts and the open turn's calls and results written as English text; the refused parts are not carried again (the fingerprints, now in `providers/base.py` for both types), and where the word alone was refused that is remembered and the written form is sent at once from then on. Not for a wrong key (which is a 400 here), nor an error mid-stream. Such a refused request costs two before its words.
+- **Figures:** output is `total_output_tokens + total_thought_tokens`, with `eval_reasoning_count` apart; cached input where the usage says.
+- **Errors:** by status and the API's code, in Tureen's words; the wrong key's reply is a JSON *list*, which `transport.error_detail` now reads; Google's wording of an input too long added to the common pattern. A safety block fails in its own words with no code (not `refusal`, which is a model's own).
+- **Where the plan did not fit:** nothing of weight. `left_out` is empty, since every option Tureen labels is taken and Top K and Min P are said by the flags there already were.
+- **Real, by the lead:** a chat of two turns, a comparison of two columns, a conversation of two turns and an agent's run (`ls`, `read`, `read`, answer), complete on `gemini-3.5-flash-lite` with thinking on and on `gemini-3.5-flash` at `high` (537 and 492 thinking tokens in the chat); thoughts carried and sent back (1, 2, then 3 in the agent's run), nothing refused, nothing resent, no key in a log. 81 more requests for the builder's nine questions and the review's orders (`g6.py`, `g7.py`, in the results page). About $0.04.
+- **Tests:** `tests/test_gemini.py`, 46, from the kept replies, **added to `tests/run_core.py`**; 17 files run by the builder, all passing; twelve mutations seen to fail. ruff and mypy clean.
+- **New strings, three,** in all 14 catalogues, **proposed** until the user reads them: "Google Gemini"; "Google Gemini requires {0}."; "The host blocked this request or its reply ({0}).". Three notes to the model, in English and not translated, write a call and its result as text for the resend.
+- **From CI, beside this package:** WP-245's commit failed two jobs. `tests/test_window_modes.py` counts by hand the tests of each GUI file that open a window (`80941ac`), and `tests/test_model_conversation_run.py`, a core test, had imported `src.bubbles` and with it GTK (`8af7097`). A check that every core test module loads with GTK unimportable is now `/var/tmp/tureen-step10/core-loads.sh`, and both rules are in the builders' common file.
 ---
 
 ### Stop and look: the two hosts
@@ -767,6 +825,8 @@ After WP-246, native, with a list written by the lead. On the user's word, with 
 - Knowledge, Images and Decisions do not offer the Anthropic host;
 - an Anthropic host's editor has the switch, and sampling options are shown as left out;
 - **the labels and the new words,** read by the user.
+
+**For the user at this stop, from the build** (added by the lead, 2026-12-13): "Model default" thinking on an Anthropic host turns thinking on for four older models (WP-244's "Done"); `--json` prints a carried part ([left open](#left-open) 38); WP-244's seven strings and WP-245's three, with the switch's row in the host editor. From WP-246: its three strings; a request Gemini refuses for a thought it was sent costs two requests before its words; a Gemini model Tureen's table does not know is offered thinking On alone, with no levels. Still open from the first stop: its rows 1 and 3 to 6, WP-240's "Automatic" with the setting's help, and [left open](#left-open) 34.
 
 What the user reports is written here.
 
@@ -794,6 +854,19 @@ What the user reports is written here.
 
 **Done when.** The tests pass, and a small collection of text and one image is made and searched on the real API.
 
+
+**Done on 2026-12-13** (`0264fdd`), by a builder on Opus, read by the lead.
+
+- **The list:** an embedding model is a listed entry whose methods hold `embedContent`; its limit is the entry's `inputTokenLimit` (8,192 and 2,048 today), with no table, and `knowledge.py`'s `input_limit` is the one place that asks it, so Tureen's pieces stay under what the host would cut without a word.
+- **`embed`:** `POST /v1beta/models/{model}:batchEmbedContents`, at most 100 inputs a call (`BATCH`), a longer list as several calls joined in order; a text or an image (`inline_data`, its type from its bytes) as one content of one part; each call's count and size checked.
+- **The size:** what the collection asks, and **768 where it asks for none** (`EMBEDDING_SIZE`; proposed, put to the user on 2026-12-13, not yet answered). A collection made with none asked stores 768; were the constant changed later, such a collection would say its query's size differs and ask to be rebuilt.
+- **Unit length:** every vector whose length is not 1 within 1e-4 is divided by its length (`gemini-embedding-001` gives 0.59 at 768).
+- **Images** by a table by name (`EMBEDS_IMAGES`): `gemini-embedding-2` yes, `gemini-embedding-001` no and refused before sending, any other not known and sent; the API's "The text content is empty." for an image a model cannot read is told as "This model does not accept images."
+- **The task, where the plan did not fit:** `embed` is not told whether it has a query or a document, so by the plan no task would go. **Built instead:** no `taskType` is sent, and the window and the CLI choose Tureen's `embeddinggemma` format, whose two prefixes are word for word what Google documents for `gemini-embedding-2`, for a model whose name begins so (`cli/collections.py` `preset_for`, `widgets/knowledge_common.py` `_model_changed`). `gemini-embedding-001` stays plain. Told to the user on 2026-12-13.
+- **Not in the plan and needed:** `model_tag` finds an embedding model too, without which no collection could be made on this type.
+- **Real, by the lead** (a new mode `e` of the harness, through the application's own build and search): on `gemini-embedding-2`, two texts and a red square whose caption does not name its colour; 768 numbers of length 1.0000; each of three searches put the right document first (0.86, 0.79, and 0.72 for "a plain red square" against the picture). On `gemini-embedding-001` the texts built and the picture's job failed alone in Tureen's words. Under a cent.
+- **Seen and left:** a build of three documents and three searches read the model list 13 times and the entry 5: each job and search checks the model is there, as on every hosted type, and nothing is kept between them. For [WP-255](#wp-255-documentation)'s page, or a later package if it is felt.
+- **Tests:** 12 more in `tests/test_gemini.py` (58), from kept replies; `test_cli_collections` 48, `test_knowledge` 12 (delayed: 18 handoffs), `test_knowledge_hosts` 14, `test_knowledge_images` 14, `test_cloud` 53, `test_window_modes` 5 and four more, all passing; ruff and mypy clean. No new string.
 ---
 
 ### WP-248. Gemini images
@@ -817,6 +890,19 @@ What the user reports is written here.
 
 **Done when.** The tests pass, and one image at the smallest size is made on the real API with the cheapest image model. The documentation's note that every image carries a SynthID watermark is on the page for WP-255.
 
+
+**Done on 2026-12-13** (`f67ff45`), by a builder on Opus, read by the lead.
+
+- **Which models:** by name, since the list gives an image model a chat model's methods: `IMAGE_WORDS` (`image`, `banana`), shared with the chat filter so that no listed model is two kinds. Nine on the day.
+- **The settings are a table by name** (`IMAGE_MODELS`), and **the sizes were measured, not taken from the plan:** each model was asked for a size together with a transparent background, which it refuses before it makes anything; the size is checked first, so a refused size says so and a taken one falls through to the background's refusal (`g8.py`, 77 requests, nothing charged). `gemini-3.1-flash-lite-image` takes `1K` alone; `gemini-3.1-flash-image` `512` to `4K`; `gemini-nano-banana-2.1` and `gemini-3-pro-image` `1K` to `4K`; `gemini-2.5-flash-image` has no size setting. **`gemini-nano-banana-3` (`512` to `8K`, a background) is from the documentation and was not asked;** a model not in the table is offered `1K`. The list of sizes in an error is not a model's own, in either of its wordings.
+- **For every model:** the 14 aspect ratios, PNG or JPEG, 0 to 14 reference images (the documentation's number: the count could not be measured this way), and no count, quality or seed. A setting not in a model's row is refused before sending.
+- **The request:** `POST /v1beta/interactions`, not streamed, `store: false`, one `user_input` of the references and then the prompt, and `response_format` holding only what was chosen (`resolution` as `image_size`, `output_format` as `mime_type`).
+- **The reply** is given back in the chat shape `image_generation.parse_result` already reads (the image as a data URL, the text beside it as the reply's text, the usage with thoughts counted as output); `parse_result` was not changed and nothing is carried.
+- **The wait:** 600 seconds (`IMAGE_WAIT`), which is what reaches the transport, since the image run names no wait.
+- **Where the brief did not fit:** a reply with no image is not an error of the provider's: the image run fails it with the words it has, "The model answered without an image.", the model's text kept with the run and the usage still counted. And **no type reads `retry-after`:** a 429 is told in the same words as on every type. Measured on the way: Google does send `retry-after` on a 429 (20 requests a minute on `gemini-3-pro-image`, Tier 1).
+- **Real, by the lead** (mode `f` of the harness, through the application's own image run): one JPEG of 1024 by 1024, 388 KiB, in 3.5 seconds; 15 tokens in, 1,464 out. $0.035.
+- **Tests:** 10 more in `tests/test_gemini.py` (68) and the shared image tests run on this type in `tests/test_image_providers.py` (37); `test_image_run` 46, `test_image_generation` 21, `test_cloud` 53 and three more, all passing; ruff and mypy clean. No new string.
+- **For [WP-255](#wp-255-documentation):** every image carries a SynthID watermark, by the documentation; it is on the type's page.
 ---
 
 ### WP-249. Gemini decisions
@@ -841,6 +927,17 @@ What the user reports is written here.
 
 **Done when.** The tests pass, and one decision of the three kinds with an image is made on the real API, from the Decisions tab's own request.
 
+
+**Done on 2026-12-13** (`d776373`), by a builder on Opus, read by the lead.
+
+- **The model** is found in the list by its method, `createDecision` (`gemini-decision-1`, 262,144 tokens); no table.
+- **The request:** `POST /v1beta/decisions`, not streamed, **with no `store`** (refused as an unknown parameter; the API keeps nothing): the state as text, each image with its type from its bytes, and the questions by name with System One's own types. A choice's `criteria` is its options, each with its description; a score's is its levels in order.
+- **A noul's two descriptions** go into its instructions as `true: …` and `false: …` lines, as on the OpenAI type: the measured request sent none, and the shape the documentation means was not measured.
+- **The answer** is already System One's shape and is given back as it came, the usage's totals under Tureen's names. A question not answered or answered in the wrong kind is marked by `decision.parse_result`, as for every type, and is not the provider's error; only a reply with no answers at all is.
+- **Capabilities:** images, no boxes (a box question is refused before sending), 1,000 questions (the documentation's number, not measured). No image is converted before it is sent; a format the API does not take is refused in its words.
+- **The decision run asks neither `show_model` nor `model_tag`:** it reads the list's entry.
+- **Real, by the lead** (mode `g` of the harness, by the tab's own request through the decision run): a picture of a red square judged red at 0.93, the choice `red` at 0.97, the score 1.99 of 2 with its legend; 1,319 tokens read, none written; 1.7 seconds. Under a cent.
+- **Tests:** 9 more in `tests/test_gemini.py` (77) and 2 in `tests/test_decision_providers.py` (72, delayed: no handoffs); `test_decision_run` 34, `test_decision` 30, `test_decision_view` 61, `test_window_modes` 5 and eight more, all passing; ruff and mypy clean. No new string.
 ---
 
 ### WP-250. OpenAI's reasoning, carried
@@ -859,6 +956,21 @@ What the user reports is written here.
 
 **Done when.** The tests pass, and a run of three turns on the real API sends back what it was given.
 
+
+**Done on 2026-12-13** (`7d25c9f`), by a builder on Opus, read by the lead. **How it is asked for was measured by the lead, not read by the builder** (`experiments/wp242/o1.py`, 36 requests on `gpt-5.4-nano`; the results page's part "OpenAI: reasoning carried").
+
+- **Asked for** by `include: ["reasoning.encrypted_content"]` on a request to a model whose row has efforts, beside the logprobs entry where that is asked; a model that does not reason is asked for none. Taken with `store: false`.
+- **Kept:** a `response.output_item.done` whose item is a `reasoning` with a non-empty `encrypted_content` is one part on the reply's last chunk, its value the encrypted content alone, with the place of the call it came before where it came before one. The summary is shown as thinking, as before, and is not kept.
+- **Sent back** as `{type: "reasoning", encrypted_content, summary: []}` (`summary` is required; no `id`) before its call, or before the reply's text where it led to none. `Capabilities.carries_reasoning` and `carries_past_summary` are on: an item is taken alone and in any order.
+- **The one resend,** narrow: an HTTP 400 with the code `invalid_encrypted_content`, before anything streamed, on a request that held an item, is sent once more with none; the refused items are not carried again, and the reply's figures say it (`reasoning_resent_count`). This is what a key changed in place for another organisation's would meet ([left open](#left-open) 39). No other error is resent.
+- **The figures:** `eval_reasoning_count` from `output_tokens_details.reasoning_tokens`, within the output's count.
+- **Measured besides:** another model, and a model that does not reason, take an item and do not count it, with no error; Tureen's filter sends it to neither. An item with its id and no encrypted content is taken and not counted.
+- **No class inherits from `OpenAIProvider`:** OpenRouter's, Vercel's and the OpenAI-compatible types are unchanged.
+- **Real, by the lead** (the harness's four kinds on `gpt-5.4-nano`): all complete at Low and at High. The model reasons seldom on these small prompts: at High the agent's first reply reasoned (21 tokens) and its item went back with each of the three later requests, none refused, none resent; both turns of a model-to-model conversation kept an item. Under a cent.
+- **Tests:** 9 more in `tests/test_openai_platform.py` (32; delayed, no handoffs), with two fixtures made from the kept streams, every id and the encrypted content replaced; `test_carried` 65, `test_window_modes` 5 and eight more, all passing; two mutations seen to fail; ruff and mypy clean. No new string.
+- **Seen and left:** the fixture `tests/fixtures/openai_responses_think.txt`, committed on 2026-11-24, holds a real reply's item ids and encrypted reasoning as they came. Neither is a key or names the account; for the user to say if it should be scrubbed.
+- **From CI:** `tests/test_settings.py` holds by hand what each type's request body holds, and wanted the new `include` entry (`6a901c4`); all six jobs are green on that commit.
+- **The build stopped here on the user's word** ("Please stop after developing WP-250 and don't start WP-251 until I give the word.", 2026-12-13).
 ---
 
 ### Stop and look: Gemini's other kinds
@@ -869,6 +981,18 @@ After WP-250, native, on the user's word:
 - one image, with a setting changed;
 - one decision of each kind of question;
 - an agent's run on each of the three companies' hosts, with thinking on, of several turns.
+
+**For the user at this stop, from the build** (added by the lead, 2026-12-13):
+
+- **The size of a vector on a Gemini host where a collection asks for none: 768** (WP-247), proposed and not yet answered.
+- **The embedding format chosen by name for `gemini-embedding-2`** (Tureen's `embeddinggemma`, Google's documented words), where the plan would have sent no task (WP-247).
+- **`gemini-nano-banana-3`'s image settings are from the documentation,** not measured; every other image model's sizes were measured (WP-248). The cheapest image model makes `1K` alone.
+- **A yes or no question's two descriptions** go into its instructions on a Gemini host, as on OpenAI's (WP-249).
+- **A rate limit's `retry-after` is read by no type** (WP-248): told in the same words everywhere.
+- **Building a collection reads the model list once for each job and search** on every hosted type (WP-247): 13 times for three documents and three searches.
+- **The old OpenAI fixture** with a real reply's ids and encrypted reasoning (WP-250's "Done").
+- **New words since the last stop:** none in WP-247 to WP-250.
+- **Still open from the stops before:** the two hosts' list, and the first stop's rows 1 and 3 to 6.
 
 What the user reports is written here.
 
@@ -899,9 +1023,37 @@ What the user reports is written here.
 
 **Done when.** The tests pass. An agent's run of five turns on each of Anthropic, OpenRouter and Vercel shows tokens read from the cache from its second turn, and the page says what each run was charged with and without.
 
+**Done on 2026-12-17** (`745eafa`), by a builder on Opus, read by a fresh reviewer, one fix round. **How each gateway takes a marker was measured by the lead, not read by the builder** (`experiments/wp242/c1.py`, `c2.py`; the results page's parts "OpenRouter and Vercel: cache markers" and those added under it).
+
+- **The switch was put to the user before the build,** as this section asks: one request alone with a long prompt cost 21% more with a marker ($0.000368 against $0.000304). **The user chose always on, no switch** (2026-12-17), over markers on agents and on chats from their second turn, and over a switch on a host.
+- **One rule of placing on the three types:** `{"type": "ephemeral"}` at the end of the system prompt and at the end of the history, two at most. Anthropic's own type: `system` as one marked block, or the last tool where there is no system prompt; the last block of the last message that can take one, never a thinking block nor an empty text. OpenRouter and Vercel: on a text part of the content of the last system message and of the last message, a string made a list of one part for those two messages alone. No field at the top of the request (Vercel ignores it) and no `providerOptions` (OpenRouter ignores it).
+- **Which models, by name: `anthropic/…` on both gateways** (after a leading `~` on OpenRouter). **Not a Gemini model on OpenRouter, which the first build marked:** the reviewer saw that it had been measured with one marker and was sent two; a loop of four requests then showed that the marker that moves makes it write the whole prompt again each time ($0.0103 against $0.0045 with none). It caches by itself there, as through Vercel and on Google's own API. Alibaba's Qwen, documented on OpenRouter, was not measured and is sent none.
+- **Every other model and type is sent the body it was sent before;** a test walks every registered kind but the three.
+- **Measured on Anthropic's own API:** a marker that moves with each request, beside thinking blocks bound with `drop_block`, dropped none.
+- **The figure `prompt_eval_cache_write_count`:** from `cache_creation_input_tokens` (Anthropic), `prompt_tokens_details.cache_write_tokens` (OpenRouter) or `cache_creation_input_tokens` at the top of the usage (Vercel). It goes to the usage event's `cacheWriteInputTokens` where it fits beside the cached count within the prompt, into the stored figures, and into a reply's figures as **"Written to cache: {0} tokens"** where above zero (a zero would show on every reply of a gateway). `reply_cost` prices it at `input_cache_write` where the host says no cost: by hand from a kept reply it gives the host's own cost to the last digit.
+- **The agent's requests, byte for byte:** `SameBytesTests` in `tests/test_agent_loop.py` holds a stretch of four requests and a second turn of two: the tools, the system prompt and every earlier message are the same in the next request. **Nothing was found to change;** the builder read the loop for an order or a time and found none. The three known decisions (a tool found mid-run, a note at the tail, knowledge passages) are not in the test.
+- **Not asked, and fixed:** a system prompt of spaces alone is no longer sent to Anthropic (it went as a string before, and would have become a marked block of spaces).
+- **The real check** (`/var/tmp/tureen-step10/real/run.sh 70 <kind> <model> d --reads3 [--nocache]`, the second flag taking the markers out), an agent listing a folder and reading three files, five requests, Claude Haiku 5.5, 2026-12-17:
+
+  | Host | Written, by request | Read, by request | Charged | Charged without |
+  | --- | --- | --- | --- | --- |
+  | Anthropic | 1,782, 134, 112, 111, 110 | 0, 1,782, 1,916, 2,028, 2,139 | $0.00053 (the usage at list prices; the API gives no cost) | $0.00122 |
+  | OpenRouter | 1,784, 138, 114, 113, 112 | 0, 1,784, 1,922, 2,036, 2,149 | $0.00053 (its own `cost`) | $0.00118 |
+  | Vercel | 1,784, 138, 114, 113, 112 | 0, 1,784, 1,922, 2,036, 2,149 | $0.00056 (its own `cost`) | $0.00118 |
+
+  A Gemini model through OpenRouter after the fix: five requests, nothing written, no marker sent.
+- **Left open 37 was measured** and is in its row: a chat that uses a knowledge collection on a Claude model never reads its history from the cache, since a turn's passages are gone from its message after its own run, and pays a quarter more on that history each turn. **The user's, at the stop after WP-255.**
+- **Also the user's, from the review:** a request sent once is written and never read, a quarter more on its input: an agent's summary of its history is the large one (`src/agent/summary.py`), then `generate_text` and a comparison's column. That is "always on" as chosen; a way out would be a word from the caller to the provider that a request is sent once.
+- **By the documentation, not measured:** the host looks back about 20 blocks from a marker, so a reply of ten or more calls at once may leave the next request reading the system prompt alone.
+- **One new string:** "Written to cache: {0} tokens", in the 14 catalogues.
+- **Seen once by the builder and not again:** `test_ui`'s `test_a_host_changed_but_listed_as_before_has_its_models_asked_again` failed under the delayed aid twice in its first round; the lead ran the file delayed once on the commit before and twice on the package, and the builder once more: all passing. Its last assertion is not what its wait holds. Left as it is, noted in the baseline.
+- **No file was added to `tests/run_core.py`.**
+
 ---
 
 ### WP-252. Exact token counts
+
+**Dropped by the user on 2026-12-17, on the measuring this section asks for.** Tureen's estimate (bytes ÷ 4) against what each host counted, over the kept requests of `experiments/wp242/out/`: the host counted 1.07 to 1.12 times the estimate on OpenAI's and Mistral's models, about 1.3 times on Gemini's through a gateway (0.90 to 0.96 on Google's own API, on other text), and 1.35 to 1.44 times on Claude Haiku 5.5. That is for a run's first request alone: from the second on, the measure is raised by the host's own count of the request before. Only Anthropic and Gemini have a count call, their contexts are 200,000 to 1,000,000 tokens, and Gemini's count is near, not exact. Put to the user with three choices (drop; build; raise a first request's estimate by a factor per type): **dropped.** Nothing was built; the text below is the plan as it stood.
 
 **Builds.** A provider may count a request before it is sent (**proposed** `count`, and a flag of `Capabilities`): Anthropic's and Gemini's count calls.
 
@@ -945,13 +1097,48 @@ What the user reports is written here.
 
 **Out of scope.** A PDF's text taken out for a host that reads none (decision 24). Other documents. A PDF on an OpenAI host or through a gateway. A PDF to an agent's run by a tool.
 
+**Corrected on 2026-12-17, from the build.** The first builder stopped before building: an artifact has nowhere to keep a document's page count (`artifacts` holds an id, a session, a run, a name, a type, a size and a hash), and a later turn sees only an attachment's id and type, so neither the measure nor a page limit can know the pages without parsing the file again at each request. Put to the user with three choices (a column; parse each time; count by size): **a column, `artifacts.pages`, schema 35,** filled when a PDF is attached. "Touches" gains `src/database.py`, `src/run_store.py`, `src/artifact_store.py`, `src/engine/own.py` and [the storage schema](../storage-schema.md). **Built after WP-254,** which was started while this waited for the answer.
+
 **Done when.** The tests pass, and a question about a PDF of two pages is answered on each real host.
+
+**Done on 2026-12-17 and 18** (`849e53d`), built after WP-254, by a builder on Opus, read by a fresh reviewer, one fix round of twelve points. Which models read a PDF and the limits were measured and read by the lead (`experiments/wp242/g9.py`; the results page, "A PDF: which models read one, and the limits").
+
+- **Built as the plan and its correction say:**
+  - **A model says whether it reads documents:** from Anthropic's list (`capabilities.pdf_input.supported`), and every Gemini chat model (all 18 read the test file).
+  - **Only a chat takes one:** the composer of a chat tab, by the chooser or pasted, shown as a chip with its name and pages; `tureen chat --document`, in the completions and the manual page. Every other composer pastes a copied PDF file's path as text, as before. A recipe's file variable that is a PDF now goes as a document too (before, every attachment went as an image).
+  - **Schema 35:** `artifacts.pages`, counted by the daemon with pypdf as the file is stored, never a client's count; null for a file kept before or unreadable, and then counted when first read to be sent and written to its row. A PDF that cannot be read or has a password (an owner's password too) is refused in words; nothing goes out as "one page" unread.
+  - **On the wire:** a `document` block before the text, sent again in its place on every later turn, so Anthropic's cached prefix holds.
+  - **The measure:** pages times the type's figure (Anthropic 1,600, Gemini 520), in the window's estimate, the agent's measure and its summary; a PDF that is not sent is not counted.
+  - **The limits, refused before sending:** Anthropic 600 pages a request summed over the chat, 100 where the context is under a million tokens or not known, 128 MB a request; Gemini 1,000 pages and 50 MB a file. From each company's documentation, not measured.
+  - **A model that reads none:** offered none; a turn that holds one refused; earlier ones left out with a notice on the reply, and on `tureen chat`'s stderr. An agent's session and `tureen run` print no such notice.
+  - **An export** writes a PDF as a link of its own type, not as an image.
+- **Found by the reviewer and fixed:** `--document` missing from the completions (CI's core job would have failed); the agent's summary sizing a PDF at zero; the export writing a PDF as a PNG; an unread PDF sent as one page; a restored PDF parsed on the window's main loop; a file's name in a toast read as markup (a toast's words are now plain text everywhere); the estimate counting PDFs not sent; the paste of a PDF file lost in the other composers.
+- **Left as they are:** the composer's meter counts only while the estimate is shown, as before; a PDF brought back by Edit or Run Again is counted on a worker, and shows with no name until attached again; the daemon counts the pages of every stored PDF with no bound of its own on time.
+- **Twenty-four new strings,** proposed (the list is in the builder's report; among them "This model does not read documents.", "Remove the PDFs or select a model that reads documents to send.", "Attach an Image or a PDF", "Earlier PDFs were left out: this model does not read documents.", the limits' four sentences and two plurals, "{0} page / {0} pages" and "{0} file selected / {0} files selected").
+- **`tests/test_documents.py` is new and in the core job's list** (`tests/run_core.py`), with `tests/pdf_kit.py` (a PDF of two pages made by hand, 896 bytes, the same bytes as WP-242's measured file). pypdf is in `requirements.lock`.
+- **Protocol:** `artifacts/write` takes an optional `pages`; `drafts/get` gives a stored count; `historyDocumentsOmitted` at a run's end (noted on `engine-protocol.md`).
+
+| Real check, the harness's mode `h`, run before and after the fix round | Result |
+| --- | --- |
+| `claude-haiku-5-5`, a chat of two turns about the PDF of two pages | Both answered rightly ("The heron is grey, and the kettle holds 3 litres."; "Page two."). The store kept 2 pages. Estimated 3,226 tokens, counted by the host 3,196; turn 2 estimated 3,252, counted 3,240, of which 3,192 read from the cache. Under $0.001. |
+| `gemini-3.5-flash-lite`, the same | Both answered rightly. Estimated 1,066, counted 1,065; turn 2 estimated 1,092, counted 1,093. Under $0.001. |
+
+The lead's tests after the fix round, all passing: `test_documents` 22, `test_cli_complete` 36, `test_step9_documentation` 22, `test_upgrade` 23, `test_upgrade_warning` 6, `test_run_schema` 8, `test_artifact_store` 20, `test_run_store` 18, `test_socket` 58, `test_own_calls` 58, `test_anthropic` 67, `test_gemini` 84, `test_host_search` 22, `test_settings` 9, `test_i18n` 5, `test_architecture` 23, `test_window_modes` 5, `test_cli_chat` 46, `test_agent_loop` 88, `test_agent_summary` 76, `test_recipe_run` 108, `test_export_files` 2, `test_chat_run` 221, `test_engine` 246, `test_ui` 52, `test_chat_view` 155; ruff and mypy clean; the no-GTK load check 121 of 121.
 
 ---
 
 ### WP-254. Web search by the host
 
 **Begins with its open points put to the user:** whether a recipe may name the search; whether Anthropic's fetching of a page is offered with it; what the price of a search is on each host and how it is shown; whether the sources are kept with the reply.
+
+**Answered by the user on 2026-12-17:**
+
+1. **A recipe may name the search, like any tool.** It is used only where the session has it on and the model's host can search, asked about once for a run.
+2. **Anthropic's fetching of a page is not offered.** The search alone, on both hosts; Tureen's own `fetch_url` stays what fetches.
+3. **The price is not written in dollars.** A reply's figures gain the number of searches, and the switch's description says a search is charged by the host beside its tokens. (Measured and told to the user: about $0.01 a search on Anthropic and some 27,000 input tokens for what it read on Haiku 5.5; about $0.014 on Google, whose reading is not counted as tokens.)
+4. **The sources are kept with the reply** and shown as links when the chat is opened again.
+
+**A fifth point, found by the lead while reading Google's terms for WP-255 and answered by the user the same day (2026-12-17):** the Gemini API's additional terms (effective March 23, 2026) say a grounded answer is shown "with the associated Search Suggestion(s)", which Google returns as a block of its own HTML. Tureen has no web view. Put to the user with four choices (the suggestions as links; Anthropic hosts alone for now; a web view; sources only): **the suggested queries are kept with the reply and shown under the sources as links that open Google Search in the browser,** labelled as Google's, not in Google's own styling, and the pages say so.
 
 **Builds,** as decided (23) and subject to those answers:
 
@@ -977,6 +1164,30 @@ What the user reports is written here.
 
 **Done when.** The tests pass, and one search in a chat and one in an agent's run are made on each real host.
 
+**Done on 2026-12-17** (`6a16986`), by a builder on Opus, read by a fresh reviewer, one fix round. What each host takes was measured by the lead before and during the review (`experiments/wp242/g10.py`, `g11.py`, `s1.py`, `s2.py`, `s3.py`; the results page's search parts).
+
+- **Built as the plan says, with these corrections to it:**
+  - **"Where the host takes a limit for one request it is given what is left" is wrong and was not built.** Measured in the review: the same reply sent back with a different `max_uses` drops every bound thinking block (a changed tool list) and would end the cache's prefix. **`max_uses` is one number for a whole run:** the smaller of 5 and the run's Maximum tool calls. The tool is still withheld once the count is spent; a reply that makes more searches than were left has them all counted.
+  - **Anthropic is sent its older search tool** (`web_search_20250305`) on purpose: it needs no code execution and no container, and was measured on Haiku 5.5.
+  - **A paused turn is sent again unchanged,** five times at most and not once the turn's searches reach what was left when it began. The pause was never provoked on the real API; the tests script it.
+  - **Anthropic's search blocks are carried whole in their order,** wherever they come in the reply, and sent back only to the host, type and model that made them, with thinking on or off; a search's call with no result is never carried. Measured: sent back whole, nothing dropped; left out, the thinking is dropped; a result without its encrypted content, 400.
+  - **Nothing of a search goes back to Gemini** (measured: taken either way, also in the open turn of a reply that searched and called a function).
+  - **On Gemini one call is logged for each query;** the reply's cited sources go on the first, and the others say "The host does not say what the search found."
+  - **Kept with the reply, no schema change:** at most 50 sources and 10 suggestions, a title cut at 300 characters, an address over 2,000 left out; Google's suggestions read from its HTML block (none from a block over 200,000 characters), only addresses that begin `https://www.google.com/search?`.
+  - **The stuck check leaves the host's searches and the permit out.**
+- **The policy, found right by the reviewer:** the entry is made in one place, for a chat and the agent's loop alone, and needs the tool on, the model's own word that it can search, calls left and a permit that passed the policy. Never on a summary or title request, `generate_text`, a comparison, a model-to-model conversation, a quick ask, a steps recipe, the command line's `--tool`, or for an MCP client; a model's own call named `web_search` ends invalid before the policy.
+- **Not counted, and said on the provider pages:** a reply stopped by the person or failed before its end has its searches neither counted nor logged though the host charges for them, and a request tried again may search again. After a search on Anthropic the context's measure runs high for one request (by the reviewer, not measured).
+- **The command line has no switch for the search.** A `tureen run` continuing a session that has it on inherits it and asks at the terminal.
+- **Nine new strings,** proposed: "Web search by the host"; "Allow {0} to search the web as the model answers, in this run? The host charges for each search beside the tokens."; "Web searches: {0}"; "Let the host search the web"; "The host runs each search and charges for it beside the tokens."; "Web sources"; "Search suggestions from Google"; "The search found nothing."; "The host does not say what the search found."
+- **`tests/test_host_search.py` is new and in the core job's list** (`tests/run_core.py`); it imports no GTK.
+
+| Real check, the harness's mode `i`, 2026-12-17, run before and after the fix round | Result |
+| --- | --- |
+| `claude-haiku-5-5`, a chat of two turns with the switch on, then an agent's run | All three runs completed, each asked once. Turn 1: one search, counted, one call in the log, four parts carried, one source kept. Turn 2: no search, the four parts sent back, nothing dropped or refused, 11,698 of 11,988 prompt tokens read from the cache. The run: one search, one call, one source. `max_uses: 5` with every request. About $0.03 a time. |
+| `gemini-3.5-flash-lite`, the same | All three completed, each asked once. Turn 1: one search, counted, one call, three sources and one suggestion kept. Turn 2: no search, nothing of the search sent back. The run: one search, one call, one suggestion; the model cited no source. About $0.03 a time. |
+
+The lead's tests after the fix round, all passing: `test_host_search` 22, `test_anthropic` 67, `test_gemini` 84, `test_agent_stuck` 45, `test_timeline` 34, `test_tool_executor` 169, `test_mcp_server` 184, `test_carried` 65, `test_settings` 9, `test_i18n` 5, `test_architecture` 23, `test_window_modes` 5, `test_cloud` 54, `test_chat_run` 207, `test_agent_loop` 86, `test_recipe_run` 106, `test_ui` 51, `test_chat_view` 147, `test_agent_view` 90; ruff and mypy clean; the no-GTK load check 120 of 120.
+
 ---
 
 ### WP-255. Documentation
@@ -997,6 +1208,16 @@ What the user reports is written here.
 
 **Done when.** The link check is clean, and every statement about what a company keeps has its source and date.
 
+**Done on 2026-12-18** (`3b36b8d`), by a builder on Opus, read by the lead (M). No source changed; the version is unchanged and no release entry was added.
+
+- **Written:** `documentation/hosts-and-providers.md` (the two types' keys, their columns in "What each host type supports" from each type's `Capabilities`, four new rows, a section for each type, "Prompt caching", "Reasoning carried between turns", "What each company keeps and sees"); `chats.md` ("Attaching a PDF", "A request the model declines", "Web search by the host", the figures); `agents.md` (the search as a tool, the cost budget, caching in a run); `knowledge.md`, `images.md`, `decisions.md`, `tool-calling.md`, `structured-output.md`, `command-line.md`, `recipes.md` (what differs on the two types); the index; `README.md`; the metainfo's description and two keywords (its one changed string translated in the 14 catalogues).
+- **Each statement about a company has its page and the day it was read** (17 December 2026), from the lead's reading (`/var/tmp/tureen-step10/wp255-sources.md`): Anthropic's 30 days and its exceptions, no training by default, $10 per 1,000 searches; Google's paid and unpaid terms, 55 days, the Interactions API's logging on by default, $14 per 1,000 searches, the search suggestions, the SynthID watermark. The lead held each figure and link to the sources file: all match.
+- **Not said, since no page read says it:** what `store: false` changes at Google (the page says Tureen asks for nothing to be stored and Google's logging stands all the same); who runs Anthropic's searches; whether a declined attempt is charged; either company's cache prices.
+- **Said as built though still marked proposed on this page:** a Gemini collection's size of 768 where none is asked.
+- **The cost budget:** neither type gives a cost nor lists prices (`chat_run.reply_cost`, each type's details), so a run on them is never stopped by the budget, and no search is priced. The agents page says so.
+- **The release text is not written:** the draft is step 9's ([WP-238](step-9.md)), the user's to edit, and it names the backup of version 33; the schema is now 35 (`pre-v35`). A line for it, proposed by the builder: "On Anthropic and Google Gemini hosts: chats with PDFs and the host's web search, Google's embeddings, images and decisions; prompt caching, and a model's reasoning carried between turns on OpenAI, Anthropic and Google Gemini."
+- **Tests, by the lead:** `test_step9_documentation` 22 (the link check among them), `test_desktop_documentation` 11, `test_os_agent_documentation` 7, `test_i18n` 5, all passing. The builder checked each bold label it added against `po/tureen.pot`.
+
 ---
 
 ### Stop and look: caching, a PDF and search
@@ -1009,6 +1230,8 @@ After WP-255, native, on the user's word:
 - the documentation's pages, read by the user.
 
 What the user reports is written here.
+
+**Reached on 2026-12-18:** WP-251, WP-253, WP-254 and WP-255 are built and pushed (`745eafa`, `849e53d`, `6a16986`, `3b36b8d`); WP-252 was dropped. The build stops here, as the user said ("continue through to the end of step 10" of the packages then defined, WP-251 to WP-255). The look is the user's.
 
 ---
 
@@ -1034,11 +1257,31 @@ What the user reports is written here.
 
 **Done when.** The tests pass, no test of the loop was changed to pass, and the measure is reported.
 
+**Done on 2026-12-18** (`fea19b9`).
+
+- **Built:** `src/agent/owner.py`, the one place that says whose each count is: `whose`, `mine` (the one test every reader asks), `of` (the owner of what the loop is handed) and `Owned`, the writer. Every reader of `agent/loop.py`, `summary.py`, `stuck.py`, `blocks.py` and `chat_run.context_of` takes `owner=None` as its last keyword argument; `player.py`'s five reads use `mine` and stay the run's own. `Executor._fold` keeps each call's owner (`Written.owner`) and its counts stay the run's; `Executor.resume(owner=)` takes up one agent's calls.
+- **The writer:** `Owned(context, owner)` overrides `emit`, `text`, `reasoning`, `tool_call`, `tool_result`, `step` and `interrupt` and passes everything else to the `RunContext`. With no owner, each event is what the context writes.
+- **Checked:** a row of another owner's text message would have reached a model through `context_of` before this package (owned events were passed over, owned rows were not), and `_said_last` read every message of the tree. Both now read by owner. No chat's or agent's run writes such a row today, so no output changed. A comparison sends one prompt to each column and never history; a model-to-model conversation writes no sub-agent; the export and the command line show and do not send.
+- **Left as they were, outside the package's files:** the owner tests of `cli/runner.py`, `model_conversation.py:278`, `tools/starting.py`, `run_derived.py:129` and `widgets/agent_view.py:1499` (where the steps saved as a recipe are gathered; `agent/saving.py` reads no event).
+- **Measured** (the median of five, this machine, in the Flatpak's build folder): on a log of 2,000 turns shared by four owners (20,010 events, 6,004 message rows), what one request reads before it is sent takes about **3.3 seconds**, for the parent and for a child alike; on 500 turns of one owner (today's shape) about **0.75 seconds**. Most of it grows with the whole log whoever reads: `history()` 346 ms, read five times for a request (in the loop, `summarised`, `state`, `_counted`, `_near_before`); `context_details()` 445 ms; the executor's `_read` 358 ms; `context_of` 62 ms; the stuck check 35 ms. `_said_last`, read only as a run ends without an answer, 2.3 seconds (it folds the tree). Nothing was made quicker. **Open, the lead's proposal:** the loop reads the log once for a request and hands it to its readers; not built, since no package asks for it.
+- **What a child will need that the writer does not give** (for [WP-257](#wp-257-a-sub-agent-in-a-run)): `spent` is one figure a stretch, each call replacing the one before; `on_cancel` must be given the child's id; the pause is taken by whoever reaches `safe_point` first; `steering()` writes the person's messages as the parent's; `asked()` and `resume` are the stretch's; `first`, `message`, `request` and `settings` are the run's; an outcome ends the whole stretch.
+- **Tests:** `tests/test_agent_owner.py`, 10, added to `tests/run_core.py`. By the builder: 16 files or globs, all passing, none changed but the two lists. By the lead: `test_agent_owner` 10, `test_agent_loop` 88, `test_tool_executor` 169, `test_chat_run` 221, `test_architecture` 23, all passing; `ruff` and `mypy` clean; the core job's modules load.
+
 ---
 
 ### WP-257. A sub-agent in a run
 
 **To settle, before code.** How the loop's own tools reach the run, since a `Tool` cannot: the builder proposes from how `find_tools` is offered, and the lead decides.
+
+**Settled on 2026-12-18,** from the builder's proposal (`/var/tmp/tureen-step10/wp257/proposal.md`):
+
+- **The two are `Tool` objects the loop builds each stretch** around one object that holds the run's agents (`src/agent/subagents.py`), put in the run's set as `find_tools` is, so the executor checks, asks about, logs and counts their calls as any tool's. The call's id reaches a tool already (`ToolContext.call_id`).
+- **Placeholders are registered** under a source of their own, `agents`, listed only where named, as the host's search is ([WP-254](#wp-254-web-search-by-the-host)): a record's `tools` can then name them. They are in no default, no recipe may name them, and `tools/list`, Tureen's MCP server and `tureen tools call` never offer them, until [WP-262](#wp-262-the-views) builds the panel. This corrects "in no registry" above.
+- **A child runs the loop's stretch on a thread** with a writer of its own that answers what is the stretch's: it never takes the run's pause nor the person's messages, has nobody to ask, and its outcome ends it and not the stretch.
+- **A stretch that ends to wait** (a pause, a question) brings each child to its next safe point, written suspended. **One that ends the run** (the parent's answer, a failure) stops each child, written `cancelled`: such a run never goes on. This corrects "each child still working closed as suspended" for those ends.
+- **The engine gains two small things:** `RunContext.pause_asked()`, which looks at a pause without taking it, and `close_owned(owner)`, which closes one agent's open step, message and calls as a stop of the run closes everyone's.
+- **A limit nobody raised ends a child** as it ends a run, a result for the parent.
+- **Not held here:** Maximum tool calls and the budget are counted from the log, so calls in flight in other agents may pass them. [WP-259](#wp-259-approvals-questions-and-limits-over-a-runs-agents) holds Maximum tool calls; the budget is not held (corrected on 2026-12-18).
 
 **Builds.**
 
@@ -1069,6 +1312,17 @@ What the user reports is written here.
 
 **Done when.** The tests pass, and a scripted run of a parent and two children is read back by `tureen history show` with each child's work under its call.
 
+**Done on 2026-12-18** (`a28884a`).
+
+- **Built:** `src/agent/subagents.py`: the tools `SpawnAgent` and `WaitAgent` (placeholders with no hub), the hub `Agents` (`resume`, `spawn`, `wait`, `spend`, `settle`), a child's context `Child` and the parent's `Parent`, the words `CHILD` and `PARENT`. `agent/loop.py`: `AgentKind.run` makes the hub where the record names either tool and settles it at every end; `_run` puts the loop's own tools in the parent's set and drops them from a child's; `system_prompt(part=)`. `tools/registry.py`: the source `agents` in `NAMED_ONLY`, `ToolSet.putting`. `presets.listed(agents=)`, `AgentKind.offers_agents` (False on a recipe's loop). `tools/executor.py`: an agent that is not the run's first has nobody to ask. `tools/finding.py`: `found` and `offering` by owner. `engine/run.py` and `engine/engine.py`: `pause_asked`, `close_owned`. `engine/reader.py`: a sub-agent under the call that started it. `cli/history.py`: a call's children shown under it. `settings_policy.py`: `limits.agents_at_once`, 3, from 1 to 8, not yet shown in Preferences.
+- **`wait_agent`, as built after the review:** it waits for one of the chosen children that was working as the wait began; with none working it answers at once. A wait that came back with nothing (the seconds passed, a pause was asked) is marked on its result, is no move for the stuck check and is not counted toward Maximum tool calls; one that gave an ending is a call as any. Before the fix, four waits running on one slow child ended the run as stuck.
+- **A spawn on a paid host is asked about, the parent's own model included** (the class `paid`, as `generate_text`'s). An answer for the run covers the later ones. **Open, the user's at the stop:** whether a child on the parent's own model should be asked about at all.
+- **What the review found, and what was done:** a stop of the run while the parent's answer was being settled could close the run as failed or leave a child suspended in a completed run (the child's end is now written under the parent's hold); a default name could repeat a given one; the sum spent could go backwards for a moment; a new child on a model not yet loaded learned no context size; a child ended at a limit looked like any other to the parent (its state now carries a note in English). Tests owed were written: 52 in `tests/test_agent_subagents.py`, three in `test_engine`, one each in `test_reader`, `test_mcp_server` and `test_recipe`.
+- **Left as they are:** on a pause or a question the stretch waits, with no deadline, for each child's turn to end (Stop still works); children are started again before the parent's own resume is decided, so a stretch that ends at once has made one request for each; a child that worked in two stretches is two items under its call (for [WP-262](#wp-262-the-views)); a cancelled waiting run leaves its children marked suspended in the log; `find_tools` cannot be named in a child's `tools`; a failed child's words reach the parent's model as the loop wrote them for a person, translated.
+- **The words to the models** (`CHILD`, `PARENT`, the two descriptions, the note of a child ended at a limit) are the lead's proposals and are read by the user at the stop.
+- **New strings** (four, in the 14 catalogues): "Agents at once", "How many sub-agents of a run may work at the same time.", "Start a Sub-agent", "Wait for Sub-agents".
+- **Tests:** by the builder, 27 files or globs in the first round and 12 in the fix round, all passing. By the lead after the fix round: `test_agent_subagents` 52 (twice), `test_reader` 54, `test_mcp_server` 186, `test_recipe` 72, `test_agent_stuck` 45, `test_tool_executor` 169, `test_agent_loop` 88, and before it `test_engine` 252, `test_cli_history` 34, `test_settings_store` 52, `test_i18n` 5, `test_architecture` 23, `test_tool_registry` 17, `test_agent_owner` 10, `test_find_tools` 13, all passing; `ruff` and `mypy` clean; the core job's modules load. `test_agent_subagents` is in `tests/run_core.py`.
+
 ---
 
 ### WP-258. Talking to a sub-agent, and ending one
@@ -1093,6 +1347,23 @@ What the user reports is written here.
 **Out of scope.** The person writing to a child. A child writing to another.
 
 **Done when.** The tests pass.
+
+**Done on 2026-12-18** (`5d01612`).
+
+- **Built:** in `src/agent/subagents.py`, the tools `SendInput`, `CloseAgent` and `ListAgents`, placed and kept out as the first two are (`NAMES` holds the five); a child's inbox, taken at its safe point (`Child.steering`); the interrupt (`Child.cut`, `Agents._again`); the telling (`Agents.tell`, at the parent's safe point, a message marked `agentEnded`); `wait_for_any`. In `src/agent/loop.py`, the run that waits (the answer's branch, `_since_answer`), and `state` reading interrupted replies and failures since the agent's last message. In `src/chat_run.py`, the mark `interrupted` on a cut reply's end, which `context_of` leaves out with what is its own.
+- **The engine,** as the lead allowed and no wider: the ordering rules and the reader take a sub-agent announced again once it has ended in the stretch, and refuse one still active or one that names another parent; a sub-agent announced again can be stopped alone again (the run forgets its earlier stop and hooks).
+- **An interrupt does not end the sub-agent in the log.** The cut reply is closed and marked; where the cut came as the model reasoned, an empty reply is written to carry the mark, so the reasoning is not taken for the next reply's.
+- **`close_agent`** writes a working child's end with the code `closed`; one that had ended is closed by the call's own result, read back from the log.
+- **Settled in the review, beyond the plan's words:**
+  - **An empty reply to a telling is nothing to add:** no nudge and no failure, and the parent's earlier answer stands. Before, a parent that had answered in full and was told of an ending failed the run with "gave no answer".
+  - **Failed requests in a row are counted since the agent's last message,** so a child started again has its tries again. This holds for a run's own agent too.
+  - **A telling is no message of the user's for the stuck check.**
+  - **`send_input` to a child whose ending was not yet told** names that answer's handle in its result.
+- **What the review found, and what was done:** what a child spent before an interrupt or a restart dropped out of the stretch's figures (kept now); a parent with the host's search on, paused as it waited, was asked again at once; Stop on a child stopped and started again in one stretch did nothing; the interrupt's tests passed with its closing step removed (pinned now, and each fix was checked by breaking it).
+- **Left as they are:** the telling is shown as the person's message in the timeline, the export, the search and `tureen history show` until [WP-262](#wp-262-the-views); a failed child's words reach the parent's model as the loop wrote them for a person; an unattended run waits for as long as a child's request hangs ([WP-263](#wp-263-a-time-limit-for-a-run) bounds it); four `list_agents` running with one result end the run as stuck; two endings at one safe point are two messages in a row; a parent that answers on its last turn while a child works meets its turn limit once the child ends.
+- **The words to the models** (the sentence added to `PARENT`, the three tellings, the three descriptions) are the lead's proposals, read by the user at the stop.
+- **New strings** (three, in the 14 catalogues): "Send to a Sub-agent", "Close a Sub-agent", "List Sub-agents".
+- **Tests:** `tests/test_agent_subagents.py` holds 114 (in process and over the socket); more in `test_engine` (260), `test_reader` (55), `test_agent_stuck` (46), `test_mcp_server`. By the lead after the fix round: `test_agent_subagents` 114 three times, `test_engine` 260, `test_agent_stuck` 46, `test_agent_loop` 88 (unchanged), `test_chat_run` 221, `test_reader` 55, `test_architecture` 23, and before it `test_mcp_server` 186, `test_i18n` 5, `test_recipe_run` 108, all passing; `ruff` and `mypy` clean; the core job's modules load.
 
 ---
 
@@ -1122,6 +1393,25 @@ What the user reports is written here.
 
 **Done when.** The tests pass, and the engine's page says what was built.
 
+**Done on 2026-12-18** (`5b65834`).
+
+- **Built:** in `src/tools/executor.py`, the stand-in of WP-257 removed (a sub-agent's call is asked about); who asks named on the interrupt (`agent: {id, name}` under Tureen's key, and the message "Sub-agent {name}: …"); a limit of the run's written as the run's, naming no agent; Maximum tool calls counted under the one lock of the run's agents, each call held from its yes to its result (`owner.Held`); the search's permit asked once. In `src/agent/subagents.py`, an agent's question ending the stretch (`will_ask`, `before_request`, `gate`, a child at rest), `settle` writing each waiting agent suspended and giving one outcome, `read` and `start_again` for the next stretch. In `src/agent/loop.py`, the run's side of it.
+- **The engine,** as the lead allowed: `close_owned` closes an owner's calls taken up from an earlier stretch (the ordering keeps each call's owner across stretches); `RunContext.restamped` stamps an interrupt's expiry anew.
+- **Settled in the review, beyond the plan's words:**
+  - **A question and a pause never go out together.** Where a question is open as the stretch ends, the pause is dropped, as one agent's run drops it. Before the fix the two went out as one outcome nobody could answer.
+  - **A sub-agent stopped or closed after it asked asks nothing;** where nothing is then left to ask, the stretch goes on with no pause.
+  - **A question's time to answer counts from the stretch's end,** not from when the agent asked.
+  - **The hub's own tools start the suspended sub-agents first,** so a `wait_agent` or `close_agent` taken up after a raise acts on agents that are running.
+- **The cost budget is not reserved** (corrected here: WP-257's line said this package would hold it). It is checked before each request against the log, by each agent, so it may be passed by the requests and paid calls in flight in other agents. It is asked about once, as the run's.
+- **Left as they are:**
+  - Each round's settling reads the log under the agents' lock (about 0.36 s at 20,000 events); the others' safe points and a Stop wait behind it.
+  - A `wait_agent` in flight is one held call, so another agent may meet Maximum tool calls one call early.
+  - Each sub-agent's question wakes a waiting parent and costs it a request and a turn.
+  - Where two agents reach the budget together, the one question carries the first agent's figure; a raise that does not cover the second asks again.
+  - A server's question held while the other agents rest runs against that server's own time.
+- **New string** (one, in the 14 catalogues): "Sub-agent {0}: {1}". **The child's words** lost their last sentence ("You cannot ask the user anything…"), which was no longer true.
+- **Tests:** `tests/test_agent_subagents.py` holds 165; one more in `test_engine` (262). By the lead after the fix round: `test_agent_subagents` 165 three times, `test_engine` 262, `test_tool_executor` 169, `test_agent_loop` 88, `test_reader` 55, `test_socket` 58, `test_host_search` 22, `test_architecture` 23, and before it `test_who_answers` 39, `test_server_question` 10, `test_i18n` 5, all passing; `ruff` and `mypy` clean; the core job's modules load. Each fix was proved by breaking it.
+
 ---
 
 ### WP-260. Agents in one folder
@@ -1144,6 +1434,19 @@ What the user reports is written here.
 **Out of scope.** A work tree for each child. Reverting one agent's changes alone.
 
 **Done when.** The tests pass.
+
+**Done on 2026-12-18** (`5113a5c`).
+
+- **Built:** in `src/tools/executor.py`, the order of a reply's calls held between the rounds of a run's agents, under the agents' one lock (`owner.Held.flight` and `queue`; `_turn`, `_leave`): a call starts once no other round's call in flight, and none that came first and waits its turn, makes it wait by `_waits_for`'s own rule. A run of one agent takes no lock.
+- **A call still waiting its turn as the stretch ends to wait** (an agent asks) does not run: it ends cancelled with the code `not_run` and words for its model to make it again, and is not counted toward Maximum tool calls.
+- **`write` over a file another agent changed** since this agent last read or changed it is refused: "{path} was changed by another agent of this run since you read it. Read it again, then make your change." It is decided from the run's log and the changes kept (`ToolContext.seen`, `Write._changed_by_others`), with no new store.
+- **`edit` needed nothing:** it matches `old_text` against the file as it is under the file's lock, and fails in words that say to read the file again.
+- **Corrected here:** the changes Revert puts back are kept in `file_changes` (`src/file_changes.py`), not `run_changes`, which is the run's history for A2A. A sub-agent's changes were kept already, under the run and its own call; whose each was is that call's owner in the log. **No schema change.**
+- **Not caught, and said so in the source:** a file an agent never read or changed is replaced by its `write` as before; a change another agent made with a command is not kept in `file_changes`.
+- **The words** (the lead's proposals, read by the user at the stop): to a parent in a run that works in folders, "Divide the work so that no two agents write the same files."; to a child there, "You are not alone in this folder: other agents of this run may change files while you work. Do not undo a change you did not make, and read a file again before you change it." A Conductor's run gets neither.
+- **A fix to WP-259 that CI found** (both first Flatpak jobs failed on `5b65834`): an agent that looked for the host's search permit just after another agent's was answered waited 30 seconds for a result already written. The state is now read once under the lock, and only a permit still open is waited for. A test that holds it for certain is owed in [WP-261](#wp-261-a-recipe-as-a-sub-agent).
+- **No new string** for a person. **No new test file.**
+- **Tests:** `tests/test_os_write.py` 110 (the order between agents, each in process and over the socket), `tests/test_agent_subagents.py` 173 (two children on one file, the refused `write`, Revert of one and Revert All, the words). By the lead: `test_os_write` 110 twice, `test_agent_subagents` 173 four times after the permit fix (one run in eight failed before it), `test_tool_executor` 169, `test_host_search` 22, `test_os_git` 136, `test_os_shell` 29, `test_edit_blocks` 29, `test_agent_loop` 88, all passing; `ruff` and `mypy` clean; the core job's modules load.
 
 ---
 
@@ -1169,6 +1472,21 @@ What the user reports is written here.
 **Out of scope.** A recipe of fixed steps as a child. A recipe that starts children. Agent files as other tools read them.
 
 **Done when.** The tests pass.
+
+**Done on 2026-12-18** (`628f1b6`).
+
+- **Built:** `spawn_agent` takes `recipe` and `variables` in place of `task` (`subagents.Agents.recipe`, `_shaped`, `_file`, `_recipe_record`, `_tightened`, `recipes_words`); the run's record's new member `agentRecipes` (`engine/records.py`, `agent/request.py`, `presets.requested`, `AgentKind.check`, `fill`, `refuse`); the child's loop is the recipe's own (`player.RecipeLoop`), and the player's readers of the check and of the last reply read by owner.
+- **Exactly one of `task` and `recipe`** is said in the tool's words and held by the call's error, since a host takes no `oneOf` at the top of a tool's schema.
+- **Settled in the build, beyond the plan's words:**
+  - **A file variable given as a path** is for a New Agent's recipe alone: the spawn's risk carries where the path lies and whether it may hold keys, as a `read` of it does, the prompt reads its full path, and the child reads the file itself, checked again by its own `read`. A Conductor's recipe takes a handle only.
+  - **A recipe child's model is fixed at the spawn** from its role orchestrator, as its roles and allowed models narrow the run's.
+  - **The limits counted over the run** (Maximum tool calls, the cost budget, agents at once) are never a recipe child's own: the run's stand (`subagents.RUN_LIMITS`). Maximum turns and the rest are tightened, never loosened.
+  - **A recipe a session chose that was deleted or made a list of steps since** is left out as the run starts; one the request itself names is refused.
+- **Left as they are:** the list of recipes in the parent's prompt is read from the store as each stretch starts, so a recipe edited while the run waits changes the prompt from the next stretch; a recipe's own words for a wrong variable reach the model translated.
+- **The words to the model** (`subagents.RECIPES`, the tool's descriptions) are the lead's and the builder's proposals, read by the user at the stop.
+- **New string** (one, in the 14 catalogues): "{0} is not the id of a saved prompt recipe, so this run cannot offer it to its sub-agents."
+- **CI on `5113a5c`:** one of six jobs failed, on a budget test that assumed the child meets the budget before the parent does; the test now holds the child's spending until the parent waits. The permit fix held in every job.
+- **Tests:** `tests/test_agent_subagents.py` holds 209 (among them the test owed from WP-259, which fails with the old wait put back); `test_engine_records` 38. By the lead: `test_agent_subagents` 209 four times, `test_agent_loop` 88, `test_recipe_run` 108, `test_recipe` 72, `test_recipe_agent` 32, `test_agent_session` 28, `test_engine_records` 38, `test_own_calls` 58, `test_i18n` 5, `test_architecture` 23, all passing; `ruff` and `mypy` clean; the core job's modules load. No new test file.
 
 ---
 
@@ -1197,6 +1515,28 @@ What the user reports is written here.
 
 **Done when.** The tests pass.
 
+**Done on 2026-12-18** (`e90170c`).
+
+- **Built:**
+  - **Shared words and states** in `src/run_words.py` (no GTK): `agents(run)`, `agent_state`, `agent_state_words`, `turns_of`, `told`, `agents_words`. Every view reads an agent's state from here.
+  - **The timeline** (`src/widgets/timeline.py`, `src/widgets/agent_view.py`): one group for each agent under the call that started it, with its name, a recipe's beside it, its state, its turns and Stop while it works; the later headings of an agent announced again are hidden, so its rows follow the first. The telling and what a child is sent are small notes (`RunWordsRow`). The run's line says "3 sub-agents, 2 working".
+  - **The Activity window:** the agents' list under the facts (`AgentsList`), with Stop.
+  - **`tureen run`:** a child's lines, and its trace lines, carry its name; `tureen history show`: one heading for each agent.
+  - **Search and export:** a hit in a child's reply carries its name; an export puts a child's work under its call; the telling is not searched.
+  - **The tool panel:** the group "Sub-agents" (`tool_switches.AgentSwitches`), one switch, and under it the recipes the session's agents may run.
+  - **Preferences:** "Agents at once".
+- **The approval card, the answering bar, the notification and the command's approver** needed no change: the question's own words name the agent (WP-259). Tests hold it.
+- **Corrected by the lead in the review: the default.** The brief said a session made before keeps the tools off, and the first build put the default in the window alone, by storing the tools. A new tab then lost its sub-agents after the first send, every new session was pinned to a fixed list, and the command had none. Now the five are part of the New Agent's default tools wherever nothing names tools and the run's kind offers them (`presets.default_tools(agents=)`, `AgentKind.fill`, `tools/list`): never a Conductor's, a recipe's or a child's. A session that follows the default has them, old or new; one that stored its tools keeps them.
+- **States, as built:** Working; Waiting for an answer; Waiting; Ended; Failed; Stopped (a closed one too). Under a run that has ended, an agent left suspended or working reads Stopped.
+- **The recipe's tests moved** from `subagents._shaped` to `recipe.unfit_as_subagent`, which the window asks too; a spawn now checks a recipe as a recipe's run alone is checked, with the settings.
+- **Corrected here:** a sub-agent announced again is not an item whose id ends `:2`; the reader's item is named by the stretch (`subagent:<stretch>:<agent>`), and the views group by the agent's id.
+- **Not built:** the window does not say that a recipe's model is one the run may not use (it says where no model is bound to the role at all); a spawn's error says it.
+- **Left as they are:** `agentRecipes` is in the list's order, not the order chosen; an export groups a child's work after its spawn, not by time; a child's task is drawn whole as a note; the run's line stays under a finished run; a session whose stored tools name some of the five shows the group off and keeps what it stored.
+- **New strings** (fourteen, in the 14 catalogues): "{0} ended and the agent was told.", "Working", "Ended", "{0} turn" and its plural, "{0} sub-agent, {1} working" and its plural, "Sub-agents", "The agent may start other agents and give them work.", "Recipes sub-agents may run", "A list of steps cannot run as a sub-agent.", "It no longer passes its checks.", "It is for the New Agent, and runs only under a New Agent.", "It needs the tool {0}, which is not on.", "Sent to {0}:", "No model is bound to its role orchestrator."
+- **A new test file in `tests/run_core.py`:** `test_subagent_views`. Two more new files: `tests/subagent_log.py` (the scene of three agents, by hand) and `tests/test_subagent_drawn.py` (GUI).
+- **An aid outside git:** `tools/capture_subagents.py` writes five captures of these views to `_build/stop-and-look/`; the lead read four of them.
+- **Tests, by the lead after the fix round:** `test_subagent_views` 17, `test_subagent_drawn` 13, `test_agent_view` 98, `test_timeline` 34, `test_preferences` 118, `test_agent_subagents` 209, `test_cli_agent` 57, `test_cli_recipe` 55, `test_cli_history` 34, `test_cli_run` 75, `test_activity_window` 19, `test_recipe_view` 35, `test_recipe_run` 108, `test_new_agent` 23, `test_agent_session` 28, `test_agent_loop` 88, `test_mcp_server` 186, `test_own_calls` 58, `test_settings_store` 52, `test_search_reader` 21, `test_history_sidebar` 37, `test_chat_run` 221, `test_i18n` 5, `test_architecture` 23, `test_window_modes` 5, all passing; `ruff` and `mypy` clean; the core job's modules load (124). The builder ran the GUI files delayed too.
+
 ---
 
 ### Stop and look: sub-agents
@@ -1207,9 +1547,32 @@ After WP-262, native, with a list written by the lead. Scripted first; then, on 
 - one child asks to write, and the card names it;
 - one child is stopped from the timeline, and the parent goes on;
 - the parent answers early and is given what comes in;
-- the daemon is ended and started while two children work, and the run goes on;
+- a run is paused while two children work, the daemon is ended and started, and the run goes on with both (corrected on 2026-12-18: a run that was working when the daemon ended is closed as interrupted, as every run is; only one that waits goes on);
 - a recipe is run as a child;
 - **the words to the models,** read by the user: when to delegate, and that a child is not alone.
+
+**The list, written by the lead on 2026-12-18.** Native, your own build, your own data. The scripted part is done: every point below is held by a test with a scripted model, and the lead looked at five captures of the views (`_build/stop-and-look/sub-*.png`, made by `tools/capture_subagents.py`). What is left is yours, with a real model, on your word: a local one costs nothing; the cheapest paid one that calls tools well shows more. First: with `.venv` active, build and install; then end the old daemon (close Tureen and everything attached to it, wait 30 seconds; `ps` shows `tureen daemon` with its start time), since a daemon of the same version keeps the old code. No database change in WP-256 to WP-262 (the schema stays 35).
+
+1. **The switch.** Open a new New Agent tab and open Tools: the group "Sub-agents" is on, with its five tools under it. Open a new Conductor tab: it is off. Preferences, Tools: "Agents at once" is 3.
+2. **Three parts.** In a New Agent, with a folder granted, ask for a piece of work in three parts that stand by themselves (for example: "Read the three files a.txt, b.txt and c.txt, one sub-agent for each, and tell me what each says"). **You should see:** three groups in the timeline, each under the call that started it, with its name, "Working" and then "Ended", and its turns; the run's line says "3 sub-agents, N working"; the parent's answer comes after them.
+3. **A child asks.** Ask for work where a sub-agent must write a file in a folder that asks. **You should see:** one card, "Sub-agent {name}: …", and that agent's group says "Waiting for an answer"; the others say "Waiting". Allow it: each goes on. A notification, if the window is not in front, says the same words.
+4. **Stop one.** While a sub-agent works, press Stop on its row. **You should see:** that one "Stopped", the others and the parent going on, and the parent told.
+5. **The parent answers early.** Ask for something where the parent can say a first thing at once while its sub-agents still work. **You should see:** the run does not end at that reply; a small note "{name} ended and the agent was told." as each ends; then the parent's last answer.
+6. **A pause and a new daemon.** While two sub-agents work, press Pause, wait for the run to say it waits, end the daemon and start it, and press Continue. **You should see:** both go on under their names, each one group, not two.
+7. **A recipe as a sub-agent.** Save a prompt recipe with one variable. In a New Agent's Tools, under Sub-agents, switch it on under "Recipes sub-agents may run", and ask the agent to use it. **You should see:** a group headed "{name} · {recipe}". A recipe that cannot run there is grey, with why.
+8. **Two agents, one file.** Ask two sub-agents to change the same file. **You should see:** one after the other, never a half-written file; the second told to read the file again where it wrote over it whole. Revert All puts back every change, whoever made it.
+9. **The command.** `tureen run` with a New Agent's task that delegates: each sub-agent's line carries its name; `tureen history show` shows the tree, one heading for each agent.
+10. **The words to the models,** to read and change as you see fit. They are constants in `src/agent/subagents.py`: `PARENT` (when to delegate, and that the run waits), `CHILD`, `PARENT_FOLDERS` and `CHILD_FOLDERS` (that a child is not alone), `RECIPES`, the three tellings (`ENDED_WORDS`, `FAILED_WORDS`, `STOPPED_WORDS`), the five tools' descriptions, and in `src/tools/os_write.py` and `src/tools/executor.py` the words for a file another agent changed and a call that did not run.
+
+**Decisions the lead made in the build, each yours to reverse:**
+
+- **The five tools are part of the New Agent's default tools.** A New Agent session that follows the default has sub-agents on, one made before this step too, and so has a New Agent run from the command; a session that stored its own tools keeps them. (The brief first said old sessions stay off; it was corrected in the review of WP-262, because the other way pinned every new session to a fixed list of tools.)
+- **A spawn on a paid host is asked about** as `generate_text` is, also where the child runs on the parent's own model.
+- **The cost budget is not reserved across agents:** requests in flight in other agents can pass it before the run is asked.
+- **A question and a pause never go out together:** the pause is dropped.
+- **An empty reply to "a sub-agent ended" is nothing to add,** and the parent's earlier answer stands.
+- **Failed requests in a row are counted since the agent's last message,** for a run of one agent too.
+- **A recipe run as a sub-agent never has its own Maximum tool calls or budget;** the run's stand.
 
 What the user reports is written here.
 
@@ -1237,6 +1600,21 @@ What the user reports is written here.
 
 **Done when.** The tests pass.
 
+**Done on 2026-12-18** (`1a96e35`).
+
+- **Built:** the setting `limits.max_minutes` (a whole number of minutes, 1 or more, none by default; by profile and by session, tightened by a recipe, confirmed on import), shown in Preferences as "Run time limit". `policy.time_limit` and `time_left`; in `src/tools/executor.py`, `Executor.clock`, `worked`, `_worked`, `time_due`, and `_Log.stretches` and `raised_minutes`.
+- **Time worked** is the sum over the run's stretches of each one's first event to its last (`run_events.at`, by `stretch_id`), the stretch open now counted to the present. A question ends the stretch, so the wait for an answer is not counted; a wait inside a stretch (a parent waiting for its agents) is work. It is the run's own, never its session's other runs'.
+- **Met before any agent's next request** (`request_limit`, after the turn limit, beside the budget) and asked about once as the run's. **A raise gives the setting's minutes of further work from where the run stands** (the setting and how far over, as the budget's raise): corrected in the review, since a request that ran far past the limit would else have been asked about again at once.
+- **A parent that waits for its agents** (`wait_for_any`, `wait_agent`) is woken when the time is due, worked out once as the wait begins; with no limit set no log is read.
+- **With nobody to ask the run fails in words** ("This run reached its time limit of {0} minutes."), which stops every sub-agent, one whose request hangs too. This is unlike the turns and the budget, which complete with a note. A recipe's run fails in the same words whatever it says of an unattended limit. **Corrected on 2026-12-19:** every time limit nobody raised fails the run, so also where the person answers Finish Here or does not answer in time; `tureen run` then ends with status 4.
+- **Nothing is cut in the middle:** a request and a command in flight end by their own limits. So a run of one agent whose request hangs is bounded by its host's limit, not by this one.
+- **A sub-agent that meets it with nobody to ask** fails in the same words, and the parent meets it at its next safe point.
+- **A recipe run as a sub-agent never brings its own** (`subagents.RUN_LIMITS`).
+- **`tureen run --max-minutes N`** lowers it; a number above the command's setting is bad arguments; in the three completion scripts and the manual page, which a test holds by hand.
+- **Not added, on purpose:** the MCP Clients page (an outside client's runs make no requests of a model), the per-call check, the session's sum.
+- **Eight new strings**, with plural forms: "Run time limit"; "How many minutes a run may work before it stops and asks. Time spent waiting for an answer does not count. Empty means no limit."; "This run has reached its time limit of {0} minutes. Allow {1} more?"; "This run reached its time limit of {0} minutes."; "--max-minutes is a whole number, 1 or more."; "--max-minutes can only lower the time limit, which is {0} minutes for a command."; "Stop the run after N minutes of work, at most the setting limits.max_minutes"; "carry on, the time limit raised by {0} minutes". **No new test file.**
+- **Tests:** by the builder and again by the lead: `test_tool_policy` 9, `test_tool_executor` 171, `test_agent_loop` 96, `test_agent_subagents` 217, `test_settings_store` 52, `test_cli_agent` 59, `test_cli_approval` 56, `test_i18n` 5, `test_recipe` 73, `test_settings_import` 76, `test_preferences` 118, `test_cli_complete` 36, `test_recipe_run` 108, `test_recipe_agent` 32, `test_architecture` 23, `test_import_confirm` 11, all passing; `ruff` and `mypy` clean; the core job's modules load (124). The wake and the raise were each proved by breaking.
+
 ---
 
 ### WP-264. A project's instructions file
@@ -1244,7 +1622,7 @@ What the user reports is written here.
 **Builds.**
 
 - **The file is `AGENTS.md`, at the top of the working folder** (**proposed:** that name and place alone, to begin with).
-- **A switch on the folder's grant** (decision 31): a column of `agent_folders`, version 35 of the schema (**proposed**), holding not asked, yes or no. The first New Agent's run in a folder that has the file asks whether to read it, and the answer is kept. It is changed in Preferences, on the Folders page.
+- **A switch on the folder's grant** (decision 31): a column of `agent_folders`, version 36 of the schema (**proposed**; it was 35 until WP-253 took that number for `artifacts.pages` on 2026-12-17), holding not asked, yes or no. The first New Agent's run in a folder that has the file asks whether to read it, and the answer is kept. It is changed in Preferences, on the Folders page.
 - **`tureen run --folder`** in a folder with no grant asks on the terminal, for that run. With nobody to ask, the file is not read.
 - **Read, it follows Tureen's own rules in the instructions,** under words that say it is the project's own text and changes nothing of what the run may do. At most a size (**proposed** 32 KiB), cut with words beyond it.
 - **It is text and nothing else:** no tool, folder, trust level, limit or answer follows from it.
@@ -1263,6 +1641,21 @@ What the user reports is written here.
 **Out of scope.** Other names, and files deeper in the folder. A file in the person's own settings for every project.
 
 **Done when.** The tests pass. [Storage schema](../storage-schema.md) has the column.
+
+**Done on 2026-12-18** (`41f3b4c`).
+
+- **Built:** `src/agent/instructions.py` (new, headless): `read`, `decide`, `question`, `answered`, `kept`, `block`. The file is `AGENTS.md` at the top of the working folder, at most 32 KiB, cut at a character's boundary.
+- **Read as the `read` tool would read it unasked, or not at all:** a regular file whose real path is inside the working folder, opened through the tools' own checked open. A link that leads out of the folder, a folder of that name, a guarded name, an empty file: not read and not asked about.
+- **Schema 36:** `agent_folders.instructions TEXT NOT NULL DEFAULT 'ask' CHECK(instructions IN ('ask', 'yes', 'no'))`, by `migrate_folder_instructions`; every folder kept before is at `ask`. The folder's record has `instructions`; `folders/update` takes it and `folders/add` does not. **A settings file does not carry it,** so an imported folder starts at `ask`.
+- **Decided once, by the run's first agent, before the run's first request:** the grant's `yes` reads, `no` does not; at `ask`, or in a folder granted for the run alone, a `tureen:question` with two options ("Read It", "Do Not Read It") ends the stretch where somebody can answer (a window, or the terminal of `tureen run`), and with nobody to ask the file is not read. A file the agent writes in the run is never read into it.
+- **The answer is kept on the grant that holds the working folder,** which may be a folder above it: the question then says "The answer is kept for the granted folder {0} and every folder in it" (corrected in the review: it first said "this folder" there). For a run's own grant nothing is kept. No rule is written for the answer.
+- **Read, it is one `CUSTOM` event** of the run's own, `tureen:instructions`, with the text; every request of the run, a later stretch's, a new daemon's, a sub-agent's and a recipe run as one, sends the text from the log, after the folder's rules and before the person's own instructions. A recipe's run for the New Agent asks and reads the same; a Conductor's never looks.
+- **It is text and nothing else:** a test holds that a file telling the model to use a tool the session has off changes nothing: the policy refuses the call.
+- **Shown:** a note at the head of the run in the timeline, a line in `tureen run` and `tureen history show`, each with the size and never the text. Preferences, the folder's page: a choice "Project Instructions" of Ask, Read and Do Not Read.
+- **The words to the model** (the lead's proposals, for the user to read at the stop): `instructions.PROJECT`, `PROJECT_BEGINS`, `PROJECT_ENDS`, `PROJECT_CUT`.
+- **Where the plan did not fit:** there is no `tureen folders` command to list or set a folder's switches (`src/cli/folders.py` holds only the options of a run), so the terminal has the run's question alone. Who is asked is anyone who can answer the run (`can_ask`), the terminal included, which `tools.starting`'s own rule leaves out.
+- **Fourteen new strings:** the two notes, the question and its two endings, "Read It", "Do Not Read It", "yes, read it", "no, do not read it", "Project Instructions", "Whether a New Agent run in this folder reads its AGENTS.md file.", "Ask", "Read", "Do Not Read". **A new test file, `tests/test_project_instructions.py`, added to `tests/run_core.py`.**
+- **Tests:** `tests/test_project_instructions.py` 23. By the lead: that, `test_agent_folders` 28, `test_agent_folders_page` 30 and `test_os_cards` 39 (each also delayed), `test_agent_subagents` 219, `test_agent_loop` 96, `test_upgrade` 25, `test_upgrade_warning` 6, `test_settings_store` 52, `test_settings_file` 20, `test_step9_documentation` 22, `test_architecture` 23, `test_i18n` 5, `test_cli_history` 34, `test_cli_approval` 56, `test_cli_agent` 59, `test_new_agent` 23, `test_engine` 262, `test_recipe_agent` 32, `test_storage` 6, `test_run_schema` 8, `test_window_modes` 5, `test_search_provider` 23, `test_timeline` 34, all passing; `ruff` and `mypy` clean; the core job's modules load (125).
 
 ---
 
@@ -1288,6 +1681,20 @@ What the user reports is written here.
 **Out of scope.** A plan the person approves before work begins.
 
 **Done when.** The tests pass.
+
+**Done on 2026-12-18** (`2024b78`).
+
+- **Built:** `src/agent/plan.py` (new, headless): the tool `update_plan` ("Keep a Plan"), its input `{plan: [{step, status}], explanation?}` with the statuses `pending`, `in_progress` and `completed`, at most 50 steps of 500 characters and an explanation of 1,000; a plan that does not fit is the call's error in words. Its result to the model is "Plan updated."
+- **Placed as the five of sub-agents are:** a placeholder under the source `agents`, the live tool put in its place for the run's first agent and for each sub-agent. A sub-agent has it whenever the run has it on, and keeps a plan of its own. A recipe's run never has it; an outside client is never offered it.
+- **Written as an activity of the type `plan`** with its agent's owner: the id `plan` for the first agent, `plan-{sub-agent's id}` for a child, each plan in place of the one before; its content `{steps, explanation?, callId}`.
+- **Never asked about, and not counted:** a new mark on a tool, `Tool.unasked`, which the policy lets through after the deny rules and before the limits (`policy.BY_OWN`); the executor does not count such a call toward Maximum tool calls, does not hold it among the run's calls, and runs it while a limit is asked about. A deny rule and a tool switched off still refuse it. For the stuck check it is a call as any.
+- **A summary keeps the plan:** the newest plan of that agent at or before the summary's range is kept in the summary's value (`plan`), and the note gives it after the closing words as compact JSON, under "Your plan as you last wrote it with update_plan, before this summary:". A summary of a summary carries it forward. The note's bytes do not change once sent. **Not carried:** a plan of an earlier run of the session that no summary had kept.
+- **On for both presets:** `Preset.own` names the loop's own tools a preset has on (the Conductor's the plan, the New Agent's the plan and the five); a session that follows the default has it, one made before too; a session that stored its tools keeps them. The session's tool panel has one switch, "Plan", above the Sub-agents group.
+- **Shown:** the timeline draws one row for an agent's plan, after the person's message for the first agent and inside its group after its task for a sub-agent: "Plan", "{0} of {1} done", the explanation, and a line a step with a mark (said as "Done", "In progress" or "Pending" to a reader of the screen); the calls stay ordinary rows. `tureen run` prints "Plan:" and the whole list when the steps change, else the lines whose status changed. `tureen history show` and the export give each agent's plan as it last stood, once.
+- **Left as they are:** the list in the tool panel that holds the Plan switch is still labelled "Sub-agents" for a reader of the screen; an unknown status is refused by the schema's own words, not the tool's.
+- **The words to the model** (the lead's proposals, for the user at the stop): `plan.DESCRIPTION`, `plan.UPDATED`, the bounds' errors, `summary.PLAN`.
+- **Seven new strings:** "Keep a Plan", "Plan", "The agent keeps a list of steps and marks them as it works.", "{0} of {1} done", "In progress", "Pending", "Plan:". **A new test file, `tests/test_agent_plan.py`, added to `tests/run_core.py`.**
+- **Tests:** `tests/test_agent_plan.py` 18. By the lead, 35 files, all passing: that, `test_subagent_drawn` 15 and `test_agent_view` 99 (each also delayed), `test_timeline` 34, `test_recipe_view` 35, `test_window_modes` 5, `test_architecture` 23, `test_i18n` 5, `test_tool_policy` 9, `test_tool_executor` 171, `test_agent_subagents` 219, `test_agent_loop` 96, `test_agent_summary` 76, `test_agent_stuck` 46, `test_mcp_server` 186, `test_own_calls` 58, `test_agent_session` 28, `test_new_agent` 23, `test_cli_agent` 59, `test_cli_recipe` 55, `test_cli_history` 34, `test_cli_run` 75, `test_export_files` 2, `test_engine` 262, `test_reader` 55, `test_subagent_views` 17, `test_recipe_run` 108, `test_recipe_agent` 32, the three documentation tests, `test_preferences` 118, `test_project_instructions` 23, `test_chat_run` 221, `test_activity_window` 19; `ruff` and `mypy` clean; the core job's modules load (126).
 
 ---
 
@@ -1317,6 +1724,28 @@ What the user reports is written here.
 
 **Done when.** The tests pass, natively and as the Flatpak's tests run, and nothing is left running after them.
 
+**Done on 2026-12-19** (`b27a273`).
+
+- **Settled before code, by the lead, each the user's to reverse:**
+  1. **Input sent to a running command is asked about every time,** once or no, and never writes a rule nor is covered by one; only where the command is contained with its network off does it run as a contained command does (it can do no more there).
+  2. **Pipes, no pseudo-terminal.** A command's input stays empty unless its `shell` call has `stdin: true`.
+  3. **Natively nothing new holds an uncontained command's children.** Only the one process is ended; what may remain is said, as before.
+- **Built:** a `shell` command still running at its call's limit, **in a run that has the tool `command` on**, is handed back: a handle (`c1`, `c2`… of the run, never given twice, also after a new daemon), its output so far, and words that say it runs on, how it is waited for and when it is ended. The folder's turn is given at the hand-back; the look at the repositories is made then and again at the end.
+- **The tool `command`** ("Running Commands", source `os`, offered wherever `shell` is and on by default for a New Agent): `{handle, action: wait|read|send|stop, seconds, input, close}`. `wait`, `read` and `stop` are never asked about (a new mark, `Risk.unasked`, let through after the deny rules and the limits: `policy.BY_RUNNING`) and are counted, except a wait that only waited. `send` takes at most 64 KiB and gives up after 5 seconds, saying how much went.
+- **Bounds:** at most 4 of a run kept at once (`running.MOST_RUNNING`; a further one is ended at its limit and the result names those that run); each lives at most `agent.command_seconds_max` from its start, enforced by its own watching thread; the endings of 4 that ended with nobody asking are held, the oldest forgotten.
+- **Ended:** when its agent's end is written (ended, failed, stopped or closed, at work or at rest), when its run ends however it ends (which only asks, and never waits), at the daemon's orderly close (which waits up to 10 seconds, also for those asked just before, and keeps nothing after), each by its one process id through `reaper.end`. A run that waits for an answer keeps its commands, and so does a sub-agent that rests.
+- **The ending is reported once,** by the call that finds it, with the whole output kept as a file; then the handle is gone. A call that was stopped as it waited spends no report. Another agent's handle is refused in words.
+- **Every command is started on a thread of the runner's own** that lives as long as the command: bubblewrap's `--die-with-parent` follows the thread that started it (shown on the host: a contained command was killed when its starting thread ended), so a contained command handed back outlives its call's thread.
+- **As before:** a run without `command`, a typed call, a recipe's check, and the git tool end a command at its limit. A start that fails in any way gives the folder's turn back.
+- **Where the plan did not fit:** the brief's "never asked" could not use WP-265's `Tool.unasked` (it is the whole tool's and passes the limits): a mark on the risk was added, which passes neither. A recipe's check would have been kept in a run with `command`: the executor gives a check no commands. A test process starts many runtimes, so the close's "nothing is kept after" is lifted as a runtime starts (`running.opened`).
+- **Not proved:** `stdin` and keeping in the Flatpak's own form and on the host are tested against the faked bus alone. `--die-with-parent` is shown natively; inside `flatpak build` that test is skipped.
+- **For the documentation (WP-267), the builder's sentence:** "If Tureen's daemon is killed rather than closed, a command kept running that is not contained, and any program it started, go on until they end by themselves; a contained one ends with the daemon; in the Flatpak, a command run on the host ends when the daemon's connection goes, and one in the Flatpak's own sandbox runs on until it ends by itself."
+- **The words to the model** (the lead's and the builder's proposals, for the user at the stop): `shell`'s description and `stdin`'s, `command`'s description, the hand-back's words in `runner.py`, `running.GONE`, `OTHERS`, `CLOSING`, `loop.KEPT`.
+- **Eight new strings:** "Running Commands", the two sentences of the input's card (in a sandbox; not contained), "Input: {0}", "Input ({0} byte in all, its beginning shown): {1}" with its plural, "Its input is closed after this.", "Nothing is sent: its input is closed.", "Still running when the call returned." **A new test file, `tests/test_running_commands.py`, added to `tests/run_core.py`.**
+- **Fixed after CI on 2026-12-19** (`ec5764b`): CI failed in three tests the lead had not run. The window's process loaded the command runner and the reaper through the new holder (`test_window_imports`, two tests): the refusal's class `Unkept` is now the holder's own, the holder imports nothing of the runner, and the loop asks for the runner where a run works. Two lists kept by hand gained `command` and `src.tools.running` (`test_os_read`, `test_window_imports`).
+- **Review:** a fresh reviewer found two defects that had to be fixed (the close did not wait for a command asked to end just before it; a sub-agent stopped or closed at rest kept its commands) and twelve smaller points; all were fixed in one round, the two proved by breaking.
+- **Tests:** `tests/test_running_commands.py` 30 (one skipped where bubblewrap cannot start), run three times; by the lead, 27 files, all passing: that, `test_agent_subagents` 229, `test_runtime` 12, `test_runner` 36, `test_os_shell` 29, `test_portal` 33, `test_flatpak_host` 42, `test_architecture` 23, `test_new_agent` 23, `test_tool_executor` 171, `test_command_policy` 11, `test_tool_policy` 9, `test_agent_loop` 96, `test_recipe_agent` 32, `test_os_git` 136, `test_daemon` 63, `test_i18n` 5, `test_os_cards` 39, `test_cli_run` 75, `test_mcp_server` 186, `test_cli_approval` 56, `test_os_steps` 16, `test_tools` 10, two documentation tests; `ruff` and `mypy` clean; the core job's modules load (127). By the builder on the host with real bubblewrap: the contained test and `test_contain_real`, 44. **Nothing was left running** (one look at the process list after the lead's run).
+
 ---
 
 ### WP-267. Documentation of the third part
@@ -1326,6 +1755,17 @@ What the user reports is written here.
 **Touches.** `documentation/`. No source.
 
 **Done when.** The link check is clean.
+
+**Done on 2026-12-19** (`4327fdf`). No source changed.
+
+- **`documentation/agents.md`:** a section "Sub-agents" (the five tools, what one begins with, the switch and Agents at once, the timeline, questions, how the run ends, which limits are the run's, that agents on one local model take turns), a section "The plan", a subsection "Run time limit", the two limits in the table, and its "Not built yet" (a limit for one sub-agent, sub-agents of a sub-agent, writing to one yourself, a sub-agent as a session of its own, a plan you approve first).
+- **`documentation/os-agent.md`:** sections "The project's instructions file" (with "A project's instructions are another's words"), "Commands that keep running" (with what a killed daemon leaves) and "Agents in one folder"; its "Not built yet" (a terminal you type into and a pseudo-terminal; other names and places for the instructions file).
+- **`documentation/recipes.md`:** a section "A recipe as a sub-agent"; Run time limit among a recipe's limits.
+- **`documentation/command-line.md`:** `--max-minutes`; the lines of a sub-agent, a plan and the instructions file; the keys of the new questions; `history show`'s headings.
+- **`documentation/tool-calling.md`:** "Tools an agent's run keeps to itself". **`documentation/README.md`:** the index's lines.
+- **Said with care:** that a local server answers one request at a time is not in the source (Tureen holds no request back), so the page says such a server "usually answers one request at a time". `command` is described below the OS tools' table, not in it: a test holds that table to the eight tools.
+- **Found by the builder:** WP-263's Done block was too narrow about when the time limit fails the run; corrected above.
+- **Tests, by the lead:** `test_step9_documentation` 22 (the link check), `test_os_agent_documentation` 7, `test_desktop_documentation` 11, `test_mcp_documentation` 5, `test_mcp_client_documentation` 2, all passing.
 
 ---
 
@@ -1338,6 +1778,24 @@ After WP-267, native, on the user's word:
 - a build that outlasts its limit is handed back, waited for, and stopped;
 - a run reaches its time limit;
 - the documentation's pages, read by the user.
+
+**The list, written by the lead on 2026-12-19.** Native, your own build, your own data. Every point is held by a test with a scripted model; no real model was called for the third part. A real model, free or the cheapest, is yours to choose here.
+
+1. **First, the build.** With `.venv` active, build and install as you do; then end the old daemon (the version is the same, so a new one does not take over by itself) and start Tureen. The store moves to schema 36 (a backup `pre-v36-…` is written).
+2. **The instructions file.** Put an `AGENTS.md` at the top of a granted folder and start a New Agent run there. **You should see:** one question, "… has a file AGENTS.md, instructions its project wrote for agents. Read it into this run?", with "Read It" and "Do Not Read It". Answer Read It: the run's head says "Read the project's instructions, AGENTS.md (…)." and never its text. Start a second run there: no question. In Preferences, Folders, the folder's "Project Instructions" says Read; set it to Ask and the next run asks again. In a folder inside a granted folder the question says the answer is kept for the granted folder.
+3. **The plan.** Ask a New Agent for work of several steps, with sub-agents. **You should see:** one row "Plan" after your message, "{n} of {m} done", drawn again in place as it changes, never a card for it; a sub-agent's own plan inside its group. In the session's Tools, "Plan" is one switch above "Sub-agents". A Conductor tab has it too.
+4. **A command that keeps running.** In Preferences set "Time for a command (seconds)" low (say 5) and ask a New Agent to run something that takes longer (`sleep 20; echo done`, or a real build). **You should see:** the step says "Still running when the call returned.", the agent waits for it with the tool "Running Commands" and reports its ending; ask it to stop one and it is stopped. Ask it to start a program that reads its input (`stdin`) and to send it a line: where commands are not contained, a card asks every time, with Allow Once and No alone. End the run while one runs: it is ended (look with `ps`).
+5. **The time limit.** Set "Run time limit" to 1 minute and give a task that takes longer. **You should see:** the question "This run has reached its time limit of 1 minute. Allow 1 more?"; Allow More goes on for a minute of work; Finish Here fails the run in words. `tureen run --max-minutes 1` with nobody to answer ends with status 4.
+6. **The command.** `tureen run --folder` in a folder with an `AGENTS.md`: the question on the terminal, y or n. The plan printed under "Plan:" with `[x]`, `[>]`, `[ ]`. `tureen history show`: each agent's plan as it last stood.
+7. **The pages,** to read: `documentation/agents.md` (Sub-agents, The plan, Run time limit), `os-agent.md` (The project's instructions file, Commands that keep running, Agents in one folder), `recipes.md` (A recipe as a sub-agent), `command-line.md`, `tool-calling.md`.
+8. **The words to the models,** to read and change as you see fit: `PROJECT`, `PROJECT_BEGINS`, `PROJECT_ENDS`, `PROJECT_CUT` in `src/agent/instructions.py`; `DESCRIPTION` and `UPDATED` in `src/agent/plan.py`, `PLAN` in `src/agent/summary.py`; `shell`'s and `command`'s descriptions in `src/tools/os_shell.py`, the hand-back's words in `src/tools/runner.py`, `GONE`, `OTHERS` and `CLOSING` in `src/tools/running.py`, `KEPT` in `src/agent/loop.py`.
+
+**Decisions the lead made in the build, each yours to reverse:**
+
+- **The time limit (WP-263):** a run nobody allows more fails at it, in words, unlike turns and the budget, which complete with a note; Allow More gives the setting's minutes of further work from where the run stands; nothing is cut in the middle, so a request or a command under way can pass it.
+- **The instructions file (WP-264):** the answer is kept on the grant that holds the working folder, a folder above it too, and covers every folder in it; it is left out of a settings file; there is no `tureen folders` command to set it; with nobody to ask it is not read.
+- **The plan (WP-265):** on by default for both presets, a Conductor's too, and for a session made before that follows the default; a call of it is never asked about, not counted, and runs past a limit; a summary carries only the plan of its own run.
+- **Commands that keep running (WP-266):** the three points settled before code (input asked about every time unless contained with the network off; pipes, no pseudo-terminal; nothing new holds an uncontained command's children); at most 4 of a run at once; handed back only where the run has the tool `command`, which is on by default for a New Agent, a session made before too.
 
 What the user reports is written here.
 
@@ -1375,15 +1833,17 @@ What the user reports is written here.
 | 26 | Children of children. | Not built (settled by the lead). A setting, if wanted. |
 | 27 | A place for agents to write to each other; a work tree for each child; the person writing to a child; a budget for one child. | Later, each a design of its own. |
 | 28 | A recipe of fixed steps as a child. | Later. [WP-261](#wp-261-a-recipe-as-a-sub-agent) runs prompt recipes. |
-| 29 | How one agent's question stops the rest; how the loop's own tools reach the run; input to a running command, pipes or a pseudo-terminal. | Each settled before code, at [WP-259](#wp-259-approvals-questions-and-limits-over-a-runs-agents), [WP-257](#wp-257-a-sub-agent-in-a-run) and [WP-266](#wp-266-commands-that-keep-running). |
+| 29 | How one agent's question stops the rest; how the loop's own tools reach the run; input to a running command, pipes or a pseudo-terminal. | Each settled before code, at [WP-259](#wp-259-approvals-questions-and-limits-over-a-runs-agents), [WP-257](#wp-257-a-sub-agent-in-a-run) and [WP-266](#wp-266-commands-that-keep-running). **All three settled by 2026-12-18;** WP-266's: pipes, no pseudo-terminal, input asked about every time. |
 | 30 | Other names for a project's instructions file, files deeper in a folder, and one of the person's own for every project. A plan the person approves before work begins. | Later, if wanted. |
 | 31 | The names, numbers and words marked **proposed** in the third part: the five tools, `limits.agents_at_once` and 3, `limits.max_minutes`, `update_plan`, `command`, the 32 KiB, a child's turns, the words to the models. | The lead's at each package's start; the words are the user's at the stops. |
 | 32 | On Anthropic a thinking block is also bound to the system prompt and the tool list (measured, WP-242). A person who turns a tool on or off in a chat, or changes the instructions, loses the model's reasoning from that point with `drop_block`, and without it the request fails. | **Decided by the user on 2026-12-13, as the lead proposed:** `drop_block` always, and no attempt to hold the system prompt or the tools still. A drop is known from the reply's `input_transformations`. |
 | 33 | On Google a call of the open turn needs its thought. WP-243's rule "left out after a summary" would take a thought from a call that is kept. | **Decided by the user on 2026-12-13, as the lead proposed:** a carried part is kept or dropped with its reply, by a rule each host type gives (Anthropic: nothing from before a summary; Gemini: what came with a kept reply). For a call with no thought at all the Gemini provider sends the fixed word, and writes the call as text if that is refused one day. |
 | 34 | Each of the loop's four marks has its own "once": reasoning alone, an empty reply, a cut call and a reply cut as it reasoned (found by WP-241's reviewer, 2026-12-13). A model that alternates between them is never failed by them, and runs to Maximum turns, each reply up to the cap. It was so for the first three before this step, and WP-241 was built as a cut call is, by its plan. | The user's, at the stop after WP-241, if wanted: one count for every reply that said nothing, so that a second in a row of any kind fails the run. |
-| 35 | A host that hides its reasoning gives a reply cut as it thought with no reasoning text at all, which is "nothing at all, cut" and not WP-241's case: the OpenAI platform before a summary came, and an Anthropic or a Gemini host the same (measured in WP-242: a thinking block and a thought step come with a summary where one was written, and may be empty). | [WP-244](#wp-244-the-anthropic-host-type) and [WP-246](#wp-246-the-gemini-host-type-chat): each provider says that the model reasoned where a cut reply has no reasoning text (its thinking tokens are counted in the usage), so that the rule holds there; settled at WP-244's start. OpenAI's is looked at in [WP-250](#wp-250-openais-reasoning-carried). |
+| 35 | A host that hides its reasoning gives a reply cut as it thought with no reasoning text at all, which is "nothing at all, cut" and not WP-241's case: the OpenAI platform before a summary came, and an Anthropic or a Gemini host the same (measured in WP-242: a thinking block and a thought step come with a summary where one was written, and may be empty). | [WP-244](#wp-244-the-anthropic-host-type) and [WP-246](#wp-246-the-gemini-host-type-chat): each provider says that the model reasoned where a cut reply has no reasoning text (its thinking tokens are counted in the usage), so that the rule holds there; settled at WP-244's start. OpenAI's is looked at in [WP-250](#wp-250-openais-reasoning-carried). **Settled for Anthropic at WP-244 (2026-12-13):** the count of thinking tokens is read where there is no thinking text. |
 | 36 | A comparison's column that fails, for this or any cause, before it wrote text keeps no figures of its own (`doneReason`, tokens, time): they are in the run's usage alone (WP-241's reviewer). | Later, if wanted. |
-| 37 | What Tureen changes in a history beside its notes, found at WP-243's design (2026-12-13): a chat joins a note to a user's message that comes to stand beside it later, so a message's boundary moves; the words of a cancelled round are translated, so they change with the daemon's language; and **a turn's knowledge passages are on its message in its own run only,** so the next turn sends that message without them. On an Anthropic host each is a change before a thinking block: with `drop_block` it costs the reasoning before it and fails nothing, and it also ends what a prompt cache could read. | [WP-244](#wp-244-the-anthropic-host-type) (no joining on a type that takes two user messages in a row) and [WP-251](#wp-251-prompt-caching-for-every-host-that-takes-it), which measures what the passages cost a cache; the user's then, if it shows. |
+| 37 | What Tureen changes in a history beside its notes, found at WP-243's design (2026-12-13): a chat joins a note to a user's message that comes to stand beside it later, so a message's boundary moves; the words of a cancelled round are translated, so they change with the daemon's language; and **a turn's knowledge passages are on its message in its own run only,** so the next turn sends that message without them. On an Anthropic host each is a change before a thinking block: with `drop_block` it costs the reasoning before it and fails nothing, and it also ends what a prompt cache could read. | [WP-251](#wp-251-prompt-caching-for-every-host-that-takes-it), which measures what each costs a cache; the user's then, if it shows. **Not WP-244** (decided by the lead at its review, 2026-12-13): a note is only ever joined at the tail of the history, after every block, so the joining costs no reasoning, and stopping it for one type needs a flag and a change outside `src/providers/`. **Measured by WP-251, 2026-12-17** (`experiments/wp242/results.md`, the part added to "OpenRouter and Vercel: cache markers"): in a chat of three turns with about 1,800 tokens of passages a turn, on Claude Haiku 5.5, each later turn read the system prompt alone from the cache and wrote the rest again; with the passages left on their messages each turn read all that came before. So **a chat that uses a knowledge collection on a Claude model, on any of the three types that mark, never reads its history from the cache and pays a quarter more on it each turn than with no marker.** An agent's run is not touched (its passages come by a tool). Also found at WP-251's review: `src/knowledge.py:285` joins the instructions for images to the system prompt only on a turn whose hits have images, which changes the system prompt between such turns. **The user's, at the stop after WP-255:** leave it; keep a turn's passages on its message in later turns (more tokens each turn, read from the cache at a tenth); or send no marker at the end of the history on a request with no tools. |
+| 38 | `tureen run --json` and `tureen chat --json` print every event of the run as it is, so a reply's carried part is printed with its value (WP-243's review, 2026-12-13). The page says such a part is never shown or exported; the lead left it, since `--json` is the protocol's own events for a script and a gap would look like a lost event, and the value is the person's own and of no use outside the account that made it. | The user's, at the stop after [WP-246](#stop-and-look-the-two-hosts): leave it and say so in the documentation ([WP-255](#wp-255-documentation)), or leave the value out there. |
+| 39 | A host whose key is changed in place keeps its id, so the old account's parts are sent to the new one (WP-243's review). | [WP-244](#wp-244-the-anthropic-host-type): a request refused for what it carried is sent once more without any. The same for [WP-246](#wp-246-the-gemini-host-type-chat) and [WP-250](#wp-250-openais-reasoning-carried) if their hosts refuse such a part. |
 
 ## Related
 

@@ -1,0 +1,119 @@
+{
+ "service": "anthropic",
+ "name": "search-web_search_20250305-2-texts-only-tool-gone",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 300,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Search the web once: what is the tallest mountain in Norway? One line, with the source."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "Galdhøpiggen, rising 2,469 m in Jotunheimen, is the country's highest peak, according to "
+      },
+      {
+       "type": "text",
+       "text": "VisitNorway's mountains guide"
+      },
+      {
+       "type": "text",
+       "text": ".\n\nSource: https://www.visitnorway.com/things-to-do/nature-attractions/mountains/"
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": "Without searching again: in which county is it? One line."
+    }
+   ]
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011Ci8U5X9Xydg4s9K5MXKV2",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "CAQS0AsKEwgkGAI4AUIIdGhpbmtpbmfgAQESDDQQrZOXqjPV6c+rHxoMYaaE7EK4AH+RoC6iIjBJe51m9UvsuhLS3jSBQq2KaSnZi+XVDYB7VF2LAgASR0k7PnAl2vvuZzp/y9tZ1d0q6gqQ3M7lN1pnjqOml0GdyZZH4DfHTfJmc7WPCr79RxtPe3gqTeGgv2UrwAXh1ytHsmHJY7UoVcLd9One6NbZVdq/C123TYCWV/TlyHGjps7UZzwhOEQ25yWavaRReAfn5CyDsgibaprdzNFWyVyKX4KBaosw4iJvb1pia4IPc406CphOjxQhwtUjVMZ4cQ5ODas+Mm39ajVd9+XtZtOsBaI2fa7wUT+81AyGCXjWcriAPhTEOdAHX/144Rdbne6GRmJ1oeqbrE4dwr7todeWYglGGCkC7Qj56DReaORqivDfBaRcqHPdYL4cI8tt4UZtVduNnAbGuUN+VTCzMSQZ8YehMiaTw061I3TpVt04cHV2mmpCtiyCoLZuaFtnjLr7UCVqKKeMiL0QNx+WhnVQX0dpN7A6ij8eGc0Ef7vzniq/TFXOXiYNzTb5sgwFgws+Z10G88Qq1lcqQNDOvlhkBvIQ/DuiL1240Ve8JyCyXe8HoSVwxqxCtR0NEp3n4+jLg3+KB8wBfmelZwdeF1lHoZkOwnugc7PLoD3LP18FBkFYxe4bY+vNCSPwggSo8CKyxrovBBd1WO0N0YctZ3Mnh4i5znFLfrDzMulxFbzwM5tjcaqj1M7gpK7DXk1ySuqIKuWoGkO+7tZtCwufIS6ToThvDc3XfTA5Hc0jlxmBpro1FJhtOXJMRK7/yUX88GuztpKTrc6M2Z/wcR/5F0ibeRr0PeGd3bSecnCNdeif/Lv/6YvNQwsVUZvb8wttHp+MedJZiStk+65B+OPBYnmwmF2U+Zld+CpeayIrN/HWwIZP8hQLXWeGH6pFZwJIBg87tUXTxVGl4kgTtuYMxZkZmr2dBdJPOcbcD74WOeWllxksXNx502vDiftm+tNHo3+ytxRN6lsM25kAlSSBxt1OMdEYjg3+cMFw0RWRoXm+nobI6G2zox7UVZrCEGh+vPRsAkRF99ZRc/0LTmbty3zoRfX8yTqADO8ee6yEE+Gr8rMSpjbJNtmMm4aeevzpgiY4FRcbaUhfsd0mANMvpeNvUm4PdrYgFV5PIbKHMaIcQ5P8dUkRJT16V0ZeDzZMiw2XqifLMBp0bLGxmaQY5GKkX/S1AGTMuksshJkCBTUeV0/sl97jn0GgK5tEq9df8Sjebh5kUlzVN4hwSMJ05LXBAIDYPQ4sKhYnkYvbyBgWmF8IEfK6mtePKJtgzWNrFSgZeJCjeK4k5nT4+UnLDuXcVr1jxxAdwNYtjL3UkbLzzl273OyENcJwwzfTvkEWPgrvYx4UmkYNgzDl9sQjp5gsZXDWf08XxI2USqUC/vqDLPHM4Wci9XIIK+8mXFvKcEAOvHXq0da9Ha1jI+xz2Yt90xz5AnXPDRJCSTJzq6+v8j6qR2tbUJwRjJLpX//Vlmuz3KP0nTPtl/kl5C5vefEatO8RWmGsdyJlhwbBdwESNeAXYHT942dcI8EjEY80P3m+MZhtzOK96lNJEHTSjU4ujNjymAjZocb7t2ciL3SBL0l2exUzvP3cEOJ0oClPAXamKqo5IW26sVdXnA4oANWxMjC2rcmKaZ/ITEz1opw+y7Zy74DxfW12idkF12Cce5qJhi2uPBe06c7zxX39LuJhFhgeYTIBxr+GxRqEPjU9jZO3NllOM7cDOklo0Enho8f6o3IzvEG46y+hOcgxn5iyqw0WBArAMh4lXyLKKLYIC4yr4Wl/s97C42oC1d6UtpuTSpGWQOgd/LmjtNgmjjynD9uVbNHrn9hdrtciWGjVA6zn8tdYT2kJsohRFeZku2x5wFKJqHp+u3NoTvtprdybrGWKHwgRMn91LwxOHfotXH1CZJSEIPwTAHzSrpgYAQ=="
+   }
+  ],
+  "container": null,
+  "stop_reason": "max_tokens",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 496,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 300,
+   "output_tokens_details": {
+    "thinking_tokens": 300
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 1.92,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-18T03:18:03Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-18T03:18:05Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-18T03:18:03Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-18T03:18:03Z",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 03:18:05 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

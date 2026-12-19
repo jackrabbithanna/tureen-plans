@@ -1,0 +1,87 @@
+{
+ "service": "google",
+ "name": "q-begins-with-model-output",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-3.1-flash-lite",
+   "store": false,
+   "generation_config": {
+    "max_output_tokens": 60
+   },
+   "input": [
+    {
+     "type": "model_output",
+     "content": [
+      {
+       "type": "text",
+       "text": "OK."
+      }
+     ]
+    },
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Say OK."
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 9,
+   "total_input_tokens": 7,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 7
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 2,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0,
+   "initial_input_tokens": 7
+  },
+  "created": "2026-12-14T00:12:38Z",
+  "updated": "2026-12-14T00:12:38Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "ErcBCrQBAVjVB3sdqzvaOQvLRcSyt/7CQbjmAsL54kP7Wh4aR43lIBW3iRgERR+iJEiEFKR4Hyj1XJxiUeYgILGs3mciPfgzdkXZvNsNIgzOIspBXSXDkOp5qKJ1jYCctvMtjq7CtEfX7YHbGgGx/qyi/E3vo2Q52BvB/xK044XHer3dW10fV24nVGTgaFYllJoWjhcF/HAadNnIFdWzIuGVXhHoqIGuoOc0NxfshK7XpybTltKWYxSk",
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "OK.",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemini-3.1-flash-lite"
+ },
+ "status": 200,
+ "seconds": 0.6,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 00:12:38 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

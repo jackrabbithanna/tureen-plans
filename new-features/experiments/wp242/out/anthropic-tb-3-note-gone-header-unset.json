@@ -128,7 +128,6 @@
  "response_headers": {
   "accept-encoding": "gzip, identity",
   "anthropic-thinking-prefix-mismatch": "kind=blocks_removed; pattern=reminder_stripped; block=messages.3.content.0; sections=messages; changed_validated=messages.2.content.0; position=after; item=text; removed=1; inserted=0; modified=0; messages_delta=0; thinking_total=2; rejected_blocks=1; rejected_turns=1",
-  "anthropic-workspace-id": "wrkspc_01N1HabGyTg9RZaLwREF26xW",
   "cf-cache-status": "DYNAMIC",
   "content-encoding": "br",
   "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
@@ -136,7 +135,6 @@
   "date": "Sun, 13 Dec 2026 18:37:09 GMT",
   "server": "cloudflare",
   "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
-  "traceresponse": "00-7b8bf5d9bcb7816f93af30387331b46b-16fbace2117146ab-01",
   "vary": "Accept-Encoding",
   "x-robots-tag": "none",
   "x-should-retry": "false"

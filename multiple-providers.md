@@ -288,6 +288,37 @@ The Vercel AI Gateway's final usage chunk carries a `cost` (see Phase 8), so thi
 - Existing OpenRouter tests pass unchanged after the narrowing moves.
 - Manual runs against the gateway with a key.
 
+### Prompt caching on OpenRouter and Vercel ([WP-251](new-features/development/step-10.md#wp-251-prompt-caching-for-every-host-that-takes-it)) - DONE
+
+Always on, with no switch (the user's choice, 2026-12-17). Measured on both services with `anthropic/claude-haiku-5.5` and Google's Gemini models (WP-242's `c1.py`, and the loop of two markers on a Gemini model for WP-251's review).
+
+- **Which models are marked, by the start of their id** (`CACHE_MARKED` in each type's module): `anthropic/` alone on both, after a leading `~` where the id has one (an alias) on **OpenRouter**. **A Gemini model is sent no marker:** through OpenRouter, a marker that moves with each request made it write a new cache of the whole prompt at every request, at more than the plain price (measured: $0.0103 for a loop of four against $0.0045 unmarked); through Vercel it lets a marker pass. On both it caches by itself. Every other model, and every other OpenAI-compatible type (the generic one, LM Studio, the Inference Manager, OpenAI's own), is sent the body it was sent before, byte for byte.
+- **What is marked, and where:** `cache_control: {"type": "ephemeral"}` (five minutes) on a text part of a message's content, the one form both services take. Two markers: the system message, and the last message of the history, which may be a `user` or a `tool` message (both measured). The marked message's content, where it is a string, becomes a list of one text part; only those two messages change. Where the last message's content is a list, its last text part that is not empty is marked; where it has none (an empty text, an image alone, a reply that said nothing), there is no history marker. With no system message, only the history's. No field at the top of the request (Vercel ignores it), no `providerOptions` (OpenRouter ignores it).
+- **What is read:** from the cache, `usage.prompt_tokens_details.cached_tokens` as before; **written to one**, `usage.prompt_tokens_details.cache_write_tokens` (OpenRouter's) or, where that is absent, `usage.cache_creation_input_tokens` at the top of the usage (Vercel's), as `prompt_eval_cache_write_count`: a whole number of zero or more, kept on the last chunk and in the stored figures, a zero among them. `prompt_tokens` holds both on both services. It goes to the usage as `cacheWriteInputTokens` only where it fits beside the cached count within the prompt's (the two are disjoint; a marked Gemini request gave both as the whole prompt), and to the reply's figures as "Written to cache: *n* tokens" only where it is above zero.
+- **Cost:** each service's own `cost` counts the tokens written and read, and wins. Where it is missing, the model's `input_cache_write` price (OpenRouter's entry has it; Vercel's list is mapped to it) prices the tokens written, as `input_cache_read` prices those read.
+- **Measured:** a run of four requests read all that came before each time and wrote the 50 to 62 new tokens; $0.00029 with the markers against $0.00124 without on OpenRouter, $0.00028 against $0.00132 on Vercel. One request alone pays about a fifth more.
+- **By the documentation, not measured:** the host looks back about 20 blocks from a marker for an earlier cache entry, so a reply with ten or more calls at once (each call and each result a block) may leave its next request reading only the system prompt from the cache.
+- **A request sent once is written and never read:** an agent's summary of its history, `generate_text`, a comparison's column. Each pays a quarter more on its input for a cache nothing reads, by the user's choice of always on.
+
+**For the lead's real check** (an agent's run of five turns on each service; tokens read from the cache from its second turn):
+
+| run | request | written | read | charged | charged without |
+| --- | --- | --- | --- | --- | --- |
+| OpenRouter, `anthropic/claude-haiku-5.5`, 2026-12-17 | 1 | 1,784 | 0 | $0.000261 | $0.000216 |
+| OpenRouter, `anthropic/claude-haiku-5.5`, 2026-12-17 | 2 | 138 | 1,784 | $0.000060 | $0.000217 |
+| OpenRouter, `anthropic/claude-haiku-5.5`, 2026-12-17 | 3 | 114 | 1,922 | $0.000058 | $0.000228 |
+| OpenRouter, `anthropic/claude-haiku-5.5`, 2026-12-17 | 4 | 113 | 2,036 | $0.000059 | $0.000240 |
+| OpenRouter, `anthropic/claude-haiku-5.5`, 2026-12-17 | 5 | 112 | 2,149 | $0.000093 | $0.000283 |
+| OpenRouter, the run | all five | 2,261 | 7,891 | **$0.000531** | **$0.001184** |
+| Vercel, `anthropic/claude-haiku-5.5`, 2026-12-17 | 1 | 1,784 | 0 | $0.000288 | $0.000215 |
+| Vercel, `anthropic/claude-haiku-5.5`, 2026-12-17 | 2 | 138 | 1,784 | $0.000060 | $0.000217 |
+| Vercel, `anthropic/claude-haiku-5.5`, 2026-12-17 | 3 | 114 | 1,922 | $0.000058 | $0.000228 |
+| Vercel, `anthropic/claude-haiku-5.5`, 2026-12-17 | 4 | 113 | 2,036 | $0.000059 | $0.000239 |
+| Vercel, `anthropic/claude-haiku-5.5`, 2026-12-17 | 5 | 112 | 2,149 | $0.000099 | $0.000284 |
+| Vercel, the run | all five | 2,261 | 7,891 | **$0.000565** | **$0.001182** |
+
+Two runs of the same task on each service through Tureen's own engine, the second with the markers taken out; the sums are each service's own `cost` for each reply. Each request after the first read all that the one before it sent and wrote only what was new.
+
 ## Validation across phases
 
 - Run the suite in the Flatpak build environment (`flatpak build _flatpak`, Broadway display). `ruff check .` and `mypy` pass. New GTK-free modules join the `check_untyped_defs` list in `pyproject.toml`.

@@ -1,0 +1,54 @@
+{
+ "service": "google",
+ "name": "q-summaries-gemini-2.5-flash",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemini-2.5-flash",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Say OK."
+      }
+     ]
+    }
+   ],
+   "generation_config": {
+    "thinking_summaries": "auto",
+    "max_output_tokens": 300
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements.', 'code': 'not_found'}",
+  "status": 404,
+  "kind": "status",
+  "code": "not_found",
+  "body": {
+   "error": {
+    "message": "This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.5-flash-lite for the latest features and improvements.",
+    "code": "not_found"
+   }
+  }
+ },
+ "status": 404,
+ "seconds": 0.19,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-length": "173",
+  "content-type": "application/json; charset=UTF-8",
+  "date": "Mon, 14 Dec 2026 00:12:52 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}

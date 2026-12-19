@@ -1,0 +1,142 @@
+{
+ "service": "anthropic",
+ "name": "h45-same-binding",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-4-5-20251001",
+   "max_tokens": 2048,
+   "system": "You are terse. Today is Sunday.",
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "thinking": {
+    "type": "enabled",
+    "budget_tokens": 1024,
+    "block_binding": {
+     "prefix_mismatch_behavior": "drop_block"
+    }
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": "Think step by step about which of Oslo and Bergen is likelier to be colder in December and why, then call the tool for the colder one only."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "Let me think about this step by step:\n\n1. Oslo and Bergen are both in Norway\n2. Oslo is located inland in the southeastern part of Norway\n3. Bergen is located on the western coast of Norway\n4. In December (winter), I need to consider:\n   - Bergen is on the coast with the influence of the Gulf Stream/North Atlantic Current, which keeps coastal areas warmer than inland areas at similar latitudes\n   - Bergen has a maritime climate - moderate winters due to oceanic influence\n   - Oslo has a continental climate - more extreme temperatures (colder in winter, warmer in summer)\n   - Bergen gets warmer ocean currents that moderate temperatures\n   - Oslo is inland and more susceptible to cold air masses from Russia/Siberia\n\nTherefore, Oslo is likely to be colder in December than Bergen. The inland location and continental climate make Oslo significantly colder than the coastal Bergen.\n\nSo I should call the weather tool for Oslo only.",
+       "signature": "EsUJCrgBCBQYAipANgrSq7aCuM9v6Z6VWgA7AD49BNalmxe2K7Kjc6p1cbZt3rHOVZa0DnwbEb7TRA9d2r3gtnCn5ZE+F2ONDLeb7DIZY2xhdWRlLWhhaWt1LTQtNS0yMDI1MTAwMTgAQgh0aGlua2luZ1okYzJkNDQ0N2QtY2YyOC00YWEzLTgxNjQtNTg5ZTIwMTFlMDc4mgEbChljbGF1ZGUtaGFpa3UtNC01LTIwMjUxMDAxqAGHp/zYBhIM7v1ycncTH4G0dQS0GgwUoUbxzixBN2gKuMUiMB5yr9qLhVjt+BhGqV4FozEILjdGofQPbc5QiGB8jRjYc3IRWSLpT/ZosbzFu6ZZ1iq5B0JbzaeNDH9KQmIbW3rj3qCAnE+tTZ9zazNe+kDyqAEvrAnMywEG10xvC34o8h82n8i1a8YXbGDsU6o8zJGxnBItmych73u7wlLJ6iMPqOeze91yD5nt0elc3Ug5iNIBcVGvGR1yl62O7DvWRW+RQuelyONmXTwPKD8rzACBnWnQBf9bw1AWXgTnyJRsAW+K/36S4dLhbY4rSpaedmLOqfdkRs/BeXzUtPlCOP54aV1eV2jaMtSL3qNT1YcJ3o+daTOLUrkO7f/pZAnljWS2sbCJOO61nldgUdC7PpmVMZqY0Ss0elpUhFnjMRLZlR51EgT+1AAl9ofnL/A8PK9T5QkO3uYltsxR7DlDbItKd60lzTVaJIhYF6MC5C8bYHfDquMEbsUc5o3uDeYgjvNrK9vDI8J40mURvcK9JyRGdRNQacRtz47JUwnDdDXi0FqXg3ivtTBbFEKM6LvtQhq5VKIqdh0aCegPHst+JCQtY/rgEOGKS92/g8U0IxMqmz1/mJVZ/03CLnQmhAbWHqSIC0cBtClDhdnSgHE8/TWfcdyMRA3Vn+PFqPIDLFrAtwTA4QYFPCWv9DJ5X4tp/uKLT6spJbg4axYB5jFnSyYXvIz8Hwr+c13ZLGTQ6QZvvABAOksyDgMPmvG0aJ6jflETvcwphyKrI0LIC8bLeRYafnAOexjkJqC8X70MBf2nksgHxJAcOHq1qyRuxo8OVQcJsBcl0XKhFVcJlu89ykR46IupqSVNIur6O8Zid/SHhVNib6Ek1Lve0VX0wdV1yDeT/F43a98/xH6eCIhpxRqQO/2zwoWl8b31d64A+/lti1LIcYprxXHdbNF1mE5+gxY4013S5nDqu9O+M08eeLlnw06UG3sVA0nlYy5qWSpZ/bAHSSQN5qOYuDucVley9jsqEBe2+vyaMbY7EVstb2/C57XNhc8RjwinQsKuNokFFec0y72AMH/ETlJU0krxY5EJ4u9Vk3+wRoUS1K5iugDpIECEKBm+i6zjWMUHL+vQBYzXBeA/GB1WADfV+RvHCojZphuU2mRbnAtaD1Ac7RDyd2WOx1S9tvBYhXR/QNWVteEzNbWKAgu+1Ni7gIVlpMIVGaHokQ/SJ1HV3EMwUJCK+mmP3BAaeVP3nsfgL75WWpVvWi/HwhQcOECl0YIBr3tPV8rggFfZ4LcRAzmda9HJ1cvinuscVfYyil6pvDhEr7CAsB3QXXKYPyE17ru202jOQG1kG8BdzonNkP/sNuEJd30tM1i6HplbQK+yGAE="
+      },
+      {
+       "type": "text",
+       "text": "**Step-by-step reasoning:**\n\n1. **Geography**: Oslo is inland in southeastern Norway; Bergen is on the western coast.\n\n2. **Climate types**: \n   - Oslo has a **continental climate** - more temperature extremes\n   - Bergen has a **maritime climate** - moderated by the ocean\n\n3. **December factors**:\n   - Bergen benefits from the Gulf Stream and Atlantic Ocean warmth, keeping coastal temps milder\n   - Oslo is exposed to cold continental air masses from the east (Siberia/Russia)\n   - Inland areas get much colder than coastal areas at the same latitude in winter\n\n**Conclusion**: Oslo is significantly colder in December.\n\nLet me check Oslo's weather:"
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_01BNMU48L2knqWt5wgTk6PD8",
+       "name": "get_weather",
+       "input": {
+        "city": "Oslo"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01BNMU48L2knqWt5wgTk6PD8",
+       "content": "4 degrees, snow"
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21",
+   "anthropic-beta": "thinking-binding-controls-2026-08-01"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-4-5-20251001",
+  "id": "msg_011ChzTzVpjwNEheatU6kvy6",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "text",
+    "text": "Oslo is currently 4°C with snow (though today is Sunday, so this is current conditions rather than December forecast)."
+   }
+  ],
+  "container": null,
+  "stop_reason": "end_turn",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 1071,
+   "cache_creation_input_tokens": 0,
+   "cache_read_input_tokens": 0,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 0,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 28,
+   "output_tokens_details": {
+    "thinking_tokens": 0
+   },
+   "service_tier": "standard",
+   "inference_geo": "not_available",
+   "speed": "standard"
+  },
+  "input_transformations": [],
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 0.72,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-13T21:52:10Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-13T21:52:10Z",
+  "anthropic-ratelimit-requests-limit": "1000",
+  "anthropic-ratelimit-requests-remaining": "999",
+  "anthropic-ratelimit-requests-reset": "2026-12-13T21:52:10Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-13T21:52:10Z",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sun, 13 Dec 2026 21:52:10 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

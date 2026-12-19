@@ -1,0 +1,134 @@
+{
+ "service": "anthropic",
+ "name": "change-gone-3",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 200,
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "system": [
+    {
+     "type": "text",
+     "text": "change-gone. You are terse. Rule 1: say only what a tool result supports; number 1 is 7919. Rule 2: say only what a tool result supports; number 2 is 15838. Rule 3: say only what a tool result supports; number 3 is 23757. Rule 4: say only what a tool result supports; number 4 is 31676. Rule 5: say only what a tool result supports; number 5 is 39595. Rule 6: say only what a tool result supports; number 6 is 47514. Rule 7: say only what a tool result supports; number 7 is 55433. Rule 8: say only what a tool result supports; number 8 is 63352. Rule 9: say only what a tool result supports; number 9 is 71271. Rule 10: say only what a tool result supports; number 10 is 79190. Rule 11: say only what a tool result supports; number 11 is 87109. Rule 12: say only what a tool result supports; number 12 is 95028. Rule 13: say only what a tool result supports; number 13 is 102947. Rule 14: say only what a tool result supports; number 14 is 110866. Rule 15: say only what a tool result supports; number 15 is 118785. Rule 16: say only what a tool result supports; number 16 is 126704. Rule 17: say only what a tool result supports; number 17 is 134623. Rule 18: say only what a tool result supports; number 18 is 142542. Rule 19: say only what a tool result supports; number 19 is 150461. Rule 20: say only what a tool result supports; number 20 is 158380. Rule 21: say only what a tool result supports; number 21 is 166299. Rule 22: say only what a tool result supports; number 22 is 174218. Rule 23: say only what a tool result supports; number 23 is 182137. Rule 24: say only what a tool result supports; number 24 is 190056. Rule 25: say only what a tool result supports; number 25 is 197975. Rule 26: say only what a tool result supports; number 26 is 205894. Rule 27: say only what a tool result supports; number 27 is 213813. Rule 28: say only what a tool result supports; number 28 is 221732. Rule 29: say only what a tool result supports; number 29 is 229651. Rule 30: say only what a tool result supports; number 30 is 237570. Rule 31: say only what a tool result supports; number 31 is 245489. Rule 32: say only what a tool result supports; number 32 is 253408. Rule 33: say only what a tool result supports; number 33 is 261327. Rule 34: say only what a tool result supports; number 34 is 269246. Rule 35: say only what a tool result supports; number 35 is 277165. Rule 36: say only what a tool result supports; number 36 is 285084. Rule 37: say only what a tool result supports; number 37 is 293003. Rule 38: say only what a tool result supports; number 38 is 300922. Rule 39: say only what a tool result supports; number 39 is 308841. Rule 40: say only what a tool result supports; number 40 is 316760. Rule 41: say only what a tool result supports; number 41 is 324679. Rule 42: say only what a tool result supports; number 42 is 332598. Rule 43: say only what a tool result supports; number 43 is 340517. Rule 44: say only what a tool result supports; number 44 is 348436. Rule 45: say only what a tool result supports; number 45 is 356355. Rule 46: say only what a tool result supports; number 46 is 364274. Rule 47: say only what a tool result supports; number 47 is 372193. Rule 48: say only what a tool result supports; number 48 is 380112. Rule 49: say only what a tool result supports; number 49 is 388031. Rule 50: say only what a tool result supports; number 50 is 395950. Rule 51: say only what a tool result supports; number 51 is 403869. Rule 52: say only what a tool result supports; number 52 is 411788. Rule 53: say only what a tool result supports; number 53 is 419707. Rule 54: say only what a tool result supports; number 54 is 427626. Rule 55: say only what a tool result supports; number 55 is 435545. Rule 56: say only what a tool result supports; number 56 is 443464. Rule 57: say only what a tool result supports; number 57 is 451383. Rule 58: say only what a tool result supports; number 58 is 459302. Rule 59: say only what a tool result supports; number 59 is 467221. Rule 60: say only what a tool result supports; number 60 is 475140. Rule 61: say only what a tool result supports; number 61 is 483059. Rule 62: say only what a tool result supports; number 62 is 490978. Rule 63: say only what a tool result supports; number 63 is 498897. Rule 64: say only what a tool result supports; number 64 is 506816. Rule 65: say only what a tool result supports; number 65 is 514735. Rule 66: say only what a tool result supports; number 66 is 522654. Rule 67: say only what a tool result supports; number 67 is 530573. Rule 68: say only what a tool result supports; number 68 is 538492. Rule 69: say only what a tool result supports; number 69 is 546411. Rule 70: say only what a tool result supports; number 70 is 554330. Rule 71: say only what a tool result supports; number 71 is 562249. Rule 72: say only what a tool result supports; number 72 is 570168. Rule 73: say only what a tool result supports; number 73 is 578087. Rule 74: say only what a tool result supports; number 74 is 586006. Rule 75: say only what a tool result supports; number 75 is 593925. Rule 76: say only what a tool result supports; number 76 is 601844. Rule 77: say only what a tool result supports; number 77 is 609763. Rule 78: say only what a tool result supports; number 78 is 617682. Rule 79: say only what a tool result supports; number 79 is 625601. Rule 80: say only what a tool result supports; number 80 is 633520. Rule 81: say only what a tool result supports; number 81 is 641439. Rule 82: say only what a tool result supports; number 82 is 649358. Rule 83: say only what a tool result supports; number 83 is 657277. Rule 84: say only what a tool result supports; number 84 is 665196. Rule 85: say only what a tool result supports; number 85 is 673115. Rule 86: say only what a tool result supports; number 86 is 681034. Rule 87: say only what a tool result supports; number 87 is 688953. Rule 88: say only what a tool result supports; number 88 is 696872. Rule 89: say only what a tool result supports; number 89 is 704791.",
+     "cache_control": {
+      "type": "ephemeral"
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Question 1 (gone): at what hour does passage 7 say the store opens? One word."
+    },
+    {
+     "role": "assistant",
+     "content": "7"
+    },
+    {
+     "role": "user",
+     "content": "Question 2 (gone): at what hour does passage 14 say the store opens? One word."
+    },
+    {
+     "role": "assistant",
+     "content": ""
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "Question 3 (gone): at what hour does passage 21 say the store opens? One word.\n\nPassages:\nPassage 1 says the store opens at 1. Passage 2 says the store opens at 2. Passage 3 says the store opens at 3. Passage 4 says the store opens at 4. Passage 5 says the store opens at 5. Passage 6 says the store opens at 6. Passage 7 says the store opens at 7. Passage 8 says the store opens at 8. Passage 9 says the store opens at 9. Passage 10 says the store opens at 10. Passage 11 says the store opens at 11. Passage 12 says the store opens at 12. Passage 13 says the store opens at 13. Passage 14 says the store opens at 14. Passage 15 says the store opens at 15. Passage 16 says the store opens at 16. Passage 17 says the store opens at 17. Passage 18 says the store opens at 18. Passage 19 says the store opens at 19. Passage 20 says the store opens at 20. Passage 21 says the store opens at 21. Passage 22 says the store opens at 22. Passage 23 says the store opens at 23. Passage 24 says the store opens at 24. Passage 25 says the store opens at 25. Passage 26 says the store opens at 26. Passage 27 says the store opens at 27. Passage 28 says the store opens at 28. Passage 29 says the store opens at 29. Passage 30 says the store opens at 30. Passage 31 says the store opens at 31. Passage 32 says the store opens at 32. Passage 33 says the store opens at 33. Passage 34 says the store opens at 34. Passage 35 says the store opens at 35. Passage 36 says the store opens at 36. Passage 37 says the store opens at 37. Passage 38 says the store opens at 38. Passage 39 says the store opens at 39. Passage 40 says the store opens at 40. Passage 41 says the store opens at 41. Passage 42 says the store opens at 42. Passage 43 says the store opens at 43. Passage 44 says the store opens at 44. Passage 45 says the store opens at 45. Passage 46 says the store opens at 46. Passage 47 says the store opens at 47. Passage 48 says the store opens at 48. Passage 49 says the store opens at 49. Passage 50 says the store opens at 50. Passage 51 says the store opens at 51. Passage 52 says the store opens at 52. Passage 53 says the store opens at 53. Passage 54 says the store opens at 54. Passage 55 says the store opens at 55. Passage 56 says the store opens at 56. Passage 57 says the store opens at 57. Passage 58 says the store opens at 58. Passage 59 says the store opens at 59. Passage 60 says the store opens at 60. Passage 61 says the store opens at 61. Passage 62 says the store opens at 62. Passage 63 says the store opens at 63. Passage 64 says the store opens at 64. Passage 65 says the store opens at 65. Passage 66 says the store opens at 66. Passage 67 says the store opens at 67. Passage 68 says the store opens at 68. Passage 69 says the store opens at 69. Passage 70 says the store opens at 70. Passage 71 says the store opens at 71. Passage 72 says the store opens at 72. Passage 73 says the store opens at 73. Passage 74 says the store opens at 74. Passage 75 says the store opens at 75. Passage 76 says the store opens at 76. Passage 77 says the store opens at 77. Passage 78 says the store opens at 78. Passage 79 says the store opens at 79. Passage 80 says the store opens at 80. Passage 81 says the store opens at 81. Passage 82 says the store opens at 82. Passage 83 says the store opens at 83. Passage 84 says the store opens at 84. Passage 85 says the store opens at 85. Passage 86 says the store opens at 86. Passage 87 says the store opens at 87. Passage 88 says the store opens at 88. Passage 89 says the store opens at 89. Passage 90 says the store opens at 90. Passage 91 says the store opens at 91. Passage 92 says the store opens at 92. Passage 93 says the store opens at 93. Passage 94 says the store opens at 94. Passage 95 says the store opens at 95. Passage 96 says the store opens at 96. Passage 97 says the store opens at 97. Passage 98 says the store opens at 98. Passage 99 says the store opens at 99. Passage 100 says the store opens at 100. Passage 101 says the store opens at 101. Passage 102 says the store opens at 102. Passage 103 says the store opens at 103. Passage 104 says the store opens at 104. Passage 105 says the store opens at 105. Passage 106 says the store opens at 106. Passage 107 says the store opens at 107. Passage 108 says the store opens at 108. Passage 109 says the store opens at 109. Passage 110 says the store opens at 110. Passage 111 says the store opens at 111. Passage 112 says the store opens at 112. Passage 113 says the store opens at 113. Passage 114 says the store opens at 114. Passage 115 says the store opens at 115. Passage 116 says the store opens at 116. Passage 117 says the store opens at 117. Passage 118 says the store opens at 118. Passage 119 says the store opens at 119.",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ]
+    }
+   ],
+   "output_config": {
+    "effort": "high"
+   }
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011Ci8QbsE97WZEYTsQsfpaD",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "CAQSigoKEwgkGAI4AUIIdGhpbmtpbmfgAQESDHM9H/PPhRVDgQZIXxoMtommKIpf1u02MFalIjC+G/K+e1XLvB5wZcOtI7gjPdZqAyldXQ5vGFoVm/g3XsThKnknibIoxxd7vJM10ksqpAkYYUY21OYnb5YCWhRj9L4mUCyUv11lNuvydlYsOxgmLzFg94Ti+qUxJoGgCBskT8sXljQH0+0hwwELHWEYd5l/jsxdftnDO5/v9kJWQbdHBaDQztFtu2DW0MWKqw4DDTVCEXnYzPvhcJiMLPdy8aTKvWVt1Q9TmD491QY836n153yhTc9pTkaq1qoId8+SFKn2KW0sFd2+tB9qDrH37MQfmmdtFai+gHJ+XapPbZ/eSVbxKZqtPQDty6+4bh0ILAD36hrcYtopB3EPasvuhLbC2qrm5zHRXHcuaUuKZHuRzHniPh0o8HeKd/qH0D/iLsBuOIImicOqRO0YQ3OXaDIK4y2iZfuUyYq4zogYCAnsxY0Gp/j10zOdPK1F7S0ouMj83a8nG0vn7QlT6N6NWiy9QfLoTRwDr/WlhWHkVN7PCbw/+SCQ4n8sD5Ef6oO8+/s9TxvU9myxh1e4eJrifxfB3GGD6Dw8Jty1M7KHEgc/V4r6aX5Ppxbf3xqvCUjkr5gLP2w2WvoO2/kERSSdfdiWSO/DO0sdpmMnjmsoJQteQJD+4USxA1pEeAE2cK1oxqSF5VISoMHeyGB174gMDnEPk7Ikkh85M/o4ILVReJtRZFLypaD8gwcFdXYgMgKG8hjnDFrbJ4pSvr2Ptu6L5zK+MQZUwSJLVH69O5bJdRm5Vi3wtcq5sYzMj7r7lYp7Yr/n0f0M5MiFSuQ1Lns1x980XcTQvlXHSAnhaw9Cevv9j97PltnS3t+a//G9Z6InK+MMmOaHUhJNCrWHXE11gydDVUpt9dcnKF00UIFNqs0y3pynZjSux42VGSvVlatUQ96sj+vo0FhS+fNP2CNXK97qg9DqJxgid+xvTT9drm2/GGKfNh6l3Uzrygac03RMQUDc9cVslVHGCUko3LCTn/IB8slc/M8L7XauUNxF2etExo2ODOVRr02h5M2bKq+Jv/hBiRqIdCGABY6OEqUIForS3PYRUvbkMhVu92uVk7rKBLrGiuajOuH/cwIxMJ3q2rSY90BLplA0z/q+4Ylu3INpfW0vu4cjIpYz4uZWbMO5mXfV05+hrJUiHk2H22+02y1elHaZvkyFrHMx8hxdtpv6JV9vLrawWLN5k2RWWmLTMa3qQZyxBXrZ8Vcny4e0RSJvbhic/K2USkwn6Q0v7o9XWCfDSDzCH6s3BQBa8e7qPNU8teU74ZKGDDGsNo7ueYcyadgrOydSgYM81X03LIEmvVkAnO1X5E/9fl14ONHAhz3N8wSNexvsGHRFiZEXWnd6q7Xt6DN3y1ey9eAEBDQ9hrCMP2h3rrh0anDyF3k4MmA9o0fcG8ZwaHX83ALqInL+uC4hgFrIOvqqG/yKh0xMzKes6uO80AKQGK83qevyi8zBu344u9MfqRF1NzsVWL9nSs7MBNTfClHGLXd45ByEacJAbUuRPAgLaRKfaz4hqweQZpxD7gAzJfJjtOMgx4tbwwuwxN/V+lxTd70OUaVh1LFvtChNnuq76gTsgGfjpso+nnJV1G/XGmtqikJXxqDToiFCuCjIt/NMC7MngdZ+0ypAPtpUGWD5ki+fE+AmhS0JbCAYAQ=="
+   }
+  ],
+  "container": null,
+  "stop_reason": "max_tokens",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 1956,
+   "cache_read_input_tokens": 2526,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 1956,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 200,
+   "output_tokens_details": {
+    "thinking_tokens": 199
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 1.7,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-18T02:32:28Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-18T02:32:29Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-18T02:32:27Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-18T02:32:28Z",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Fri, 18 Dec 2026 02:32:29 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

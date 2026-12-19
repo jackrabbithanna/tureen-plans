@@ -1,0 +1,85 @@
+{
+ "service": "google",
+ "name": "q-summaries-gemma-4-31b-it",
+ "request": {
+  "method": "POST",
+  "path": "/v1beta/interactions",
+  "body": {
+   "model": "gemma-4-31b-it",
+   "store": false,
+   "input": [
+    {
+     "type": "user_input",
+     "content": [
+      {
+       "type": "text",
+       "text": "Say OK."
+      }
+     ]
+    }
+   ],
+   "generation_config": {
+    "thinking_summaries": "auto",
+    "max_output_tokens": 300
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "status": "completed",
+  "usage": {
+   "total_tokens": 27,
+   "total_input_tokens": 4,
+   "input_tokens_by_modality": [
+    {
+     "modality": "text",
+     "tokens": 4
+    }
+   ],
+   "total_cached_tokens": 0,
+   "total_output_tokens": 1,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 22,
+   "initial_input_tokens": 4
+  },
+  "created": "2026-12-14T00:12:51Z",
+  "updated": "2026-12-14T00:12:51Z",
+  "service_tier": "standard",
+  "steps": [
+   {
+    "signature": "EiYKJGUyNDgzMGE3LTVjZDYtNDJmZS05OThiLWVlNTM5ZTcyYjljMw==",
+    "summary": [
+     {
+      "text": "The user wants me to say \"OK\".\nNo complex constraints or instructions.\nRespond with \"OK\".",
+      "type": "text"
+     }
+    ],
+    "type": "thought"
+   },
+   {
+    "content": [
+     {
+      "text": "OK",
+      "type": "text"
+     }
+    ],
+    "type": "model_output"
+   }
+  ],
+  "object": "interaction",
+  "model": "gemma-4-31b-it"
+ },
+ "status": 200,
+ "seconds": 1.39,
+ "response_headers": {
+  "alt-svc": "h3=\":443\"; ma=2592000,h3-29=\":443\"; ma=2592000",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Mon, 14 Dec 2026 00:12:51 GMT",
+  "server": "scaffolding on HTTPServer2",
+  "vary": "Referer",
+  "x-content-type-options": "nosniff",
+  "x-frame-options": "SAMEORIGIN",
+  "x-xss-protection": "0"
+ }
+}
