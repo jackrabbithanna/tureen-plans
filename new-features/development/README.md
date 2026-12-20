@@ -17,6 +17,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 9](step-9.md) | Step 9's packages, each in detail, and what was decided for them on 2026-12-11 |
 | [Step 10](step-10.md) | Step 10's packages, each in detail, as the user describes them from 2026-12-13 on |
 | [Step 11](step-11.md) | Step 11's packages, each in detail, as the user describes them from 2026-12-19 on |
+| [Step 12](step-12.md) | Step 12's packages, each in detail, as the user describes them from 2026-12-20 on |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -495,15 +496,31 @@ Begun on 2026-12-19. **It is being cut:** the user describes each package, or pi
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-268](step-11.md#wp-268-the-lower-half-as-pages) | The lower half as pages: the agent's row with Thinking beside the model, the task with Run, the switcher and its pages, the menu; the Conductor's the same. | Proposed on the step's page. **Not started.** | L |
-| [WP-269](step-11.md#wp-269-the-lower-half-folded-away-and-back) | The lower half folded away and back: a button, the height kept, half to begin, one line folded. | Proposed. **Not started.** | M |
+| [WP-268](step-11.md#wp-268-the-lower-half-as-pages) | The lower half as pages: the agent's row with Thinking beside the model, the task with Run, the switcher and its pages, the menu; the Conductor's the same. | At the screenshot's size the chosen page shows six rows; nothing on a page opens or scrolls inside it. **Done on 2026-12-19** (`9af3d50`). One kind of agent in the window: New Conductor, its desktop action and Ctrl+Shift+C gone. | L |
+| [WP-269](step-11.md#wp-269-the-lower-half-folded-away-and-back) | The lower half folded away and back: a button, the height kept, half to begin, one line folded. | Folded and opened, the height it had; Run folds it. **Done on 2026-12-19** (`2a4c39a`). | M |
 | | **Stop and look: the layout.** | | |
-| [WP-270](step-11.md#wp-270-one-kind-in-the-engine) | One kind in the engine, the Conductor gone: one preset, a file tool needs a folder, `preset` read from old data. | Proposed. **Not started.** | M to L |
-| [WP-271](step-11.md#wp-271-saved-agents-the-store-and-the-engine) | Saved agents: the store, the document and its check, the engine's calls. Schema 37. | Proposed. **Not started.** | L |
-| [WP-272](step-11.md#wp-272-saved-agents-in-the-window) | Saved agents in the window: the drop-down, save and save as, the sidebar's section, the Instructions page. | Proposed. **Not started.** | L |
+| [WP-270](step-11.md#wp-270-one-kind-in-the-engine) | One kind in the engine, the Conductor gone: one preset, a file tool needs a folder, `preset` read from old data. | A run with a folder has the file tools, one without none; old data keeps its meaning (schema 37). **Done on 2026-12-20** (`2bed988`). | M to L |
+| [WP-271](step-11.md#wp-271-saved-agents-the-store-and-the-engine) | Saved agents: the store, the document and its check, the engine's calls. Schema 38 (37 is WP-270's migration). | Put, read, renamed, listed, deleted and imported through the engine; an import narrowed for every run profile. **Done on 2026-12-20** (`7ea42e1`). | L |
+| [WP-272](step-11.md#wp-272-saved-agents-in-the-window) | Saved agents in the window: the drop-down, save and save as, the sidebar's section, the Instructions page. | Saved from a tab, opened from the sidebar with every page; the mark, Save Changes, the changed-since line. **Done on 2026-12-20** (`a34b142`). | L |
 | [WP-273](step-11.md#wp-273-saved-agents-in-files-and-on-the-command-line) | Saved agents in files and on the command line. | Proposed. **Not started.** | M |
 | [WP-274](step-11.md#wp-274-documentation) | Documentation. | Proposed. **Not started.** | M |
 | | **Stop and look: saved agents.** | | |
+| | *More packages, as the user describes or picks them.* | | |
+
+## Step 12: a model the agent names, and what a model reads of a tool's result
+
+Begun on 2026-12-20, from a run of the user's own: an agent asked to use "OpenAI's Luna" was given no list of models to choose from (871 of them, 156 KB, past the 16 KiB a model reads of one result, and not stored), named a model that is not one, was told it was "no longer available", and said so in its answer. Luna was there. [What the user saw, and what the source has](step-12.md#what-the-user-saw), are on [the step's own page](step-12.md). The user [decided seven points the same day](step-12.md#decided-on-2026-12-20): what a model reads of a result follows its context (an eighth, at most 32,768 tokens, 16 KiB where the context is not known), with two settings; the file tools follow; a tool may use a near name, and the agent goes on with its best guess and says what it used. Seven packages are proposed and none is final. The user [confirmed the lead's three readings](step-12.md#answered-on-2026-12-20) the same day: with several near names the tool lists them and the orchestrator picks, the two settings are the share and the ceiling, and they hold for a chat's tools. And a stored result is read by a tool of its own, in every run. Every question is answered. **It is built after step 11.** No branch is cut.
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-275](step-12.md#wp-275-list_models-that-always-fits) | `list_models` that always fits: by host, by a word of the name, with a limit; grouped by host; counts and the roles' models where the whole is too large. | Proposed: on 871 scripted models the bare call fits and the word finds the three names. **Not started.** | M |
+| [WP-276](step-12.md#wp-276-a-name-that-is-not-listed) | A name that is not listed: looked for before the approval; one near name used and said; several listed; the tool's own English. | Proposed. **Not started.** | M |
+| [WP-277](step-12.md#wp-277-no-result-is-a-count-alone) | No result is a count alone: the executor's rule, a tool of its own that reads a stored result in every run, a test over every built-in tool, `search_collection` and `list_agents` cut to fit. | Proposed. **Not started.** | L |
+| [WP-278](step-12.md#wp-278-the-limit-follows-the-model) | The limit on what a model reads of a result follows the model's context: one function, two settings, the log's bound apart. | Proposed: a table on the one function passes. **Not started.** | L |
+| [WP-279](step-12.md#wp-279-the-file-tools-follow) | The file tools follow: measured first, each tool's figures put to the user. | Written with the figures. **Not started.** | M |
+| [WP-280](step-12.md#wp-280-the-agents-instructions) | The agent's instructions: finding a model's name, and going on with the likeliest. | Proposed. **Not started.** | S |
+| [WP-281](step-12.md#wp-281-the-real-check-and-the-users-pages) | The real check, with the user's task, and the user's pages. | Proposed. **Not started.** | S |
+| | **Stop and look: the user's own task.** | | |
 | | *More packages, as the user describes or picks them.* | | |
 
 ## Steps 2 to 8, in outline

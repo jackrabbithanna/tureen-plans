@@ -249,7 +249,7 @@ Folded:
 ### Saved agents
 
 - **What one holds:** a name and a few words; no kind (answer 13); the orchestrator's host and model; Thinking; its instructions; the tools on; Plan, the tools of sub-agents and the recipes they may run; the roles' models; Only These Models and its pairs; the asking settings and the reply's most length. Skills, later. **It holds no folder and no task** (answer 9): the working folder and the further folders are chosen in the tab each time it is used, and a task with its agent is a recipe.
-- **Kept like a recipe:** a table of its own (`agents`, schema 37), a JSON document with a format number under a name no other agent has, case set aside; checked as it is loaded; told to every listener when it changes. The engine's calls are a recipe's: list, get, put, delete, import.
+- **Kept like a recipe:** a table of its own (`agents`, schema 38; 37 is WP-270's migration, corrected on 2026-12-20), a JSON document with a format number under a name no other agent has, case set aside; checked as it is loaded; told to every listener when it changes. The engine's calls are a recipe's: list, get, put, delete, import.
 - **Choosing one copies its settings into the tab** (answer 12), and the session records the agent's id and name and when the agent was last changed. A change made in the tab marks the agent's name, and the menu then offers Save Changes to "Code Reviewer" and Save as Agent…. **Where the agent has changed since the session took it,** a line over the pages says so, with **Use Its New Settings**; where it was deleted, the line says that. A later change to an agent never reaches a session by itself.
 - **One built-in, "Agent", is the first choice** of the agent's drop-down (answer 13): not stored, not deleted, its defaults from Preferences as now (answer 11).
 - **The sidebar gets a section, Agents,** above Recipes and like it: a saved agent opened starts a new tab with it chosen; its menu has Rename, Duplicate, Export… and Delete. The tab bar's new-tab menu and the empty page offer the saved agents beside New Agent.
@@ -372,7 +372,7 @@ Proposed, one at a time, in this order. Sizes are S, M and L, and are guesses. *
 | [WP-269](#wp-269-the-lower-half-folded-away-and-back) | The lower half folded away and back: the button, the height kept, half to begin, one line folded | M |
 | | **[Stop and look: the layout](#stop-and-look-the-layout):** the user, in a real window | |
 | [WP-270](#wp-270-one-kind-in-the-engine) | One kind in the engine: one preset, a file tool needs a folder, `preset` read from old data and no longer written (answer 15) | M to L |
-| [WP-271](#wp-271-saved-agents-the-store-and-the-engine) | Saved agents: the store, the document and its check, the engine's calls. Schema 37. No window. | L |
+| [WP-271](#wp-271-saved-agents-the-store-and-the-engine) | Saved agents: the store, the document and its check, the engine's calls. Schema 38 (37 is WP-270's migration). No window. | L |
 | [WP-272](#wp-272-saved-agents-in-the-window) | Saved agents in the window: the drop-down, save and save as, the mark, the sidebar's section, the Instructions page | L |
 | [WP-273](#wp-273-saved-agents-in-files-and-on-the-command-line) | Saved agents in files and on the command line: export, import, `tureen run --agent`, `tureen agents` | M |
 | [WP-274](#wp-274-documentation) | Documentation | M |
@@ -384,7 +384,22 @@ Proposed, one at a time, in this order. Sizes are S, M and L, and are guesses. *
 
 ### WP-268. The lower half as pages
 
-**Not final.**
+**Made final on 2026-12-19, as its build began,** with these details settled by the lead from reading the source:
+
+- **A recipe's run keeps WP-237's layout:** its form and, for a recipe for the New Agent, the folder picker scroll together above the line and Run. A recipe leaves only the folders to the person, so it has no switcher. (Corrected on 2026-12-19 from "its pages are those a recipe leaves to the person": one page needs no switcher.)
+- **The Tools page's search field is shown always,** at the page's top.
+- **The file tools** are the tools only the New Agent's preset lists (`tools/list` with `preset: agent`), as the tab tells them apart today; `tools/list` gives no source, and none is added.
+- **`ToolSwitches` keeps its grouped form** (a server's tools in an `Adw.ExpanderRow`) for the chat's tools editor and the MCP pages, which share it; the agent tab gets a flat form.
+- **An old Conductor session or draft** (stored preset `conductor`, its tools the preset's default) shows and runs the Conductor's default, no file tool on, with no folder. Where the default shown is not that of the preset a run is sent, the run and the session are sent the tools by name.
+- **New Agent gets no shortcut** in Ctrl+Shift+C's place: not decided. **Decided by the user at the first stop and look, 2026-12-20: Ctrl+Shift+A** (`5aeead3`), listed in the shortcuts window. In a text field GTK's own Ctrl+Shift+A (select none) is the one it replaces, if the window's key comes first.
+
+**Built on 2026-12-19 (`9af3d50`).** What the build found:
+
+- **The six rows fit by about 3 px** at 1374×1047 with the handle at half, and only with the editor's rows close together (the picker's labels beside their choices, the chat's thinking level and the task's own model line hidden). Anything more in the lower half, above the pages, costs a row; WP-269's fold is the way to more.
+- **The prices and context** stay in the model picker's own line, which wraps in the agent's row, not a line of their own.
+- **With a file tool on and no folder granted,** the line under the task says to grant one with Choose Folder… on the Folders page or to switch off Files and Commands; a recipe for the New Agent keeps its old line, as it has no switch to turn off.
+- **Save Run as Recipe… follows the run's own preset** (the request it was sent), not the folder chosen since.
+- **Further folders may be chosen with no working folder.** A run without one is sent none, though the session keeps them. Left for the stop and look.
 
 - **What it builds:** [the lower half](#the-lower-half) as proposed, for every agent's tab and a recipe's run. The agent's row has no drop-down of agents yet (WP-272): it shows "Agent". **One kind in the window** (answers 13 and 14): one New Agent, the Folders page in every tab, the preset sent from whether a folder is chosen, Run off where a file tool is on and no folder is chosen, one switch for every file tool; "New Conductor", its desktop action and Ctrl+Shift+C go.
 - **What it is not:** no new setting, no change to what a run does, to the engine or to what is stored. The Instructions page is WP-272's.
@@ -394,7 +409,15 @@ Proposed, one at a time, in this order. Sizes are S, M and L, and are guesses. *
 
 ### WP-269. The lower half folded away and back
 
-**Not final.**
+**Made final on 2026-12-19, as its build began:** no key (A6 is not built); the icon the sidebar's turned on its side.
+
+**Built on 2026-12-19 (`2a4c39a`).** What the build found:
+
+- **Opening restores the lower half's height,** not the handle's position: the same unless the window was resized while folded.
+- **A folded handle dragged up** opens the lower half where it is let go, once past the opened half's least height by 12 px; a smaller drag leaves it folded, so a drag held at the fold does not flicker.
+- **Folded, the line on why Run is off is hidden** with the rest; Run greyed in the line, its words say "No folder chosen". For the stop and look.
+- **The approval card with a 40-line diff** is 324 px high at 1374×1047, and the timeline is 477 px at half: it fits there too, so the test proves it is whole folded, not that folding was needed.
+- **The screen reader:** GTK gives Python no read of the pressed state's value; the test reads the role (a toggle button), that the state is set, and the button's state following the fold.
 
 - **What it builds:** [the fold](#the-lower-half-folded-away-and-back): the button, its key, the one line, the height kept for each tab, half to begin; Run folds it once the run is sent (answers 7 and 8).
 - **Done when,** proposed: folded and opened again, the lower half has the height it was dragged to; a new tab is at half; folded, the run has all but one line of the tab, and an approval card with a diff of forty lines is read without a drag; the button's state is said to a screen reader.
@@ -403,9 +426,32 @@ Proposed, one at a time, in this order. Sizes are S, M and L, and are guesses. *
 
 The user opens the tab in a real window, native, with a folder and without, with a recipe and with outside servers' tools, and says what is to change before saved agents are built on it. A list for the user is written when WP-269 is done.
 
+**Reached on 2026-12-19,** after WP-269 (`2a4c39a`). The list for the user is in the lead's message of that day; the points the build left open are under WP-268's and WP-269's "What the build found".
+
 ### WP-270. One kind in the engine
 
-**Not final.** Decided by [answer 15](#answered-on-2026-12-19); a new tab's default is answer 16's.
+**Made final on 2026-12-20, as its build began.** The user chose, at the first stop and look, how old data keeps its meaning: **a migration, schema 37,** gives `preset: conductor` to every stored agent session and draft that names neither a preset nor tools (a Conductor's session where nobody changed a setting stored no request, and the engine read that as the Conductor's). After it, nothing named means the one default, and nothing new writes `preset`. The lead's rules from reading the source:
+
+- **A file tool needs a working folder.** A run works in folders where its record has a working folder; nothing else decides it. The one default is the New Agent's today, the file tools left out where the run has no folder. A request that itself names a file tool with no folder is refused in words.
+- **`preset` is read, never written:** a stored `conductor` (old, or marked by the migration) keeps the Conductor's default where nothing names the tools; a run's record is read by its recorded tools; a recipe's `preset: agent` still means it works in a folder, and a recipe that names a file tool works in one too; a recipe with neither `preset` nor `tools` is Tureen's tools alone.
+- **`fill` reads a session's settings whatever its preset.**
+- **`sessions/list` and `sessions/search` lose their `preset` filter,** which read the runs' recorded preset and has no caller.
+- **The words** that name the Conductor or the New Agent as a kind are reworded to the one rule; "New Agent" stays as the tab's title, the button and the action.
+- **Saved agents' schema becomes 38** (WP-271).
+
+**Built on 2026-12-20 (`2bed988`).** What the build found:
+
+- **An old Conductor session, once a setting is changed in it, keeps the Conductor's default as tool names** and loses its mark: its meaning is kept, and from then on its tools are named. A draft written before its tools are read keeps `preset: conductor` until they are.
+- **A write of the session's request waits while its tools are being read, or could not be:** written earlier, it would drop the stored tools or the mark. A change made in a tab whose read keeps failing is lost when the tab closes.
+- **A run with no working folder is sent `allowedFolders: []`,** so the folders a session still keeps (written a moment late, or further ones with no working folder) never reach it.
+- **The migration also marks a malformed tools list** (an empty name, a number), as the engine read one as naming nothing.
+- **A recipe's run never takes the loop's own tools from the session** (the plan, the tools of sub-agents): a session that has them on no longer makes a recipe that names no tools fail.
+- **Save Run as Recipe… refuses any run that worked in a folder,** whether or not Files and Commands was on.
+- **The file tools by name** (`presets.FILE_TOOLS`) are read where there is no registry: a recipe's document, the window, the command line (which keeps its own copy, so that a command loads nothing of the agent); tests hold the three equal to the registry's.
+- **The man page and the shell completions** had the old words for `--folder`, `--allow-folder` and `--tools`, and were reworded with the strings.
+- **For WP-274:** `test_step9_documentation` fails until the pages quote the new words and say schema 37; the pages that name the New Agent or the Conductor as a kind are data-and-upgrades, mcp-client, mcp-server, os-agent, agents, recipes, command-line, tool-calling and README. No page names the removed `preset` filter; `docs/new-features/engine-protocol.md` does.
+
+Was: **Not final.** Decided by [answer 15](#answered-on-2026-12-19); a new tab's default is answer 16's.
 
 - **What it builds:** one preset; whether a run works in folders read from its folder, in the dozen places that read the preset today; one default for the tools, the file tools sent only where there is a folder; recipes, saved runs and sessions written without `preset`; the session's settings read for a run whatever its preset.
 - **What it must keep:** `preset` read wherever old data holds it, with the meaning it had: a stored run, a session's settings, a recipe's document and file. A recipe with neither `preset` nor `tools` is Tureen's tools alone, as now.
@@ -413,21 +459,60 @@ The user opens the tab in a real window, native, with a folder and without, with
 
 ### WP-271. Saved agents: the store and the engine
 
-**Not final.**
+**Made final on 2026-12-20, as its build began,** with these details settled by the lead from reading the source:
 
-- **What it builds:** the table `agents` (schema 37); the document, format 1, and its check, as a recipe's is checked; the engine's calls (`agents/list`, `agents/get`, `agents/put`, `agents/delete`, `agents/import`) and their notice; a session's settings that name the agent they came from and when it was last changed.
-- **Done when,** proposed: an agent is put, read, renamed, listed and deleted through the engine; a name taken in another case is refused; a document with an unknown field, a tool that does not exist or a setting that loosens is refused with its field named; the database moves from 36 to 37 and back up from a copy of a store at 36.
+- **The document, format 1:** `format`, `name`, `description`; `target` (`{hostId, model}`, the orchestrator's; absent, the role's); `thinking`; `system` (the instructions); `tools` (the plan and the tools of sub-agents among them; absent, the one default); `agentRecipes`; `roles`; `allowedModels`; `settings` (the session's own overrides). No folder, task, kind or preset: any other field is unknown.
+- **`agentRecipes` names the recipes by name,** not by id as a session's request does: a recipe's name is unique, case set aside, and means the same on another computer, as a role's does. WP-272 turns the names into ids when an agent is chosen.
+- **`agents/put` is the window's alone** (the class `WINDOW`), and checks the document as a session's settings are checked: the person's own agent is not narrowed. `agents/import` may be called by a command, and checks it as a recipe's: settings only tighten, allowed models only narrow, roles and the target only bind models the profile allows. List and get are `READ`, delete and import `WRITE`, as a recipe's.
+- **No `agents/check`:** the five calls of the plan; an import with `dryRun` checks.
+- **The session's link** is a new settings part, `agent`: `{id, name, updatedAt}`. Nothing writes it until WP-272.
+
+**Built on 2026-12-20 (`7ea42e1`).** What the build found:
+
+- **An import is narrowed for every profile an agent's run may have,** the window's (`agent`) and a command's (`cli`), not only the caller's. A saved agent's settings become a session's own, which Rule 2 does not check again at a run, so a file imported from a terminal could otherwise have held an approval looser than the window's. A recipe is not affected: its settings are a layer checked at every run.
+- **The built-in's name is reserved:** "Agent", case set aside, in English or in the running language.
+- **`system` and `description` may not be null** in an agent's document.
+- **`thinking` is true or false,** as the tab's switch is; a request's may also be a level, which an agent cannot hold.
+- **The recipe store's code is shared** (`store_common.NamedDocuments`), and the agent's check is the recipe's, with hooks. Every recipe test passes unchanged.
+- **The directory sent an unknown notice to the jobs signal;** saved agents' notice has its own, `agents`.
+- **CI went red on the user pages after WP-270,** which quote the app's words and the schema version. The lead fixed the quotes and the version in `e67e436`, so that CI shows what breaks until WP-274 writes the pages again.
+
+- **What it builds:** the table `agents` (schema 38); the document, format 1, and its check, as a recipe's is checked; the engine's calls (`agents/list`, `agents/get`, `agents/put`, `agents/delete`, `agents/import`) and their notice; a session's settings that name the agent they came from and when it was last changed.
+- **Done when,** proposed: an agent is put, read, renamed, listed and deleted through the engine; a name taken in another case is refused; a document with an unknown field, a tool that does not exist or a setting that loosens is refused with its field named; the database moves from 37 to 38 and back up from a copy of a store at 37 (corrected on 2026-12-20 from 36 to 37: 37 is WP-270's migration).
 
 ### WP-272. Saved agents in the window
 
-**Not final.**
+**Made final on 2026-12-20, as its brief was written,** with these details settled by the lead from reading the source:
+
+- **The Instructions page** comes after Asking. Its text field fills the page. Left empty, Tureen's default instructions for an agent (the setting `agent.system_prompt`) are used, and **Start from the Default** copies them in to edit. (Corrected on 2026-12-20 from "the instructions in Preferences": that setting is not shown in Preferences.) What is typed is kept in the session's `request.system`, which the tab reads today but never writes, so a write of the tools dropped a stored `system`.
+- **The drop-down** takes the place of the "Agent" label, with "Agent", the built-in, first. Choosing asks nothing. It copies the model, Thinking, the instructions, the tools, the recipes, the roles, Only These Models and the asking settings. The recipes' names become the ids of the saved prompt recipes of those names, and a name none has is left out and said. Choosing "Agent" puts the defaults back. The folders and the task are never touched.
+- **The mark** compares the tab with the agent as it is now. "Agent" has no mark and no Save Changes.
+- **The tab's menu** has Save as Agent… and Save Changes to "{name}". Rename, Duplicate ("{name} (Copy)") and Delete are the sidebar's.
+- **The tab bar's "+"** in the Agents section is a split button while there are saved agents, its menu the saved agents. The empty page lists them under New Agent. One window action, taking the agent's id, opens a tab with it chosen.
+
+**Built on 2026-12-20 (`a34b142`).** What the build found:
+
+- **The drop-down is off while choosing cannot be safe:** while a run is sent, the tab loads, or the session's settings or the tools are being read or could not be. A choice then would have written a request without the session's folders, or been overwritten by the read.
+- **The recipes an agent names are compared and saved as chosen,** whether or not they can run in this tab now (one that works in a folder, in a tab with none). **Known limit, for the stop and look:** the session's own `request.agentRecipes` keeps only those that can run now, as before, so a session reopened after such a run shows the mark.
+- **A rename is nothing new to take:** where only the name or the words changed, a tab that took the agent quietly takes its new name, with no line.
+- **The model an agent sets is not kept by a session until a run,** as any model chosen in a session's tab is not. Reopened without a run, the newest run's model is chosen, and the mark shows. Known limit, for the stop and look.
+- **The session's own overrides are kept whole,** where the guards kept only those they show: an agent's other settings would have been dropped on a session's first read.
+- **A saved agent's target is kept only where a run would send one,** not where the picker shows the orchestrator role's binding.
+- **A recipe tab's menu** was never in Run's row: WP-269 appended it while it was still in the agent's row, which GTK refuses. Fixed here.
+- **A name 64 characters long** costs the Tools page none of its six rows: the drop-down is held to 24 characters and the picker narrows.
+- **Underscores in an agent's name** are doubled in the split button's menu, which reads mnemonics.
 
 - **What it builds:** the agent's drop-down in the tab's first row, with "Agent" first; Save as Agent… and Save Changes in the menu; the mark where the tab differs from its agent, and the line where the agent has changed since, with Use Its New Settings; the Agents section in the sidebar, with Rename, Duplicate and Delete; the new-tab menu and the empty page offering saved agents; the Instructions page (answer 10).
 - **Done when,** proposed: an agent saved from a tab opens in a new tab with every page as it was saved; a change in the tab marks the agent and Save Changes clears the mark; a session made from an agent that was changed later keeps what it had, says so, and takes the new settings when asked.
 
 ### WP-273. Saved agents in files and on the command line
 
-**Not final.**
+**Made final on 2026-12-20, as its brief was written,** with these details settled by the lead from reading the source:
+
+- **The Agents sidebar's one import button** (Import Recipe…) becomes a menu button, "Import…", with Import Recipe… and Import Agent…. An agent's file is checked with `dryRun` and shown in short before Import, as a recipe's is.
+- **`tureen agents delete`** asks for the name again on a terminal, as `tureen collections delete` does; `--yes-delete` asks nothing.
+- **`tureen run --agent NAME`** lays the command's options over the agent: `--host`, `--model` and `--role` over its model, `--system` over its instructions. `--tools` narrows the agent's tools, and a name the agent does not have is refused. Its roles, allowed models and settings become the new session's own, as in the window, and the command's limits stay the request's, which only tighten. A command may already give a new session its settings, so `--agent` opens no new way around the asking.
+- **Without `--folder`,** the agent's file tools are left out of the run and a line on standard error says so; its recipes that are not saved here are left out and said too.
 
 - **What it builds:** Export… and Import… for an agent's file, in the window and as commands; `tureen run --agent NAME` with the other options laid over it; `tureen agents list`, `show`, `export`, `import` and `delete`; completion for the names.
 - **Done when,** proposed: an agent exported and imported elsewhere has every field; a file that names a folder, or would loosen the asking or grant a folder is refused, naming the field; `tureen run --agent` runs with the agent's tools and model, and `--tools` laid over them narrows them.
