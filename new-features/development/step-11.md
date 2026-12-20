@@ -1,6 +1,6 @@
 # Step 11: the agent's tab drawn again, and saved agents
 
-Written on 2026-12-19. This page cuts step 11 of the [development plan](README.md) into packages, from WP-268 on. **It is being written: seven packages are proposed, and none is final.** The user named the first matter on 2026-12-19: a new design for how the Agents tab shows what a run needs, for the Conductor and the New Agent alike. The lead listed six layouts the same day, and **the user chose the same day:** [pages in the lower half](#l4-pages-in-the-lower-half), with a button that folds the lower half away and back, and [saved, named agents](#l6-agents-that-are-saved-and-named), now ([what was decided](#decided-on-2026-12-19)). **The user answered five of the lead's seven questions the same day** ([the second table](#answered-on-2026-12-19)): among them, a saved agent holds no folders. **Two more were answered the same day:** a session copies its agent and says when the agent has changed since, and the Conductor and the New Agent become one kind. **The last was answered the same day:** the Conductor goes altogether, from the window and from the engine ([answers 15 and 16](#answered-on-2026-12-19)). **Every question is answered.** What follows is [proposed](#the-design-as-proposed), and each package is made final when it starts. More packages follow as the user describes them or picks them from the [package proposals](package-proposals.md).
+Written on 2026-12-19. This page cuts step 11 of the [development plan](README.md) into packages, from WP-268 on. **Its seven packages were built by 2026-12-20, each made final as it started (corrected on 2026-12-20; the page first said none was final).** The user named the first matter on 2026-12-19: a new design for how the Agents tab shows what a run needs, for the Conductor and the New Agent alike. The lead listed six layouts the same day, and **the user chose the same day:** [pages in the lower half](#l4-pages-in-the-lower-half), with a button that folds the lower half away and back, and [saved, named agents](#l6-agents-that-are-saved-and-named), now ([what was decided](#decided-on-2026-12-19)). **The user answered five of the lead's seven questions the same day** ([the second table](#answered-on-2026-12-19)): among them, a saved agent holds no folders. **Two more were answered the same day:** a session copies its agent and says when the agent has changed since, and the Conductor and the New Agent become one kind. **The last was answered the same day:** the Conductor goes altogether, from the window and from the engine ([answers 15 and 16](#answered-on-2026-12-19)). **Every question is answered.** What follows is [proposed](#the-design-as-proposed), and each package is made final when it starts. More packages follow as the user describes them or picks them from the [package proposals](package-proposals.md).
 
 The title is a working one, to be changed when the step's packages are all named.
 
@@ -517,9 +517,28 @@ Was: **Not final.** Decided by [answer 15](#answered-on-2026-12-19); a new tab's
 - **What it builds:** Export… and Import… for an agent's file, in the window and as commands; `tureen run --agent NAME` with the other options laid over it; `tureen agents list`, `show`, `export`, `import` and `delete`; completion for the names.
 - **Done when,** proposed: an agent exported and imported elsewhere has every field; a file that names a folder, or would loosen the asking or grant a folder is refused, naming the field; `tureen run --agent` runs with the agent's tools and model, and `--tools` laid over them narrows them.
 
+**Built on 2026-12-20 (`ef3cbaf`).** What the build found:
+
+- **An agent that names a model is refused on another installation** unless a host there has the same id (`target: names a host that does not exist.`, and the same for its roles and allowed models): host ids are made at random for each installation. This is WP-271's check, shared with recipes, which have had the same limit since step 9. Imported into a second data folder whose host has the same id, every field arrives. For the stop and look.
+- **A run with `--agent` gives the new session a `request` part** as well, holding the tools, instructions, Thinking and recipes the run was sent, and no folder, so that the session opened in the window shows what it ran with, as a tab's session does. A run without `--agent` still gives none.
+- **An agent's stored asking settings are checked against the profiles once,** when it is saved or imported. A profile tightened afterwards in Preferences is loosened again by choosing that agent, in the window or with `--agent`. It opens no new way around the asking, since any unmarked sender may give a new session looser settings of its own; for the stop and look.
+- **What is left out is said on standard error:** the file tools without `--folder`, the recipes that no saved prompt recipe here has the name of (only while the sub-agent tools are on, as only then are recipes sent), and the tools this daemon does not list.
+- **The recipe's file helpers in `export.py`** now share private helpers with the agent's; their words and behaviour are unchanged.
+
 ### WP-274. Documentation
 
 The user's pages for the tab and for saved agents, and the command's page; screenshots of the new tab for the store entry, if the proposals' A2 has not been taken by then.
+
+**Made final on 2026-12-20:** the screenshots are left out. The proposals' A2 says they are the user's own, taken on a real desktop; they wait for it.
+
+**Built on 2026-12-20 (`47b8606`).** What the build found:
+
+- **A new tab cannot run until a working folder is chosen or Files and Commands is switched off:** every file tool is on in a new tab, as the one default has them, and a file tool needs a working folder. The pages say so, with the line under the task.
+- **Save Task as Recipe… in a new tab saves a recipe that works in a folder,** as the file tools are on, unless Files and Commands is switched off first.
+- **Choosing Agent keeps the model chosen:** the built-in names no model, so the picker stays; every other setting goes back to a new tab's.
+- **The fold has no key:** WP-269 left it to the proposals' shortcuts window (A6); the pages describe the button and the handle.
+- **The repository's README** still named the Conductor and the New Agent as kinds; the lead reworded it with the pages.
+- **A new test, `tests/test_step11_documentation.py`,** in the core job, holds the pages' quoted words, the New Agent's key, the `tureen agents` and `--agent` commands, the file limits and the desktop actions to the source.
 
 ### Stop and look: saved agents
 
