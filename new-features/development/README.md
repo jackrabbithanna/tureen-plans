@@ -16,6 +16,8 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 8](step-8.md) | Step 8's packages, each in detail, and what was decided for them on 2026-12-06 |
 | [Step 9](step-9.md) | Step 9's packages, each in detail, and what was decided for them on 2026-12-11 |
 | [Step 10](step-10.md) | Step 10's packages, each in detail, as the user describes them from 2026-12-13 on |
+| [Step 11](step-11.md) | Step 11's packages, each in detail, as the user describes them from 2026-12-19 on |
+| [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
 | [Lead prompt](lead-prompt.md) | The prompt for the session that runs a package with subagents |
@@ -486,6 +488,23 @@ Begun on 2026-12-13, the day step 9 was closed without the release's version: mo
 | | *More packages, if the user describes them.* | | |
 
 WP-240 needs nothing of this step. WP-241 needs WP-240. WP-242 needs two key files from the user; WP-243 needs it; the two host types need WP-240 to WP-243; the rest need the host types ([what depends on what](step-10.md#the-packages)). No package uses a real model without the user's word but where its "done" names a request to Anthropic or Google, with the cheapest model, within about $5 for each company over the step. None reads Tureen's real data but the first two, which may read one stored run with the database opened read-only. The third part needs nothing of the second but its order, since it changes the same loop: WP-256 first, WP-257 on it, the rest on WP-257, and the four other things after WP-259.
+
+## Step 11: the agent's tab drawn again, and saved agents
+
+Begun on 2026-12-19. **It is being cut:** the user describes each package, or picks it from the [package proposals](package-proposals.md), and it is added to [the step's own page](step-11.md). On 2026-12-19 the user chose [pages in the lower half, folded away and back, and saved, named agents](step-11.md#decided-on-2026-12-19). Seven packages are proposed and none is final. The user answered seven questions the same day: a saved agent holds no folders, a session copies its agent and says when it changed, and the Conductor and the New Agent are one kind. The same day the user answered the last: [the Conductor goes from the window and the engine](step-11.md#answered-on-2026-12-19). Every question is answered; each package is made final when it starts. No branch is cut.
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-268](step-11.md#wp-268-the-lower-half-as-pages) | The lower half as pages: the agent's row with Thinking beside the model, the task with Run, the switcher and its pages, the menu; the Conductor's the same. | Proposed on the step's page. **Not started.** | L |
+| [WP-269](step-11.md#wp-269-the-lower-half-folded-away-and-back) | The lower half folded away and back: a button, the height kept, half to begin, one line folded. | Proposed. **Not started.** | M |
+| | **Stop and look: the layout.** | | |
+| [WP-270](step-11.md#wp-270-one-kind-in-the-engine) | One kind in the engine, the Conductor gone: one preset, a file tool needs a folder, `preset` read from old data. | Proposed. **Not started.** | M to L |
+| [WP-271](step-11.md#wp-271-saved-agents-the-store-and-the-engine) | Saved agents: the store, the document and its check, the engine's calls. Schema 37. | Proposed. **Not started.** | L |
+| [WP-272](step-11.md#wp-272-saved-agents-in-the-window) | Saved agents in the window: the drop-down, save and save as, the sidebar's section, the Instructions page. | Proposed. **Not started.** | L |
+| [WP-273](step-11.md#wp-273-saved-agents-in-files-and-on-the-command-line) | Saved agents in files and on the command line. | Proposed. **Not started.** | M |
+| [WP-274](step-11.md#wp-274-documentation) | Documentation. | Proposed. **Not started.** | M |
+| | **Stop and look: saved agents.** | | |
+| | *More packages, as the user describes or picks them.* | | |
 
 ## Steps 2 to 8, in outline
 
