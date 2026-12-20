@@ -1,6 +1,6 @@
 # Step 12: a model the agent names, and what a model reads of a tool's result
 
-Written on 2026-12-20. This page cuts step 12 of the [development plan](README.md) into packages, from WP-275 on. **It is being written: fourteen packages are proposed, and none is final.** The user named the first matter on 2026-12-20, from a run of their own: an agent asked to use "OpenAI's Luna" was told the model was "no longer available", used another, and said Luna was unavailable. Luna was there. The lead read the run in the store and the source the same day ([what the user saw](#what-the-user-saw), [what the source has today](#what-the-source-has-today)), and **the user decided seven points the same day** ([the table](#decided-on-2026-12-20)): among them, that what a model reads of a tool's result follows the model's context, with settings, and that a tool may use a near name. **The user confirmed the lead's three readings of those points the same day** ([answers 8 to 10](#answered-on-2026-12-20)); and, of four options for reading a stored result in a run with no file tools, chose a tool of its own ([answer 11](#answered-on-2026-12-20)). **The user named a second matter the same day:** the plan an agent keeps, which becomes the session's, has a page of its own in the tab, may be given to a sub-agent, and may be approved before the work begins. The lead read what the source has ([the plan today](#the-plan-what-the-source-has-today)), and the user decided thirty-two points the same day ([the table](#the-plan-decided-on-2026-12-20)), each from options the lead described, which are kept ([the options considered](#the-plan-the-options-considered)). Seven more packages follow from them, [WP-282](#wp-282-the-plan-is-the-sessions) to [WP-288](#wp-288-the-real-check-and-the-plans-page). **Every question is answered.** **Nothing is built until step 11 is finished.** More packages follow as the user describes them or picks them from the [package proposals](package-proposals.md).
+Written on 2026-12-20. This page cuts step 12 of the [development plan](README.md) into packages, from WP-275 on. **It is being written: sixteen packages are proposed, and none is final.** The user named the first matter on 2026-12-20, from a run of their own: an agent asked to use "OpenAI's Luna" was told the model was "no longer available", used another, and said Luna was unavailable. Luna was there. The lead read the run in the store and the source the same day ([what the user saw](#what-the-user-saw), [what the source has today](#what-the-source-has-today)), and **the user decided seven points the same day** ([the table](#decided-on-2026-12-20)): among them, that what a model reads of a tool's result follows the model's context, with settings, and that a tool may use a near name. **The user confirmed the lead's three readings of those points the same day** ([answers 8 to 10](#answered-on-2026-12-20)); and, of four options for reading a stored result in a run with no file tools, chose a tool of its own ([answer 11](#answered-on-2026-12-20)). **The user named a second matter the same day:** the plan an agent keeps, which becomes the session's, has a page of its own in the tab, may be given to a sub-agent, and may be approved before the work begins. The lead read what the source has ([the plan today](#the-plan-what-the-source-has-today)), and the user decided thirty-nine points the same day ([the table](#the-plan-decided-on-2026-12-20)), each from options the lead described, which are kept ([the options considered](#the-plan-the-options-considered)). Nine more packages follow from them, [WP-282](#wp-282-the-plan-is-the-sessions) to [WP-290](#wp-290-questions-with-options); four of the points, and the last two packages, came of [a comparison with other agents](#compared-with-other-agents) the user asked for. **Every question is answered.** **Nothing is built until step 11 is finished.** More packages follow as the user describes them or picks them from the [package proposals](package-proposals.md).
 
 The title is a working one, to be changed when the step's packages are all named.
 
@@ -13,10 +13,10 @@ The title is a working one, to be changed when the step's packages are all named
 | [The design, as proposed](#the-design-as-proposed) | The list, the name, the bound, the file tools, the instructions |
 | [Questions for the user](#questions-for-the-user) | Three readings of the lead's and one choice of four options, all answered, kept as they were put |
 | [The plan: what the source has today](#the-plan-what-the-source-has-today) | `update_plan` as step 10 built it, where it is shown, and what it lacks |
-| [The plan: decided on 2026-12-20](#the-plan-decided-on-2026-12-20) | The user's thirty-two points |
+| [The plan: decided on 2026-12-20](#the-plan-decided-on-2026-12-20) | The user's thirty-nine points |
 | [The plan: the options considered](#the-plan-the-options-considered) | Each choice as it was put, what speaks for and against each option, and which was taken |
 | [The plan: the design, as proposed](#the-plan-the-design-as-proposed) | The session's plan, the page, a sub-agent's plan, a plan approved first, a run's end |
-| [The packages](#the-packages) | WP-275 to WP-288, proposed |
+| [The packages](#the-packages) | WP-275 to WP-290, proposed |
 
 ---
 
@@ -24,7 +24,7 @@ The title is a working one, to be changed when the step's packages are all named
 
 - **Its first part is the user's own,** from a fault they met: a model an agent names is found, or the agent is told truly why not ([WP-275](#wp-275-list_models-that-always-fits) to [WP-277](#wp-277-no-result-is-a-count-alone), [WP-280](#wp-280-the-agents-instructions)).
 - **Its second part came of the first:** what a model reads of one tool's result is worked out from the model's context, not one fixed figure ([WP-278](#wp-278-the-limit-follows-the-model), [WP-279](#wp-279-the-file-tools-follow)).
-- **Its third part is the user's own too,** asked for on 2026-12-20: the plan an agent keeps ([WP-282](#wp-282-the-plan-is-the-sessions) to [WP-288](#wp-288-the-real-check-and-the-plans-page)). It takes in row B1 of the package proposals, a plan the person approves before work begins, which step 10 left open (its row 30).
+- **Its third part is the user's own too,** asked for on 2026-12-20: the plan an agent keeps ([WP-282](#wp-282-the-plan-is-the-sessions) to [WP-290](#wp-290-questions-with-options)). It takes in row B1 of the package proposals, a plan the person approves before work begins, which step 10 left open (its row 30).
 - **None of the first two parts is a row of the package proposals.** The nearest rows there are B13 (a context size the person gives, for a host that reports none), which decides how often WP-278 falls back to its fixed figure, and E5 (names grouped by provider in the picker).
 - **It is built after step 11,** by the user's word. No branch is cut. Step 11 stands at WP-272 (`a34b142`), with WP-273 and WP-274 to come.
 - **More packages follow,** as the user describes them.
@@ -279,9 +279,16 @@ The user's points, in the session. The user asked for "another set of packages" 
 | 41 | **A session's approval is a mark on the session that the engine alone writes:** set on Approve, cleared by Plan Again through `sessions/update`. No setting, file or imported agent sets it. | "WP-285 use recommendations." |
 | 42 | **The words of the page's line, its button and the card's heading.** | The same. |
 | 43 | **A run an outside client started is asked as for any approval:** in Tureen's window, or by a form of the client's where it takes one; unanswered in time, it ends with the plan and says it was not approved. | The same. |
+| 46 | **The plan that is approved has a text:** the model's answer that ends planning, with its approach, key decisions, how it is tested and its assumptions. It is kept with the approval, shown on the Plan page over the steps, and given to later runs with them. `update_plan` does not change. | After [the comparison](#compared-with-other-agents): "Let's add 1,2,3, and 4. Ask me questions with option if necessary". Of three options: "The model's answer (Recommended)" |
+| 47 | **A role, planner:** while a run plans first, the orchestrator's requests go to the planner's model, and after the approval the orchestrator's model goes on with the same history. Unbound, nothing changes. **The window and the user's page warn** that the prompt cache and the reasoning carried are lost at the change. | "I like option 1, but we could have documentation or help text warning about the prompt cache / carried reasoning" |
+| 48 | **The agent may ask the person a question with options to pick from, in any agent's run:** a tool of the loop's own, the run stopping on a card. | "In any agent run (Recommended)" |
+| 49 | **While planning, any command runs in the sandbox with the run's folders held read-only;** where no sandbox can be started, it is asked about each time. This adds to point 31: a command of the unasked list runs as before. | "Read-only sandbox (Recommended)" |
+| 50 | **The words of the planning instructions,** as [the design](#a-plan-approved-first) gives them; and **no command is kept running past its call while planning.** | Of what the new parts had left to be made final, each with the lead's proposal: "Use your proposals for the remaining items" |
+| 51 | **The words of the planner's warning,** on the role's row and on the card, and **a note in the timeline where the model changes,** as [the design](#a-model-for-planning) gives them. | The same. |
+| 52 | **The tool that asks is `ask_user`, "Ask a Question",** with the words of [the design](#questions-with-options); **the orchestrator alone has it,** not a sub-agent; **it is on in a new session.** | The same. |
 
 - **The numbers go on from [answer 11](#answered-on-2026-12-20),** so that a point of this page has one number.
-- **Points 12 to 25 came first,** from the lead's ten questions; **points 26 to 31 after the page was written,** from six things the design had proposed and left to be made final, which the user asked to decide at once; **and points 32 to 34 came of points 28 and 30,** from the lead's proposals for them. **Points 35 to 43 are what the packages had still left to be made final,** which the user asked to have described and then decided.
+- **Points 12 to 25 came first,** from the lead's ten questions; **points 26 to 31 after the page was written,** from six things the design had proposed and left to be made final, which the user asked to decide at once; **and points 32 to 34 came of points 28 and 30,** from the lead's proposals for them. **Points 35 to 43 are what the packages had still left to be made final,** which the user asked to have described and then decided. **Points 44 and 45 are in [the first part's table](#answered-on-2026-12-20). Points 46 to 49 came of the comparison with other agents, and points 50 to 52 are what those four had left to be made final.**
 - **Kept as it is,** proposed by the lead and not objected to: one tool that writes the whole list, three statuses, no ids for steps and no steps under steps. A recipe's run has no plan, alone or as a sub-agent.
 
 ## The plan: the options considered
@@ -424,6 +431,8 @@ Put by the lead after the page was first written, at the user's word: "Please el
 | b | **The unasked list alone runs** (`commands.unasked`): one plain command whose program only reads, its options checked, which already runs without asking. Chosen | A list already kept and checked; nothing on it writes, runs another program or reaches the network | One clause more in the rule |
 | c | A contained command runs, with the folders held read-only | The agent could run the tests and plan from what they say | Only where commands are contained; many builds fail in a folder they cannot write |
 
+Option c was added to b the same day, by [point 49](#the-plan-decided-on-2026-12-20), after [the comparison](#compared-with-other-agents).
+
 **7. How a session remembers its approval.** It came of point 30, where the user chose otherwise than the lead had recommended.
 
 | # | Option | For | Against |
@@ -480,6 +489,57 @@ Put by the lead at the user's word, "Describe the remaining items to be made fin
 | a | **The same for the plan:** the window, or a form of the client's with approve, decline and a field of text to send it back. Unanswered in time, the run ends with the plan as its answer and says it was not approved. Chosen | Plan first holds for such a run and can be answered | The form is one more to build and to check against the specification |
 | b | The run always ends with the plan | Plain | The client can never have it approved, so Plan first would make such runs useless |
 
+### Compared with other agents
+
+At the user's word: "based on your knowledge of Claude Code, and other coding agents, compare our design for planning vs. theirs. We did clone some projects in ~/repos/ for reference." Read by the lead on 2026-12-20: Claude Code's plan tools as they are described in the lead's own session, and the clones of Codex, goose, the OpenHands SDK, aider and Tau (of late November 2026; aider's of May).
+
+| | A list kept while working | A plan approved before work | What holds "nothing changed yet" |
+| --- | --- | --- | --- |
+| Tureen, this step | `update_plan`: the whole list, three statuses; the session's; a page | The same list, on a card, and from point 46 the model's answer as its text | The policy refuses |
+| Claude Code | A list of things to do, the same three statuses | A plan in prose, in a file; a tool, `ExitPlanMode`, asks for the approval | The permission mode: reading only |
+| Codex | `update_plan`, the shape Tureen's was made after | A `<proposed_plan>` block of Markdown in the answer; `update_plan` is an error in Plan mode | The mode's instructions; no refusal of its own was found |
+| OpenHands SDK | `task_tracker`: title, notes, status; kept as `TASKS.md` | A planning agent fills `PLAN.md`, which has fixed sections; a second agent does the work | The planning agent's tools: `glob`, `grep`, and an editor that writes `PLAN.md` alone |
+| goose | `todo_write`, free text: "Items never need to be checked off" | Had `/plan`, with a planner model of its own; since removed | Nothing |
+| aider | None | Architect mode: one model proposes, an editor model writes the changes | The mode |
+| Tau | None; a goal, an objective and a status, where asked for | None | Nothing |
+
+- **Where this design is ahead:** the refusal is the policy's and holds for sub-agents; the plan is the session's and outlasts a run and a summary; an orchestrator gives a sub-agent a plan and reads it back, which none of these does.
+- **Where it is as the others are:** planning ends by the model's answer, as Codex's does; an approval holds for the session, as leaving the mode does in Claude Code and Codex.
+- **What the others have and this design had not,** six things: the approved plan is prose (1); a model of its own for planning (2); questions with options (3); tests run while planning (4); an approval that also says how much is asked afterwards (5); a plan in a file (6). **The user took 1 to 4.** 5 is not taken: the asking settings hold as they are. 6 was decided against in [point 24](#the-plan-decided-on-2026-12-20).
+- **goose's caution is kept in mind:** its notes say a list need not be checked off, since a model wastes turns verifying what is done. It speaks for [not telling a model](#a-run-that-ends-with-steps-not-completed) of steps left unmarked.
+
+**1. Where the text of the plan is kept.**
+
+| # | Option | For | Against |
+| --- | --- | --- | --- |
+| a | **The model's answer that ends planning is the text.** Kept with the approval, shown on the page, given to later runs. Chosen | `update_plan` does not change; the answer is on the card already | The text is whatever the model answers: the instructions must ask for its parts |
+| b | A field of `update_plan`, Markdown, beside the steps | One place for both | Every model reads a larger tool, and a small one fills such a field poorly |
+| c | A document of its own, written with a tool | Nearest to Claude Code's file | One more tool, and one more step for the model |
+
+**2. A model for planning.**
+
+| # | Option | For | Against |
+| --- | --- | --- | --- |
+| a | **A role, planner, in the same run:** its model answers while the run plans, the orchestrator's after. Chosen, with a warning in the window and on the user's page | One history, one run; fits the roles Tureen has; unbound, nothing changes | At the change the prompt cache is lost and the planner's reasoning is not carried to another model |
+| b | A sub-agent on the planner's role writes the plan | No change of model in the run | The orchestrator must choose to do it, and reads only the child's answer |
+| c | No model for planning | Nothing to build | The person changes the session's model by hand, before and after |
+
+**3. Questions with options.**
+
+| # | Option | For | Against |
+| --- | --- | --- | --- |
+| a | **In any agent's run:** a tool of the loop's own. Chosen | A question that matters is as likely in the middle of work as before it | One more tool in every run that has it on |
+| b | Only while planning, as Codex has it | Fewer runs carry it | A model may not ask once the work has begun |
+| c | Not now: a question in words at the end of a turn | Nothing to build | No options to pick; the run has ended |
+
+**4. Tests while planning.**
+
+| # | Option | For | Against |
+| --- | --- | --- | --- |
+| a | **Any command runs in the sandbox with the run's folders held read-only;** with no sandbox, asked each time. Chosen | A plan made from what the tests say; nothing can change | A build that writes into its folder fails; more to build in the policy and the sandbox's arguments |
+| b | Asked each time, everywhere: a command runs as usual if the person allows that call | Any command can run | It may change files, by the person's say each time; a question for each |
+| c | As point 31 left it: the unasked list alone | Nothing more | Tests wait for the approval |
+
 ## The plan: the design, as proposed
 
 By the lead, on the decisions above. Each package is made final when it starts.
@@ -498,6 +558,7 @@ By the lead, on the decisions above. Each package is made final when it starts.
 
 - **A page of the lower half, "Plan", the last,** after Instructions ([point 27](#the-plan-decided-on-2026-12-20)). A new session opens on the page it opens on today. A recipe's tab has none: a recipe's run keeps no plan.
 - **At its head, the switch,** with its words of today; under it, from WP-285, Plan first, and where this session's plan was approved, a line that says so with its button to plan again.
+- **Where a plan was approved, its text,** as a reply is drawn, under a line that says when it was approved ([point 46](#the-plan-decided-on-2026-12-20)).
 - **Then the plan as it stands:** how many steps are done, the explanation, and a line a step with its mark, said to a screen reader in words as the timeline's row says them. One drawing for the row and the page.
 - **Then each sub-agent's plan of the run,** under its name and its state.
 - **Where there is none, it says so** ([point 37](#the-plan-decided-on-2026-12-20)): "No plan yet. The agent writes one for work of several steps."; and where the switch is off, "The plan is switched off for this session."
@@ -516,9 +577,13 @@ By the lead, on the decisions above. Each package is made final when it starts.
 ### A plan approved first
 
 - **A setting of the session's, "Plan first", off by default** ([point 28](#the-plan-decided-on-2026-12-20)): `approval.plan_first`, true or false ([point 34](#the-plan-decided-on-2026-12-20)), beside the asking settings (`approval.wait_seconds` and the classes'), though its switch is on the Plan page. A saved agent holds it among its `settings`, with no change to its document, and Preferences and the settings file may hold a default.
-- **With it on, a session's runs begin by planning until a plan is approved** ([point 30](#the-plan-decided-on-2026-12-20)). While a run plans, the policy refuses each call of the classes write, execute and paid, for the orchestrator and for every sub-agent, in words the model reads: that the plan is not yet approved, and how to ask.
+- **With it on, a session's runs begin by planning until a plan is approved** ([point 30](#the-plan-decided-on-2026-12-20)). While a run plans, the policy refuses each call of the classes write and paid, for the orchestrator and for every sub-agent, in words the model reads: that the plan is not yet approved, and how to ask. A command runs only where it can change nothing, as the points below say.
 - **A refusal, not a question:** no rule, no `--yes`, no trust of a folder and no earlier answer lets such a call through. Reading runs as the Asking page says, and so does the web.
-- **One kind of command runs:** a line on the unasked list (`commands.unasked`), one plain command that only reads, as it runs without asking today ([point 31](#the-plan-decided-on-2026-12-20)). Every other command is refused, a contained one too.
+- **A command of the unasked list runs as today** (`commands.unasked`): one plain command that only reads ([point 31](#the-plan-decided-on-2026-12-20)).
+- **Any other command runs in the sandbox with every folder of the run held read-only** ([point 49](#the-plan-decided-on-2026-12-20)), as a folder granted read-only is held today, and `/tmp` its own. It is asked about or not as a contained command is today, by its network and `approval.execute`. Its result says the folders are read-only while the plan is not approved.
+- **Where no sandbox can be started,** such a command is asked about each time, offered once or no, and runs as usual; with nobody to ask it is refused.
+- **No command is kept running past its call while planning** ([point 50](#the-plan-decided-on-2026-12-20)): a call that asks for it is refused in words, and the command is run to its end or not at all.
+- **The plan has a text: the answer that ends planning** ([point 46](#the-plan-decided-on-2026-12-20)). The instructions of a planning run ask for it: what is to be done and how, the decisions taken, what changes, how it is tested, and what was assumed. Their words, which a model reads, in English ([point 50](#the-plan-decided-on-2026-12-20)): `Plan first is on, and no plan is approved yet. Read what you need: files, searches, the web, and commands, which run where they can change nothing. Change nothing. Write the steps with update_plan, then answer with the plan: what is to be done and how, the decisions you took, what will change, how it will be tested, and what you assumed. The person approves it or sends it back.` Where the run has `ask_user`, one line more: `Ask with ask_user only what reading cannot answer.` It is kept with the approval as a stored text of the session, shown on the Plan page over the steps, and given to later runs with them, within what the model may read of one result (WP-278), else by its handle. A summary keeps it as it keeps the plan. A plan sent back and written again takes its place; one approved after Plan Again does too.
 - **Planning ends by the model's answer** ([point 29](#the-plan-decided-on-2026-12-20)): when the model answers and its plan has steps not completed, the run stops on a question of a kind of its own, and the card shows the plan and the answer. No tool more.
 - **A run that answers with no plan, or with a plan whose every step is completed, ends as any run.** It changed nothing, so there is nothing to approve: a question answered from reading costs no card. The session is still planning.
 - **The card has three answers.** Approve: the refusals end, the model is told, and the same run goes on. Send Back With Words: the words are the person's message to the run, and it plans on. Stop: the run is stopped.
@@ -530,13 +595,34 @@ By the lead, on the decisions above. Each package is made final when it starts.
 - **A run an outside client started is asked as for any approval** ([point 43](#the-plan-decided-on-2026-12-20)): in Tureen's window until `approval.wait_seconds`, or by a form of the client's where it takes one, with approve, decline and a field of text to send the plan back. Unanswered in time, it ends with the plan as its answer and says it was not approved.
 - **Whether the run is planning is read from its log,** and handed to the policy as a fact of the call, so the policy stays without side effects.
 
+### A model for planning
+
+- **A role, `planner`** ([point 47](#the-plan-decided-on-2026-12-20)), with the roles there are. While a run plans first, the requests of the run's first agent go to the model bound to it; from the approval on, to the orchestrator's, with the same history.
+- **Unbound, the orchestrator's model plans,** and nothing changes. A run that does not plan first never uses it.
+- **It is a model the run may use,** as any role's: held by the allowed models, counted in the cost and the budget, asked about as a paid model is.
+- **Sub-agents are not changed by it:** each has the model its spawn names.
+- **What the change costs, and where it is said:** the first request after the approval is read whole, with nothing from the prompt cache; reasoning the planner's model carried between its turns is not given to another model; and a history that fits the planner's context and not the orchestrator's is summarised as now. It is said in three places ([point 51](#the-plan-decided-on-2026-12-20)). The role's row in the window: "Used while a run plans first. At the approval the orchestrator's model takes over, and the prompt cache and the planner's reasoning are not carried over." The card, where the two models differ: "Planned by {model}. {model} does the work." And `documentation/planning.md`, at length.
+- **The timeline has a note where the model changes:** "The plan was approved. {model} goes on from here."
+- **A saved agent holds it** among its `roles`, with no change to its document.
+
+### Questions with options
+
+- **A tool of the loop's own, `ask_user`, "Ask a Question"** ([points 48 and 52](#the-plan-decided-on-2026-12-20)), placed as `update_plan` is: in an agent's run, never a recipe's, never offered to an outside client as a tool.
+- **Each call asks one to four questions,** each with two to four options, an option a few words and a line that says what follows from it; the model may mark the one it recommends. The person picks one, or writes words of their own.
+- **The run stops on a question,** the kind the timeline's card already shows with options and a field; the answers are the call's result. Never asked about itself, and not counted toward Maximum tool calls.
+- **With nobody to ask,** or no answer in `approval.wait_seconds`, the result says so and tells the model to take the option it recommends and to say in its answer that it did. A terminal is asked at the terminal; an outside client by a form, where it takes one.
+- **While planning it runs:** it changes nothing.
+- **One switch,** on the Asking page, on in a new session; a saved agent holds it among its `tools`.
+- **Its description, which a model reads,** in English: `Ask the person one to four questions when a choice is theirs to make and reading cannot answer it. Give each two to four options, each a few words and a line on what follows from it, and mark the one you recommend. The person picks one or writes an answer of their own. If nobody answers, take the option you recommended and say in your answer that you did.`
+- **The orchestrator alone has it** ([point 52](#the-plan-decided-on-2026-12-20)). A sub-agent says what it needs in its answer, and its parent asks.
+
 ### A run's end, the command line and the page for the user
 
 - **A run that ends with steps not completed says so** where its ending is said: the timeline's closing row, the Plan page, `tureen run`'s last lines and `tureen history show`. The same words everywhere.
 - **`tureen history plan`** prints a session's plan as it stands, and each sub-agent's of its last run; with `--json`, as the engine gives it.
 - **Copy Plan,** a button of the page: the plan as Markdown, a line a step, as an export writes it.
 - **`tureen run --plan-first`,** and the terminal's three answers. Given for a session already approved, the run plans again ([point 33](#the-plan-decided-on-2026-12-20)), as the page's button makes the next run do.
-- **`documentation/planning.md`,** new, in the app's own repository, written with the code in WP-288: the pages there say what the application does, so one written sooner would describe what is not built. What it holds: what a plan is and when an agent keeps one; the Plan page and its two switches; a plan across a session's runs; Plan first, from the card to its three answers; sub-agents' plans; a run that ends with steps left; the command line; what is not built. "The plan" of `agents.md` moves there and leaves a paragraph and a link.
+- **`documentation/planning.md`,** new, in the app's own repository, written with the code in WP-288: the pages there say what the application does, so one written sooner would describe what is not built. What it holds: what a plan is and when an agent keeps one; the Plan page and its two switches; a plan across a session's runs; Plan first, from the card to its three answers; the plan's text; what runs while planning, tests among it; the planner's role, and what changing model at the approval costs; questions with options; sub-agents' plans; a run that ends with steps left; the command line; what is not built. "The plan" of `agents.md` moves there and leaves a paragraph and a link.
 
 ## The packages
 
@@ -558,10 +644,12 @@ Proposed, one at a time, in this order. Sizes are S, M and L, and are guesses. *
 | [WP-285](#wp-285-a-plan-approved-first) | A plan approved first: the setting, the policy's refusals while planning, the question and its card, the command line | L |
 | [WP-286](#wp-286-a-runs-end-and-its-plan) | A run's end and its plan: the words where a run ends with steps not completed | S |
 | [WP-287](#wp-287-the-plan-on-the-command-line-and-copied) | The plan on the command line, and copied: `tureen history plan`, Copy Plan | S |
-| [WP-288](#wp-288-the-real-check-and-the-plans-page) | The real check and the plan's page: `documentation/planning.md` | M |
+| [WP-289](#wp-289-a-model-for-planning) | A model for planning: the role planner, the change of model at the approval, the warning | M |
+| [WP-290](#wp-290-questions-with-options) | Questions with options: a tool of the loop's own, its card, the terminal, the switch | M |
+| [WP-288](#wp-288-the-real-check-and-the-plans-page) | The real check and the plan's page: `documentation/planning.md`. Built last, after WP-290 | M |
 | | **[Stop and look: the plan](#stop-and-look-the-plan)** | |
 
-**What depends on what.** WP-276 needs nothing of WP-275, but its words point at it. WP-277 needs WP-275, which removes the one result it would otherwise have to store. WP-278 needs WP-277. WP-279 needs WP-278. WP-280 needs WP-275 and WP-276. WP-281 is last of the first seven. Of the plan's: WP-283 needs WP-282. WP-284 and WP-286 need WP-283. WP-285 needs WP-283, and nothing of WP-284. WP-287 needs WP-282 and WP-283. WP-288 is last. WP-284 changes what `wait_agent` and `list_agents` give, which WP-277 and WP-278 cut to fit: it is built after them and keeps their measure.
+**What depends on what.** WP-276 needs nothing of WP-275, but its words point at it. WP-277 needs WP-275, which removes the one result it would otherwise have to store. WP-278 needs WP-277. WP-279 needs WP-278. WP-280 needs WP-275 and WP-276. WP-281 is last of the first seven. Of the plan's: WP-283 needs WP-282. WP-284 and WP-286 need WP-283. WP-285 needs WP-283, and nothing of WP-284. WP-287 needs WP-282 and WP-283. WP-289 needs WP-285. WP-290 needs nothing of the plan's, and is built after WP-285 so that it is tried while planning. WP-288 is last, after WP-290: its number is older than theirs. WP-284 changes what `wait_agent` and `list_agents` give, which WP-277 and WP-278 cut to fit: it is built after them and keeps their measure.
 
 **Safety, for every package of this step.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted model throughout, a real one only at WP-281 and on the user's word; no signal but the reaper's one; a builder runs the test files it touched, headless, and the whole suite runs in CI; a new or changed string is translated in all 14 catalogues.
 
@@ -618,7 +706,7 @@ The user runs the task again in a real window, native, and says what is to chang
 ### WP-282. The plan is the session's
 
 - **It begins with a reading,** no source: what a later run's model reads today of an earlier run's calls of `update_plan`, and what a summary made in a later run keeps of an earlier run's plan.
-- **What it builds:** [the session's plan](#the-sessions-plan) as proposed: the plan read over a session's runs; the note a later run is given, once; the engine's call.
+- **What it builds:** [the session's plan](#the-sessions-plan) as proposed: the plan read over a session's runs; the note a later run is given, once; the engine's call. The call and the note are made to carry an approved plan's text, which WP-285 first writes.
 - **What it is not:** no page; no table, no change of the schema; no change to a sub-agent's plan, which stays its run's. A saved agent holds no plan ([point 14](#the-plan-decided-on-2026-12-20)).
 - **What it must keep:** a request is the same bytes up to what is new, in a run with the note as in one without; a summary keeps the newest plan as now, and where a later run has written none, the one it was given; a stored session reads as it did, its earlier runs' plans where they were; a recipe's run is given no plan.
 - **Done when,** proposed: on a scripted model, a second run of a session is given the first's plan word for word and its steps not completed, once; a third is given the second's; a plan with every step completed is not given, nor one that was cleared by a call with no steps; the note is the same bytes in each request of its run; `sessions/plan` gives the plan of a session whose last run wrote none; a new session has none.
@@ -626,7 +714,7 @@ The user runs the task again in a real window, native, and says what is to chang
 ### WP-283. The Plan page
 
 - **What it builds:** [the page](#the-plan-page) as proposed, and the switch moved to it ([points 15 and 16](#the-plan-decided-on-2026-12-20)).
-- **What it is not:** nothing on it is edited but the switch ([point 17](#the-plan-decided-on-2026-12-20)); no strip over the timeline; no Plan first, which WP-285 adds.
+- **What it is not:** nothing on it is edited but the switch ([point 17](#the-plan-decided-on-2026-12-20)); no strip over the timeline; no Plan first, nor an approved plan's text, which WP-285 adds.
 - **What it must keep:** the timeline's row, as it is; what a saved agent holds of the switch, and the mark where a tab differs from its agent; a recipe's tab, which has no such page; the Sub-agents page less one row and otherwise as it is; the tests that list the pages and the layout by hand, which the package names before it starts; the user's pages, which say where the switch is and are changed with it so that the documentation tests pass until WP-288.
 - **Done when,** proposed: with a scripted run, the page shows the plan as it changes, and each of two sub-agents' under its name; after the run ends and the window is opened again it shows the session's plan; a new session shows that there is none, and opens on the page it opens on today; the page is the last, and its title carries the count while steps are left; the switch on the page changes what the next run is sent, as the old one did; a screen reader is given each step's status in words; the new strings are in all 14 catalogues.
 
@@ -639,10 +727,10 @@ The user runs the task again in a real window, native, and says what is to chang
 
 ### WP-285. A plan approved first
 
-- **What it builds:** [a plan approved first](#a-plan-approved-first) as proposed ([points 20 to 22](#the-plan-decided-on-2026-12-20)): the setting and its switch on the Plan page; the fact of the call and the policy's step; the question of its own kind, written by the loop and answered through the engine; the card; `tureen run --plan-first` and the terminal's answers; the engine protocol's page.
-- **What it is not:** no approval of a sub-agent's plan; nothing asked of a recipe's run, which keeps no plan; no editing of the plan on the card; no change to what is asked once the plan is approved, where every setting, rule and trust level holds as before.
+- **What it builds:** [a plan approved first](#a-plan-approved-first) as proposed ([points 20 to 22](#the-plan-decided-on-2026-12-20)): the setting and its switch on the Plan page; the fact of the call and the policy's step; the question of its own kind, written by the loop and answered through the engine; the card; `tureen run --plan-first` and the terminal's answers; the engine protocol's page. And, by points 46 and 49: the instructions of a planning run, which ask for the plan's text; the text kept with the approval, on the card, on the Plan page and in a later run's note; a command while planning, in the sandbox with the run's folders read-only, or asked each time where there is no sandbox.
+- **What it is not:** no model of its own for planning, which is WP-289; no approval of a sub-agent's plan; nothing asked of a recipe's run, which keeps no plan; no editing of the plan on the card; no change to what is asked once the plan is approved, where every setting, rule and trust level holds as before.
 - **What it must keep:** the policy has no side effects; the order of its steps for every call that is not refused here; a run with the setting off is as it was, to the byte of its requests; a pause, a limit and a sub-agent's question while planning, each as now; an imported agent may switch it on and not off, as its settings only tighten; a session does not come to differ from its saved agent by an approval; the tests that list the settings, the kinds of question and the policy's answers by hand, and the completions and the manual page, which the package names before it starts.
-- **Done when,** proposed: on a scripted model with the setting on, a write, a command and a paid call are each refused in the tool's own English while planning, for the orchestrator and for a sub-agent, with a rule that allows them, with `--yes`, and in a trusted folder; a read and a search run as the settings say; `ls` runs as a command and `make` is refused, contained or not; the run stops on the card with the plan when the model answers with steps left; Send Back With Words gives the words to the model and the refusals hold; Approve lets the same write run, asked or not as the settings say; Stop stops the run; a run that wrote no plan ends with no card, and the next run still plans first; after an approval the session's next run does not plan first and its write is asked or not as the settings say; the page then says that Plan first is on and that the plan was approved, and the setting is as it was; the button pressed, the run after plans first, and the line is gone; `tureen run --plan-first` in an approved session plans first too; no setting, settings file or imported agent marks a session approved; an outside client's run is put the plan in the window, and by a form where the client takes one, and unanswered ends with the plan and says it was not approved; with nobody to ask the run ends with the plan; a saved agent saved with the switch on starts a session with it on; the setting is `approval.plan_first`, off by default, and is read from the settings file.
+- **Done when,** proposed: on a scripted model with the setting on, a write and a paid call are each refused in the tool's own English while planning, for the orchestrator and for a sub-agent, with a rule that allows them, with `--yes`, and in a trusted folder; a read and a search run as the settings say; `ls` runs as a command; a test command runs in the sandbox, reads the folder and cannot write in it, and says so; where no sandbox can be started it is asked about each time and refused with nobody to ask; a call that would keep a command running is refused while planning; the run stops on the card with the plan when the model answers with steps left; Send Back With Words gives the words to the model and the refusals hold; Approve lets the same write run, asked or not as the settings say, and the answer that ended planning is kept as the plan's text, shown on the page and given to the next run; Stop stops the run; a run that wrote no plan ends with no card, and the next run still plans first; after an approval the session's next run does not plan first and its write is asked or not as the settings say; the page then says that Plan first is on and that the plan was approved, and the setting is as it was; the button pressed, the run after plans first, and the line is gone; `tureen run --plan-first` in an approved session plans first too; no setting, settings file or imported agent marks a session approved; an outside client's run is put the plan in the window, and by a form where the client takes one, and unanswered ends with the plan and says it was not approved; with nobody to ask the run ends with the plan; a saved agent saved with the switch on starts a session with it on; the setting is `approval.plan_first`, off by default, and is read from the settings file.
 
 ### WP-286. A run's end and its plan
 
@@ -658,9 +746,24 @@ The user runs the task again in a real window, native, and says what is to chang
 - **What it must keep:** what `tureen run`, `tureen history show` and an export say of a plan today; the marks, `[x]`, `[>]` and `[ ]`.
 - **Done when,** proposed: on a scripted store the command prints a session's plan and its last run's sub-agents' under their names, says so where there is none, and fails in words for a session that is no agent's; what Copy Plan puts on the clipboard is what an export writes of the same plan.
 
+### WP-289. A model for planning
+
+- **It begins with a reading,** no source: what a run does today when its model changes between two of its requests, for the prompt cache, the reasoning carried between turns and the context's measure; and every place the roles are listed by hand.
+- **What it builds:** [a model for planning](#a-model-for-planning) as proposed ([point 47](#the-plan-decided-on-2026-12-20)): the role; the planning part's requests sent to its model; the change at the approval; the line on the role's row, and the two models named on the card.
+- **What it is not:** no role the person adds (row B11 of the proposals); no planner for a sub-agent; no model changed by the run itself at any other time.
+- **What it must keep:** with the role unbound, a run's requests are the same bytes as before; a run that does not plan first never asks the planner's model; the allowed models and the cost budget hold for it as for any role; a stored run replays as it was.
+- **Done when,** proposed: on scripted hosts, a run that plans first asks the planner's model until the approval and the orchestrator's after, with one history; the cost names both; a planner's model the run may not use fails as an orchestrator's does, in words; unbound, the orchestrator's plans; the role's row and the card say what the change costs, and the timeline has its note where the model changes; a saved agent holds the role's model.
+
+### WP-290. Questions with options
+
+- **What it builds:** [questions with options](#questions-with-options) as proposed ([point 48](#the-plan-decided-on-2026-12-20)): the tool; its question and the card; the terminal's asking; the form put to an outside client; the switch on the Asking page.
+- **What it is not:** no question of the person's to the agent; no question in a recipe's run or a chat; not a way to approve a call or a plan, which keep their own cards.
+- **What it must keep:** the questions there are (an approval, a role's model, a server's form, a limit, a pause), each as now; a question while planning changes nothing of the refusals; the tests that list the tools of the loop's own and the kinds of question by hand.
+- **Done when,** proposed: a scripted model asks two questions with options, the run stops on one card, and the answers, one picked and one written, are the call's result; at a terminal the same is asked and answered; with nobody to ask, and with no answer in time, the model is told to take the option it recommended and to say so; the call is not counted toward Maximum tool calls; with the switch off the tool is not offered; a new session has it on; a sub-agent and a recipe's run have none; the new strings are in all 14 catalogues.
+
 ### WP-288. The real check and the plan's page
 
-- **The check:** on a scratch store, on the user's word and with what it may cost said first: a task of several steps with sub-agents, then a message that goes on with it, once with a large model as the orchestrator and once with a small one; then the same with Plan first on. It looks at four things: whether the later run takes up the plan it was given; whether plans are left unmarked at an end, which decides option 2 of [a run that ends with steps not completed](#a-run-that-ends-with-steps-not-completed); whether a small model gives a sub-agent a plan that fits; and whether a small model, refused while planning, plans and asks rather than trying again.
+- **The check:** on a scratch store, on the user's word and with what it may cost said first: a task of several steps with sub-agents, then a message that goes on with it, once with a large model as the orchestrator and once with a small one; then the same with Plan first on. It looks at four things: whether the later run takes up the plan it was given; whether plans are left unmarked at an end, which decides option 2 of [a run that ends with steps not completed](#a-run-that-ends-with-steps-not-completed); whether a small model gives a sub-agent a plan that fits; whether a small model, refused while planning, plans and asks rather than trying again; whether the answer that ends planning has the parts its instructions ask for; whether a model asks a question with options where one is called for, and not where it is not; and, with a planner's model bound, what the change of model costs in tokens and time.
 - **The pages:** [`documentation/planning.md`](#a-runs-end-the-command-line-and-the-page-for-the-user), new ([point 25](#the-plan-decided-on-2026-12-20)); "The plan" of `agents.md` moved to it, and the four places that link to it changed (`agents.md`, `recipes.md`, `tool-calling.md`, `command-line.md`); the page's line in `documentation/README.md`; "A plan you approve before the work begins" taken from `agents.md`'s "Not built yet"; `settings-file.md` for the setting. Whatever lists the user's pages by hand is named before the package starts.
 
 ### Stop and look: the plan
