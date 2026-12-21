@@ -18,6 +18,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 10](step-10.md) | Step 10's packages, each in detail, as the user describes them from 2026-12-13 on |
 | [Step 11](step-11.md) | Step 11's packages, each in detail, as the user describes them from 2026-12-19 on |
 | [Step 12](step-12.md) | Step 12's packages, each in detail, as the user describes them from 2026-12-20 on |
+| [Step 13](step-13.md) | Step 13's packages, each in detail: skills, as the user decided them on 2026-12-20 |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -521,10 +522,10 @@ Begun on 2026-12-20, from a run of the user's own: an agent asked to use "OpenAI
 | [WP-280](step-12.md#wp-280-the-agents-instructions) | The agent's instructions: finding a model's name, and going on with the likeliest. | Proposed. **Done on 2026-12-20** (`dd60032`). | S |
 | [WP-281](step-12.md#wp-281-the-real-check-and-the-users-pages) | The real check, with the user's task, and the user's pages. | Proposed. **Done on 2026-12-20** (`39877c7`; the check is on the step's page). | S |
 | | **Stop and look: the user's own task.** | | |
-| [WP-282](step-12.md#wp-282-the-plan-is-the-sessions) | The plan is the session's: read over a session's runs, given to a later run once, one call of the engine's. | Proposed: a second run is given the first's plan word for word, once. **Not started.** | M |
-| [WP-291](step-12.md#wp-291-openais-newer-models-have-a-known-context) | OpenAI's newer models have a known context: the type's table brought up to date, and a default for a chat model it does not name. Added on 2026-12-20 from the real check of WP-281; built after WP-282. | Every chat model OpenAI listed on 2026-12-20 has a known context, and an unlisted name takes the default. **Not started.** | S |
-| [WP-292](step-12.md#wp-292-what-to-update-as-new-models-come-out) | What to update as new models come out: `documentation/model-updates.md`, a row for each hand-kept table or fact that a provider's new models make stale, a prompt to run from time to time, and a test that holds the page to the source. Added on 2026-12-20 at the user's word; built after WP-291. | Every hand-kept model table in the source has a row, and every constant the page names is in the source. **Not started.** | S |
-| [WP-283](step-12.md#wp-283-the-plan-page) | The Plan page in the lower half: the plan as it stands, each sub-agent's, the switch moved from Sub-agents. | Proposed. **Not started.** | M |
+| [WP-282](step-12.md#wp-282-the-plan-is-the-sessions) | The plan is the session's: read over a session's runs, given to a later run once, one call of the engine's. | Proposed: a second run is given the first's plan word for word, once. **Done on 2026-12-20** (`173861c`). | M |
+| [WP-291](step-12.md#wp-291-openais-newer-models-have-a-known-context) | OpenAI's newer models have a known context: the type's table brought up to date, and a default for a chat model it does not name. Added on 2026-12-20 from the real check of WP-281; built after WP-282. | Every chat model OpenAI listed on 2026-12-20 has a known context, and an unlisted name takes the default. **Done on 2026-12-20** (`9bb6c42`). | S |
+| [WP-292](step-12.md#wp-292-what-to-update-as-new-models-come-out) | What to update as new models come out: `documentation/model-updates.md`, a row for each hand-kept table or fact that a provider's new models make stale, a prompt to run from time to time, and a test that holds the page to the source. Added on 2026-12-20 at the user's word; built after WP-291. | Every hand-kept model table in the source has a row, and every constant the page names is in the source. **Done on 2026-12-20** (`ae86d43`). | S |
+| [WP-283](step-12.md#wp-283-the-plan-page) | The Plan page in the lower half: the plan as it stands, each sub-agent's, the switch moved from Sub-agents. | Proposed. **Done on 2026-12-20** (`b8101e6`). | M |
 | [WP-284](step-12.md#wp-284-a-sub-agents-plan) | A sub-agent's plan: `spawn_agent`'s `plan`; the count and the step in progress in `wait_agent` and `list_agents`; the whole at an ending with steps left. | Proposed. **Not started.** | M |
 | [WP-285](step-12.md#wp-285-a-plan-approved-first) | A plan approved first: the setting, the policy's refusals while planning, a command in the sandbox read-only, the question and its card with the plan's text, the command line. | Proposed: a write and a paid call are refused while planning, whatever the rules say, and a test command runs and cannot write. **Not started.** | L |
 | [WP-286](step-12.md#wp-286-a-runs-end-and-its-plan) | A run's end and its plan: the words where a run ends with steps not completed. | Proposed. **Not started.** | S |
@@ -534,6 +535,34 @@ Begun on 2026-12-20, from a run of the user's own: an agent asked to use "OpenAI
 | [WP-288](step-12.md#wp-288-the-real-check-and-the-plans-page) | The real check of the plan, and `documentation/planning.md`. Built last, after WP-290. | Proposed. **Not started.** | M |
 | | **Stop and look: the plan.** | | |
 | | *More packages, as the user describes or picks them.* | | |
+
+## Step 13: skills
+
+Begun on 2026-12-20, at the user's word: a system for skills, folders of instructions with a `SKILL.md` in the form of the Agent Skills standard, which an agent is told of by a line each, loads when a task calls for one, and reads the files of as it needs them. It takes in row B5 of the [package proposals](package-proposals.md) and the place [step 11](step-11.md) left for a Skills page. The lead read the standard, eight other agents, the SkillsMP API and the source the same day ([compared with other agents](step-13.md#compared-with-other-agents), [what the source has today](step-13.md#what-the-source-has-today)), and the user [decided seventy-nine points](step-13.md#decided-on-2026-12-20): skills are read from Tureen's own library, from the folders other agents keep in the home folder (`~/.agents/skills`, `~/.claude/skills`, `~/.codex/skills`), where a skill is off until switched on, from the project's own, by its granted folder's switch, and from three built into Tureen; a model reads them by three tools of Tureen's own (`search_skills`, `load_skill`, `read_skill_resource`) and nothing is asked at a load; a script runs through `shell` alone, and only where the person has allowed that skill's scripts; a skill widens nothing; a menu item, Skill Manager, opens a dialog that lists, finds and imports them, from GitHub, a zip, a folder and SkillsMP's search, into Tureen's library alone; updates are checked from the manager and never at start; a project's choice of skills is kept on its granted folder; and the agent may write a skill, approved on a card every time. Nineteen packages are proposed, WP-295 to WP-313, with WP-293 and WP-294 left free at the user's word, and every question the lead foresaw is answered. **Built after step 12 is finished,** on the branch `agentic-architecture-step13-skills`, all nineteen without a wait at the first stop.
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-295](step-13.md#wp-295-reading-a-skill) | Reading a skill: `SKILL.md` by the standard, leniently, with PyYAML. | Proposed. **Not started.** | M |
+| [WP-296](step-13.md#wp-296-the-places-and-the-store) | The places and the store: every level found, what is on, the store's table, the engine's calls, `tureen skills`' first four commands, the Flatpak's permission. | Proposed. **Not started.** | L |
+| [WP-297](step-13.md#wp-297-built-in-skills) | Built-in skills: how they ship, and the three written. | Proposed. **Not started.** | M |
+| [WP-298](step-13.md#wp-298-the-list-in-a-run) | The list in a run: taken once, kept in the log, fitted to the model. | Proposed. **Not started.** | M |
+| [WP-299](step-13.md#wp-299-the-three-tools) | The three tools: `load_skill`, `read_skill_resource`, `search_skills`. | Proposed. **Not started.** | L |
+| [WP-300](step-13.md#wp-300-through-a-summary) | Through a summary: loaded skills recorded and given again. | Proposed. **Not started.** | M |
+| [WP-301](step-13.md#wp-301-scripts-the-sandbox-and-the-rules) | Scripts, the sandbox and the rules: a skill's folder seen read-only, skills folders kept from writes, the eleven rules tested together. | Proposed. **Not started.** | L |
+| [WP-302](step-13.md#wp-302-a-projects-skills) | A project's skills: the walk, the folder's switch, the question. | Proposed. **Not started.** | M |
+| [WP-303](step-13.md#wp-303-sub-agents-recipes-and-saved-agents) | Sub-agents, recipes and saved agents: `spawn_agent`'s `skills`, the documents' field, the request's member. | Proposed. **Not started.** | M |
+| | **Stop and look: skills in a run.** | | |
+| [WP-304](step-13.md#wp-304-the-skills-page-and-name) | The Skills page and `/name`. | Proposed. **Not started.** | M |
+| [WP-305](step-13.md#wp-305-a-projects-choice) | A project's choice: kept on the granted folder. | Proposed. **Not started.** | S |
+| [WP-306](step-13.md#wp-306-the-skill-manager) | The Skill Manager: the menu item, the dialog, the list, one skill, switch and remove. | Proposed. **Not started.** | L |
+| [WP-307](step-13.md#wp-307-import-a-zip-and-a-folder) | Import, a zip and a folder: the one path, the limits, the check, the review. | Proposed. **Not started.** | L |
+| [WP-308](step-13.md#wp-308-from-github) | From GitHub: the address's forms, the commit, the archive. | Proposed. **Not started.** | M |
+| [WP-309](step-13.md#wp-309-skillsmp) | SkillsMP: the search, its page, the token in the keyring. | Proposed. **Not started.** | M |
+| [WP-310](step-13.md#wp-310-sources-versions-and-updates) | Sources, versions and updates: the check on a button, an update shown as what changes. | Proposed. **Not started.** | M |
+| [WP-311](step-13.md#wp-311-the-command-line) | The command line: the rest of `tureen skills`. | Proposed. **Not started.** | S |
+| [WP-312](step-13.md#wp-312-create_skill) | `create_skill`: the tool, its card, its switch. | Proposed. **Not started.** | M |
+| [WP-313](step-13.md#wp-313-the-real-check-and-the-users-page) | The real check and the user's page: `documentation/skills.md`. | Proposed. **Not started.** | M |
+| | **Stop and look: the manager.** | | |
 
 ## Steps 2 to 8, in outline
 
