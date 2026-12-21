@@ -513,13 +513,13 @@ Begun on 2026-12-20, from a run of the user's own: an agent asked to use "OpenAI
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-275](step-12.md#wp-275-list_models-that-always-fits) | `list_models` that always fits: by host, by a word of the name, with a limit; grouped by host; counts and the roles' models where the whole is too large. | Proposed: on 871 scripted models the bare call fits and the word finds the three names. **Not started.** | M |
-| [WP-276](step-12.md#wp-276-a-name-that-is-not-listed) | A name that is not listed: looked for before the approval; one near name used and said; several listed; the tool's own English. | Proposed. **Not started.** | M |
-| [WP-277](step-12.md#wp-277-no-result-is-a-count-alone) | No result is a count alone: the executor's rule, a tool of its own that reads a stored result in every run, a test over every built-in tool, `search_collection` and `list_agents` cut to fit. | Proposed. **Not started.** | L |
-| [WP-278](step-12.md#wp-278-the-limit-follows-the-model) | The limit on what a model reads of a result follows the model's context: one function, two settings, the log's bound apart. | Proposed: a table on the one function passes. **Not started.** | L |
-| [WP-279](step-12.md#wp-279-the-file-tools-follow) | The file tools follow: measured first, each tool's figures put to the user. | Written with the figures. **Not started.** | M |
-| [WP-280](step-12.md#wp-280-the-agents-instructions) | The agent's instructions: finding a model's name, and going on with the likeliest. | Proposed. **Not started.** | S |
-| [WP-281](step-12.md#wp-281-the-real-check-and-the-users-pages) | The real check, with the user's task, and the user's pages. | Proposed. **Not started.** | S |
+| [WP-275](step-12.md#wp-275-list_models-that-always-fits) | `list_models` that always fits: by host, by a word of the name, with a limit; grouped by host; counts and the roles' models where the whole is too large. | Proposed: on 871 scripted models the bare call fits and the word finds the three names. **Done on 2026-12-20** (`57b04a1`). | M |
+| [WP-276](step-12.md#wp-276-a-name-that-is-not-listed) | A name that is not listed: looked for before the approval; one near name used and said; several listed; the tool's own English. | Proposed. **Done on 2026-12-20** (`aa5a218`). | M |
+| [WP-277](step-12.md#wp-277-no-result-is-a-count-alone) | No result is a count alone: the executor's rule, a tool of its own that reads a stored result in every run, a test over every built-in tool, `search_collection` and `list_agents` cut to fit. | Proposed. **Done on 2026-12-20** (`96ceea2`). | L |
+| [WP-278](step-12.md#wp-278-the-limit-follows-the-model) | The limit on what a model reads of a result follows the model's context: one function, two settings, the log's bound apart. | Proposed: a table on the one function passes. **Done on 2026-12-20** (`2af26e7`). | L |
+| [WP-279](step-12.md#wp-279-the-file-tools-follow) | The file tools follow: measured first, each tool's figures put to the user. | Written with the figures. **Done on 2026-12-20** (`c9034c0`). | M |
+| [WP-280](step-12.md#wp-280-the-agents-instructions) | The agent's instructions: finding a model's name, and going on with the likeliest. | Proposed. **Done on 2026-12-20** (`dd60032`). | S |
+| [WP-281](step-12.md#wp-281-the-real-check-and-the-users-pages) | The real check, with the user's task, and the user's pages. | Proposed. **Done on 2026-12-20** (`39877c7`; the check is on the step's page). | S |
 | | **Stop and look: the user's own task.** | | |
 | [WP-282](step-12.md#wp-282-the-plan-is-the-sessions) | The plan is the session's: read over a session's runs, given to a later run once, one call of the engine's. | Proposed: a second run is given the first's plan word for word, once. **Not started.** | M |
 | [WP-283](step-12.md#wp-283-the-plan-page) | The Plan page in the lower half: the plan as it stands, each sub-agent's, the switch moved from Sub-agents. | Proposed. **Not started.** | M |
@@ -530,6 +530,8 @@ Begun on 2026-12-20, from a run of the user's own: an agent asked to use "OpenAI
 | [WP-289](step-12.md#wp-289-a-model-for-planning) | A model for planning: the role planner, the change of model at the approval, the warning of what it costs. | Proposed. **Not started.** | M |
 | [WP-290](step-12.md#wp-290-questions-with-options) | Questions with options: a tool of the loop's own in any agent's run, its card, the terminal, the switch. | Proposed. **Not started.** | M |
 | [WP-288](step-12.md#wp-288-the-real-check-and-the-plans-page) | The real check of the plan, and `documentation/planning.md`. Built last, after WP-290. | Proposed. **Not started.** | M |
+| [WP-291](step-12.md#wp-291-openais-newer-models-have-a-known-context) | OpenAI's newer models have a known context: the type's table brought up to date, and a default for a chat model it does not name. Added on 2026-12-20 from the real check of WP-281; built after WP-282. | Every chat model OpenAI listed on 2026-12-20 has a known context, and an unlisted name takes the default. **Not started.** | S |
+| [WP-292](step-12.md#wp-292-what-to-update-as-new-models-come-out) | What to update as new models come out: `documentation/model-updates.md`, a row for each hand-kept table or fact that a provider's new models make stale, a prompt to run from time to time, and a test that holds the page to the source. Added on 2026-12-20 at the user's word; built after WP-291. | Every hand-kept model table in the source has a row, and every constant the page names is in the source. **Not started.** | S |
 | | **Stop and look: the plan.** | | |
 | | *More packages, as the user describes or picks them.* | | |
 

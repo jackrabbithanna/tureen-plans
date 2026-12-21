@@ -158,7 +158,7 @@ By the lead, on the decisions above. Each package is made final when it starts.
 - **A tool of Tureen's own reads a stored result** ([answer 11](#answered-on-2026-12-20)), beside `view_image`, which does it for images. It is in every run, a chat's and a sub-agent's too, whether the run has a folder or not. Its name is `read_result`, and its title "Read Stored Result" ([answer 44](#answered-on-2026-12-20)).
 - **It pages a stored text** by its handle, from an offset, as `read` pages a file; **and reaches into a stored JSON** by a path, `passages#1.hits[3]`, as `{{handle}}` does in text. What it gives is held to the same measure as any result.
 - **Every note that names a handle names this tool:** the executor's, `fetch_url`'s, an outside server's, `wait_agent`'s, and the file tools' own lists.
-- **`read` no longer reads by a handle** ([answer 45](#answered-on-2026-12-20)): one way to read a stored result, and `read` is a file's alone. A call of it with a handle fails in words that name `read_result`. A stored run's calls stay in its history as they were. A recipe whose step reads a handle with `read` fails its check in the same words; the user's own are test recipes and are not kept working. The folder's rules of step 11 are not touched.
+- **`read` no longer reads by a handle** ([answer 45](#answered-on-2026-12-20)): one way to read a stored result, and `read` is a file's alone. A call of it with a handle fails in words that name `read_result`. A stored run's calls stay in its history as they were. A recipe whose step reads a handle with `read` fails its check in the same words; the user's own are test recipes and are not kept working. **Corrected on 2026-12-20, by the build of WP-277:** no recipe's check can reach those words. A recipe that names `read` works in a folder, and such a recipe has a prompt and no steps, so one with a step is refused before any argument is read, in the words it had; a prompt recipe's call of `read` with a handle fails as it runs, in the tool's words. A recipe run as a sub-agent is given `read_result` where its parent has it, since a file variable may be a handle. The folder's rules of step 11 are not touched.
 
 ### The limit follows the model
 
@@ -681,12 +681,29 @@ Proposed, one at a time, in this order. Sizes are S, M and L, and are guesses. *
 - **What it must keep:** a run on a model of about 32,000 tokens reads what it read before; a stored run replays to the same words, since a result's words are kept as they were given; the tests that list settings by hand, which the package names before it starts.
 - **Done when,** proposed: a table on the one function passes with the rows above; one scripted tool's result is read whole by a large model and cut for a small one in the same test; a sub-agent on a smaller model is cut by its own; each setting changes the figure, and an unset one is automatic; the new strings are in all 14 catalogues.
 
+- **As built (2026-12-20, `2af26e7`):** the figure is worked out once for a round and kept on every question the round asks (`resultBytes`), so calls taken up in a later stretch are measured as the round was, with no host asked; a setting changed while a question waits does not change that round. `find_tools` gives every tool that matched, by its name and a cut description where its definition does not fit a small model. **Measured:** two results at the limit in one reply come to 62% of a context of 32,768, and to 97% of one of 8,192, where the system prompt and the tools alone are 3,774 tokens: such a model summarises after nearly every round, whatever the limit.
+
 ### WP-279. The file tools follow
 
 - **It begins with a measuring,** no source: what `read`, `ls`, `find`, `grep`, `git`, a command and `fetch_url` each give a model today, against contexts of 8,000, 32,000 and 131,072 tokens, and what each would give by one figure. The figures for each tool are put to the user.
-- **What it builds:** each tool's caps from WP-278's function, as decided then.
+- **The measuring, by the lead on 2026-12-20,** from the caps in the source at `aa5a218` (`tools/os.py`, `runner.py`, `web.py`), four bytes to a token. "By one figure" is WP-278's: the least of an eighth of the context and 32,768 tokens.
+
+| Tool | Given today, whatever the model | Of a context of 8,000 | Of 32,000 | Of 131,072 |
+| --- | --- | --- | --- | --- |
+| `read` | 500 lines or 32 KiB, about 8,200 tokens | All of it, and more | 26% | 6% |
+| `ls`, `find` | 1,000 entries or 32 KiB | Up to all of it | Up to 26% | Up to 6% |
+| `grep` | 200 matching lines or 32 KiB | Up to all of it | Up to 26% | Up to 6% |
+| A command, and `git` | The last 200 lines or 16 KiB, about 4,100 tokens | 51% | 13% | 3% |
+| `fetch_url` | 50,000 characters unless asked otherwise (1,000 to 200,000), about 12,500 tokens | More than all of it | 39% | 10% |
+| **By one figure** | | 1,000 tokens, 4 KB | 4,000 tokens, 16 KB | 16,384 tokens, 64 KiB |
+
+  - **A model of 8,000 tokens cannot take one page of `read` or one web page today.** Every option below mends that.
+  - **By one figure, a model of 32,000 tokens reads half of what it reads today** with `read` and the lists, a third with `fetch_url`, and the same of a command.
+  - **Three ways, put to the user on 2026-12-20:** (1) one figure for every tool; (2) `read` and `fetch_url`, whose whole purpose is reading, at twice the figure (a quarter of the context: 8 KB, 32 KiB as today, 128 KiB), and the lists, `grep`, a command and `git` at the figure; (3) today's caps kept, but never more than the figure, so only small models change. The lead recommended (2), with each tool's count of lines or entries scaled as its bytes are. **Answered on 2026-12-20: (2).** "Use your recommendation for the WP-279 question".
+- **What it builds:** each tool's caps from WP-278's function, as decided on 2026-12-20: `read` and `fetch_url` at twice the result limit (a quarter of the context), `ls`, `find`, `grep`, a command and `git` at the limit, each tool's count of lines or entries scaled as its bytes are; where the context is not known, today's caps.
 - **What it must keep:** a handle to the whole, paged by `read`; what a tool says of a cut, in its own words.
 - **Done when:** written with the figures.
+- **As built (2026-12-20, `c9034c0`):** with the automatic settings, at a context of 8,192: `read` 8 KiB or 125 lines, `ls` and `find` 4 KiB or 125 entries, `grep` 4 KiB or 25 lines, a command and `git` 4 KiB or 50 lines, `fetch_url` 8 KiB. At 32,768: `read` and a command as before, the lists and `grep` 16 KiB, `fetch_url` 32 KiB. At 131,072: `read` 128 KiB or 2,000 lines, the others 64 KiB, `fetch_url` 128 KiB. At 262,144 and more: `read` 256 KiB, the others 128 KiB, `fetch_url` 200,000 characters. Where the context is not known, for a `tool` run and for an outside client: the caps of before, or a ceiling the person set lower. `fetch_url` is cut by bytes on whole characters, and `max_chars` gives no more than four times the limit, said in the note where it is less than asked. Whether the context is known is kept on a round's question with its figure (`contextKnown`). A file of 2,000 lines and 80 KB takes 16 calls of `read` at 8,192, 4 at 32,768 and 1 at 131,072: Maximum tool calls is not changed, and a small model spends more of it reading.
 
 ### WP-280. The agent's instructions
 
@@ -694,14 +711,44 @@ Proposed, one at a time, in this order. Sizes are S, M and L, and are guesses. *
 - **What it must keep:** a saved agent's own instructions, and a session's, are the person's and are not changed; the tests that quote the default by hand.
 - **Done when,** proposed: a scripted model that follows its instructions, given the user's task and the scripted store of WP-275, asks the list by host and word, names the model, and ends with which model it used.
 
+- **As built (2026-12-20, `dd60032`):** the two sentences as proposed, after "…try another way or tell the user." A session made with the default stores no instructions of its own, so its next run is sent the new default; a session or a saved agent whose instructions were stored, one filled by "Start from the Default" among them, keeps the words it has.
+
 ### WP-281. The real check and the user's pages
 
 - **The check:** the user's task of 2026-12-20, on a scratch store with the user's hosts and their 871 models, on the user's word and with what it may cost said first. Once with a large model as the orchestrator and once with a small one. It ends on a Luna model, the person is asked about the model that is asked, and the answer says which was used.
 - **The pages:** `documentation/agents.md`, `tool-calling.md`, `os-agent.md` and `settings-file.md`, in the app's own repository, for the list's parameters, a near name, the two settings and the file tools' figures.
 
+- **The check, run by the lead on 2026-12-20** at `dd60032`, on a scratch store inside the Flatpak build folder (`/var/tmp/tureen-step12/real/check_named.py`, `run.sh`; the logs beside them), the user's own store and keyring untouched. Seven hosts were made, five from the key files (OpenAI, OpenRouter, Vercel AI Gateway, Anthropic, Google Gemini) and the two on the LAN (LM Studio, Ollama), which hold 872 chat models between them. Every approval was answered Allow Once, as the user answered on 2026-12-20. The writer's role was bound to the orchestrator's model, as in the user's run.
+
+| Run | Orchestrator | What it did | How it ended |
+| --- | --- | --- | --- |
+| The user's task | `gpt-6.2-sol` on OpenAI, the user's own | `list_models {"host": "OpenAI", "query": "Luna"}`: "3 chat models on OpenAI whose name holds luna may be used.", with the three names, 469 bytes. Then `generate_text` with `gpt-6-luna` on OpenAI | Asked once: "Allow Generate Text to use gpt-6-luna on OpenAI?". The story is `gpt-6-luna`'s. Three requests. The answer is the story alone and does not name the model |
+| The user's task | `gpt-5.4-nano` on OpenAI | The same list, then `generate_text` with `gpt-6-luna` and a `temperature` | The first call was asked about and then refused in words ("OpenAI (gpt-6-luna) takes Temperature, Top P, and logprobs only with thinking Off."); the model called again without it, was asked again, and the story is `gpt-6-luna`'s. The answer does not name the model |
+| The user's task, a small model | `qwen/qwen-2.5-72b-instruct` on OpenRouter, a context of 32,768 | The same list, then `generate_text` with `gpt-6-luna` on OpenAI | Asked once, about `gpt-6-luna`. Its answer says "using the model named gpt-6-luna on OpenAI". The question kept `resultBytes` 16384 and `contextKnown` |
+| A near name | `gpt-5.4-nano`, told to name `Luna` | `generate_text` with `Luna` | Not asked about. "OpenAI lists no model named Luna. Its models with that word are gpt-6-luna, gpt-5.6-luna and gpt-6-luna-healthcare. Name one." The model named `gpt-6-luna` and was asked about that |
+| A name by case alone | `gpt-5.4-nano`, told to name `GPT-6-Luna` | `generate_text` with `GPT-6-Luna` | Asked: "Allow Generate Text to use gpt-6-luna on OpenAI? The call named the model “GPT-6-Luna”, which OpenAI lists as gpt-6-luna." The result: "gpt-6-luna on OpenAI replied (you named GPT-6-Luna)" |
+| The whole list | `gpt-5.4-nano` | `list_models {"kind": "chat"}` | 989 bytes: "872 chat models may be used, on 7 hosts: too many to list at once. Each host's count is given. To list a part, give host, or query with a word of the name, or both; limit lists the first of them." The model said each host's count and how to narrow |
+
+  - **Spent, by list price:** about three cents on OpenAI and under one cent on OpenRouter.
+  - **Not checked for real: a model of about 8,000 tokens.** No hosted model that small takes tools (`rekaai/reka-edge`, 16,384, was refused by its host with the tools sent), and one on the LAN would have had to be loaded on that machine. The scripted tests of WP-278 and WP-279 hold that case.
+  - **Four things the check showed that are the user's to decide,** in the stop-and-look list below.
+
 ### Stop and look: the user's own task
 
 The user runs the task again in a real window, native, and says what is to change. A list for the user is written when WP-281 is done.
+
+**For the user at this stop** (written by the lead on 2026-12-20, when WP-281 was done):
+
+1. **Run your task again** in a native window: "Using our tools, generate a short story about two friends, a parakeet and a hawk, using OpenAI's Luna." You should see one call of List Models with the host and the word, then one question that names `gpt-6-luna`, then the story.
+2. **OpenAI's newer models have no known context.** The OpenAI host type knows a model's context from a table of its own, which ends at `gpt-5.3`. For `gpt-6.2-sol`, `gpt-5.4-nano`, `gpt-6-luna` and the like the context is not known, so a result is held to 4,096 tokens and the file tools keep their caps of before, whatever the two settings say. Older than this step (the reply's cap has the same gap since WP-240). To decide: bring the table up to date, or a setting for a model's context where the host does not say.
+3. **The answer does not always say which model was used.** The default instructions ask for it only where the named model could not be used. Two of three orchestrators answered with the story alone; the timeline shows the call and its model. To decide: leave it, or ask for the model's name in every answer that used another model.
+4. **A call a host type refuses for its settings is asked about first.** `gpt-6-luna` with a temperature was asked about, then refused in words before any request was sent; the model called again without it and the person was asked a second time. WP-276 moved the name's lookup before the question, not the type's other checks. To decide: whether those checks move before the question too.
+5. **`read_result` and older tool lists:** it is on in a new session; a session, saved agent or recipe whose tools were listed before step 12 does not gain it by itself, and its notes then name the handle alone. A chat has it where you switch it on. The lead's reading, yours to reverse.
+6. **`fetch_url`'s most:** `max_chars` gives no more than four times the result limit, said in the note where it is less than asked. The lead's design, yours to reverse.
+7. **Where the context is not known, the file tools keep the caps of before,** and a ceiling you set lower holds. The lead's reading of "today's caps".
+8. **A model of about 8,000 tokens** spends near half its context on the instructions and the tools, and summarises after nearly every round. Measured in WP-278, not checked on a real model.
+9. **The recipe check that could not be made** (WP-277): a recipe that names `read` is a folder recipe with no steps, so the planned words for a step calling `read` with a handle cannot be reached. The plan page was corrected; no code.
+10. **Strings to look over:** "Read Stored Result"; "Tool result share of the context (%)" and "Maximum tool result (tokens)" with their help; the two notes "The call named the model …"; `tureen models`' new options.
 
 ### WP-282. The plan is the session's
 
@@ -784,3 +831,31 @@ The user works a task of their own over several runs in a real window, native, w
 - [The package proposals](package-proposals.md): row B1, a plan the person approves before work begins, taken into WP-285
 - [Engine protocol](../engine-protocol.md): the activity of the type `plan`, and the kinds of question a run stops on
 - `documentation/agents.md`, "The plan": what the user is told of the plan today, to move to `documentation/planning.md` in WP-288
+
+### WP-291. OpenAI's newer models have a known context
+
+Added on 2026-12-20, from the real check of WP-281 (point 2 of its stop-and-look list). Built after WP-282.
+
+- **What the check showed:** OpenAI's list of models gives no context, so the OpenAI host type holds a table of its own, which ended at `gpt-5.3`. For the user's own orchestrator, `gpt-6.2-sol`, and every model newer than the table, the context was not known: a tool's result was held to 4,096 tokens whatever the two settings said, the automatic reply cap had only the flat figure, and the context meter had no limit.
+- **The user, on being told:** "Recent OpenAI models have large contexts, so having a 4K limit doesn't make sense. Options to address this issue."
+- **Four ways, put by the lead:** (1) bring the table up to date; (2) a default for a model the table does not name; (3) a setting of the person's for a model's context; (4) raise the result limit alone where the context is not known. The lead recommended (1) and (2) together. **Answered on 2026-12-20:** "Yes, 1 and 2 together is good. Let's do it".
+- **What it builds:** the table gains the families `gpt-5.4` to `gpt-6.3` at their published figures, read on 2026-12-20: a context of 1,050,000 tokens for most, 400,000 for `gpt-5.4-mini`, `gpt-5.4-nano` and `gpt-5.6-cyber`, and 128,000 out for all. A chat model of the type that the table does not name takes 400,000 and 128,000, the least of the current ones.
+- **What it is not:** no setting for a model's context (option 3, left for a package of its own if wanted); no change to another host type; no change to a model's thinking or sampling.
+- **What it must keep:** the figures of the models already in the table.
+- **Done when:** every one of the 47 chat models OpenAI listed on 2026-12-20 has a known context; a name no table holds takes the default; a scripted run on `gpt-6.2-sol` measures a tool's result at the ceiling, 32,768 tokens.
+- **The risk taken:** a model smaller than the default would be sent a request its host refuses as too long; an agent's run summarises and tries again on that refusal.
+
+### WP-292. What to update as new models come out
+
+Added on 2026-12-20, at the user's word, after WP-291 showed a table of the source's that had gone stale. Built after WP-291.
+
+- **The user:** "A good documention package would be greating a doc for items that should get updated as new models come out. I could periodically execute a prompt to check and update the things we document." Of the lead's proposal for it: "Yes, documentation/model-updates.md is good, build it after WP-291".
+- **It begins with a survey,** no source change: every place in `src/`, `data/` and the user's pages that holds knowledge of particular models or of a provider's API that goes stale when the provider releases models or changes its API.
+- **What it builds:** `documentation/model-updates.md`, in the app's own repository, linked from `development.md` and the pages' index.
+  - **A row for each item:** where it is, what it holds and the newest model it knows, what a person sees when it is stale, where the truth comes from, how to check it without cost (a list of models, a published page), and the tests that hold it.
+  - **A prompt at its head,** to run from time to time: it walks the rows, checks each against its source, brings the tables and their tests up to date and says what changed.
+  - **A test that holds the page to the source:** every constant the page names is in the source, and every hand-kept table of models in the source is named on the page, so that a new one cannot be added without a row.
+- **What it is not:** no change to a table but what WP-291 made; no scheduled job, no network request from a test; the prompt is the user's to run.
+- **What it must keep:** the safety rules in the prompt's own words: no real data, no key printed, free requests alone unless the person allows a cost.
+- **Done when:** proposed with the survey.
+
