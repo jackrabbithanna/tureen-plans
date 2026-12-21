@@ -1,6 +1,6 @@
 # Step 12: a model the agent names, and what a model reads of a tool's result
 
-Written on 2026-12-20. This page cuts step 12 of the [development plan](README.md) into packages, from WP-275 on. **It is being written: sixteen packages are proposed, and none is final.** The user named the first matter on 2026-12-20, from a run of their own: an agent asked to use "OpenAI's Luna" was told the model was "no longer available", used another, and said Luna was unavailable. Luna was there. The lead read the run in the store and the source the same day ([what the user saw](#what-the-user-saw), [what the source has today](#what-the-source-has-today)), and **the user decided seven points the same day** ([the table](#decided-on-2026-12-20)): among them, that what a model reads of a tool's result follows the model's context, with settings, and that a tool may use a near name. **The user confirmed the lead's three readings of those points the same day** ([answers 8 to 10](#answered-on-2026-12-20)); and, of four options for reading a stored result in a run with no file tools, chose a tool of its own ([answer 11](#answered-on-2026-12-20)). **The user named a second matter the same day:** the plan an agent keeps, which becomes the session's, has a page of its own in the tab, may be given to a sub-agent, and may be approved before the work begins. The lead read what the source has ([the plan today](#the-plan-what-the-source-has-today)), and the user decided thirty-nine points the same day ([the table](#the-plan-decided-on-2026-12-20)), each from options the lead described, which are kept ([the options considered](#the-plan-the-options-considered)). Nine more packages follow from them, [WP-282](#wp-282-the-plan-is-the-sessions) to [WP-290](#wp-290-questions-with-options); four of the points, and the last two packages, came of [a comparison with other agents](#compared-with-other-agents) the user asked for. **Every question is answered.** **Nothing is built until step 11 is finished.** More packages follow as the user describes them or picks them from the [package proposals](package-proposals.md).
+Written on 2026-12-20. This page cuts step 12 of the [development plan](README.md) into packages, from WP-275 on. **Eighteen packages: sixteen proposed at the start, and WP-291 and WP-292 added on 2026-12-20 during the build, between WP-282 and WP-283.** The user named the first matter on 2026-12-20, from a run of their own: an agent asked to use "OpenAI's Luna" was told the model was "no longer available", used another, and said Luna was unavailable. Luna was there. The lead read the run in the store and the source the same day ([what the user saw](#what-the-user-saw), [what the source has today](#what-the-source-has-today)), and **the user decided seven points the same day** ([the table](#decided-on-2026-12-20)): among them, that what a model reads of a tool's result follows the model's context, with settings, and that a tool may use a near name. **The user confirmed the lead's three readings of those points the same day** ([answers 8 to 10](#answered-on-2026-12-20)); and, of four options for reading a stored result in a run with no file tools, chose a tool of its own ([answer 11](#answered-on-2026-12-20)). **The user named a second matter the same day:** the plan an agent keeps, which becomes the session's, has a page of its own in the tab, may be given to a sub-agent, and may be approved before the work begins. The lead read what the source has ([the plan today](#the-plan-what-the-source-has-today)), and the user decided thirty-nine points the same day ([the table](#the-plan-decided-on-2026-12-20)), each from options the lead described, which are kept ([the options considered](#the-plan-the-options-considered)). Nine more packages follow from them, [WP-282](#wp-282-the-plan-is-the-sessions) to [WP-290](#wp-290-questions-with-options); four of the points, and the last two packages, came of [a comparison with other agents](#compared-with-other-agents) the user asked for. **Every question is answered.** **Nothing is built until step 11 is finished.** More packages follow as the user describes them or picks them from the [package proposals](package-proposals.md).
 
 The title is a working one, to be changed when the step's packages are all named.
 
@@ -639,6 +639,8 @@ Proposed, one at a time, in this order. Sizes are S, M and L, and are guesses. *
 | [WP-281](#wp-281-the-real-check-and-the-users-pages) | The real check and the user's pages | S |
 | | **[Stop and look: the user's own task](#stop-and-look-the-users-own-task)** | |
 | [WP-282](#wp-282-the-plan-is-the-sessions) | The plan is the session's: read over a session's runs, given to a later run once, one call of the engine's | M |
+| [WP-291](#wp-291-openais-newer-models-have-a-known-context) | OpenAI's newer models have a known context: the type's table brought up to date, and a default for a chat model it does not name. Added on 2026-12-20, built after WP-282 | S |
+| [WP-292](#wp-292-what-to-update-as-new-models-come-out) | What to update as new models come out: `documentation/model-updates.md`, with a prompt to run from time to time and a test that holds the page to the source. Added on 2026-12-20, built after WP-291 | S |
 | [WP-283](#wp-283-the-plan-page) | The Plan page: the plan as it stands, each sub-agent's, the switch moved from Sub-agents | M |
 | [WP-284](#wp-284-a-sub-agents-plan) | A sub-agent's plan: `spawn_agent`'s `plan`, the count and the step in progress in `wait_agent` and `list_agents`, the whole at an ending with steps left | M |
 | [WP-285](#wp-285-a-plan-approved-first) | A plan approved first: the setting, the policy's refusals while planning, the question and its card, the command line | L |
@@ -649,7 +651,7 @@ Proposed, one at a time, in this order. Sizes are S, M and L, and are guesses. *
 | [WP-288](#wp-288-the-real-check-and-the-plans-page) | The real check and the plan's page: `documentation/planning.md`. Built last, after WP-290 | M |
 | | **[Stop and look: the plan](#stop-and-look-the-plan)** | |
 
-**What depends on what.** WP-276 needs nothing of WP-275, but its words point at it. WP-277 needs WP-275, which removes the one result it would otherwise have to store. WP-278 needs WP-277. WP-279 needs WP-278. WP-280 needs WP-275 and WP-276. WP-281 is last of the first seven. Of the plan's: WP-283 needs WP-282. WP-284 and WP-286 need WP-283. WP-285 needs WP-283, and nothing of WP-284. WP-287 needs WP-282 and WP-283. WP-289 needs WP-285. WP-290 needs nothing of the plan's, and is built after WP-285 so that it is tried while planning. WP-288 is last, after WP-290: its number is older than theirs. WP-284 changes what `wait_agent` and `list_agents` give, which WP-277 and WP-278 cut to fit: it is built after them and keeps their measure.
+**What depends on what.** WP-276 needs nothing of WP-275, but its words point at it. WP-277 needs WP-275, which removes the one result it would otherwise have to store. WP-278 needs WP-277. WP-279 needs WP-278. WP-280 needs WP-275 and WP-276. WP-281 is last of the first seven. Of the plan's: WP-283 needs WP-282. WP-284 and WP-286 need WP-283. WP-285 needs WP-283, and nothing of WP-284. WP-287 needs WP-282 and WP-283. WP-289 needs WP-285. WP-290 needs nothing of the plan's, and is built after WP-285 so that it is tried while planning. WP-288 is last, after WP-290: its number is older than theirs. WP-284 changes what `wait_agent` and `list_agents` give, which WP-277 and WP-278 cut to fit: it is built after them and keeps their measure. **WP-291 and WP-292 were added on 2026-12-20,** after the first stop: WP-291 came of the real check (WP-281) and needs nothing of the plan's packages; WP-292 needs WP-291. They are built between WP-282 and WP-283, so the build order is 282, 291, 292, 283, 284, 285, 286, 287, 289, 290, 288.
 
 **Safety, for every package of this step.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted model throughout, a real one only at WP-281 and on the user's word; no signal but the reaper's one; a builder runs the test files it touched, headless, and the whole suite runs in CI; a new or changed string is translated in all 14 catalogues.
 
@@ -758,6 +760,33 @@ The user runs the task again in a real window, native, and says what is to chang
 - **What it must keep:** a request is the same bytes up to what is new, in a run with the note as in one without; a summary keeps the newest plan as now, and where a later run has written none, the one it was given; a stored session reads as it did, its earlier runs' plans where they were; a recipe's run is given no plan.
 - **Done when,** proposed: on a scripted model, a second run of a session is given the first's plan word for word and its steps not completed, once; a third is given the second's; a plan with every step completed is not given, nor one that was cleared by a call with no steps; the note is the same bytes in each request of its run; `sessions/plan` gives the plan of a session whose last run wrote none; a new session has none.
 
+### WP-291. OpenAI's newer models have a known context
+
+Added on 2026-12-20, from the real check of WP-281 (point 2 of its stop-and-look list). Built after WP-282.
+
+- **What the check showed:** OpenAI's list of models gives no context, so the OpenAI host type holds a table of its own, which ended at `gpt-5.3`. For the user's own orchestrator, `gpt-6.2-sol`, and every model newer than the table, the context was not known: a tool's result was held to 4,096 tokens whatever the two settings said, the automatic reply cap had only the flat figure, and the context meter had no limit.
+- **The user, on being told:** "Recent OpenAI models have large contexts, so having a 4K limit doesn't make sense. Options to address this issue."
+- **Four ways, put by the lead:** (1) bring the table up to date; (2) a default for a model the table does not name; (3) a setting of the person's for a model's context; (4) raise the result limit alone where the context is not known. The lead recommended (1) and (2) together. **Answered on 2026-12-20:** "Yes, 1 and 2 together is good. Let's do it".
+- **What it builds:** the table gains the families `gpt-5.4` to `gpt-6.3` at their published figures, read on 2026-12-20: a context of 1,050,000 tokens for most, 400,000 for `gpt-5.4-mini`, `gpt-5.4-nano` and `gpt-5.6-cyber`, and 128,000 out for all. A chat model of the type that the table does not name takes 400,000 and 128,000, the least of the current ones.
+- **What it is not:** no setting for a model's context (option 3, left for a package of its own if wanted); no change to another host type; no change to a model's thinking or sampling.
+- **What it must keep:** the figures of the models already in the table.
+- **Done when:** every one of the 47 chat models OpenAI listed on 2026-12-20 has a known context; a name no table holds takes the default; a scripted run on `gpt-6.2-sol` measures a tool's result at the ceiling, 32,768 tokens.
+- **The risk taken:** a model smaller than the default would be sent a request its host refuses as too long; an agent's run summarises and tries again on that refusal.
+
+### WP-292. What to update as new models come out
+
+Added on 2026-12-20, at the user's word, after WP-291 showed a table of the source's that had gone stale. Built after WP-291.
+
+- **The user:** "A good documention package would be greating a doc for items that should get updated as new models come out. I could periodically execute a prompt to check and update the things we document." Of the lead's proposal for it: "Yes, documentation/model-updates.md is good, build it after WP-291".
+- **It begins with a survey,** no source change: every place in `src/`, `data/` and the user's pages that holds knowledge of particular models or of a provider's API that goes stale when the provider releases models or changes its API.
+- **What it builds:** `documentation/model-updates.md`, in the app's own repository, linked from `development.md` and the pages' index.
+  - **A row for each item:** where it is, what it holds and the newest model it knows, what a person sees when it is stale, where the truth comes from, how to check it without cost (a list of models, a published page), and the tests that hold it.
+  - **A prompt at its head,** to run from time to time: it walks the rows, checks each against its source, brings the tables and their tests up to date and says what changed.
+  - **A test that holds the page to the source:** every constant the page names is in the source, and every hand-kept table of models in the source is named on the page, so that a new one cannot be added without a row.
+- **What it is not:** no change to a table but what WP-291 made; no scheduled job, no network request from a test; the prompt is the user's to run.
+- **What it must keep:** the safety rules in the prompt's own words: no real data, no key printed, free requests alone unless the person allows a cost.
+- **Done when:** proposed with the survey.
+
 ### WP-283. The Plan page
 
 - **What it builds:** [the page](#the-plan-page) as proposed, and the switch moved to it ([points 15 and 16](#the-plan-decided-on-2026-12-20)).
@@ -831,31 +860,3 @@ The user works a task of their own over several runs in a real window, native, w
 - [The package proposals](package-proposals.md): row B1, a plan the person approves before work begins, taken into WP-285
 - [Engine protocol](../engine-protocol.md): the activity of the type `plan`, and the kinds of question a run stops on
 - `documentation/agents.md`, "The plan": what the user is told of the plan today, to move to `documentation/planning.md` in WP-288
-
-### WP-291. OpenAI's newer models have a known context
-
-Added on 2026-12-20, from the real check of WP-281 (point 2 of its stop-and-look list). Built after WP-282.
-
-- **What the check showed:** OpenAI's list of models gives no context, so the OpenAI host type holds a table of its own, which ended at `gpt-5.3`. For the user's own orchestrator, `gpt-6.2-sol`, and every model newer than the table, the context was not known: a tool's result was held to 4,096 tokens whatever the two settings said, the automatic reply cap had only the flat figure, and the context meter had no limit.
-- **The user, on being told:** "Recent OpenAI models have large contexts, so having a 4K limit doesn't make sense. Options to address this issue."
-- **Four ways, put by the lead:** (1) bring the table up to date; (2) a default for a model the table does not name; (3) a setting of the person's for a model's context; (4) raise the result limit alone where the context is not known. The lead recommended (1) and (2) together. **Answered on 2026-12-20:** "Yes, 1 and 2 together is good. Let's do it".
-- **What it builds:** the table gains the families `gpt-5.4` to `gpt-6.3` at their published figures, read on 2026-12-20: a context of 1,050,000 tokens for most, 400,000 for `gpt-5.4-mini`, `gpt-5.4-nano` and `gpt-5.6-cyber`, and 128,000 out for all. A chat model of the type that the table does not name takes 400,000 and 128,000, the least of the current ones.
-- **What it is not:** no setting for a model's context (option 3, left for a package of its own if wanted); no change to another host type; no change to a model's thinking or sampling.
-- **What it must keep:** the figures of the models already in the table.
-- **Done when:** every one of the 47 chat models OpenAI listed on 2026-12-20 has a known context; a name no table holds takes the default; a scripted run on `gpt-6.2-sol` measures a tool's result at the ceiling, 32,768 tokens.
-- **The risk taken:** a model smaller than the default would be sent a request its host refuses as too long; an agent's run summarises and tries again on that refusal.
-
-### WP-292. What to update as new models come out
-
-Added on 2026-12-20, at the user's word, after WP-291 showed a table of the source's that had gone stale. Built after WP-291.
-
-- **The user:** "A good documention package would be greating a doc for items that should get updated as new models come out. I could periodically execute a prompt to check and update the things we document." Of the lead's proposal for it: "Yes, documentation/model-updates.md is good, build it after WP-291".
-- **It begins with a survey,** no source change: every place in `src/`, `data/` and the user's pages that holds knowledge of particular models or of a provider's API that goes stale when the provider releases models or changes its API.
-- **What it builds:** `documentation/model-updates.md`, in the app's own repository, linked from `development.md` and the pages' index.
-  - **A row for each item:** where it is, what it holds and the newest model it knows, what a person sees when it is stale, where the truth comes from, how to check it without cost (a list of models, a published page), and the tests that hold it.
-  - **A prompt at its head,** to run from time to time: it walks the rows, checks each against its source, brings the tables and their tests up to date and says what changed.
-  - **A test that holds the page to the source:** every constant the page names is in the source, and every hand-kept table of models in the source is named on the page, so that a new one cannot be added without a row.
-- **What it is not:** no change to a table but what WP-291 made; no scheduled job, no network request from a test; the prompt is the user's to run.
-- **What it must keep:** the safety rules in the prompt's own words: no real data, no key printed, free requests alone unless the person allows a cost.
-- **Done when:** proposed with the survey.
-
