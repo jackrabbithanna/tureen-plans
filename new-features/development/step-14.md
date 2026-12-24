@@ -1,6 +1,6 @@
 # Step 14: context and limits, a plan document, web search on OpenAI hosts, and PDFs on more hosts
 
-Written on 2026-12-24. This page cuts step 14 of the [development plan](README.md) into packages, from WP-317 on. **Nineteen packages in three sets: WP-317 to WP-322; WP-323 to WP-329, built first; and WP-330 to WP-335, built second.** The user asked for it on 2026-12-24, the day step 13 was merged, beginning from row E4 of the [package proposals](package-proposals.md): "A PDF and web search where they are not yet". The lead read the source and the hosts' pages the same day, and the user [decided seven points](#decided-on-2026-12-24). The second set was asked for the same day, from row B13: a context size the person gives, every limit looked at again, and [eight points decided](#context-and-limits-decided-on-2026-12-24). The third began with a question of the user's the same day, whether a plan can be a narrative and not a list of rows alone: [seven points decided](#a-plan-document-decided-on-2026-12-24). **Nothing is built.** More packages may be added as the user describes them.
+Written on 2026-12-24. This page cuts step 14 of the [development plan](README.md) into packages, from WP-317 on. **Nineteen packages in three sets: WP-317 to WP-322; WP-323 to WP-329, built first; and WP-330 to WP-335, built second.** The user asked for it on 2026-12-24, the day step 13 was merged, beginning from row E4 of the [package proposals](package-proposals.md): "A PDF and web search where they are not yet". The lead read the source and the hosts' pages the same day, and the user [decided seven points](#decided-on-2026-12-24). The second set was asked for the same day, from row B13: a context size the person gives, every limit looked at again, and [eight points decided](#context-and-limits-decided-on-2026-12-24), and a ninth (point 23) during the build. The third began with a question of the user's the same day, whether a plan can be a narrative and not a list of rows alone: [seven points decided](#a-plan-document-decided-on-2026-12-24). **Nothing is built.** More packages may be added as the user describes them.
 
 | Part | What it holds |
 | --- | --- |
@@ -190,6 +190,7 @@ Read by the lead on 2026-12-24, on `step-14` at `160219b`.
 | 13 | **No cost budget by default,** and a warning beside Unlimited where neither a budget nor a time limit is set. | "Go with recommendations." |
 | 14 | **Outside MCP clients have the unlimited option too;** their default stays 50 calls. The lead had recommended a number alone. | "Still want the unlimited option, although default can stay 50." |
 | 15 | **The settings suit larger models to begin with, and the documentation says how to tune down for small ones.** | "Settings / preferences optimized for larger models, documentation to tune down for small local models" |
+| 23 | **A chat's meter and its warning at 80% go by every size, labelled:** the request's own, then the person's, then the host's, then the assumed one, as an agent's run does; the meter says which it is. Asked on 2026-12-24, during WP-323, whose builder found that a chat went by the request's `num_ctx` alone. It changes a chat on a host that reports a context, which now shows how full it is and warns. | "Every size, labelled (Recommended)" |
 
 **Proposed by the lead and shown to the user, with no word against:** the new defaults (turns 50, tool calls 100, calls at once 4, chat tool rounds 20); Unlimited for chat tool rounds too; the list of fixed limits that become settings.
 
@@ -277,6 +278,15 @@ Read by the lead on 2026-12-24, on `step-14` at `160219b`.
 - **To settle at its start:** the command's form; whether a settings file should carry `model_settings`, which it does not today.
 - **Tests.** `test_agent_context` or where `window` is tested, `test_chat_run`, `test_agent_loop`, `test_agent_subagents`, the Model Manager's, the lists of calls and commands, `test_i18n`.
 - **Done when,** proposed: on a scripted server that reports nothing, a size of 32,768 gives a warning at the share, a summary before the request is refused, and results of 4,096 tokens; the same size on a scripted Ollama is in the request; a size over the reported one changes nothing.
+- **Settled at its start, by the lead (2026-12-24), the user's to change:**
+  - **The command** is `tureen settings model --host NAME --model NAME`, which prints the model's own settings; `--context-size N` sets the size and `--context-size none` removes it. `modelSettings/set` becomes a Write call (it was the window's alone), so a command may make it and a command the agent started may not.
+  - **The settings file does not carry it,** as it does not carry the edit format: a size says how this computer's server loads a model.
+  - **Bounds:** 1,024 to 100,000,000 tokens.
+  - **The done test** also uses 65,536, which gives 8,192: 4,096 is today's figure for an unknown context too, and would prove nothing.
+- **Found by the builder before building (2026-12-24), and settled by the lead:**
+  - **A chat's warning never went by `window`:** `src/context.py` `estimate_context` goes by the request's `num_ctx` alone. With a size given it now goes by the window's limit, at the reply's end and in the draft's meter; with none given a chat is as before. **Whether a chat should warn by what a host reports is left to WP-324.**
+  - **On Ollama every request to a chat model names the size,** by one shared helper: a chat's turn, an agent's stretch, the answerer, `generate_text`, comparisons, model conversations and a single generation. A model asked at two sizes would be loaded again each time.
+  - **A Write call is open to Tureen's own notification and search clients too,** as every Write call is. Accepted.
 
 ### WP-324. An unknown context, and a refusal to act on
 
@@ -284,6 +294,7 @@ Read by the lead on 2026-12-24, on `step-14` at `160219b`.
 - **Not on Ollama,** which cuts a long request without a word: there the size stays unknown until the model is loaded, as today.
 - **What it builds, the refusal:** where a server refuses a request as too long, a notice in the timeline with **the server's own words, the size Tureen went by and where it came from** (the host's, the person's, assumed), and a button, **Set Context Size…**, that opens that model's row. In an agent's run the summary and the second try go on as today, and the notice stays. In a chat the turn fails with the notice, and Run Again uses the new size. A command prints the same and names the command that sets it.
 - **Where the server's words name its limit,** the notice offers that number in the row, never sets it. **Proposed.**
+- **What it builds, a chat's meter (point 23):** `estimate_context` goes by the window's limit whatever its source, at the reply's end and in the draft's meter, and the meter's words say whether the size is the request's, the person's, the host's or assumed. A chat is still never held back before it is sent: the server refuses, and the notice above leads on.
 - **What it must keep:** a size assumed is never shown as one the host gave; a server's words are shown as plain text, cut to a length; a refusal for another reason has no such notice.
 - **Tests.** Where `too_long` is tested, `test_agent_summary`, `test_chat_run`, `test_timeline`, `test_agent_view`, `test_chat_view`, `test_i18n`, and the documentation tests that hold 4,096 to the pages.
 - **Done when,** proposed: a scripted server of 8,192 tokens refuses a run's request; the person sees why, sets the size from the notice, and the next run is summarised before it is refused; the same in a chat by Run Again.

@@ -20,6 +20,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 12](step-12.md) | Step 12's packages, each in detail, as the user describes them from 2026-12-20 on |
 | [Step 13](step-13.md) | Step 13's packages, each in detail: skills, as the user decided them on 2026-12-20 |
 | [Step 14](step-14.md) | Step 14's packages, each in detail: a model's context and the limits, a plan document, web search on OpenAI hosts, and PDFs on more hosts, as the user decided them on 2026-12-24 |
+| [Step 15](step-15.md) | Step 15's packages, each in detail: Compact, for chats and agents, as the user decided it on 2026-12-24 |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -597,6 +598,23 @@ Begun on 2026-12-24, from row E4 of the [package proposals](package-proposals.md
 | [WP-322](step-14.md#wp-322-the-real-check-and-the-users-pages) | The real check and the user's pages. | Proposed. | S |
 | | **Stop and look.** | | |
 | | *More packages, as the user describes or picks them.* | | |
+
+## Step 15: Compact
+
+Planned on 2026-12-24, at the user's request, while step 14 was being built. A person shortens what the model is sent of a chat or an agent's session, by a button or by itself before the context is full; nothing is deleted. The user [decided seven points](step-15.md#decided-on-2026-12-24) the same day. It begins after WP-323, 324, 326, 328 and 334 of step 14. **Nothing is built.**
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-336](step-15.md#wp-336-one-summariser-for-both) | One summariser for both, and a place for a compact between runs. | Proposed. | L |
+| [WP-337](step-15.md#wp-337-compact-now-in-an-agents-session) | Compact now in an agent's session, and the word everywhere. | Proposed. | M |
+| [WP-338](step-15.md#wp-338-compact-now-in-a-chat) | Compact now in a chat. | Proposed. | L |
+| [WP-339](step-15.md#wp-339-autocompact) | Autocompact. | Proposed. | M |
+| [WP-340](step-15.md#wp-340-the-summarys-model) | The summary's model, as a setting. | Proposed. | M |
+| [WP-341](step-15.md#wp-341-old-tool-results-trimmed) | Old tool results trimmed in agents' runs. | Proposed. | M |
+| [WP-342](step-15.md#wp-342-undo) | Undo. | Proposed. | S |
+| [WP-343](step-15.md#wp-343-rebuilt-from-the-full-history) | Rebuilt from the full history. | Proposed. | M |
+| [WP-344](step-15.md#wp-344-the-command-the-users-pages-and-the-real-check) | The command, the user's pages and the real check. | Proposed. | M |
+| | **Stop and look.** | | |
 
 ## Steps 2 to 8, in outline
 
