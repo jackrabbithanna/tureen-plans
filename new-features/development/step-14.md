@@ -1,15 +1,17 @@
-# Step 14: web search on OpenAI hosts, and PDFs on more hosts
+# Step 14: context and limits, web search on OpenAI hosts, and PDFs on more hosts
 
-Written on 2026-12-24. This page cuts step 14 of the [development plan](README.md) into packages, from WP-317 on. **Six packages, WP-317 to WP-322.** The user asked for it on 2026-12-24, the day step 13 was merged, beginning from row E4 of the [package proposals](package-proposals.md): "A PDF and web search where they are not yet". The lead read the source and the hosts' pages the same day, and the user [decided seven points](#decided-on-2026-12-24). **Nothing is built.** More packages may be added as the user describes them.
+Written on 2026-12-24. This page cuts step 14 of the [development plan](README.md) into packages, from WP-317 on. **Thirteen packages: WP-317 to WP-322, and a second set, WP-323 to WP-329, which is built first.** The user asked for it on 2026-12-24, the day step 13 was merged, beginning from row E4 of the [package proposals](package-proposals.md): "A PDF and web search where they are not yet". The lead read the source and the hosts' pages the same day, and the user [decided seven points](#decided-on-2026-12-24). The second set was asked for the same day, from row B13: a context size the person gives, every limit looked at again, and [eight points decided](#context-and-limits-decided-on-2026-12-24). **Nothing is built.** More packages may be added as the user describes them.
 
 | Part | What it holds |
 | --- | --- |
-| [What step 14 is](#what-step-14-is) | The step, in five lines |
+| [What step 14 is](#what-step-14-is) | The step, in eight lines |
 | [What the source has today](#what-the-source-has-today) | Which models fetch, search and read a PDF, and what the packages rest on |
 | [What the hosts' pages say](#what-the-hosts-pages-say) | OpenAI's search and PDF input; a PDF through OpenRouter and Vercel; what no page settles |
 | [Decided on 2026-12-24](#decided-on-2026-12-24) | The user's points |
 | [Proposed by the lead and not asked](#proposed-by-the-lead-and-not-asked) | Defaults and names the user has not decided |
-| [The packages](#the-packages) | WP-317 to WP-322 |
+| [Context and limits: what the source has](#context-and-limits-what-the-source-has) | An unknown context, a refusal as too long, each limit and where it is kept |
+| [Context and limits: decided on 2026-12-24](#context-and-limits-decided-on-2026-12-24) | The user's points on the second set |
+| [The packages](#the-packages) | WP-317 to WP-329 |
 | [Left out of this step](#left-out-of-this-step) | What was weighed and is not built |
 | [Search services, read for later](#search-services-read-for-later) | What a search tool of Tureen's own could use, kept for another step |
 
@@ -17,6 +19,9 @@ Written on 2026-12-24. This page cuts step 14 of the [development plan](README.m
 
 ## What step 14 is
 
+- **A model's context is known, given or assumed,** so that the checks, shares and summaries hold on every host.
+- **The limits suit larger models to begin with,** can be set or taken away, and are in one place.
+- **A small local model has an agent and a page of its own.**
 - **An OpenAI host searches the web as its model answers,** in chats and agents' runs, as an Anthropic or Google Gemini host does since [WP-254](step-10.md#wp-254-web-search-by-the-host).
 - **A PDF goes to more models as it is:** on an OpenAI host, and through OpenRouter and the Vercel AI Gateway.
 - **A PDF goes to every other model as its text,** local ones too, and an agent reads a PDF in its folders.
@@ -125,7 +130,80 @@ Each is put to the user at its package's start, or stands if nothing is said.
 | G | A model that reads PDFs | Always the PDF itself. No choice between the two |
 | H | `read` on a PDF | Its text a page range at a time, within what the calling model reads of a result; at most 100 pages of a file considered in one call, as `fetch_url` |
 
+## Context and limits: what the source has
+
+Read by the lead on 2026-12-24, on `step-14` at `160219b`.
+
+**An unknown context.** `agent.context.window` gives None where a host says nothing: a plain OpenAI-compatible server and Inference Manager; and Ollama until its model is loaded.
+
+- **Nothing is then warned of, checked before sending, or summarised early.** A run is summarised only once a host refuses a request.
+- **A tool's result is held to 4,096 tokens** (`UNKNOWN_RESULT`), whatever the two settings say, unless the ceiling is lower.
+- **The list of skills may take 16,000 characters** (`UNKNOWN_CHARACTERS`, `src/agent/skill_list.py`).
+- **The reply's cap is 8,192** where the model's own most is not known either (`FLAT_OUTPUT`).
+- **On Ollama** a chat has the option Context size (`num_ctx`). The agent tab has no field for it.
+
+**A refusal as too long** is told by `providers.too_long`. An agent's run summarises once and tries again in the same turn. A chat's reply ends failed with the host's words, and nothing leads from there to a setting.
+
+**Where a model's context could be kept.** The table `model_settings` (host, model, key), used for `edit_format` alone; its calls are `modelSettings/get` and `modelSettings/set`, and its row is on the model's page (`src/model_manager.py`). No schema change is needed. A settings file does not carry the table.
+
+**The limits that are settings.**
+
+| Setting | Today | An empty value |
+| --- | --- | --- |
+| `limits.max_turns` | 12 | Not taken; 1 at least |
+| `limits.max_tool_calls` | 20; 50 for outside MCP clients | Not taken; **0 means no call is allowed** |
+| `limits.chat_tool_rounds` | 8, 50 at most | Not taken |
+| `limits.parallel_tool_calls` | 2, 4 at most | Not taken |
+| `limits.agents_at_once` | 3, 8 at most | Not taken |
+| `limits.cost_budget`, `limits.max_minutes` | None | No limit |
+| `agent.max_output_tokens`, `agent.result_share`, `agent.max_result_tokens` | Automatic | Automatic |
+| `skills.list_share` | 2%; not for one session | Not taken |
+| `mcp_client.max_tools` | 40 | Not taken |
+
+**The limits that are fixed in the code** and shape what a model is sent:
+
+| What | Today | Where |
+| --- | --- | --- |
+| When a request counts as nearly full | 80% | `NEAR`, `src/agent/context.py` |
+| The automatic reply cap | A quarter of the context, at most 32,768 | `AUTO_MOST`, the same |
+| How much of the room a summary keeps word for word | Half | `KEPT`, `src/agent/summary.py` |
+| What `read`, `fetch_url` and a skill's load give | Twice a result | `reading_bytes`, `src/tools/types.py`; the skill tools |
+| A project's `AGENTS.md` | 32 KiB | `INSTRUCTIONS_BYTES`, `src/agent/instructions.py` |
+| The host's searches in one request | 5 | `MOST`, `src/tools/host_search.py` |
+| Commands left running in a run | 4 | `MOST_RUNNING`, `src/tools/running.py` |
+
+**What stops a run that has no limits:** the rules for [stuck runs](../../../documentation/agents.md#stuck-runs) (the same call with the same result four times running, two calls taking turns six times, three replies that answer nothing), a cost budget or a time limit where one is set, and Stop. **A cost budget counts nothing on an OpenAI, Anthropic or Google Gemini host,** which report no price.
+
+## Context and limits: decided on 2026-12-24
+
+| # | Decided | In the user's words |
+| --- | --- | --- |
+| 8 | **Turns and tool calls may be unlimited,** as an option. | "I want to have options for unlimited turns and tool calls." |
+| 9 | **An unknown context is assumed to be 128,000 tokens, and a refusal is shown** so that the person can change the setting. | "That's fine, the user should see that the server refused to give them a chance to change the settings." |
+| 10 | **Small models are tuned by a saved agent.** The context size alone is kept for each model. | "use recommendation." |
+| 11 | **A ready-made agent for small models ships with Tureen,** beside the page. The lead's reading of the answer, told to the user. | "Good idea" |
+| 12 | **These packages are in step 14,** built before WP-317 to WP-322. | "yes in step 14." |
+| 13 | **No cost budget by default,** and a warning beside Unlimited where neither a budget nor a time limit is set. | "Go with recommendations." |
+| 14 | **Outside MCP clients have the unlimited option too;** their default stays 50 calls. The lead had recommended a number alone. | "Still want the unlimited option, although default can stay 50." |
+| 15 | **The settings suit larger models to begin with, and the documentation says how to tune down for small ones.** | "Settings / preferences optimized for larger models, documentation to tune down for small local models" |
+
+**Proposed by the lead and shown to the user, with no word against:** the new defaults (turns 50, tool calls 100, calls at once 4, chat tool rounds 20); Unlimited for chat tool rounds too; the list of fixed limits that become settings.
+
 ## The packages
+
+**The first built: context and limits.**
+
+| Package | What | Size |
+| --- | --- | --- |
+| [WP-323](#wp-323-a-context-size-the-person-gives) | A context size the person gives (B13) | M |
+| [WP-324](#wp-324-an-unknown-context-and-a-refusal-to-act-on) | An unknown context, and a refusal to act on | M |
+| [WP-325](#wp-325-unlimited-turns-and-tool-calls) | Unlimited turns and tool calls | M |
+| [WP-326](#wp-326-fixed-limits-that-become-settings) | Fixed limits that become settings | M |
+| [WP-327](#wp-327-defaults-for-larger-models) | Defaults for larger models | S |
+| [WP-328](#wp-328-one-place-for-the-limits) | One place for the limits | M |
+| [WP-329](#wp-329-small-local-models) | Small local models: an agent and a page | M |
+
+**Then: search and PDFs.**
 
 | Package | What | Size |
 | --- | --- | --- |
@@ -137,9 +215,71 @@ Each is put to the user at its package's start, or stands if nothing is said.
 | [WP-322](#wp-322-the-real-check-and-the-users-pages) | The real check and the user's pages | S |
 | | **[Stop and look](#stop-and-look)** | |
 
-**Order.** WP-317 first. WP-318 and WP-319 both change `openai_platform.py` and are built one after the other. WP-320 and WP-321 both change what a chat's attachment becomes, and follow in that order. WP-322 last.
+**Order.** WP-323 to WP-329 in their numbers, then the rest. A PDF's text (WP-321) needs a context that is known. **Of search and PDFs** WP-317 is first. WP-318 and WP-319 both change `openai_platform.py` and are built one after the other. WP-320 and WP-321 both change what a chat's attachment becomes, and follow in that order. WP-322 last.
 
-**Safety, for every package.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted model throughout, a real one only at WP-317 and WP-322; a builder runs the test files it touched, headless, and the whole suite runs in CI; a new or changed string is translated in all 14 catalogues. A real request uses the cheapest model that shows the point, and what it was charged is reported.
+**Safety, for every package.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted model throughout, a real one only at WP-317, WP-322 and WP-329; a builder runs the test files it touched, headless, and the whole suite runs in CI; a new or changed string is translated in all 14 catalogues. A real request uses the cheapest model that shows the point, and what it was charged is reported.
+
+### WP-323. A context size the person gives
+
+- **What it builds:** a key `context_size` in `model_settings`; a row **Context Size (tokens)** on a chat model's page, empty for what the host says, showing that figure where there is one; the same from the command line; `agent.context.window` told of it, so that every check, warning, share, cap and summary follows, in a chat and in an agent's run, a sub-agent's by its own model.
+- **On Ollama** it is sent as `num_ctx`, so it is the real size. A chat's own option wins over it.
+- **Elsewhere** it only tells Tureen. **It never raises a size the host reports as loaded;** a smaller one holds.
+- **What it is not:** no loading of a model at a size on LM Studio (row E1 of the [proposals](package-proposals.md)). No other limit is kept by model (point 10).
+- **What it must keep:** a model with no size given behaves as before; the size is the person's, never written by a run; a change reaches the next request and no result already given.
+- **To settle at its start:** the command's form; whether a settings file should carry `model_settings`, which it does not today.
+- **Tests.** `test_agent_context` or where `window` is tested, `test_chat_run`, `test_agent_loop`, `test_agent_subagents`, the Model Manager's, the lists of calls and commands, `test_i18n`.
+- **Done when,** proposed: on a scripted server that reports nothing, a size of 32,768 gives a warning at the share, a summary before the request is refused, and results of 4,096 tokens; the same size on a scripted Ollama is in the request; a size over the reported one changes nothing.
+
+### WP-324. An unknown context, and a refusal to act on
+
+- **What it builds, the size assumed:** one setting, 128,000 tokens to begin with, used where neither the host nor the person says. It takes the place of the fixed figures for an unknown context.
+- **Not on Ollama,** which cuts a long request without a word: there the size stays unknown until the model is loaded, as today.
+- **What it builds, the refusal:** where a server refuses a request as too long, a notice in the timeline with **the server's own words, the size Tureen went by and where it came from** (the host's, the person's, assumed), and a button, **Set Context Size…**, that opens that model's row. In an agent's run the summary and the second try go on as today, and the notice stays. In a chat the turn fails with the notice, and Run Again uses the new size. A command prints the same and names the command that sets it.
+- **Where the server's words name its limit,** the notice offers that number in the row, never sets it. **Proposed.**
+- **What it must keep:** a size assumed is never shown as one the host gave; a server's words are shown as plain text, cut to a length; a refusal for another reason has no such notice.
+- **Tests.** Where `too_long` is tested, `test_agent_summary`, `test_chat_run`, `test_timeline`, `test_agent_view`, `test_chat_view`, `test_i18n`, and the documentation tests that hold 4,096 to the pages.
+- **Done when,** proposed: a scripted server of 8,192 tokens refuses a run's request; the person sees why, sets the size from the notice, and the next run is summarised before it is refused; the same in a chat by Run Again.
+
+### WP-325. Unlimited turns and tool calls
+
+- **What it builds:** `limits.max_turns`, `limits.max_tool_calls` and `limits.chat_tool_rounds` may be empty, meaning no limit, as `limits.cost_budget` is; an **Unlimited** choice on their rows in Preferences, a session, a saved agent, the MCP Clients page (point 14) and the command line.
+- **0 stays "no tool call".** It never comes to mean unlimited.
+- **A warning beside Unlimited** where neither a cost budget nor a time limit is set (point 13). It says too that a budget counts nothing on a host that gives no price.
+- **What it must keep:** a recipe, and an agent from elsewhere, may only lower a limit, so neither may bring Unlimited where the setting is a number; the stuck rules hold whatever the limits; a sub-agent's turns follow the setting, and one with no limit still ends with its parent; the host's search keeps its number for one request; the status shows a count with no "of".
+- **Reads.** `src/tools/policy.py:333` to `:360`, `src/tools/executor.py:1475`, `src/cli/run.py`, `src/agent/saved.py`, `src/widgets/recipe_dialogs.py`, `src/preferences.py`.
+- **Tests.** The policy's, `test_tool_executor`, `test_agent_loop`, `test_agent_subagents`, `test_recipe_run`, `test_mcp_server`, the settings', `test_i18n`.
+- **Done when,** proposed: a scripted run with no limits passes 200 turns and 500 calls unasked, and ends by its answer; one that repeats itself is stopped; an outside client with no limit is not asked at the 51st call; an imported recipe that says unlimited is refused in words.
+
+### WP-326. Fixed limits that become settings
+
+- **What it builds:** a setting for each row of [the second table](#context-and-limits-what-the-source-has): its default today's figure, its bounds, and one function that reads it.
+- **What stays fixed:** what guards the computer or a protocol, and is no matter of a model's size: downloads, the time to parse a page, an archive's size, the sandbox, frames of the engine's protocol, a plan's 50 steps. The [settings inventory](../settings-inventory.md#not-settings) is brought up to date with the difference.
+- **What it must keep:** each figure at its default gives the bytes it gave; no combination can send a request with no room for a reply; the search's number for one request stays one for a whole run (WP-254).
+- **To settle at its start:** each setting's name, bounds and words, put to the user as a table.
+- **Done when,** proposed: a table of each setting at its least, default and most passes on the functions that read them.
+
+### WP-327. Defaults for larger models
+
+- **What it builds:** turns 50, tool calls 100 (an outside client's stay 50), calls at once 4, chat tool rounds 20. The shares of the context stay: they grow with the model.
+- **What it must keep:** a value the person set is not changed; a recipe or a saved agent that names a limit keeps it. An unset value takes the new default, which the page on [upgrades](../../../documentation/data-and-upgrades.md) and the release text say, since a run may now spend more before it asks.
+- **Tests.** Every test and page that holds 12, 20, 2 or 8 by hand.
+
+### WP-328. One place for the limits
+
+- **What it builds:** Limits in Preferences in five groups, Run, Replies, Tool Results, Skills, Summaries, each row with its default said and a way back to it; the same limits on the agent tab for one session, `skills.list_share` among them, so that a saved agent carries them all.
+- **What it is not:** no profile or preset that switches many at once: that is a saved agent's work (point 10).
+- **What it must keep:** the page at its narrowest width; a session's value shown as its own and not the global one; what an outside client may do stays on its own page.
+- **To settle at its start:** where they go on the tab, whose Asking page holds three of them today. The lead puts a drawing to the user.
+
+### WP-329. Small local models
+
+- **What it measures first:** runs on LM Studio's small model at contexts of about 8,000, 16,000 and 32,000 tokens: what the instructions and the tools' definitions take, which tools it calls rightly, where it fails.
+- **What it builds, an agent:** **Small Model**, listed after **Agent**, built in and not editable, a copy of it saved as any other: few tools, short instructions, lower limits, no sub-agents, no plan first. Its settings are what was measured.
+- **What it builds, a page:** `documentation/small-models.md`: setting the context on Ollama, LM Studio and a plain server; a table of settings for each of the three sizes; which tools to switch off, and what each costs in tokens; how to keep it as a saved agent; what a small model does badly whatever is set.
+- **What it must keep:** a saved agent of the person's named Small Model is not replaced or hidden; a recipe and `tureen run --agent` find the built-in by its English name too.
+- **Done when,** proposed: with the agent chosen, the small model finishes a task of reading and answering about a folder at 8,000 tokens; a test holds the page's figures to the source.
+
+**Stop and look: context and limits.** The user's, after WP-329. It holds at least: a size given to a model on a server that reports none; a refusal and its button; a run with Unlimited; the groups in Preferences and on the tab; the Small Model agent on a local model.
 
 ### WP-317. OpenAI's search, and a PDF on three hosts, measured
 
