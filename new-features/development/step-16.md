@@ -1,6 +1,6 @@
 # Step 16: more of each company's API
 
-Written on 2026-12-24. This page cuts step 16 of the [development plan](README.md) into packages, WP-345 to WP-356. The user asked for it that day, from row E10 of the [package proposals](package-proposals.md): "What is left to take advantage of for each company's API?" Four sub-agents of the lead's read the companies' pages, the lead compared them with the source, and the user [chose from the list](#decided-on-2026-12-24). **Nothing is built.** The build waits for the user's word.
+Written on 2026-12-24. This page cuts step 16 of the [development plan](README.md) into packages, WP-345 to WP-356. The user asked for it that day, from row E10 of the [package proposals](package-proposals.md): "What is left to take advantage of for each company's API?" Four sub-agents of the lead's read the companies' pages, the lead compared them with the source, and the user [chose from the list](#decided-on-2026-12-24). **Nothing is built.** It is built after steps 14 and 15, at the user's word.
 
 | Part | What it holds |
 | --- | --- |
@@ -91,16 +91,24 @@ In the session, from the lead's list by company.
 | 7 | **Ollama:** nothing. | "Ollama do none." |
 | 8 | **LM Studio:** load, unload and context size. No download. | "load and unload, and context size" |
 
+Answered the same day, once the page was written:
+
+| # | Decided | In the user's words |
+| --- | --- | --- |
+| 9 | **WP-345 is built in this step,** after steps 14 and 15, and not at once. | "It's fine that WP-345 is build in step 16, after steps 14 and 15 are done." |
+| 10 | **The gateways' privacy switches are off to begin with,** and are shown as a host is added. | "use your recommendation" |
+| 11 | **Fallback models are set on a model's own page,** up to three of the same host, in order. The reply always says which model answered. | "use your recommendation" |
+
 **What this changes:** the exact count was [dropped on 2026-12-17](step-10.md#wp-252-exact-token-counts), when OpenAI was not known to have a call for it and the estimate was within 7 to 12% there. Point 2 takes it up again, for OpenAI alone.
 
 ## Proposed by the lead and not asked
 
 | | Matter | Proposed |
 | --- | --- | --- |
-| A | The faults and shutdowns of OpenAI's (WP-345) | **Put to the user and not answered yet.** In this step, first; or at once, since the first shutdown is on 14 January 2027 |
-| B | The privacy switches of a new host, and of one kept from before | Off, since some models then have no provider. The host editor shows them as a host is added |
+| A | The order of the steps | Settled: [point 9](#decided-on-2026-12-24) |
+| B | The privacy switches of a new host, and of one kept from before | Settled: [point 10](#decided-on-2026-12-24) |
 | C | Where the ceiling is set | On the host, for its chat models: two figures, input and output, in dollars by the million tokens |
-| D | Where fallback models are set | On a model's own page, up to three of the same host, in order |
+| D | Where fallback models are set | Settled: [point 11](#decided-on-2026-12-24) |
 | E | Fast | A choice of a chat, a session and a saved agent, Standard to begin with. A recipe, or an agent from elsewhere, may not bring it |
 | F | Fast refused for its own limit on Anthropic | Sent once more at standard speed, which the reply says. It never costs more than was chosen |
 | G | `ultrafast` | Not offered: one model, three times the price |
@@ -125,13 +133,14 @@ In the session, from the lead's list by company.
 | [WP-356](#wp-356-the-real-check-and-the-users-pages) | The real check and the user's pages | S |
 | | **[Stop and look](#stop-and-look)** | |
 
-**Order.** WP-345 and WP-346 first, WP-356 last. The rest stand alone by company; WP-352 is before WP-353, which adds to the same part of a request. **Of step 14:** WP-349 needs WP-323 and WP-324, WP-355 needs WP-323, and WP-351 is better after WP-318 and WP-321, whose links and extracted text it can use. **With step 15:** none needs the other.
+**Order.** WP-345 and WP-346 first, WP-356 last. The rest stand alone by company; WP-352 is before WP-353, which adds to the same part of a request. **Of step 14:** WP-349 needs WP-323 and WP-324, WP-355 needs WP-323, and WP-351 is better after WP-318 and WP-321, whose links and extracted text it can use. **With step 15:** none needs the other, and step 15 is built first (point 9).
 
 **Safety, for every package.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted server throughout, a real one only at WP-346 and WP-356, with the cheapest model that shows the point and what it was charged reported; a builder runs the test files it touched, headless, and the whole suite runs in CI; a new or changed string is translated in all 14 catalogues. Every table of models gets its mark in `documentation/model-updates.md`.
 
 ### WP-345. OpenAI's type brought up to date
 
 - **What it builds:** a row for `gpt-6.3-astra`, and for any other listed model with none; `phase` kept with a reply and sent back as it came; the tokens written to the cache in a reply's figures; the image models as they now are.
+- **What is gone by then:** this package is built after the first shutdowns may have passed, so OpenAI's list is read again at its start.
 - **A model about to be shut down** has its date shown where the list gives none. **Proposed.**
 - **What it must keep:** a reply from before is sent back with no `phase`; a model that is gone still shows in old sessions.
 - **Tests.** The type's own, `test_chat_run`, `test_model_summary`.
