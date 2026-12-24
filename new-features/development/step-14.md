@@ -1,17 +1,19 @@
-# Step 14: context and limits, web search on OpenAI hosts, and PDFs on more hosts
+# Step 14: context and limits, a plan document, web search on OpenAI hosts, and PDFs on more hosts
 
-Written on 2026-12-24. This page cuts step 14 of the [development plan](README.md) into packages, from WP-317 on. **Thirteen packages: WP-317 to WP-322, and a second set, WP-323 to WP-329, which is built first.** The user asked for it on 2026-12-24, the day step 13 was merged, beginning from row E4 of the [package proposals](package-proposals.md): "A PDF and web search where they are not yet". The lead read the source and the hosts' pages the same day, and the user [decided seven points](#decided-on-2026-12-24). The second set was asked for the same day, from row B13: a context size the person gives, every limit looked at again, and [eight points decided](#context-and-limits-decided-on-2026-12-24). **Nothing is built.** More packages may be added as the user describes them.
+Written on 2026-12-24. This page cuts step 14 of the [development plan](README.md) into packages, from WP-317 on. **Nineteen packages in three sets: WP-317 to WP-322; WP-323 to WP-329, built first; and WP-330 to WP-335, built second.** The user asked for it on 2026-12-24, the day step 13 was merged, beginning from row E4 of the [package proposals](package-proposals.md): "A PDF and web search where they are not yet". The lead read the source and the hosts' pages the same day, and the user [decided seven points](#decided-on-2026-12-24). The second set was asked for the same day, from row B13: a context size the person gives, every limit looked at again, and [eight points decided](#context-and-limits-decided-on-2026-12-24). The third began with a question of the user's the same day, whether a plan can be a narrative and not a list of rows alone: [seven points decided](#a-plan-document-decided-on-2026-12-24). **Nothing is built.** More packages may be added as the user describes them.
 
 | Part | What it holds |
 | --- | --- |
-| [What step 14 is](#what-step-14-is) | The step, in eight lines |
+| [What step 14 is](#what-step-14-is) | The step, in ten lines |
 | [What the source has today](#what-the-source-has-today) | Which models fetch, search and read a PDF, and what the packages rest on |
 | [What the hosts' pages say](#what-the-hosts-pages-say) | OpenAI's search and PDF input; a PDF through OpenRouter and Vercel; what no page settles |
 | [Decided on 2026-12-24](#decided-on-2026-12-24) | The user's points |
 | [Proposed by the lead and not asked](#proposed-by-the-lead-and-not-asked) | Defaults and names the user has not decided |
 | [Context and limits: what the source has](#context-and-limits-what-the-source-has) | An unknown context, a refusal as too long, each limit and where it is kept |
 | [Context and limits: decided on 2026-12-24](#context-and-limits-decided-on-2026-12-24) | The user's points on the second set |
-| [The packages](#the-packages) | WP-317 to WP-329 |
+| [A plan document: what the source has](#a-plan-document-what-the-source-has) | The checklist, the answer that ends planning, and where each is kept |
+| [A plan document: decided on 2026-12-24](#a-plan-document-decided-on-2026-12-24) | The user's points on the third set |
+| [The packages](#the-packages) | WP-317 to WP-335 |
 | [Left out of this step](#left-out-of-this-step) | What was weighed and is not built |
 | [Search services, read for later](#search-services-read-for-later) | What a search tool of Tureen's own could use, kept for another step |
 
@@ -22,6 +24,8 @@ Written on 2026-12-24. This page cuts step 14 of the [development plan](README.m
 - **A model's context is known, given or assumed,** so that the checks, shares and summaries hold on every host.
 - **The limits suit larger models to begin with,** can be set or taken away, and are in one place.
 - **A small local model has an agent and a page of its own.**
+- **An agent's plan is a document,** in Markdown, which the model writes and revises and the person reads whole, comments on and approves.
+- **The checklist stays,** as an optional way to track progress.
 - **An OpenAI host searches the web as its model answers,** in chats and agents' runs, as an Anthropic or Google Gemini host does since [WP-254](step-10.md#wp-254-web-search-by-the-host).
 - **A PDF goes to more models as it is:** on an OpenAI host, and through OpenRouter and the Vercel AI Gateway.
 - **A PDF goes to every other model as its text,** local ones too, and an agent reads a PDF in its folders.
@@ -189,6 +193,39 @@ Read by the lead on 2026-12-24, on `step-14` at `160219b`.
 
 **Proposed by the lead and shown to the user, with no word against:** the new defaults (turns 50, tool calls 100, calls at once 4, chat tool rounds 20); Unlimited for chat tool rounds too; the list of fixed limits that become settings.
 
+## A plan document: what the source has
+
+Read by the lead on 2026-12-24, on `step-14` at `160219b`.
+
+**The checklist** is `update_plan` (`src/agent/plan.py`): at most 50 steps of 500 characters, each pending, in progress or completed, and an explanation of at most 1,000 characters. It is written as an activity in the run's log. With Plan first off it is the only plan there is.
+
+**The narrative** is the model's answer that ends planning ([point 46 of step 12](step-12.md#the-plan-decided-on-2026-12-20)). The card draws it as Markdown under the checklist, scrolled within 320 pixels (`src/widgets/plan_question.py`). Approved, it is kept in `sessions.plan_approval`, `{at, taskId, text}`, and drawn on the Plan page over the steps.
+
+**What it lacks:**
+
+- **It hangs on the checklist.** The run asks for approval only where the checklist has a step not completed (`plan_first.asks_on`). A model that writes a whole plan and no steps, or marks every step completed, ends its run with no card, and the text is not kept as a plan. This is point B of [step 12's](step-12.md) second stop, which waited for the user's word.
+- **It is a reply like any other.** One sentence of the instructions says what it holds (`plan_first.INSTRUCTIONS`), and the cap on a reply's length holds it too.
+- **It is fixed once approved.** Later runs may change the steps; the text stays until the person plans again.
+- **A later run is given it only while steps are left** (`plan.given`), whole where it fits one result, else by a handle.
+- **A sub-agent is given a list of steps** (`spawn_agent`'s `plan`), never the text.
+- **It is hard to work with:** one field, What to change, for every remark; Copy Plan copies the steps alone, and so does an export.
+
+## A plan document: decided on 2026-12-24
+
+| # | Decided | In the user's words |
+| --- | --- | --- |
+| 16 | **The narrative is a plan document of its own, and the checklist an optional way to track progress.** The smaller option, the answer kept as the plan with better instructions, was not taken. | "Let's do your recommendation where the narrative is a plan document of its own, the the checklist as an optional way to track progress" |
+| 17 | **The agent may revise the document after the approval,** with no new question. It is marked as changed since the approval, and the version approved stays readable. | "yes, the agent should be able to revise the document." |
+| 18 | **The person does not edit the text.** They comment, and the agent revises, as in [point 17 of step 12](step-12.md#the-plan-decided-on-2026-12-20). | "use recommendation" |
+| 19 | **Without Plan first, a document is written where the person asks for a plan, or for large work the model judges needs one.** A small task gets none. | "I like your recommendations." |
+| 20 | **One switch, Plan tool, for the document and the checklist.** | "Yes one switch." |
+| 21 | **The order is the lead's:** after WP-329 and before search and PDFs; within the set as [the table](#the-packages) has it, so that the document works in every run before its window is built. | "Order ok use your judgement" |
+| 22 | **These packages are in step 14.** | "Ok add the packages" |
+
+**What this changes of step 12:** point 24 (no more plan tools yet) and point 46 (the approved plan's text is the model's answer). What stands: no file in the working folder, no plan in a saved agent, the approval the session's.
+
+**Proposed by the lead and shown to the user, with no word against:** the tool's name, `write_plan`; the answer taken as the document where the model wrote none; an old approval's text kept as version 1.
+
 ## The packages
 
 **The first built: context and limits.**
@@ -203,6 +240,17 @@ Read by the lead on 2026-12-24, on `step-14` at `160219b`.
 | [WP-328](#wp-328-one-place-for-the-limits) | One place for the limits | M |
 | [WP-329](#wp-329-small-local-models) | Small local models: an agent and a page | M |
 
+**The second: a plan document,** in the order it is built.
+
+| Package | What | Size |
+| --- | --- | --- |
+| [WP-330](#wp-330-the-plan-document-and-its-tool) | The plan document and its tool | M |
+| [WP-331](#wp-331-approving-the-document) | Approving the document | M |
+| [WP-334](#wp-334-later-runs-sub-agents-and-summaries) | Later runs, sub-agents and summaries | M |
+| [WP-332](#wp-332-the-document-read-whole) | The document read whole | M |
+| [WP-333](#wp-333-comments-on-the-document) | Comments on the document | M |
+| [WP-335](#wp-335-the-command-export-and-the-users-pages) | The command, export and the user's pages | S |
+
 **Then: search and PDFs.**
 
 | Package | What | Size |
@@ -215,9 +263,9 @@ Read by the lead on 2026-12-24, on `step-14` at `160219b`.
 | [WP-322](#wp-322-the-real-check-and-the-users-pages) | The real check and the user's pages | S |
 | | **[Stop and look](#stop-and-look)** | |
 
-**Order.** WP-323 to WP-329 in their numbers, then the rest. A PDF's text (WP-321) needs a context that is known. **Of search and PDFs** WP-317 is first. WP-318 and WP-319 both change `openai_platform.py` and are built one after the other. WP-320 and WP-321 both change what a chat's attachment becomes, and follow in that order. WP-322 last.
+**Order.** WP-323 to WP-329 in their numbers; then WP-330, 331, 334, 332, 333 and 335; then the rest. A PDF's text (WP-321) needs a context that is known. **Of search and PDFs** WP-317 is first. WP-318 and WP-319 both change `openai_platform.py` and are built one after the other. WP-320 and WP-321 both change what a chat's attachment becomes, and follow in that order. WP-322 last.
 
-**Safety, for every package.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted model throughout, a real one only at WP-317, WP-322 and WP-329; a builder runs the test files it touched, headless, and the whole suite runs in CI; a new or changed string is translated in all 14 catalogues. A real request uses the cheapest model that shows the point, and what it was charged is reported.
+**Safety, for every package.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted model throughout, a real one only at WP-317, WP-322, WP-329 and WP-335; a builder runs the test files it touched, headless, and the whole suite runs in CI; a new or changed string is translated in all 14 catalogues. A real request uses the cheapest model that shows the point, and what it was charged is reported.
 
 ### WP-323. A context size the person gives
 
@@ -280,6 +328,68 @@ Read by the lead on 2026-12-24, on `step-14` at `160219b`.
 - **Done when,** proposed: with the agent chosen, the small model finishes a task of reading and answering about a folder at 8,000 tokens; a test holds the page's figures to the source.
 
 **Stop and look: context and limits.** The user's, after WP-329. It holds at least: a size given to a model on a server that reports none; a refusal and its button; a run with Unlimited; the groups in Preferences and on the tab; the Small Model agent on a local model.
+
+### WP-330. The plan document and its tool
+
+- **What it builds, the document:** one for each session, in Markdown, every version of it kept with its number, when and in which run it was written; a table of its own in Tureen's store (a schema change).
+- **What it builds, the tool:** `write_plan`, the loop's own, placed as `update_plan` is. It writes the whole document, or replaces one exact passage of it, so that a small change does not send the whole again. Its result gives the version's number. A passage not found, or found twice, is the call's error, in words.
+- **Who has it:** the orchestrator of an agent's run, under the switch Plan tool (point 20). A sub-agent does not write it.
+- **Never asked about, not counted** toward Maximum tool calls, and allowed while the run plans, as `update_plan` is. A Never Allow rule still refuses it.
+- **The words a model reads** say when to write one (point 19), and that the checklist is for tracking the work, where that helps.
+- **What it is not:** no file in the working folder; nothing for a recipe's run, a chat or an outside client; no plan in a saved agent.
+- **What it must keep:** `update_plan` as it is; the text cleaned as outside text is; a session forked, exported or removed takes its document with it or leaves none behind; the document's text in no notice longer than the protocol's frame.
+- **To settle at its start:** the most bytes of a document and the most versions kept; whether a session or saved agent with its own list of tools gains `write_plan` where it holds `update_plan`. The lead proposes that it does, since the switch is one.
+- **Tests.** `test_agent_plan`, `test_run_store`, `test_run_schema`, `test_upgrade`, `test_saved_agent`, `test_mcp_server`, `test_architecture`, the lists of tools and tables kept by hand, `test_i18n`.
+- **Done when,** proposed: a scripted agent writes a document, replaces a passage and is refused one that is not there; the session holds two versions after the engine starts again; a sub-agent's call and an outside client's end in words.
+
+### WP-331. Approving the document
+
+- **What it builds:** the run that plans first asks for approval of the document, **with or without steps**. The card shows the document, and under it the checklist where there is one. The approval names the version the person saw.
+- **Where the model wrote no document,** its answer that ends planning is written as one, so that a model that answers in prose still has a plan to approve. **To settle at its start:** how a plain answer that is no plan, to a question say, is told from one, so that it brings no card.
+- **The instructions** say what a good plan holds: the goal, what was found, the approach, the decisions and why, which files change, how it is tested, the risks, and what is still open. The lead puts the words to the user.
+- **After the approval** the agent may revise it (point 17). The Plan page then says **Changed since you approved it**, with the version approved beside it.
+- **What it must keep:** while the run plans, nothing is changed and no paid call is made; an answer to a card for a version that is no longer the newest is refused and the card drawn again; Send Back With Words, Stop, nobody to ask and Plan Again as they are; the planner's model as it is; an approval of before this package keeps its text, as version 1.
+- **Tests.** `test_plan_first`, `test_plan_page`, `test_ask_user`, `test_cli_approval`, `test_role_calls`, `test_upgrade`, `test_i18n`.
+- **Done when,** proposed: a scripted run with a document and no steps asks, is approved and does the work; one that writes prose alone does too; one whose steps are all marked completed asks; a revision after the approval asks nothing and is marked.
+
+### WP-334. Later runs, sub-agents and summaries
+
+- **What it builds, a later run:** it is given the newest version as it begins, whole where it fits one result, else by a handle it reads in parts with `read_result`; the checklist beside it where steps are left.
+- **When it is no longer given:** today a plan is not given once every step is completed. A document may have no steps, so another sign is needed. **To settle at its start;** the lead proposes that it is given until the agent clears it or writes another, and that the instructions say to do so for a new task.
+- **What it builds, a sub-agent:** its parent may hand it the document as it starts, or name it, and it reads it and cannot change it. Its own checklist stays its own.
+- **What it builds, a summary:** the document outlives it. The note names the version, and gives the text whole where it fits.
+- **What it must keep:** the note the same for a whole run, for the cache's sake; on a context of 8,000 tokens the document does not crowd out the task.
+- **Tests.** `test_agent_plan`, `test_agent_subagents`, `test_agent_summary`, `test_result_fits`, `test_subagent_drawn`.
+- **Done when,** proposed: a second run goes on from the document with no checklist; a sub-agent names a line of it; after a summary the next request still holds it or its handle.
+
+### WP-332. The document read whole
+
+- **What it builds:** a view at full size, opened from the Plan page, the timeline's row and the approval card: the document drawn as a reply is, its headings to jump to, the versions, and **what changed between two**; the checklist beside it where there is one; **Copy**, and **Save as Markdown…** through the desktop's own file chooser.
+- **On the approval card** its three answers are in the view too, so that the person need not go back to answer.
+- **What it is not:** no editing (point 18).
+- **What it must keep:** a revision that arrives while the person reads does not move the page under them: the view says there is a newer version and offers it; links and pictures in the document treated as a reply's are; the narrowest window; keyboard and screen reader.
+- **To settle at its start:** a window of its own or a page over the tab, and how differences are drawn. The lead puts a drawing to the user.
+- **Tests.** `test_plan_page`, the timeline's, a new one for the view, `test_i18n`.
+- **Done when,** proposed: a long document is opened from each of the three places, two versions are compared, and the file saved holds the document byte for byte.
+
+### WP-333. Comments on the document
+
+- **What it builds:** a passage is selected and a comment written on it. Comments collect beside the document until they are sent together, each with the passage it quotes and the version it was made on.
+- **Where they go:** on the approval card, as the words that send the plan back; to a run at work, as Send Message does; with no run, as the next task's message, which the person may add to before it is sent.
+- **What the model reads:** each comment under its quoted passage, in the person's message, and the request to revise the document.
+- **What it must keep:** comments not sent outlive a closed tab and an ended window, as a draft does; a comment whose passage a newer version no longer has keeps its quote and says so; comments are the person's words, never taken for the document's.
+- **To settle at its start:** how a passage selected in drawn Markdown is found again in the source. The lead proposes to quote the words as drawn, with the heading they stand under, and no position.
+- **Tests.** The view's, `test_plan_first`, the drafts', `test_agent_view`, `test_i18n`.
+- **Done when,** proposed: two comments sent from the card bring a second version that answers both, and the view shows what changed; the same with a run at work and with none.
+
+### WP-335. The command, export and the user's pages
+
+- **What it builds:** `tureen history plan` prints the document and then the steps, with a choice of version; an export holds it; `tureen run --plan-first` shows it at the question; a run with no terminal ends with it as its answer, status 3, as today.
+- **The user's pages:** `documentation/planning.md` written again around the document, and `command-line.md`, `agents.md` and `model-updates.md` where they speak of the plan.
+- **The real check:** a larger model and the small local one each plan a change to a small project, are sent comments, revise, are approved and do the work. What it cost is reported.
+- **Tests.** `test_cli_agent`, `test_cli_approval`, `test_planning_documentation`, the export's, `test_i18n`.
+
+**Stop and look: a plan document.** The user's, after WP-335. It holds at least: a plan approved with no steps; the view and its comments; a revision after the approval; a second run that goes on from the document; the instructions' words.
 
 ### WP-317. OpenAI's search, and a PDF on three hosts, measured
 

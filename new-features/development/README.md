@@ -19,7 +19,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 11](step-11.md) | Step 11's packages, each in detail, as the user describes them from 2026-12-19 on |
 | [Step 12](step-12.md) | Step 12's packages, each in detail, as the user describes them from 2026-12-20 on |
 | [Step 13](step-13.md) | Step 13's packages, each in detail: skills, as the user decided them on 2026-12-20 |
-| [Step 14](step-14.md) | Step 14's packages, each in detail: a model's context and the limits, web search on OpenAI hosts, and PDFs on more hosts, as the user decided them on 2026-12-24 |
+| [Step 14](step-14.md) | Step 14's packages, each in detail: a model's context and the limits, a plan document, web search on OpenAI hosts, and PDFs on more hosts, as the user decided them on 2026-12-24 |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -568,9 +568,9 @@ Begun on 2026-12-20, at the user's word: a system for skills, folders of instruc
 | [WP-316](step-13.md#after-the-build-wp-314-to-wp-316) | **Open as Chat**, **Open as Decision** and **Open as Image** put in the text a handle stood for; what cannot be put in stays as written and a toast names it. | **Done on 2026-12-23** (`e7c9e4d`). | M |
 | | **Stop and look: the manager.** | | |
 
-## Step 14: context and limits, web search on OpenAI hosts, and PDFs on more hosts
+## Step 14: context and limits, a plan document, web search on OpenAI hosts, and PDFs on more hosts
 
-Begun on 2026-12-24, from row E4 of the [package proposals](package-proposals.md) and a question of the user's: can any model fetch a page or search the web, as an agent and in a chat? [What the source has](step-14.md#what-the-source-has-today): any model that calls tools fetches, and only an Anthropic or Google Gemini host searches. The user [decided the same day](step-14.md#decided-on-2026-12-24): OpenAI's own search is built for OpenAI hosts, its citations drawn as links in the text; a PDF goes on an OpenAI host and through OpenRouter and the Vercel AI Gateway; every other model is given a PDF's text, which reverses decision 24 of step 10; and Tureen gets no search tool of its own at this time, [what was read of the services](step-14.md#search-services-read-for-later) being kept for later. **A second set was asked for the same day, and is built first:** a context size the person gives (row B13), a refusal as too long shown with a way to the setting, turns and tool calls that may be unlimited, more of the fixed limits made settings, defaults for larger models, and an agent and a page for small local ones ([what was decided](step-14.md#context-and-limits-decided-on-2026-12-24)). Thirteen packages are proposed. Nothing is built.
+Begun on 2026-12-24, from row E4 of the [package proposals](package-proposals.md) and a question of the user's: can any model fetch a page or search the web, as an agent and in a chat? [What the source has](step-14.md#what-the-source-has-today): any model that calls tools fetches, and only an Anthropic or Google Gemini host searches. The user [decided the same day](step-14.md#decided-on-2026-12-24): OpenAI's own search is built for OpenAI hosts, its citations drawn as links in the text; a PDF goes on an OpenAI host and through OpenRouter and the Vercel AI Gateway; every other model is given a PDF's text, which reverses decision 24 of step 10; and Tureen gets no search tool of its own at this time, [what was read of the services](step-14.md#search-services-read-for-later) being kept for later. **A second set was asked for the same day, and is built first:** a context size the person gives (row B13), a refusal as too long shown with a way to the setting, turns and tool calls that may be unlimited, more of the fixed limits made settings, defaults for larger models, and an agent and a page for small local ones ([what was decided](step-14.md#context-and-limits-decided-on-2026-12-24)). **A third set is built after it:** an agent's plan becomes a document in Markdown, which the model writes and revises and the person reads whole, comments on and approves, with the checklist an optional way to track progress ([what was decided](step-14.md#a-plan-document-decided-on-2026-12-24)). Nineteen packages are proposed. Nothing is built.
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
@@ -582,6 +582,13 @@ Begun on 2026-12-24, from row E4 of the [package proposals](package-proposals.md
 | [WP-328](step-14.md#wp-328-one-place-for-the-limits) | One place for the limits, in Preferences and for a session. | Proposed. | M |
 | [WP-329](step-14.md#wp-329-small-local-models) | Small local models: the agent Small Model, and `documentation/small-models.md`. | Proposed. | M |
 | | **Stop and look: context and limits.** | | |
+| [WP-330](step-14.md#wp-330-the-plan-document-and-its-tool) | The plan document, its versions, and the tool `write_plan`. | Proposed. | M |
+| [WP-331](step-14.md#wp-331-approving-the-document) | The document approved, with or without steps. | Proposed. | M |
+| [WP-334](step-14.md#wp-334-later-runs-sub-agents-and-summaries) | The document in later runs, sub-agents and summaries. | Proposed. | M |
+| [WP-332](step-14.md#wp-332-the-document-read-whole) | The document read at full size, its versions compared, copied and saved. | Proposed. | M |
+| [WP-333](step-14.md#wp-333-comments-on-the-document) | Comments on passages, sent together. | Proposed. | M |
+| [WP-335](step-14.md#wp-335-the-command-export-and-the-users-pages) | The command, export, the user's pages and the real check. | Proposed. | S |
+| | **Stop and look: a plan document.** | | |
 | [WP-317](step-14.md#wp-317-openais-search-and-a-pdf-on-three-hosts-measured) | OpenAI's search, and a PDF on three hosts, measured. | Proposed. | S |
 | [WP-318](step-14.md#wp-318-web-search-on-an-openai-host) | Web search on an OpenAI host, with links in the text. | Proposed. | M |
 | [WP-319](step-14.md#wp-319-a-pdf-on-an-openai-host) | A PDF on an OpenAI host. | Proposed. | M |
