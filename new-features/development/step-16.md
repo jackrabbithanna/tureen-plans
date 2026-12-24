@@ -9,7 +9,7 @@ Written on 2026-12-24. This page cuts step 16 of the [development plan](README.m
 | [What the companies' pages say](#what-the-companies-pages-say) | Each parameter, its price and its limits |
 | [Decided on 2026-12-24](#decided-on-2026-12-24) | What the user took and left |
 | [Proposed by the lead and not asked](#proposed-by-the-lead-and-not-asked) | Defaults the user has not decided |
-| [Two more: MCP](#two-more-mcp) | Rows D1 and B10: what is known, and the questions |
+| [Two more: MCP](#two-more-mcp) | Rows D1 and B10: what is known, and what the user decided |
 | [The packages](#the-packages) | WP-345 to WP-360 |
 | [Stop and look](#stop-and-look) | What the user tries at the end |
 | [Left out of this step](#left-out-of-this-step) | What was weighed and is not built |
@@ -118,7 +118,7 @@ Answered the same day, once the page was written:
 
 ## Two more: MCP
 
-Asked for on 2026-12-24: "Wondering if we can squeeze 2 more into Step 16 D1 - MCP OAuth, B10 - An agent's run as a tool". The lead's answer is yes, as a second set, built after the first and stopped at by itself: both are large, and neither touches what the first set changes. **The five questions below are not answered yet.**
+Asked for on 2026-12-24: "Wondering if we can squeeze 2 more into Step 16 D1 - MCP OAuth, B10 - An agent's run as a tool". The lead's answer is yes, as a second set, built after the first and stopped at by itself: both are large, and neither touches what the first set changes. The five questions the lead put are [answered](#decided-on-mcp-2026-12-24).
 
 ### Signing in to a server: what is known
 
@@ -135,15 +135,18 @@ Asked for on 2026-12-24: "Wondering if we can squeeze 2 more into Step 16 D1 - M
 - **A run takes minutes** and most clients give up on a call before that. The protocol's answer is its [tasks extension](https://modelcontextprotocol.io/extensions/tasks/overview), which a client must have too.
 - **Tureen's own agent cannot come in this way:** a `tureen mcp` it started is refused every call.
 
-### Questions for the user
+### Decided on MCP, 2026-12-24
 
-| | Question | The lead recommends |
+| # | Decided | In the user's words |
 | --- | --- | --- |
-| 1 | **Own code or the SDK for signing in?** | Own code |
-| 2 | **Where is Tureen's client document hosted?** | GitHub Pages of the repository. The address cannot change later without everybody signing in again, so a domain of the project's own is better if one is planned |
-| 3 | **What may a client start?** | Only a saved agent the person allowed on the **MCP Clients** page, each with the folders chosen there. None to begin with. The client gives a task, and never a folder, a tool or a limit |
-| 4 | **Who answers the run's questions?** | For files, commands and git, Tureen's window alone. For the rest, as an outside client's calls today |
-| 5 | **Also for `tureen tools call`?** | No: `tureen run --agent NAME` does it |
+| 12 | **Rows D1 and B10 are in this step.** | "Wondering if we can squeeze 2 more into Step 16" |
+| 13 | **Signing in is Tureen's own code,** not the SDK's. This settles for the client what [MC7](../decisions/mcp-sdk-or-own-code.md#mc7-oauth) left open. | "use our own code." |
+| 14 | **Tureen's client document is hosted on GitHub Pages,** from the project's repository. One static file, with no secret and nothing about a person. Registering by itself stays as the way to older servers. | "Ok we'll use github pages." |
+| 15 | **A client may start a saved agent, and nothing else:** one the person allowed on the **MCP Clients** page, with the folders chosen there; none to begin with. The client gives the task alone. | "saved agents" |
+| 16 | **Tureen's window alone answers for files, commands and git** in such a run. Other questions go as an outside client's calls do today. | "Go with recommendations." |
+| 17 | **Not for `tureen tools call`.** `tureen run --agent NAME` does it. | "no per recommendation" |
+
+**What point 14 asks of the user,** before WP-357 can be tried on a real server: GitHub Pages switched on for the repository. The lead writes the file. Its address is Tureen's id, so renaming the account or the repository would break it, and everybody would sign in again.
 
 ## The packages
 
@@ -285,7 +288,8 @@ A script in `experiments/wp346/`, with its results, on the cheapest models, befo
 - **The tokens are in the keyring alone.** With no keyring there is no signing in, in words that say so.
 - **A server that wants more rights** later is told to the person, who signs in again. Never by itself.
 - **What it must keep:** a token goes to the server it was given for and to no other, a redirect and a changed address among them; no token, code or secret in a log, an error, an export, a settings file or anything a model reads; every address a server names is HTTPS, and bounded in time and size; a server with a token in a header works as before; two requests that find the token ended renew it once.
-- **To settle at its start:** the loopback port. The document must list it, and not every authorization server lets it vary.
+- **The client document** is written here and published on GitHub Pages (point 14), and a test holds the address and the way back that Tureen sends to what the file says.
+- **To settle at its start:** the file's exact address, which must not change after; and the loopback port. The document must list it, and not every authorization server lets it vary.
 - **Tests.** A scripted authorization server; `test_mcp_client_http`, `test_mcp_servers`, `test_mcp_client_conformance`, the keyring's.
 - **Done when,** proposed: the suite's `auth/` scenarios that hold for a desktop client pass and leave the expected failures, each that stays with its reason; a wrong `iss`, a wrong `state` and a server with no PKCE are each refused.
 
@@ -301,7 +305,7 @@ A script in `experiments/wp346/`, with its results, on the cheapest models, befo
 
 ### WP-359. An agent's run as a tool
 
-As questions 3 and 4 are recommended, until they are answered.
+By points 15 to 17.
 
 - **What it builds:** the tool `run_agent` on Tureen's MCP server: `agent`, a name from the allowed list, and `task`. **Off,** and not listed, until an agent is allowed.
 - **A long run:** a client that has the tasks extension is given a task. Any other is answered with the run's answer if it ends in time, else with its id, for `wait_agent_run` and `stop_agent_run` to follow, as a parent does its sub-agents.

@@ -619,7 +619,7 @@ Planned on 2026-12-24, at the user's request, while step 14 was being built. A p
 
 ## Step 16: more of each company's API, signing in to MCP servers, and an agent's run as a tool
 
-Planned on 2026-12-24, from row E10 of the [package proposals](package-proposals.md). The user [chose by company](step-16.md#decided-on-2026-12-24): nothing with sound or video, and nothing for Google Gemini or Ollama. Rows D1 and B10 were [added the same day](step-16.md#two-more-mcp), with five questions still open. It is built after steps 14 and 15. **Nothing is built.**
+Planned on 2026-12-24, from row E10 of the [package proposals](package-proposals.md). The user [chose by company](step-16.md#decided-on-2026-12-24): nothing with sound or video, and nothing for Google Gemini or Ollama. Rows D1 and B10 were [added the same day](step-16.md#two-more-mcp), signing in by our own code and with a client document on GitHub Pages; a client may start only a saved agent the person allowed. It is built after steps 14 and 15. **Nothing is built.**
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
