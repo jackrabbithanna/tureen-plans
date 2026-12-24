@@ -542,26 +542,29 @@ Begun on 2026-12-20, at the user's word: a system for skills, folders of instruc
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-295](step-13.md#wp-295-reading-a-skill) | Reading a skill: `SKILL.md` by the standard, leniently, with PyYAML. | Proposed. **Not started.** | M |
-| [WP-296](step-13.md#wp-296-the-places-and-the-store) | The places and the store: every level found, what is on, the store's table, the engine's calls, `tureen skills`' first four commands, the Flatpak's permission. | Proposed. **Not started.** | L |
-| [WP-297](step-13.md#wp-297-built-in-skills) | Built-in skills: how they ship, and the three written. | Proposed. **Not started.** | M |
-| [WP-298](step-13.md#wp-298-the-list-in-a-run) | The list in a run: taken once, kept in the log, fitted to the model. | Proposed. **Not started.** | M |
-| [WP-299](step-13.md#wp-299-the-three-tools) | The three tools: `load_skill`, `read_skill_resource`, `search_skills`. | Proposed. **Not started.** | L |
-| [WP-300](step-13.md#wp-300-through-a-summary) | Through a summary: loaded skills recorded and given again. | Proposed. **Not started.** | M |
-| [WP-301](step-13.md#wp-301-scripts-the-sandbox-and-the-rules) | Scripts, the sandbox and the rules: a skill's folder seen read-only, skills folders kept from writes, the eleven rules tested together. | Proposed. **Not started.** | L |
-| [WP-302](step-13.md#wp-302-a-projects-skills) | A project's skills: the walk, the folder's switch, the question. | Proposed. **Not started.** | M |
-| [WP-303](step-13.md#wp-303-sub-agents-recipes-and-saved-agents) | Sub-agents, recipes and saved agents: `spawn_agent`'s `skills`, the documents' field, the request's member. | Proposed. **Not started.** | M |
+| [WP-295](step-13.md#wp-295-reading-a-skill) | Reading a skill: `SKILL.md` by the standard, leniently, with PyYAML. | Proposed. **Done on 2026-12-21** (`4a8bdb2`). | M |
+| [WP-296](step-13.md#wp-296-the-places-and-the-store) | The places and the store: every level found, what is on, the store's table, the engine's calls, `tureen skills`' first four commands, the Flatpak's permission. | Proposed. Cut in two by the lead. **Done on 2026-12-21** in two halves: `eb0f276` (the places, the store at schema 41, the engine's calls, the setting, the Flatpak's permission), `ec6071e` (a type hint that stopped the engine loading on Python 3.11) and `35d86dc` (`tureen skills list`, `show`, `on`, `off`). | L |
+| [WP-297](step-13.md#wp-297-built-in-skills) | Built-in skills: how they ship, and the three written. | Proposed. **Done on 2026-12-21** (`5750829`). | M |
+| [WP-298](step-13.md#wp-298-the-list-in-a-run) | The list in a run: taken once, kept in the log, fitted to the model. | Proposed. **Done on 2026-12-21** (`f2b023a`). Not released alone: it lands with WP-299. | M |
+| [WP-299](step-13.md#wp-299-the-three-tools) | The three tools: `load_skill`, `read_skill_resource`, `search_skills`. | Proposed. **Done on 2026-12-21** (`95e75ec`), after a fresh reviewer and a fix round. | L |
+| [WP-300](step-13.md#wp-300-through-a-summary) | Through a summary: loaded skills recorded and given again. | Proposed. **Done on 2026-12-21** (`689e2b1`). | M |
+| [WP-301](step-13.md#wp-301-scripts-the-sandbox-and-the-rules) | Scripts, the sandbox and the rules: a skill's folder seen read-only, skills folders kept from writes, the twelve rules tested together (corrected on 2026-12-21: the step page has twelve). | Proposed. **Done on 2026-12-21**, in two halves, each read by a fresh reviewer: what a run knows of its skills' scripts, the refusal by a command's words, a write into a skills folder asked every time, the mark and the twelve rules' test (`ff00690`); the sandbox, natively and in the Flatpak's two forms (`57f4d3b`). | L |
+| [WP-302](step-13.md#wp-302-a-projects-skills) | A project's skills: the walk, the folder's switch, the question. | Proposed. **Done on 2026-12-22** (`cd405e4`; schema 42). | M |
+| [WP-303](step-13.md#wp-303-sub-agents-recipes-and-saved-agents) | Sub-agents, recipes and saved agents: `spawn_agent`'s `skills`, the documents' field, the request's member. | Proposed. **Done on 2026-12-22** (`8b34584`; lists of tests mended in `035d7a3`). | M |
 | | **Stop and look: skills in a run.** | | |
-| [WP-304](step-13.md#wp-304-the-skills-page-and-name) | The Skills page and `/name`. | Proposed. **Not started.** | M |
-| [WP-305](step-13.md#wp-305-a-projects-choice) | A project's choice: kept on the granted folder. | Proposed. **Not started.** | S |
-| [WP-306](step-13.md#wp-306-the-skill-manager) | The Skill Manager: the menu item, the dialog, the list, one skill, switch and remove. | Proposed. **Not started.** | L |
-| [WP-307](step-13.md#wp-307-import-a-zip-and-a-folder) | Import, a zip and a folder: the one path, the limits, the check, the review. | Proposed. **Not started.** | L |
-| [WP-308](step-13.md#wp-308-from-github) | From GitHub: the address's forms, the commit, the archive. | Proposed. **Not started.** | M |
-| [WP-309](step-13.md#wp-309-skillsmp) | SkillsMP: the search, its page, the token in the keyring. | Proposed. **Not started.** | M |
-| [WP-310](step-13.md#wp-310-sources-versions-and-updates) | Sources, versions and updates: the check on a button, an update shown as what changes. | Proposed. **Not started.** | M |
-| [WP-311](step-13.md#wp-311-the-command-line) | The command line: the rest of `tureen skills`. | Proposed. **Not started.** | S |
-| [WP-312](step-13.md#wp-312-create_skill) | `create_skill`: the tool, its card, its switch. | Proposed. **Not started.** | M |
-| [WP-313](step-13.md#wp-313-the-real-check-and-the-users-page) | The real check and the user's page: `documentation/skills.md`. | Proposed. **Not started.** | M |
+| [WP-304](step-13.md#wp-304-the-skills-page-and-name) | The Skills page and `/name`. | Proposed. Cut in two by the lead. **First half done on 2026-12-22** (`475185f`): `/name`, `tureen run --skill`, and `skills/list` and `skills/get` for a folder's project. **Second half done on 2026-12-22** (`8c31103`): the page, the view of one skill and the completion in the message's field. | M |
+| [WP-305](step-13.md#wp-305-a-projects-choice) | A project's choice: kept on the granted folder. | Proposed. **Done on 2026-12-22** (`76473de`, schema 43). | S |
+| [WP-306](step-13.md#wp-306-the-skill-manager) | The Skill Manager: the menu item, the dialog, the list, one skill, switch and remove. | Proposed. **Done on 2026-12-22** (`8f3eab7`), after a fresh reviewer's round. | L |
+| [WP-307](step-13.md#wp-307-import-a-zip-and-a-folder) | Import, a zip and a folder: the one path, the limits, the check, the review. | Proposed. Cut in two by the lead. **The engine's part done on 2026-12-22** (`37d1574`, schema 44), after a fresh reviewer's round: packing, unpacking, the check, the preview, the install. **The window's part done on 2026-12-22** (`d36f9b7`), after a fresh reviewer's round: the manager's two entries and the review's pages. | L |
+| [WP-308](step-13.md#wp-308-from-github) | From GitHub: the address's forms, the commit, the archive. | Proposed. **Done on 2026-12-22** (`e5b8b32`). The interface is from the lead's memory of GitHub's; the one real fetch is WP-313's. | M |
+| [WP-309](step-13.md#wp-309-skillsmp) | SkillsMP: the search, its page, the token in the keyring. | Proposed. **Done on 2026-12-22** (`401c826`). SkillsMP's answers are not yet known: the client takes several forms, and the one real search is WP-313's. | M |
+| [WP-310](step-13.md#wp-310-sources-versions-and-updates) | Sources, versions and updates: the check on a button, an update shown as what changes. | Proposed. **Done on 2026-12-22** (`f0e1328`, schema 45). | M |
+| [WP-311](step-13.md#wp-311-the-command-line) | The command line: the rest of `tureen skills`. | Proposed. **Done on 2026-12-22** (`b189744`). | S |
+| [WP-312](step-13.md#wp-312-create_skill) | `create_skill`: the tool, its card, its switch. | Proposed. **Done on 2026-12-22** (`25ea45c`). | M |
+| [WP-313](step-13.md#wp-313-the-real-check-and-the-users-page) | The real check and the user's page: `documentation/skills.md`. | Proposed. **Done on 2026-12-22** (`81ecbde`; the real check by the lead at `25ea45c`). | M |
+| [WP-314](step-13.md#after-the-build-wp-314-to-wp-316) | The built-in skill `tureen-tools` on a choice no option of which fits: a yes or no question beside it, not "none of these". Asked by the user on 2026-12-23, after a real run. | **Done on 2026-12-23** (`19fd300`), by the lead. | S |
+| [WP-315](step-13.md#after-the-build-wp-314-to-wp-316) | A load says "Read a file of it with read_skill_resource." only of a skill with a file beside its `SKILL.md` (finding A of the real check). | **Done on 2026-12-23** (`d869d84`), by the lead. | S |
+| [WP-316](step-13.md#after-the-build-wp-314-to-wp-316) | **Open as Chat**, **Open as Decision** and **Open as Image** put in the text a handle stood for; what cannot be put in stays as written and a toast names it. | **Done on 2026-12-23** (`e7c9e4d`). | M |
 | | **Stop and look: the manager.** | | |
 
 ## Steps 2 to 8, in outline

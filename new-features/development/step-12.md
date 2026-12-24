@@ -888,6 +888,8 @@ Added on 2026-12-20, at the user's word, after WP-291 showed a table of the sour
 
 The user works a task of their own over several runs in a real window, native, with sub-agents and with Plan first, and says what is to change. A list for the user is written when WP-288 is done.
 
+**Changed at the user's word on 2026-12-21, after the step was built (`c8dafd2`):** the Plan page's first switch is named **Plan tool** (it was **Plan**), with "The agent can keep a list of steps and marks them as it works." under it: the switch gives the run the tool and does not make it plan, which is Plan first's. The page's title, the timeline's row and the terminal's "Plan:" keep the word Plan. Where this page says "the Plan switch" above, read Plan tool.
+
 **For the user at this stop** (written by the lead on 2026-12-21, when WP-288 was done; every package of the step is built, WP-275 to WP-292):
 
 0. **First end the old daemon.** A daemon gives way only to a window of a later version, and the version did not change in this step. One started on 2026-12-20 at 22:24 was still running on 2026-12-21: it holds the code of before WP-282, so nothing of the plan's second part is in it. Build and install with `.venv` active, close Tureen, end that daemon (its exact PID, or log out and in), then start Tureen. **The store goes from schema 38 to 40 on that first start** (the approval's column, the planner's role), with a backup named `pre-v40` beside it; a daemon of the old code cannot open the store after that.

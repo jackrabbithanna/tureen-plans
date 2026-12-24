@@ -249,6 +249,7 @@ Every package also meets the [agent brief](agent-brief.md)'s "done": the suite p
 - **The picker does not start from the role's binding:** no call reads a role until WP-105. The tab always names its target.
 - **A turn with nothing to show** (a reply of reasoning alone, an empty one, a failed request, the stuck warning) has no blank card: its heading says what happened.
 - **Open as Chat carries the prompt and the model, not the reply:** a reply could only be put there by writing a run by hand. Open as Decision carries the state, questions and target; Open as Image the prompt, options and target; image references and handles are not carried.
+  - **2026-12-23 (WP-316):** a handle in the text of the prompt, the state or the questions is now carried as the text it stood for, up to 1 MiB for a draft; one that cannot be put in stays as the agent wrote it, and a toast names it. Image references are still not carried.
 - **A model that takes no tools is refused before the send** only when the run would offer tools.
 - **Left:** a box question in a decide card is drawn without its image (the call names it by handle). No test of the look for a send whose answer was lost. Nobody has looked at the tab on a real display: the layout tool's captures do not cover the section.
 
