@@ -1,6 +1,6 @@
-# Step 16: more of each company's API
+# Step 16: more of each company's API, signing in to MCP servers, and an agent's run as a tool
 
-Written on 2026-12-24. This page cuts step 16 of the [development plan](README.md) into packages, WP-345 to WP-356. The user asked for it that day, from row E10 of the [package proposals](package-proposals.md): "What is left to take advantage of for each company's API?" Four sub-agents of the lead's read the companies' pages, the lead compared them with the source, and the user [chose from the list](#decided-on-2026-12-24). **Nothing is built.** It is built after steps 14 and 15, at the user's word.
+Written on 2026-12-24. This page cuts step 16 of the [development plan](README.md) into packages: WP-345 to WP-356, and WP-357 to WP-360, added the same day from rows D1 and B10 ([below](#two-more-mcp)). The user asked for it that day, from row E10 of the [package proposals](package-proposals.md): "What is left to take advantage of for each company's API?" Four sub-agents of the lead's read the companies' pages, the lead compared them with the source, and the user [chose from the list](#decided-on-2026-12-24). **Nothing is built.** It is built after steps 14 and 15, at the user's word.
 
 | Part | What it holds |
 | --- | --- |
@@ -9,7 +9,8 @@ Written on 2026-12-24. This page cuts step 16 of the [development plan](README.m
 | [What the companies' pages say](#what-the-companies-pages-say) | Each parameter, its price and its limits |
 | [Decided on 2026-12-24](#decided-on-2026-12-24) | What the user took and left |
 | [Proposed by the lead and not asked](#proposed-by-the-lead-and-not-asked) | Defaults the user has not decided |
-| [The packages](#the-packages) | WP-345 to WP-356 |
+| [Two more: MCP](#two-more-mcp) | Rows D1 and B10: what is known, and the questions |
+| [The packages](#the-packages) | WP-345 to WP-360 |
 | [Stop and look](#stop-and-look) | What the user tries at the end |
 | [Left out of this step](#left-out-of-this-step) | What was weighed and is not built |
 
@@ -115,6 +116,35 @@ Answered the same day, once the page was written:
 | H | The hour's cache | A switch on the Anthropic host, off to begin with, for agents' runs alone |
 | I | Citations | On wherever a document is sent to a model that takes them, with no switch; off for a request with a schema |
 
+## Two more: MCP
+
+Asked for on 2026-12-24: "Wondering if we can squeeze 2 more into Step 16 D1 - MCP OAuth, B10 - An agent's run as a tool". The lead's answer is yes, as a second set, built after the first and stopped at by itself: both are large, and neither touches what the first set changes. **The five questions below are not answered yet.**
+
+### Signing in to a server: what is known
+
+- **Today** a 401 whose challenge names `resource_metadata` is told apart and said to need what Tureen does not do (`src/mcp/client_http.py`). The conformance suite's `auth/` scenarios run in CI as expected failures, so there is a judge from the first day.
+- **[The specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization)** (2026-07-28), read on 2026-12-24, asks of a client: the server's protected resource metadata, then its authorization server's; PKCE with `S256`, and to refuse a server that does not say it has it; `resource` in every request for a token; the `iss` of an answer checked; the token in the header of every request, and to no other server; HTTPS for everything but the way back to `localhost`.
+- **How Tureen says who it is has changed** since [MC7](../decisions/mcp-sdk-or-own-code.md#mc7-oauth) was written. Registering by itself (Dynamic Client Registration) is deprecated, and stays for older servers. In its place is a **Client ID Metadata Document:** a small JSON file at an HTTPS address of Tureen's own, whose address is Tureen's id. Somebody must host it, for good.
+- **The SDK question,** which this row reopens: the lead recommends **own code** again. The SDK brings 28 packages and 37 MB ([D4](../experiments/d4/results.md)), it would replace a client that works, and the flow is about 1,500 to 1,900 lines by MC7's figure, with the suite to hold it.
+
+### An agent's run as a tool: what is known
+
+- **Today** an outside client gets eight tools, and [the page](../../../documentation/mcp-server.md#what-is-not-offered) promises that none of them changes a file or runs a command. This package ends that promise for a client the person lets do so. A program that can start `tureen mcp` runs as the person already; what is new is that its *model* gets an agent.
+- **A saved agent** holds a model, tools, instructions and limits, and by its design no folder.
+- **A client that can ask its user is asked first,** and "may let its own model answer". That is well for a paid model's call. It is not for a command.
+- **A run takes minutes** and most clients give up on a call before that. The protocol's answer is its [tasks extension](https://modelcontextprotocol.io/extensions/tasks/overview), which a client must have too.
+- **Tureen's own agent cannot come in this way:** a `tureen mcp` it started is refused every call.
+
+### Questions for the user
+
+| | Question | The lead recommends |
+| --- | --- | --- |
+| 1 | **Own code or the SDK for signing in?** | Own code |
+| 2 | **Where is Tureen's client document hosted?** | GitHub Pages of the repository. The address cannot change later without everybody signing in again, so a domain of the project's own is better if one is planned |
+| 3 | **What may a client start?** | Only a saved agent the person allowed on the **MCP Clients** page, each with the folders chosen there. None to begin with. The client gives a task, and never a folder, a tool or a limit |
+| 4 | **Who answers the run's questions?** | For files, commands and git, Tureen's window alone. For the rest, as an outside client's calls today |
+| 5 | **Also for `tureen tools call`?** | No: `tureen run --agent NAME` does it |
+
 ## The packages
 
 | Package | What | Size |
@@ -132,10 +162,15 @@ Answered the same day, once the page was written:
 | [WP-355](#wp-355-lm-studios-models-loaded-and-unloaded) | LM Studio's models loaded and unloaded | M |
 | [WP-356](#wp-356-the-real-check-and-the-users-pages) | The real check and the user's pages | S |
 | | **[Stop and look](#stop-and-look)** | |
+| [WP-357](#wp-357-signing-in-to-an-mcp-server) | Signing in to an MCP server: the flow and its tokens | L |
+| [WP-358](#wp-358-signing-in-from-the-window) | Signing in from the window, the pages and the real check | M |
+| [WP-359](#wp-359-an-agents-run-as-a-tool) | An agent's run as a tool | L |
+| [WP-360](#wp-360-letting-a-client-start-an-agent) | Letting a client start an agent, the pages and the real check | M |
+| | **[Stop and look, MCP](#stop-and-look-mcp)** | |
 
-**Order.** WP-345 and WP-346 first, WP-356 last. The rest stand alone by company; WP-352 is before WP-353, which adds to the same part of a request. **Of step 14:** WP-349 needs WP-323 and WP-324, WP-355 needs WP-323, and WP-351 is better after WP-318 and WP-321, whose links and extracted text it can use. **With step 15:** none needs the other, and step 15 is built first (point 9).
+**Order.** Of the first set, WP-345 and WP-346 first, WP-356 last. WP-357 to WP-360 follow in their numbers; the two pairs do not need each other. The rest stand alone by company; WP-352 is before WP-353, which adds to the same part of a request. **Of step 14:** WP-349 needs WP-323 and WP-324, WP-355 needs WP-323, and WP-351 is better after WP-318 and WP-321, whose links and extracted text it can use. **With step 15:** none needs the other, and step 15 is built first (point 9).
 
-**Safety, for every package.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted server throughout, a real one only at WP-346 and WP-356, with the cheapest model that shows the point and what it was charged reported; a builder runs the test files it touched, headless, and the whole suite runs in CI; a new or changed string is translated in all 14 catalogues. Every table of models gets its mark in `documentation/model-updates.md`.
+**Safety, for every package.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted server throughout, a real one only at WP-346, WP-356, WP-358 and WP-360, with the cheapest model that shows the point and what it was charged reported; a builder runs the test files it touched, headless, and the whole suite runs in CI; a new or changed string is translated in all 14 catalogues. Every table of models gets its mark in `documentation/model-updates.md`.
 
 ### WP-345. OpenAI's type brought up to date
 
@@ -243,6 +278,50 @@ A script in `experiments/wp346/`, with its results, on the cheapest models, befo
 - **The check:** one real request for each package on the cheapest model that has it, with what it was charged. Fast on Anthropic needs Opus 5.5 at least, and is put to the user before it is spent. LM Studio on the user's test server.
 - **The pages:** [hosts and providers](../../../documentation/hosts-and-providers.md), its table of what each type supports and **What each company keeps and sees**, which has no part on OpenAI, OpenRouter or Vercel today; [chats](../../../documentation/chats.md); [agent runs](../../../documentation/agents.md); `model-updates.md`.
 
+### WP-357. Signing in to an MCP server
+
+- **What it builds:** the flow of the specification, by itself and with no window: finding the authorization server, saying who Tureen is, PKCE, the code taken at a loopback address the daemon opens for that one sign-in, the exchange, and the token renewed before it ends.
+- **Who Tureen is, in the specification's order:** an id the person typed for that server; the client document; registering by itself, for an older server; else the person is asked for an id.
+- **The tokens are in the keyring alone.** With no keyring there is no signing in, in words that say so.
+- **A server that wants more rights** later is told to the person, who signs in again. Never by itself.
+- **What it must keep:** a token goes to the server it was given for and to no other, a redirect and a changed address among them; no token, code or secret in a log, an error, an export, a settings file or anything a model reads; every address a server names is HTTPS, and bounded in time and size; a server with a token in a header works as before; two requests that find the token ended renew it once.
+- **To settle at its start:** the loopback port. The document must list it, and not every authorization server lets it vary.
+- **Tests.** A scripted authorization server; `test_mcp_client_http`, `test_mcp_servers`, `test_mcp_client_conformance`, the keyring's.
+- **Done when,** proposed: the suite's `auth/` scenarios that hold for a desktop client pass and leave the expected failures, each that stays with its reason; a wrong `iss`, a wrong `state` and a server with no PKCE are each refused.
+
+### WP-358. Signing in from the window
+
+- **What it builds:** on the server's page in Preferences, **Sign In…**, which says which site will open and then opens it in the browser; the state, **Signed in**, **Signed out** or **Sign in again**; **Sign Out**, which also takes the token back where the server lets it.
+- **Only a person starts it,** from the window. A run or a command that meets a server signed out goes on without it, or fails where the server is required, and says where to sign in.
+- **In the Flatpak** the browser opens through the desktop's portal. Hosted servers become of use there, where only HTTP servers are.
+- **The pages:** [outside MCP servers](../../../documentation/mcp-client.md), and how to give a server that takes no unknown client an id of one's own.
+- **The real check:** two hosted servers the user names and has an account with, natively and in the Flatpak.
+- **Tests.** `test_mcp_servers_page`, `test_mcp_runs`, `test_mcp_client_documentation`, the lists of calls and commands, `test_i18n`.
+- **Done when,** proposed: a scripted server is signed in to, used by an agent, signed out of and refused; a sign-in left in the browser can be given up.
+
+### WP-359. An agent's run as a tool
+
+As questions 3 and 4 are recommended, until they are answered.
+
+- **What it builds:** the tool `run_agent` on Tureen's MCP server: `agent`, a name from the allowed list, and `task`. **Off,** and not listed, until an agent is allowed.
+- **A long run:** a client that has the tasks extension is given a task. Any other is answered with the run's answer if it ends in time, else with its id, for `wait_agent_run` and `stop_agent_run` to follow, as a parent does its sub-agents.
+- **What comes back:** the run's answer, how it ended, what it spent, and the files it changed by name; the whole answer under a handle where it is long.
+- **What it may spend:** the agent's own limits and those for outside clients, the lower of each. **Never unlimited:** a client's session must have a number for its calls, and a time limit is set for such a run (30 minutes, **proposed**).
+- **Its place:** a run of its own in the client's session, in the Activity window, with Stop and Revert as an agent's.
+- **What it must keep:** no folder, model, tool, skill or rule that the person did not allow; a deny rule wins; guarded files, the sandbox and trust levels as in the window; one run at a time for each client; the client gone, the run stops, but for a task; the back door shut to Tureen's own agent.
+- **Tests.** `test_mcp_server`, `test_mcp_policy`, `test_mcp_tools`, `test_mcp_bridge`, `test_mcp_http`, `test_agent_loop`, the conformance suite's server scenarios.
+- **Done when,** proposed: a scripted client starts an allowed agent, polls it and gets its answer, by both ways; a command's question is not sent to the client; an agent not allowed is refused as one that does not exist.
+
+### WP-360. Letting a client start an agent
+
+- **What it builds:** on the **MCP Clients** page, **Agents**: each saved agent allowed, its working folder and further folders, and in one sentence what a client could so do, its tools for files and commands named.
+- **The question in the window** says which client's run asks, on the card and in the notification.
+- **An agent changed after it was allowed** in a way that widens it, more tools or another model, waits to be allowed again. **Proposed.**
+- **The pages:** [MCP server](../../../documentation/mcp-server.md), whose promise is written anew, exactly; an example with Claude Code.
+- **The real check:** Claude Code starts an agent on a scratch folder, by both ways, and one of its commands is answered in Tureen's window.
+- **Tests.** The Preferences page's, `test_mcp_documentation`, `test_mcp_runs_view`, the settings file's, `test_i18n`.
+- **Done when,** proposed: an agent allowed, widened and allowed again; one removed from the list is gone from the client within a minute.
+
 ## Stop and look
 
 The user's, after WP-356. It holds at least:
@@ -255,6 +334,17 @@ The user's, after WP-356. It holds at least:
 6. The balances, against each company's own page.
 7. A model loaded in LM Studio at a size, reloaded at another, and unloaded.
 8. Every sentence that speaks of money or privacy.
+
+## Stop and look, MCP
+
+The user's, after WP-360. It holds at least:
+
+1. A hosted server signed in to, used in a run, and signed out of; the same in the Flatpak.
+2. A run that meets a server signed out.
+3. An agent allowed to a client, with a folder, and started from it.
+4. A command's question of that run, answered in the window, and one left without an answer.
+5. The run stopped from the window, and its changes reverted.
+6. The words on both pages that say what a server or a client may do.
 
 ## Left out of this step
 

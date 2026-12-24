@@ -617,9 +617,9 @@ Planned on 2026-12-24, at the user's request, while step 14 was being built. A p
 | [WP-344](step-15.md#wp-344-the-command-the-users-pages-and-the-real-check) | The command, the user's pages and the real check. | Proposed. | M |
 | | **Stop and look.** | | |
 
-## Step 16: more of each company's API
+## Step 16: more of each company's API, signing in to MCP servers, and an agent's run as a tool
 
-Planned on 2026-12-24, from row E10 of the [package proposals](package-proposals.md). The user [chose by company](step-16.md#decided-on-2026-12-24): nothing with sound or video, and nothing for Google Gemini or Ollama. **Nothing is built.**
+Planned on 2026-12-24, from row E10 of the [package proposals](package-proposals.md). The user [chose by company](step-16.md#decided-on-2026-12-24): nothing with sound or video, and nothing for Google Gemini or Ollama. Rows D1 and B10 were [added the same day](step-16.md#two-more-mcp), with five questions still open. It is built after steps 14 and 15. **Nothing is built.**
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
@@ -635,6 +635,11 @@ Planned on 2026-12-24, from row E10 of the [package proposals](package-proposals
 | [WP-354](step-16.md#wp-354-what-is-left-on-the-account) | What is left on the account. | Proposed. | S |
 | [WP-355](step-16.md#wp-355-lm-studios-models-loaded-and-unloaded) | LM Studio's models loaded and unloaded, at a context size. | Proposed. | M |
 | [WP-356](step-16.md#wp-356-the-real-check-and-the-users-pages) | The real check and the user's pages. | Proposed. | S |
+| | **Stop and look.** | | |
+| [WP-357](step-16.md#wp-357-signing-in-to-an-mcp-server) | Signing in to an MCP server: the flow and its tokens. | Proposed. | L |
+| [WP-358](step-16.md#wp-358-signing-in-from-the-window) | Signing in from the window. | Proposed. | M |
+| [WP-359](step-16.md#wp-359-an-agents-run-as-a-tool) | An agent's run as a tool. | Proposed. | L |
+| [WP-360](step-16.md#wp-360-letting-a-client-start-an-agent) | Letting a client start an agent. | Proposed. | M |
 | | **Stop and look.** | | |
 
 ## Steps 2 to 8, in outline
