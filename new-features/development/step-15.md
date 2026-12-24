@@ -67,6 +67,7 @@ Read on 2026-12-24 by a sub-agent of the lead's. To be read again before use.
 
 - **OpenAI** ([the guide](https://developers.openai.com/api/docs/guides/compaction)): at a threshold, or on demand. The result "is opaque and not intended to be human-interpretable".
 - **Anthropic** ([the guide](https://platform.claude.com/docs/en/build-with-claude/compaction)): at a threshold, 50,000 tokens at least, or on demand. The summary can be read, and takes instructions. Both are in beta.
+- **What a changed history costs in reasoning** (added the same day, while [step 16](step-16.md) was read for): from GPT-6.2 on, OpenAI "drops reasoning items after mid-conversation edits", by a sub-agent's report of [its page](https://developers.openai.com/api/docs/guides/keep-prefix-unchanged). A compact, and WP-341's trimmed results, are such edits. Claude's models have a like rule, which Tureen handles (`drop_block`). WP-339 and WP-341 measure what is lost.
 - **CompactionBench,** Microsoft ([the abstract](https://www.microsoft.com/en-us/research/publication/benchmarking-long-horizon-agent-context-compaction-with-compactionbench); the paper itself was not read): compaction "sharply reduces prefix-cache reuse". Its own method, summaries prepared in the background, is reported to cut cost by up to 25.4%.
 
 ## Decided on 2026-12-24

@@ -21,6 +21,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 13](step-13.md) | Step 13's packages, each in detail: skills, as the user decided them on 2026-12-20 |
 | [Step 14](step-14.md) | Step 14's packages, each in detail: a model's context and the limits, a plan document, web search on OpenAI hosts, and PDFs on more hosts, as the user decided them on 2026-12-24 |
 | [Step 15](step-15.md) | Step 15's packages, each in detail: Compact, for chats and agents, as the user decided it on 2026-12-24 |
+| [Step 16](step-16.md) | Step 16's packages, each in detail: more of the APIs of OpenAI, Anthropic, OpenRouter, Vercel and LM Studio, as the user chose them on 2026-12-24 |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -614,6 +615,26 @@ Planned on 2026-12-24, at the user's request, while step 14 was being built. A p
 | [WP-342](step-15.md#wp-342-undo) | Undo. | Proposed. | S |
 | [WP-343](step-15.md#wp-343-rebuilt-from-the-full-history) | Rebuilt from the full history. | Proposed. | M |
 | [WP-344](step-15.md#wp-344-the-command-the-users-pages-and-the-real-check) | The command, the user's pages and the real check. | Proposed. | M |
+| | **Stop and look.** | | |
+
+## Step 16: more of each company's API
+
+Planned on 2026-12-24, from row E10 of the [package proposals](package-proposals.md). The user [chose by company](step-16.md#decided-on-2026-12-24): nothing with sound or video, and nothing for Google Gemini or Ollama. **Nothing is built.**
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-345](step-16.md#wp-345-openais-type-brought-up-to-date) | OpenAI's type brought up to date. | Proposed. | S |
+| [WP-346](step-16.md#wp-346-what-no-page-settles-measured) | What no page settles, measured. | Proposed. | S |
+| [WP-347](step-16.md#wp-347-fast-on-openai-and-anthropic) | Fast, on OpenAI and Anthropic. | Proposed. | M |
+| [WP-348](step-16.md#wp-348-how-long-replies-are-on-openai) | How long replies are, on OpenAI. | Proposed. | S |
+| [WP-349](step-16.md#wp-349-an-exact-count-on-openai) | An exact count of tokens, on OpenAI. | Proposed. | M |
+| [WP-350](step-16.md#wp-350-a-cache-kept-for-an-hour) | A cache kept for an hour, on Anthropic. | Proposed. | S |
+| [WP-351](step-16.md#wp-351-citations-on-anthropic) | Citations, on Anthropic. | Proposed. | L |
+| [WP-352](step-16.md#wp-352-privacy-and-region-on-the-gateways) | Privacy and region, on the gateways. | Proposed. | M |
+| [WP-353](step-16.md#wp-353-a-price-ceiling-and-fallback-models) | A price ceiling and fallback models. | Proposed. | M |
+| [WP-354](step-16.md#wp-354-what-is-left-on-the-account) | What is left on the account. | Proposed. | S |
+| [WP-355](step-16.md#wp-355-lm-studios-models-loaded-and-unloaded) | LM Studio's models loaded and unloaded, at a context size. | Proposed. | M |
+| [WP-356](step-16.md#wp-356-the-real-check-and-the-users-pages) | The real check and the user's pages. | Proposed. | S |
 | | **Stop and look.** | | |
 
 ## Steps 2 to 8, in outline
