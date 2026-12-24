@@ -19,6 +19,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 11](step-11.md) | Step 11's packages, each in detail, as the user describes them from 2026-12-19 on |
 | [Step 12](step-12.md) | Step 12's packages, each in detail, as the user describes them from 2026-12-20 on |
 | [Step 13](step-13.md) | Step 13's packages, each in detail: skills, as the user decided them on 2026-12-20 |
+| [Step 14](step-14.md) | Step 14's packages, each in detail: web search on OpenAI hosts, and PDFs on more hosts, as the user decided them on 2026-12-24 |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -566,6 +567,21 @@ Begun on 2026-12-20, at the user's word: a system for skills, folders of instruc
 | [WP-315](step-13.md#after-the-build-wp-314-to-wp-316) | A load says "Read a file of it with read_skill_resource." only of a skill with a file beside its `SKILL.md` (finding A of the real check). | **Done on 2026-12-23** (`d869d84`), by the lead. | S |
 | [WP-316](step-13.md#after-the-build-wp-314-to-wp-316) | **Open as Chat**, **Open as Decision** and **Open as Image** put in the text a handle stood for; what cannot be put in stays as written and a toast names it. | **Done on 2026-12-23** (`e7c9e4d`). | M |
 | | **Stop and look: the manager.** | | |
+
+## Step 14: web search on OpenAI hosts, and PDFs on more hosts
+
+Begun on 2026-12-24, from row E4 of the [package proposals](package-proposals.md) and a question of the user's: can any model fetch a page or search the web, as an agent and in a chat? [What the source has](step-14.md#what-the-source-has-today): any model that calls tools fetches, and only an Anthropic or Google Gemini host searches. The user [decided the same day](step-14.md#decided-on-2026-12-24): OpenAI's own search is built for OpenAI hosts, its citations drawn as links in the text; a PDF goes on an OpenAI host and through OpenRouter and the Vercel AI Gateway; every other model is given a PDF's text, which reverses decision 24 of step 10; and Tureen gets no search tool of its own at this time, [what was read of the services](step-14.md#search-services-read-for-later) being kept for later. Six packages are proposed. Nothing is built.
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-317](step-14.md#wp-317-openais-search-and-a-pdf-on-three-hosts-measured) | OpenAI's search, and a PDF on three hosts, measured. | Proposed. | S |
+| [WP-318](step-14.md#wp-318-web-search-on-an-openai-host) | Web search on an OpenAI host, with links in the text. | Proposed. | M |
+| [WP-319](step-14.md#wp-319-a-pdf-on-an-openai-host) | A PDF on an OpenAI host. | Proposed. | M |
+| [WP-320](step-14.md#wp-320-a-pdf-through-the-gateways) | A PDF through OpenRouter and the Vercel AI Gateway. | Proposed. | M |
+| [WP-321](step-14.md#wp-321-a-pdfs-text-for-every-other-model) | A PDF's text for every other model, and for `read` in an agent's run. | Proposed. | M |
+| [WP-322](step-14.md#wp-322-the-real-check-and-the-users-pages) | The real check and the user's pages. | Proposed. | S |
+| | **Stop and look.** | | |
+| | *More packages, as the user describes or picks them.* | | |
 
 ## Steps 2 to 8, in outline
 
