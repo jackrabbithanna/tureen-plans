@@ -1,0 +1,78 @@
+{
+ "service": "anthropic",
+ "name": "pdf-one-on-one-off",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 400,
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "document",
+       "source": {
+        "type": "text",
+        "media_type": "text/plain",
+        "data": "The storeroom is opened at eight. Every shelf is dusted on the first working day of the month. The kiln is never left alone while it fires. Visitors sign the book by the door."
+       },
+       "citations": {
+        "enabled": false
+       }
+      },
+      {
+       "type": "document",
+       "source": {
+        "type": "base64",
+        "media_type": "application/pdf",
+        "data": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFs1IDAgUiA3IDAgUl0gL0NvdW50IDIgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago0IDAgb2JqCjw8IC9MZW5ndGggMjQzID4+CnN0cmVhbQpCVCAvRjEgMTEgVGYgNTAgNzYwIFRkIDE0IFRMIChUaGUgTGFyZGVyIEhhbmRib29rLCBwYWdlIG9uZS4gVGhlIGxhcmRlciBpcyBvcGVuZWQgYXQgc2V2ZW4gaW4gdGhlIG1vcm5pbmcgYnkgdCkgJyAoaGUga2VlcGVyIG9mIHRoZSBrZXlzLiBGbG91ciBpcyBrZXB0IG9uIHRoZSBzZWNvbmQgc2hlbGYsIGluIHRoZSB0aW4gd2l0aCB0aGUgZ3IpICcgKGVlbiBsaWQsIGFuZCBpcyB3ZWlnaGVkIGV2ZXJ5IE1vbmRheS4pICcgRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9QYWdlIC9QYXJlbnQgMiAwIFIgL01lZGlhQm94IFswIDAgNjEyIDc5Ml0gL0NvbnRlbnRzIDQgMCBSIC9SZXNvdXJjZXMgPDwgL0ZvbnQgPDwgL0YxIDMgMCBSID4+ID4+ID4+CmVuZG9iago2IDAgb2JqCjw8IC9MZW5ndGggMjI1ID4+CnN0cmVhbQpCVCAvRjEgMTEgVGYgNTAgNzYwIFRkIDE0IFRMIChUaGUgTGFyZGVyIEhhbmRib29rLCBwYWdlIHR3by4gU2FsdCBpcyBvcmRlcmVkIGZyb20gSGFsbHN0YXR0IHR3aWNlIGEgeWVhci4gVGhlICkgJyAoY2VsbGFyIGlzIGtlcHQgYXQgZWxldmVuIGRlZ3JlZXMsIGFuZCB0aGUgZG9vciB0byBpdCBpcyBuZXZlciBsZWZ0IG9wZW4gZm9yIGxvbmcpICcgKGVyIHRoYW4gb25lIG1pbnV0ZS4pICcgRVQKZW5kc3RyZWFtCmVuZG9iago3IDAgb2JqCjw8IC9UeXBlIC9QYWdlIC9QYXJlbnQgMiAwIFIgL01lZGlhQm94IFswIDAgNjEyIDc5Ml0gL0NvbnRlbnRzIDYgMCBSIC9SZXNvdXJjZXMgPDwgL0ZvbnQgPDwgL0YxIDMgMCBSID4+ID4+ID4+CmVuZG9iagp4cmVmCjAgOAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTIxIDAwMDAwIG4gCjAwMDAwMDAxOTEgMDAwMDAgbiAKMDAwMDAwMDQ4NSAwMDAwMCBuIAowMDAwMDAwNjExIDAwMDAwIG4gCjAwMDAwMDA4ODcgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA4IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgoxMDEzCiUlRU9GCg=="
+       },
+       "citations": {
+        "enabled": true
+       }
+      },
+      {
+       "type": "text",
+       "text": "Where is the flour kept, and at how many degrees is the cellar kept? Answer in two short sentences, from the document."
+      }
+     ]
+    }
+   ],
+   "stream": true
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "error": {
+  "words": "{'type': 'invalid_request_error', 'message': 'messages.0.content: Citations must be either enabled or disabled on all `document` blocks. A mixture of enabling and disabling is not supported at this time.'}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "type": "error",
+   "error": {
+    "type": "invalid_request_error",
+    "message": "messages.0.content: Citations must be either enabled or disabled on all `document` blocks. A mixture of enabling and disabling is not supported at this time."
+   },
+   "request_id": "[removed]"
+  }
+ },
+ "status": 400,
+ "seconds": 0.26,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 09:23:36 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none",
+  "x-should-retry": "false"
+ }
+}

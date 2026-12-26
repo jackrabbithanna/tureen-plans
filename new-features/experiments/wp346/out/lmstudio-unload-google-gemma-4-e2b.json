@@ -1,0 +1,14 @@
+{
+ "service": "lmstudio",
+ "name": "unload-google-gemma-4-e2b",
+ "method": "POST",
+ "path": "/api/v1/models/unload",
+ "request": {
+  "instance_id": "google/gemma-4-e2b"
+ },
+ "status": 200,
+ "seconds": 3.55,
+ "body": {
+  "instance_id": "google/gemma-4-e2b"
+ }
+}

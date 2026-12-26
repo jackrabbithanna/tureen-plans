@@ -1,0 +1,137 @@
+{
+ "service": "vercel",
+ "name": "vc-region-us-nano",
+ "request": {
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "body": {
+   "model": "openai/gpt-5.4-nano",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Say OK."
+    }
+   ],
+   "max_tokens": 16,
+   "providerOptions": {
+    "gateway": {
+     "inferenceRegion": {
+      "scope": "zone",
+      "geoRegion": "us"
+     }
+    }
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "id": "gen_01MARRGCE2K9NCAGKJQTT45DT3",
+  "object": "chat.completion",
+  "created": 1798274823,
+  "model": "openai/gpt-5.4-nano",
+  "choices": [
+   {
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "OK.",
+     "phase": "final_answer",
+     "provider_metadata": {
+      "openai": {
+       "responseId": "resp_0eaaeb48efc6ee20016b2f7f06c04c87d1897709c06b4f0abb",
+       "serviceTier": "default",
+       "reasoningContext": "current_turn"
+      },
+      "gateway": {
+       "routing": {
+        "originalModelId": "openai/gpt-5.4-nano",
+        "resolvedProvider": "openai",
+        "fallbacksAvailable": [],
+        "canonicalSlug": "openai/gpt-5.4-nano",
+        "finalProvider": "openai",
+        "modelAttemptCount": 1,
+        "modelAttempts": [
+         {
+          "canonicalSlug": "openai/gpt-5.4-nano",
+          "success": true,
+          "providerAttemptCount": 1,
+          "providerAttempts": [
+           {
+            "provider": "openai",
+            "credentialType": "system",
+            "success": true,
+            "startTime": 1798274822659,
+            "endTime": 1798274823100,
+            "statusCode": 200,
+            "inferenceEndpoint": {
+             "slug": "geo-us",
+             "scope": "zone",
+             "geoRegion": "us"
+            }
+           }
+          ]
+         }
+        ],
+        "totalProviderAttemptCount": 1,
+        "clientSessionId": "0668bfe33be6b37dadf176b371074726",
+        "clientSessionIdSource": "fingerprint"
+       },
+       "cost": "0.00001023",
+       "marketCost": "0.00001023",
+       "surchargeCost": "0",
+       "gatewayCost": "0.00001023",
+       "inferenceCost": "0.00001023",
+       "inputInferenceCost": "0.00000198",
+       "outputInferenceCost": "0.00000825",
+       "generationId": "gen_01MARRGCE2K9NCAGKJQTT45DT3"
+      }
+     }
+    },
+    "logprobs": null,
+    "finish_reason": "stop"
+   }
+  ],
+  "usage": {
+   "prompt_tokens": 9,
+   "completion_tokens": 6,
+   "total_tokens": 15,
+   "cost": 1.023e-05,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 1.023e-05,
+   "gateway_cost": 1.023e-05
+  },
+  "system_fingerprint": "fp_b9eyzncy7m",
+  "service_tier": "default",
+  "generationId": "gen_01MARRGCE2K9NCAGKJQTT45DT3"
+ },
+ "status": 200,
+ "seconds": 0.77,
+ "response_headers": {
+  "access-control-allow-headers": "Content-Type, Content-Encoding, Authorization, DPoP, ai-gateway-auth-method, ai-gateway-protocol-version, ai-model-id, ai-language-model-id, ai-language-model-specification-version, ai-image-model-specification-version, ai-embedding-model-specification-version, ai-decision-model-specification-version, ai-evaluation-model-specification-version, ai-extraction-model-specification-version, ai-language-model-streaming, ai-reporting-tags, ai-reporting-user, http-referer, x-title, x-ai-gateway-api-key, x-api-key, anthropic-beta, anthropic-version, idempotency-key, x-vercel-ai-gateway-team, x-vercel-gateway-extended-time, x-session-id, x-session-affinity, TypeSafe-Danger-Zone-Images, TypeSafe-Danger-Zone-Long-Context",
+  "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+  "access-control-allow-origin": "*",
+  "access-control-expose-headers": "retry-after, x-ai-gateway-token-count, x-should-retry, www-authenticate, dpop-nonce",
+  "cache-control": "public, max-age=0, must-revalidate",
+  "content-encoding": "br",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:47:03 GMT",
+  "server": "Vercel",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-matched-path": "/v1/chat/completions"
+ }
+}

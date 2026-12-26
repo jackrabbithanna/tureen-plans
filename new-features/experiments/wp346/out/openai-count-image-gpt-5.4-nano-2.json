@@ -1,0 +1,46 @@
+{
+ "service": "openai",
+ "name": "count-image-gpt-5.4-nano-2",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses/input_tokens",
+  "body": {
+   "model": "gpt-5.4-nano",
+   "input": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "What colour is this?"
+      },
+      {
+       "type": "input_image",
+       "image_url": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAeUlEQVR4nO3PQQkAMAzAwEqqfwWTNRF7HINABFzm7H7dcEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFDWhBA1rQgBY0oAUNaEEDWtCAFjSgBQ1oQQNa0IAWNKAFj13Y/YEP9bds6wAAAABJRU5ErkJggg=="
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "object": "response.input_tokens",
+  "input_tokens": 16
+ },
+ "status": 200,
+ "seconds": 0.33,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:37:02 GMT",
+  "openai-processing-ms": "150",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

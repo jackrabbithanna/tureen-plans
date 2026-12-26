@@ -1,0 +1,137 @@
+{
+ "service": "anthropic",
+ "name": "pdf-passages-with-schema",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 400,
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "search_result",
+       "source": "tureen:passage/1",
+       "title": "Orchard notes",
+       "content": [
+        {
+         "type": "text",
+         "text": "The Bramley trees were planted in 1987 along the north wall."
+        }
+       ],
+       "citations": {
+        "enabled": true
+       }
+      },
+      {
+       "type": "search_result",
+       "source": "tureen:passage/2",
+       "title": "Orchard notes",
+       "content": [
+        {
+         "type": "text",
+         "text": "Pruning is done in February, before the buds break."
+        }
+       ],
+       "citations": {
+        "enabled": true
+       }
+      },
+      {
+       "type": "search_result",
+       "source": "https://example.org/bees",
+       "title": "Bee journal",
+       "content": [
+        {
+         "type": "text",
+         "text": "The hives are moved to the heather in the second week of August."
+        }
+       ],
+       "citations": {
+        "enabled": true
+       }
+      },
+      {
+       "type": "text",
+       "text": "When were the Bramley trees planted, and when are the hives moved? Two short sentences, from the passages."
+      }
+     ]
+    }
+   ],
+   "output_config": {
+    "format": {
+     "type": "json_schema",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "year": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "year"
+      ],
+      "additionalProperties": false
+     }
+    }
+   },
+   "stream": true
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "lines": [
+  "event: message_start",
+  "data: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-haiku-5-5\",\"id\":\"msg_011CiQ6S96p1uaiHXsemEHcY\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":575,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":6,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}      }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}        }",
+  "event: ping",
+  "data: {\"type\": \"ping\"}",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"\"}        }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"CAQSkwcKEAgkGAI4AUIIdGhpbmtpbmcSDC8C76dLKqQPNfaPKRoMBAcc4wmimJi65comIjCxlWuY69EBjD29qIpWhXrJEnpNKZotNOHTfduPnH1TCgx6p8DF5xjQb4haSFxsD+kqsAZ3riPAHLoas7aY5dki6I66l3cFxH7rwdHGTVj2AGOJQAUV6kS6ykA8yU6Xd88BK+QyNnr+3Il7VvWhoez6uAeFL/0Z5lBYIsmTffXUa750rWYPOuS02f0EGxCjceitJaARCvoCevOevEqsrLrLyfLOLODPYRidhNSSfaQIf/NCvbMqDPxOua14FH9VkyoxlmDV1Z86cVr7aMG9x7EIQDVDWHFXSIVg1j2Du2Zp4kZZpONLTSry8ZtQL3NKahZo2+6qfx9+JBCzvXaXuvw6Iy0aO1eLGjVm8hZHO9HWqSlv6TYySXirYhVRpgsYNZsW3XI4CUFoLIIA+W4rdktpUNULl+W3Rswg0HR/5EmkQjanCRwVIq+zEZs0O+bECsXw2/fDyv8y5h/ZFvngtvLf4c5aXo3giDFVGbRGGQy2pZa+aWW5dEBIp+00jrwLQd2LmclG9Ue9plx4ItyxO71o7MTrm0w8m4z45eCrzruJomh2EASP/llZkUH6Vx8MCAuC7XmgOpcrtXotoIZYEkz5UuE6uHMRxnJZMDJZpmOy2uR/5RwYNk+sSBfZJthC4YSkdFWcfeYRhqLcghPLeIRoDuUWj0e9ocWpWHao47OtJEO6E/ogMYsYeBNx0q5qKw9n9gKIRhuWBa64fnkAC9uI3kZ+jlJT0LDH8RTpdaaCxoqIZa/x3AazEBc8CRFQCPWq0gNfhgtZa1TkLI3djAaBINLBIUprdgv9v+AheTp6TLw9n76zQdcJhxYjQ0g24DpVOZp73WiRMT7cIuIWOvlwOgVjD2q6065XsCor1LeqxuGJVYNGtFd8i+1TnFNNKSL+ZVnrkYVzLUVIbOLOabQcL2OTkocfBh8xrcG7RleMvwMSYqPANfODv4uGcbh9Sm2rGn4Bd8m03QIkdxkUNGJB26DXVktapsmXjUiAcgKYYTUE6b3s9PaweyAtTGjuBstuw7QjNdU68ok5Gd2MqdkLzTgKpLX3L7bMgXfMbT5RzttU27YumyJDrKnV96UE+yXbW6PpIK/Ime4q9g7eM89z1+O1Zd/K/tInNOEagZh9Ohm5QPCPKi5uw6QIynI7+uWV1sUYAQ==\"}  }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":0      }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}          }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"{\\\"year\\\":1987}\"}  }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":1           }",
+  "event: message_delta",
+  "data: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":575,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":103,\"output_tokens_details\":{\"thinking_tokens\":94}}          }",
+  "event: message_stop",
+  "data: {\"type\":\"message_stop\"       }"
+ ],
+ "status": 200,
+ "seconds": 1.71,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-26T09:23:43Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-26T09:23:43Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-26T09:23:43Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-26T09:23:43Z",
+  "cache-control": "no-cache",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "gzip",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "text/event-stream; charset=utf-8",
+  "date": "Sat, 26 Dec 2026 09:23:44 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

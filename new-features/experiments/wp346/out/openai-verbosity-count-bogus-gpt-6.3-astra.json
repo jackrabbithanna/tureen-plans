@@ -1,0 +1,45 @@
+{
+ "service": "openai",
+ "name": "verbosity-count-bogus-gpt-6.3-astra",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses/input_tokens",
+  "body": {
+   "model": "gpt-6.3-astra",
+   "input": "Say OK.",
+   "text": {
+    "verbosity": "bogus"
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"Invalid value: 'bogus'. Supported values are: 'low', 'medium', and 'high'.\", 'type': 'invalid_request_error', 'param': 'text.verbosity', 'code': 'invalid_value'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_value",
+  "body": {
+   "error": {
+    "message": "Invalid value: 'bogus'. Supported values are: 'low', 'medium', and 'high'.",
+    "type": "invalid_request_error",
+    "param": "text.verbosity",
+    "code": "invalid_value"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.19,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-length": "209",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:36:45 GMT",
+  "openai-processing-ms": "16",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

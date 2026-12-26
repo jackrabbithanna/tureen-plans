@@ -1,0 +1,172 @@
+{
+ "service": "openai",
+ "name": "count-real-tools-gpt-5.4-nano",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-5.4-nano",
+   "store": false,
+   "max_output_tokens": 16,
+   "input": "What is the weather in Oslo?",
+   "tools": [
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "strict": false,
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "body": {
+  "access_programs": null,
+  "background": false,
+  "billing": {
+   "payer": "developer"
+  },
+  "completed_at": null,
+  "created_at": 1798274221,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "id": "resp_01df8c0edeb3b887016b2f7cad363c87d19a4c7a75e8ff67a3",
+  "image": {
+   "context_compression": "disabled"
+  },
+  "incomplete_details": {
+   "reason": "max_output_tokens"
+  },
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": 16,
+  "max_tool_calls": null,
+  "model": "gpt-5.4-nano-2026-03-17",
+  "moderation": null,
+  "object": "response",
+  "output": [
+   {
+    "arguments": "{\"city\":\"Os",
+    "call_id": "call_e0d8f590b8fd460eae97037236b2351a",
+    "id": "fc_01df8c0edeb3b887016b2f7cad88c487d196a507a9b1b52d5f",
+    "name": "get_weather",
+    "status": "incomplete",
+    "type": "function_call"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "current_turn",
+   "effort": "none",
+   "mode": "standard",
+   "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "incomplete",
+  "store": false,
+  "temperature": 1.0,
+  "text": {
+   "format": {
+    "type": "text"
+   },
+   "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "total_tokens": 0
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "tools": [
+   {
+    "description": "Get the current weather for one city.",
+    "name": "get_weather",
+    "output_schema": null,
+    "parameters": {
+     "properties": {
+      "city": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "city"
+     ],
+     "type": "object"
+    },
+    "strict": false,
+    "type": "function"
+   }
+  ],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 51,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    },
+    "cached_tokens": 0
+   },
+   "output_tokens": 16,
+   "output_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "total_tokens": 67
+  },
+  "user": null,
+  "metadata": {}
+ },
+ "status": 200,
+ "seconds": 0.74,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:37:01 GMT",
+  "openai-processing-ms": "571",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff",
+  "x-ratelimit-limit-requests": "10000",
+  "x-ratelimit-limit-tokens": "10000000",
+  "x-ratelimit-remaining-requests": "9999",
+  "x-ratelimit-remaining-tokens": "10000000",
+  "x-ratelimit-reset-requests": "6ms",
+  "x-ratelimit-reset-tokens": "0s"
+ }
+}

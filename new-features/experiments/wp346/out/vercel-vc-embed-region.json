@@ -1,0 +1,73 @@
+{
+ "service": "vercel",
+ "name": "vc-embed-region",
+ "request": {
+  "method": "POST",
+  "path": "/v1/embeddings",
+  "body": {
+   "model": "openai/text-embedding-3-small",
+   "input": "A shelf.",
+   "providerOptions": {
+    "gateway": {
+     "inferenceRegion": {
+      "scope": "zone",
+      "geoRegion": "jp"
+     }
+    }
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'No provider for openai/text-embedding-3-small supports the requested inference region. Providers considered: openai, azure. Choose a different model or relax the inference region constraint.', 'type': 'invalid_request_error', 'param': {'error': 'No provider for openai/text-embedding-3-small supports the requested inference region. Providers considered: openai, azure. Choose a different model or relax the inference region constraint.', 'type': 'invalid_request_error', 'statusCode': 400, 'name': 'NoInferenceEndpointProvidersError', 'message': 'No provider for openai/text-embedding-3-small supports the requested inference region. Providers considered: openai, azure. Choose a different model or relax the inference region constraint.'}}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "message": "No provider for openai/text-embedding-3-small supports the requested inference region. Providers considered: openai, azure. Choose a different model or relax the inference region constraint.",
+    "type": "invalid_request_error",
+    "param": {
+     "error": "No provider for openai/text-embedding-3-small supports the requested inference region. Providers considered: openai, azure. Choose a different model or relax the inference region constraint.",
+     "type": "invalid_request_error",
+     "statusCode": 400,
+     "name": "NoInferenceEndpointProvidersError",
+     "message": "No provider for openai/text-embedding-3-small supports the requested inference region. Providers considered: openai, azure. Choose a different model or relax the inference region constraint."
+    }
+   },
+   "providerMetadata": {
+    "gateway": {
+     "routing": {
+      "originalModelId": "openai/text-embedding-3-small",
+      "resolvedProvider": "openai",
+      "fallbacksAvailable": [
+       "azure"
+      ],
+      "canonicalSlug": "openai/text-embedding-3-small",
+      "modelAttemptCount": 1,
+      "modelAttempts": [
+       {
+        "canonicalSlug": "openai/text-embedding-3-small",
+        "success": false,
+        "providerAttemptCount": 0,
+        "providerAttempts": []
+       }
+      ],
+      "totalProviderAttemptCount": 0
+     },
+     "generationId": "gen_01MARRFTZH00ZY778CX1KAK9MM"
+    }
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.24,
+ "response_headers": {
+  "cache-control": "public, max-age=0, must-revalidate",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:46:44 GMT",
+  "server": "Vercel",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-matched-path": "/v1/embeddings"
+ }
+}

@@ -1,0 +1,168 @@
+{
+ "service": "anthropic",
+ "name": "pdf-passages-earlier",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 1500,
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "search_result",
+       "source": "tureen:passage/1",
+       "title": "Orchard notes",
+       "content": [
+        {
+         "type": "text",
+         "text": "The Bramley trees were planted in 1987 along the north wall."
+        }
+       ],
+       "citations": {
+        "enabled": true
+       }
+      },
+      {
+       "type": "search_result",
+       "source": "tureen:passage/2",
+       "title": "Orchard notes",
+       "content": [
+        {
+         "type": "text",
+         "text": "Pruning is done in February, before the buds break."
+        }
+       ],
+       "citations": {
+        "enabled": true
+       }
+      },
+      {
+       "type": "search_result",
+       "source": "https://example.org/bees",
+       "title": "Bee journal",
+       "content": [
+        {
+         "type": "text",
+         "text": "The hives are moved to the heather in the second week of August."
+        }
+       ],
+       "citations": {
+        "enabled": true
+       }
+      },
+      {
+       "type": "text",
+       "text": "Keep these passages in mind."
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": "I will."
+    },
+    {
+     "role": "user",
+     "content": "When were the Bramley trees planted, and when are the hives moved? Two short sentences, from the passages."
+    }
+   ],
+   "stream": true
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "lines": [
+  "event: message_start",
+  "data: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-haiku-5-5\",\"id\":\"msg_011CiQ6U7CX7qJs9RcHeyCGT\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":1204,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":9,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}       }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}              }",
+  "event: ping",
+  "data: {\"type\": \"ping\"}",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"\"}}",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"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\"}              }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":0             }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}       }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"1\"}  }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"987 is the year the B\"}              }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"ramley trees went in along the\"}  }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" north wall. \"}            }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":1   }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":2,\"content_block\":{\"citations\":[],\"type\":\"text\",\"text\":\"\"}  }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"citations_delta\",\"citation\":{\"type\":\"search_result_location\",\"cited_text\":\"The Bramley trees were planted in 1987 along the north wall.\",\"source\":\"tureen:passage/1\",\"title\":\"Orchard notes\",\"search_result_index\":0,\"start_block_index\":0,\"end_block_index\":1}} }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"text_delta\",\"text\":\"The Bramley trees were\"}           }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"text_delta\",\"text\":\" planted in 1987 along\"}          }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"text_delta\",\"text\":\" the north wall.\"}   }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":2    }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":3,\"content_block\":{\"type\":\"text\",\"text\":\"\"}            }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nAugust's second\"} }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\" week marks the heather move.\"}               }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\" \"}     }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":3}",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":4,\"content_block\":{\"citations\":[],\"type\":\"text\",\"text\":\"\"}     }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":4,\"delta\":{\"type\":\"citations_delta\",\"citation\":{\"type\":\"search_result_location\",\"cited_text\":\"The hives are moved to the heather in the second week of August.\",\"source\":\"https://example.org/bees\",\"title\":\"Bee journal\",\"search_result_index\":2,\"start_block_index\":0,\"end_block_index\":1}}           }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":4,\"delta\":{\"type\":\"text_delta\",\"text\":\"The hives are\"}       }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":4,\"delta\":{\"type\":\"text_delta\",\"text\":\" moved to the heather in the\"}     }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":4,\"delta\":{\"type\":\"text_delta\",\"text\":\" second week of August.\"}            }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":4   }",
+  "event: message_delta",
+  "data: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":1204,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":468,\"output_tokens_details\":{\"thinking_tokens\":357}}              }",
+  "event: message_stop",
+  "data: {\"type\":\"message_stop\"            }"
+ ],
+ "status": 200,
+ "seconds": 2.67,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "1999000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-26T09:24:10Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-26T09:24:10Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-26T09:24:10Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2399000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-26T09:24:10Z",
+  "cache-control": "no-cache",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "gzip",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "text/event-stream; charset=utf-8",
+  "date": "Sat, 26 Dec 2026 09:24:10 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

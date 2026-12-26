@@ -1,0 +1,107 @@
+{
+ "service": "openrouter",
+ "name": "or-reasoning-same-gpt-5.4-nano",
+ "request": {
+  "method": "POST",
+  "path": "/api/v1/chat/completions",
+  "body": {
+   "model": "openai/gpt-5.4-nano",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A shelf holds 17 rows of 23 books and another 19 rows of 21. Which holds more, and by how many? One line."
+    },
+    {
+     "role": "assistant",
+     "content": "19×21=399 and 17×23=391, so the 19-row shelf holds more by **8 books**.",
+     "reasoning_details": [
+      {
+       "type": "reasoning.summary",
+       "summary": "**Calculating totals**\n\nI need to compute the totals correctly. For 17 times 23, I seem to think it's 391, but checking back, when calculating 23 times 10, I get 230, and adding 23 times 7 gives me 161 – which adds up to 391! For the second calculation, 19 times 21 seems off as I think it's 399, but 21 times 20 is 420 and subtracting 21 gives me 399 as well. The second set has a difference of 8, with the second holding more.",
+       "format": "openai-responses-v1",
+       "index": 0
+      },
+      {
+       "type": "reasoning.encrypted",
+       "data": "gAAAAABrL37Fa7ifcN4pDygKQdbtEGfoEXCPZNM5BqifhWvoIzWN9VwOkaY95Ef1u_YAdM_VL8A9Rjee-2rxN3aoiTLh6Wj5UQb2M8hVsiYqEokx6h7yNLhyfr18IqywaHInoHdn4DFtwqg1fb9zAHqWIRWpDGYsSO29ghdinDUAICmU0VMUm37KTZbzOml3Os1FbkxWRcZxpxjeuSYlQsQ3UE8yi2G5f4nhaf7uOmFEGp52BsOPFy7EbM0V9UCCzUEkSIqq8GvhuPodOKFz30Hqc6a0xWi0fYIZnKKCGm-1I4ZekCtbgJKm_DvSWYK0kgapaSMe8jBiFfCzrjlgSWKxyJ6N5WDd0-IEsZpqy6EQ6RwOIvG7zfjDuqxB0uF7L1nHnlsyaz6xs4TrYAcS5yIbLeZZtMok4NKfhfNxTqtzstUQSLUT-vb-4xciFMQXi2hJ1JAlWOCcTqURlCFL1x6WIjs8-WnwC5kgeYd8r9crudfrrdBYVYjeF9Jm3yDy-QGGnxEi4Dnmd0J7Dqbkdsk_tP8hS-pfGrgT1pq9FZ6lewGlcQVEsCv4-MtLY_xqgS3dVoTHN2kmUatC6KUBcSvgLWuS_pFQnUZA-WwFU6mNBPrcwuQcdmTtGEVjRwVJ1TdY-yo0M1z4I9dpy6zqINHPl0FCUlU444xzD_Hh5yuZ3zZaxN7yfGQ2MWSF6LZekRdQKTeAzwBgjg-u6bIpFfXpwY6VTWdZQpiYZZsCh7If9OrLudZv8thwRcueT-f1xmsgN8JUU2qpd8BEcg5SxzXkdWwLPOPzbggTo-MzhemLRwb-453EgRjJjpBme14w5I61aNtAeg3yQCmjK-qy9O4TC8glvCDvXJti4FoFR69Kqe517PyCh8uGVWXv8FqANyUo6jOnLC2fI_JlyPQyyfm-w8K90E7vMxjLg_gJ48VEtG4GbEbnCuMZjDocelesfqcADdSlywHtPBbk2WVOBN8AK3jb_hKr5IG5ZTUqG49pPtd5YmBgNtS86YW9zg7viJ-1mAlH3o3mZF0fMrUFx7YIerQha69wFwsuP81LvCj2lO-eyN2ILQuXOJ2IxXf9eoyM30M6Eeg4Sdq7R5SfiC1-xlviYIo193GHKH3r1EQrn4vf-w7QsYwyteBXEsb6OV00v40wS8Iat39-CBjNRfiAbLwllbWzagcDbxiQSaWdWV0f-ngXRL6ZOb9DHZfHzjy9IZ6Q_yH3YU-kQYhHPx6BHbMp2eowoD6MupW3CcNTH5Fvz2mJ3tNsIF2y6unHVetGUW6Qcl6Ep64BHrSLyOifRpZP21jpcxaCbTvx2_xoSPwKJ_mJugFEX7aEpcegRLWOPmzw4-mYzDPd2VFyNTr4Ikax8S8eVx75ynHV5ha1it-tvGH_RFra7oPRvwsELOYS8x6noBqP-UlffK8a2rSyBKrYF-6a6np39TVQpVdvU6gMw_lyNsVBEEeG6mHPKYJqFaYXn4ZiYvGoD68mNMKnWMMHNngboZV9MP99lE8lOOTAHVnW6toAi8xCTQYfUFQ2_tcXgaQNz7PDe2YotFS-6P5qGvipfoB_cZeTuqPRzYoWK_g2wIAahcekLyknOkG5CTb0BHeS4-pSE5WNwWpLqDp3Pwm0OOz-cfXSVtV_Ql3L1D9EwW9dICYwRD85voUmqYHewDK8vqUobUvNPmSIgeNhsEnyQ7NZrbaAI7PCG0uYAGwHVqum-RgiMuu5fIkoM0qgWmj9y6YCPWIIQgpPXA-iJnRRf2OgUaogE7HLMvgRMUYQHsFrsGhNg5XT8vBB-P3Eb6gMY9lAda5BCXeOgf0LUJkK1duwehmG1SMTySFohAibJFuV-akN1dvl5zGDwP3Q3aafc8VMbxA9pPBG_RNgmBaEjZbc-sXsqsQb-6U_GZyPEX5Dpv-RQizioXgjMz87tbaB1N8dKMamKW8-DuTiyMKUyipIpqwUXmaTIKRCIkGQLzvF_zWwM2K8sIhT0mNA2vONMYSIXQLUeWwMOUu5fxkbO-rb3LODiSmcpxBUEqBZNaST7Rv62rsLY9P1oPoERYhU8nw20Rv18ckf1QLeRUq6tE8r4Lr526VCEeg00cB_r65UrVk3ifsv-SybvGWwzv7Pkg1rjsej36uQZNOcReqIFB4YA2Nv_P58_8jS2iL0JX3HyYaTCYSNjxOElZQ-eSbOjzhPBSgDHcIu8duPOA8Lldpgo1CmMSgdHzNIYH4cuJkD7K-B9XYfIL6HcsL5PVuHoGEhQcHabN5g0tKXxjeak1qo7rFvwN24ieGNCGfAkrdGkgQwSzkDsFZN9qEgJ0pCPzxZ_d0Mu6Kpblic0nKE49qJJlEq3Aco-FgJPK0T8df59S9KHabj6h5m6ZDwFjTCgnTaiG2i4fsrbnD5S3FJumc8E_9sFmlBWqKuygrUFK9iKZtJoaBJpLIMqBk6srH3IyNpdGn0HOZF48ktI4MfQLJJvOgNgdvPf-BYxi4928erUwoh4S45oIIlbmY0XeX9GgKfv6Wg7MgGxiF1G0LA_bnXmj80rY3mJJo-Uvfaw8JiWZmSBN8WO9sCTCV1Q40xRyZqA8Jc_vs6LvEGRELVYexQqYnSX0ynVLYR4_K7Em04xNp0SuMAUu1nhLGrPItpxgKYztcHoNGhDvCQmyfDEI7mqqkE2rXXi3zN0wHF0sT568vRcZxP8KlSLMMYMyagdp0uhzwRmA36aUqAbmPZMSsYt6jUSf253gpbvmu0UWDE2e1prp_KD8In8TUllRxsgiCJ-2Eyb8-9H_96X_9ojFsoxCBBNc-m3jnK45gLumzjcXEldMS7fs77MGua_ohuKHdfZtlasS0FEEu6tsdf7ULmKgyBlc544htLW_JW2WflflOEDLFzTtPyjzzrr2-kMj2bYCdpPI5LT1iodL8-3wGj3Ggf0DDiVvAO9DDppjkxZjDEU-4D2ZLwCsus9Yjwei-IIvHaMhLzKqiqfE3v6rWB-hWkFhLa7Q1bj2HflFpS2tG7Twp1QjntxU_7LicGpS3FrKTC2buMgWcgKWmr4e60dPtQzY8z3z4B6JdVARrSa9N5KNO5UN3Bxj6SPsUDiXzG4CH05Xf-zOHLCIbcVzAB6LqotQU9B64Qw2638HeftLHNVY88R6hx3BMPRhDQnWp-Zndcp1-kvDIX9D3_3bmzjmB3ogqigaVM86XCD3qj7VgYHA0DMLy4Ff-9OwEj_RKKGAwFcVqBRUPBVIyQ8hqxQCPwJIOR6sDuj0wLcRHXtcEga73x4oY9QQ0hfYTz.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC01LjQtbmFuby0yMDI2MDMxN3xvcGVuYWkifQ",
+       "format": "openai-responses-v1",
+       "id": "rs_0fb0d08996637154016b2f7ec31d6487d1bf47447ed090883f",
+       "index": 1
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": "And how many books are there in all? One line."
+    }
+   ],
+   "max_tokens": 1200,
+   "reasoning": {
+    "effort": "medium"
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "id": "gen-1798274757-JFO0y9HzyXTMncOoHEW9",
+  "object": "chat.completion",
+  "created": 1798274757,
+  "model": "openai/gpt-5.4-nano",
+  "provider": "OpenAI",
+  "system_fingerprint": null,
+  "service_tier": "default",
+  "choices": [
+   {
+    "index": 0,
+    "logprobs": null,
+    "finish_reason": "stop",
+    "native_finish_reason": "completed",
+    "message": {
+     "role": "assistant",
+     "content": "Total books = 19×21 + 17×23 = 399 + 391 = **790**.",
+     "refusal": null,
+     "reasoning": null
+    }
+   }
+  ],
+  "usage": {
+   "prompt_tokens": 86,
+   "completion_tokens": 27,
+   "total_tokens": 113,
+   "cost": 5.095e-05,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 5.095e-05,
+    "upstream_inference_prompt_cost": 1.72e-05,
+    "upstream_inference_completions_cost": 3.375e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  }
+ },
+ "status": 200,
+ "seconds": 0.61,
+ "response_headers": {
+  "access-control-allow-origin": "*",
+  "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,X-Ratelimit-Limit-Tokens,X-Ratelimit-Remaining-Tokens,X-Ratelimit-Reset-Tokens,X-Ratelimit-Limit-Requests,X-Ratelimit-Remaining-Requests,X-Ratelimit-Reset-Requests,X-Should-Retry,Retry-After,X-RateLimit-Remaining,X-RateLimit-Reset,cf-ray,Accept-Ranges,Content-Range",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:45:57 GMT",
+  "permissions-policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+  "referrer-policy": "no-referrer, strict-origin-when-cross-origin",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=63072000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "x-openrouter-release": "api;c2efdd4e-4399-45d9-85be-c1d7cadda0a7"
+ }
+}

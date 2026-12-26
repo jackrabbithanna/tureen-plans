@@ -1,0 +1,84 @@
+{
+ "service": "openrouter",
+ "name": "or-reasoning-first",
+ "request": {
+  "method": "POST",
+  "path": "/api/v1/chat/completions",
+  "body": {
+   "model": "openai/gpt-5.4-nano",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Which is larger, 17 times 23 or 19 times 21? One line."
+    }
+   ],
+   "max_tokens": 400,
+   "reasoning": {
+    "effort": "low"
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "id": "gen-1798274672-ZQXT02WI4D9zZNI5sKZO",
+  "object": "chat.completion",
+  "created": 1798274672,
+  "model": "openai/gpt-5.4-nano",
+  "provider": "OpenAI",
+  "system_fingerprint": null,
+  "service_tier": "default",
+  "choices": [
+   {
+    "index": 0,
+    "logprobs": null,
+    "finish_reason": "stop",
+    "native_finish_reason": "completed",
+    "message": {
+     "role": "assistant",
+     "content": "\\(17\\times23 = 391\\) and \\(19\\times21 = 399\\), so \\(19\\times21\\) is larger.",
+     "refusal": null,
+     "reasoning": null
+    }
+   }
+  ],
+  "usage": {
+   "prompt_tokens": 25,
+   "completion_tokens": 36,
+   "total_tokens": 61,
+   "cost": 5e-05,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "cache_write_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": 5e-05,
+    "upstream_inference_prompt_cost": 5e-06,
+    "upstream_inference_completions_cost": 4.5e-05
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0,
+    "audio_tokens": 0
+   }
+  }
+ },
+ "status": 200,
+ "seconds": 0.61,
+ "response_headers": {
+  "access-control-allow-origin": "*",
+  "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,X-Ratelimit-Limit-Tokens,X-Ratelimit-Remaining-Tokens,X-Ratelimit-Reset-Tokens,X-Ratelimit-Limit-Requests,X-Ratelimit-Remaining-Requests,X-Ratelimit-Reset-Requests,X-Should-Retry,Retry-After,X-RateLimit-Remaining,X-RateLimit-Reset,cf-ray,Accept-Ranges,Content-Range",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:44:32 GMT",
+  "permissions-policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+  "referrer-policy": "no-referrer, strict-origin-when-cross-origin",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=63072000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "x-openrouter-release": "api;c2efdd4e-4399-45d9-85be-c1d7cadda0a7"
+ }
+}

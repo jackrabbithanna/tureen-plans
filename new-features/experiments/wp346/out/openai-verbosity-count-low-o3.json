@@ -1,0 +1,45 @@
+{
+ "service": "openai",
+ "name": "verbosity-count-low-o3",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses/input_tokens",
+  "body": {
+   "model": "o3",
+   "input": "Say OK.",
+   "text": {
+    "verbosity": "low"
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'The model `o3` does not exist or you do not have access to it.', 'type': 'invalid_request_error', 'param': None, 'code': 'model_not_found'}",
+  "status": 404,
+  "kind": "status",
+  "code": "model_not_found",
+  "body": {
+   "error": {
+    "message": "The model `o3` does not exist or you do not have access to it.",
+    "type": "invalid_request_error",
+    "param": null,
+    "code": "model_not_found"
+   }
+  }
+ },
+ "status": 404,
+ "seconds": 0.3,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:54:12 GMT",
+  "openai-processing-ms": "107",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

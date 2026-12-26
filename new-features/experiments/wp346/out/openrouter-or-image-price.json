@@ -1,0 +1,67 @@
+{
+ "service": "openrouter",
+ "name": "or-image-price",
+ "request": {
+  "method": "POST",
+  "path": "/api/v1/chat/completions",
+  "body": {
+   "model": "google/gemini-3.1-flash-lite-image",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A plain red circle."
+    }
+   ],
+   "modalities": [
+    "image",
+    "text"
+   ],
+   "max_tokens": 1,
+   "provider": {
+    "max_price": {
+     "prompt": 1e-07,
+     "completion": 1e-07
+    }
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'No endpoints found that satisfy the max price for this request', 'code': 404, 'metadata': {'routing_funnel': [{'step': 'Initial Endpoints', 'endpoint_count': 2}], 'failed_routing_step': 'Filter by Max Price'}}",
+  "status": 404,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "message": "No endpoints found that satisfy the max price for this request",
+    "code": 404,
+    "metadata": {
+     "routing_funnel": [
+      {
+       "step": "Initial Endpoints",
+       "endpoint_count": 2
+      }
+     ],
+     "failed_routing_step": "Filter by Max Price"
+    }
+   }
+  }
+ },
+ "status": 404,
+ "seconds": 0.14,
+ "response_headers": {
+  "access-control-allow-origin": "*",
+  "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,X-Ratelimit-Limit-Tokens,X-Ratelimit-Remaining-Tokens,X-Ratelimit-Reset-Tokens,X-Ratelimit-Limit-Requests,X-Ratelimit-Remaining-Requests,X-Ratelimit-Reset-Requests,X-Should-Retry,Retry-After,X-RateLimit-Remaining,X-RateLimit-Reset,cf-ray,Accept-Ranges,Content-Range",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:46:35 GMT",
+  "permissions-policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+  "referrer-policy": "no-referrer, strict-origin-when-cross-origin",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=63072000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "x-openrouter-error-origin": "client",
+  "x-openrouter-release": "api;c2efdd4e-4399-45d9-85be-c1d7cadda0a7"
+ }
+}

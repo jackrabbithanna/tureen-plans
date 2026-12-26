@@ -1,0 +1,99 @@
+{
+ "service": "anthropic",
+ "name": "ttl-9-order-right",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 16,
+   "system": [
+    {
+     "type": "text",
+     "text": "Run 1798274346. Line 1 of the handbook says that every shelf is dusted on the first working day of the month. Line 2 of the handbook says that every shelf is dusted on the first working day of the month. Line 3 of the handbook says that every shelf is dusted on the first working day of the month. Line 4 of the handbook says that every shelf is dusted on the first working day of the month. Line 5 of the handbook says that every shelf is dusted on the first working day of the month. Line 6 of the handbook says that every shelf is dusted on the first working day of the month. Line 7 of the handbook says that every shelf is dusted on the first working day of the month. Line 8 of the handbook says that every shelf is dusted on the first working day of the month. Line 9 of the handbook says that every shelf is dusted on the first working day of the month. Line 10 of the handbook says that every shelf is dusted on the first working day of the month. Line 11 of the handbook says that every shelf is dusted on the first working day of the month. Line 12 of the handbook says that every shelf is dusted on the first working day of the month. Line 13 of the handbook says that every shelf is dusted on the first working day of the month. Line 14 of the handbook says that every shelf is dusted on the first working day of the month. Line 15 of the handbook says that every shelf is dusted on the first working day of the month. Line 16 of the handbook says that every shelf is dusted on the first working day of the month. Line 17 of the handbook says that every shelf is dusted on the first working day of the month. Line 18 of the handbook says that every shelf is dusted on the first working day of the month. Line 19 of the handbook says that every shelf is dusted on the first working day of the month. Line 20 of the handbook says that every shelf is dusted on the first working day of the month. Line 21 of the handbook says that every shelf is dusted on the first working day of the month. Line 22 of the handbook says that every shelf is dusted on the first working day of the month. Line 23 of the handbook says that every shelf is dusted on the first working day of the month. Line 24 of the handbook says that every shelf is dusted on the first working day of the month. Line 25 of the handbook says that every shelf is dusted on the first working day of the month. Line 26 of the handbook says that every shelf is dusted on the first working day of the month. Line 27 of the handbook says that every shelf is dusted on the first working day of the month. Line 28 of the handbook says that every shelf is dusted on the first working day of the month. Line 29 of the handbook says that every shelf is dusted on the first working day of the month. Line 30 of the handbook says that every shelf is dusted on the first working day of the month. Line 31 of the handbook says that every shelf is dusted on the first working day of the month. Line 32 of the handbook says that every shelf is dusted on the first working day of the month. Line 33 of the handbook says that every shelf is dusted on the first working day of the month. Line 34 of the handbook says that every shelf is dusted on the first working day of the month. Line 35 of the handbook says that every shelf is dusted on the first working day of the month. Line 36 of the handbook says that every shelf is dusted on the first working day of the month. Line 37 of the handbook says that every shelf is dusted on the first working day of the month. Line 38 of the handbook says that every shelf is dusted on the first working day of the month. Line 39 of the handbook says that every shelf is dusted on the first working day of the month. Line 40 of the handbook says that every shelf is dusted on the first working day of the month. Line 41 of the handbook says that every shelf is dusted on the first working day of the month. Line 42 of the handbook says that every shelf is dusted on the first working day of the month. Line 43 of the handbook says that every shelf is dusted on the first working day of the month. Line 44 of the handbook says that every shelf is dusted on the first working day of the month. Line 45 of the handbook says that every shelf is dusted on the first working day of the month. Line 46 of the handbook says that every shelf is dusted on the first working day of the month. Line 47 of the handbook says that every shelf is dusted on the first working day of the month. Line 48 of the handbook says that every shelf is dusted on the first working day of the month. Line 49 of the handbook says that every shelf is dusted on the first working day of the month. Line 50 of the handbook says that every shelf is dusted on the first working day of the month. Line 51 of the handbook says that every shelf is dusted on the first working day of the month. Line 52 of the handbook says that every shelf is dusted on the first working day of the month. Line 53 of the handbook says that every shelf is dusted on the first working day of the month. Line 54 of the handbook says that every shelf is dusted on the first working day of the month. Line 55 of the handbook says that every shelf is dusted on the first working day of the month. Line 56 of the handbook says that every shelf is dusted on the first working day of the month. Line 57 of the handbook says that every shelf is dusted on the first working day of the month. Line 58 of the handbook says that every shelf is dusted on the first working day of the month. Line 59 of the handbook says that every shelf is dusted on the first working day of the month. Line 60 of the handbook says that every shelf is dusted on the first working day of the month.",
+     "cache_control": {
+      "type": "ephemeral",
+      "ttl": "1h"
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "text",
+       "text": "Line 1 of the handbook says that every shelf is dusted on the first working day of the month. Line 2 of the handbook says that every shelf is dusted on the first working day of the month. Line 3 of the handbook says that every shelf is dusted on the first working day of the month. Line 4 of the handbook says that every shelf is dusted on the first working day of the month. Line 5 of the handbook says that every shelf is dusted on the first working day of the month. Line 6 of the handbook says that every shelf is dusted on the first working day of the month. Line 7 of the handbook says that every shelf is dusted on the first working day of the month. Line 8 of the handbook says that every shelf is dusted on the first working day of the month. Line 9 of the handbook says that every shelf is dusted on the first working day of the month. Line 10 of the handbook says that every shelf is dusted on the first working day of the month. Line 11 of the handbook says that every shelf is dusted on the first working day of the month. Line 12 of the handbook says that every shelf is dusted on the first working day of the month. Line 13 of the handbook says that every shelf is dusted on the first working day of the month. Line 14 of the handbook says that every shelf is dusted on the first working day of the month. Line 15 of the handbook says that every shelf is dusted on the first working day of the month. Line 16 of the handbook says that every shelf is dusted on the first working day of the month. Line 17 of the handbook says that every shelf is dusted on the first working day of the month. Line 18 of the handbook says that every shelf is dusted on the first working day of the month. Line 19 of the handbook says that every shelf is dusted on the first working day of the month. Line 20 of the handbook says that every shelf is dusted on the first working day of the month. Line 21 of the handbook says that every shelf is dusted on the first working day of the month. Line 22 of the handbook says that every shelf is dusted on the first working day of the month. Line 23 of the handbook says that every shelf is dusted on the first working day of the month. Line 24 of the handbook says that every shelf is dusted on the first working day of the month. Line 25 of the handbook says that every shelf is dusted on the first working day of the month. Line 26 of the handbook says that every shelf is dusted on the first working day of the month. Line 27 of the handbook says that every shelf is dusted on the first working day of the month. Line 28 of the handbook says that every shelf is dusted on the first working day of the month. Line 29 of the handbook says that every shelf is dusted on the first working day of the month. Line 30 of the handbook says that every shelf is dusted on the first working day of the month. Line 31 of the handbook says that every shelf is dusted on the first working day of the month. Line 32 of the handbook says that every shelf is dusted on the first working day of the month. Line 33 of the handbook says that every shelf is dusted on the first working day of the month. Line 34 of the handbook says that every shelf is dusted on the first working day of the month. Line 35 of the handbook says that every shelf is dusted on the first working day of the month. Line 36 of the handbook says that every shelf is dusted on the first working day of the month. Line 37 of the handbook says that every shelf is dusted on the first working day of the month. Line 38 of the handbook says that every shelf is dusted on the first working day of the month. Line 39 of the handbook says that every shelf is dusted on the first working day of the month. Line 40 of the handbook says that every shelf is dusted on the first working day of the month. Line 41 of the handbook says that every shelf is dusted on the first working day of the month. Line 42 of the handbook says that every shelf is dusted on the first working day of the month. Line 43 of the handbook says that every shelf is dusted on the first working day of the month. Line 44 of the handbook says that every shelf is dusted on the first working day of the month. Line 45 of the handbook says that every shelf is dusted on the first working day of the month. Line 46 of the handbook says that every shelf is dusted on the first working day of the month. Line 47 of the handbook says that every shelf is dusted on the first working day of the month. Line 48 of the handbook says that every shelf is dusted on the first working day of the month. Line 49 of the handbook says that every shelf is dusted on the first working day of the month. Line 50 of the handbook says that every shelf is dusted on the first working day of the month. Line 51 of the handbook says that every shelf is dusted on the first working day of the month. Line 52 of the handbook says that every shelf is dusted on the first working day of the month. Line 53 of the handbook says that every shelf is dusted on the first working day of the month. Line 54 of the handbook says that every shelf is dusted on the first working day of the month. Line 55 of the handbook says that every shelf is dusted on the first working day of the month. Line 56 of the handbook says that every shelf is dusted on the first working day of the month. Line 57 of the handbook says that every shelf is dusted on the first working day of the month. Line 58 of the handbook says that every shelf is dusted on the first working day of the month. Line 59 of the handbook says that every shelf is dusted on the first working day of the month. Line 60 of the handbook says that every shelf is dusted on the first working day of the month. Say OK.",
+       "cache_control": {
+        "type": "ephemeral"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "body": {
+  "model": "claude-haiku-5-5",
+  "id": "msg_011CiQ33eYdFsN9YHn2Aw9Mi",
+  "type": "message",
+  "role": "assistant",
+  "content": [
+   {
+    "type": "thinking",
+    "thinking": "",
+    "signature": "CAQSqwUKEwgkGAI4AUIIdGhpbmtpbmfgAQESDNAGYZydymsb81IaZBoMuf8PnUMgzLFCltWVIjBrRqggZOJlzaVOmZXOJra3XX1D81OiVH1KvHPI6qOoGx0QBppKOxS2co/e2BUUxKQqxQQDU1w7AvAW6bqpBk0nlJWMiUTNmYzWYpoRDUI7/6peJ17gF147YXUU0DfFV0Cobyfu5Akj3MXZ+XubmIfiYqn2tErUpJGrBOsCmq+n36Y5F7N0nMsCXYDryl0tcS1Q25MD2PMS6uJN093sX5NNyeGwiVC17maOWzUZc80lbj0AOjaFlQjv54DmNsn3Rn8pz29fltLIqGSkwFMK8IlrjDXWkPABpOjR7Wxvb8ezCjLmAvtH7VifAPZkMeYzwnx9xN34L0Uw5lnDg1MVDFzUPTImlTM+9ttU2/7J7mETWZ144O/c7BmvWnQRzkx1/J69zLtUEEtHrwjYvKbV7nZ8BYZffvlKYgBygj8nhIqahz1SgBNvsO0aCsorc7n27iCutWfSneWuRfpZUChqC0G07cw7Kvfojj2jyFIaVWMG7366bAQo1bETq/74QS1aohuLM151KEr9ScMG4urclvDClITtzCL1b4uiBU55FDtSnKdATX4zTWe9et82mRXJLbK2QTZ0ZcnmNJHllVvTscDAeF/E0wHQMFfaeAwPcLY01voRNmN1iK/fMfjo0W8N6MU7YCjwvdjX7L+i1evUeyqAE9HLBEnEuiK/AY3+2Js3CXTeYldlPKn/HqT7PsSDk3/FNbZ3lJHQovqjLTNbN1C9oANAm/dtL9u3YdMOx7FpZHDkZSgjKKkfpuumuMAIr2F9yt8tK+gqook9vWPgLfj8XMWUl4XOeN1GkjQyeNLBKxxPxqP3J1+zYFVmFQUX3Lav/TOjWua1jxgB"
+   }
+  ],
+  "container": null,
+  "stop_reason": "max_tokens",
+  "stop_sequence": null,
+  "stop_details": null,
+  "usage": {
+   "input_tokens": 4,
+   "cache_creation_input_tokens": 1747,
+   "cache_read_input_tokens": 1751,
+   "cache_creation": {
+    "ephemeral_5m_input_tokens": 1747,
+    "ephemeral_1h_input_tokens": 0
+   },
+   "output_tokens": 16,
+   "output_tokens_details": {
+    "thinking_tokens": 16
+   },
+   "service_tier": "standard",
+   "inference_geo": "global",
+   "speed": "standard"
+  },
+  "diagnostics": null
+ },
+ "status": 200,
+ "seconds": 0.57,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "2000000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-26T08:39:18Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-26T08:39:18Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-26T08:39:17Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2400000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-26T08:39:18Z",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:39:18 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

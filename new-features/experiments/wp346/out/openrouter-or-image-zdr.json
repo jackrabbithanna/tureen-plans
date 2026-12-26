@@ -1,0 +1,65 @@
+{
+ "service": "openrouter",
+ "name": "or-image-zdr",
+ "request": {
+  "method": "POST",
+  "path": "/api/v1/chat/completions",
+  "body": {
+   "model": "google/gemini-3.1-flash-lite-image",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A plain red circle."
+    }
+   ],
+   "modalities": [
+    "image",
+    "text"
+   ],
+   "max_tokens": 1,
+   "provider": {
+    "zdr": true
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "id": "gen-1798274795-0DoGxXIpyAY5z4UXZzCG",
+  "object": "chat.completion",
+  "created": 1798274795,
+  "model": "google/gemini-3.1-flash-lite-image",
+  "provider": "Google",
+  "system_fingerprint": null,
+  "service_tier": null,
+  "choices": [
+   {
+    "index": 0,
+    "logprobs": null,
+    "finish_reason": "length",
+    "native_finish_reason": "MAX_TOKENS",
+    "message": {
+     "role": "assistant",
+     "content": null,
+     "refusal": null,
+     "reasoning": null
+    }
+   }
+  ]
+ },
+ "status": 200,
+ "seconds": 0.67,
+ "response_headers": {
+  "access-control-allow-origin": "*",
+  "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,X-Ratelimit-Limit-Tokens,X-Ratelimit-Remaining-Tokens,X-Ratelimit-Reset-Tokens,X-Ratelimit-Limit-Requests,X-Ratelimit-Remaining-Requests,X-Ratelimit-Reset-Requests,X-Should-Retry,Retry-After,X-RateLimit-Remaining,X-RateLimit-Reset,cf-ray,Accept-Ranges,Content-Range",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:46:36 GMT",
+  "permissions-policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+  "referrer-policy": "no-referrer, strict-origin-when-cross-origin",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=63072000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "x-openrouter-release": "api;c2efdd4e-4399-45d9-85be-c1d7cadda0a7"
+ }
+}

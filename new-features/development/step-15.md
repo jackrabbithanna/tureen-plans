@@ -322,7 +322,9 @@ Both steps change `src/agent/summary.py`, `src/agent/loop.py` and `src/chat_run.
 
 **The build is stopped after WP-339, at the user's word of 2026-12-25:** "Then stop development. I'm going to work to optimize how we run tests." Four packages are left in this step, none begun: WP-340 (the summary's model; its brief is drafted, `/var/tmp/tureen-step15/brief-wp340.md`), WP-341, WP-342, WP-343 and WP-344 with the real check. Step 16 is not begun. Nothing goes on until the user says so.
 
-**Since then, the same day, at the user's word, no package:** the way tests are run was tightened (["How the tests are run"](README.md#how-the-tests-are-run-since-2026-12-24)), CI's parts balanced and ARM kept for `[arm]`, and the tests cleaned up (`3cac2e8` to `6ca25af`). `brief-wp340.md` is rewritten by the new rule. WP-339's one red test on CI is mended (`997d692`).
+**The build went on the same day, 2026-12-25, at the user's word** ("Build: step 15 and 16, WP-340 through WP-360. Then stop."), by the tightened rule on tests, with real calls by the lead alone, up to $1 for each service. **All nine packages of the step are built and pushed by 2026-12-26** (WP-340 `501ee19`, WP-341 `e26a88d`, WP-342 `0ecb6ad`, WP-343 `7db9330`, WP-344 `576de8b`), the real check is run, and [the list for the user](#stop-and-look) is written; the build goes on with step 16 without waiting, as the user said.
+
+**Before that, the same day, at the user's word, no package:** the way tests are run was tightened (["How the tests are run"](README.md#how-the-tests-are-run-since-2026-12-24)), CI's parts balanced and ARM kept for `[arm]`, and the tests cleaned up (`3cac2e8` to `6ca25af`). `brief-wp340.md` is rewritten by the new rule. WP-339's one red test on CI is mended (`997d692`).
 
 ### WP-340. The summary's model
 
@@ -332,6 +334,22 @@ Both steps change `src/agent/summary.py`, `src/agent/loop.py` and `src/chat_run.
 - **To settle at its start:** whether an agent's compact on a paid host other than the session's asks, as other calls to a paid host do, or the setting is itself the consent. The lead proposes the second, since only the person can set it.
 - **Tests.** `test_agent_summary`, `test_chat_run`, `test_agent_cost`, the settings', saved agents' and recipes', `test_i18n`.
 - **Done when,** proposed: a session on one scripted host is compacted by a model on another, smaller one; with that host gone, the session's own writes it and the timeline says so.
+- **Settled at its start (2026-12-25), ruled by the lead; the user's to change:**
+  - **The setting** is `agent.summary_model`, of the kind `model` (`{hostId, model}`), empty by default with the word **The session’s own**, in Compact Limits after the two Autocompact switches, for every session in Preferences and for one on the agent tab's Limits page. A saved agent of the person's own carries it. A chat goes by Preferences.
+  - **The setting is itself the consent** for a paid host (the plan's proposal): nothing asks. The allowed-models rule still holds for the named model.
+  - **D:** a recipe and an imported saved agent may not bring it.
+- **As built (2026-12-25, `501ee19`):**
+  - **One function chooses the writer,** `summary.chosen(values, own, allowed)`, called by `AgentKind._summarise` (a run's `full`, `refused`, `asked` and `auto`, and a sub-agent's) and by `CompactKind` (between runs and every compact of a chat; `CompactKind.writer` for the dry run). `summary.make` takes `named`: that model is asked first, and where it cannot write the session's own is, once, inside the same step.
+  - **Fitted to the writer:** its request holds no more than its own context: long messages are cut to their beginning and end, then messages in the middle are left out, and the timeline says "The older part was shortened to fit that model’s context." The summary is capped by what the session's model can hold and by the writer's own most output. The named model is loaded by its own settings, never the chat's context size or keep-alive.
+  - **E, the fallback, once, with the reason in the timeline:** the host deleted or not answering, the model gone, not allowed, **its context not known**, too small even shortened, the request failed (after the two tries any summary has), an empty reply. A stop while the named model writes asks no other. Where both fail, the ending's words are the own model's.
+  - **The record** gains `writer` (`{hostId, model, hostName}`) where another than the session's own wrote, or `insteadOf` with `error` where the own wrote in its place; neither at the default, so a default summary's record and request are today's. The cost is by the writer's prices and counts toward the run.
+  - **`sessions/compact`** answers `writer` on a dry run where the settings name one; an explicit `target` still wins, with no fallback. A compact asked for while a run works goes by the settings that run began with.
+  - **D as built:** `Descriptor.brought` (false for this setting alone); `check_settings` refuses it in a recipe's layer, which an imported agent is checked by: "agent.summary_model is yours alone to set: a recipe or an imported agent may not bring it." **An agent of the person's own that is exported with the setting is so refused when imported again,** whole, until the setting is taken out of the file. A request's overrides (the command's, a client's) are not barred.
+  - **The window:** `ModelSettingRow` (`widgets/setting_rows.py`), a role's picker of the chat models a tab may use; no row drew a setting of the kind `model` before. On the Limits page, choosing **The session’s own** is stored as the session's own value and holds over Preferences; Reset goes back to Preferences. The compact's dialog says "{0} writes the summary: the conversation is sent to that model’s host."
+  - **Decided by the builder and accepted by the lead, the user's to change:** a named model whose context is not known (Ollama with no size given) is not asked, since its host would cut the older part without a word; the words say to give it a Context Size in Manage Models.
+  - **Strings:** eleven added, none changed. The setting's help: "The model that writes the summary when an agent’s session or a chat is compacted. The conversation is sent to that model’s host, without asking, also where the host is paid. Where the model cannot write it, the session’s own does."
+  - **Less than proved, said here:** the whole record, the shortened request and the cost are tested for a compact between runs; a run's `full` and `auto` for who wrote, `refused` also for the cost and the next request; the paid host only between runs; no window test of a chat's tab handing `writer` to the dialog; no real model (WP-344).
+  - **Tests:** `tests/test_compact_writer.py` (20, **added to `tests/run_core.py`**), `tests/test_compact_writer_window.py` (3 window tests; under the delay aid, 16 handoffs). That the default sends today's bytes rests on CI's run of the compact's files, none of whose expected values changed.
 
 ### WP-341. Old tool results trimmed
 
@@ -341,12 +359,41 @@ Both steps change `src/agent/summary.py`, `src/agent/loop.py` and `src/chat_run.
 - **To settle at its start:** which results have a handle today; the least size worth trimming.
 - **Tests.** `test_agent_summary`, `test_agent_loop`, `test_result_fits`, `test_timeline`.
 - **Done when,** proposed: a scripted run with ten large results goes on with no summary, and reads one of them again whole.
+- **Settled at its start (2026-12-25), ruled by the lead from a survey of the source; the user's to change:**
+  - **Which results have a handle today:** `fetch_url` always; `shell`, an ended `command` and `git`, for any output; `ls`, `find` and `grep` only when cut; `search_collection`, `generate_text`, `decide`; an MCP tool's text; any structured result over the limit. **None, and so kept whole:** `read`'s pages, `read_result`'s own pages, a skill's text, a running command's new output, `wait_agent`, the lists. So the commonest large result, a file read, is never trimmed.
+  - **The least size worth trimming:** 1,024 tokens as the run measures the message; a constant (`trimming.LEAST`), not a setting.
+  - **When:** before a summary a run would make because a request does not fit, after a host's refusal, or by Autocompact. **Not** before a compact a person asked for, between runs, or in a chat.
+  - **No setting and no switch.**
+- **As built (2026-12-26, `e26a88d`):**
+  - **`src/agent/trimming.py`,** called by `AgentKind._trim` at the head of `_full`, `_early` and `_refused`. Where the request built again fits (under the share for Autocompact, under the context else), no summary is made and no model asked; otherwise the summary follows in the same turn, over the trimmed messages.
+  - **What is sent in place of a result,** one rule for every tool: each line of the message that the stored content holds goes, and every other line stays, with one English line where the first went: "[To make room, Tureen left out here what {tool} gave, about {n} tokens. It is kept as {handle}. {how to read it}]". So a command's exit line and notes, a page's title and address and a listing's head stay; the first line of a call that failed always stays. **A result is trimmed only where at most a quarter of it is left** (`trimming.SHARE`, the builder's figure, accepted by the lead): an MCP result whose artifact is its structured value and not its text is so left whole.
+  - **The record** is one `CUSTOM` event for each trimming, `io.github.jackrabbithanna.Tureen:trimmed`: the reason, each result's call id, tool, handle, tokens before and after, **and the very words sent for it from then on**, so that the bytes never vary; the first event that names a call holds. `context_of` sends those words in every later request of the session, after a restart and in a later run. It has no `text` and is never taken for a summary. `RunStore.context_details` reads it. Schema 47.
+  - **The measure begins anew at a trimming,** as at a summary (the host's earlier ratio is kept as the scale).
+  - **Not again at once:** after a trimming nothing is trimmed or summarised early until the request has grown by the least worth it from what the trimming left, read from the log across the session's runs. A refusal trims at most once in a turn; refused again, a summary follows. For a request that does not fit, the tokens trimmed count toward "worth summarising", so that no run that would have been summarised before now ends for "too little".
+  - **On screen:** a line in the timeline, "Old tool results trimmed", with "{0} old tool results were trimmed to make room: about {1} tokens became about {2}. The next request holds about {3}, where it held {4}."; the same in `tureen history show` and during `tureen run`; an export's Markdown says which handles, and its JSON carries the record.
+  - **Said here, not mended:** a later run of the session that has `read_result` switched off is still sent the short lines, which name a tool it lacks (`{{handle}}` still works there); a trimming restarts the host's cache even where it saves little, which the growth rule bounds; the rule was run on a command's output, a failed call, JSON, passages, an image and a missing artifact, and **not on real `fetch_url`, listing, git or MCP results,** which follow from the rule and a reading of the source; no test shows that a chat trims nothing (only the agent's loop calls it). What a changed history costs in reasoning on OpenAI is WP-344's to measure.
+  - **Strings:** two added (the timeline's title, and the line in singular and plural).
+  - **Tests:** `tests/test_trimming.py` (19, **added to `tests/run_core.py`**), one window test in `tests/test_compact_dialog.py`.
 
 ### WP-342. Undo
 
 - **What it builds:** **Undo** on the compact's marker, as G has it: the next request is sent as if the compact had not been made. The log keeps both.
 - **What it must keep:** an undone summary is never sent, nor carried into a later one; Undo brings back an earlier summary where there was one.
 - **Done when,** proposed: compacted and undone, a chat's and an agent's next request are byte for byte what they would have been.
+- **Settled at its start (2026-12-26), ruled by the lead; the user's to change:** only a compact **between runs** can be undone (the person's Compact…, Compact and Try Again, a chat's Autocompact), until the next message is sent or a run begins (G); one made during a run has none. A new call, no schema change. Trimmed results (WP-341) are not undone.
+- **As built (2026-12-26, `0ecb6ad`):**
+  - **The call:** `sessions/undoCompact`, `{contextId, taskId?}` → `{taskId, figures}`; `taskId`, given, is the compact a window shows, so that a stale window undoes no other. Refused in words: "There is no compact to undo." (also for one made during a run), "A message was sent or a run began since the compact, so it can no longer be undone.", "A run or a compact of this session is under way. Wait for it or stop it, then undo.", a session that is neither a chat's nor an agent's, one that is gone. An MCP client and A2A have no way to it.
+  - **The record:** a run that is over takes no event more, so **an undo is a run of its own of the kind `compact`,** written whole and completed in one transaction (`RunStore.start_run(events=…)`), whose one event, `io.github.jackrabbithanna.Tureen:compactUndone`, names the compact's run and its summary's sequence. No model is asked. Schema 47.
+  - **How it is read:** `RunStore.context_details` leaves out the undone compact and the run that undid it, whole, so everything built from the log is as if the compact had never been made: the next request byte for byte (tested against the answer from before the compact, after a restart too), the next compact's request, and whether a chat's Autocompact is due. **So with Autocompact on, the next Send may compact the chat again.**
+  - **Twice:** after a second compact is undone the first is in force again, and can itself be undone where only compacts came after it.
+  - **What ends it:** any run of the session that is no compact, whatever came of it (`RunStore.followed`). **A turn that failed before its host was asked counts as a message sent.**
+  - **The window:** `src/widgets/compact_undo.py`. **Undo** is a flat button on a line of its own under the chat's marker and under the agent's note; undone, a chat's marker goes and the agent's note stays with "This compact was undone: the model is sent the earlier work again." A run begun in another window or by a command was not followed into an open tab before; **`WindowLink` now tells the tab of it** (`run_noticed`), which takes the button away, and where that run is a completed compact or an undo and nothing else is unknown to the tab, the tab follows it, so the marker goes there too.
+  - **The readers:** `tureen history show` and an export's Markdown say that a compact was undone; an export's JSON marks the undone summary `undoneBy`, with the undoing run's id. What the compact cost stays in the session's spending.
+  - **Mended by the lead in review:** a run written over was held in the store's memory as one at work (`_keep`); it is now let go of.
+  - **Less than proved, said here:** a connection lost during the undo's call (the tab would say it failed though it was written); the agent's "was undone" note in a second window; the same line on the Activity window's page; that trimmed results stay trimmed after an undo has no test of its own.
+  - **The pages** (`documentation/chats.md`, `agents.md`) are WP-344's to write.
+  - **Strings:** six added ("Undo", "The compact was not undone: {0}", the note's line and the three refusals).
+  - **Tests:** `tests/test_compact_undo.py` (24, also over the socket; **added to `tests/run_core.py`**), `tests/test_compact_undo_window.py` (7 window tests; under the delay aid, 125 handoffs).
 
 ### WP-343. Rebuilt from the full history
 
@@ -354,16 +401,119 @@ Both steps change `src/agent/summary.py`, `src/agent/loop.py` and `src/chat_run.
 - **In passes:** a history longer than the model's context is summarised a part at a time, each with the summary of the parts before. The dialog says about how many requests that is before it starts.
 - **What it must keep:** one that is stopped or fails leaves the earlier summary in use; a cost budget holds.
 - **Done when,** proposed: a fact in the first turn that the first summary lost is in the rebuilt one's request; a history of five contexts takes the number of requests that was said.
+- **Settled at its start (2026-12-26), ruled by the lead; the user's to change:** a flag `rebuild` on `sessions/compact`, between runs only; the dry run says the number of requests; one record, of the last request; the cost budget is held before each request but the first.
+- **As built (2026-12-26, `7db9330`):**
+  - **The call:** `sessions/compact` takes `rebuild`. A dry run answers `earlier: true` where a summary is in force (the dialog shows the choice only then) and, with `rebuild`, `requests`. Refused in words: "There is no earlier summary to rebuild from." (a dry run too), "A run of this session is under way. Wait for it or stop it, then rebuild from the full history.", and beside a chat's `turn`. The compact's record holds `rebuild: true`.
+  - **What is read:** the whole history with no summary in its place, neither the one in force nor any before it (`summary.Rebuild`, `Passes`). Old results trimmed (WP-341) are read as their short lines. An undone compact (WP-342) is not read.
+  - **What is kept word for word:** worked out for the whole history within the model's context, and not for the small request left after a compact, where the kept part and the summary would both be tiny. **So the next request may hold more after a rebuild than before it;** the words give both figures.
+  - **A context not known** (an Ollama model before it has said): the most the session's requests held, now or before any of its summaries, stands for it.
+  - **In passes:** each part is the most messages that fit the context of the model that writes, less the summary's cap, the outline and, after the first, the summary of the parts before, counted as no shorter than its cap. An agent's part ends before a reply or a user's message, never between a call and its result; a chat's between turns. One message with its results, or one turn, too large alone is a part of its own, shortened as ever.
+  - **The number said beforehand** is worked out by the same rule as the requests are made (`Passes.end`). It can differ where a summary is longer than its cap, where another model than was reckoned with ends up writing, and by a request tried again after one that failed, which is not counted. In the test of a history over five contexts it was exact.
+  - **The record:** one summary, reason `asked`, with `rebuilt`, the number of requests; `usage`, `cost` and `fitted` are of all of them together, `tokens.before` what the next request held with the earlier summary. The summaries of the earlier parts are in no log.
+  - **Stopped, failed, over the budget:** nothing is written and the earlier summary stays in use. The budget is the compact's own spending against `limits.cost_budget` of the session's settings and profile, asked before every request but the first; it ends the rebuild when over, not at, as in a run; a cost no host reports never ends it. "The compact has spent ${0}, more than the cost budget of ${1}, so it was ended. The earlier summary stays in use."
+  - **Another model writing (WP-340):** it writes each part by its own context; from the part it fails at, the session's own writes that part and the rest, and the record says `insteadOf`. **The dry run with `rebuild` may ask that model's host for its context,** for five seconds at most; no model is asked. Where the host cannot say, the number is the session's own model's.
+  - **The dialog:** a check button, **Rebuild from the full history**, its words wrapping, a dim line under it ("The summary is written from everything said before, and not from the earlier summary, which it replaces.") and, while it is on, "This takes about {0} requests to the model." Both looks are asked off the main loop before the dialog opens, so switching is immediate; where the second fails the choice is not shown. **A plain look may say "too little to win" while a rebuild is worth it,** as is usual just after a compact: Compact is then insensitive until the choice is on.
+  - **The readers:** the timeline's note, a chat's marker, `tureen history show` and the Markdown export say "It was rebuilt from the full history, in {0} requests to the model."
+  - **Less than built or proved, said here:** the progress line does not say which request of how many ("Compacting earlier work" as ever); an earlier part's summary cut off at its length is not marked, only the last one's; no test of its own for trimmed results read as trimmed, for a plan, a plan document or skills kept through a rebuild, for a rebuild after a refused turn, or for the five seconds.
+  - **Tests:** `tests/test_compact_rebuild.py` (22; **added to `tests/run_core.py`**), `tests/test_compact_rebuild_window.py` (6; under the delay aid, 46 handoffs).
 
 ### WP-344. The command, the user's pages and the real check
 
 - **The command:** a session compacted from the command line, with words on what to keep. Its form is settled at its start.
 - **The pages:** a section on Compact in [chats](../../../documentation/chats.md) and [agent runs](../../../documentation/agents.md#summarising); `model-updates.md`; what is lost, what is kept, and that a compact costs a request and most of the host's prompt cache once.
 - **The real check:** a small local model and the cheapest hosted one. Ten facts are planted in a long chat and a long run, and counted after one compact, after three in a row, and after a rebuild. The results are written here, whatever they are.
+- **Settled at its start (2026-12-26), ruled by the lead; the user's to change:** the command is an action of `tureen history`: `tureen history compact ID [--keep WORDS] [--rebuild] [--dry-run] [--json]` and `tureen history compact ID --undo [--json]`. It asks nothing before the request for the summary: the command is the person's own asking, as the button is.
+- **As built (2026-12-26, `576de8b`):**
+  - **The command** (`src/cli/history.py`): it says first what the next request would hold and what the dialog says besides (pictures and PDFs no longer sent, another model that writes, about how many requests a rebuild takes), follows the compact as any run a command starts (`Runner.follow`, new: `Runner.run` goes through it), Ctrl+C stopping it, and says what came of it in the timeline's words. Figures and results on standard output; the step, reasons and refusals on standard error.
+  - **Statuses:** 0 where made, where there is too little, with `--dry-run`, and where an agent's run under way is to make it (said, not waited for); 1 where the engine refuses or the compact fails; 2 for an unknown session, one of another kind, and `--undo` beside another option; 130 on Ctrl+C.
+  - **`--json`:** no look first; one object, the call's answer and, once a summary was written, `compact` with those of `tokens, usage, cost, writer, insteadOf, fitted, rebuilt, truncated` its record has, never its text.
+  - **A dry run is a Write call** in the engine, so a command that Tureen's own agent started is refused it too.
+  - **The dialog's lines** moved to `run_words`, shared by the window and the command, their words unchanged.
+  - **The pages:** `documentation/chats.md` (Compact with what is kept, what is lost and what it costs; Undo; Rebuild from the full history), `documentation/agents.md` (Compact as one account; "no budget limits it" corrected, since a rebuild is held to the budget), `documentation/command-line.md`, `documentation/model-updates.md` (a row `summary-outline` for the agent's outline, the asking's words and the note), the three completion scripts and the manual page.
+  - **Less than proved, said here:** Ctrl+C is tested by an interrupt in the test's process, not by a signal to a child; no test of a service that never answers the compact's call; the translations of the nine new strings are the builder's.
+  - **Tests:** `tests/test_cli_compact.py` (15; **added to `tests/run_core.py`**).
+
+#### The real check (the lead's, 2026-12-26)
+
+**How.** A harness on a scratch store, the source an export of the committed tree at `7db9330` (`/var/tmp/tureen-step14/real/check_compact.py`, `run-compact.sh`; the logs in `/var/tmp/tureen-step15/real-*.log`). Ten facts (a door code, a train's time, a supplier's name, an invoice number, a neighbour's name, a date, a network's name, a temperature, a number plate, a budget), each counted by its value.
+
+- **The chat:** twelve turns of about 400 tokens, a fact in the middle of each of the first ten ("Please note this for later: …"), then Compact as the dialog asks it. For three in a row, two turns without a fact before each further compact.
+- **The agent:** a run that reads ten files of a folder with `read`, each holding a line "For the record: …", then Compact between runs; for three in a row, runs that read two more files each until a compact is worth it.
+- **Counted:** the facts in the summary's text; then the model asked to list them all (**recall**), and asked three of them by name (**pointed**).
+- **The models:** `google/gemma-4-e2b` on LM Studio (another machine), loaded at 8,192 tokens for the chat and 16,384 for the agent; `gpt-5.4-nano` on OpenAI, about a million input tokens in all, over half of them cached, **about $0.15 by the list price** (the scratch store reckoned no cost for the model). No other service was called.
+
+**Facts of ten in the summary.**
+
+| | One compact | Three in a row (after each) | Rebuilt |
+| --- | --- | --- | --- |
+| Chat, gemma-4-e2b at 8k | 5, 5, 5, 6, 8 (five runs) | 6 → 7 → 7; 8 → 9 → 9 | **5** (from 9; one request of 5,736 tokens) |
+| Chat, gpt-5.4-nano | 9 in nine runs, 8 in one | 9 → 10 → **4**; 9 → 9 → 8; 9 → 9 → 9; 8 → 10 → 10 (low reasoning effort) | 10 (from 8; one request); 10 (from 9; **two requests, as said**, the context set to 7,000) |
+| Agent, gpt-5.4-nano (context set to 24,000) | 8, 8, 9 | 9 → 10 → 9; 8 → 10 → 10 | 10 (one request of about 12,000 tokens) |
+| Agent, gemma-4-e2b at 16k | **0, 0, 0** | 0 → 0 → 0, twice | **0** |
+
+Where a count rises in a row, a fact's turn or result was still sent word for word at the compact before and was taken in by the next.
+
+**What the model then answered.**
+
+| | Recall (list all ten) | Pointed (three by name) |
+| --- | --- | --- |
+| Chat, gemma, after one | 6 and 6 (the summary's and one from a turn still sent) | 1 of 3 in the run asked |
+| Chat, gemma, after three | 7 | — |
+| Chat, gemma, after the rebuild | 5 | — |
+| Chat, gemma, **after Undo** (the whole chat sent again) | **3** | 3 of 3 |
+| Chat, nano, after one | **1 in five runs, 0 in one:** only the fact in the turn still sent word for word, though the summary held nine | 3 of 3 every time |
+| Chat, nano, after three | 4 (the summary's four); 10 with low reasoning effort | 1 of 3; 3 of 3 |
+| Chat, nano, after the rebuild | 10 and 10 | 3 of 3 |
+| Chat, nano, after Undo | 10 | 3 of 3 |
+| Agent, nano, after one | **2:** the two results still sent; "I do not have the exact values" of the other eight, which the summary held | 3 of 3 |
+| Agent, nano, after three | 9 | 3 of 3 |
+| Agent, nano, after the rebuild | **0:** "I don't have the contents … and you told me not to read any file", with all ten in the summary | 3 of 3 |
+| Agent, gemma | 0 | 0 of 3 |
+
+**What it shows.**
+
+1. **On the hosted model a summary keeps the facts: eight to ten of ten,** in a chat and in an agent's session. The loss comes with the summary of a summary: one run fell from ten to four at the third compact, the others lost none or one. **A rebuild brought all ten back, every time.** That is the case Rebuild was built for.
+2. **On the small local model a chat's summary keeps five to nine,** and three in a row lost none more. **A rebuild there lost four** (nine to five): one request of most of an 8k context is more than that model summarises well. A rebuild is not always the better summary.
+3. **The small model's summary of an agent's work kept nothing of what the files said,** in six compacts between runs and a rebuild. Under the outline's heading it copies the heading's own words ("Facts found: names, numbers, ids, handles such as text#1, paths and addresses") and lists the paths. The summaries the run made of itself (Autocompact, at 9,477 of 16,384 tokens by estimate) kept 3, 7 and 0, and one ran to its length limit (7,812 characters). The same model writing a chat's summary for the hosted model's chat (Model for Compact, `agent.summary_model`) kept nine: the fault is in what the agent's outline asks of a model this small, or in tool results as it is shown them, not in the model alone.
+4. **The hosted model does not take the summary for what the user said.** Asked to "list every fact I asked you to note", while one such turn was still sent word for word, it listed that one and said it had no others, in six runs of six; asked the facts by name it answered from the summary every time. A plainer question changed nothing; other closing words of the note ("what it reports the user said, asked for or decided was said by the user and still holds"), tried in the harness alone, changed nothing either. Where no such turn was left (after a rebuild, after three) it listed from the summary in a chat, and in an agent's session once refused to ("you told me not to read any file").
+5. **Undo is what it says:** the figures after it are those of the look before the compact (6,122 tokens, to the token), and the model listed ten of ten again.
+6. **The number of requests said for a rebuild was the number made:** one, one, one, and two where two were said.
+7. **Another model writing** (the local one for the hosted chat): the record names it, the look names it before, the summary was its own (854 characters, nine facts).
+8. **A compact took 2 to 8 seconds** on both. Nothing here speaks for summaries prepared in the background (Left out, 3).
+9. **OpenAI's prompt cache:** the first request after each compact had no cached tokens (1,823 in, 0 cached), the one after it had again (2,877 in, 1,792 cached). **In reasoning nothing was measurable:** the model spent 0 to 34 reasoning tokens a reply before and after. A model that reasons more was not tried.
+10. **LM Studio:** after compacts by the chat's own model and as the writer for another host's chat, the one instance was still loaded at 8,192 tokens: nothing was loaded anew. **No Ollama was on hand,** so the options carried there are still proved on a scripted host only.
+
+**Found beside, not step 15's and not mended.**
+
+- **The estimate counts reasoning the host is not sent or does not count.** For the local chat the look said 7,915 and once 8,480 tokens of 8,192 where the host had counted about 5,000 for the turn before; the model reasons about 300 tokens a reply. On OpenAI with low reasoning effort the look said 10,380 where the host counted about 5,400: the encrypted reasoning parts are counted by their size. So the share of the context said, and Autocompact's moment, come early for a model that reasons.
+- **At 400,000 tokens of context a look at the agent's session said too little to compact** (6,335 older where 10,726 are the least): by design, and why the hosted agent was measured with its context set to 24,000.
+- **An agent sent with no tools still has the skills' tools,** and called `load_skill` when asked to recall.
+- **The harness's own fault:** a reasoning switch OpenAI does not take ended every turn before the host was asked ("Invalid thinking setting"); Compact then summarised the user's twelve messages alone, with nine facts. The run was made again with a reasoning effort.
+
+### The wide run (2026-12-26)
+
+**Made, whole:** the set's last tree run three times by CI, on both kinds of runner, and every window test file the set changed run whole under the delay aid here.
+
+- **CI:** `a05382a` (the mend of WP-344, `[arm]`), then twice more on the same tree by two empty commits, `7be159e` and `5c4431e`, each with `[arm]` (the token may not ask GitHub to run a workflow again). **All three green, every job:** core in three parts, the Flatpak's tests in five parts on x86 and on ARM, conformance.
+- **Under the delay aid, whole, each OK:** `test_compact_dialog` 8, `test_compact_writer_window` 3, `test_compact_undo_window` 7, `test_compact_rebuild_window` 6, `test_preferences` 67, `test_agent_view` 105.
+- **Why whole:** the set changed what a window is told of a run (the notices of a compact, of an undo and of a rebuild), which is where a test that passes on one machine fails on another.
 
 ## Stop and look
 
-The user's, after WP-344. It holds at least:
+The user's, after WP-344.
+
+**For the user at this stop (2026-12-26).** All nine packages are built and pushed; the real check's results are [under WP-344](#the-real-check-the-leads-2026-12-26). What the lead ruled and what it found, for the user's word:
+
+- **A. The rulings of WP-340 to WP-344,** each under its package's "Settled": Model for Compact is itself the consent for a paid host, and a recipe or an imported agent may not bring it; old results are trimmed from 1,024 tokens, with no setting; Undo is for a compact between runs only, until a message is sent or a run begins; Rebuild is between runs only and held to the cost budget; the command is `tureen history compact`.
+- **B. The small local model's summary of an agent's work kept none of ten facts** (finding 3). The lead recommends a shorter outline for an agent's summary where the model is small, or that the Small Model agent names what to do; not built, since it changes the outline the user is to read (point 7 below).
+- **C. The hosted model does not list from the summary what "I asked you to note"** (finding 4). Other closing words did not help. The lead recommends no change on this evidence, and that the summary's heading "Facts" be looked at with the outlines.
+- **D. A rebuild lost facts on the small model** (finding 2). The page says that a rebuild may hold more, not that it may be worse; a sentence could say so.
+- **E. The estimate counts reasoning** (found beside): Autocompact comes early for a model that reasons. Older than this step; a package of its own if wanted.
+- **F. After an Undo with Autocompact on, the next Send may compact again;** a turn that failed before its host was asked ends the Undo as a sent message does.
+- **G. The progress line of a rebuild** does not say which request of how many.
+- **H. Tests added to `tests/run_core.py`,** which CI's core job runs without GTK and this machine cannot: `test_compact_writer`, `test_trimming`, `test_compact_undo`, `test_compact_rebuild`, `test_cli_compact`.
+
+It holds at least:
 
 1. Compact in a chat, with and without words on what to keep, and the summary read.
 2. A chat refused as too long, and Compact and Try Again.

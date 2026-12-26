@@ -1,0 +1,211 @@
+{
+ "service": "anthropic",
+ "name": "citations-4-back-joined",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 1200,
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized"
+   },
+   "output_config": {
+    "effort": "low"
+   },
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "document",
+       "source": {
+        "type": "text",
+        "media_type": "text/plain",
+        "data": "The storeroom is opened at eight. Every shelf is dusted on the first working day of the month. The kiln is never left alone while it fires. Visitors sign the book by the door."
+       },
+       "title": "Handbook",
+       "citations": {
+        "enabled": true
+       }
+      },
+      {
+       "type": "text",
+       "text": "When are the shelves dusted, by the handbook? Quote it. Then look up the weather in Oslo with the tool."
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "I'm working out two separate requests: dusting shelves according to the handbook, quoted and cited, and the weather in Oslo. Neither depends on the other, so I can call the weather tool now and write the handbook answer alongside it.\n\n",
+       "signature": "CAQS0gcKEAgkGAI4AUIIdGhpbmtpbmcSDL7U8tzrbUOb75ZJxRoMer7D3FSqPAhpz1aDIjA9TgdtNGMU1HPzH6ewvenwEPZZ0Xa/eEzhS4GzTMF3NFllAgKuZUwVMqoXXLpArZwq7wb3snfGA9H6BRinvI/tXRNSACZ7GSNgjJ83LUJhexITlbKIwUmn2wzF45tbiuCAnegrdzFpXyyrRDdEuq2KlCCj6hjlo4eJO/cYUxigm5rCXeLv7teawk0U/zgBJeHRxWmQl3HC1s0cXzZx4SW+AGQwEhIZmBe1QDVIcVAmRWEePkOSjnT5cDVuyqDSTZf2RTHytnG+fd0bukENRXHd/7TfZBSTn/A6mzL5uFuR7SxnTztm2rINqwFKnQbiIcg/3Klsfg0ZolQpfHH6GeC3vDJmWSgAp3bxtOBjVzh33a4SPYi0ZOl70Z+DmnFt/l4lku4QzOs4emLSfLhCkEtxPq2EwUoUGJetb7MXcpqhVMfC21Db4UjddUSrh+wKYJJLPNDluDIzijRIPvj+buDKML5FIm8s5fbgy2h9toY/CtQfYHj9WHnubVjwsa11cT9n2zKVmnGGD4kIIqjd/BYnMC19fGb9r9OFrX8IpzTN3kEeOB0TRxtrT/4sFN682fHh+y/30dEGegdsiVktIGk62e7Z8voceWUhjDP0SPa11kVO2RNrx6S6WJDthFaqPrMMzZFXETxK7idDv/yUVkuvrif8is3bIOGF2IXdTfGKSAZkpzvysAtvhJqDbmPYeNZt5BQBH9z0RwNc3OQ11ibJxx7gCVptKQSLINh9C/oHLZTXm0O9P5hOZktuKliUla+tZYB8elTKQ7tsLKpF0+/nlCM5TJGES9AK6KdbZ83zQv00Upo4QMQRvAEWeOefFYnpsadDfHyCvvUoc+gutIRX9gRRmG/7YjGTTB+Cti0D4NdctHw4SOtmXZx+EUy8RuTxzHDfPg3f4tC0q/70Bwnk8+bOJNOHSO/oIMtskUrR+FgcHP+TAz+Jx1TrSK472GZNZvppbTz/de1nwdPow6qnjLm2VDsOECkcSVPgvpCOqdWZU0pih6V3vZhCf6nvOupMo496nd0r1MXNyndQy6jH8peSGf43nISO/M75zJ1dK5SYRxKuN/BzQ/1ukCPplZPmcTeMrv/6G4Zk8Q6/lADaBS0hkv95eR+tbcJOWSUHgOQC7hCbGJE7RzD4DxAEdArVPRiK4cY7VIanDKX5A9zXJ/E4mb5hnTDg3y2ScHDRkWFtZoKwp8Cfzjcnv/VkumbflwMjuUmEdS/S+0kSXdOHp1MYAQ=="
+      },
+      {
+       "type": "text",
+       "text": "The handbook says: Every shelf is dusted on the first working day of the month.\n\nNow I'll look up the weather in Oslo."
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_01Sb7MovBBkKA7LeWMQz7unM",
+       "name": "get_weather",
+       "input": {
+        "city": "Oslo"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01Sb7MovBBkKA7LeWMQz7unM",
+       "content": "Sunny, 3 degrees."
+      }
+     ]
+    }
+   ],
+   "stream": true
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "lines": [
+  "event: message_start",
+  "data: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-haiku-5-5\",\"id\":\"msg_011CiQ321qUwuE636FgsdPr2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":1523,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":3,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}               }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}  }",
+  "event: ping",
+  "data: {\"type\": \"ping\"}",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"I need\"}               }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" to add a citation for\"}      }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" the handbook claim, though\"}}",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" I already wrote that\"}      }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" quote without one\"}  }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" and\"}            }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" can't go\"}    }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" back and\"}}",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" edit it\"} }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\". Weather came\"}  }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" from a tool r\"}      }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"ather than documents, so it\"}      }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" doesn't need a citation\"}         }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\";\"}            }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" I'll just give that\"} }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\" result briefly.\"}             }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"\\n\\n\"}              }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"CAQSiwgKEAgkGAI4AUIIdGhpbmtpbmcSDAsrx1BZpnGA34w5ohoMd9psDQa1IyhknOqZIjAKvco2mjYGcu0aWIJw9j4UKC9w1ZPsMP+YvTVU+mIn9H7PXwx7Y/KPLuSvfkvRc9YqqAdAIS4rbiA5iL66QYxP/5nmXwYTWVHLluLkGR/yzFe7BdyBnPE01EW5YGTRTp2vSA0nXaNTrGFbkCxifQ3RsMYkoQCzOURju82fHoGkcAH7YhuVe02WzKGO+2P35QHhXE+/w0sqZaSxDFez38R4MyKSw6z1x02J37DJZadTm0efe+xlbEaSLZC/7rbTnv0vOKkXfPPtIsNH/v5pSiPGwwDIpwxtIA291yRLtf4X5dLzguY3DTqKxvPtidFjHuppM2Bkh7GXerVit6lBv9k5Qe8gMi6Cf5Oaca8aacyeiEqZSXsoybmIoO0gtUNGcgSaUWadRnoF9IKr9u1oGD03CcqHe+NRG2Dhp88501lrA8jnXdUxIh+V9SM18rol8qlixP8p9MN5dzy2ccWnUWK396m7usw1eBkmeV+yHCIAFx1Xh74TVxUCuQISHpAbriwjH+Gg6oSFdIl0EA6sSO/z1KeFRUcxGNtmn8ERmgWxIoKp9C0ZE88aqZ6GDbRK5XxIO6IaM+FFski5Lh5L28V/pQHIxU2kmw8W6wa+aO16p3VUWafkRf2q84iuUq+AU4J7BtgVSCNoC8e9/9RLGwv0oDRwo6GoIQbLZzLdYLv5NKArBVOlCFlfiA4qw0iCBCCe7whYRVDDZ8+Nfdzzadp8ac+wRDedZcbkcAay4B+qdu7Di71wHLSDFPy3H5NVzMALZ2Upw/veuwvtcHJdl6XuMz4AKdHnwrKsp5oj5LVZbRIoRjGRpSm3kO1PPZ3jsv/22TVSpLzaBdYf9OG7RWjqflxQUyzdbyyGNKJVyOvYS4vXqXbYTt8xnW0kXqoUexABWM4++9tOuopA10AEmeEkFucIE3nhYcB4Zjp/dGRfe3gXSthRumiWxf8uoPkvJlqLEhhvhIrSHROkhjgTOwNupgtAXREjSIG6uxB7Kb1zTH98I0s0v+YTw+vjdC/AB39jothdEbtjiAjC7hiwpE5OsPCrzFfzVOemnpQ/RR7q6qImppHcyUpKsou1K6XuC+PynLT3dy7EBuKIMf+yBF5gYLr+9HR/2fKIHMvODrZ7gF8BzX+CMLv0uuAgWVPYc9XvjvZ0X6/PijG2aO16wy5+5mFqMT6PYnSloqw5fVgRB6sFG+Q5IbIi6aYmGEaaGySBGSASs3qhEgoiVSUcMm0zu1gn8GiVDBE/fmVYNNb1vwdrcQyRIMs9eebxqsAPdb2QR3HDfxcf2AZTIvRczL63yF2hIxsHNLN8uicYAQ==\"}}",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":0     }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"The hand\"}         }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"book says\"} }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" \"}      }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":1             }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":2,\"content_block\":{\"citations\":[],\"type\":\"text\",\"text\":\"\"}      }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"citations_delta\",\"citation\":{\"type\":\"char_location\",\"cited_text\":\"Every shelf is dusted on the first working day of the month. \",\"document_index\":0,\"document_title\":\"Handbook\",\"start_char_index\":34,\"end_char_index\":95}}      }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"text_delta\",\"text\":\"every shelf\"}      }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"text_delta\",\"text\":\" is dusted on the first working\"}  }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"text_delta\",\"text\":\" day of the month.\"}            }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":2  }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":3,\"content_block\":{\"type\":\"text\",\"text\":\"\"}          }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nThe weather\"} }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\" in Oslo\"}            }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\" is sunny, with\"}     }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\" a temperature of \"}    }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\"3 degrees.\"}       }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":3        }",
+  "event: message_delta",
+  "data: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":1523,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":183,\"output_tokens_details\":{\"thinking_tokens\":107}}              }",
+  "event: message_stop",
+  "data: {\"type\":\"message_stop\" }"
+ ],
+ "status": 200,
+ "seconds": 1.49,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "1999000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-26T08:38:55Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-26T08:38:55Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-26T08:38:55Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2399000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-26T08:38:55Z",
+  "cache-control": "no-cache",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "gzip",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "text/event-stream; charset=utf-8",
+  "date": "Sat, 26 Dec 2026 08:38:55 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

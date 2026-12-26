@@ -1,0 +1,117 @@
+{
+ "service": "anthropic",
+ "name": "pdf-one",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 400,
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "document",
+       "source": {
+        "type": "base64",
+        "media_type": "application/pdf",
+        "data": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFs1IDAgUiA3IDAgUl0gL0NvdW50IDIgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago0IDAgb2JqCjw8IC9MZW5ndGggMjQzID4+CnN0cmVhbQpCVCAvRjEgMTEgVGYgNTAgNzYwIFRkIDE0IFRMIChUaGUgTGFyZGVyIEhhbmRib29rLCBwYWdlIG9uZS4gVGhlIGxhcmRlciBpcyBvcGVuZWQgYXQgc2V2ZW4gaW4gdGhlIG1vcm5pbmcgYnkgdCkgJyAoaGUga2VlcGVyIG9mIHRoZSBrZXlzLiBGbG91ciBpcyBrZXB0IG9uIHRoZSBzZWNvbmQgc2hlbGYsIGluIHRoZSB0aW4gd2l0aCB0aGUgZ3IpICcgKGVlbiBsaWQsIGFuZCBpcyB3ZWlnaGVkIGV2ZXJ5IE1vbmRheS4pICcgRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9QYWdlIC9QYXJlbnQgMiAwIFIgL01lZGlhQm94IFswIDAgNjEyIDc5Ml0gL0NvbnRlbnRzIDQgMCBSIC9SZXNvdXJjZXMgPDwgL0ZvbnQgPDwgL0YxIDMgMCBSID4+ID4+ID4+CmVuZG9iago2IDAgb2JqCjw8IC9MZW5ndGggMjI1ID4+CnN0cmVhbQpCVCAvRjEgMTEgVGYgNTAgNzYwIFRkIDE0IFRMIChUaGUgTGFyZGVyIEhhbmRib29rLCBwYWdlIHR3by4gU2FsdCBpcyBvcmRlcmVkIGZyb20gSGFsbHN0YXR0IHR3aWNlIGEgeWVhci4gVGhlICkgJyAoY2VsbGFyIGlzIGtlcHQgYXQgZWxldmVuIGRlZ3JlZXMsIGFuZCB0aGUgZG9vciB0byBpdCBpcyBuZXZlciBsZWZ0IG9wZW4gZm9yIGxvbmcpICcgKGVyIHRoYW4gb25lIG1pbnV0ZS4pICcgRVQKZW5kc3RyZWFtCmVuZG9iago3IDAgb2JqCjw8IC9UeXBlIC9QYWdlIC9QYXJlbnQgMiAwIFIgL01lZGlhQm94IFswIDAgNjEyIDc5Ml0gL0NvbnRlbnRzIDYgMCBSIC9SZXNvdXJjZXMgPDwgL0ZvbnQgPDwgL0YxIDMgMCBSID4+ID4+ID4+CmVuZG9iagp4cmVmCjAgOAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTIxIDAwMDAwIG4gCjAwMDAwMDAxOTEgMDAwMDAgbiAKMDAwMDAwMDQ4NSAwMDAwMCBuIAowMDAwMDAwNjExIDAwMDAwIG4gCjAwMDAwMDA4ODcgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA4IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgoxMDEzCiUlRU9GCg=="
+       },
+       "citations": {
+        "enabled": true
+       }
+      },
+      {
+       "type": "text",
+       "text": "Where is the flour kept, and at how many degrees is the cellar kept? Answer in two short sentences, from the document."
+      }
+     ]
+    }
+   ],
+   "stream": true
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "lines": [
+  "event: message_start",
+  "data: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-haiku-5-5\",\"id\":\"msg_011CiQ6RPmq7MZb9ws6uULC2\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":4136,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":18,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}        }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"citations\":[],\"type\":\"text\",\"text\":\"\"}            }",
+  "event: ping",
+  "data: {\"type\": \"ping\"}",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"citations_delta\",\"citation\":{\"type\":\"page_location\",\"cited_text\":\"Flour is kept on the second shelf, in the tin with the gr\\r\\neen lid, and is weighed every Monday.\",\"document_index\":0,\"document_title\":null,\"start_page_number\":1,\"end_page_number\":2}}       }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Flour is kept\"}  }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" on the second shelf, in\"}               }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" the tin with the green lid\"}             }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\",\"} }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" and is weighed every Mon\"}    }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"day.\"}             }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":0 }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}      }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" \"}        }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":1       }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":2,\"content_block\":{\"citations\":[],\"type\":\"text\",\"text\":\"\"}     }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"citations_delta\",\"citation\":{\"type\":\"page_location\",\"cited_text\":\"The \\r\\ncellar is kept at eleven degrees, and the door to it is never left open for long\\r\\ner than one minute.\",\"document_index\":0,\"document_title\":null,\"start_page_number\":2,\"end_page_number\":3}}         }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"text_delta\",\"text\":\"The cellar is\"}}",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"text_delta\",\"text\":\" kept at eleven degr\"}            }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"text_delta\",\"text\":\"ees,\"}             }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"text_delta\",\"text\":\" and the door to it is never left\"}     }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"text_delta\",\"text\":\" open for longer than one minute\"}    }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"text_delta\",\"text\":\".\"} }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":2             }",
+  "event: message_delta",
+  "data: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":4136,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":105,\"output_tokens_details\":{\"thinking_tokens\":0}}           }",
+  "event: message_stop",
+  "data: {\"type\":\"message_stop\"   }"
+ ],
+ "status": 200,
+ "seconds": 1.2,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "1994000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-26T09:23:33Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-26T09:23:33Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-26T09:23:33Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2394000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-26T09:23:33Z",
+  "cache-control": "no-cache",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "gzip",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "text/event-stream; charset=utf-8",
+  "date": "Sat, 26 Dec 2026 09:23:33 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

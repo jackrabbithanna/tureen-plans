@@ -1,0 +1,48 @@
+{
+ "service": "openai",
+ "name": "count-field-stream",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses/input_tokens",
+  "body": {
+   "model": "gpt-6-luna",
+   "input": [
+    {
+     "role": "user",
+     "content": "Say OK."
+    }
+   ],
+   "stream": true
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"Unknown parameter: 'stream'.\", 'type': 'invalid_request_error', 'param': 'stream', 'code': 'unknown_parameter'}",
+  "status": 400,
+  "kind": "status",
+  "code": "unknown_parameter",
+  "body": {
+   "error": {
+    "message": "Unknown parameter: 'stream'.",
+    "type": "invalid_request_error",
+    "param": "stream",
+    "code": "unknown_parameter"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.23,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-length": "159",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 09:15:36 GMT",
+  "openai-processing-ms": "19",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

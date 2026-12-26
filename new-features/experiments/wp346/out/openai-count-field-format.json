@@ -1,0 +1,56 @@
+{
+ "service": "openai",
+ "name": "count-field-format",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses/input_tokens",
+  "body": {
+   "model": "gpt-6-luna",
+   "input": [
+    {
+     "role": "user",
+     "content": "Say OK."
+    }
+   ],
+   "text": {
+    "format": {
+     "type": "json_schema",
+     "name": "a",
+     "schema": {
+      "type": "object",
+      "properties": {
+       "ok": {
+        "type": "boolean"
+       }
+      },
+      "required": [
+       "ok"
+      ],
+      "additionalProperties": false
+     },
+     "strict": true
+    }
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "object": "response.input_tokens",
+  "input_tokens": 30
+ },
+ "status": 200,
+ "seconds": 0.26,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 09:15:38 GMT",
+  "openai-processing-ms": "86",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

@@ -1,0 +1,201 @@
+{
+ "service": "anthropic",
+ "name": "pdf-passages-and-pdf",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-haiku-5-5",
+   "max_tokens": 1500,
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "document",
+       "source": {
+        "type": "base64",
+        "media_type": "application/pdf",
+        "data": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFs1IDAgUiA3IDAgUl0gL0NvdW50IDIgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhID4+CmVuZG9iago0IDAgb2JqCjw8IC9MZW5ndGggMjQzID4+CnN0cmVhbQpCVCAvRjEgMTEgVGYgNTAgNzYwIFRkIDE0IFRMIChUaGUgTGFyZGVyIEhhbmRib29rLCBwYWdlIG9uZS4gVGhlIGxhcmRlciBpcyBvcGVuZWQgYXQgc2V2ZW4gaW4gdGhlIG1vcm5pbmcgYnkgdCkgJyAoaGUga2VlcGVyIG9mIHRoZSBrZXlzLiBGbG91ciBpcyBrZXB0IG9uIHRoZSBzZWNvbmQgc2hlbGYsIGluIHRoZSB0aW4gd2l0aCB0aGUgZ3IpICcgKGVlbiBsaWQsIGFuZCBpcyB3ZWlnaGVkIGV2ZXJ5IE1vbmRheS4pICcgRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9QYWdlIC9QYXJlbnQgMiAwIFIgL01lZGlhQm94IFswIDAgNjEyIDc5Ml0gL0NvbnRlbnRzIDQgMCBSIC9SZXNvdXJjZXMgPDwgL0ZvbnQgPDwgL0YxIDMgMCBSID4+ID4+ID4+CmVuZG9iago2IDAgb2JqCjw8IC9MZW5ndGggMjI1ID4+CnN0cmVhbQpCVCAvRjEgMTEgVGYgNTAgNzYwIFRkIDE0IFRMIChUaGUgTGFyZGVyIEhhbmRib29rLCBwYWdlIHR3by4gU2FsdCBpcyBvcmRlcmVkIGZyb20gSGFsbHN0YXR0IHR3aWNlIGEgeWVhci4gVGhlICkgJyAoY2VsbGFyIGlzIGtlcHQgYXQgZWxldmVuIGRlZ3JlZXMsIGFuZCB0aGUgZG9vciB0byBpdCBpcyBuZXZlciBsZWZ0IG9wZW4gZm9yIGxvbmcpICcgKGVyIHRoYW4gb25lIG1pbnV0ZS4pICcgRVQKZW5kc3RyZWFtCmVuZG9iago3IDAgb2JqCjw8IC9UeXBlIC9QYWdlIC9QYXJlbnQgMiAwIFIgL01lZGlhQm94IFswIDAgNjEyIDc5Ml0gL0NvbnRlbnRzIDYgMCBSIC9SZXNvdXJjZXMgPDwgL0ZvbnQgPDwgL0YxIDMgMCBSID4+ID4+ID4+CmVuZG9iagp4cmVmCjAgOAowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTIxIDAwMDAwIG4gCjAwMDAwMDAxOTEgMDAwMDAgbiAKMDAwMDAwMDQ4NSAwMDAwMCBuIAowMDAwMDAwNjExIDAwMDAwIG4gCjAwMDAwMDA4ODcgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA4IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgoxMDEzCiUlRU9GCg=="
+       },
+       "citations": {
+        "enabled": true
+       }
+      },
+      {
+       "type": "search_result",
+       "source": "tureen:passage/1",
+       "title": "Orchard notes",
+       "content": [
+        {
+         "type": "text",
+         "text": "The Bramley trees were planted in 1987 along the north wall."
+        }
+       ],
+       "citations": {
+        "enabled": true
+       }
+      },
+      {
+       "type": "search_result",
+       "source": "tureen:passage/2",
+       "title": "Orchard notes",
+       "content": [
+        {
+         "type": "text",
+         "text": "Pruning is done in February, before the buds break."
+        }
+       ],
+       "citations": {
+        "enabled": true
+       }
+      },
+      {
+       "type": "search_result",
+       "source": "https://example.org/bees",
+       "title": "Bee journal",
+       "content": [
+        {
+         "type": "text",
+         "text": "The hives are moved to the heather in the second week of August."
+        }
+       ],
+       "citations": {
+        "enabled": true
+       }
+      },
+      {
+       "type": "text",
+       "text": "When were the Bramley trees planted, and when are the hives moved? Two short sentences, from the passages. Where is the flour kept? One short sentence, from the document."
+      }
+     ]
+    }
+   ],
+   "stream": true
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "lines": [
+  "event: message_start",
+  "data: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-haiku-5-5\",\"id\":\"msg_011CiQ6TXJa66jR766swaVqf\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":5280,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":7,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"standard\"},\"diagnostics\":null}      }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"thinking\",\"thinking\":\"\",\"signature\":\"\"}            }",
+  "event: ping",
+  "data: {\"type\": \"ping\"}",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"thinking_delta\",\"thinking\":\"\"}        }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"signature_delta\",\"signature\":\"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\"}}",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":0    }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":1,\"content_block\":{\"type\":\"text\",\"text\":\"\"}     }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"The Bramley spec\"}     }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\"imens went into the ground in\"}      }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":1,\"delta\":{\"type\":\"text_delta\",\"text\":\" \"}             }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":1              }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":2,\"content_block\":{\"citations\":[],\"type\":\"text\",\"text\":\"\"}         }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"citations_delta\",\"citation\":{\"type\":\"search_result_location\",\"cited_text\":\"The Bramley trees were planted in 1987 along the north wall.\",\"source\":\"tureen:passage/1\",\"title\":\"Orchard notes\",\"search_result_index\":0,\"start_block_index\":0,\"end_block_index\":1}}          }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":2,\"delta\":{\"type\":\"text_delta\",\"text\":\"1987\"}   }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":2      }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":3,\"content_block\":{\"type\":\"text\",\"text\":\"\"} }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\",\"}  }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\" along the north wall. Be\"}       }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\"ekeepers relocate their\"}               }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\" colonies to heather fields\"}      }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":3,\"delta\":{\"type\":\"text_delta\",\"text\":\" in \"}         }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":3        }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":4,\"content_block\":{\"citations\":[],\"type\":\"text\",\"text\":\"\"}              }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":4,\"delta\":{\"type\":\"citations_delta\",\"citation\":{\"type\":\"search_result_location\",\"cited_text\":\"The hives are moved to the heather in the second week of August.\",\"source\":\"https://example.org/bees\",\"title\":\"Bee journal\",\"search_result_index\":2,\"start_block_index\":0,\"end_block_index\":1}} }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":4,\"delta\":{\"type\":\"text_delta\",\"text\":\"the\"}            }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":4,\"delta\":{\"type\":\"text_delta\",\"text\":\" second week of August\"}  }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":4       }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":5,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":5,\"delta\":{\"type\":\"text_delta\",\"text\":\".\\n\\nYou'll\"}           }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":5,\"delta\":{\"type\":\"text_delta\",\"text\":\" find the flour on the second sh\"}               }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":5,\"delta\":{\"type\":\"text_delta\",\"text\":\"elf, in the tin with\"}        }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":5,\"delta\":{\"type\":\"text_delta\",\"text\":\" the green lid, per\"}       }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":5,\"delta\":{\"type\":\"text_delta\",\"text\":\" the\"}         }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":5,\"delta\":{\"type\":\"text_delta\",\"text\":\" Larder Handbook \"}         }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":5              }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":6,\"content_block\":{\"citations\":[],\"type\":\"text\",\"text\":\"\"}           }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":6,\"delta\":{\"type\":\"citations_delta\",\"citation\":{\"type\":\"page_location\",\"cited_text\":\"Flour is kept on the second shelf, in the tin with the gr\\r\\neen lid, and is weighed every Monday.\",\"document_index\":0,\"document_title\":null,\"start_page_number\":1,\"end_page_number\":2}}   }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":6,\"delta\":{\"type\":\"text_delta\",\"text\":\"Flour is kept on the second\"}             }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":6,\"delta\":{\"type\":\"text_delta\",\"text\":\" shelf, in the tin\"}   }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":6,\"delta\":{\"type\":\"text_delta\",\"text\":\" with the green lid\"}             }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":6           }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":7,\"content_block\":{\"type\":\"text\",\"text\":\"\"}}",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":7,\"delta\":{\"type\":\"text_delta\",\"text\":\".\"}      }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":7}",
+  "event: message_delta",
+  "data: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":5280,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"output_tokens\":760,\"output_tokens_details\":{\"thinking_tokens\":596}}}",
+  "event: message_stop",
+  "data: {\"type\":\"message_stop\"          }"
+ ],
+ "status": 200,
+ "seconds": 4.16,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-ratelimit-input-tokens-limit": "2000000",
+  "anthropic-ratelimit-input-tokens-remaining": "1993000",
+  "anthropic-ratelimit-input-tokens-reset": "2026-12-26T09:24:02Z",
+  "anthropic-ratelimit-output-tokens-limit": "400000",
+  "anthropic-ratelimit-output-tokens-remaining": "400000",
+  "anthropic-ratelimit-output-tokens-reset": "2026-12-26T09:24:02Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-26T09:24:02Z",
+  "anthropic-ratelimit-tokens-limit": "2400000",
+  "anthropic-ratelimit-tokens-remaining": "2393000",
+  "anthropic-ratelimit-tokens-reset": "2026-12-26T09:24:02Z",
+  "cache-control": "no-cache",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "gzip",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "text/event-stream; charset=utf-8",
+  "date": "Sat, 26 Dec 2026 09:24:02 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

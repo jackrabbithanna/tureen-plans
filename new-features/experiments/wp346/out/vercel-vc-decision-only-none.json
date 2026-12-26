@@ -1,0 +1,51 @@
+{
+ "service": "vercel",
+ "name": "vc-decision-only-none",
+ "request": {
+  "method": "POST",
+  "path": "/typesafe/v1/systemone",
+  "body": {
+   "model": "baseten/joey-1",
+   "state": "yes",
+   "questions": {
+    "ok": {
+     "type": "noul",
+     "instructions": "Is the state the word yes?"
+    }
+   },
+   "providerOptions": {
+    "gateway": {
+     "only": [
+      "groq"
+     ]
+    }
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"No available providers match the 'only' filter: groq. Available providers are: baseten\", 'type': 'invalid_request_error', 'param': {'modelId': 'baseten/joey-1'}}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "message": "No available providers match the 'only' filter: groq. Available providers are: baseten",
+    "type": "invalid_request_error",
+    "param": {
+     "modelId": "baseten/joey-1"
+    }
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.24,
+ "response_headers": {
+  "cache-control": "public, max-age=0, must-revalidate",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 09:28:23 GMT",
+  "server": "Vercel",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-matched-path": "/typesafe/v1/systemone"
+ }
+}

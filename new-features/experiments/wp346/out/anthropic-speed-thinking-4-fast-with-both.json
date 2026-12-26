@@ -1,0 +1,179 @@
+{
+ "service": "anthropic",
+ "name": "speed-thinking-4-fast-with-both",
+ "request": {
+  "method": "POST",
+  "path": "/v1/messages",
+  "body": {
+   "model": "claude-opus-5-5",
+   "max_tokens": 1500,
+   "system": [
+    {
+     "type": "text",
+     "text": "Run 1798274457. Line 1 of the handbook says that every shelf is dusted on the first working day of the month. Line 2 of the handbook says that every shelf is dusted on the first working day of the month. Line 3 of the handbook says that every shelf is dusted on the first working day of the month. Line 4 of the handbook says that every shelf is dusted on the first working day of the month. Line 5 of the handbook says that every shelf is dusted on the first working day of the month. Line 6 of the handbook says that every shelf is dusted on the first working day of the month. Line 7 of the handbook says that every shelf is dusted on the first working day of the month. Line 8 of the handbook says that every shelf is dusted on the first working day of the month. Line 9 of the handbook says that every shelf is dusted on the first working day of the month. Line 10 of the handbook says that every shelf is dusted on the first working day of the month. Line 11 of the handbook says that every shelf is dusted on the first working day of the month. Line 12 of the handbook says that every shelf is dusted on the first working day of the month. Line 13 of the handbook says that every shelf is dusted on the first working day of the month. Line 14 of the handbook says that every shelf is dusted on the first working day of the month. Line 15 of the handbook says that every shelf is dusted on the first working day of the month. Line 16 of the handbook says that every shelf is dusted on the first working day of the month. Line 17 of the handbook says that every shelf is dusted on the first working day of the month. Line 18 of the handbook says that every shelf is dusted on the first working day of the month. Line 19 of the handbook says that every shelf is dusted on the first working day of the month. Line 20 of the handbook says that every shelf is dusted on the first working day of the month. Line 21 of the handbook says that every shelf is dusted on the first working day of the month. Line 22 of the handbook says that every shelf is dusted on the first working day of the month. Line 23 of the handbook says that every shelf is dusted on the first working day of the month. Line 24 of the handbook says that every shelf is dusted on the first working day of the month. Line 25 of the handbook says that every shelf is dusted on the first working day of the month. Line 26 of the handbook says that every shelf is dusted on the first working day of the month. Line 27 of the handbook says that every shelf is dusted on the first working day of the month. Line 28 of the handbook says that every shelf is dusted on the first working day of the month. Line 29 of the handbook says that every shelf is dusted on the first working day of the month. Line 30 of the handbook says that every shelf is dusted on the first working day of the month. Line 31 of the handbook says that every shelf is dusted on the first working day of the month. Line 32 of the handbook says that every shelf is dusted on the first working day of the month. Line 33 of the handbook says that every shelf is dusted on the first working day of the month. Line 34 of the handbook says that every shelf is dusted on the first working day of the month. Line 35 of the handbook says that every shelf is dusted on the first working day of the month. Line 36 of the handbook says that every shelf is dusted on the first working day of the month. Line 37 of the handbook says that every shelf is dusted on the first working day of the month. Line 38 of the handbook says that every shelf is dusted on the first working day of the month. Line 39 of the handbook says that every shelf is dusted on the first working day of the month. Line 40 of the handbook says that every shelf is dusted on the first working day of the month. Line 41 of the handbook says that every shelf is dusted on the first working day of the month. Line 42 of the handbook says that every shelf is dusted on the first working day of the month. Line 43 of the handbook says that every shelf is dusted on the first working day of the month. Line 44 of the handbook says that every shelf is dusted on the first working day of the month. Line 45 of the handbook says that every shelf is dusted on the first working day of the month. Line 46 of the handbook says that every shelf is dusted on the first working day of the month. Line 47 of the handbook says that every shelf is dusted on the first working day of the month. Line 48 of the handbook says that every shelf is dusted on the first working day of the month. Line 49 of the handbook says that every shelf is dusted on the first working day of the month. Line 50 of the handbook says that every shelf is dusted on the first working day of the month. Line 51 of the handbook says that every shelf is dusted on the first working day of the month. Line 52 of the handbook says that every shelf is dusted on the first working day of the month. Line 53 of the handbook says that every shelf is dusted on the first working day of the month. Line 54 of the handbook says that every shelf is dusted on the first working day of the month. Line 55 of the handbook says that every shelf is dusted on the first working day of the month. Line 56 of the handbook says that every shelf is dusted on the first working day of the month. Line 57 of the handbook says that every shelf is dusted on the first working day of the month. Line 58 of the handbook says that every shelf is dusted on the first working day of the month. Line 59 of the handbook says that every shelf is dusted on the first working day of the month. Line 60 of the handbook says that every shelf is dusted on the first working day of the month. Line 1 of the handbook says that every shelf is dusted on the first working day of the month. Line 2 of the handbook says that every shelf is dusted on the first working day of the month. Line 3 of the handbook says that every shelf is dusted on the first working day of the month. Line 4 of the handbook says that every shelf is dusted on the first working day of the month. Line 5 of the handbook says that every shelf is dusted on the first working day of the month. Line 6 of the handbook says that every shelf is dusted on the first working day of the month. Line 7 of the handbook says that every shelf is dusted on the first working day of the month. Line 8 of the handbook says that every shelf is dusted on the first working day of the month. Line 9 of the handbook says that every shelf is dusted on the first working day of the month. Line 10 of the handbook says that every shelf is dusted on the first working day of the month. Line 11 of the handbook says that every shelf is dusted on the first working day of the month. Line 12 of the handbook says that every shelf is dusted on the first working day of the month. Line 13 of the handbook says that every shelf is dusted on the first working day of the month. Line 14 of the handbook says that every shelf is dusted on the first working day of the month. Line 15 of the handbook says that every shelf is dusted on the first working day of the month. Line 16 of the handbook says that every shelf is dusted on the first working day of the month. Line 17 of the handbook says that every shelf is dusted on the first working day of the month. Line 18 of the handbook says that every shelf is dusted on the first working day of the month. Line 19 of the handbook says that every shelf is dusted on the first working day of the month. Line 20 of the handbook says that every shelf is dusted on the first working day of the month. Line 21 of the handbook says that every shelf is dusted on the first working day of the month. Line 22 of the handbook says that every shelf is dusted on the first working day of the month. Line 23 of the handbook says that every shelf is dusted on the first working day of the month. Line 24 of the handbook says that every shelf is dusted on the first working day of the month. Line 25 of the handbook says that every shelf is dusted on the first working day of the month. Line 26 of the handbook says that every shelf is dusted on the first working day of the month. Line 27 of the handbook says that every shelf is dusted on the first working day of the month. Line 28 of the handbook says that every shelf is dusted on the first working day of the month. Line 29 of the handbook says that every shelf is dusted on the first working day of the month. Line 30 of the handbook says that every shelf is dusted on the first working day of the month. Line 31 of the handbook says that every shelf is dusted on the first working day of the month. Line 32 of the handbook says that every shelf is dusted on the first working day of the month. Line 33 of the handbook says that every shelf is dusted on the first working day of the month. Line 34 of the handbook says that every shelf is dusted on the first working day of the month. Line 35 of the handbook says that every shelf is dusted on the first working day of the month. Line 36 of the handbook says that every shelf is dusted on the first working day of the month. Line 37 of the handbook says that every shelf is dusted on the first working day of the month. Line 38 of the handbook says that every shelf is dusted on the first working day of the month. Line 39 of the handbook says that every shelf is dusted on the first working day of the month. Line 40 of the handbook says that every shelf is dusted on the first working day of the month. Line 41 of the handbook says that every shelf is dusted on the first working day of the month. Line 42 of the handbook says that every shelf is dusted on the first working day of the month. Line 43 of the handbook says that every shelf is dusted on the first working day of the month. Line 44 of the handbook says that every shelf is dusted on the first working day of the month. Line 45 of the handbook says that every shelf is dusted on the first working day of the month. Line 46 of the handbook says that every shelf is dusted on the first working day of the month. Line 47 of the handbook says that every shelf is dusted on the first working day of the month. Line 48 of the handbook says that every shelf is dusted on the first working day of the month. Line 49 of the handbook says that every shelf is dusted on the first working day of the month. Line 50 of the handbook says that every shelf is dusted on the first working day of the month. Line 51 of the handbook says that every shelf is dusted on the first working day of the month. Line 52 of the handbook says that every shelf is dusted on the first working day of the month. Line 53 of the handbook says that every shelf is dusted on the first working day of the month. Line 54 of the handbook says that every shelf is dusted on the first working day of the month. Line 55 of the handbook says that every shelf is dusted on the first working day of the month. Line 56 of the handbook says that every shelf is dusted on the first working day of the month. Line 57 of the handbook says that every shelf is dusted on the first working day of the month. Line 58 of the handbook says that every shelf is dusted on the first working day of the month. Line 59 of the handbook says that every shelf is dusted on the first working day of the month. Line 60 of the handbook says that every shelf is dusted on the first working day of the month.",
+     "cache_control": {
+      "type": "ephemeral"
+     }
+    }
+   ],
+   "thinking": {
+    "type": "adaptive",
+    "display": "summarized"
+   },
+   "output_config": {
+    "effort": "high"
+   },
+   "tools": [
+    {
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "input_schema": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ],
+   "messages": [
+    {
+     "role": "user",
+     "content": "Which is warmer today, Oslo or Bergen? Use the tool for each, one call at a time. Then say how many degrees lie between them, and whether that is more or less than the 4 degrees that lay between them yesterday."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "thinking",
+       "thinking": "I'm keeping to one call at a time, since the user asked for that explicitly, even though the system prompt favors batching independent calls. The user's request is the more specific instruction, so I'll start with Oslo.\n\n",
+       "signature": "CAQSrAYKEAgkGAI4AUIIdGhpbmtpbmcSDJVeoK6BuqldI2SMZRoM6WlPzn3PtS9TjKGPIjAqs4pxyJ6Wu/oxTyknWkkBOmdJ4jBYjH21Y9E9NjbSVu2cgREO9di7eRLaj2xz3poqyQWUTbILhyYKl8tF+ZMZ/809GM0raXPHwaFBwiYGZILzxbBDAXWTJ+ASN2Acu7f+8UqNZs4vumIyI5t9Qc6+TdZ7ggikgW7/zN9QbV383Yiab0M5c6amf6+Kvt1t3ZYJCMldL6hv+Mr/6SGTVAmHu3x7nHEF6sVBFiUshbDkpTYo3m9ot494Fy+GsmqJLf6ElTb9bgitKvuY2qIhYzVlDN6zI05YU09qknvRaJUkV9r1hc2R9kilkcGaGnr1+6ODKH4vR7rC42Fin818P6z63qfkfNnvugN6oKeCjmmgaX6oFTXI3LMebKiKoN9pc6pfm71xORl7vQX8a8JxLP7bYHktnmLbdRto6C8kfB75YADmdjgsPXpxhP5fRWuHB1eqFpjj+4THd4nYbCdkjn3uclFfeBVw+1EbA86w5lGVT/EYqbdoeYYXJJ/SCF0dvZcuLt3TtnrRvEpIeO4UW6DN0Od0yo7+uyMjlh6dGCb89hwWTQJrXaf8vsFfxJy8c8oVO1+1I/6MuPEuGEZbqBWUQSloG269y90c64jxizOD37L1dyLy7O9MJlpPDmbPI+5gYZFHCvOlCitqQkaoSaFV2GCpmRTC0S5N6ZGg7PwRRmZWc08imSK4nGlF6IssCqzowIhTDok3elytTiM3bilU16pO3L/WIqqN2VWxHhWS2mLbU7lWj/1h5dJ9D5HY+TyQGJps6MtxN1eTIPb+rRE0W1hbH8exatuO9sKwFU6Pu702P3GVf9BqWnzliH0mKYsT5NB0eAhbU5cSNmKbja2uBVzy1Fok0TYIOR6XihlSCY4fL6DcnoBByxZ1crdbb8nsIcgOc4IAP1xBzyLMCdsSxYqomWh5gj3iuHahTOeyMykyJiei2g4dq3aSKwiGT9947qm+6Keg/YIc4UWvsNeA4cym6r0rwrRVzOny0auCtmyC4xy+v7UGbKF7PxgB"
+      },
+      {
+       "type": "text",
+       "text": "I'll check Oslo first, then Bergen."
+      },
+      {
+       "type": "tool_use",
+       "id": "toolu_019APMo2p2KJndY56WgWyYBz",
+       "name": "get_weather",
+       "input": {
+        "city": "Oslo"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_019APMo2p2KJndY56WgWyYBz",
+       "content": "Cloudy, 4 degrees."
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "tool_use",
+       "id": "toolu_01NeyeSZesemHyfMYfyENF9H",
+       "name": "get_weather",
+       "input": {
+        "city": "Bergen"
+       },
+       "caller": {
+        "type": "direct"
+       }
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "tool_result",
+       "tool_use_id": "toolu_01NeyeSZesemHyfMYfyENF9H",
+       "content": "Cloudy, 6 degrees."
+      }
+     ]
+    }
+   ],
+   "speed": "fast",
+   "stream": true
+  },
+  "headers": {
+   "anthropic-version": "2026-10-21"
+  }
+ },
+ "lines": [
+  "event: message_start",
+  "data: {\"type\":\"message_start\",\"message\":{\"model\":\"claude-opus-5-5\",\"id\":\"msg_011CiQ3BMxCjnecq32w4obco\",\"type\":\"message\",\"role\":\"assistant\",\"content\":[],\"container\":null,\"stop_reason\":null,\"stop_sequence\":null,\"stop_details\":null,\"usage\":{\"input_tokens\":358,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":3779,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":0},\"output_tokens\":77,\"service_tier\":\"standard\",\"inference_geo\":\"global\",\"speed\":\"fast\"},\"diagnostics\":null}         }",
+  "event: content_block_start",
+  "data: {\"type\":\"content_block_start\",\"index\":0,\"content_block\":{\"type\":\"text\",\"text\":\"\"}           }",
+  "event: ping",
+  "data: {\"type\": \"ping\"}",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"Bergen is warmer today\"}           }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" at 6 degrees,\"}               }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" compared with \"}             }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"4 degrees in O\"}            }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"slo. Both c\"}              }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ities are cloudy.\"}   }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"\\n\\nThe gap between them is 2\"}        }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" degrees. That's less\"}        }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\" than y\"}        }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"esterday's g\"}         }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\"ap of 4 degrees\"}    }",
+  "event: content_block_delta",
+  "data: {\"type\":\"content_block_delta\",\"index\":0,\"delta\":{\"type\":\"text_delta\",\"text\":\".\"}              }",
+  "event: content_block_stop",
+  "data: {\"type\":\"content_block_stop\",\"index\":0    }",
+  "event: message_delta",
+  "data: {\"type\":\"message_delta\",\"delta\":{\"stop_reason\":\"end_turn\",\"stop_sequence\":null,\"stop_details\":null,\"container\":null},\"usage\":{\"input_tokens\":358,\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":3779,\"output_tokens\":77,\"output_tokens_details\":{\"thinking_tokens\":0}}        }",
+  "event: message_stop",
+  "data: {\"type\":\"message_stop\" }"
+ ],
+ "status": 200,
+ "seconds": 0.99,
+ "response_headers": {
+  "accept-encoding": "gzip, identity",
+  "anthropic-fast-input-tokens-limit": "800000",
+  "anthropic-fast-input-tokens-remaining": "798000",
+  "anthropic-fast-input-tokens-reset": "2026-12-26T08:41:02Z",
+  "anthropic-fast-output-tokens-limit": "160000",
+  "anthropic-fast-output-tokens-remaining": "160000",
+  "anthropic-fast-output-tokens-reset": "2026-12-26T08:41:02Z",
+  "anthropic-ratelimit-requests-limit": "4000",
+  "anthropic-ratelimit-requests-remaining": "3999",
+  "anthropic-ratelimit-requests-reset": "2026-12-26T08:41:02Z",
+  "cache-control": "no-cache",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "gzip",
+  "content-security-policy": "default-src 'none'; frame-ancestors 'none'",
+  "content-type": "text/event-stream; charset=utf-8",
+  "date": "Sat, 26 Dec 2026 08:41:03 GMT",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "vary": "Accept-Encoding",
+  "x-robots-tag": "none"
+ }
+}

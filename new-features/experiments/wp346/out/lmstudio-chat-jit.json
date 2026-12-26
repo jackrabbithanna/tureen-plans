@@ -1,0 +1,47 @@
+{
+ "service": "lmstudio",
+ "name": "chat-jit",
+ "method": "POST",
+ "path": "/v1/chat/completions",
+ "request": {
+  "model": "google/gemma-4-e2b",
+  "messages": [
+   {
+    "role": "user",
+    "content": "Say OK."
+   }
+  ],
+  "max_tokens": 12
+ },
+ "status": 200,
+ "seconds": 8.13,
+ "body": {
+  "id": "chatcmpl-r0vkgvne30f5azqmy7j9ox",
+  "object": "chat.completion",
+  "created": 1798274910,
+  "model": "google/gemma-4-e2b",
+  "choices": [
+   {
+    "index": 0,
+    "message": {
+     "role": "assistant",
+     "content": "OK",
+     "reasoning_content": "",
+     "tool_calls": []
+    },
+    "logprobs": null,
+    "finish_reason": "stop"
+   }
+  ],
+  "usage": {
+   "prompt_tokens": 19,
+   "completion_tokens": 2,
+   "total_tokens": 21,
+   "completion_tokens_details": {
+    "reasoning_tokens": 0
+   }
+  },
+  "stats": {},
+  "system_fingerprint": "google/gemma-4-e2b"
+ }
+}

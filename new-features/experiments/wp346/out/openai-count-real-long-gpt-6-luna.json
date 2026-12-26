@@ -1,0 +1,133 @@
+{
+ "service": "openai",
+ "name": "count-real-long-gpt-6-luna",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-6-luna",
+   "store": false,
+   "max_output_tokens": 16,
+   "input": "Line 1 of the handbook says that every shelf is dusted on the first working day of the month. Line 2 of the handbook says that every shelf is dusted on the first working day of the month. Line 3 of the handbook says that every shelf is dusted on the first working day of the month. Line 4 of the handbook says that every shelf is dusted on the first working day of the month. Line 5 of the handbook says that every shelf is dusted on the first working day of the month. Line 6 of the handbook says that every shelf is dusted on the first working day of the month. Line 7 of the handbook says that every shelf is dusted on the first working day of the month. Line 8 of the handbook says that every shelf is dusted on the first working day of the month. Line 9 of the handbook says that every shelf is dusted on the first working day of the month. Line 10 of the handbook says that every shelf is dusted on the first working day of the month. Line 11 of the handbook says that every shelf is dusted on the first working day of the month. Line 12 of the handbook says that every shelf is dusted on the first working day of the month. Line 13 of the handbook says that every shelf is dusted on the first working day of the month. Line 14 of the handbook says that every shelf is dusted on the first working day of the month. Line 15 of the handbook says that every shelf is dusted on the first working day of the month. Line 16 of the handbook says that every shelf is dusted on the first working day of the month. Line 17 of the handbook says that every shelf is dusted on the first working day of the month. Line 18 of the handbook says that every shelf is dusted on the first working day of the month. Line 19 of the handbook says that every shelf is dusted on the first working day of the month. Line 20 of the handbook says that every shelf is dusted on the first working day of the month. Line 21 of the handbook says that every shelf is dusted on the first working day of the month. Line 22 of the handbook says that every shelf is dusted on the first working day of the month. Line 23 of the handbook says that every shelf is dusted on the first working day of the month. Line 24 of the handbook says that every shelf is dusted on the first working day of the month. Line 25 of the handbook says that every shelf is dusted on the first working day of the month. Line 26 of the handbook says that every shelf is dusted on the first working day of the month. Line 27 of the handbook says that every shelf is dusted on the first working day of the month. Line 28 of the handbook says that every shelf is dusted on the first working day of the month. Line 29 of the handbook says that every shelf is dusted on the first working day of the month. Line 30 of the handbook says that every shelf is dusted on the first working day of the month. Line 31 of the handbook says that every shelf is dusted on the first working day of the month. Line 32 of the handbook says that every shelf is dusted on the first working day of the month. Line 33 of the handbook says that every shelf is dusted on the first working day of the month. Line 34 of the handbook says that every shelf is dusted on the first working day of the month. Line 35 of the handbook says that every shelf is dusted on the first working day of the month. Line 36 of the handbook says that every shelf is dusted on the first working day of the month. Line 37 of the handbook says that every shelf is dusted on the first working day of the month. Line 38 of the handbook says that every shelf is dusted on the first working day of the month. Line 39 of the handbook says that every shelf is dusted on the first working day of the month. Line 40 of the handbook says that every shelf is dusted on the first working day of the month. Line 41 of the handbook says that every shelf is dusted on the first working day of the month. Line 42 of the handbook says that every shelf is dusted on the first working day of the month. Line 43 of the handbook says that every shelf is dusted on the first working day of the month. Line 44 of the handbook says that every shelf is dusted on the first working day of the month. Line 45 of the handbook says that every shelf is dusted on the first working day of the month. Line 46 of the handbook says that every shelf is dusted on the first working day of the month. Line 47 of the handbook says that every shelf is dusted on the first working day of the month. Line 48 of the handbook says that every shelf is dusted on the first working day of the month. Line 49 of the handbook says that every shelf is dusted on the first working day of the month. Line 50 of the handbook says that every shelf is dusted on the first working day of the month. Line 51 of the handbook says that every shelf is dusted on the first working day of the month. Line 52 of the handbook says that every shelf is dusted on the first working day of the month. Line 53 of the handbook says that every shelf is dusted on the first working day of the month. Line 54 of the handbook says that every shelf is dusted on the first working day of the month. Line 55 of the handbook says that every shelf is dusted on the first working day of the month. Line 56 of the handbook says that every shelf is dusted on the first working day of the month. Line 57 of the handbook says that every shelf is dusted on the first working day of the month. Line 58 of the handbook says that every shelf is dusted on the first working day of the month. Line 59 of the handbook says that every shelf is dusted on the first working day of the month. Line 60 of the handbook says that every shelf is dusted on the first working day of the month. How many lines of the handbook were quoted?"
+  },
+  "headers": {}
+ },
+ "body": {
+  "access_programs": null,
+  "background": false,
+  "billing": {
+   "payer": "developer"
+  },
+  "completed_at": null,
+  "created_at": 1798274227,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "id": "resp_00fc5cb7f706b3af016b2f7cb2e99887d1aaf0cfa4f25cbfa2",
+  "image": {
+   "context_compression": "disabled"
+  },
+  "incomplete_details": {
+   "reason": "max_output_tokens"
+  },
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": 16,
+  "max_tool_calls": null,
+  "model": "gpt-6-luna",
+  "moderation": null,
+  "object": "response",
+  "output": [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrL3yzWT_xuJAHN_tzL0fyU7k08bpSDEDBEl-PAcBi2yAr6oUukN62VwinaNs6YnZb_e2OgN_aBCy-7EzqdsZQI3NoNcpOBAsx9iqUfC9P9U9lDLm9eq-P9q1MX18693B-dtKjxAIwCN1UcADvB_0spA6IX1JqXXOo8bRE7_i_NPEAU6Q4x0EkxsqBHZVsZeP0ARprOu6ZLUxq7oJ_P6CFdKtfKwvOfSm9EEz6ipYVMUzAc8FaHJr5iRACrhKafi69To_A4wKuWJFEE6HaabDmrS7eX7zPuVUf5xz_lJIrI0w-gAUaV3DwrpWF2CVADFtt0Nl60GiqetY5zXSmqQauvzU6E5snfLZl1_w4mY2Ilrk9PxS7bf265ZrbsDuzCAjWFRK2bxQ5CL-xgVKiB4o8cR0LhI-NQc7_OmJb8HgZQiOKwjnKCo4NryyAtNAPuWOfzei45bsabhwxn8bMKdeEtdWyP_UuQmC6vuKJwsrcOfz5GX92e9O4re1ouWOXEHmrpsJy6DFWPr6QpnDDoYI2tVPWM94mbAi-FQwdrU5UTRUqUxq-OLLxa3XCDk9BzFMqiptyu-6WuFAhL8aKAjRrfMCdnr1YnZXtcseuSx2ELZPuQrNjANluPCbGcySkkAexOnXEv4IoQ9f93TnS3Vk7a9xKs0SjpLv2qvw-d-Xbxb6VPo3ajDSuqbc1QsaAKWbD7iEwWvWr2vsoSXIWF58CpR5EuYwNkKdR6LyQEHWgqDOZtVU4J1vGi-R8Z1hucBBrMQ7ZHppS8dthES3L3tyKtF7SjIXvcPIIVkZOq9PNQnuKdBEJe499GXJDk5PWLb2hjS53c0ucprkcOlcsnWAkax-yEdfCJwQwpSylNPouRdQHNopPZLREpUO_RtNSSbK3CaVB3JU8B9d3ofl7e7SAgVkhZt-qN7OjnDmV1NfqUG4yp16iiZFUhroFvkI9xowGdRxZJKDita6GQlk8Xax53yFsKg76knTGnOEBWOoIeSS_qOfmkbQkO48z51Fty_LbfR5LP_CdiFgN7of_akvKLNe8VVlxooAIwP_XTy7_vNHCUeXgtWK0B3PG3MJfsinpow0iL3ersM0SkDUDIRrI2f7nHBWO1d7fhwJPm6vga2s-6jEiys1Z_9bQHrLi1zmMMbUw9qoCehgiGzO4oqbtjIjLBkO7SRXyEZysQQE1g6MkHPALOqBxGmozLqYBrNCl0S5GHuYTb4wyJYMix5CfwXlfGJolDBIu9671eoyRYT6cV_eYWj314Q0FuxpzbEtQm_22s4PriQnFrwgUVX6VtQ0y0DrGBayRtzjtxPZRzOLgM9svWgWyssd7PwB1TMS_yz9Wo3l9rxRLaqZhy0Atw8HH11rHlXRM7wbZrr94478_0nktxrhqhU4igdEHgn57ojmmH5B-ISI7TQhQcMOKAVfMMOZfwp6PFCDL0SDAfmp3pSWfvgMf5ZNCWTPkSI788VvhXHRArGr4nHgyxNVZTQBWOE2yLRDLekoffUoMh-n_aWgsRnS_yJZiphsIaFr5WszPS4I0FWnjOgHTibFTD6HFcRDyHkxWImAfjuohTJtl2JHQfVCGkZ5olqcbKxS3lkNp8UaQvRJB6zRwKgFOEp0j1mO5dGXuIYICcLgTuv_aacYlLiGxNvvCabooyKgVqcIyBL-mdQFTt711KBcttmDqMjLrHN8ZGj9VodFzT1ztam3AulFvFmQQSp6JAWclIzx576XGqf8rEM0K8tlG6OMVjpUzbVqvgAwPWKEDAKFgsoV-LA5kyKhobR1FVC2VBS1okQH_PNiHxB_d7bs8cVBqjApQm4srCFMxkS7H0E0o8QTo2vLru7x727TO_Yw4qBQ0rq5jb6de8CTB6am1rOJaNa8XwLm4zIuyLXVEe3xQbMK7xS3tnmuKLXMWf62PGCnBx_P8cz4Ve2cNIdBZMhLhAehWn4vO4BM8l1uAOS8XK3jTSPkGnxzKdfh2pbMkAacG2Moyw15peFE5zw7bTNt6lQhwkf5WOUSn6hJpfaYmJ-LL6n0swdq6-vxYd3zhapHshRA2Qj4q0PK7S7mZLgZHfZGmNkss_5dp-LgwrZ9l2b_wM9kq-JSAUMHz5YN196DB8HK8R77ESVlU5o0ZwQj5FGp3s289VJpBdmFpokzyZjrec05l9I0SXHASs-KjPdNjY7Uv8FtZHd3pn9f9XfHFlUDry--QYbckT7QNB-ntq_whC-XJ3l027QwK3YEjAVwRdTwvTQ_ghW4FY0WU8AjFeRgmPDxDB_pn0Qy7oLmEVdwyf-nj-HXWS55zIM-t-xmA",
+    "id": "rs_00fc5cb7f706b3af016b2f7cb332f887d195bcf421903425df",
+    "summary": [],
+    "type": "reasoning"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "medium",
+   "mode": "standard",
+   "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "incomplete",
+  "store": false,
+  "temperature": 1.0,
+  "text": {
+   "format": {
+    "type": "text"
+   },
+   "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "total_tokens": 0
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 1335,
+   "input_tokens_details": {
+    "cache_write_tokens": 1332,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 1332
+    },
+    "cached_tokens": 0
+   },
+   "output_tokens": 16,
+   "output_tokens_details": {
+    "reasoning_tokens": 16
+   },
+   "total_tokens": 1351
+  },
+  "user": null,
+  "metadata": {}
+ },
+ "status": 200,
+ "seconds": 0.54,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:37:07 GMT",
+  "openai-processing-ms": "343",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff",
+  "x-ratelimit-limit-requests": "10000",
+  "x-ratelimit-limit-tokens": "10000000",
+  "x-ratelimit-remaining-requests": "9999",
+  "x-ratelimit-remaining-tokens": "10000000",
+  "x-ratelimit-reset-requests": "6ms",
+  "x-ratelimit-reset-tokens": "0s"
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "service": "vercel",
+ "name": "vc-image-chat-route-region",
+ "request": {
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "body": {
+   "model": "google/gemini-3.1-flash-lite-image",
+   "messages": [
+    {
+     "role": "user",
+     "content": "A plain red circle."
+    }
+   ],
+   "modalities": [
+    "text",
+    "image"
+   ],
+   "max_tokens": 1,
+   "providerOptions": {
+    "gateway": {
+     "inferenceRegion": {
+      "scope": "zone",
+      "geoRegion": "jp"
+     }
+    }
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'No provider for google/gemini-3.1-flash-lite-image supports the requested inference region. Providers considered: vertex, google. Choose a different model or relax the inference region constraint.', 'type': 'invalid_request_error', 'param': {'error': 'No provider for google/gemini-3.1-flash-lite-image supports the requested inference region. Providers considered: vertex, google. Choose a different model or relax the inference region constraint.', 'type': 'invalid_request_error', 'statusCode': 400, 'name': 'NoInferenceEndpointProvidersError', 'message': 'No provider for google/gemini-3.1-flash-lite-image supports the requested inference region. Providers considered: vertex, google. Choose a different model or relax the inference region constraint.'}}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "message": "No provider for google/gemini-3.1-flash-lite-image supports the requested inference region. Providers considered: vertex, google. Choose a different model or relax the inference region constraint.",
+    "type": "invalid_request_error",
+    "param": {
+     "error": "No provider for google/gemini-3.1-flash-lite-image supports the requested inference region. Providers considered: vertex, google. Choose a different model or relax the inference region constraint.",
+     "type": "invalid_request_error",
+     "statusCode": 400,
+     "name": "NoInferenceEndpointProvidersError",
+     "message": "No provider for google/gemini-3.1-flash-lite-image supports the requested inference region. Providers considered: vertex, google. Choose a different model or relax the inference region constraint."
+    }
+   },
+   "providerMetadata": {
+    "gateway": {
+     "routing": {
+      "originalModelId": "google/gemini-3.1-flash-lite-image",
+      "resolvedProvider": "vertex",
+      "fallbacksAvailable": [
+       "google"
+      ],
+      "canonicalSlug": "google/gemini-3.1-flash-lite-image",
+      "modelAttemptCount": 1,
+      "modelAttempts": [
+       {
+        "canonicalSlug": "google/gemini-3.1-flash-lite-image",
+        "success": false,
+        "providerAttemptCount": 0,
+        "providerAttempts": []
+       }
+      ],
+      "totalProviderAttemptCount": 0,
+      "clientSessionId": "e5afb112d476cd0689e8a50ee9f5f065",
+      "clientSessionIdSource": "fingerprint"
+     },
+     "generationId": "gen_01MARTS8NS11DK9C0RC64TZH2Q"
+    }
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.53,
+ "response_headers": {
+  "cache-control": "public, max-age=0, must-revalidate",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 09:26:51 GMT",
+  "server": "Vercel",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-matched-path": "/v1/chat/completions"
+ }
+}

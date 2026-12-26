@@ -1,0 +1,33 @@
+{
+ "service": "openai",
+ "name": "count-system-gpt-6-luna-0",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses/input_tokens",
+  "body": {
+   "model": "gpt-6-luna",
+   "instructions": "You answer in one word.",
+   "input": "Is water wet?"
+  },
+  "headers": {}
+ },
+ "body": {
+  "object": "response.input_tokens",
+  "input_tokens": 20
+ },
+ "status": 200,
+ "seconds": 0.28,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:37:10 GMT",
+  "openai-processing-ms": "82",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

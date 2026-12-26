@@ -1,0 +1,17 @@
+{
+ "service": "lmstudio",
+ "name": "unload-none",
+ "method": "POST",
+ "path": "/api/v1/models/unload",
+ "request": {
+  "instance_id": "no-such-instance"
+ },
+ "status": 404,
+ "seconds": 0.01,
+ "body": {
+  "error": {
+   "type": "model_not_found",
+   "message": "Model with instance identifier 'no-such-instance' is not loaded."
+  }
+ }
+}

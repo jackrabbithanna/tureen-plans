@@ -1,0 +1,81 @@
+{
+ "service": "vercel",
+ "name": "vc-region-bogus-nano",
+ "request": {
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "body": {
+   "model": "openai/gpt-5.4-nano",
+   "messages": [
+    {
+     "role": "user",
+     "content": "Say OK."
+    }
+   ],
+   "max_tokens": 16,
+   "providerOptions": {
+    "gateway": {
+     "inferenceRegion": {
+      "scope": "zone",
+      "geoRegion": "bogus"
+     }
+    }
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'No provider for openai/gpt-5.4-nano supports the requested inference region. Providers considered: openai, azure. Choose a different model or relax the inference region constraint.', 'type': 'invalid_request_error', 'param': {'error': 'No provider for openai/gpt-5.4-nano supports the requested inference region. Providers considered: openai, azure. Choose a different model or relax the inference region constraint.', 'type': 'invalid_request_error', 'statusCode': 400, 'name': 'NoInferenceEndpointProvidersError', 'message': 'No provider for openai/gpt-5.4-nano supports the requested inference region. Providers considered: openai, azure. Choose a different model or relax the inference region constraint.'}}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "message": "No provider for openai/gpt-5.4-nano supports the requested inference region. Providers considered: openai, azure. Choose a different model or relax the inference region constraint.",
+    "type": "invalid_request_error",
+    "param": {
+     "error": "No provider for openai/gpt-5.4-nano supports the requested inference region. Providers considered: openai, azure. Choose a different model or relax the inference region constraint.",
+     "type": "invalid_request_error",
+     "statusCode": 400,
+     "name": "NoInferenceEndpointProvidersError",
+     "message": "No provider for openai/gpt-5.4-nano supports the requested inference region. Providers considered: openai, azure. Choose a different model or relax the inference region constraint."
+    }
+   },
+   "providerMetadata": {
+    "gateway": {
+     "routing": {
+      "originalModelId": "openai/gpt-5.4-nano",
+      "resolvedProvider": "openai",
+      "fallbacksAvailable": [
+       "azure"
+      ],
+      "canonicalSlug": "openai/gpt-5.4-nano",
+      "modelAttemptCount": 1,
+      "modelAttempts": [
+       {
+        "canonicalSlug": "openai/gpt-5.4-nano",
+        "success": false,
+        "providerAttemptCount": 0,
+        "providerAttempts": []
+       }
+      ],
+      "totalProviderAttemptCount": 0,
+      "clientSessionId": "0668bfe33be6b37dadf176b371074726",
+      "clientSessionIdSource": "fingerprint"
+     },
+     "generationId": "gen_01MARRGD5FD7SHCG2N04VXQPM9"
+    }
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.25,
+ "response_headers": {
+  "cache-control": "public, max-age=0, must-revalidate",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:47:03 GMT",
+  "server": "Vercel",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-matched-path": "/v1/chat/completions"
+ }
+}

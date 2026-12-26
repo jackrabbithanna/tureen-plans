@@ -1,0 +1,45 @@
+{
+ "service": "openai",
+ "name": "verbosity-count-high-chat-latest",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses/input_tokens",
+  "body": {
+   "model": "chat-latest",
+   "input": "Say OK.",
+   "text": {
+    "verbosity": "high"
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"Unsupported value: 'high' is not supported with the 'chat-latest' model. Supported values are: 'medium'.\", 'type': 'invalid_request_error', 'param': 'text.verbosity', 'code': 'unsupported_value'}",
+  "status": 400,
+  "kind": "status",
+  "code": "unsupported_value",
+  "body": {
+   "error": {
+    "message": "Unsupported value: 'high' is not supported with the 'chat-latest' model. Supported values are: 'medium'.",
+    "type": "invalid_request_error",
+    "param": "text.verbosity",
+    "code": "unsupported_value"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.19,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-length": "243",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:36:45 GMT",
+  "openai-processing-ms": "54",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

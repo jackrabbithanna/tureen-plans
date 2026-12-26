@@ -1,0 +1,45 @@
+{
+ "service": "openai",
+ "name": "fast-bogus-gpt-5.4-nano",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-5.4-nano",
+   "input": "Say OK.",
+   "store": false,
+   "max_output_tokens": 16,
+   "service_tier": "bogus"
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"Invalid value: 'bogus'. Supported values are: 'auto', 'default', 'fast', 'flex', and 'priority'.\", 'type': 'invalid_request_error', 'param': 'service_tier', 'code': 'invalid_value'}",
+  "status": 400,
+  "kind": "status",
+  "code": "invalid_value",
+  "body": {
+   "error": {
+    "message": "Invalid value: 'bogus'. Supported values are: 'auto', 'default', 'fast', 'flex', and 'priority'.",
+    "type": "invalid_request_error",
+    "param": "service_tier",
+    "code": "invalid_value"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.21,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-length": "229",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:36:18 GMT",
+  "openai-processing-ms": "49",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

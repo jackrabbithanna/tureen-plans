@@ -1,0 +1,72 @@
+{
+ "service": "vercel",
+ "name": "vc-image-region",
+ "request": {
+  "method": "POST",
+  "path": "/v1/images/generations",
+  "body": {
+   "model": "recraft/recraft-v4.1-flash",
+   "prompt": "A plain red circle.",
+   "n": 1,
+   "providerOptions": {
+    "gateway": {
+     "inferenceRegion": {
+      "scope": "zone",
+      "geoRegion": "jp"
+     }
+    }
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'No provider for recraft/recraft-v4.1-flash supports the requested inference region. Providers considered: recraft. Choose a different model or relax the inference region constraint.', 'type': 'invalid_request_error', 'param': {'error': 'No provider for recraft/recraft-v4.1-flash supports the requested inference region. Providers considered: recraft. Choose a different model or relax the inference region constraint.', 'type': 'invalid_request_error', 'statusCode': 400, 'name': 'NoInferenceEndpointProvidersError', 'message': 'No provider for recraft/recraft-v4.1-flash supports the requested inference region. Providers considered: recraft. Choose a different model or relax the inference region constraint.'}}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "message": "No provider for recraft/recraft-v4.1-flash supports the requested inference region. Providers considered: recraft. Choose a different model or relax the inference region constraint.",
+    "type": "invalid_request_error",
+    "param": {
+     "error": "No provider for recraft/recraft-v4.1-flash supports the requested inference region. Providers considered: recraft. Choose a different model or relax the inference region constraint.",
+     "type": "invalid_request_error",
+     "statusCode": 400,
+     "name": "NoInferenceEndpointProvidersError",
+     "message": "No provider for recraft/recraft-v4.1-flash supports the requested inference region. Providers considered: recraft. Choose a different model or relax the inference region constraint."
+    }
+   },
+   "providerMetadata": {
+    "gateway": {
+     "routing": {
+      "originalModelId": "recraft/recraft-v4.1-flash",
+      "resolvedProvider": "recraft",
+      "fallbacksAvailable": [],
+      "canonicalSlug": "recraft/recraft-v4.1-flash",
+      "modelAttemptCount": 1,
+      "modelAttempts": [
+       {
+        "canonicalSlug": "recraft/recraft-v4.1-flash",
+        "success": false,
+        "providerAttemptCount": 0,
+        "providerAttempts": []
+       }
+      ],
+      "totalProviderAttemptCount": 0
+     },
+     "generationId": "gen_01MARRFW01X3ZAEGFX1F3WQF5Z"
+    }
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.22,
+ "response_headers": {
+  "cache-control": "public, max-age=0, must-revalidate",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:46:45 GMT",
+  "server": "Vercel",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-matched-path": "/v1/images/generations"
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "service": "openrouter",
+ "name": "or-stream-fallback",
+ "request": {
+  "method": "POST",
+  "path": "/api/v1/chat/completions",
+  "body": {
+   "model": "nvidia/nemotron-3.5-lightning:free",
+   "models": [
+    "nvidia/nemotron-3.5-lightning:free",
+    "openai/gpt-oss-20b"
+   ],
+   "provider": {
+    "zdr": true
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": "Say OK."
+    }
+   ],
+   "max_tokens": 16,
+   "stream": true
+  },
+  "headers": {}
+ },
+ "lines": [
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"The\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"The\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" user\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" user\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" says\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" says\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\":\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\":\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" \\\"\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" \\\"\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"Say\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"Say\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" OK\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" OK\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\".\\\"\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\".\\\"\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" presumably\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" presumably\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" they\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" they\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" want\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" want\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" the\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" the\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" assistant\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" assistant\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":null},\"finish_reason\":\"length\",\"native_finish_reason\":\"length\"}]}",
+  "data: {\"id\":\"gen-1798274995-5EDr098G0C92jwDl68rH\",\"object\":\"chat.completion.chunk\",\"created\":1798274995,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"DeepInfra\",\"service_tier\":\"flex\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\"},\"finish_reason\":\"length\",\"native_finish_reason\":\"length\"}],\"usage\":{\"prompt_tokens\":57,\"completion_tokens\":16,\"total_tokens\":73,\"cost\":0.000002776,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":32,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.000002776,\"upstream_inference_prompt_cost\":9.84e-7,\"upstream_inference_completions_cost\":0.000001792},\"completion_tokens_details\":{\"reasoning_tokens\":15,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "data: [DONE]"
+ ],
+ "status": 200,
+ "seconds": 1.12,
+ "response_headers": {
+  "access-control-allow-origin": "*",
+  "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,X-Ratelimit-Limit-Tokens,X-Ratelimit-Remaining-Tokens,X-Ratelimit-Reset-Tokens,X-Ratelimit-Limit-Requests,X-Ratelimit-Remaining-Requests,X-Ratelimit-Reset-Requests,X-Should-Retry,Retry-After,X-RateLimit-Remaining,X-RateLimit-Reset,cf-ray,Accept-Ranges,Content-Range",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cache-control": "no-cache",
+  "content-type": "text/event-stream",
+  "date": "Sat, 26 Dec 2026 08:49:56 GMT",
+  "permissions-policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+  "referrer-policy": "no-referrer, strict-origin-when-cross-origin",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=63072000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "x-openrouter-release": "api;c2efdd4e-4399-45d9-85be-c1d7cadda0a7"
+ }
+}

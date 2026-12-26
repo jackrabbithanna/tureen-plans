@@ -1,0 +1,17 @@
+{
+ "service": "lmstudio",
+ "name": "load-none",
+ "method": "POST",
+ "path": "/api/v1/models/load",
+ "request": {
+  "model": "bogus/no-such-model"
+ },
+ "status": 404,
+ "seconds": 0.01,
+ "body": {
+  "error": {
+   "type": "model_not_found",
+   "message": "Model bogus/no-such-model not found in downloaded models"
+  }
+ }
+}

@@ -1,0 +1,76 @@
+{
+ "service": "vercel",
+ "name": "vc-image-zdr",
+ "request": {
+  "method": "POST",
+  "path": "/v1/images/generations",
+  "body": {
+   "model": "recraft/recraft-v4.1-flash",
+   "prompt": "A plain red circle.",
+   "n": 1,
+   "providerOptions": {
+    "gateway": {
+     "zeroDataRetention": true
+    }
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'No ZDR (Zero Data Retention) providers or ZDR-attested BYOK credentials available for model: recraft/recraft-v4.1-flash. Providers considered: recraft. Switch to a ZDR-supported model (https://ai-gateway.vercel.sh/v1/models/endpoints?has_zdr=true) or remove the ZDR requirement.', 'type': 'no_zdr_providers_available', 'param': {'error': 'No ZDR (Zero Data Retention) providers or ZDR-attested BYOK credentials available for model: recraft/recraft-v4.1-flash. Providers considered: recraft. Switch to a ZDR-supported model (https://ai-gateway.vercel.sh/v1/models/endpoints?has_zdr=true) or remove the ZDR requirement.', 'type': 'no_zdr_providers_available', 'statusCode': 400, 'name': 'NoZdrProvidersError', 'message': 'No ZDR (Zero Data Retention) providers or ZDR-attested BYOK credentials available for model: recraft/recraft-v4.1-flash. Providers considered: recraft. Switch to a ZDR-supported model (https://ai-gateway.vercel.sh/v1/models/endpoints?has_zdr=true) or remove the ZDR requirement.'}}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "message": "No ZDR (Zero Data Retention) providers or ZDR-attested BYOK credentials available for model: recraft/recraft-v4.1-flash. Providers considered: recraft. Switch to a ZDR-supported model (https://ai-gateway.vercel.sh/v1/models/endpoints?has_zdr=true) or remove the ZDR requirement.",
+    "type": "no_zdr_providers_available",
+    "param": {
+     "error": "No ZDR (Zero Data Retention) providers or ZDR-attested BYOK credentials available for model: recraft/recraft-v4.1-flash. Providers considered: recraft. Switch to a ZDR-supported model (https://ai-gateway.vercel.sh/v1/models/endpoints?has_zdr=true) or remove the ZDR requirement.",
+     "type": "no_zdr_providers_available",
+     "statusCode": 400,
+     "name": "NoZdrProvidersError",
+     "message": "No ZDR (Zero Data Retention) providers or ZDR-attested BYOK credentials available for model: recraft/recraft-v4.1-flash. Providers considered: recraft. Switch to a ZDR-supported model (https://ai-gateway.vercel.sh/v1/models/endpoints?has_zdr=true) or remove the ZDR requirement."
+    }
+   },
+   "providerMetadata": {
+    "gateway": {
+     "routing": {
+      "originalModelId": "recraft/recraft-v4.1-flash",
+      "resolvedProvider": "recraft",
+      "fallbacksAvailable": [],
+      "canonicalSlug": "recraft/recraft-v4.1-flash",
+      "modelAttemptCount": 1,
+      "modelAttempts": [
+       {
+        "canonicalSlug": "recraft/recraft-v4.1-flash",
+        "success": false,
+        "providerAttemptCount": 0,
+        "providerAttempts": []
+       }
+      ],
+      "totalProviderAttemptCount": 0,
+      "skippedProviderAttempts": [
+       {
+        "credentialType": "system",
+        "provider": "recraft",
+        "reason": "zdr_not_supported"
+       }
+      ]
+     },
+     "generationId": "gen_01MARRFVRC9EQ1B2DG0ZF1PVKZ"
+    }
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.28,
+ "response_headers": {
+  "cache-control": "public, max-age=0, must-revalidate",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:46:45 GMT",
+  "server": "Vercel",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-matched-path": "/v1/images/generations"
+ }
+}

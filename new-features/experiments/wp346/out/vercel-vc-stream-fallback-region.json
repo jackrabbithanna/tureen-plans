@@ -1,0 +1,53 @@
+{
+ "service": "vercel",
+ "name": "vc-stream-fallback-region",
+ "request": {
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "body": {
+   "model": "openai/gpt-5.4-nano",
+   "providerOptions": {
+    "gateway": {
+     "models": [
+      "openai/gpt-6-luna"
+     ],
+     "inferenceRegion": {
+      "scope": "zone",
+      "geoRegion": "jp"
+     }
+    }
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": "Say OK."
+    }
+   ],
+   "max_tokens": 16,
+   "stream": true
+  },
+  "headers": {}
+ },
+ "lines": [
+  "data: {\"id\":\"gen_01MARRNPSQVQ3WYRHH11BZ4A3K\",\"object\":\"chat.completion.chunk\",\"created\":1798274999,\"model\":\"openai/gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"role\":\"assistant\"},\"logprobs\":null,\"finish_reason\":null}],\"system_fingerprint\":\"fp_tsyak7kezk\"}",
+  "data: {\"id\":\"gen_01MARRNPSQVQ3WYRHH11BZ4A3K\",\"object\":\"chat.completion.chunk\",\"created\":1798274999,\"model\":\"openai/gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_details\":[{\"type\":\"reasoning.encrypted\",\"data\":\"gAAAAABrL3-3JSvTVf3X56NMQTRWRY83zz1f1MCzkyzzn7isyYex17F0fAKLoZdFd3aG8wVtiSjtESu2HKUiIP4B44EeX4rXadRx9mPhX_0kLseuXrQ8QXXc84AIle56ttP2qg2Ii9gqnIJnK9M5PLdcep3fI1aE162AqgwO2qnukMoHJSSh1CreAszDJGAeElFI5rS2qDAD9yhloiLf-etvBkYgwpnbnri6ehtYFGRc_3gXb6qztrQcer_2Ot95wuOaNx7Ctk3iTCgg62a-xmh_1QHCQkkuRD_anKBTVibqQSyfRoHONgHxWm9_KbdTdl-Zp2L-fdy61BsdxM0egvLXPHr09RhD_HUVwwC9p1L5lfBnHPHe86MdQ-0SgOxFcTJJyOLqR9mZxLwDd8OQeyjp3SJbs4u3PX1zvE19vxnXyR6IpmHUVLiiTWEAg_I_EVxsJmLCLE84TR3lk3TOg6TdFVZrnxlOTLJ7A1ZQzdWxF-lsCglooXWPaolqO03xT_61cfLVF2kuWOkeNgDPk7DCZ4rcFzPgPfnzdHh5xsJ-3nX7JoZFfbr6Ga1EdTlNV43XWV_8sQjv-zWsmgnOipDweYnUfOvjIqIiF0YuTvDlBj28KVM_OsNNgcptS3BUObkC6HUrZjxBQlLXV4EwYv-K0cm-TXxXgzUY77OgfbmaTKza0_vxuxwWOIDDdgfKeug9_ULsowy1eE68F3dh0ia2NSCc8t8Tc5ZxHFq0hk-Dg_OMNkUy_ZF3SckRUXIryiQBMTPecauhCXFARg8wz6nv46ZNVER3cnFqPIIcOeinHtwnh5tJ-sN0sQcK8MF3qVWC4UwI1pchMED65zgotxSb7EBf-w-oRr_5-uRTY81qr6XzoGOersY0w5ap_8eXQwFKff2wm7imrecI1cyqddt-rTt_sBHo9QVyZ2mmxTm3fZh_6pIioV3AbH2c9aKULCdrUsBp4ke17Rx4nuRjouwiLTs4Dh-PndF0q85lCrvbslOA3NGJN_9JiG9YyB7BgbOyEPla4_RKHDuvaIR0IdjqccldHLhqnM4icBbhpKSmu0UGtTJIN1WPR1Gawhk2ZLOq0kL7UfSYU3xigSsOy7p43ro90uHrSHV_xEZLaGFxq8BUhbdLJh2axbdnjnkxSOeDqL5Znl9OHE4C2S8BmDLzo3invHfVIKvCCn_5mLzQGLNhFEW19NlTbVY2Nxr08w1z4Fa9HDhRL10osgnHIB3vCQI9Vudr5faPbL9_R46GypRW1jKyoCs_dhmQHSpBn6bTYyJ0O1tTa47_DpsUPbIJegx4gIwiyu2caAzsq7SbHoXp7NxNQxXVMgj6hEPT_4qoAYC75k7tL4eCPaVvE18G7m-RxwLXOE2XEP51EC3l9TAabGCjl_xRUC3L7bf-jXrXdHZsGrcThJd2tftqpi4gRGQRWOI4iAm4In6Yl8py663bCEmE0J92rTo5E_zk5sQ_9ndbXSLj\",\"id\":\"rs_06d18db080f90140016b2f7fb71fa081b8948525b389e77bb3\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"logprobs\":null,\"finish_reason\":null}],\"system_fingerprint\":\"fp_tsyak7kezk\"}",
+  "data: {\"id\":\"gen_01MARRNPSQVQ3WYRHH11BZ4A3K\",\"object\":\"chat.completion.chunk\",\"created\":1798274999,\"model\":\"openai/gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"OK\",\"phase\":\"final_answer\"},\"logprobs\":null,\"finish_reason\":null}],\"system_fingerprint\":\"fp_tsyak7kezk\"}",
+  "data: {\"id\":\"gen_01MARRNPSQVQ3WYRHH11BZ4A3K\",\"object\":\"chat.completion.chunk\",\"created\":1798274999,\"model\":\"openai/gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\".\"},\"logprobs\":null,\"finish_reason\":null}],\"system_fingerprint\":\"fp_tsyak7kezk\"}",
+  "data: {\"id\":\"gen_01MARRNPSQVQ3WYRHH11BZ4A3K\",\"object\":\"chat.completion.chunk\",\"created\":1798274999,\"model\":\"openai/gpt-6-luna\",\"choices\":[{\"index\":0,\"delta\":{\"provider_metadata\":{\"openai\":{\"responseId\":\"resp_06d18db080f90140016b2f7fb6a88481b8b6a435ac3c7aac60\",\"serviceTier\":\"default\",\"reasoningContext\":\"all_turns\"},\"gateway\":{\"routing\":{\"originalModelId\":\"openai/gpt-6-luna\",\"resolvedProvider\":\"openai\",\"fallbacksAvailable\":[],\"canonicalSlug\":\"openai/gpt-6-luna\",\"finalProvider\":\"openai\",\"modelAttemptCount\":2,\"modelAttempts\":[{\"canonicalSlug\":\"openai/gpt-5.4-nano\",\"success\":false,\"providerAttemptCount\":0,\"providerAttempts\":[]},{\"canonicalSlug\":\"openai/gpt-6-luna\",\"success\":true,\"providerAttemptCount\":1,\"providerAttempts\":[{\"provider\":\"openai\",\"credentialType\":\"system\",\"success\":true,\"startTime\":1798274997073,\"endTime\":1798274999290,\"statusCode\":200,\"inferenceEndpoint\":{\"slug\":\"geo-jp\",\"scope\":\"zone\",\"geoRegion\":\"jp\"}}]}],\"totalProviderAttemptCount\":1,\"clientSessionId\":\"0668bfe33be6b37dadf176b371074726\",\"clientSessionIdSource\":\"fingerprint\"},\"cost\":\"0.00000979\",\"marketCost\":\"0.00000979\",\"surchargeCost\":\"0\",\"gatewayCost\":\"0.00000979\",\"inferenceCost\":\"0.00000979\",\"inputInferenceCost\":\"0.00000099\",\"outputInferenceCost\":\"0.0000088\",\"generationId\":\"gen_01MARRNPSQVQ3WYRHH11BZ4A3K\"}}},\"logprobs\":null,\"finish_reason\":\"length\"}],\"usage\":{\"prompt_tokens\":9,\"completion_tokens\":16,\"total_tokens\":25,\"cost\":0.00000979,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":null,\"upstream_inference_prompt_cost\":0,\"upstream_inference_completions_cost\":0},\"completion_tokens_details\":{\"reasoning_tokens\":9,\"image_tokens\":0},\"cache_creation_input_tokens\":0,\"market_cost\":0.00000979,\"gateway_cost\":0.00000979},\"system_fingerprint\":\"fp_tsyak7kezk\",\"service_tier\":\"default\",\"generationId\":\"gen_01MARRNPSQVQ3WYRHH11BZ4A3K\"}",
+  "data: [DONE]"
+ ],
+ "status": 200,
+ "seconds": 2.48,
+ "response_headers": {
+  "access-control-allow-headers": "Content-Type, Content-Encoding, Authorization, DPoP, ai-gateway-auth-method, ai-gateway-protocol-version, ai-model-id, ai-language-model-id, ai-language-model-specification-version, ai-image-model-specification-version, ai-embedding-model-specification-version, ai-decision-model-specification-version, ai-evaluation-model-specification-version, ai-extraction-model-specification-version, ai-language-model-streaming, ai-reporting-tags, ai-reporting-user, http-referer, x-title, x-ai-gateway-api-key, x-api-key, anthropic-beta, anthropic-version, idempotency-key, x-vercel-ai-gateway-team, x-vercel-gateway-extended-time, x-session-id, x-session-affinity, TypeSafe-Danger-Zone-Images, TypeSafe-Danger-Zone-Long-Context",
+  "access-control-allow-methods": "GET, POST, PUT, PATCH, DELETE, OPTIONS",
+  "access-control-allow-origin": "*",
+  "access-control-expose-headers": "retry-after, x-ai-gateway-token-count, x-should-retry, www-authenticate, dpop-nonce",
+  "cache-control": "no-cache, no-transform",
+  "content-type": "text/event-stream",
+  "date": "Sat, 26 Dec 2026 08:49:59 GMT",
+  "server": "Vercel",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-matched-path": "/v1/chat/completions"
+ }
+}

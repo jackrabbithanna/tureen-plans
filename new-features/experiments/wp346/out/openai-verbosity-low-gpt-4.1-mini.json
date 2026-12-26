@@ -1,0 +1,47 @@
+{
+ "service": "openai",
+ "name": "verbosity-low-gpt-4.1-mini",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-4.1-mini",
+   "input": "Explain in your own words why the sky is blue.",
+   "store": false,
+   "max_output_tokens": 1200,
+   "text": {
+    "verbosity": "low"
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'code': 'unsupported_value', 'message': \"Unsupported value: 'low' is not supported with the 'gpt-4.1-mini' model. Supported values are: 'medium'.\", 'param': 'text.verbosity', 'type': 'invalid_request_error'}",
+  "status": 400,
+  "kind": "status",
+  "code": "unsupported_value",
+  "body": {
+   "error": {
+    "code": "unsupported_value",
+    "message": "Unsupported value: 'low' is not supported with the 'gpt-4.1-mini' model. Supported values are: 'medium'.",
+    "param": "text.verbosity",
+    "type": "invalid_request_error"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.21,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-length": "243",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:36:54 GMT",
+  "openai-processing-ms": "12",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

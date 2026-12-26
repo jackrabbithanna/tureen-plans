@@ -22,6 +22,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 14](step-14.md) | Step 14's packages, each in detail: a model's context and the limits, a plan document, web search on OpenAI hosts, and PDFs on more hosts, as the user decided them on 2026-12-24 |
 | [Step 15](step-15.md) | Step 15's packages, each in detail: Compact, for chats and agents, as the user decided it on 2026-12-24 |
 | [Step 16](step-16.md) | Step 16's packages, each in detail: more of the APIs of OpenAI, Anthropic, OpenRouter, Vercel and LM Studio, as the user chose them on 2026-12-24 |
+| [Step 17](step-17.md) | Step 17's packages, each in detail, as the user chooses them from 2026-12-26 on: the library's documents for outside clients, other servers' resources and prompts, agents adding to collections, live text in a tool's card, a notification from an agent |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -701,11 +702,11 @@ Planned on 2026-12-24, at the user's request, while step 14 was being built. A p
 | [WP-337](step-15.md#wp-337-compact-now-in-an-agents-session) | Compact now in an agent's session, and the word everywhere. | **Done 2026-12-25, `29d10e0`.** `sessions/compact`; the place, the dialog and the words were ruled by the lead and are on the step page for the user. | M |
 | [WP-338](step-15.md#wp-338-compact-now-in-a-chat) | Compact now in a chat. | **Done 2026-12-25, `5c38f50`.** The place, the marker, the notice's button and the outline were ruled by the lead and are on the step page for the user. | L |
 | [WP-339](step-15.md#wp-339-autocompact) | Autocompact. | **Done 2026-12-25, `50a5e89`.** Pushed at the user's word with one local failure not run again (see the step page); the build is stopped after it. | M |
-| [WP-340](step-15.md#wp-340-the-summarys-model) | The summary's model, as a setting. | Proposed. | M |
-| [WP-341](step-15.md#wp-341-old-tool-results-trimmed) | Old tool results trimmed in agents' runs. | Proposed. | M |
-| [WP-342](step-15.md#wp-342-undo) | Undo. | Proposed. | S |
-| [WP-343](step-15.md#wp-343-rebuilt-from-the-full-history) | Rebuilt from the full history. | Proposed. | M |
-| [WP-344](step-15.md#wp-344-the-command-the-users-pages-and-the-real-check) | The command, the user's pages and the real check. | Proposed. | M |
+| [WP-340](step-15.md#wp-340-the-summarys-model) | The summary's model, as a setting. | **Done 2026-12-25, `501ee19`.** `agent.summary_model`; the setting is itself the consent for a paid host; one fallback to the session's own. | M |
+| [WP-341](step-15.md#wp-341-old-tool-results-trimmed) | Old tool results trimmed in agents' runs. | **Done 2026-12-26, `e26a88d`.** Results with a handle from 1,024 tokens, kept as one event of the log; a file read has no handle and is never trimmed. | M |
+| [WP-342](step-15.md#wp-342-undo) | Undo. | **Done 2026-12-26, `0ecb6ad`.** `sessions/undoCompact`; an undo is a run of the kind `compact` of its own, and the store leaves both out. | S |
+| [WP-343](step-15.md#wp-343-rebuilt-from-the-full-history) | Rebuilt from the full history. | **Done 2026-12-26, `7db9330`.** `sessions/compact` `rebuild`; a part at a time, one record; the dry run says the requests. | M |
+| [WP-344](step-15.md#wp-344-the-command-the-users-pages-and-the-real-check) | The command, the user's pages and the real check. | **Done 2026-12-26, `576de8b`.** `tureen history compact`; the pages; the real check run by the lead, its results on the step page. | M |
 | | **Stop and look.** | | |
 
 ## Step 16: more of each company's API, signing in to MCP servers, and an agent's run as a tool
@@ -714,23 +715,43 @@ Planned on 2026-12-24, from row E10 of the [package proposals](package-proposals
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-345](step-16.md#wp-345-openais-type-brought-up-to-date) | OpenAI's type brought up to date. | Proposed. | S |
-| [WP-346](step-16.md#wp-346-what-no-page-settles-measured) | What no page settles, measured. | Proposed. | S |
-| [WP-347](step-16.md#wp-347-fast-on-openai-and-anthropic) | Fast, on OpenAI and Anthropic. | Proposed. | M |
-| [WP-348](step-16.md#wp-348-how-long-replies-are-on-openai) | How long replies are, on OpenAI. | Proposed. | S |
-| [WP-349](step-16.md#wp-349-an-exact-count-on-openai) | An exact count of tokens, on OpenAI. | Proposed. | M |
-| [WP-350](step-16.md#wp-350-a-cache-kept-for-an-hour) | A cache kept for an hour, on Anthropic. | Proposed. | S |
-| [WP-351](step-16.md#wp-351-citations-on-anthropic) | Citations, on Anthropic. | Proposed. | L |
-| [WP-352](step-16.md#wp-352-privacy-and-region-on-the-gateways) | Privacy and region, on the gateways. | Proposed. | M |
-| [WP-353](step-16.md#wp-353-a-price-ceiling-and-fallback-models) | A price ceiling and fallback models. | Proposed. | M |
-| [WP-354](step-16.md#wp-354-what-is-left-on-the-account) | What is left on the account. | Proposed. | S |
-| [WP-355](step-16.md#wp-355-lm-studios-models-loaded-and-unloaded) | LM Studio's models loaded and unloaded, at a context size. | Proposed. | M |
-| [WP-356](step-16.md#wp-356-the-real-check-and-the-users-pages) | The real check and the user's pages. | Proposed. | S |
+| [WP-345](step-16.md#wp-345-openais-type-brought-up-to-date) | OpenAI's type brought up to date. | **Done 2026-12-26, `e66949a`.** A row for `gpt-6.3-astra`; `phase` kept and sent back; the tokens written to the cache; shutdown dates on image and embedding models. | S |
+| [WP-346](step-16.md#wp-346-what-no-page-settles-measured) | What no page settles, measured. | **Done 2026-12-26, by the lead, no commit.** [Results](../experiments/wp346/results.md) in `experiments/wp346/`. | S |
+| [WP-347](step-16.md#wp-347-fast-on-openai-and-anthropic) | Fast, on OpenAI and Anthropic. | **Done 2026-12-26, `d5c933a`.** Speed, Standard or Fast, in a chat and an agent's session; what served it in the reply's figures; Fast over its limit on Anthropic sent once more at standard. | M |
+| [WP-348](step-16.md#wp-348-how-long-replies-are-on-openai) | How long replies are, on OpenAI. | **Done 2026-12-26, `6c7f11e`.** Reply Detail, Automatic, Low, Medium or High, in a chat and an agent's session, for the models the type's table names. | S |
+| [WP-349](step-16.md#wp-349-an-exact-count-on-openai) | An exact count of tokens, on OpenAI. | **Done 2026-12-26, `c60e736`.** A provider may count a request before it is sent; asked on a first request with a picture or PDF and where the estimate is near or over; Count Exactly in a chat. | M |
+| [WP-350](step-16.md#wp-350-a-cache-kept-for-an-hour) | A cache kept for an hour, on Anthropic. | **Done 2026-12-26, `b010019`.** A host's switch, off to begin with; every cache marker of an agent's turn holds the hour, settled as the run begins; schema 48. | S |
+| [WP-351](step-16.md#wp-351-citations-on-anthropic) | Citations, on Anthropic. | **Done 2026-12-26, `76dd0d7`.** A PDF and a library's passages cited by a model that cites; the reply keeps where each cited text came from; numbered marks that open the quoted words; exports and history list them. | L |
+| [WP-352](step-16.md#wp-352-privacy-and-region-on-the-gateways) | Privacy and region, on the gateways. | **Done 2026-12-26, `4e1e2cf`.** Two switches on an OpenRouter or a Vercel host and a region on a Vercel host, in every request that holds anything of the person's; schema 49. | M |
+| [WP-353](step-16.md#wp-353-a-price-ceiling-and-fallback-models) | A price ceiling and fallback models. | **Done 2026-12-26, `1386b54`.** A ceiling on an OpenRouter host's chat models; up to three fallback models as a model's setting on both gateways, the reply naming who answered; schema 50. | M |
+| [WP-354](step-16.md#wp-354-what-is-left-on-the-account) | What is left on the account. | **Done 2026-12-26, `4f3648b`.** What an OpenRouter key and account, and a Vercel account, have spent and have left, in the host editor and by `tureen hosts account`. | S |
+| [WP-355](step-16.md#wp-355-lm-studios-models-loaded-and-unloaded) | LM Studio's models loaded and unloaded, at a context size. | **Done 2026-12-26, `858a0fe`.** Load, Reload and Unload on a model's page, a load as a job at the size the person gave; what is loaded shown with its context. | M |
+| [WP-356](step-16.md#wp-356-the-real-check-and-the-users-pages) | The real check and the user's pages. | **Done 2026-12-26, `3db089b`.** A real check for each package through Tureen's own providers; the support table's new rows; what OpenAI keeps and what the gateways keep, in their own words. | S |
 | | **Stop and look.** | | |
-| [WP-357](step-16.md#wp-357-signing-in-to-an-mcp-server) | Signing in to an MCP server: the flow and its tokens. | Proposed. | L |
-| [WP-358](step-16.md#wp-358-signing-in-from-the-window) | Signing in from the window. | Proposed. | M |
-| [WP-359](step-16.md#wp-359-an-agents-run-as-a-tool) | An agent's run as a tool. | Proposed. | L |
+| [WP-357](step-16.md#wp-357-signing-in-to-an-mcp-server) | Signing in to an MCP server: the flow and its tokens. | **Done 2026-12-26, `a7844b6`.** The sign-in's flow in the engine, its tokens in the keyring, schema 51; every auth scenario of the conformance suite passes; a fresh review found nothing serious. | L |
+| [WP-358](step-16.md#wp-358-signing-in-from-the-window) | Signing in from the window. | **Done 2026-12-26, `e07d78c`.** Sign In…, Give Up and Sign Out on a server's page, three window-only calls, a client id and secret in the editor; proved on scripted servers. **The real check with two hosted servers is the user's and was not made.** | M |
+| [WP-359](step-16.md#wp-359-an-agents-run-as-a-tool) | An agent's run as a tool. | **Done 2026-12-26, `dfa10b5`.** `run_agent`, `wait_agent_run`, `stop_agent_run` and tasks, by the user's three decisions of that day (a session of its own, the window answers all, over HTTP too with a lease); the allowed list is a setting until WP-360; a fresh review found nothing serious. | L |
 | [WP-360](step-16.md#wp-360-letting-a-client-start-an-agent) | Letting a client start an agent. | Proposed. | M |
+| | **Stop and look.** | | |
+
+## Step 17: documents in and out, and more to come
+
+Begun on 2026-12-26, from rows D5, D2, D6 and B15 of the [package proposals](package-proposals.md), and **open**: the user is still choosing what else it holds. A client sees only the collections the person shares, none to begin with, and reads their documents without being asked about ([what was decided](step-17.md#decided-on-2026-12-26)). It is built after step 16. **Nothing is built.**
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-361](step-17.md#wp-361-collections-shared-with-outside-clients) | Collections shared with outside clients. | Proposed. | M |
+| [WP-362](step-17.md#wp-362-a-document-read-by-a-tool) | A document read, by a tool. | Proposed. | M |
+| [WP-363](step-17.md#wp-363-documents-as-resources) | Documents as resources. | Proposed. | M |
+| [WP-364](step-17.md#wp-364-output-schemas) | Output schemas for the two tools. | Proposed. | S |
+| [WP-366](step-17.md#wp-366-an-agent-opens-a-servers-resources) | An agent opens a server's resources. | Proposed. | M |
+| [WP-367](step-17.md#wp-367-a-servers-resource-attached) | A server's resource attached. | Proposed. | M |
+| [WP-368](step-17.md#wp-368-a-servers-prompts-in-the-composer) | A server's prompts in the composer. | Proposed. | M |
+| [WP-369](step-17.md#wp-369-a-resource-saved-to-a-collection) | A resource saved to a collection. | Proposed. | S |
+| [WP-370](step-17.md#wp-370-an-agent-adds-to-a-collection) | An agent adds to a collection. | Proposed. | M |
+| [WP-371](step-17.md#wp-371-live-text-in-a-tools-card) | Live text in a tool's card. | Proposed. | S to M |
+| [WP-372](step-17.md#wp-372-an-agent-sends-a-notification) | An agent sends a notification. | Proposed. | S |
+| [WP-365](step-17.md#wp-365-the-real-check-and-the-users-pages) | The real check and the user's pages, built last. | Proposed. | M |
 | | **Stop and look.** | | |
 
 ## Steps 2 to 8, in outline

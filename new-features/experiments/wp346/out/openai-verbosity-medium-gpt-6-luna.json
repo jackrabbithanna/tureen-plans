@@ -1,0 +1,149 @@
+{
+ "service": "openai",
+ "name": "verbosity-medium-gpt-6-luna",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-6-luna",
+   "input": "Explain in your own words why the sky is blue.",
+   "store": false,
+   "max_output_tokens": 1200,
+   "text": {
+    "verbosity": "medium"
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "access_programs": null,
+  "background": false,
+  "billing": {
+   "payer": "developer"
+  },
+  "completed_at": 1798274212,
+  "created_at": 1798274211,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "id": "resp_007c5927bcbae88c016b2f7ca35e4487d1ac7ee031deaf4907",
+  "image": {
+   "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": 1200,
+  "max_tool_calls": null,
+  "model": "gpt-6-luna",
+  "moderation": null,
+  "object": "response",
+  "output": [
+   {
+    "content": [],
+    "encrypted_content": "gAAAAABrL3yj_NpMbPqUG79BX1dv38AX9HvFxJQ42UEYVyNAiOmCvZ-9us6x3-0vMPnZPgznvaF7Gn306U4WdQ84IzYZEsCjF56BM3vwufDhb6QUkV73blwlpXxXhLl9uFLV8JBRAxGGFWYHoCapBDZ8BF0X4eaK6ECYMT6-qhAIXcJ0-QSMEsuWmvkq1hPealOQQL4xjPh_UderGZOB3PheCO2F866Ijn3-rLjClgDXWr-986YEPPUltG0HTWlNbMQtNSPpyOJpukdHrg5wm9yyATzv4kHOSE_UhOEJQNbHlnWDjpV7Mgpu3KHTMr6q9g-Mv-5e47nBEM6yERB_xZ9bt4E8gaeqOMOc-hz4Ng6r0d0qqCVSTSAj9owMjaJrZDBkVwzjx-71ex1A_IOPNgBUrDS7hVxhJCn8pu3uWlgz5Sc8UmzVNxgqWP3oleYu2aGUpFBa3OI_2eIEEitRt5KEREUn1juCvbUOrLX0coAR1EfH2r9F8kCBRoDYVyJoe0DRELJqcTczYOukzLPOK6OHmBY4YuPrxF2LFKlBKsRDwTV4C5C-Cf9cHjaj1U3kGzpL3wA35zt7skTa03wal0tbDoyGcNTotFtGFkr-SHC7Rn_OMmfxMctSfvrcO2hYh711tqbt7GxMpTfXtGo7iXAwxL42E7TTGKb3Haeow3QsifajxHFWS97l8azUanr7sGHqMlfyoQFFYkD9lT0CedQaijLvfS2XWah2MhoUTOk7h_rBlCOcKR7JeTlWq21ZeC9OWKTikctSY1340JNqsYuE-cvBDcpmmzxvg6VPlPMmh9DinnuKgNzo2Z8fem9-m3-eHnz1G-TCCLMS4CJ7WcXXOZ_x-qat-aLIJHZkaEMGOS8p3m3MbKBXDQKPKLSt9vQOvIxf9ly2hoaLq7tz3c0a-FlzJjxQ3xT0f1AI-XTsHlBGXqDcE7nPvLtHyB4JwbDqSS6cZJDSXdzo9d6Hi69JIRW69Ui2mUvS-iorOfZ1UHstCInWI5Lra9YOXvkWPrt1GIC90C6xZFVCKZ2Dx4BImYF2nuaoRKsLPYl9d_M9yi-73CWZCumUltKocNZDBqjhy96-FZCJWaJS-70XA8kXa9VJ6yaq_lvMzBbCQrMqhAbQ5QZXn-xcVIj_ieOt9pxgq6L6RbQlsEL4ClK6JLxAhFoNtdtX7GhEGLDsC85ggXFTC1pZiDvYHPParb6yPTWnCOgrcjF600xsBCP9nCzntfc-YQLizltGmpRli6LmiWlCBEqNNXgol-9g-QFBp9BBcznhlZB4-afGtgWoGjM2GwZBhPTt2_SZg8I5r_mtNDs09xqrqw8k5wUxB2UVedIaApbsam06QMeo6MNZwzK9OEATyCSpFoQ4Cb9KdAhV0Zm9OECPpbO7IY3L_x9diV1dTAftnY_Pi_RwO4oqGf3Nqa1GEV2JZy8o9RAbeU466Uw_qqr06zClwi7ypK2VQOgjVuMuTkZHqpfAbmgzEr3XVlQ95V6_kc7MhuofhXwuofktLjoNhyBSQAFzV86N_twwJMuNIKldMI1nxctdBiCsi1YIdZDu7_bJy3Qwws4VzYwY80txBhWqRbxbe10_faGcRbQ37fN0lJZv6nXQpuQ2ZqTCviJnGx8dAWqwZF7gID_qSpChJXXXGPqW-D_Lc02-KXaLCRoYkzZYUNPS4PzZc1JlCTfMnz5p4Bj7mvdVGZH2sNU0mxv_YoIAfWdBuBrND89IlgxqrdtAV7UiYgxNahZfd9EqqKqVAdBS6_kthr8CRmcb3lZrMv1eEPZdeBlfplb2HsU715ZcjC6dcr6k7kcFqGqRPoJ2qPONuxhBGS1gKRaJuottbXOhflT5Y7zQhqUBhSmCqYY6qruVlU5QQQVgXpTALhh52IrBxNT4fGwRikuVddUCGio-8DMRtetxE-OWcrnEy7OZM7WNdaItxxiIYKd4Wa-I8_nEF2Bei2gQtLVeRyo-E8P96_I_uWwSOw02wsi0LqnC2DSPqjCCQ2BWPc2kJqkBgTwbd1EkwT6tkcUGIqEx2WOCyii_D1SJqHbLwgGUXYgdsSH6Sf5Ij7KHqH1_HXB7lDCZVH50T-kVjFSK22_g1dsswWSMdXFgmoibnWVzJ3lhDKISJfaxE3PX64InybUOqH-rmWMBkPorWDBoA4NRmqKtFMTuCwl49dzq3Oq-avaFf4C0pPY63cQLGOVCHpRYTxqlSHNCMdthlo4jXja3WPb2ht-Frtwy_AoLw06iHb8hkaM5DxVFoYA8NvJ_PNI4T6YEEDvl8CAQj-PdJDxXC3JNd1OIW3QWJpqk5aXEgrt0AnnOLncOEssQdmhopzUEoyndqCHs2AJiaLLBA1QOz_R9Vnj8m9-CeHYbVHCmJsBC29-OuW9MvEoL_g1KdoliIS7AyLSf2NknV40SfosC3taycIwD1MwKASJuLrMcQoc6NCO0NURZPGjGPYz9vaZ_kB7lutbwGXVyeE4rGohWnIKrMSPEa13HhHxw6AuvUQXges8hcDI7pm_FiGNDLTzPUvIve6zWntOXHyDE_9LZVO0Jub_cngzl4JWAr7t3GxJBzdyAssGyUHnWp0nh3b22wTXbuHF1yXBULO0KImuEU2x_UbZFZWIIf2B0NsLtvdCp60Iut7MwPU1NhDySzN0A7pWGzJJ416lYzpW21zHMJ-qvFxRcXEhvLtgqGZaCyuo0uic2hSBnFgBvzKxwLC6ygs5_NYOf4y2oDGbG8qJwe9ae2SS-xXozha6pTe18d6u8WruW0kgj5SibDTcYRu67RWqSm2UP74eZg4cHzXXItpYcEL8cBC1KSFLPPf2-hGC2MW1QsR86H9assJvtW81DYnKdB5S8TGvzYkuhrl0qk_BAXWRIonuDmxfdq5vm8TEeDWYyLgUSa-bc6Y9zAl0szEdGjHFP7VAQVhB9fOWFqC7UVu4be7Gein7CPCKu4OpXm8bfvhWHmDFE3LE9kCEFJ5fAvBklS-g-E6lQUiuvgq15hvJpOISEDzdqxXOB_5QKy9mlHZH3zncjMzM63GprBI5gd_PerrEQ4dg4Mwk=",
+    "id": "rs_007c5927bcbae88c016b2f7ca3e3b887d1bcaa7b99de49cf54",
+    "summary": [],
+    "type": "reasoning"
+   },
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "Sunlight looks white, but it contains many colors. As it passes through the atmosphere, tiny air molecules scatter the shorter-wavelength colors—especially blue—more strongly than the longer-wavelength colors like red. That scattered blue light reaches our eyes from all across the sky, making the sky look blue. (Violet is scattered even more, but our eyes are less sensitive to it, and less violet reaches us in sunlight.)",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_007c5927bcbae88c016b2f7ca3ea7c87d1bb21b6b7bf1a95c5",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "all_turns",
+   "effort": "medium",
+   "mode": "standard",
+   "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "store": false,
+  "temperature": 1.0,
+  "text": {
+   "format": {
+    "type": "text"
+   },
+   "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "total_tokens": 0
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 17,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    },
+    "cached_tokens": 0
+   },
+   "output_tokens": 137,
+   "output_tokens_details": {
+    "reasoning_tokens": 45
+   },
+   "total_tokens": 154
+  },
+  "user": null,
+  "metadata": {}
+ },
+ "status": 200,
+ "seconds": 1.58,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:36:52 GMT",
+  "openai-processing-ms": "1415",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff",
+  "x-ratelimit-limit-requests": "10000",
+  "x-ratelimit-limit-tokens": "10000000",
+  "x-ratelimit-remaining-requests": "9999",
+  "x-ratelimit-remaining-tokens": "10000000",
+  "x-ratelimit-reset-requests": "6ms",
+  "x-ratelimit-reset-tokens": "0s"
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "service": "openrouter",
+ "name": "or-decision-zdr-free",
+ "request": {
+  "method": "POST",
+  "path": "/api/v1/systemone",
+  "body": {
+   "model": "nvidia/nemotron-3.5-decision-8b:free",
+   "state": "yes",
+   "questions": {
+    "ok": {
+     "type": "noul",
+     "instructions": "Is the state the word yes?"
+    }
+   },
+   "provider": {
+    "zdr": true
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'No endpoints found matching your data policy (Zero data retention). Configure: https://openrouter.ai/settings/privacy', 'code': 404, 'metadata': {'routing_funnel': [{'step': 'Initial Endpoints', 'endpoint_count': 1}], 'failed_routing_step': 'Filter by Data Policy'}}",
+  "status": 404,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "message": "No endpoints found matching your data policy (Zero data retention). Configure: https://openrouter.ai/settings/privacy",
+    "code": 404,
+    "metadata": {
+     "routing_funnel": [
+      {
+       "step": "Initial Endpoints",
+       "endpoint_count": 1
+      }
+     ],
+     "failed_routing_step": "Filter by Data Policy"
+    }
+   }
+  }
+ },
+ "status": 404,
+ "seconds": 0.18,
+ "response_headers": {
+  "access-control-allow-origin": "*",
+  "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,X-Ratelimit-Limit-Tokens,X-Ratelimit-Remaining-Tokens,X-Ratelimit-Reset-Tokens,X-Ratelimit-Limit-Requests,X-Ratelimit-Remaining-Requests,X-Ratelimit-Reset-Requests,X-Should-Retry,Retry-After,X-RateLimit-Remaining,X-RateLimit-Reset,cf-ray,Accept-Ranges,Content-Range",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "content-encoding": "gzip",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 09:28:22 GMT",
+  "permissions-policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+  "referrer-policy": "no-referrer, strict-origin-when-cross-origin",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=63072000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "x-openrouter-error-origin": "client"
+ }
+}

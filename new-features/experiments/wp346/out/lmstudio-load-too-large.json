@@ -1,0 +1,18 @@
+{
+ "service": "lmstudio",
+ "name": "load-too-large",
+ "method": "POST",
+ "path": "/api/v1/models/load",
+ "request": {
+  "model": "google/gemma-4-e2b",
+  "context_length": 100000000
+ },
+ "status": 500,
+ "seconds": 2.08,
+ "body": {
+  "error": {
+   "type": "model_load_failed",
+   "message": "Failed to load LLM 'google/gemma-4-e2b': Error: Model loading was stopped due to insufficient system resources. Under the current settings, this model requires approximately 1.23 TB of memory, and continuing to load it would likely overload your system and cause it to freeze. If you think this is incorrect, you can adjust the model loading guardrails in settings."
+  }
+ }
+}

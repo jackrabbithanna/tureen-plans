@@ -1,0 +1,77 @@
+{
+ "service": "vercel",
+ "name": "vc-decision-region-jp",
+ "request": {
+  "method": "POST",
+  "path": "/typesafe/v1/systemone",
+  "body": {
+   "model": "baseten/joey-1",
+   "state": "yes",
+   "questions": {
+    "ok": {
+     "type": "noul",
+     "instructions": "Is the state the word yes?"
+    }
+   },
+   "providerOptions": {
+    "gateway": {
+     "inferenceRegion": {
+      "scope": "zone",
+      "geoRegion": "jp"
+     }
+    }
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'No provider for baseten/joey-1 supports the requested inference region. Providers considered: baseten. Choose a different model or relax the inference region constraint.', 'type': 'invalid_request_error', 'param': {'error': 'No provider for baseten/joey-1 supports the requested inference region. Providers considered: baseten. Choose a different model or relax the inference region constraint.', 'type': 'invalid_request_error', 'statusCode': 400, 'name': 'NoInferenceEndpointProvidersError', 'message': 'No provider for baseten/joey-1 supports the requested inference region. Providers considered: baseten. Choose a different model or relax the inference region constraint.'}}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "message": "No provider for baseten/joey-1 supports the requested inference region. Providers considered: baseten. Choose a different model or relax the inference region constraint.",
+    "type": "invalid_request_error",
+    "param": {
+     "error": "No provider for baseten/joey-1 supports the requested inference region. Providers considered: baseten. Choose a different model or relax the inference region constraint.",
+     "type": "invalid_request_error",
+     "statusCode": 400,
+     "name": "NoInferenceEndpointProvidersError",
+     "message": "No provider for baseten/joey-1 supports the requested inference region. Providers considered: baseten. Choose a different model or relax the inference region constraint."
+    }
+   },
+   "providerMetadata": {
+    "gateway": {
+     "routing": {
+      "originalModelId": "baseten/joey-1",
+      "resolvedProvider": "baseten",
+      "fallbacksAvailable": [],
+      "canonicalSlug": "baseten/joey-1",
+      "modelAttemptCount": 1,
+      "modelAttempts": [
+       {
+        "canonicalSlug": "baseten/joey-1",
+        "success": false,
+        "providerAttemptCount": 0,
+        "providerAttempts": []
+       }
+      ],
+      "totalProviderAttemptCount": 0
+     },
+     "generationId": "gen_01MARTW327GA0W4E4AT5FC237Q"
+    }
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.23,
+ "response_headers": {
+  "cache-control": "public, max-age=0, must-revalidate",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 09:28:23 GMT",
+  "server": "Vercel",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-matched-path": "/typesafe/v1/systemone"
+ }
+}

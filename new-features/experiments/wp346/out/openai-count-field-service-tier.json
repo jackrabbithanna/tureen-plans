@@ -1,0 +1,48 @@
+{
+ "service": "openai",
+ "name": "count-field-service-tier",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses/input_tokens",
+  "body": {
+   "model": "gpt-6-luna",
+   "input": [
+    {
+     "role": "user",
+     "content": "Say OK."
+    }
+   ],
+   "service_tier": "fast"
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"Unknown parameter: 'service_tier'.\", 'type': 'invalid_request_error', 'param': 'service_tier', 'code': 'unknown_parameter'}",
+  "status": 400,
+  "kind": "status",
+  "code": "unknown_parameter",
+  "body": {
+   "error": {
+    "message": "Unknown parameter: 'service_tier'.",
+    "type": "invalid_request_error",
+    "param": "service_tier",
+    "code": "unknown_parameter"
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.19,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-length": "171",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 09:15:37 GMT",
+  "openai-processing-ms": "15",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

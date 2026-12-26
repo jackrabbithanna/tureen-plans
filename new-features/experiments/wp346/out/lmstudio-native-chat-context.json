@@ -1,0 +1,32 @@
+{
+ "service": "lmstudio",
+ "name": "native-chat-context",
+ "method": "POST",
+ "path": "/api/v1/chat",
+ "request": {
+  "model": "google/gemma-4-e2b",
+  "input": "Say OK.",
+  "context_length": 2048,
+  "max_output_tokens": 12
+ },
+ "status": 200,
+ "seconds": 3.65,
+ "body": {
+  "model_instance_id": "google/gemma-4-e2b:2",
+  "output": [
+   {
+    "type": "reasoning",
+    "content": "Thinking Process:\n\n1.  **Analyze"
+   }
+  ],
+  "stats": {
+   "input_tokens": 19,
+   "total_output_tokens": 12,
+   "reasoning_output_tokens": 9,
+   "tokens_per_second": 108.15168765792605,
+   "time_to_first_token_seconds": 0.062656,
+   "model_load_time_seconds": 3.451
+  },
+  "response_id": "resp_004742d7af8c90584fe76e67d128fe5d1b279c2ef72158cd"
+ }
+}

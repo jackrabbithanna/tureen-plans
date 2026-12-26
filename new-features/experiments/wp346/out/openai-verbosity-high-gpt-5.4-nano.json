@@ -1,0 +1,142 @@
+{
+ "service": "openai",
+ "name": "verbosity-high-gpt-5.4-nano",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-5.4-nano",
+   "input": "Explain in your own words why the sky is blue.",
+   "store": false,
+   "max_output_tokens": 1200,
+   "text": {
+    "verbosity": "high"
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "access_programs": null,
+  "background": false,
+  "billing": {
+   "payer": "developer"
+  },
+  "completed_at": 1798274209,
+  "created_at": 1798274208,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "id": "resp_0dfc5970b4c9f510016b2f7ca031e087d1bd12392c237ccb00",
+  "image": {
+   "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": 1200,
+  "max_tool_calls": null,
+  "model": "gpt-5.4-nano-2026-03-17",
+  "moderation": null,
+  "object": "response",
+  "output": [
+   {
+    "content": [
+     {
+      "annotations": [],
+      "logprobs": [],
+      "text": "The sky looks blue because of how sunlight interacts with Earth’s atmosphere.\n\nSunlight contains many colors, including blue and red. When sunlight enters the atmosphere, molecules like nitrogen and oxygen scatter the light in all directions. This scattering isn’t equal for all colors: **shorter wavelengths (blue light) scatter much more strongly than longer wavelengths (red light)**.  \n\nSo, even when the Sun is mostly out in one direction, the scattered blue light gets sent toward your eyes from many parts of the sky—making the whole sky appear blue.\n\nA couple of related details:\n- **Near sunrise or sunset**, the sunlight travels through more atmosphere, so more blue light gets scattered away before it reaches you. That leaves more of the longer-wavelength reds and oranges—so the sky near the horizon looks warmer in color.\n- From space, where there’s little atmosphere to scatter light, the sky would look dark rather than blue.\n\nIn short: **blue light is scattered more by the air than other colors, so your eyes see a predominantly blue sky.**",
+      "type": "output_text"
+     }
+    ],
+    "id": "msg_0dfc5970b4c9f510016b2f7ca06f4c87d1983800bab7252703",
+    "phase": "final_answer",
+    "role": "assistant",
+    "status": "completed",
+    "type": "message"
+   }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+   "context": "current_turn",
+   "effort": "none",
+   "mode": "standard",
+   "summary": null
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "store": false,
+  "temperature": 1.0,
+  "text": {
+   "format": {
+    "type": "text"
+   },
+   "verbosity": "high"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+   "image_gen": {
+    "input_tokens": 0,
+    "input_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "output_tokens": 0,
+    "output_tokens_details": {
+     "image_tokens": 0,
+     "text_tokens": 0
+    },
+    "total_tokens": 0
+   },
+   "web_search": {
+    "num_requests": 0
+   }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+   "input_tokens": 17,
+   "input_tokens_details": {
+    "cache_write_tokens": 0,
+    "cache_write_tokens_details": {
+     "ttl_12h_tokens": 0,
+     "ttl_30m_tokens": 0
+    },
+    "cached_tokens": 0
+   },
+   "output_tokens": 216,
+   "output_tokens_details": {
+    "reasoning_tokens": 0
+   },
+   "total_tokens": 233
+  },
+  "user": null,
+  "metadata": {}
+ },
+ "status": 200,
+ "seconds": 1.58,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-type": "application/json",
+  "date": "Sat, 26 Dec 2026 08:36:49 GMT",
+  "openai-processing-ms": "1409",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff",
+  "x-ratelimit-limit-requests": "10000",
+  "x-ratelimit-limit-tokens": "10000000",
+  "x-ratelimit-remaining-requests": "9999",
+  "x-ratelimit-remaining-tokens": "9999947",
+  "x-ratelimit-reset-requests": "6ms",
+  "x-ratelimit-reset-tokens": "0s"
+ }
+}
