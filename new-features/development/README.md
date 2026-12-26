@@ -22,7 +22,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 14](step-14.md) | Step 14's packages, each in detail: a model's context and the limits, a plan document, web search on OpenAI hosts, and PDFs on more hosts, as the user decided them on 2026-12-24 |
 | [Step 15](step-15.md) | Step 15's packages, each in detail: Compact, for chats and agents, as the user decided it on 2026-12-24 |
 | [Step 16](step-16.md) | Step 16's packages, each in detail: more of the APIs of OpenAI, Anthropic, OpenRouter, Vercel and LM Studio, as the user chose them on 2026-12-24 |
-| [Step 17](step-17.md) | Step 17's packages, each in detail, as the user chooses them from 2026-12-26 on: the library's documents for outside clients, other servers' resources and prompts, agents adding to collections, live text in a tool's card, a notification from an agent |
+| [Step 17](step-17.md) | Step 17's packages, each in detail, as the user chose them on 2026-12-26: the library's documents for outside clients, other servers' resources and prompts, agents adding to collections, live text in a tool's card, a notification from an agent, memory, a run's changes in one view |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -734,9 +734,9 @@ Planned on 2026-12-24, from row E10 of the [package proposals](package-proposals
 | [WP-360](step-16.md#wp-360-letting-a-client-start-an-agent) | Letting a client start an agent. | Proposed. | M |
 | | **Stop and look.** | | |
 
-## Step 17: documents in and out, and more to come
+## Step 17: documents in and out, an agent's notes, and a run's changes
 
-Begun on 2026-12-26, from rows D5, D2, D6 and B15 of the [package proposals](package-proposals.md), and **open**: the user is still choosing what else it holds. A client sees only the collections the person shares, none to begin with, and reads their documents without being asked about ([what was decided](step-17.md#decided-on-2026-12-26)). It is built after step 16. **Nothing is built.**
+Planned on 2026-12-26, from rows D5, D2, D6, B15, B4 and B3 of the [package proposals](package-proposals.md), and **complete as a plan** by the user's word of that day. A client sees only the collections the person shares, none to begin with, and reads their documents without being asked about ([what was decided](step-17.md#decided-on-2026-12-26)). It is built after step 16. **Nothing is built.**
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
@@ -751,7 +751,14 @@ Begun on 2026-12-26, from rows D5, D2, D6 and B15 of the [package proposals](pac
 | [WP-370](step-17.md#wp-370-an-agent-adds-to-a-collection) | An agent adds to a collection. | Proposed. | M |
 | [WP-371](step-17.md#wp-371-live-text-in-a-tools-card) | Live text in a tool's card. | Proposed. | S to M |
 | [WP-372](step-17.md#wp-372-an-agent-sends-a-notification) | An agent sends a notification. | Proposed. | S |
-| [WP-365](step-17.md#wp-365-the-real-check-and-the-users-pages) | The real check and the user's pages, built last. | Proposed. | M |
+| [WP-365](step-17.md#wp-365-the-real-check-and-the-users-pages) | The real check and the user's pages, first part. | Proposed. | M |
+| | **Stop and look.** | | |
+| [WP-373](step-17.md#wp-373-instructions-of-the-persons-own) | Instructions of the person's own. | Proposed. | S |
+| [WP-374](step-17.md#wp-374-notes-an-agent-keeps) | Notes an agent keeps. | Proposed. | L |
+| [WP-375](step-17.md#wp-375-notes-seen-corrected-and-emptied) | Notes seen, corrected and emptied. | Proposed. | M |
+| [WP-376](step-17.md#wp-376-what-a-run-changed-kept-and-compared) | What a run changed, kept and compared. | Proposed. | M |
+| [WP-377](step-17.md#wp-377-a-runs-changes-in-one-view) | A run's changes in one view. | Proposed. | M |
+| [WP-365](step-17.md#wp-365-the-real-check-and-the-users-pages) | The real check and the user's pages, second part. | Proposed. | S |
 | | **Stop and look.** | | |
 
 ## Steps 2 to 8, in outline

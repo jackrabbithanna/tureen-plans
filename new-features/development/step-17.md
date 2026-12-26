@@ -1,6 +1,6 @@
-# Step 17: documents in and out: the library for outside clients, other servers' resources and prompts, and more to come
+# Step 17: documents in and out: the library for outside clients, other servers' resources and prompts, an agent's notes, and a run's changes
 
-Begun on 2026-12-26. This page cuts step 17 of the [development plan](README.md) into packages. **The step is open:** the user is choosing for it from the [package proposals](package-proposals.md), one row at a time. So far: row D5's documents (WP-361 to WP-365), all of row D2 (WP-366 to WP-369), two parts of row D6 (WP-370 and WP-371), and one tool of row B15 (WP-372). The next number is WP-373. **Nothing is built.** It is built after step 16, at the user's word.
+Begun on 2026-12-26. This page cuts step 17 of the [development plan](README.md) into packages. **The step is complete as a plan** by the user's word of that day, with nothing left to ask before it is built. The user chose it from the [package proposals](package-proposals.md), one row at a time: row D5's documents (WP-361 to WP-365), all of row D2 (WP-366 to WP-369), two parts of row D6 (WP-370 and WP-371), one tool of row B15 (WP-372), row B4 (WP-373 to WP-375), and row B3 (WP-376 and WP-377). The next number is WP-378. **Nothing is built.** It is built after step 16, at the user's word.
 
 | Part | What it holds |
 | --- | --- |
@@ -8,8 +8,9 @@ Begun on 2026-12-26. This page cuts step 17 of the [development plan](README.md)
 | [What the source has today](#what-the-source-has-today) | What the packages build on |
 | [Decided on 2026-12-26](#decided-on-2026-12-26) | What the user decided |
 | [Proposed by the lead and not asked](#proposed-by-the-lead-and-not-asked) | Defaults the user has not decided |
-| [The packages](#the-packages) | WP-361 to WP-372 |
-| [Stop and look](#stop-and-look) | What the user tries at the end |
+| [The packages](#the-packages) | WP-361 to WP-377 |
+| [Stop and look, the first](#stop-and-look-the-first) | What the user tries before the memory packages |
+| [Stop and look, the last](#stop-and-look-the-last) | What the user tries at the end |
 | [Left out of this step](#left-out-of-this-step) | What was weighed and is not built |
 
 ---
@@ -24,6 +25,8 @@ Begun on 2026-12-26. This page cuts step 17 of the [development plan](README.md)
 - **An agent adds to a collection,** asking each time unless the person allows it for the run.
 - **A model's reply inside a tool's call is shown as it is written.**
 - **An agent can send the person a desktop notification** in the middle of its work.
+- **An agent remembers from one session to the next,** in notes the person can see, correct and empty, beside instructions of the person's own for every agent.
+- **Everything a run changed is seen in one place,** with its diff, and any run's changes can be put back.
 
 ## What the source has today
 
@@ -79,6 +82,19 @@ Read by the lead on 2026-12-26, on `step-14` at `dfa10b5`, with WP-360 under way
 - **The window sends them while one is attached, and the daemon when none is** (`Sender`), by the desktop's own service, the portal or the classic one, inside the Flatpak and out.
 - **A model's words in one** are cleaned (`plain`) and cut to 200 characters.
 
+**What an agent is told before its task** (`src/agent/loop.py`, `src/agent/instructions.py`; for WP-373 to WP-375)
+
+- **In this order:** Tureen's rules, the folder's, the project's `AGENTS.md`, and the instructions of the tab or the saved agent. Where those are empty, the setting `agent.system_prompt` stands in their place, so nothing of the person's own is added to every agent.
+- **`AGENTS.md` is read once,** kept in the run's log, and sent from there in every request, a sub-agent's too. That keeps a host's cache and is the pattern for notes.
+- **Nothing is remembered** between sessions but the rules made by answering a card.
+
+**What the file tools changed** (`src/file_changes.py`, `src/engine/changes.py`, `src/widgets/reverting.py`; for WP-376 and WP-377)
+
+- **Kept for each change:** what the file held before, whole, and of what was written **only its hash**. So what a run left in a file can be shown only while the file still holds it.
+- **What a command or git changed is not tracked at all.**
+- **`changes/list`** gives a run's or a session's changes, without their text. **`changes/revert`** already takes any run; it is the window that offers **Revert All** for the newest alone. It is a window's call, and it tells no other window.
+- **`line_diff`** compares two texts and gives up at a time limit. The plan window (`src/widgets/plan_window.py`) is a window of its own beside a session.
+
 ## Decided on 2026-12-26
 
 | # | Decided | In the user's words |
@@ -95,8 +111,16 @@ Read by the lead on 2026-12-26, on `step-14` at `dfa10b5`, with WP-360 under way
 | 10 | **Adding to a collection asks every time to begin with,** and the card can allow it for the run. | "go with recommendation with an option to allow once for run." |
 | 11 | **Adding is for the person's own agents,** by the recommendation taken with point 10. An outside client still reads only (point 5), and so does an agent that a client starts. | The same |
 | 12 | **Of row B15, `notify` alone.** Opening files and links and the clipboard, read or set, are left. | "Notify only for now" |
+| 13 | **Row B4, memory, is in the step,** and row B3, what a run changed as one view with its diff. Points 14 to 16 settle what was asked of their shape; the rest of W to AH is the lead's. | "Let's add packages for B4 - Memory B3 - Diff of a run" |
+| 14 | **Notes go to a hosted company's model too.** A note saved in a run on a model of this computer begins marked **Only for models on this computer**, and the person can change the mark. | "Go with your recommendations" |
+| 15 | **Saving a note asks every time,** with **Allow for This Run** on the card. | The same |
+| 16 | **Instructions of the person's own (WP-373) stay in the step.** | The same |
+| 17 | **A stop and look before the memory packages,** and one at the end. | "add the stop" |
+| 18 | **Nothing more is added to the step.** | "step 17 is complete" |
 
 ## Proposed by the lead and not asked
+
+Each stands unless the user says otherwise.
 
 | | Matter | Proposed |
 | --- | --- | --- |
@@ -122,6 +146,18 @@ Read by the lead on 2026-12-26, on `step-14` at `dfa10b5`, with WP-360 under way
 | T | How often | One in 30 seconds and ten in a run. One more is refused in words, and the run goes on |
 | U | Who has it | The person's own agents and their recipes. Not a chat, a sub-agent, or an agent that a client starts |
 | V | When the person is looking at the session already | Nothing is sent, and the agent is told so |
+| W | Whether saving a note asks | Settled: [point 15](#decided-on-2026-12-26) |
+| X | Memory switched on or off | One switch for all of it, on to begin with, since nothing is saved without a yes; and one in a tab's and a saved agent's settings |
+| Y | What a note belongs to | The granted folder the run works in, or everywhere. A run with a folder saves to the folder unless the person's words say otherwise |
+| Z | Where notes go | Settled: [point 14](#decided-on-2026-12-26) |
+| AA | Who reads notes | The person's own agents and their sub-agents. Not a chat, a recipe, or an agent that a client starts. The built-in **Small Model** has memory off, for its small context |
+| AB | Who saves them | The run's first agent. Never a sub-agent, nor a run that plans first until its plan is approved |
+| AC | How much | A note of 500 characters at most, 200 notes for a folder and 200 for everywhere. 4 KiB of them is sent with a run, the newest first; the rest are found by a search |
+| AD | The person's own instructions | Text in Preferences, 8 KiB at most, and not a file: a file in the home folder could be changed by an agent's command. Not sent for an agent that a client starts |
+| AE | What a run wrote | Kept whole beside what was there before, for as long as the session. This about doubles what a run's changes take on disk |
+| AF | What commands and git changed | In a git repository, named and not compared: files that differ after the run and did not before, said to be changed "by a command, by git or by something else". Elsewhere the view says that commands ran and are not followed |
+| AG | Reverting from the terminal | By the person at a terminal, after a question or with `--yes`. Never by a command that an agent runs |
+| AH | A person's comments on a diff, sent to the agent | Not in this step. The plan window has them, and they could follow |
 
 ## The packages
 
@@ -138,10 +174,17 @@ Read by the lead on 2026-12-26, on `step-14` at `dfa10b5`, with WP-360 under way
 | [WP-370](#wp-370-an-agent-adds-to-a-collection) | An agent adds to a collection | M |
 | [WP-371](#wp-371-live-text-in-a-tools-card) | Live text in a tool's card | S to M |
 | [WP-372](#wp-372-an-agent-sends-a-notification) | An agent sends a notification | S |
-| [WP-365](#wp-365-the-real-check-and-the-users-pages) | The real check and the user's pages, **last** | M |
-| | **[Stop and look](#stop-and-look)** | |
+| [WP-365](#wp-365-the-real-check-and-the-users-pages) | The real check and the user's pages, **first part** | M |
+| | **[Stop and look, the first](#stop-and-look-the-first)** | |
+| [WP-373](#wp-373-instructions-of-the-persons-own) | Instructions of the person's own | S |
+| [WP-374](#wp-374-notes-an-agent-keeps) | Notes an agent keeps | L |
+| [WP-375](#wp-375-notes-seen-corrected-and-emptied) | Notes seen, corrected and emptied | M |
+| [WP-376](#wp-376-what-a-run-changed-kept-and-compared) | What a run changed, kept and compared | M |
+| [WP-377](#wp-377-a-runs-changes-in-one-view) | A run's changes in one view | M |
+| [WP-365](#wp-365-the-real-check-and-the-users-pages) | The real check and the user's pages, **second part** | S |
+| | **[Stop and look, the last](#stop-and-look-the-last)** | |
 
-**Order:** as numbered, but WP-365, which is last, and which grew from S to M as the step did. Sharing is first so that no commit lets a client read a whole document that nobody shared. WP-363 can be dropped or put off: WP-362 gives most of what a client gains. WP-364 needs WP-362 alone. WP-366 is before WP-367 and WP-368, which use its calls and its switch; WP-369 needs WP-367. WP-370 is better after WP-362, so that an agent can read back what it added. WP-371 and WP-372 need none.
+**Order:** as the table has it: by number, but for WP-365, which is built in two parts, one before each stop. WP-373 to WP-377 wait for the user's word at the first stop. Sharing is first so that no commit lets a client read a whole document that nobody shared. WP-363 can be dropped or put off: WP-362 gives most of what a client gains. WP-364 needs WP-362 alone. WP-366 is before WP-367 and WP-368, which use its calls and its switch; WP-369 needs WP-367. WP-370 is better after WP-362, so that an agent can read back what it added. WP-371 and WP-372 need none. WP-375 needs WP-374 and is built straight after it, so that no push saves notes the person cannot see. WP-377 needs WP-376. The two sets, notes and changes, need nothing of the packages before them.
 
 **Needs of step 16:** WP-360, whose **Agents** list on the **MCP Clients** page and whose engine check of the setting are the pattern for WP-361.
 
@@ -274,18 +317,86 @@ Read by the lead on 2026-12-26, on `step-14` at `dfa10b5`, with WP-360 under way
 - **Tests.** `test_notifications`, `test_agent_loop`, `test_tool_registry`, `test_mcp_server`, `test_settings_import`, `test_preferences`, `test_i18n`.
 - **Done when,** proposed: a scripted agent sends one with the window open on another session, one with the window closed, and none while its own session is in view; the eleventh is refused and the run still ends well; with the switch off the tool is not in the request.
 
+### WP-373. Instructions of the person's own
+
+- **What it builds:** the setting `agent.own_instructions`, on Preferences' page for agents: **Your Instructions**, "Sent to every agent, before the agent's own." Empty to begin with. "Answer in British English." "Never commit for me."
+- **Where it goes:** after the project's file and before the tab's or the saved agent's instructions, which may be more exact. Taken into the run's log once, as the project's file is, so a change reaches the next run.
+- **How it differs** from an agent's **Instructions** page: that one belongs to one agent and takes the place of the default; this is added to all of them.
+- **What it must keep:** words change no permission, and the page says so: a rule or a folder's trust is what stops a commit. A run with none sends the bytes it sends today. The settings file carries it and waits for a yes to import it.
+- **Tests.** `test_agent_loop`, `test_settings_store`, `test_settings_file`, `test_settings_import`, `test_preferences`, `test_i18n`.
+- **Done when,** proposed: a scripted agent, a saved one and a sub-agent are each sent the words once, in their place; an agent that a client starts is not.
+
+### WP-374. Notes an agent keeps
+
+- **The store:** a table of notes in Tureen's database, so a step of the schema: the words, the folder or everywhere, whether only for models on this computer (Z), who wrote it (the person, or an agent with its session and run), and when it was made and last changed. In the database and not in a file, so that no command an agent runs can write one.
+- **Three tools:**
+  - `remember`: a note, and whether it is for the folder or everywhere; or, with a note's id, new words in its place. The card shows the old words and the new.
+  - `recall`: a search of the notes the run may read, by words.
+  - `forget`: one note by its id. It asks as `remember` does.
+- **What a run is sent:** the notes for its folder, then those for everywhere, up to the limit (AC), each with its id and its day, after the project's file. Taken once before the first request and kept in the log. Where more exist it says how many, and that `recall` finds them.
+- **What the model is told:** that notes are what was true when they were written, that they permit nothing, to save what will matter in another session and not what the files already say, and never a key or a password.
+- **What it must keep:**
+  - a note marked for this computer's models is never sent to another, and what decides that is asked again if the run's model changes;
+  - a folder's notes reach no run in another folder;
+  - hidden characters are refused in a note;
+  - a run is shown to have read notes, with how many, at its head;
+  - with memory off, no tool and no word of it is in a request.
+- **What is not hidden:** a run's record holds the notes it was sent, so a note forgotten later is still in the sessions that read it.
+- **Tests.** `test_agent_loop`, `test_tool_policy`, `test_tool_registry`, `test_upgrade`, `test_mcp_server`, and a new file of its own.
+- **Done when,** proposed: a note allowed in one session is in the next one's first request in the same folder, and in none in another folder; a note for this computer's models is absent from a request to a scripted hosted company; a refused note is nowhere.
+- **A fresh review,** as the other large packages have: words that outlive their run are a new thing for Tureen to hold.
+
+### WP-375. Notes seen, corrected and emptied
+
+By [H6](package-proposals.md#h-from-the-ai-interaction-atlas): what was learned is shown with where it came from, and one action forgets it.
+
+- **What it builds:** a **Memory** page in Preferences: the switch, a search, and the notes under each folder and under **Everywhere**. Each has its words, who wrote it and when, **Open Session**, **Edit** and **Forget**.
+- **Adding one** by hand; moving one between a folder and everywhere; the mark for this computer's models.
+- **Forget All** for a folder or for everything, asked first.
+- **In a session:** the head of a run says **Read 6 notes**, and opens them. A step that saved a note has **Forget** beside it.
+- **When a folder's grant is taken away,** its notes are kept, unused, and shown so with **Forget All**.
+- **A command:** `tureen memory list`, which reads. Changing is the window's.
+- **What it must keep:** the page says which models may be sent notes; a session deleted leaves the note and says its session is gone.
+- **Tests.** `test_preferences`, `test_agent_view`, `test_timeline`, `test_own_calls`, `test_client`, `test_i18n`, and a new file for the page.
+- **Done when,** proposed: a note is corrected in the page and the next run is sent the correction; Forget All leaves none; a note's session opens from it.
+
+### WP-376. What a run changed, kept and compared
+
+- **What it builds in the store:** what a `write` or an `edit` wrote, kept as what was there before is (AE), so a step of the schema. For a run from before this, the text is shown where the file still holds it, and otherwise said to be lost.
+- **`changes/diff`:** for a run or a session, one entry for each file: made, changed or removed again; lines added and taken away; the agents that changed it; whether it changed since; and its diff from before the run's first change to after its last, however many edits lay between.
+- **Files not compared** are described: one that is not text, or too large, or that takes too long to compare.
+- **Files changed by commands and git** (AF): the repository's state is taken as the run starts and as it ends, by the git tool's own safe way of reading, and the difference kept as names.
+- **A notice** when a revert changes a run's files, so that a second window is right.
+- **Measured first:** the size a long run's changes take, and the time to take a large repository's state.
+- **What it must keep:** a diff is read by whoever may read `changes/list` now; a file guarded as secret shows its name and no text to a command an agent runs; Revert puts back what it did before.
+- **Tests.** `test_os_write`, `test_own_calls`, `test_upgrade`, `test_agent_loop`.
+- **Done when,** proposed: five edits of one file by two agents are one diff; a file made and then removed is not listed as changed; a file changed since shows what the run left, and says it is no longer so; a file a scripted command wrote in a repository is named.
+
+### WP-377. A run's changes in one view
+
+- **What it builds:** under a finished run, a line, **7 files changed, 120 lines added, 34 removed**, with **Show Changes**. It opens a window beside the session, as the plan's does: the files on one side, the diff of the one chosen on the other, and a choice of **This Run** or **The Whole Session**.
+- **While the run works** the window can be open and follows it, with Revert off.
+- **Revert** for one file, and **Revert All** for any run and not only the newest. A file that a later run changed too is "changed since", and is asked about as today.
+- **What Revert will not put back** is said in the window, above the button, and not only in the question.
+- **In the Activity window** the same, for a command's session and a client's agent.
+- **The command:** `tureen history changes SESSION` prints the files or, with `--diff`, the diff; `tureen revert SESSION` puts a run's changes back (AG), and `--file` one file's.
+- **What it must keep:** the diff on each call's card; colour is not the only mark of a line added or removed; the keyboard reaches every file and every change; a diff's text is set as plain text.
+- **Tests.** `test_agent_view`, `test_activity_window`, `test_cli_history`, `test_i18n`, and a new file for the window.
+- **Done when,** proposed: an older run's changes are put back from the window with the newest's left as they are; a revert from a terminal asks first, and one from an agent's own command is refused.
+
 ### WP-365. The real check and the user's pages
 
-Built last, whatever its number.
+Built in two parts, whatever its number: what WP-361 to WP-372 need before the first stop, and what WP-373 to WP-377 need before the last.
 
 
-- **The pages:** [MCP server](../../../documentation/mcp-server.md), whose opening promise ("a client can list things and search") is written anew, with **Collections** under what outside clients may use, the new tool, and what a client's company may be sent; [Knowledge](../../../documentation/knowledge.md), on sharing a collection; [Agents](../../../documentation/agents.md), the new tools and the live text; [MCP servers](../../../documentation/mcp-client.md), whose "Not built yet" names resources and prompts; [Chats](../../../documentation/chats.md), the new attachment and the `/` list; the settings file's page.
+- **The pages:** [MCP server](../../../documentation/mcp-server.md), whose opening promise ("a client can list things and search") is written anew, with **Collections** under what outside clients may use, the new tool, and what a client's company may be sent; [Knowledge](../../../documentation/knowledge.md), on sharing a collection; [Agents](../../../documentation/agents.md), the new tools, the live text, your own instructions and memory; [Files, commands and git](../../../documentation/os-agent.md), a run's changes and Revert; the command line's page; [MCP servers](../../../documentation/mcp-client.md), whose "Not built yet" names resources and prompts; [Chats](../../../documentation/chats.md), the new attachment and the `/` list; the settings file's page.
 - **The real check, by the lead:** Claude Code on a scratch library, never the person's own, by `tureen mcp` and over HTTP: a search, the document opened at the passage, a long one read on, an image, a collection taken back in the middle. One of Tureen's own agents on a small local model, from a question to the page that answers it; then one that fetches a page, saves it and finds it again. A published server with resources and prompts, one that needs no account, and Tureen's own server as another Tureen would see it.
+- **The real check of the second part:** an agent on a small local model asks to keep a note, and the next session uses it; the same note is absent from a request to a hosted company; a run of many edits by two agents, with a command that changes files, looked at in the window and put back.
 - **Tests.** `test_mcp_documentation`, and the other documentation tests a changed page is held by.
 
-## Stop and look
+## Stop and look, the first
 
-The user's, after WP-365. It holds at least:
+The user's, after WP-372 and the first part of WP-365. The build waits here. It holds at least:
 
 1. The **Collections** group on the **MCP Clients** page: its words, and whether it is plain that nothing is shared yet.
 2. A client of the user's own, before anything is shared and after.
@@ -297,6 +408,15 @@ The user's, after WP-365. It holds at least:
 8. The card that asks before an agent adds to a collection, allowed once and for the run, and the document's origin in the library.
 9. Live text in a card, and how it reads with several at once.
 10. A notification from an agent, with the window open on something else and with it closed, on GNOME itself: a notice was once taken as sent there and not seen ([step 8](step-8.md)).
+
+## Stop and look, the last
+
+The user's, after WP-377 and the second part of WP-365. It holds at least:
+
+1. Instructions of the user's own in Preferences, and an agent that follows them.
+2. A note an agent asks to keep, the next session that uses it, and the **Memory** page: whether it is plain what is sent, and to whom.
+3. How often agents ask to save a note, and whether what they choose is worth keeping.
+4. A long run's changes in the window, an older run put back, and what the view says of a command's changes.
 
 ## Left out of this step
 
@@ -314,6 +434,10 @@ The user's, after WP-365. It holds at least:
 | 10 | Text files of the person's own attached to a chat | WP-367 makes the kind of attachment; offering it for any file is a small package of its own, not asked |
 | 11 | An agent opening files and links | Decision 12. An address can carry data out where a command has no network, and some files are programs |
 | 12 | An agent using the clipboard | Decision 12. It often holds passwords, and on Wayland it can generally be read only by a window in focus |
+| 13 | Notes for chats, and notes carried to another computer | Not asked. Chats have no memory of any kind today |
+| 14 | Notes made without a yes, by a model that reads past sessions | A note is saved by an agent at work, in words the person saw |
+| 15 | A run that works on a copy, taken whole or in part at the end | Row H5, large. WP-376 and WP-377 are what it would be shown with |
+| 16 | Another name for `AGENTS.md`, or one deeper in a folder | Not asked |
 
 ## Related
 
