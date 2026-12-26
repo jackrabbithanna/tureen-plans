@@ -1,0 +1,221 @@
+{
+ "service": "openai",
+ "name": "search-next-whole-gpt-5.4-nano-low",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-5.4-nano",
+   "input": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Search the web: what is the latest stable release of the Python programming language, and when was it released? Answer in two sentences."
+      }
+     ]
+    },
+    {
+     "id": "rs_015ed3fcfa63ace5016b2e5c26151087d080da901b99b320bd",
+     "type": "reasoning",
+     "content": [],
+     "encrypted_content": "gAAAAABrLlwma6MrMnaF6mbyMNgSVO156kaDF4iuCx_c6tH_19drEcFcDOsAlGV2M-pd7g9_o7T-X6w-IZB5kMkOfnHHqOeJb6vHuT6Kfw8nu8aeqamCqGugnKhk6EM1gMZM_RDwHzN-G291nvMlKiT7l9883s1nYJm7wsrFK0QMQFjE72TtWOO9Erv_mPncT7pQY82GnCuYE_ZKP_4lgu2ZXsUhKRdT-HicjWnwoEFMTvRkHw0kkpTojiMy5CKM6l_qvgV6iJ_eWYxSh1FGy_Zmv2hqsV0OFGzaKF6KB2LBZpLFEqzRWcrqAx-fk2-VmfUmzqwfSERN9ZrambyK9Jnp9j5aiz9tx2jaPiK1e1ZTo4rMpPxVM-zb31mG4N0jUCiyuibvGRr9RAgnHrEdb_jjxUhDBkFzKPFCNI8jn1qvnzD5fhhYGlvUbulfaYjPFew4glYMk6vk5Pa3aFPBttGiIGAEVnBmYrcSPUutOFtXVnXnf2Q_B-1AmsvFU-ChSq8ZnW92Tu57kFFYnoLZecBXUZNZ09_OA2Xy42kNM405r5-wbVsDkEB5Lg7pCqZ0XLzeNgWEalDTnhSW_QzbYSZnIVt8GnaVNI5GfYqvoY5qEdzL_D1kpQLewh-HxtKg6mlL2u87YI97JlCzmkBtJxQ6SwdQn1XVgnOaeGNDgi7U2zolEOZmT_FSrPsLY9646ecmVvdCe__KW6-1-Rs8hS3l0ZAwv2Q8LYx1kzcpKzqNosctoWjsQnQXj7hIN5KuL4NrImdOcyqYRO8rieMrK-12mdRHqhQ38Ul83DmlZC6PgONnWu__vxAsEmvzhrsomvgVEEAnTNygrHLNRdzrQ6YQ7ENp-_c3TLwe6X_jo5X21Onnlie0E0QptKzEo3mV1g1IusjMc51KKt0lRNoPkierhJhmBnn7w8CteZ-5mQ1dlMc7NpuCl8rwxji5mblsc_nY3_DwoEZFYGyol9tXBQiNar6NRj3V4CzjYiBRONhUJV7aMSxEKd_ash7rpaRqE4eIpMMwB-V0DPaYrnnuFoqdEwlt4UWzpjDvn88xvQoP_bqPi_QxUL5-JqQ6Ls6oGSCWPRc_NtMyZ6X6T7GEARjb6yZvqGLbiZl8UdxHCXX4XA_QNC7DM5ePKpFgfXwhSseuQkvBNdS-X_BZ3T-Yh88vux-SY2v5Nz088IrOTEJhxduxIk902QEZ7029DcmBACyras-FjRPtu056dKbxEmNVkQr6vuChgQSDYz2lEfHL7Zq179Wl_0xzUYpdeEWs9qQuu6bgOJxznrRChxTiQ99owyt67iisle2r2whxjNCcshwTvgY5vZQbCZD746dTzpSdYBE9zqLSpqilR2oWxUrJ4weq13yyiWMx3_0g8Fd_U_5eel94rbXX4wMWqX-hzDDB2PDIb00CJY4S6bY21vvT5BYESSLx1MR5dYqsL12YMhzMVe7gRFZdaB0o9X9sNrEIEJ16tRPcUjC4mg3GVt_36WplYhLFSzuscvo1l0enu0hbANUCiWg-A0qV7jEBDiC7es7mx5kfTnmdUD3AI3RbSF0FLE0J5Zm6kYFUqltWFTM73Zwcj1uAfHItDhHiBU2Q4fql68XSbUhJRiAOh19rEkzmcaASa4WcNtBntWZ9qhArlBJ7bsX8aS2cHPAPMgqvKpJ3j7ObjxcCOdGda2qsBO6POpK7dVuY_gM2t0saJqB2_Q7nZ5-HPzMZJHSKsytYrqqwQImzQqWXCmslRE61ccJp0WOQZj_lMBr4n68Blrbu8O29xLX5r_4yipChw_VEDKb690BzXRiobfChl7AMN6V5-NeefHIu1i-XRtxBq5IzAUaYlB7QbRxvvmRTG3RUjEEvZg7mjGvUEdIro_vrBHhamA7MisHt_TsjEpH2W6_nY9YypZWKexb8gSXKRFJYPtHv_BkkSj58CrbgQgn7a5c5nrq1anvSlRUYwjO-rFcm7srL8ZevKPZuxLWq_NN0rau7-gHUpjVgYOlOGTrluOv05HJqeGthF4ywfU3VUqKWg9R_YgCiyV9HO0cfkpOgFkW7Gyqwu_bzDgdF32e_DkelDB7nW91N4z7BL2VwLd0UuY604lkCygcPg9ZMu6Z4TmfFyOM1b53wF7g3TtNT0czxSSHsVEFdflxHJtLJ7WYGAwPAX11ckbodptfeukLMEs3Id2-DpVyENcjTJw9IgNSp8UhEGcqsqw5uwEhsNwy5lb341zWFyMvOYIQlPqw61tKIrQvOQLLM8qRWyKFL7ODS7xC5CYjqKVei5jHyftPUPkuUEtF93FhUGZ7o_wcvPXMtcxd_Dk9Ve5TjVLm3k2l7lIYzMp64LAHY6nC8sM-ZyxxjRJNOYWZ0bgGOG5IcymVIti3AYYmphT6o97FtgpZDcq6uPFNdELxfbRp75ARfH-RJRrHqa8oUJJy-CbX9EApzgkkOQm_-QuRiUZdMlVNmVWme9pIzkEI5kNKMzqwvsqBQoxXAeiZPi4FGENCj2ToPgm1fM8PdaL9k3KmGPYFdnWqWXOUlAdZcaJOCU4uBe4rbyQc2Mrw4T-bWuBNsrAPPhM7wBCcC-E57XtaqSmDeOPyWlXyz7Caf3ibsUaJc1Ckrk7k=",
+     "summary": []
+    },
+    {
+     "id": "ws_015ed3fcfa63ace5016b2e5c2669b487d0b093d675abf9f9ff",
+     "type": "web_search_call",
+     "status": "completed",
+     "action": {
+      "type": "search",
+      "queries": [
+       "latest stable release of Python programming language release date",
+       "Python 3 latest stable version release date 2026"
+      ],
+      "query": "latest stable release of Python programming language release date",
+      "sources": [
+       {
+        "type": "url",
+        "url": "https://docs.python.org/pa/3/whatsnew/3.15.html"
+       },
+       {
+        "type": "url",
+        "url": "https://docs.python.org/3.15/whatsnew/3.15.html"
+       },
+       {
+        "type": "url",
+        "url": "https://blog.python.org/2026/10/python-3150-final-is-here/"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/downloads/release/python-3150/?trk=public_post_comment-text"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/doc/versions/"
+       },
+       {
+        "type": "url",
+        "url": "https://blog.python.org/2026/10/python-3150-final-is-here/?trk=article-ssr-frontend-pulse_little-text-block"
+       },
+       {
+        "type": "url",
+        "url": "https://blog.python.org/2026/10/python-3150-final-is-here/?featured_on=pythonbytes"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/downloads/release/python-3153/?featured_on=pythonbytes"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/downloads/release/python-3153/"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/downloads/?capid=26"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/downloads/?keys=latest"
+       },
+       {
+        "type": "url",
+        "url": "https://docs.python.org/3.14/whatsnew/3.14.html"
+       },
+       {
+        "type": "url",
+        "url": "https://en.wikipedia.org/wiki/Python_%28programming_language%29"
+       },
+       {
+        "type": "url",
+        "url": "https://en.wikipedia.org/wiki/History_of_Python"
+       },
+       {
+        "type": "url",
+        "url": "https://web.stanford.edu/class/cs224n/slides_w25/2024%20CS224N%20Python%20Review%20Session%20Slides.pptx.pdf#page=13"
+       }
+      ]
+     }
+    },
+    {
+     "id": "rs_015ed3fcfa63ace5016b2e5c27989887d081a21b8147f722fe",
+     "type": "reasoning",
+     "content": [],
+     "encrypted_content": "gAAAAABrLlwpSAJhBI2dvM3pBPcWN55muDMktupFT5NkTikg9nA9KaOxhdD8zsUHPQHs1L1Nve-vvgSgKnkWGaNp1MwZ3WfIWGUO33kyiI6ZGKuROSZ3Gl4ulCUYoMz-31RnYpI2ulmboYOial10Lhy8fhnDJ0jFF5NGPwSbBo840ptgMYbH8wxgKU8jgVarfMykaGTwkiPg1siQCru79GiwfRxzPbg9XQ_B2X7sixEt7_onQ6GKoOeau3tIhKI_4hn1In_xbygEdYH2BPTZhNfLVcrthvDZSOi8ym2fymLUFB90qtwppCLlZ3pzhK7lH5y96hvoxGIUNAfhS0_Zh7w4jVyjXxqgj_f_8KXWok3wGJZYs0FDb3KsIWVnF4VHPTz-5jnLABMG6yNSlQ3lGOUkkqcM2Rngd2Oi2-HZ0VsmVYWz4BirLKFwqagSKak_Jo_gMoLSvJLkG27-Hl89qsO-VnsXmE7CvCu2ypJENQcrPy5t7Zw3-4Nd2g3kUGo06S7Y-PrEM7kdDQAq5LxGcyPb7IBf-yP-Xqxe_zTQEMlIm2q-zl1jMVN6rfZyQEAc7nAi4XdLoTxbpJ7vn13_w-Ddo_NH8ErXWGkt_D5RxKuI-hmaGdPkyVcv37pvQIz45iYVjeuHkRgTUwe8yUTVC1d0MRdM6vSAfzlzBB4TmjcFVVjS2-VkOV3LBw6LGjtlWIhTPP12Gc8aT0r7pbHox9o3T21P_GdlE8k_PC7SZppEPmkH48pJJs6PRluwICWJwMq4s24EmBwoOTXbBMUdrbSC3JZhz8cwVUYRy9U4Xnsvo1Nkb9Crv-_yOP_dKM2vuFupZGWuskYHhxxFZRIBnreYdwCva0iAVkEfCeVcL7Ot_6GwA1ewp34oWjYjP1Mkm4b_oSEBehuP0wwQ1xCG8n_PO-_1HJl2Odi4UoJB-KUKZr2Tdk8NAQFINcSjObbthfAdDxU9zcrQbcFTjXEGvuZTsG57zpjzgJ0KrhWGSXYqoFgVI7WkZO6JuJ4Az2ElS_hgm0f0NQ1si-rkVqNW-gl8QlCrELMpAG1WPIGxrsqUydGfG2UzBkGOrgrM7CfTxPF_QlIWuj4Bg_0If5WxXCe7oaWtbVCz8V16b1ec2eCPjAMtiitgvmwQYwu_uNmbyWzJyA8DlFLX95eVZLBfujY-IH0xIUwfk-hopsRuxFwT5zVlbnCXiIRxljOT5cJlY9HRGfJLfUxfckSQV0NabaSZBiE316Ui2rDIYYjoZ7v3ZCoPxCjGOQsfxx6wZM_cBlE4mL_n5IUI3L8Agq8FyvPT2G-fnPUXk7dYU-RIMAKzPrAhgOi9qpU9Ac-cylOQDPqg_v0NGSTKsiQ9Cvl9Y1yhtps_CwDdP3P5RtVearKbQwFo27vnKdvjsYfcorTLopEm459nELlaT86_H6CH2MTiT5zZJfez5S1ocJ_v9JWUoNbFjJj_PbXOrBKCwWl4b3xnW6mqFGmYlvgW1hS6o3rQZrnMSrsVpWLuRpNAtNVE0K5Y-FuQ93DA_dD3RLAX_JB2Itk2f5EUBIa6_zq5_Fi2RDPI_IcgbwiO8MvpAgRgqpgCczhWsFDbuGLrVz0wB4XebJh9rktcxr8fwmD_yZUt0N6iIZe0pJfDs52KSTjcMqYy4hjesUohOULsixh_PsTKZFiCPCJnfDwfIaPC789V2hByazyg9DmKZ703oHuuZ3DWlflX0_cKek1GZ36LvU9eV_5g28BQuGioKTwgEZKMR3loXrjBvh97LeN7iNNR_cOXAW6j5oYE-NomNQYNrAKWY0Dz7Uvv5WcCHFhRmi1awnIT4k2xJpQyoe0Og-VXKi9NouS5LweIKKLooObWCGqQqPUtDxEYjCZuJrWmWbBxQcrn9eHW6xW4wD91vPXgoW89nMlWUZ6_HKckbtAmbF7z9CL6N7GmDtCGWzamMu6Sdp_MQDvQYwtCMNNdtm48io6CucLAdTjL-DbgUDAmtkt2vmomVmjKh_oLkA3s9awEEm33luAiMyLHjT7W_ICsl8yPxtU67eW_cgswS2JLxtlonryb9c-cA10VMbDlgmWWS4Z8tthflz5yEU_nWQSzjUbnzfxFWmkCIuDX0Xh9pIVvr1sN2M90W8QEbgUcB_wn7Um3Z1I1MiqcJ-Ecq1F_MPv-ctdzg-HClIlbLUvJdH8KFiscCu4riv3wB6R4u5jOmBvAPrsyClRYkbX27xb6M3yma01d8Dc5F3WyodQiDi6juGwaAfVNg7AcuqnClIq16KVRBxrOi1P9bzDkuwrYIn1tocRRca0OdlOhQJpq0WDb2awWBfcb6tlquOpRZtRsxS_ghyc8rtQQero7NbLoqBcyhHGisNvtqlNwnlsRm7DdQFzRoo0UqnA4whGTRDLbqkyEy_aDwvCjkyCh0dJMM0mMu2vgn_FZi373R6Cy2ag20zr_ai6gSYwFVj_1XJK6hh22bpDzbmZso1mCZqrNep9jLuyemd1Zp58YIrYNC2NQKYWdB-hqrZ3WgRJsLO93KXj1hVgvc_eS_F0cqnuWDh25kPCtGxsmVaX4jI_6JbD12IThEVFFMm_ZPKl6RBpaVIQ13jvA4e1SSIGOtxcF4-V_utPRa5oxyxNJBAnXKmcC95j6jjQVWpVDNoCCvlHKjB5KqhH2GU9bfgWSBi9vAu-IdC8RcvAkev49gFzeHbIqDcd8-wK3sZRKTqt3J1PLSPu7zWMzkiXzGkOlKB2Dglwhs1Xa7Hbs1NUYNmQj1tT91OkbjybRd6zyZ_EQQH4HgvFr3k-8Qp9JVuzqhsGlobykveXXeD4nIrQcHQJ_FSEx0wfN1H0B32EaQucQlVNjCkba7rNq90Ry9bRz-NIZG0Vwos7IMKKPm0Iy3koroUtkCMXe_t81t-sffAgqd7HFkpRaGKVEx5h6eMSMig4wYM2U0bZcB-1TrAq94XLLDzUnnqXm-VnDNj-ZONtwpiO1N2SJzeqAl7NgTepTXVJ6b-0DIzKYjmKFksQU7qDMoKg9fBdJyyrvi2soC5eSPKEvlNuREGEob-Jd5li_5wDo7Vhr-k_IO7mkkLX-lMpZjikIKp_2l14qSa5Ou4dpNDF6q8j0GSadrmUlmrAhoxqL84qgq0JTG9_Y7KMIPWkn065ZMPrJpTJN6Pw1Ykt9LBI7n_YK4I5Ehc6GdhJwTfiEJEMYPZFrT35C6hCatfrkMPzYnrjP7zbAwHZ4Jwtet5006GRTgQX1u2bb6_GY6yEOgWB4YO2LVZ4kw1BbXd6en1v3pZbvL_XKrL7hdrRgEGLeF3o4d4zSXstUSh9Fa9hlF5-b9TaVCE9BrCsbY1FSOg-Pm3IoiMWYcU8FfVritGEEk-TDR7uaO1e3sGXzVTRaEBQO73TFfEAEVLZCH5I3ZLqsMJMikoC_pBWyJGPJNCcWQ4WV-O9UKvnqTcu5sBSthUTTkZ7TYKlgk9xrN4tWxjijsHScMbaahgpXCMBACitzTDize-1J5QCvjFN1urTDK8Tl2e-CAe8fUNWcO5eSeyKULJZ3L7LwlanwFuIlddcwEkMYgcW0dA==",
+     "summary": [
+      {
+       "type": "summary_text",
+       "text": "**Checking Python release details**\n\nI need to find the latest stable release of Python, and it seems like 3.15.3 is a maintenance release, so it should be considered stable. But the question might be asking for the latest overall stable version. I'll check python.org for the download links for Python 3.15.3, but I also need to find out its exact release date since the snippet I have doesn't show that information."
+      }
+     ]
+    },
+    {
+     "id": "ws_015ed3fcfa63ace5016b2e5c293eac87d0be935cf6fe0cf9f7",
+     "type": "web_search_call",
+     "status": "completed",
+     "action": {
+      "type": "open_page",
+      "url": "https://www.python.org/downloads/release/python-3153/"
+     }
+    },
+    {
+     "id": "rs_015ed3fcfa63ace5016b2e5c29f71c87d09150a9bf73483e31",
+     "type": "reasoning",
+     "content": [],
+     "encrypted_content": "gAAAAABrLlwq4goI3wLwzq95r_ERAogpy0q61VXv1QNY_G-jTcoUvaFk5znyxLNVkkp3ocyOgBrYGCeveSiBhvF5ZD3Sd1czxEPRqReKFaGDDJrRtC9sYtnM_jWbICZwCYneki59aH7TfQgOaGSIsJ5CE6lSo40F1a6XjK7HAAhBXIy8_MXyVyWkLuQUPxyK98Ru4PZt_pT-3Jmjq4xp9xkE5WPJq4Gp56v50CGkDzfb4GyhVAmqV2XZKqgXKK6ThXjNP7fo4C7YZMpa0nzYQosEJk4u1xiq99yU4_u7KImqveelU2raXnoj7vHqYLLZxEUUPFSAPDYYnFdQeiZaQiKN-FfeKrVO25BwZ958ywZhMDHUVgnGj85pI83gvGG6_d2S1y4rnRUVIVG1WmPq0ykEUiaH5qMDTvW8MjHRJm_fiyP3z9xMX3Z9lFUahMtzfdrnFqQIuCODpXbiuwfQJOpvkNt4Laxmz9Qn9vfS_7quVKENiWlufnk-1Y2YSG29n4R0bnNXk0YOPoDO_ezt7LkJVBKQu18-fHz3Mp2llSq61R1mBPeZmSD5M82q_oWRG5DkrdtTipqjgR-CtDchOEjABr2JUuk0P_wkO5DrvbPv-kWPrdSdfFYC3bZfJjtSNcYmg3VxtADIB-C3oFL2SXCzLXuko0zNU_Ie3EWpknTyhq62lHlbx_UE0tBI9oh6-57a2hzgIbc0rjovpI32S18UxbAG0_HleC3lKfIGrTMz_fgJCB-QBpy-hycEir46p4dZ4rgdwN4aMJ4eTzPRgoBAH5HhVO_Qw4DUk_C0GOLrUv6fYcy2PWjmMEWPpMgOzmT920RMldtznZtk0pzj_GNpYomlUGss3BRv6iolBKaYa0iDQxQzuUy0y9a3tRmUxOcCqYCqxRwlZ1OJyAtjRK1WZao8JDTzTmUporH44JFnAGcJikkZIhZHPGwLi3NI9uwuAkYEnkDJ65OTTOraArbFUykeT4_TSr9k187QRripJAEqwETPbWnAzPiq5d1UXTTjfbxt98ox14lbOoMDszgBU0z-b9HPbJFP9ycmJoAteICZnK037WN7-qbKmFw3nGyn5s44auMkJZpsgOUzUGaydmTkIx4UbFPgNgFS4f38nlPBH7H548obE1FZgGPZr0SuHv8ycKZzPmfY-iIwpwzE-W0YHQnOwqKjBti_qmeCaKqxRvW2JqrZ9Q6iVxXmPxkx7UIlvFhZbrUF2T40dDUSl71WTgrC_ESi4qpP09PnASrxU1LdHFoP7qlsDT4VYjw1rNmU5GTzeyMg8PRLbsF3r2C6DS3VKtCqubct29v0FqB69f9F_u-Je6B8L6oPsDclPI0JBzzgLh3hTsleoZgmYAl--l7dDi4i55f01NT_D2IuAAzbQH54DbPSquK_Qw4uKseCcnmx6shuVUZYFWWM71TGgpezL3VjJKe74lOHvq4h685N39WCCr9YNPc3UI6cfJLY5ol2JnqgzLwYeC-yetAgFkQAo8E5kYjrr26I11lgvIJTQcvwVgZNWJZtt72UNZmLDgl57UD91VPw3_oW6GOBe4pF7mkKNqtx16NcGK6v-DF9w36fuie-fSGzWD-FnEx5dOx1OeQyidL_aky16MOu9Q-UERTN2oMtGVe81n660Gf1HcF_zJ6uSP2vuqjRGmVF_Z_0uMzxO50q-UWuHtEVeI5LNiAs26eoE9lbCkDTGYQoxMvJzUb8U0bmSqd6y3_FH6OR4t5bvJia25bgJd5pAljYaUt-4z9K2RC05EzwC8S2p-i6jo2MbmlT1reTAPdJ7YOQ9hgytmtc6U9op9aRhquoTC_0SfkKYQQM-DDHE2dNMPlKpk7vrk7FW6ddV1USgWVUBTE7SYGxEm_uLFnPElQMqg8BskBadrY7rU948qnhsmiMdqhAueEoQXS39UZ6Gampr6eyY74c0ZO8Yjnp-XEwRYKfe-DMah79MCN9Pi8_M-7Av9WA_gkC7m6Kaj9NHbkuYoIAY_d0KOAofuj-Y6XK0svlhS0pXCMqMU8ltnmvg2QDf7LlASWiE5nXorpqwbStrKDTEE_vELS0rITWQ95BL0_hqZ5W_I6XDXn7U5FhMRWrlEOBHysWn_cxwsucRx4n7VGrcpjKWT88oDVQhQSY69VG0tSv_tqPSCacaVypMD8YCnF_ACGFSTHzndFjAz0cgzWktWtLN0oWC8MLNIp0nRGOtTJghIfZMkCRWnAjPkTe0ba7kdCrcSMYARgUcVIJFM7ZzvMKZpMeAVP7xvt1cDMorJZdla5Y_BcPR3Y33m5OHvDrQ-hM46USMQIXfRM-LCDuC4xeXr_bztgiRXZDVy4NOGKnmEY_gAFReoAQOMTA3vCc6DEE8tN7TTCKCCNBkjjgAwpowEoMtS6AI-s0L4Ei2mAwxKkijHElb68d_Ijnxgw00AwOQayAFhVhoVEzw2Q5hsQE6pfzZj0YGCkre5ChfCw2YwRw657vAgI9oC_QvRa7GRqk-ZooLCvaNvu70QM1vAXc1Vp5afEJzKmE4uOhisNEXBmspo52d8AYDizxMrMN8Yn6mEzGFbulg3np_9z7iNIohFxy8iqLEG-4XpkubtXYNQftMXN7Dt2M2O51oGwPTv5egfNxYxBpvf0TOUtncesYTCd1R8HwuMeZMnKbLDocgkeF2LNe0kocU0VNUYRspc9Kxg8AaYrE0uzAo76EZkTJVvJ_amwGQ12g956TeoTrlGpRUJsyMtzwUKkWr4nMLJw8Cxa4lxsOWS3FzlUTHD6h5YooINpKcL6bq0PGAXB11gmV10fIkuXMHjpVIcw4YFQCX-qeFXTOzVV1LNcUdHqfewnERo_7xavHefJvT11idTNMeYkzaA8x127zsLG_cBKZny5F3bCGhMODvjEVdFSPAdpOFYYL9Fz090xBeeVw6BQoaDR0tCz_ZzE8sHSCYLiiMmqFx51BsN2B6_5smtjCYh8lzBTlevkdX8Lno3pyStjWnl8xW3wGCftB7steIDvNVsR-2nZKcu8A",
+     "summary": []
+    },
+    {
+     "id": "msg_015ed3fcfa63ace5016b2e5c2ac90487d0ba827114ff10472c",
+     "type": "message",
+     "status": "completed",
+     "content": [
+      {
+       "type": "output_text",
+       "annotations": [
+        {
+         "type": "url_citation",
+         "end_index": 168,
+         "start_index": 99,
+         "title": "Python Release Python 3.15.3 | Python.org",
+         "url": "https://www.python.org/downloads/release/python-3153/"
+        }
+       ],
+       "logprobs": [],
+       "text": "The latest stable release of Python is **Python 3.15.3**. It was released on **December 8, 2026**. ([python.org](https://www.python.org/downloads/release/python-3153/))"
+      }
+     ],
+     "phase": "final_answer",
+     "role": "assistant"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "In one word: which programming language was that about?"
+      }
+     ]
+    }
+   ],
+   "store": false,
+   "stream": true,
+   "max_output_tokens": 2000,
+   "reasoning": {
+    "summary": "auto",
+    "effort": "low"
+   },
+   "include": [
+    "web_search_call.action.sources",
+    "reasoning.encrypted_content"
+   ],
+   "tools": [
+    {
+     "type": "web_search"
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "lines": [
+  "event: response.created",
+  "data: {\"type\":\"response.created\",\"response\":{\"id\":\"resp_015ed3fcfa63ace5016b2e5c37669087d0ba2c0a52b42eeebf\",\"object\":\"response\",\"created_at\":1798200375,\"status\":\"in_progress\",\"access_programs\":null,\"background\":false,\"completed_at\":null,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":2000,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"auto\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":null,\"user\":null,\"metadata\":{}},\"sequence_number\":0}",
+  "event: response.in_progress",
+  "data: {\"type\":\"response.in_progress\",\"response\":{\"id\":\"resp_015ed3fcfa63ace5016b2e5c37669087d0ba2c0a52b42eeebf\",\"object\":\"response\",\"created_at\":1798200375,\"status\":\"in_progress\",\"access_programs\":null,\"background\":false,\"completed_at\":null,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":2000,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"auto\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":null,\"user\":null,\"metadata\":{}},\"sequence_number\":1}",
+  "event: response.output_item.added",
+  "data: {\"type\":\"response.output_item.added\",\"item\":{\"id\":\"msg_015ed3fcfa63ace5016b2e5c38225887d0a36bcc2e05634a6a\",\"type\":\"message\",\"status\":\"in_progress\",\"content\":[],\"phase\":\"final_answer\",\"role\":\"assistant\"},\"output_index\":0,\"sequence_number\":2}",
+  "event: response.content_part.added",
+  "data: {\"type\":\"response.content_part.added\",\"content_index\":0,\"item_id\":\"msg_015ed3fcfa63ace5016b2e5c38225887d0a36bcc2e05634a6a\",\"output_index\":0,\"part\":{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"\"},\"sequence_number\":3}",
+  "event: response.output_text.delta",
+  "data: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\"Python\",\"item_id\":\"msg_015ed3fcfa63ace5016b2e5c38225887d0a36bcc2e05634a6a\",\"logprobs\":[],\"obfuscation\":\"GTqszZ7ee5\",\"output_index\":0,\"sequence_number\":4}",
+  "event: response.output_text.done",
+  "data: {\"type\":\"response.output_text.done\",\"content_index\":0,\"item_id\":\"msg_015ed3fcfa63ace5016b2e5c38225887d0a36bcc2e05634a6a\",\"logprobs\":[],\"output_index\":0,\"sequence_number\":5,\"text\":\"Python\"}",
+  "event: response.content_part.done",
+  "data: {\"type\":\"response.content_part.done\",\"content_index\":0,\"item_id\":\"msg_015ed3fcfa63ace5016b2e5c38225887d0a36bcc2e05634a6a\",\"output_index\":0,\"part\":{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"Python\"},\"sequence_number\":6}",
+  "event: response.output_item.done",
+  "data: {\"type\":\"response.output_item.done\",\"item\":{\"id\":\"msg_015ed3fcfa63ace5016b2e5c38225887d0a36bcc2e05634a6a\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"Python\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"},\"output_index\":0,\"sequence_number\":7}",
+  "event: response.completed",
+  "data: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp_015ed3fcfa63ace5016b2e5c37669087d0ba2c0a52b42eeebf\",\"object\":\"response\",\"created_at\":1798200375,\"status\":\"completed\",\"access_programs\":null,\"background\":false,\"completed_at\":1798200376,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[{\"id\":\"rs_015ed3fcfa63ace5016b2e5c26151087d080da901b99b320bd\",\"type\":\"reasoning\",\"action\":\"removed\",\"reason\":\"turn_boundary\"},{\"id\":\"rs_015ed3fcfa63ace5016b2e5c27989887d081a21b8147f722fe\",\"type\":\"reasoning\",\"action\":\"removed\",\"reason\":\"turn_boundary\"},{\"id\":\"rs_015ed3fcfa63ace5016b2e5c29f71c87d09150a9bf73483e31\",\"type\":\"reasoning\",\"action\":\"removed\",\"reason\":\"turn_boundary\"}],\"instructions\":null,\"max_output_tokens\":2000,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[{\"id\":\"msg_015ed3fcfa63ace5016b2e5c38225887d0a36bcc2e05634a6a\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"Python\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"}],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"default\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":{\"input_tokens\":4636,\"input_tokens_details\":{\"cache_write_tokens\":0,\"cache_write_tokens_details\":{\"ttl_12h_tokens\":0,\"ttl_30m_tokens\":0},\"cached_tokens\":3712},\"output_tokens\":5,\"output_tokens_details\":{\"reasoning_tokens\":0},\"total_tokens\":4641},\"user\":null,\"metadata\":{}},\"sequence_number\":8}"
+ ],
+ "status": 200,
+ "seconds": 1.1,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-type": "text/event-stream; charset=utf-8",
+  "date": "Fri, 25 Dec 2026 12:06:15 GMT",
+  "openai-processing-ms": "442",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff",
+  "x-ratelimit-limit-requests": "10000",
+  "x-ratelimit-limit-tokens": "10000000",
+  "x-ratelimit-remaining-requests": "9999",
+  "x-ratelimit-remaining-tokens": "9995008",
+  "x-ratelimit-reset-requests": "6ms",
+  "x-ratelimit-reset-tokens": "29ms"
+ }
+}

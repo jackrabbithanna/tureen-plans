@@ -165,3 +165,14 @@ A chat model not in the table is treated as one that reasons with low, medium an
 ## Translations
 
 Four strings were added to the template and the 14 catalogs: "OpenAI", "OpenAI requires {0}." (made from each catalog's Vercel sentence), the sampling rule, and "The response failed." They are machine translated and have not been reviewed by native speakers.
+
+## Changed by step 14 of the new-features plan (noted on 2026-12-25)
+
+This page was written for the first build of the type and is not rewritten. What [step 14](new-features/development/step-14.md) added, each measured in [WP-317](new-features/experiments/wp317/results.md):
+
+- **The web search.** A chat or an agent's run can let OpenAI search the web: every chat model but `gpt-4.1-nano` (`NO_SEARCH`), which now answers 404 as a model too. A request that offers it has `{"type": "web_search"}` after the functions among `tools`, `max_tool_calls`, and `web_search_call.action.sources` last in `include`.
+- **The stream** then also has `web_search_call` items: a completed one whose action is `search` is a search, with its queries and the addresses it found; a failed one is a search with its error; one that opened a page is no search and is not counted; one left unfinished by `max_tool_calls` is nothing. The sources under a reply are the `url_citation` annotations of its text. The count is `tool_usage.web_search.num_requests`. Nothing of a search is sent back with the next turn.
+- **PDFs.** Each PDF of a user's message is an `input_file` part (`filename` `document.pdf`, `file_data` a data address, no `detail`) before the message's text and its images, for every chat model. The PDFs and images of a request are held to 50 MB before anything is sent. A page counts 1,000 tokens in the context's estimate.
+- **A chat model not in the table** is also taken to search and to read PDFs.
+- **The limits** ("Limits … are given for gpt-4.1, gpt-4o, o3 and gpt-5 to 5.3") now run to the newest models in `LIMITS`, and a chat model the table does not name takes 400,000 and 128,000: see `documentation/model-updates.md`, which says what to update as models come out.
+

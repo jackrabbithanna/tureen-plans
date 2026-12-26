@@ -44,6 +44,51 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | 4 | Test subagent (Opus 5.5) | Runs the whole suite, `ruff` and `mypy`, and returns the output. The lead reads the output, not a summary of it. |
 | 5 | Lead session | Commits the package on `agentic-architecture`. Does not push. Writes findings into the plans where a plan was wrong. Tells the user what landed. |
 
+**The table above is as it was decided on 2026-11-28.** Three things have changed since, each at the user's word: the whole suite is run by CI and not by a test subagent (2026-12-04); the lead pushes each package to the step's branch after review, and CI runs on the step's pull request (2026-12-04); and what is run on the development machine is narrow, as [the next section](#how-the-tests-are-run-since-2026-12-24) says (2026-12-24).
+
+### How the tests are run, since 2026-12-24
+
+[Decided on 2026-12-24](#decided-on-2026-12-24-on-how-the-tests-are-run), during step 14's WP-324. The development machine takes about ten times as long as CI for a test: `test_agent_view` took about twenty minutes there and 126 seconds on a runner, and the builder of WP-324's second half wrote for twenty minutes and tested for over seventy.
+
+**1. A builder, for its package, runs only:**
+
+| What | How |
+| --- | --- |
+| The test files it added | Whole. |
+| The tests it added or changed in a file that was there | **By name,** not the whole file, where the file is a window's or takes over two minutes. A short file may be run whole. |
+| The lists kept by hand, when it added a module, an import, a string, a call, a setting, a table or a tool | Whole: `test_architecture`, `test_window_imports`, `test_cli`, `test_mcp_bridge`, `test_i18n`, `test_window_modes`, and the list that fits what was added. |
+| Tests that were there and that its change breaks or should change | By name, found by grep for the name, the figure or the words changed. |
+| A window test it added or changed | Three times by name, and once more under [the delay aid](tools/README.md#run_delayedpy-find-tests-that-read-the-window-too-early), which must say it delayed more than 0 handoffs. |
+| The source's checks | `ruff`, `mypy`, the check of type hints for Python 3.11, and that a file added to `tests/run_core.py` loads with no GTK. |
+
+- **It runs nothing else:** not the whole suite, and not every test file that touches a module it changed. It **lists those files in its report as left to CI,** so that a red job is quick to place.
+- **A fix round** runs only the tests it added or changed, by name, and the source's checks.
+
+**2. The lead, before a commit,** runs the same narrow set where it changed anything itself, and always the lists kept by hand and the source's checks. It reads the diff; it does not run the builder's tests again.
+
+**3. CI is the wide net.** The lead pushes after its review and goes on with the next package. Every push runs the whole suite on the step's pull request:
+
+| Job | What | Parts |
+| --- | --- | --- |
+| `core (K)` | The core tests on Python 3.11 with no GTK (`tests/run_core.py`); `ruff` and `mypy` in part 1 | 3 |
+| `flatpak (runner, K)` | The whole suite in the Flatpak on xvfb, on x86_64 and aarch64 | 5 on each |
+| `conformance` | The MCP conformance suites | 1 |
+
+- **The parts** are `TUREEN_TEST_PART=K/N`: the test files, sorted by name, are dealt out in turn (`tests/suite_parts.py`), so a new file needs no list. `tests/test_suite_parts.py` holds each job's matrix to the number its step asks for. To change the number of parts, change the matrix and the number after the stroke together.
+- **The lead reads the result** with `gh pr checks`, and a failure with `gh run view --log-failed`. The Flatpak jobs' full log, with the seconds each test file took, is in each part's artifact, `validation-<runner>-part<K>`, at `_build/meson-logs/testlog.txt`.
+- **A fault CI finds is mended in a commit that follows,** by the lead or a builder, running only the tests it concerns. No commit is amended.
+
+**4. Tests by name.** `TUREEN_TEST_NAMES` has `tests/run.py` run only the tests whose names (`module.Class.method`) hold one of its words, separated by spaces or commas; a word with `*` is a pattern for the whole name. With `TUREEN_TEST_PATTERN=test_chat_view.py TUREEN_TEST_NAMES=too_long` only that file is loaded and only its tests with `too_long` in their names run. A file that does not load still fails the run, and a name that finds no test ends it in words. CI never sets it. A step's work folder has scripts that take it as a third argument (`run-tests.sh N 'test_chat_view.py' 'too_long'`, and the same for the delayed run).
+
+**5. The wide run at the end of a set of packages.** What the narrow runs give up is a window test that is flaky: one that an older, unchanged file races with shows only in CI, and only some of the time. So at the end of a set of packages (a group of a step's table, before its stop and look), **where the lead judges the set needs it,** the lead makes the wider run once for the set, not once for each package:
+
+- **Three whole runs on CI:** the run of the set's last commit is run again twice with `gh run rerun`. Where the token may not, the lead tells the user, and pushes an empty commit for each further run (`git commit --allow-empty`, its message saying it is there to run CI again): it changes no file, so nothing has to be taken back (the user's word, 2026-12-24). A job that fails in one run and passes in another names a flaky test, which is mended before the set is called done.
+- **The delay aid on whole files, on the development machine:** each window test file the set changed, whole, once under the aid, one at a time. It is the one check that makes a test that reads the window too early fail every time, and CI does not have it.
+- **When it is needed:** a set that changed how the window is told of things (the timeline, a tab's rows, notices, a dialog opened from a row), or that added many window tests. A set of engine work alone, or one whose pushes were all green at the first run, may go without; the lead says on the step's page which it chose and why.
+- **Where it is written:** a row on the [baseline](baseline.md) for the set, with the runs, what failed and what was mended.
+
+**6. What this costs, and was accepted:** a commit on the step's branch may be red for the twenty minutes CI takes and the time a mend takes, and a fault may be found under the next package's work. Step 13 needed three such mends in nineteen packages.
+
 **One package at a time, in the main tree** (decided on 2026-11-28). `docs/` is excluded from git, so an agent in a separate worktree would not see the plans, and a full test run takes about 250 seconds on the development machine (corrected on 2026-11-28 from "about 100"; see the [baseline](baseline.md)), which parallel work would not shorten.
 
 **The review is the lead's own** is my reading of "Mythos 5.2 orchestrates, reviews". For a package marked L the lead may also start a fresh reviewer that sees the diff and the plan and not the builder's report.
@@ -572,32 +617,35 @@ Begun on 2026-12-20, at the user's word: a system for skills, folders of instruc
 
 ## Step 14: context and limits, a plan document, web search on OpenAI hosts, and PDFs on more hosts
 
-Begun on 2026-12-24, from row E4 of the [package proposals](package-proposals.md) and a question of the user's: can any model fetch a page or search the web, as an agent and in a chat? [What the source has](step-14.md#what-the-source-has-today): any model that calls tools fetches, and only an Anthropic or Google Gemini host searches. The user [decided the same day](step-14.md#decided-on-2026-12-24): OpenAI's own search is built for OpenAI hosts, its citations drawn as links in the text; a PDF goes on an OpenAI host and through OpenRouter and the Vercel AI Gateway; every other model is given a PDF's text, which reverses decision 24 of step 10; and Tureen gets no search tool of its own at this time, [what was read of the services](step-14.md#search-services-read-for-later) being kept for later. **A second set was asked for the same day, and is built first:** a context size the person gives (row B13), a refusal as too long shown with a way to the setting, turns and tool calls that may be unlimited, more of the fixed limits made settings, defaults for larger models, and an agent and a page for small local ones ([what was decided](step-14.md#context-and-limits-decided-on-2026-12-24)). **A third set is built after it:** an agent's plan becomes a document in Markdown, which the model writes and revises and the person reads whole, comments on and approves, with the checklist an optional way to track progress ([what was decided](step-14.md#a-plan-document-decided-on-2026-12-24)). Nineteen packages are proposed. Nothing is built.
+Begun on 2026-12-24, from row E4 of the [package proposals](package-proposals.md) and a question of the user's: can any model fetch a page or search the web, as an agent and in a chat? [What the source has](step-14.md#what-the-source-has-today): any model that calls tools fetches, and only an Anthropic or Google Gemini host searches. The user [decided the same day](step-14.md#decided-on-2026-12-24): OpenAI's own search is built for OpenAI hosts, its citations drawn as links in the text; a PDF goes on an OpenAI host and through OpenRouter and the Vercel AI Gateway; every other model is given a PDF's text, which reverses decision 24 of step 10; and Tureen gets no search tool of its own at this time, [what was read of the services](step-14.md#search-services-read-for-later) being kept for later. **A second set was asked for the same day, and is built first:** a context size the person gives (row B13), a refusal as too long shown with a way to the setting, turns and tool calls that may be unlimited, more of the fixed limits made settings, defaults for larger models, and an agent and a page for small local ones ([what was decided](step-14.md#context-and-limits-decided-on-2026-12-24)). **A third set is built after it:** an agent's plan becomes a document in Markdown, which the model writes and revises and the person reads whole, comments on and approves, with the checklist an optional way to track progress ([what was decided](step-14.md#a-plan-document-decided-on-2026-12-24)). Nineteen packages are proposed. **The build began on 2026-12-24** on `step-14` (PR #45), the lead committing and pushing each package after its review.
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-323](step-14.md#wp-323-a-context-size-the-person-gives) | A context size the person gives, by host and model. | Proposed. | M |
-| [WP-324](step-14.md#wp-324-an-unknown-context-and-a-refusal-to-act-on) | An unknown context assumed to be 128,000 tokens; a refusal as too long shown, with Set Context Size…. | Proposed. | M |
-| [WP-325](step-14.md#wp-325-unlimited-turns-and-tool-calls) | Unlimited turns, tool calls and chat tool rounds, as a choice. | Proposed. | M |
-| [WP-326](step-14.md#wp-326-fixed-limits-that-become-settings) | Fixed limits that become settings. | Proposed. | M |
-| [WP-327](step-14.md#wp-327-defaults-for-larger-models) | Defaults for larger models. | Proposed. | S |
-| [WP-328](step-14.md#wp-328-one-place-for-the-limits) | One place for the limits, in Preferences and for a session. | Proposed. | M |
-| [WP-329](step-14.md#wp-329-small-local-models) | Small local models: the agent Small Model, and `documentation/small-models.md`. | Proposed. | M |
+| [WP-323](step-14.md#wp-323-a-context-size-the-person-gives) | A context size the person gives, by host and model. | **Done 2026-12-24, `4a0ea57`.** | M |
+| [WP-324](step-14.md#wp-324-an-unknown-context-and-a-refusal-to-act-on) | An unknown context assumed to be 128,000 tokens; a refusal as too long shown, with Set Context Size…. | **Done 2026-12-24, `9d054a5` and `ddc118e`.** | M |
+| [WP-325](step-14.md#wp-325-unlimited-turns-and-tool-calls) | Unlimited turns, tool calls and chat tool rounds, as a choice. | **Done 2026-12-24, `a955bbe`.** | M |
+| [WP-326](step-14.md#wp-326-fixed-limits-that-become-settings) | Fixed limits that become settings. | **Done 2026-12-24, `cabcbca`.** | M |
+| [WP-327](step-14.md#wp-327-defaults-for-larger-models) | Defaults for larger models. | **Done 2026-12-25, `5b39df7`.** | S |
+| [WP-328](step-14.md#wp-328-one-place-for-the-limits) | One place for the limits, in Preferences and for a session. | **Done 2026-12-25, `a13232b`.** | M |
+| [WP-329](step-14.md#wp-329-small-local-models) | Small local models: the agent Small Model, and `documentation/small-models.md`. | **Done 2026-12-25, `9c76743`.** | M |
 | | **Stop and look: context and limits.** | | |
-| [WP-330](step-14.md#wp-330-the-plan-document-and-its-tool) | The plan document, its versions, and the tool `write_plan`. | Proposed. | M |
-| [WP-331](step-14.md#wp-331-approving-the-document) | The document approved, with or without steps. | Proposed. | M |
-| [WP-334](step-14.md#wp-334-later-runs-sub-agents-and-summaries) | The document in later runs, sub-agents and summaries. | Proposed. | M |
-| [WP-332](step-14.md#wp-332-the-document-read-whole) | The document read at full size, its versions compared, copied and saved. | Proposed. | M |
-| [WP-333](step-14.md#wp-333-comments-on-the-document) | Comments on passages, sent together. | Proposed. | M |
-| [WP-335](step-14.md#wp-335-the-command-export-and-the-users-pages) | The command, export, the user's pages and the real check. | Proposed. | S |
+| [WP-330](step-14.md#wp-330-the-plan-document-and-its-tool) | The plan document, its versions, and the tool `write_plan`. | **Done 2026-12-25, `530fa2c`.** | M |
+| [WP-331](step-14.md#wp-331-approving-the-document) | The document approved, with or without steps. | **Done 2026-12-25, `28b48f7`.** | M |
+| [WP-334](step-14.md#wp-334-later-runs-sub-agents-and-summaries) | The document in later runs, sub-agents and summaries. | **Done 2026-12-25, `c7a8b12`.** | M |
+| [WP-332](step-14.md#wp-332-the-document-read-whole) | The document read at full size, its versions compared, copied and saved. | **Done 2026-12-25, `5c5f37a`.** | M |
+| [WP-333](step-14.md#wp-333-comments-on-the-document) | Comments on passages, sent together. | **Done 2026-12-25, `a01b843`.** | M |
+| [WP-335](step-14.md#wp-335-the-command-export-and-the-users-pages) | The command, export, the user's pages and the real check. | **Done 2026-12-25, `a0fbcf0`;** the real check run by the lead the same day. | S |
 | | **Stop and look: a plan document.** | | |
-| [WP-317](step-14.md#wp-317-openais-search-and-a-pdf-on-three-hosts-measured) | OpenAI's search, and a PDF on three hosts, measured. | Proposed. | S |
-| [WP-318](step-14.md#wp-318-web-search-on-an-openai-host) | Web search on an OpenAI host, with links in the text. | Proposed. | M |
-| [WP-319](step-14.md#wp-319-a-pdf-on-an-openai-host) | A PDF on an OpenAI host. | Proposed. | M |
-| [WP-320](step-14.md#wp-320-a-pdf-through-the-gateways) | A PDF through OpenRouter and the Vercel AI Gateway. | Proposed. | M |
-| [WP-321](step-14.md#wp-321-a-pdfs-text-for-every-other-model) | A PDF's text for every other model, and for `read` in an agent's run. | Proposed. | M |
-| [WP-322](step-14.md#wp-322-the-real-check-and-the-users-pages) | The real check and the user's pages. | Proposed. | S |
+| [WP-317](step-14.md#wp-317-openais-search-and-a-pdf-on-three-hosts-measured) | OpenAI's search, and a PDF on three hosts, measured. | **Done 2026-12-25, by the lead** (no source, no commit: [the results](../experiments/wp317/results.md)). | S |
+| [WP-318](step-14.md#wp-318-web-search-on-an-openai-host) | Web search on an OpenAI host, with links in the text. | **Done 2026-12-25, `f43906f`** (the model's own links; and only web addresses are links in drawn Markdown from here on). | M |
+| [WP-319](step-14.md#wp-319-a-pdf-on-an-openai-host) | A PDF on an OpenAI host. | **Done 2026-12-25, `88a8e76`** (every PDF is sent as `document.pdf`: no name of the person's file). | M |
+| [WP-320](step-14.md#wp-320-a-pdf-through-the-gateways) | A PDF through OpenRouter and the Vercel AI Gateway. | **Done 2026-12-25, `a71b669`** (a gateway model whose details are not known reads none). | M |
+| [WP-321](step-14.md#wp-321-a-pdfs-text-for-every-other-model) | A PDF's text for every other model, and for `read` in an agent's run. | **Done 2026-12-25, `e39a2e2`** (the text held in memory, not stored; no schema change). | M |
+| [WP-322](step-14.md#wp-322-the-real-check-and-the-users-pages) | The real check and the user's pages. | **Done 2026-12-25, `ed78048`** (the check run by the lead: about $0.04 in all). **All nineteen packages of step 14 are built.** | S |
 | | **Stop and look.** | | |
+| [WP-322a](step-14.md#wp-322a-the-refusal-while-planning-names-write_plan) | The refusal of a change while planning names `write_plan`. Picked by the user on 2026-12-25, after the build. | **Done 2026-12-25, `7af3aef`.** | S |
+| [WP-322b](step-14.md#wp-322b-a-button-that-clears-the-plan) | A button on the Plan page that clears the plan document. Picked by the user on 2026-12-25. | **Done 2026-12-25, `b9f7f62`.** | M |
+| [WP-322c](step-14.md#wp-322c-a-long-runs-time) | A long run's time no longer grows with the square of its turns. Picked by the user on 2026-12-25. | **Done 2026-12-25, `921b410` and `547b8ae`.** 160 turns 12 s where 60; the plan's ratio not met (3.4 for under 3). | L |
 | | *More packages, as the user describes or picks them.* | | |
 
 ## Step 15: Compact
@@ -606,9 +654,9 @@ Planned on 2026-12-24, at the user's request, while step 14 was being built. A p
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-336](step-15.md#wp-336-one-summariser-for-both) | One summariser for both, and a place for a compact between runs. | Proposed. | L |
-| [WP-337](step-15.md#wp-337-compact-now-in-an-agents-session) | Compact now in an agent's session, and the word everywhere. | Proposed. | M |
-| [WP-338](step-15.md#wp-338-compact-now-in-a-chat) | Compact now in a chat. | Proposed. | L |
+| [WP-336](step-15.md#wp-336-one-summariser-for-both) | One summariser for both, and a place for a compact between runs. | **Done 2026-12-25, `73db887`.** A compact between runs is a run of kind `compact`; schema still 47. | L |
+| [WP-337](step-15.md#wp-337-compact-now-in-an-agents-session) | Compact now in an agent's session, and the word everywhere. | **Done 2026-12-25, `29d10e0`.** `sessions/compact`; the place, the dialog and the words were ruled by the lead and are on the step page for the user. | M |
+| [WP-338](step-15.md#wp-338-compact-now-in-a-chat) | Compact now in a chat. | **Done 2026-12-25, `5c38f50`.** The place, the marker, the notice's button and the outline were ruled by the lead and are on the step page for the user. | L |
 | [WP-339](step-15.md#wp-339-autocompact) | Autocompact. | Proposed. | M |
 | [WP-340](step-15.md#wp-340-the-summarys-model) | The summary's model, as a setting. | Proposed. | M |
 | [WP-341](step-15.md#wp-341-old-tool-results-trimmed) | Old tool results trimmed in agents' runs. | Proposed. | M |
@@ -727,6 +775,19 @@ Step 9 was closed on the user's word without the release's version: the release 
 The user then asked, in the session, for two host types, Anthropic and Google Gemini, "likely similar to what we did for OpenAI". Nine matters were asked and answered, in [a table of their own](step-10.md#decided-on-2026-12-13-for-the-host-types): Tureen's own transport and no library of either company; Gemini's Interactions API with nothing stored; a model's reasoning carried between turns by one mechanism, for both and for OpenAI; a key file and about $5 for each; prompt caching (on every host that takes it, as a package of its own), exact token counts, a PDF as input and web search by the host; cost left unknown as OpenAI's; a switch on an Anthropic host for its fallback when a request is declined; web search in chats and agent runs; and a PDF not offered where a host reads none. What was read of the two APIs, none of it measured, is on [the step's page](step-10.md#what-the-two-apis-give).
 
 The user then asked whether agents had been made a tool, and whether adding one would give sub-agents, so that the New Agent matches Codex and its like. They had not: `generate_text` asks a model once, with no tools and no history, and nothing starts an agent's run but a person. Eight matters were asked and answered, in [a table of their own](step-10.md#decided-on-2026-12-13-for-sub-agents): sub-agents in the background, as Codex has them (the lead recommended a call that waits); a named sub-agent is a recipe; an agent's run as a tool for an outside client is later; a project's instructions file, a plan, commands that keep running and a time limit for a run are cut now; a sub-agent lives inside its parent's run, with sessions of their own written down as an option for later; a run waits for its sub-agents; the instructions file is read by a switch on each folder, asked once; and the tools are on for a New Agent. What the source has for it, and what Codex, goose and OpenHands do, is on [the step's page](step-10.md#sub-agents-and-what-else-an-agent-has-elsewhere).
+
+## Decided on 2026-12-24, on how the tests are run
+
+During step 14, after WP-324's builder had spent three times as long testing as writing. The lead put what took the time (every test file that touches a changed module, 52 files in 47 minutes; whole window files run four times, `test_agent_view` at twenty minutes a run) and three proposals, with their cost.
+
+| Decided | In the user's words |
+| --- | --- |
+| **Less is run on the development machine, and CI is the wide net.** A builder runs its own new and changed tests, by name, and the lists kept by hand; the rest is listed as left to CI. A way to run tests by name is added to `tests/run.py`. | "I feel like we're spending way more time running tests than writing code. We do have the CI available to run tests, and it runs faster there." To the proposals: "Yes please do." |
+| **CI runs in more parts.** | "Can we make the tests on the CI run in more parallel as well?" |
+| **The wider run, three times, is kept for the end of a set of packages,** where the lead judges the set needs it, against a flaky window test landing. | "we can still run the more extensive 'three times' run, but perhaps at the end of a set of packages, if you feel it is necessary for the set of features that is built." |
+| **The method is written into the development pages.** | "let's make sure we document this new methodology you just created, and this update, in our step development documentation." |
+
+Built as `49bba3e` on `step-14` (no package): `TUREEN_TEST_NAMES`; the Flatpak's tests in five parts on each runner where they were two, and the core tests in three where they were one. [How the tests are run](#how-the-tests-are-run-since-2026-12-24) has the method. **The lead's own reading, told to the user:** the three runs of the wider run are made on CI, by running the last run again, since a runner is ten times as fast and is where a flaky test would show; the delay aid, which CI does not have, is run on whole files on the development machine.
 
 ## Still open in this plan
 

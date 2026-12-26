@@ -1,0 +1,60 @@
+{
+ "service": "openai",
+ "name": "count-gpt-5-nano-minimal",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses/input_tokens",
+  "body": {
+   "model": "gpt-5-nano",
+   "input": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Say only the word OK."
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "web_search"
+    }
+   ],
+   "reasoning": {
+    "effort": "minimal"
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"The following tools cannot be used with reasoning.effort 'minimal': web_search.\", 'type': 'invalid_request_error', 'param': 'tools', 'code': None}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "message": "The following tools cannot be used with reasoning.effort 'minimal': web_search.",
+    "type": "invalid_request_error",
+    "param": "tools",
+    "code": null
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.26,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-length": "194",
+  "content-type": "application/json",
+  "date": "Fri, 25 Dec 2026 12:02:41 GMT",
+  "openai-processing-ms": "64",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

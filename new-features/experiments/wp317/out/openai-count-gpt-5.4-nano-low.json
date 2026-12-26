@@ -1,0 +1,50 @@
+{
+ "service": "openai",
+ "name": "count-gpt-5.4-nano-low",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses/input_tokens",
+  "body": {
+   "model": "gpt-5.4-nano",
+   "input": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Say only the word OK."
+      }
+     ]
+    }
+   ],
+   "tools": [
+    {
+     "type": "web_search"
+    }
+   ],
+   "reasoning": {
+    "effort": "low"
+   }
+  },
+  "headers": {}
+ },
+ "body": {
+  "object": "response.input_tokens",
+  "input_tokens": 4448
+ },
+ "status": 200,
+ "seconds": 0.4,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-encoding": "br",
+  "content-type": "application/json",
+  "date": "Fri, 25 Dec 2026 12:02:40 GMT",
+  "openai-processing-ms": "174",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

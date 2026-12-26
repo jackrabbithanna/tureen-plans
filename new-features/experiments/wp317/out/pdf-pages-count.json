@@ -1,0 +1,75 @@
+{
+ "measured": "2026-12-25",
+ "table": {
+  "gpt-4.1-mini": {
+   "nothing": 8,
+   "text-1": 802,
+   "pdf-1": 816,
+   "text-2": 1595,
+   "pdf-2": 1622,
+   "text-4": 3180,
+   "pdf-4": 3233,
+   "pdf-2-low": 1622,
+   "pdf-2-high": 1627,
+   "picture": 1280,
+   "picture-low": 1280,
+   "picture-high": 3872
+  },
+  "gpt-5.4-nano": {
+   "nothing": 7,
+   "text-1": 801,
+   "pdf-1": 815,
+   "text-2": 1594,
+   "pdf-2": 1621,
+   "text-4": 3179,
+   "pdf-4": 3232,
+   "pdf-2-low": 1621,
+   "pdf-2-high": 1626,
+   "picture": 956,
+   "picture-low": 956,
+   "picture-high": 2878
+  },
+  "gpt-5.5": {
+   "nothing": 7,
+   "text-1": 801,
+   "pdf-1": 815,
+   "text-2": 1594,
+   "pdf-2": 1621,
+   "text-4": 3179,
+   "pdf-4": 3232,
+   "pdf-2-low": 1621,
+   "pdf-2-high": 1626,
+   "picture": 956,
+   "picture-low": 956,
+   "picture-high": 2878
+  },
+  "gpt-6-luna": {
+   "nothing": 7,
+   "text-1": 801,
+   "pdf-1": 820,
+   "text-2": 1594,
+   "pdf-2": 1626,
+   "text-4": 3179,
+   "pdf-4": 3237,
+   "pdf-2-low": 1621,
+   "pdf-2-high": 1626,
+   "picture": 2878,
+   "picture-low": 956,
+   "picture-high": 2878
+  },
+  "gpt-6.2-sol": {
+   "nothing": 7,
+   "text-1": 801,
+   "pdf-1": 820,
+   "text-2": 1594,
+   "pdf-2": 1626,
+   "text-4": 3179,
+   "pdf-4": 3237,
+   "pdf-2-low": 1621,
+   "pdf-2-high": 1626,
+   "picture": 2878,
+   "picture-low": 956,
+   "picture-high": 2878
+  }
+ }
+}

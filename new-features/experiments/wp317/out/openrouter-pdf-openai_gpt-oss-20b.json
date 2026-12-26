@@ -1,0 +1,78 @@
+{
+ "service": "openrouter",
+ "name": "pdf-openai_gpt-oss-20b",
+ "request": {
+  "method": "POST",
+  "path": "/api/v1/chat/completions",
+  "body": {
+   "model": "openai/gpt-oss-20b",
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "file",
+       "file": {
+        "filename": "two-pages.pdf",
+        "file_data": "data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUiA1IDAgUl0gL0NvdW50IDIgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNyAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA2MSA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDcyIDcyMCBUZCAoVGhlIGhlcm9uIG9uIHBhZ2Ugb25lIGlzIGdyZXkuKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNiAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNyAwIFIgPj4gPj4gPj4KZW5kb2JqCjYgMCBvYmoKPDwgL0xlbmd0aCA2OSA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDcyIDcyMCBUZCAoVGhlIGtldHRsZSBvbiBwYWdlIHR3byBob2xkcyAzIGxpdHJlcy4pIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNyAwIG9iago8PCAvVHlwZSAvRm9udCAvU3VidHlwZSAvVHlwZTEgL0Jhc2VGb250IC9IZWx2ZXRpY2EgPj4KZW5kb2JqCnhyZWYKMCA4CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMjEgMDAwMDAgbiAKMDAwMDAwMDI0NyAwMDAwMCBuIAowMDAwMDAwMzU4IDAwMDAwIG4gCjAwMDAwMDA0ODQgMDAwMDAgbiAKMDAwMDAwMDYwMyAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDggL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjY3MwolJUVPRgo="
+       }
+      },
+      {
+       "type": "text",
+       "text": "What colour is the heron, and how many litres does the kettle hold? Answer in one sentence."
+      }
+     ]
+    }
+   ],
+   "stream": true,
+   "max_tokens": 400,
+   "stream_options": {
+    "include_usage": true
+   },
+   "plugins": [
+    {
+     "id": "file-parser",
+     "pdf": {
+      "engine": "native"
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "lines": [
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"We need to answer a question: \\\"What colour is the heron, and how many\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"We need to answer a question: \\\"What colour is the heron, and how many\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" litres does the kettle hold? Answer in one sentence.\\\" It likely refers to a specific heron species\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" litres does the kettle hold? Answer in one sentence.\\\" It likely refers to a specific heron species\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"? Or maybe it's a riddle. The heron could be a Poyser heron?\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"? Or maybe it's a riddle. The heron could be a Poyser heron?\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" There's a famous \\\"Green Heron\\\". Some herons are grey. The answer might be: \\\"\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" There's a famous \\\"Green Heron\\\". Some herons are grey. The answer might be: \\\"\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"The heron's colour is green and the kettle holds 1.75 litres.\\\" But there's no definitive\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"The heron's colour is green and the kettle holds 1.75 litres.\\\" But there's no definitive\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" answer. Might be context-less. Maybe it's referencing something like \\\"The Heron is dark grey and\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" answer. Might be context-less. Maybe it's referencing something like \\\"The Heron is dark grey and\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" the kettle holds 1.5 litres.\\\" This appears to be a test of ask for a known\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" the kettle holds 1.5 litres.\\\" This appears to be a test of ask for a known\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" fact? I'd answer generically: \\\"The heron is usually grey and the kettle holds about \",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" fact? I'd answer generically: \\\"The heron is usually grey and the kettle holds about \",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\"1.7 litres.\\\" But the requirement: one sentence. Might need to incorporate both answer. I'll\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\"1.7 litres.\\\" But the requirement: one sentence. Might need to incorporate both answer. I'll\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" provide a plausible answer: \\\"The heron is typically a dull dark grey, and the kettle holds\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" provide a plausible answer: \\\"The heron is typically a dull dark grey, and the kettle holds\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":\" around 1.7 litres.\\\" Done. Probably okay.\",\"reasoning_details\":[{\"type\":\"reasoning.text\",\"text\":\" around 1.7 litres.\\\" Done. Probably okay.\",\"format\":\"openai-responses-v1\",\"index\":0}]},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"The her\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"on is usually a dull dark grey, and a standard kitchen kettle holds about 1.7 \",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"litres.\",\"role\":\"assistant\"},\"finish_reason\":null,\"native_finish_reason\":null}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"system_fingerprint\":\"vllm-0.32.0-8589aa2a\",\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\",\"reasoning\":null},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}]}",
+  "data: {\"id\":\"gen-1798200694-el2SQYss964ECl1lOa1t\",\"object\":\"chat.completion.chunk\",\"created\":1798200694,\"model\":\"openai/gpt-oss-20b\",\"provider\":\"PrimeIntellect\",\"system_fingerprint\":\"vllm-0.32.0-8589aa2a\",\"service_tier\":null,\"choices\":[{\"index\":0,\"delta\":{\"content\":\"\",\"role\":\"assistant\"},\"finish_reason\":\"stop\",\"native_finish_reason\":\"stop\"}],\"usage\":{\"prompt_tokens\":88,\"completion_tokens\":245,\"total_tokens\":333,\"cost\":0.00008982,\"is_byok\":false,\"prompt_tokens_details\":{\"cached_tokens\":64,\"cache_write_tokens\":0,\"audio_tokens\":0,\"video_tokens\":0},\"cost_details\":{\"upstream_inference_cost\":0.00008982,\"upstream_inference_prompt_cost\":0.00001632,\"upstream_inference_completions_cost\":0.0000735},\"completion_tokens_details\":{\"reasoning_tokens\":210,\"image_tokens\":0,\"audio_tokens\":0}}}",
+  "data: [DONE]"
+ ],
+ "status": 200,
+ "seconds": 1.41,
+ "response_headers": {
+  "access-control-allow-origin": "*",
+  "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,X-Audio-Media-Type,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,X-Ratelimit-Limit-Tokens,X-Ratelimit-Remaining-Tokens,X-Ratelimit-Reset-Tokens,X-Ratelimit-Limit-Requests,X-Ratelimit-Remaining-Requests,X-Ratelimit-Reset-Requests,X-Should-Retry,Retry-After,X-RateLimit-Remaining,X-RateLimit-Reset,cf-ray,Accept-Ranges,Content-Range",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cache-control": "no-cache",
+  "content-type": "text/event-stream",
+  "date": "Fri, 25 Dec 2026 12:11:34 GMT",
+  "permissions-policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+  "referrer-policy": "no-referrer, strict-origin-when-cross-origin",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=63072000; includeSubDomains",
+  "x-content-type-options": "nosniff",
+  "x-openrouter-release": "api;e208c953-c33e-432b-9f31-7f683642364a"
+ }
+}

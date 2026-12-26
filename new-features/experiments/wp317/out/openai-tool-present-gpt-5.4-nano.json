@@ -1,0 +1,79 @@
+{
+ "service": "openai",
+ "name": "tool-present-gpt-5.4-nano",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-5.4-nano",
+   "input": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Say only the word OK."
+      }
+     ]
+    }
+   ],
+   "store": false,
+   "stream": true,
+   "max_output_tokens": 64,
+   "reasoning": {
+    "summary": "auto",
+    "effort": "low"
+   },
+   "include": [
+    "web_search_call.action.sources",
+    "reasoning.encrypted_content"
+   ],
+   "tools": [
+    {
+     "type": "web_search"
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "lines": [
+  "event: response.created",
+  "data: {\"type\":\"response.created\",\"response\":{\"id\":\"resp_0633b0d7ec55436a016b2e5b48bcb887d0bd2854ab4d22ef91\",\"object\":\"response\",\"created_at\":1798200136,\"status\":\"in_progress\",\"access_programs\":null,\"background\":false,\"completed_at\":null,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":64,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"auto\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":null,\"user\":null,\"metadata\":{}},\"sequence_number\":0}",
+  "event: response.in_progress",
+  "data: {\"type\":\"response.in_progress\",\"response\":{\"id\":\"resp_0633b0d7ec55436a016b2e5b48bcb887d0bd2854ab4d22ef91\",\"object\":\"response\",\"created_at\":1798200136,\"status\":\"in_progress\",\"access_programs\":null,\"background\":false,\"completed_at\":null,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":64,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"auto\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":null,\"user\":null,\"metadata\":{}},\"sequence_number\":1}",
+  "event: response.output_item.added",
+  "data: {\"type\":\"response.output_item.added\",\"item\":{\"id\":\"msg_0633b0d7ec55436a016b2e5b4977bc87d08b2786bc222a70ad\",\"type\":\"message\",\"status\":\"in_progress\",\"content\":[],\"phase\":\"final_answer\",\"role\":\"assistant\"},\"output_index\":0,\"sequence_number\":2}",
+  "event: response.content_part.added",
+  "data: {\"type\":\"response.content_part.added\",\"content_index\":0,\"item_id\":\"msg_0633b0d7ec55436a016b2e5b4977bc87d08b2786bc222a70ad\",\"output_index\":0,\"part\":{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"\"},\"sequence_number\":3}",
+  "event: response.output_text.delta",
+  "data: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\"OK\",\"item_id\":\"msg_0633b0d7ec55436a016b2e5b4977bc87d08b2786bc222a70ad\",\"logprobs\":[],\"obfuscation\":\"vuJp0Q6DTPZfSc\",\"output_index\":0,\"sequence_number\":4}",
+  "event: response.output_text.done",
+  "data: {\"type\":\"response.output_text.done\",\"content_index\":0,\"item_id\":\"msg_0633b0d7ec55436a016b2e5b4977bc87d08b2786bc222a70ad\",\"logprobs\":[],\"output_index\":0,\"sequence_number\":5,\"text\":\"OK\"}",
+  "event: response.content_part.done",
+  "data: {\"type\":\"response.content_part.done\",\"content_index\":0,\"item_id\":\"msg_0633b0d7ec55436a016b2e5b4977bc87d08b2786bc222a70ad\",\"output_index\":0,\"part\":{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"OK\"},\"sequence_number\":6}",
+  "event: response.output_item.done",
+  "data: {\"type\":\"response.output_item.done\",\"item\":{\"id\":\"msg_0633b0d7ec55436a016b2e5b4977bc87d08b2786bc222a70ad\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"OK\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"},\"output_index\":0,\"sequence_number\":7}",
+  "event: response.completed",
+  "data: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp_0633b0d7ec55436a016b2e5b48bcb887d0bd2854ab4d22ef91\",\"object\":\"response\",\"created_at\":1798200136,\"status\":\"completed\",\"access_programs\":null,\"background\":false,\"completed_at\":1798200137,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":64,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[{\"id\":\"msg_0633b0d7ec55436a016b2e5b4977bc87d08b2786bc222a70ad\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"OK\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"}],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"default\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":{\"input_tokens\":4448,\"input_tokens_details\":{\"cache_write_tokens\":0,\"cache_write_tokens_details\":{\"ttl_12h_tokens\":0,\"ttl_30m_tokens\":0},\"cached_tokens\":0},\"output_tokens\":5,\"output_tokens_details\":{\"reasoning_tokens\":0},\"total_tokens\":4453},\"user\":null,\"metadata\":{}},\"sequence_number\":8}"
+ ],
+ "status": 200,
+ "seconds": 1.08,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-type": "text/event-stream; charset=utf-8",
+  "date": "Fri, 25 Dec 2026 12:02:17 GMT",
+  "openai-processing-ms": "500",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff",
+  "x-ratelimit-limit-requests": "10000",
+  "x-ratelimit-limit-tokens": "10000000",
+  "x-ratelimit-remaining-requests": "9999",
+  "x-ratelimit-remaining-tokens": "9995196",
+  "x-ratelimit-reset-requests": "6ms",
+  "x-ratelimit-reset-tokens": "28ms"
+ }
+}

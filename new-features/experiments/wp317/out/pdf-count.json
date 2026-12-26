@@ -1,0 +1,80 @@
+{
+ "measured": "2026-12-25",
+ "by": "POST /v1/responses/input_tokens",
+ "bytes": {
+  "two": 896,
+  "four": 1467
+ },
+ "table": {
+  "gpt-4.1-nano": {
+   "text": 28,
+   "two": 77,
+   "four": 117,
+   "two-low": 77,
+   "two-high": 82
+  },
+  "gpt-4.1-mini": {
+   "text": 28,
+   "two": 77,
+   "four": 117,
+   "two-low": 77,
+   "two-high": 82
+  },
+  "gpt-4o-mini": {
+   "text": 28,
+   "two": 77,
+   "four": 117,
+   "two-low": 77,
+   "two-high": 82
+  },
+  "gpt-5-nano": {
+   "text": 27,
+   "two": 76,
+   "four": 116,
+   "two-low": 76,
+   "two-high": 81
+  },
+  "gpt-5.4-nano": {
+   "text": 27,
+   "two": 76,
+   "four": 116,
+   "two-low": 76,
+   "two-high": 81
+  },
+  "gpt-5.4-mini": {
+   "text": 27,
+   "two": 76,
+   "four": 116,
+   "two-low": 76,
+   "two-high": 81
+  },
+  "gpt-5.5": {
+   "text": 27,
+   "two": 76,
+   "four": 116,
+   "two-low": 76,
+   "two-high": 81
+  },
+  "gpt-5.6-luna": {
+   "text": 27,
+   "two": 81,
+   "four": 121,
+   "two-low": 76,
+   "two-high": 81
+  },
+  "gpt-6-luna": {
+   "text": 27,
+   "two": 81,
+   "four": 121,
+   "two-low": 76,
+   "two-high": 81
+  },
+  "gpt-6.2-sol": {
+   "text": 27,
+   "two": 81,
+   "four": 121,
+   "two-low": 76,
+   "two-high": 81
+  }
+ }
+}

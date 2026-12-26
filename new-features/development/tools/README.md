@@ -23,7 +23,18 @@ flatpak build --share=network --filesystem=$D _flatpak sh -c '
 ```
 
 It prints `SWEEP delayed handoffs: N` at the end; if that line is missing the aid was not loaded and the run
-proves nothing. It covers only results handed over with `GLib.idle_add`, at one delay. It is not in git and not in
+proves nothing. **With N of 0 it proves nothing either:** the tests that ran handed nothing over from an untracked
+thread (seen on 2026-12-24 with `test_timeline`, which plays a log and has no engine).
+
+**How it is used since 2026-12-24** ([How the tests are run](../README.md#how-the-tests-are-run-since-2026-12-24)):
+for a package, on the window tests it added or changed, by name (`TUREEN_TEST_NAMES` beside the pattern: both are
+passed on to `tests/run.py`); and, where the lead judges it needed, at the end of a set of packages on each window
+test file the set changed, whole, once. A whole window file takes long on the development machine
+(`test_chat_view` and `test_agent_view` twenty minutes and more), so it is not run whole for each package.
+
+**Seen and left on 2026-12-24:** under the aid `test_chat_view` prints `RuntimeError: cannot schedule new futures
+after shutdown` three times from `directory._notice`, in tests that pass: a notice delivered late, after a test
+shut its lane. It is the aid's delay meeting a test's end, not a fault a person would meet. It covers only results handed over with `GLib.idle_add`, at one delay. It is not in git and not in
 CI; it could become a `tools/` script and an optional job.
 
 ## `walk_tool.py`: one test tool end to end

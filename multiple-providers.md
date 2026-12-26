@@ -677,3 +677,15 @@ On `nvidia/nemotron-3.5-lightning-free`, with `alibaba/qwen3.7-flash` for the im
 **Translations**
 
 - Two strings added to the template and the 14 catalogs. The product name is left as it is; the other was made from each catalog's OpenRouter sentence and not reviewed by native speakers.
+
+## Changed by step 14 of the new-features plan (noted on 2026-12-25)
+
+This page is not rewritten. What [step 14](new-features/development/step-14.md) changed of what it says:
+
+- **PDFs through OpenRouter and the Vercel AI Gateway** (Phase 2, Phase 3b, Phase 8). On these two types a user's PDFs are `file` parts (`{"type": "file", "file": {"filename": "document.pdf", "file_data": …}}`) before the message's text and its images. LM Studio, a plain OpenAI-compatible server and Inference Manager are never sent one: their requests are the bytes they were. A page counts 1,600 tokens in the estimate on both.
+- **Who reads one:** `documents` is kept where the model lists it, from `file` in `architecture.input_modalities` on OpenRouter and from the tag `file-input` on Vercel. A Vercel model without `tags` leaves vision unknown, as this page says, and **is said to read no PDFs**.
+- **Missing details.** "While a model's details are loading, or when they could not be fetched, the provider's record applies" no longer holds for `documents` on these two types: a gateway model whose details are not known reads none. For every other capability it holds.
+- **OpenRouter's request.** Beside `provider: {"require_parameters": true}`, a request that holds a PDF, and only such a request, has `plugins: [{"id": "file-parser", "pdf": {"engine": "native"}}]`. Measured: OpenRouter leaves a PDF out, without a word, for a model that reads none, so Tureen's own check is the guard, and the engine keeps a parser charged by the page from being chosen.
+- **A model that reads no PDFs,** on any type, local ones too, is sent a chat's PDF as its text (`src/pdf_text.py`).
+- **The note of 2026-12-13** that the Anthropic and Google Gemini types are planned: both were built in step 10.
+

@@ -1,0 +1,106 @@
+{
+ "service": "openai",
+ "name": "search-beside-1-gpt-5.4-nano-low",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-5.4-nano",
+   "input": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Do both: search the web for the latest stable release of the Python programming language, and get the weather in Oslo with the get_weather tool. Then answer in two sentences."
+      }
+     ]
+    }
+   ],
+   "store": false,
+   "stream": true,
+   "max_output_tokens": 2000,
+   "reasoning": {
+    "summary": "auto",
+    "effort": "low"
+   },
+   "include": [
+    "web_search_call.action.sources",
+    "reasoning.encrypted_content"
+   ],
+   "tools": [
+    {
+     "type": "web_search"
+    },
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "strict": false,
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "lines": [
+  "event: response.created",
+  "data: {\"type\":\"response.created\",\"response\":{\"id\":\"resp_051d539ca54afe3b016b2e5c46aea887d087b73553c0891e4b\",\"object\":\"response\",\"created_at\":1798200390,\"status\":\"in_progress\",\"access_programs\":null,\"background\":false,\"completed_at\":null,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":2000,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"auto\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[{\"type\":\"function\",\"description\":\"Get the current weather for one city.\",\"name\":\"get_weather\",\"output_schema\":null,\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]},\"strict\":false},{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":null,\"user\":null,\"metadata\":{}},\"sequence_number\":0}",
+  "event: response.in_progress",
+  "data: {\"type\":\"response.in_progress\",\"response\":{\"id\":\"resp_051d539ca54afe3b016b2e5c46aea887d087b73553c0891e4b\",\"object\":\"response\",\"created_at\":1798200390,\"status\":\"in_progress\",\"access_programs\":null,\"background\":false,\"completed_at\":null,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":2000,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"auto\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[{\"type\":\"function\",\"description\":\"Get the current weather for one city.\",\"name\":\"get_weather\",\"output_schema\":null,\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]},\"strict\":false},{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":null,\"user\":null,\"metadata\":{}},\"sequence_number\":1}",
+  "event: response.output_item.added",
+  "data: {\"type\":\"response.output_item.added\",\"item\":{\"id\":\"rs_051d539ca54afe3b016b2e5c473ccc87d0b387acef339c9880\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrLlxHlN8ty92D3quHEkbLTmTkLG60u0lw8uL1igPWv8w_6OQf7GdyjFa1XMrandgognPDMl3oGiGxhnKuVkaerT9gHpg1CttDsx1uYTGRH-DRUZlRL1s80B032B3dnecK72svVdR5Cm7IiMj0guC0KHw3PJ36LK3MnJTf1pEQ_WU6rm9dpqMjB65YXrGJK02HoSFYYGIfqxIUF553OcgCif8lFt0_yo_91-WKOdTjIuwoO6ajEMnpU4Yc997IIPoWAfeJpjFX2u7DPzmM4OZpnWzzxEiHBW0niLrQ8iTt15x3gaXpJhyKsAfW2N8I96GzgTrr52Tl-wbr7E3F5TzKJiEv5Vi3PZ1lt6gk-Na3L9ZiYA1Ivz4i0g0mXSKDcAyOJqKco4p783tH_Ls8HIYsyV_LKCaCI2ARFsGKRDmebh7A0jlBVtEzJNh3YpluekBAbL69yoCRBnOdW0L6cxMcA4ybXswjPtvihIxFDkvv_KL5f8-p4yprRkHl9vi11VXDH16JG3U-csMz8w5kOCdbYmV1DwQVRuLE1srGPQZg15ZccmN7sAu63Clfne41DEH9hrjlT8NV4qgmpm7qHrYVReFX-QAPyEzoA8YbmqVsQyjalUfETPbWIePZcmII3b2tPr3sgtJwxZto5xADf_nF3sPUnS1FHL-u8a3uRsjAXRxMo1rnsiTxksmfs358uRLyIYGN-O0M7vWvM2_rCm5w3oI_0oHeBxuPWNChkbVSTma7AwmlQN6fd78Zd8Ec-i9kr8u2Be3rnGvVKe5wHoFdPNY_RxFt_jhtmlimQIXNkqHE4gPkH7ETHpz1QRYC392S7_eZNe1mJNLdtZHxVEyN_3cxbhmMGkZWO3v2zlJXr5w-qNzf3debbsdh7NFMvnrvXsUwWZXbO6ndLaeiD3H3V0wdizOiew9FLemG2w4DbHKMeGo3BP84UaBZYwQ8q7b33mBsmNkewpH7Tl6WakBRKIxezBWp3Dr7a4lvlFQy7cBgO1kiMICuOkZRHclWQ_ejHh11Pr0rJJr-uMBekIYLWmXfPQ2J8yX7rza_ydrzH8JCHFM8km21k_kZEXithMhkegeo4oRJlv0ghwzNNIRI2Fkpo4-qe9LmtmCWiCzrFgy_URqcMtM7E9EtoRvzJs3XMuhhdxGGtq0cLQcnCiZ330SB_xdXlgFxlkwpBRXxveqYPwc6KSx8Z5uUnk76NsVkteJtkEr-OsJjkIB7S8E560LkbWW_XbhY5dxL4TkTr6Pm5qc0jJ4jVP3kRYry8bxtkk9-uWAYBic6Ni39nuJ20KbEJphlJAMDukzfDKbRxhO54OQ6AlbzrzxkUSow8FIxTMuFr5HmZiS2kiNPGA-LiZLtBKAxLO8QAPWLXK0vSZkiyAtzQWCj68qyq_mrL0e8x1KI\",\"summary\":[]},\"output_index\":0,\"sequence_number\":2}",
+  "event: response.output_item.done",
+  "data: {\"type\":\"response.output_item.done\",\"item\":{\"id\":\"rs_051d539ca54afe3b016b2e5c473ccc87d0b387acef339c9880\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrLlxHHxMx0soGeep8z0VdyZfjoF58reSX4pVQyHVMIBMcDum348PQzRchfg5uDtZA5g1PATqlP-PGW_m2lhJxMzXYJo3nY6Jn2__Rn3aygO7P8zQOuN6lrtECffXl26APsDov4cYONRI_KeAcKcu3xnKFqhaaQL10Iv2h8nhxJSzC7duN_K2GqSNdHh2_5tbotkWKHuI0i_5ESK3g9wI4hGW7GtdkzH5l6Uy1HmNduN0SEjho6CYZuEl1jjy0knmP76H0e9OVNuqFKgT_NGK2xsOzoMRAuWxzd63jwk6lHP9HtC4S9H81FAWbBHjm7WreCCTww6tW6foLbaYE2qOuuUPU9VXAj2bbxhbI9o_on8uOY8T7XwZVkXu3-JreurzGmyoGAzlOIxjjhkOvEfxVWEfdz4hsFkCGyv8J2w9IVMLmyYaxfYzhjSfMuuf_Lmnt7aPFCTu_G1rzGuzyk_nIFj3HWzTHV-VEEf4-HZ_rPEfz9y7M8Q4yhvl4VWsuDQtG9ElyMY61mAgQ3v4vGh43OFtxsLF9su9sY0OavaRIj3s6lduVA15yxomRjXBckLemV-Fz9ULTBrWej91xO9UWGC-OC8VF1ecAAY9SS7MnZXZo9s0nf8qZS03Znlv9vhEGYEGiN727YHH7zB0kZrF1B9lk84sxBx7LXSyjb8QNKNbLqVZ_aLwJAm0O1dXmECWT_cedc-K8ofQyAy0ivEReuZ_WfIuHHogSvaOy5ZwS0Ogq5UBEURX4XkBEF4E7l5JL3EFtMFMlNj6L8FRXz7qqDdKnBFoT5QgL4RjbBmZI_tL6F27LhcSriC3BEC6QDBX0Vp6mwHEGrPdHaiFYRvJc9f7fat_POjhZfBvJATWXXIkyYJtoOtsF77W_6Wi0nbKG2ZQsap1Dp8i6pprTk6l2ZGqgj-ofeSDXjnY1ZFH96xO1oS-_CDGhyahveuHgZhibATDw6lBaKkTMk9s0oHAvGJKjRweiqRpfNrD6IMDNeTmGvS7yVgOFlTOdfQaRSE7v9Koc6HU4Rk3_ta2AHi69w1seS1GqpH-131pfZBW9pcrzd4ZHHk0NKnKL7G9tMw8ysg-wnSBYI8Cca88Uh4vHMXmiKLEiRCFCvWSvFCA0AEhtynNNwMMnp3yNmZPPbZLBrgnrrkVhlbBhnS9oXcuaKNw47-LHZs3Nu3RY7vyxOhSv-m2-PyOkDp8xuvZDo53JQF8qG_dfuyNaaLYBKUkDNoEuiGscn-RiSVBABQz7fSb9naVN40694Q4Z3CWzTSlkzIt_3QnByfdGhXHaxgTgBSvnWhBe_41BTr3sZ7KsCToS1BgC-rUeb_jkTqpAkslyZlsDVU09JjIMpUsIy8uN6nmmaqk108V_C0eFcmESDXGfj8hNN6-gluCCm7aXAVjBJnozLh4lHLKMswHIzeZBw-b8GH5pXCkQhY96D32OeyqOkaO0J6_dTIN858w8FHZvYcLrqDmSfvririG5hlQUF0thmgQ0fb8H1Rge_rOve24DvBHkRtIyCOgdWw_CQfszidwP9tjs0YMs_z7p2NAJ3rrUX24LkB2OLMrv9SB-iWPnUBTg63Ghjf3kreQXZQuaxM43F9ASeNnilrqCwDKvXIOHoQAYhP6U94VYVV6tW0tmuFhFS6FyZqqfgYW0KLSlTHRXo-0LAki7_AY5SrJU5zEri8-1gEe-X7QQIMmO5axAsopqz4j_yBBZMqpf00mow2vJIK2rqihP7EYsg9TjkBzPkPxdrwS4YOSaLp2FoYSmSWmw1-Po81Tcya0KhiKLawKZ4zh6hSsyxQlv4_V0K94WzyMhW8BEzm_cbp-c0py9d0bsUsJGf235xCpRDzfxE2OqBdrWfFApifkzbbACB2w_3zwGL0bqE0i2qozzr2Hcm32PkkFWWv8yNtT-stD47LgsgwbivY6GxWGj2CHgkPYvDqAHRMZIRBpBpukAmfaa_SXyK4R7QCTXShe5DLo7MH9HQBJp4d-BIjjDA8QiySN9-3wX_bUi6blGbxIT78hHxl4S2gp18bVkYokENEjRmWvQYbl6bDZPC3PwShvzSEBM2xtASwGMvUO6Drm5hsYAmepq4v8GVEx6sK2QIcvq3r7C9hum0B8euxLXLvS3NbNYDd4vLOAVoIDK1CA7JYpyJAC2vAeDWP6Wgtgf3sNoaIQZkkS9NRB-dHqc2Wv6wqekjlFKGer0ymYHtopg9C8AbFXF7um_85iqZ50LnjnktZ8bAXGNtdF0g1sWWfRoGjVQbiNuyTc_UyX9dVCbYw8gVlkvBfrsY6QNBSVopypJv3WSzlLirgWP9IGg6pWl9XqDlHYTaHtsUz1KfgpbAOrshjCq6ET3QyyeCgbJoxHOi5PFbpdqUf3dq6XfEcbelyfhqvxv5vB54gKQck1pfAz0WKpFXkO7B5EE6SGF9auKsq19BvO5fsAIOpou02u_aTnsrLatJa5lSF-sIpuudWt4MSNW69UEPnqVTO0zIe-1_--2SyagEDSQPZmw9D14W3hTp22xzAI9NgdhweMj7yF2qvoTLfL4X1p659I8mfSvpPuD5XnMCh3gSE-j0ieTWPVEkDrgF5xXcd8ufldAxCupffyRSwWwd3EYBfCFy_4Supo9zm5-qHognC-OIl6EUVw2NJcVsPXrye_fEbN4QhWg_rtx8l5k7yK-sdZaI5pgKKb-6sNvoUpvb8OSdCqQiyLeQXow0q6V3hcw7pIV0NAtGm0=\",\"summary\":[]},\"output_index\":0,\"sequence_number\":3}",
+  "event: response.output_item.added",
+  "data: {\"type\":\"response.output_item.added\",\"item\":{\"id\":\"fc_051d539ca54afe3b016b2e5c47c28087d08b5dab71b7522b04\",\"type\":\"function_call\",\"status\":\"in_progress\",\"arguments\":\"\",\"call_id\":\"call_9wwNjP0w0iC2O7dpAx8SFnuT\",\"name\":\"get_weather\"},\"output_index\":1,\"sequence_number\":4}",
+  "event: response.function_call_arguments.delta",
+  "data: {\"type\":\"response.function_call_arguments.delta\",\"delta\":\"{\\\"\",\"item_id\":\"fc_051d539ca54afe3b016b2e5c47c28087d08b5dab71b7522b04\",\"obfuscation\":\"TZ7rfY9EbJrTDL\",\"output_index\":1,\"sequence_number\":5}",
+  "event: response.function_call_arguments.delta",
+  "data: {\"type\":\"response.function_call_arguments.delta\",\"delta\":\"city\",\"item_id\":\"fc_051d539ca54afe3b016b2e5c47c28087d08b5dab71b7522b04\",\"obfuscation\":\"lpUesL8FbQ1c\",\"output_index\":1,\"sequence_number\":6}",
+  "event: response.function_call_arguments.delta",
+  "data: {\"type\":\"response.function_call_arguments.delta\",\"delta\":\"\\\":\\\"\",\"item_id\":\"fc_051d539ca54afe3b016b2e5c47c28087d08b5dab71b7522b04\",\"obfuscation\":\"9qG4aQWObbaSI\",\"output_index\":1,\"sequence_number\":7}",
+  "event: response.function_call_arguments.delta",
+  "data: {\"type\":\"response.function_call_arguments.delta\",\"delta\":\"Os\",\"item_id\":\"fc_051d539ca54afe3b016b2e5c47c28087d08b5dab71b7522b04\",\"obfuscation\":\"DZf29KovS67Tqh\",\"output_index\":1,\"sequence_number\":8}",
+  "event: response.function_call_arguments.delta",
+  "data: {\"type\":\"response.function_call_arguments.delta\",\"delta\":\"lo\",\"item_id\":\"fc_051d539ca54afe3b016b2e5c47c28087d08b5dab71b7522b04\",\"obfuscation\":\"39CEONKnQIIeeo\",\"output_index\":1,\"sequence_number\":9}",
+  "event: response.function_call_arguments.delta",
+  "data: {\"type\":\"response.function_call_arguments.delta\",\"delta\":\"\\\"}\",\"item_id\":\"fc_051d539ca54afe3b016b2e5c47c28087d08b5dab71b7522b04\",\"obfuscation\":\"87dQrMO3dknpy1\",\"output_index\":1,\"sequence_number\":10}",
+  "event: response.function_call_arguments.done",
+  "data: {\"type\":\"response.function_call_arguments.done\",\"arguments\":\"{\\\"city\\\":\\\"Oslo\\\"}\",\"item_id\":\"fc_051d539ca54afe3b016b2e5c47c28087d08b5dab71b7522b04\",\"output_index\":1,\"sequence_number\":11}",
+  "event: response.output_item.done",
+  "data: {\"type\":\"response.output_item.done\",\"item\":{\"id\":\"fc_051d539ca54afe3b016b2e5c47c28087d08b5dab71b7522b04\",\"type\":\"function_call\",\"status\":\"completed\",\"arguments\":\"{\\\"city\\\":\\\"Oslo\\\"}\",\"call_id\":\"call_9wwNjP0w0iC2O7dpAx8SFnuT\",\"name\":\"get_weather\"},\"output_index\":1,\"sequence_number\":12}",
+  "event: response.completed",
+  "data: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp_051d539ca54afe3b016b2e5c46aea887d087b73553c0891e4b\",\"object\":\"response\",\"created_at\":1798200390,\"status\":\"completed\",\"access_programs\":null,\"background\":false,\"completed_at\":1798200391,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":2000,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[{\"id\":\"rs_051d539ca54afe3b016b2e5c473ccc87d0b387acef339c9880\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrLlxHW3EHa5j8ZItVU71lxw28pG21CecnLO5Xoj8_h02EUVfHq0feEONtSDwMdShyOtQiz2MljjqIPAIGOk94I66hIbdfp1CPl2n6Nrljs8nKMIOin5bCoLaFVxdGCjDi5OyrOZg7vvd3ym5bsJE_nDXemTG7D_kqg59LFGHl_pJUDfnFcbJx6bgJa2Hy1-z4WSqOSNQ_a9E21bkeWuybU95A0XT0lIUgXXR54h2FhgNiX-4zsPkhEh1RX-9I2Y8yWR2_rQjI_OKCL-0bBedMdWFhKfM4u6bvep9x7nl8UxSUipqYkT5n6lCSb0N8SUi1gIXgnz8dSP1uiqgXDrieQy1mcFtzbV6S1OFpJheLz-MM92aRdQ68RJ7TopcO6pDZyHTOTpgwUMqSCvFMZxfNSYU6Q7gZFe1HL0Zr4aFA21wjIjRce_Jxy26KytpW-lhyzUYTpE1IZVLpQMzZt5V9un192sS4MGbld1BL9J9lp-ARwn97cIAIx5-EDn9pVVz4Xo2taXejuyD1EHY7nJnsB20SkzS6dP_NIEoVJYwyCR0JZTQVXZ2vEK0RgQBQ8DMtGZ-M_s4U3slTmp6xn1339vzI95FCtoNB3TS9zR4KLbeSFhzhZ5L-GnouFzgRYcF7S5l_DgzIrH0_RfUK2PIj2TzN_Tfz078ACAJlm4c30mloARYCTbCvsSYn1QfF9o1MFUiABF5vUS5I_2dRJKZbWFQ_kEOMrbMly5AIUB9S0EiIU4tzkJI2rAkd8Foe0hW_rjswz7rsbB8tOMQ3VhFUtC6upIhmqbTr57B55FxQCHFK0eKTaImOZCJH6xgndutPMty_vYecFzg5YDEL9K3VF7lvGVt6zFuHFctMQtIuSFRgwMVifoi3M1oQm-WK0RYCtKqk1jABCrYZ8pLiCkXmlpXNtTEk8C89kfkFPUJlRjOMTDMd8rH7cNSEq2PF5RsBEB1R2C8KRVhacQFd16r0vB1P09OZ6wa9ISXXmbMCu80NVLNStk1cGqBDrp-XrMkuYd47QFFxmivodV5YizZonk8B0DqRFzR8-GwmrLTuISboLySFYI7wPzcnLR6S5aiNGLktdd5PUuJOHP_Ngwu0OrZb_Inb7GaToEwc1_LRfS12ZRx9Wt-kvS3LLC3C4EmnsdxBHdj-3-NkZnRExgZHnM_YNtO-27YQY_NLPs5o_yQepVbGCiMjazm-a72a8N_TMtRuTmPHvkZqjDPQPjuYs3Pk2aKx1DrLWtDhiwDjfL8GFgTvnPum9jBAfgXk-xDCUihARINOl3shLhuNljU7epv84ythC0Jh5LkIBF9d5dIO9uxKIP8-e7l7vzD1nA9HbiySDnYvj65pO6AhouQMF1biwGU7uof5B90bCKRiM7YMD4gMhoo66arptajT5fA2ZEel01FDZa47ywffj5b2js_1erjETow4ZJFE7vw3ciEdKAkqOq6A_vjl17Ki57YCCBlFBTxw-bVgmmhcEhSSgIVS0wM08rGyX6eUS8rdxjcaoRRBNEUO0R9reGqjwv9Yzl-2XtlPBs1VogbnWW3i32BCgkil0YamuYXYUY-vCuAmi3DelpqobprWEXJnE94FiC6zGSajSp50syCZzkeXjQbU1C3AZNHdrZVzb4klfZ5I0tgjA1xr2vfLQOjQLqvgustWHrbJDRKU6t7z0W7-M71idmspqfo9lMdY3eRIsUvHgIOna-fasrt8j18Sx5ryuOyKqzvtqU_3913Ner6IaKFadpTO1T5hEU-FAuffu9bRi5Ar6s-MALbmxCV3oCYWez6dFLT872nC2CWGg9O25FMo5QsM-NLBxFy2p7044m8vxGx7gldSneQd_R5K6eYmo6Q-VlAB9CFJLLWYUjb_BfKB3Zh_IHC-egu905vheMqukzXpnybGv8D_6Uw74GB2rHbH5IisnLnPdPgh9PRnjQLhpI3qCntdj0-nphEIbJKpVNIWxYuF3LaUmeGHuT6GqIWncJ2LFKnbCsbyu-zNSYgg4iGD1A27TsWUxr4dC12mEG43itwh7Fx8v6g0BJzQn6To8DjIyEkIuACe2ubZdf_oeWgP8v70uY72YJ3XkMm-zG9fr2TuG-lhSVScFLsiIsKwWI51mIgEEkG0qpBsPeQUnKbU0IHhd95yVbpyTq_f7f0WAEIHXhpz9Z6j7ogIZkBkSEJ25CaI3UxmWXbeY3Vf452HFBw594oU3bBRIk3-JqlhQW0xwtwFQiFVUCkyyDRpykP2uKOJ_gUJj619pVyCj2mC-gE0F74DA0Kf5Q60HVaroiK9WrmG4JlaSyRT-NrToeTvTs_-BkJmXjfGtcY3Ohqaq0syxt8Y3LAE18YqtISDdrecoO75PJZdIhdkW_e5PfOpF06lZMQQLHuDPFjQmSOp7vJ-A9BSwdmal4SiyRtwkRYB6_v2TOCw2WrKLqCYf5pmyn0HW82szoZuD2kLuhmyXlO9SodotAtb-Lbmjz_4UKzQKMIH0yzmtHuevcahEUggx0s2B2StRJkoqIxBuvSgq7sUH1OmWXImrAVQXKS7u8wJtRMBH4AVsHe26ooE2BwWc9PY56MQbYFV8wNxON6CeOrSiBB2-dVhVtKklpzLh3UkPctrtCToY9YWEtGXLbrvwjOrsCRijYXYkdiXIVGM2ZvxrDnnw5MZfWg6ZHnCwBhXrfmUfu2MiSh7fgRBx_J2T2Nz5XpQxLX0c_eHnXZpZDOKwSE9TxGkbQvvWXc=\",\"summary\":[]},{\"id\":\"fc_051d539ca54afe3b016b2e5c47c28087d08b5dab71b7522b04\",\"type\":\"function_call\",\"status\":\"completed\",\"arguments\":\"{\\\"city\\\":\\\"Oslo\\\"}\",\"call_id\":\"call_9wwNjP0w0iC2O7dpAx8SFnuT\",\"name\":\"get_weather\"}],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"default\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[{\"type\":\"function\",\"description\":\"Get the current weather for one city.\",\"name\":\"get_weather\",\"output_schema\":null,\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]},\"strict\":false},{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":{\"input_tokens\":4515,\"input_tokens_details\":{\"cache_write_tokens\":0,\"cache_write_tokens_details\":{\"ttl_12h_tokens\":0,\"ttl_30m_tokens\":0},\"cached_tokens\":3456},\"output_tokens\":37,\"output_tokens_details\":{\"reasoning_tokens\":16},\"total_tokens\":4552},\"user\":null,\"metadata\":{}},\"sequence_number\":13}"
+ ],
+ "status": 200,
+ "seconds": 1.43,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-type": "text/event-stream; charset=utf-8",
+  "date": "Fri, 25 Dec 2026 12:06:30 GMT",
+  "openai-processing-ms": "312",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff",
+  "x-ratelimit-limit-requests": "10000",
+  "x-ratelimit-limit-tokens": "10000000",
+  "x-ratelimit-remaining-requests": "9999",
+  "x-ratelimit-remaining-tokens": "9994844",
+  "x-ratelimit-reset-requests": "6ms",
+  "x-ratelimit-reset-tokens": "30ms"
+ }
+}

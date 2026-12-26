@@ -47,6 +47,22 @@ Then mark WP-NN in docs/new-features/development/README.md as done, with the dat
 
 ## Notes on using it
 
+- **How the tests are run, since 2026-12-24.** The prompt's lines on a test subagent and the whole suite are replaced, as are "list and run every test file that touches a module it changed" in the prompts given for steps 9 to 14. [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) has the method; a prompt for a step can say it so:
+
+  ```text
+  - Tests: this machine is about ten times slower than CI. A builder runs only its new test files, the tests it
+    added or changed in old files by name (TUREEN_TEST_NAMES), the lists kept by hand (test_architecture,
+    test_window_imports, test_cli, test_mcp_bridge, test_i18n, test_window_modes), ruff and mypy. It lists every
+    other test file that touches what it changed as left to CI. A window test it adds or changes is run three times
+    by name and once under the delay aid. No whole-suite run here.
+  - Push each package to the step's branch after your review and go on; CI runs the whole suite in parts on the
+    step's pull request. Read it with gh and mend what it finds in a commit that follows.
+  - At the end of a set of packages, where you judge the set needs it (it changed how the window is told of things,
+    or added many window tests): run the last CI run again twice, three in all (gh run rerun; if the token may not, tell me and
+    push an empty commit for each run), and run each window test file the
+    set changed whole, once, under the delay aid. Say on the step's page which you chose and why.
+  ```
+
 - **A package of step 5** (WP-130 to WP-143) has its detail on [step 5's page](step-5.md), read the same way. A package that writes protocol reads the specification's own text for the revision it builds; it installs nothing on the host and starts no real MCP client before WP-143 (added on 2026-12-04).
 
 - **A package of step 6** (WP-150 to WP-163) has its detail on [step 6's page](step-6.md), read the same way. A package that writes protocol reads the specification's own text. It installs nothing on the host, runs no `npx`, `uvx` or `docker`, and starts no real MCP server before WP-163; the tests use a scripted server that ends by itself at a deadline. One function in the source may send a signal, to the one PID of a server the daemon started (decision 4); a build agent and its tests send no other, and never to a group or to PID 0 or -1 (added on 2026-12-04).

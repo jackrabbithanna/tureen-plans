@@ -1,0 +1,128 @@
+{
+ "service": "vercel",
+ "name": "pdf-openai_gpt-oss-20b",
+ "request": {
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "body": {
+   "model": "openai/gpt-oss-20b",
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "file",
+       "file": {
+        "filename": "two-pages.pdf",
+        "file_data": "data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUiA1IDAgUl0gL0NvdW50IDIgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNyAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA2MSA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDcyIDcyMCBUZCAoVGhlIGhlcm9uIG9uIHBhZ2Ugb25lIGlzIGdyZXkuKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNiAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNyAwIFIgPj4gPj4gPj4KZW5kb2JqCjYgMCBvYmoKPDwgL0xlbmd0aCA2OSA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDcyIDcyMCBUZCAoVGhlIGtldHRsZSBvbiBwYWdlIHR3byBob2xkcyAzIGxpdHJlcy4pIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNyAwIG9iago8PCAvVHlwZSAvRm9udCAvU3VidHlwZSAvVHlwZTEgL0Jhc2VGb250IC9IZWx2ZXRpY2EgPj4KZW5kb2JqCnhyZWYKMCA4CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMjEgMDAwMDAgbiAKMDAwMDAwMDI0NyAwMDAwMCBuIAowMDAwMDAwMzU4IDAwMDAwIG4gCjAwMDAwMDA0ODQgMDAwMDAgbiAKMDAwMDAwMDYwMyAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDggL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjY3MwolJUVPRgo="
+       }
+      },
+      {
+       "type": "text",
+       "text": "What colour is the heron, and how many litres does the kettle hold? Answer in one sentence."
+      }
+     ]
+    }
+   ],
+   "stream": true,
+   "max_tokens": 400,
+   "stream_options": {
+    "include_usage": true
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"'Non-image file content parts' functionality not supported.\", 'type': 'AI_UnsupportedFunctionalityError', 'param': {'error': \"'Non-image file content parts' functionality not supported.\", 'statusCode': 400, 'name': 'AI_UnsupportedFunctionalityError', 'message': \"'Non-image file content parts' functionality not supported.\", 'functionality': 'Non-image file content parts', 'type': 'AI_UnsupportedFunctionalityError'}}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "message": "'Non-image file content parts' functionality not supported.",
+    "type": "AI_UnsupportedFunctionalityError",
+    "param": {
+     "error": "'Non-image file content parts' functionality not supported.",
+     "statusCode": 400,
+     "name": "AI_UnsupportedFunctionalityError",
+     "message": "'Non-image file content parts' functionality not supported.",
+     "functionality": "Non-image file content parts",
+     "type": "AI_UnsupportedFunctionalityError"
+    }
+   },
+   "providerMetadata": {
+    "gateway": {
+     "routing": {
+      "originalModelId": "openai/gpt-oss-20b",
+      "resolvedProvider": "deepinfra",
+      "fallbacksAvailable": [
+       "bedrock",
+       "groq",
+       "parasail"
+      ],
+      "canonicalSlug": "openai/gpt-oss-20b",
+      "modelAttemptCount": 1,
+      "modelAttempts": [
+       {
+        "canonicalSlug": "openai/gpt-oss-20b",
+        "success": false,
+        "providerAttemptCount": 4,
+        "providerAttempts": [
+         {
+          "provider": "deepinfra",
+          "credentialType": "system",
+          "success": false,
+          "error": "Model openai/gpt-oss-20b does not accept pdf input",
+          "startTime": 1798200700619,
+          "endTime": 1798200700682,
+          "statusCode": 400
+         },
+         {
+          "provider": "parasail",
+          "credentialType": "system",
+          "success": false,
+          "error": "Service temporarily unavailable",
+          "startTime": 1798200700686,
+          "endTime": 1798200700765,
+          "statusCode": 503
+         },
+         {
+          "provider": "bedrock",
+          "credentialType": "system",
+          "success": false,
+          "error": "This model doesn't support documents.",
+          "startTime": 1798200700768,
+          "endTime": 1798200700812,
+          "statusCode": 400
+         },
+         {
+          "provider": "groq",
+          "credentialType": "system",
+          "success": false,
+          "error": "'Non-image file content parts' functionality not supported.",
+          "startTime": 1798200700816,
+          "endTime": 1798200700817
+         }
+        ]
+       }
+      ],
+      "totalProviderAttemptCount": 4,
+      "clientSessionId": "532ae9c92a89162e4d1525b17da7f0fe",
+      "clientSessionIdSource": "fingerprint"
+     },
+     "generationId": "gen_01MAPHTBNSZSCCPYB8D2PYESHD"
+    }
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.55,
+ "response_headers": {
+  "cache-control": "public, max-age=0, must-revalidate",
+  "content-type": "application/json",
+  "date": "Fri, 25 Dec 2026 12:11:40 GMT",
+  "server": "Vercel",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-matched-path": "/v1/chat/completions"
+ }
+}

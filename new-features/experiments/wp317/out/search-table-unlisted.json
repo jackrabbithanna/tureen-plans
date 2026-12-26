@@ -1,0 +1,243 @@
+{
+ "measured": "2026-12-25",
+ "table": {
+  "gpt-5": {
+   "None": {
+    "plain": 12,
+    "search": 4448
+   },
+   "none": {
+    "plain": "Unsupported value: 'none' is not supported with the 'gpt-5' model. Supported values are: 'minimal', 'low', 'medium', and 'high'.",
+    "search": "Unsupported value: 'none' is not supported with the 'gpt-5' model. Supported values are: 'minimal', 'low', 'medium', and 'high'."
+   },
+   "minimal": {
+    "plain": 12,
+    "search": "The following tools cannot be used with reasoning.effort 'minimal': web_search."
+   },
+   "low": {
+    "plain": 12,
+    "search": 4448
+   },
+   "medium": {
+    "plain": 12,
+    "search": 4448
+   },
+   "high": {
+    "plain": 12,
+    "search": 4448
+   },
+   "xhigh": {
+    "plain": "Unsupported value: 'xhigh' is not supported with the 'gpt-5' model. Supported values are: 'minimal', 'low', 'medium', and 'high'.",
+    "search": "Unsupported value: 'xhigh' is not supported with the 'gpt-5' model. Supported values are: 'minimal', 'low', 'medium', and 'high'."
+   },
+   "max": {
+    "plain": "Unsupported value: 'max' is not supported with the 'gpt-5' model. Supported values are: 'minimal', 'low', 'medium', and 'high'.",
+    "search": "Unsupported value: 'max' is not supported with the 'gpt-5' model. Supported values are: 'minimal', 'low', 'medium', and 'high'."
+   }
+  },
+  "gpt-5-mini": {
+   "None": {
+    "plain": 12,
+    "search": 4448
+   },
+   "none": {
+    "plain": "Unsupported value: 'none' is not supported with the 'gpt-5-mini' model. Supported values are: 'minimal', 'low', 'medium', and 'high'.",
+    "search": "Unsupported value: 'none' is not supported with the 'gpt-5-mini' model. Supported values are: 'minimal', 'low', 'medium', and 'high'."
+   },
+   "minimal": {
+    "plain": 12,
+    "search": "The following tools cannot be used with reasoning.effort 'minimal': web_search."
+   },
+   "low": {
+    "plain": 12,
+    "search": 4448
+   },
+   "medium": {
+    "plain": 12,
+    "search": 4448
+   },
+   "high": {
+    "plain": 12,
+    "search": 4448
+   },
+   "xhigh": {
+    "plain": "Unsupported value: 'xhigh' is not supported with the 'gpt-5-mini' model. Supported values are: 'minimal', 'low', 'medium', and 'high'.",
+    "search": "Unsupported value: 'xhigh' is not supported with the 'gpt-5-mini' model. Supported values are: 'minimal', 'low', 'medium', and 'high'."
+   },
+   "max": {
+    "plain": "Unsupported value: 'max' is not supported with the 'gpt-5-mini' model. Supported values are: 'minimal', 'low', 'medium', and 'high'.",
+    "search": "Unsupported value: 'max' is not supported with the 'gpt-5-mini' model. Supported values are: 'minimal', 'low', 'medium', and 'high'."
+   }
+  },
+  "gpt-5-nano": {
+   "None": {
+    "plain": 12,
+    "search": 4448
+   },
+   "none": {
+    "plain": "Unsupported value: 'none' is not supported with the 'gpt-5-nano' model. Supported values are: 'minimal', 'low', 'medium', and 'high'.",
+    "search": "Unsupported value: 'none' is not supported with the 'gpt-5-nano' model. Supported values are: 'minimal', 'low', 'medium', and 'high'."
+   },
+   "minimal": {
+    "plain": 12,
+    "search": "The following tools cannot be used with reasoning.effort 'minimal': web_search."
+   },
+   "low": {
+    "plain": 12,
+    "search": 4448
+   },
+   "medium": {
+    "plain": 12,
+    "search": 4448
+   },
+   "high": {
+    "plain": 12,
+    "search": 4448
+   },
+   "xhigh": {
+    "plain": "Unsupported value: 'xhigh' is not supported with the 'gpt-5-nano' model. Supported values are: 'minimal', 'low', 'medium', and 'high'.",
+    "search": "Unsupported value: 'xhigh' is not supported with the 'gpt-5-nano' model. Supported values are: 'minimal', 'low', 'medium', and 'high'."
+   },
+   "max": {
+    "plain": "Unsupported value: 'max' is not supported with the 'gpt-5-nano' model. Supported values are: 'minimal', 'low', 'medium', and 'high'.",
+    "search": "Unsupported value: 'max' is not supported with the 'gpt-5-nano' model. Supported values are: 'minimal', 'low', 'medium', and 'high'."
+   }
+  },
+  "gpt-5-pro": {
+   "None": {
+    "plain": 12,
+    "search": 4448
+   },
+   "none": {
+    "plain": "Unsupported value: 'none' is not supported with the 'gpt-5-pro' model. Supported values are: 'high'.",
+    "search": "Unsupported value: 'none' is not supported with the 'gpt-5-pro' model. Supported values are: 'high'."
+   },
+   "minimal": {
+    "plain": "Unsupported value: 'minimal' is not supported with the 'gpt-5-pro' model. Supported values are: 'high'.",
+    "search": "The following tools cannot be used with reasoning.effort 'minimal': web_search."
+   },
+   "low": {
+    "plain": "Unsupported value: 'low' is not supported with the 'gpt-5-pro' model. Supported values are: 'high'.",
+    "search": "Unsupported value: 'low' is not supported with the 'gpt-5-pro' model. Supported values are: 'high'."
+   },
+   "medium": {
+    "plain": "Unsupported value: 'medium' is not supported with the 'gpt-5-pro' model. Supported values are: 'high'.",
+    "search": "Unsupported value: 'medium' is not supported with the 'gpt-5-pro' model. Supported values are: 'high'."
+   },
+   "high": {
+    "plain": 12,
+    "search": 4448
+   },
+   "xhigh": {
+    "plain": "Unsupported value: 'xhigh' is not supported with the 'gpt-5-pro' model. Supported values are: 'high'.",
+    "search": "Unsupported value: 'xhigh' is not supported with the 'gpt-5-pro' model. Supported values are: 'high'."
+   },
+   "max": {
+    "plain": "Unsupported value: 'max' is not supported with the 'gpt-5-pro' model. Supported values are: 'high'.",
+    "search": "Unsupported value: 'max' is not supported with the 'gpt-5-pro' model. Supported values are: 'high'."
+   }
+  },
+  "o3": {
+   "None": {
+    "plain": "The model `o3` does not exist or you do not have access to it.",
+    "search": "The model `o3` does not exist or you do not have access to it."
+   },
+   "none": {
+    "plain": "The model `o3` does not exist or you do not have access to it.",
+    "search": "The model `o3` does not exist or you do not have access to it."
+   },
+   "minimal": {
+    "plain": "The model `o3` does not exist or you do not have access to it.",
+    "search": "The model `o3` does not exist or you do not have access to it."
+   },
+   "low": {
+    "plain": "The model `o3` does not exist or you do not have access to it.",
+    "search": "The model `o3` does not exist or you do not have access to it."
+   },
+   "medium": {
+    "plain": "The model `o3` does not exist or you do not have access to it.",
+    "search": "The model `o3` does not exist or you do not have access to it."
+   },
+   "high": {
+    "plain": "The model `o3` does not exist or you do not have access to it.",
+    "search": "The model `o3` does not exist or you do not have access to it."
+   },
+   "xhigh": {
+    "plain": "The model `o3` does not exist or you do not have access to it.",
+    "search": "The model `o3` does not exist or you do not have access to it."
+   },
+   "max": {
+    "plain": "The model `o3` does not exist or you do not have access to it.",
+    "search": "The model `o3` does not exist or you do not have access to it."
+   }
+  },
+  "gpt-4.1-nano": {
+   "None": {
+    "plain": 13,
+    "search": "Tool 'web_search_preview' is not supported with gpt-4.1-nano."
+   },
+   "none": {
+    "plain": "Unsupported parameter: 'reasoning.effort' is not supported with this model.",
+    "search": "Tool 'web_search_preview' is not supported with gpt-4.1-nano."
+   },
+   "minimal": {
+    "plain": "Unsupported parameter: 'reasoning.effort' is not supported with this model.",
+    "search": "The following tools cannot be used with reasoning.effort 'minimal': web_search."
+   },
+   "low": {
+    "plain": "Unsupported parameter: 'reasoning.effort' is not supported with this model.",
+    "search": "Tool 'web_search_preview' is not supported with gpt-4.1-nano."
+   },
+   "medium": {
+    "plain": "Unsupported parameter: 'reasoning.effort' is not supported with this model.",
+    "search": "Tool 'web_search_preview' is not supported with gpt-4.1-nano."
+   },
+   "high": {
+    "plain": "Unsupported parameter: 'reasoning.effort' is not supported with this model.",
+    "search": "Tool 'web_search_preview' is not supported with gpt-4.1-nano."
+   },
+   "xhigh": {
+    "plain": "Unsupported parameter: 'reasoning.effort' is not supported with this model.",
+    "search": "Tool 'web_search_preview' is not supported with gpt-4.1-nano."
+   },
+   "max": {
+    "plain": "Unsupported parameter: 'reasoning.effort' is not supported with this model.",
+    "search": "Tool 'web_search_preview' is not supported with gpt-4.1-nano."
+   }
+  },
+  "gpt-5.3-codex": {
+   "None": {
+    "plain": 12,
+    "search": 2780
+   },
+   "none": {
+    "plain": 12,
+    "search": 2780
+   },
+   "minimal": {
+    "plain": "Unsupported value: 'minimal' is not supported with the 'gpt-5.3-codex' model. Supported values are: 'none', 'low', 'medium', 'high', and 'xhigh'.",
+    "search": "The following tools cannot be used with reasoning.effort 'minimal': web_search."
+   },
+   "low": {
+    "plain": 12,
+    "search": 2780
+   },
+   "medium": {
+    "plain": 12,
+    "search": 2780
+   },
+   "high": {
+    "plain": 12,
+    "search": 2780
+   },
+   "xhigh": {
+    "plain": 12,
+    "search": 2780
+   },
+   "max": {
+    "plain": "Unsupported value: 'max' is not supported with the 'gpt-5.3-codex' model. Supported values are: 'none', 'low', 'medium', 'high', and 'xhigh'.",
+    "search": "Unsupported value: 'max' is not supported with the 'gpt-5.3-codex' model. Supported values are: 'none', 'low', 'medium', 'high', and 'xhigh'."
+   }
+  }
+ }
+}

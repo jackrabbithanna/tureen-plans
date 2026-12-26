@@ -1,0 +1,390 @@
+{
+ "service": "openai",
+ "name": "search-then-call-2-whole-gpt-5.4-nano-low",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-5.4-nano",
+   "input": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Do these in order. First search the web for the latest stable release of the Python programming language. Then, in the same reply, call get_weather for the city of Oslo. After the tool answers, say in one sentence the version you found and the weather."
+      }
+     ]
+    },
+    {
+     "id": "rs_0512d6654b64e86d016b2e5dca277c87d191d9a5517ba01fe1",
+     "type": "reasoning",
+     "content": [],
+     "encrypted_content": "gAAAAABrLl3Lng6BE8yqmmATGLOgKw-77_ziBEJ6JHJoXNCpMynB2YFzIJ3QnJzKGz7L6ldezC9VYvvkXQodOZ9lm9CaKHgJdTNhhd7sd2m-jpcA2MXR5T1MjqdklcgEE3Fu4wmhrOFWKYcNgEfQdPp_JV9f4EAivA2RG8PeoOP8TiUiv2Po-qVjGflnmD3AnRNxt4HfcKZ-cZ57YRxNMniAJCgN4BI1NWVL0XREL386cCnyEVO_zbJoWw9PkqujEr6xOfcaIoPlkMuSZ5DewzBx7xQ6YTNiSj5eGR5u6ICDB8B3BmTILZN87GUtgIaQHWZJ00HDSSZD2AhUxBaJ5oZd11P2ooF7Htm_GANc0ozV9bcdOR42610Gsv5NsM7q3-kloXDeHny44Rf23mJBhO9AjD2GQ3IZg0jr5EExHBOQXQmgBwBU3pcPEUmwuLgSM6fwVr9qQvRl--_kK4W5__i_mmhg6pBbZ16ztE8MHI7t70ff6zichT2M_GUQOQkw5kmamqYLNSIi9qERvxxFji-rd962-Wz4uQPFPrX-vzZJa1Sh9tOj6nu3vajQF-WdzTw83SnLVl9_lYO7IdtOlcSPMMgG0_Z-aE_IgFT08ivIndIT9JXwnmII-An7S6VXsPiH3UhWpnuwckW-OQKpCro4UxtNTG-7MkhXbMiaPCnOKHK3BOBJAllHEJXipiEWHtXvftVfjxC9TkbY8xGKUzoFN80huLCPA-cFbLaiBFIm7yHcDyb5Yzg4sDFyRPTCTUADH3_iEWN5NwUkIbn-tQUoT2754ngoz8BVB1GWWEWpMAEP4m9s7qxSIbSkiYl_2BNAy4bfJt9_faRwTrJSn37nGObSZgGYgiaDANEqU2J4CvI7ogTzTc9fE3uYE8okDEYa3JG1_k7h4sc3MyYoNjioSY5f71jCDFsx-HQTUl5Jw0TTb7vonX1P85L7txxJIoJtaku4emhrQSGYN2at1NcMEA_NzsJAbJqNU_w5J0-lScp3CKcDAbIFA-fNbboYA12ohoCKZiM1lB564AGXZMcblPZH5KJeEqBxAteul9jtux0kPEiSgg0dmlR0IgJcxJbm4IYtuTuuEBc5LyfyxbCI6ymbMLjZPUUrlVPWcX9FHYCLItCrBstr8DVJaCDnCEG0xkm-UHjiNmSsE3nGegyK8hB7wa5NnkfFgagq3NwHNw3BvNCy4hEp1K9JVeKLf8BhII0WcQHUS9gw3nQuZ5f65j3_UG6_fy1Juk_RY-wkzhqYjiCPn4VlbnRInzauaDCOIw8xzGO61U7NDxvqEmkAODtGmmoSVucdMNL6dbMnxw6k4z6oSEMAeVlrW_By6ZszWY6vmVQEdRtRf-ZwnRG4CxLD0mRpVopi3ZKuW5EpFtH2LUSWWfzq2eeaSZe2yO4OMfXme9kdzh4yBPUOdfPvEvHT9yX6ICUfXXH9hQhMHv0W930qyXoWaj4pGLmJeMS9wfohpOybN8gQlXuuH3APFswME8Pht7qqpZ6SSYv_wPM5tW0gZD3VDfaFtCsxAfT6xEQFBGwh4FHRbz_3OidyNUaxyZKXLMJsbht9EEYME4CKeT5nNkXrHDC2lpqtGhFKjFpz3AqHuozJQvR4crffmfLmbyW-JvBNuPz7tKUVdy6XqpAFmxbzUsimfEBNgWB4dEZc9f_ECfL6g5tSCALZr1fLb2treRbJrok2gntoB2Bd0tWbYAcMLRyw3mQElqnlrTjNkvrEJe19htgWpyVSpp0P44EOqdE4hLIoEGHcwN6tcZ0Q7VvxMdoDh2_aYxzj3Ibm6xO864SC9ZO96BTRMExiqEwGs5BRUz-Dylk1OEb636ZNmvUthOZx263T3m1eEcO6hlWWlrqq421ZV2ErCKeXQgCJ6MkQgwr3sLN18o-juvPFFIFLok5MAKdiChXDWQp5jj_AKXUGHw62s8q12bnVhbeS0nQ5evv_vh2fGWHqD1OSKkBg44pnhnXtPPJzek8snM83DAlWpEL1wsYtJzadPzoNYfzqjalVnlbMEXyUfozViCTipprqK7YAJDRsz7GEFd7n9JavkaqfLU4JQMLL_VSrUo1iMgJnsnFe9ofGZKm6zMAsIvGUuE3JwDx_Bydv2ZMffSvFSpqpKN6NNNPXc7OVkSik5SBub8ettywIEfTeLcI1VlOnWAQl4sSkh5nn1FNJFXcBcauwkNcmAzWhEepgmV-X6NRSgrzp2dkxZJd-fow0XXDtGYzEgkrrXUeY7J9g4AWiMwnENNhqejqUsMsuFuH8yXBbdZJLdFKZVMkn6v9IcSvKsD0NgQ4p2SxDine972WdrJBJdmnHG3ByHMG_wyDTjvHp_agfD02PzwaHpdrDBPqqAO4mYNk9Cvp0KSV2FPvtHkB_9Buquf5lMwMpjYjbnvAa12T41cC9IfuLKGT4lX7uAdDU74jvumLbwHCAVrUHUHQlCP1fzXvYff3VhJlebE6d6aph2V8M4hUXFdLvTrE_dz_DueiDWWxHZd_on6_0RHEQxitEOKVRVCB9hHvrc0f65EAuflYhi8vbd8Z-_s5NxyL8Ukm3vjb0GP6OAklgA0h_9E4h0qA31D3evcZhpzkTKMtgSISf3hMtR_Q3DmJQ0u3s7RbOxJBOgzxzmEdbC9g4bxJmY8mLllCoUApUXIJtG1vDlA-pPc-WHB4IKoWUqwzvIggwozoakSfEmltrL1YEHVr8QqDMphsND6gkzXiCLdux5ZkMZ7oxCw9r24QmbQdSApbvSY-IP0gDo5T1lASwPYcNMtm1tpQfS6xhhpFWJch0l7N3b-7SBr1Xt4zIikXMpFLKX0i88qaVV7EZOLKJdn8bE73lzVy5LYrvk_JtFfB34D-vTCDfxXZgJ2gu5Q7VGBiIW5wvC5rzjTic4auvMWOPRlh0X6OxNzT4AJ3aKMMT6x_pRGRgGEE8X-XLsyCITYqL9pC5ymJYgkRfatppoIT6INKBtzERCGy6PpP4JRdbKTwEmTDkrtkgOOjubN2ctZVbKnMUNlbYAMhT2iaQi9lF_o8sShFIs5pb66o_VRMH_qj3snigbA2xWnXw6iFocm-3GgHWcZ4XtZmXnVU6gjwrUnTL4rUdtKjbWiVd6FgCUz-eVLyG3LEJQNmpoxC5-llBRJ_quP7LqcCIABHAekqtjxBzuM5Lpw==",
+     "summary": []
+    },
+    {
+     "id": "ws_0512d6654b64e86d016b2e5dcba4ec87d18fa7a2dd1ad91f38",
+     "type": "web_search_call",
+     "status": "completed",
+     "action": {
+      "type": "search",
+      "queries": [
+       "latest stable release Python programming language version"
+      ],
+      "query": "latest stable release Python programming language version",
+      "sources": [
+       {
+        "type": "url",
+        "url": "https://docs.python.org/pa/3/whatsnew/3.15.html"
+       },
+       {
+        "type": "url",
+        "url": "https://docs.python.org/3.15/whatsnew/3.15.html"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/downloads/release/python-3150/"
+       },
+       {
+        "type": "url",
+        "url": "https://blog.python.org/2026/10/python-3150-final-is-here/"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/?locale=en"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/?v=1"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/?inapp=true"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/?cId=cj"
+       },
+       {
+        "type": "url",
+        "url": "https://devguide.python.org/versions/"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/downloads/release/python-3153/"
+       },
+       {
+        "type": "url",
+        "url": "https://www.python.org/downloads/release/python-3153/?featured_on=pythonbytes"
+       },
+       {
+        "type": "url",
+        "url": "https://events.gnome.org/event/304/contributions/1452/attachments/704/1359/Automatizaci%C3%B3n%20simple%20con%20Python%20-%20crea%20tus%20primeras%20herramientas%20libres.pdf#page=28"
+       },
+       {
+        "type": "url",
+        "url": "https://en.wikipedia.org/wiki/Python_%28programming_language%29"
+       },
+       {
+        "type": "url",
+        "url": "https://web.stanford.edu/class/cs224n/slides_w25/2024%20CS224N%20Python%20Review%20Session%20Slides.pptx.pdf#page=13"
+       }
+      ]
+     }
+    },
+    {
+     "id": "fc_0512d6654b64e86d016b2e5dccb00087d199497ca62e34b341",
+     "type": "function_call",
+     "status": "completed",
+     "arguments": "{\"city\":\"Oslo\"}",
+     "call_id": "call_3uVRGgSK2FnWcU7dKUjDiRGf",
+     "name": "get_weather"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_3uVRGgSK2FnWcU7dKUjDiRGf",
+     "output": "4 degrees, snow"
+    }
+   ],
+   "store": false,
+   "stream": true,
+   "max_output_tokens": 2000,
+   "reasoning": {
+    "summary": "auto",
+    "effort": "low"
+   },
+   "include": [
+    "web_search_call.action.sources",
+    "reasoning.encrypted_content"
+   ],
+   "tools": [
+    {
+     "type": "web_search"
+    },
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "strict": false,
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "lines": [
+  "event: response.created",
+  "data: {\"type\":\"response.created\",\"response\":{\"id\":\"resp_0512d6654b64e86d016b2e5dcd083c87d1a4b99be4dc9a83b8\",\"object\":\"response\",\"created_at\":1798200781,\"status\":\"in_progress\",\"access_programs\":null,\"background\":false,\"completed_at\":null,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":2000,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"auto\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[{\"type\":\"function\",\"description\":\"Get the current weather for one city.\",\"name\":\"get_weather\",\"output_schema\":null,\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]},\"strict\":false},{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":null,\"user\":null,\"metadata\":{}},\"sequence_number\":0}",
+  "event: response.in_progress",
+  "data: {\"type\":\"response.in_progress\",\"response\":{\"id\":\"resp_0512d6654b64e86d016b2e5dcd083c87d1a4b99be4dc9a83b8\",\"object\":\"response\",\"created_at\":1798200781,\"status\":\"in_progress\",\"access_programs\":null,\"background\":false,\"completed_at\":null,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":2000,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"auto\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[{\"type\":\"function\",\"description\":\"Get the current weather for one city.\",\"name\":\"get_weather\",\"output_schema\":null,\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]},\"strict\":false},{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":null,\"user\":null,\"metadata\":{}},\"sequence_number\":1}",
+  "event: response.output_item.added",
+  "data: {\"type\":\"response.output_item.added\",\"item\":{\"id\":\"rs_0512d6654b64e86d016b2e5dcdc51087d1b432459af525185c\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrLl3N0MUzd-PtQLeFnZm05aMMtZXOUO65qBI94Hny20dD0W4vj9fuhLHotzxDrczvOa1uW8qbnE7egIggyP4v2wDPAzvmKPwMJcnn7lT3ATTIinGIDAiFMRtlj7KZru1x0-r5Dkh2ljd1e8mRZ4qMczu4eDSspcKdw4Ld13hB4NMJiIwbm5piMKRmKddVfgxfwVWvQyfOqtTNlOIjUQzE8rTHPolxU16ofsnZirxX8aWKMNaCmtBytkEQ3uHAdKCAopYPh80-p5uoJqeeSxYzB4y_re0M8ewPKTn2CfLiDQoCIO0nFej3VB2WgTPrFexqk29miMgzwSzVuKmkIh9gw9zGISNhcfdBvby0D4my5ta1FZdqEz9L4ngAPTn0yFdY5zeGXYcHLaBoac4awMOPOgyqhXV7ka1DPRthfeQ0gVAyzVnk5jRBTiMp7DjADxipvCviPGf3XCVWhE4IHPsyWeHw2v5rZAkLiSllZGLy-c381-l5luy4Er9TInG8sG1YajPiR4gRNk7bIqxCvycPB7cgUO6EreRyA_6iwaT8KIAxv17j-ejSJ92P_az0bIN86GXvBqKOJ4rciZ51eJvL2Klht7YEKXMPjA-9c3XF5hrb4U8e45JAFrEY-S6oDwlpECMno8XgbL7sYv0Q3mNZ9LLBeYZLQQE6-EKKGtI1DkIzuJur78Vv0ClblrYi3OFMm1r6mVqOesJPUmYjqOCgmqrT2pX0BqBYM-_f2-iZ3Rg9ndwpVEF1EJVZp-Tcn1KjYlkK1dJYzlOovdz8tCzhnDgzTOX9Jr60chUekdajaWlQ_DpHENAe3Tj1zDqSPJwj81EuSPyNfohewwyEC4sN1Kw5IqogRqdAu7Gwg8F1N2x-w-YlOWb4rFkpmG7jwCFiEvQLs7Lkf_fqJHOabKgOi8Rf1IZK4AIAWv8_EyElCEuE5UuDNkq82DdOqxkIksKoKE-AxPpoLDcGDxoFfg8TFaqLIOOlOp6jGTUPls1QB1UdazUhx-eReZENzRDh1voUsZbUEY5TSnHeAyTSwfEXVFZ7361GrfK_kkACPRDNEjBy8SN_ifLl-_mdprzkxUs7qtGRbIKtzei_jZ3KU1rx3jSnqAKuPI1-lTuhQ51cHnMKbPzqMGfEUeIGBuJLmMIuwRSlwbnE_g3pky8A4qOvHsEDf-N04Zdp8igd2iOOdjJ-Oqsz6OilecLaNHjK_3rQLi7kapJhcpzpaIR6HwlqO0NSAvhJbkBMn_kmPTG40qmvNOlHcGD9TtS6uTlIfZyF2MVE5bGR-XRxI63TdAZkLsnFqK92-fA1XKXA2qpSuI5K7GjpgqWbYJ68yXMapPy9thfMUiZjcR36ToOKKZc0jrs69SELADVreOcHkpyx7L5TX79FFRJjOEGCsMRptJw6YXZu\",\"summary\":[]},\"output_index\":0,\"sequence_number\":2}",
+  "event: response.output_item.done",
+  "data: {\"type\":\"response.output_item.done\",\"item\":{\"id\":\"rs_0512d6654b64e86d016b2e5dcdc51087d1b432459af525185c\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrLl3OXnJJzxzG9P-aggnQzi0giVUOqlrZVpx0Te81ij8BIPNgkwIC5OMh9KfC1qXjqqrEzCUXQiZmw1diFNntzCCIXrbSF8VEeL6s5eZnp-I_ulq4Eg8FUymO0CPwJiVq5BVlU9N35Ny4D2XCBlqK7xoqS-CdeTeJ1T7es4HhkDiGnDu6rKwWM7McptwZd-G_1w0QQpK94hRFpPgc1xqwQIdwC8fHlldOXX2iEyY39pMStpjnkMLR3cSEtsGVbUn-l3QPGjBNwRkWYr5tuIM21SgJF6vx60AOaqQbwRDWYancsU01WNygnZHdxxDg9Ob5blnnEfQPy8eWi5LgnlzT7J5GmJOHD9XkXwHP7c8O_dvd02hUvcjixOg2eQNNZqrxWYDgVQjaFxh2t55UGW9mADQMMYs0Mc63pjTciRtLUQEgho9rMkgU5AfqD4wJrM0U4qjd1TC3wECazbXxcMm7t2WFnemQMd1jvsrozU7_7d2YZJ67HHdeNPhRQA45anElQXJMmP-6p9-pkXSSzs2wEpWxa7frtzr-gz4PqvvslQqAiLcK1k8FINeWSaXvGBYQ7sV_imlcpmgcX7bgJ6yCNsyvOwBsBjl70rU0CpfQF7vyJpVKQucyxuUyZdXjG9YsylY21Cj4I4yZHqAgGMLyt-cyZyLYlpROYIClxpsbHg-o9CpmsKtZU_gO2YTsNoXs8SYctm4DKPnk9b-m7xS65xRoGnZ6vg_Ms1JW6auw6GogfyNjjDqxv3Nyzh6lEQNbHHFSachGrwWRcXW-IuJvJgfsBWa0eVoMCJra_T77uSj79hGRkROxe04zRab_UKC33UoOalGBxL1M12ZgXdTiSb5tZp3oSmMhlfJvEKEHGY8PSByl7cm7RChaGRrCY5WE6Ccqm7r37EtCv3eQsV7xbzXXLOsE8ITOJVekklmNjfJKK8CTpoz7WWsuOQ3hewA6L4vCCdKVhj0H-ATCsqPChzVg2fHXUznA_Bvsbebz7RTC98sod6NWCaXKgBAchfwMNmzqDqJfFWJsgnxA5CVF6Uww4X7FwlHFcs3v1V7xTBrlhAXX4U7a-Ep7QgKwGRbZLOJZxk0MIPJFlMoc2w8IVIDx9RuDUo-djG4PoMpxCPMnua7yjzoEUKAVOSDbL-H109yadk5S-YoeHClCipIsP1mZP98M8etsTXXW4NfqeiOfTqgs3RGVvrMJxc-NA7G9BMwlxBaUDdecdYmvWrkuHyJ_B7hdTMX0qbA7u8RdtzA1C7kcLFU1xmQeZnJvBLepTSyOHxNdC9TlJ_fNtt1wKercWxTqsbAQ_-TfEj7DFQvKnBgXwDw2CGcekR_S5ZEzqaNxDNK9xnTDMCDoJVmeCkC8pUCxEAXSaRDib5Slg3CVKzKVaRQjf-tEuvWXJlvDz2hNknkoblmFhHcPRcAtDKCXCNtSVtW7J9b8OG5aCVfaxSmSoFJhsvGGF2IaPt3OEGSKRTjhzZ-cTCD4uSj-O4EvWfay46CfaPur5ECEsGYZGQOm-jr12vKiubotBmKHDe93niq5Hv2i4Jhk9kX2DFbR8u4ce6kV0n9zejej7allL4uR94D6cR5ati5sbi_AaWVpA_y8bS_k8GmRYRxy4pPIRk0buIDMcAXHZYYFgoXumvl8g5qIGPYZ4kwQbL3346oKFrOq3KvILvL7WHo0aGkZB-u9dkxQuacFs7-WGgd7jVzt-0AiOX5Y5wg4Lu7i_K8UNmGs08HgHasqz8ys8Uyy8ycA1UVuFtzpWmtrOIGg4KO2fk-sHeuIUynUCyBapTCPd0N81ZnXGFNV19jM6BmxU5Xf_uh1CDWuly1_CRYbCALHAnLEuOLCDEI3MjI_FaZ6plijvW7yNDF5ptHvq6TXv_ISN5sfZw0rKjNZBSdjRasyaV0_Wft9qIm5onfkbYNDbAsDm75Seth5dJFP6U085k3--l-dvdNOBpTFdWyf5XlwdPEZhGCNH2fgQI32aTZggkzowFMvZ2Y1LnwQmvT95IF07JC3iCQGRXsgXBqRHLC75LB-QG3t3LI0fu0Mb_8Dpp3nBkMaN2sfDSxI0pJK6_cl7Oh-PpMEZKaCXXe_3r9_rYE3MnVfrEbznw9ZGtI3ODnxS4eLWe38G2LPCL15vMx5NxroohkFuuW4cPLq0cn3Oyv_w1p-yl-mD-756mrENtfnOd_lGubXiZjwkwG0eF-v5UaxFz2z-TVPYab8Y9Niri2AQb8VKnt4dmdoLpXyBOfWXJisd2eGtfKUwmNJRJtBkeLrrH2zxxxitPcvX40kDR4AdF5uqIjjzQlZnJM_jVupVYG0Xnn-Sic3L1iTH8exaBz4WE1M5yfirSZvOnDVzqgK7OoDrR20zdH_i5MCphtD2yta4VYhy8Sje1wIVpPum8Lif7gAyMnDHaW8alOKfGKUn_2VUGHpwcmtgleLuc_GE_LVKecloj9rhE9tCfYmNyp2GFWwThObb3HWtnVDD4ofpxpYYgkXV4_NGubvev5bYLuBKUY7La9TPZwZKS2dBU1m1XAO009soeC7P1VLYWnIZzMC9TA5f1PKHe_K0_9EnPD2b_1b20dhIpveC0tcWJe_K_s26UnJQ6W6IfVplE9uMgjOl1Cw9SGFdxAeBzJpn4wHUa2zIXSlELXveAGsC_ViuX8Il4Fa8uQf-iyBFnTQ5eFIxKDbAlAP9h0r3emJ0fpY--LQu5bMa_RIEyqspqmAam_JQq7HmN0yxhZfG-kGrxsCuR1Ro3V9kOXc5JksvCRpy6b7B4E2bv07GPdr5XcLMM5XKUDr_8MfYRERbjkFarkbcyqPC_putw3KFSMkhgXFRSHzliYghMy7V2q1HhgCr7kg_pFqj31AypnZM-5r4QqqGO9BogvZ1tRPtnxed_AcvapDJq5eIJ5FGCDm9VGehFb6nHvHp1MfNVS0MW-eegonZVJ1qYHBfUAnVCki_mcy7gqmrfkBGRv5AMl2As3CBRumvV8SaTJdDPjimjpvkKilVEemIZUlQa6VlW81P8KzvSceiHXL4V-ZOWwzEjQosXkBYyiv41LwH3SM8Cy7afoY7BMDGf_B9-JhduP0-uf3pg0JuTPAxcAFjINK-Kb17Tso9CIe3aAVGRwCo-2f4EweUBxvb9ebp_dKr9p2g3tKiyeV_Oaguf5tKFFGgCrGj0l3vM25Mp5zyIGhPAtfABW3dOecJWdU-BV-ki-BYSuh7jSmAV8G14rO7A==\",\"summary\":[]},\"output_index\":0,\"sequence_number\":3}",
+  "event: response.output_item.added",
+  "data: {\"type\":\"response.output_item.added\",\"item\":{\"id\":\"ws_0512d6654b64e86d016b2e5dceea8087d1bd1b176389da18e9\",\"type\":\"web_search_call\",\"status\":\"in_progress\"},\"output_index\":1,\"sequence_number\":4}",
+  "event: response.web_search_call.in_progress",
+  "data: {\"type\":\"response.web_search_call.in_progress\",\"item_id\":\"ws_0512d6654b64e86d016b2e5dceea8087d1bd1b176389da18e9\",\"output_index\":1,\"sequence_number\":5}",
+  "event: response.web_search_call.searching",
+  "data: {\"type\":\"response.web_search_call.searching\",\"item_id\":\"ws_0512d6654b64e86d016b2e5dceea8087d1bd1b176389da18e9\",\"output_index\":1,\"sequence_number\":6}",
+  "event: response.web_search_call.completed",
+  "data: {\"type\":\"response.web_search_call.completed\",\"item_id\":\"ws_0512d6654b64e86d016b2e5dceea8087d1bd1b176389da18e9\",\"output_index\":1,\"sequence_number\":7}",
+  "event: response.output_item.done",
+  "data: {\"type\":\"response.output_item.done\",\"item\":{\"id\":\"ws_0512d6654b64e86d016b2e5dceea8087d1bd1b176389da18e9\",\"type\":\"web_search_call\",\"status\":\"completed\",\"action\":{\"type\":\"search\",\"queries\":[\"Python latest stable release version 2026\",\"python.org download latest stable release\"],\"query\":\"Python latest stable release version 2026\",\"sources\":[{\"type\":\"url\",\"url\":\"https://www.python.org/\"},{\"type\":\"url\",\"url\":\"https://docs.python.org/pa/3/whatsnew/3.15.html\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/release/python-31411/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/release/python-3150/\"},{\"type\":\"url\",\"url\":\"https://devguide.python.org/versions/\"},{\"type\":\"url\",\"url\":\"https://blog.python.org/2026/10/python-3150-final-is-here/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/release/python-3150/?trk=public_post_comment-text\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/source/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/release/python-3150/?trk=article-ssr-frontend-pulse_little-text-block\"},{\"type\":\"url\",\"url\":\"https://www.python.org/doc/versions/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/windows/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/?af=7127&key5sk1=99d81780cda9a597a99b1fcfec9323adad7b4e2a\"},{\"type\":\"url\",\"url\":\"https://en.wikipedia.org/wiki/Python_%28programming_language%29\"},{\"type\":\"url\",\"url\":\"https://en.wikipedia.org/wiki/History_of_Python\"},{\"type\":\"url\",\"url\":\"https://web.stanford.edu/class/cs224n/slides_w25/2024%20CS224N%20Python%20Review%20Session%20Slides.pptx.pdf#page=13\"},{\"type\":\"url\",\"url\":\"https://en.wikipedia.org/wiki/CPython\"},{\"type\":\"url\",\"url\":\"https://platformfieldmanual.com/field-manuals/python.pdf#page=2\"}]}},\"output_index\":1,\"sequence_number\":8}",
+  "event: response.output_item.added",
+  "data: {\"type\":\"response.output_item.added\",\"item\":{\"id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrLl3PMEN4QwjgNp2joY_PtAFG-3HOTAjQOFaGAk7uOYGTKvPJ4Z4XiOBOH_aEcPn3vENWPK1l32-BoYWDjm-f7JyP-Ia8AvgtkthGJ_n82vaYA90eUQAaawZTvbDl2S-ccZk-q9Ubkue2OKmyf-7rggQizpeZ6lA1fDAU0cdlvc8qResFf68jzyi7CcEI6kWUPzlTyB44x7KU2CCFrnW3774VGQMLE9p3mN2Q5Orp6IzXHsXKqMD_FuqWlnYKmRjsSORJRO-nGXHHh8uKZeNnVa4fxLe3EB9463zsedZXcPPey6Ky-0UO-f8WbwgTPcqXlNZi917hr7i_ZReEqLekfm23ZYoVtzsDNhIeWvtZ6-sUYJR9R9A-JJ52bMgxGJ8sSXBMeZ_teq6vwsmJjbYHGBXkIn6AZp-JOIuLOyFLgDvqBduWA19Iha7JbCVU5tzx5GSntZSfy23cslyQdOZXVxaMHuRUjpe8Zqr2_pdK954zaem-TGoqeALQhku9F4u_cjPqWb39__9LZWDaPmCt7gKNZd97s99eMg9h72OoqiXOt7l9ZiTlspu64GjeyKZ6mJd52BZBpILrFWHkBaPI0kouYm_z8WRUec87FAxfPJ-0wtmQE7VKrkA81gW2V7Tbgpex9mQrJ2TZ6sE8TmnMKKlfCQsrQzOIafDpH2HyHanJxXHYMVCyysxTIgxbI9-x8z0wAtvzzCYjonVLVvimr2-LVEdDgx6GcMplbvGIqjod5PEMrrIz9P3YTDTOaZpQwSQG2HZlzbhRC_rkX9zTIieP-xEDndAiCOglnjyY7fQB_yHOdO3m_LXMDoJOwD19mfbKPJcPWCMk7mo2utnO1UVEIDFX8Mz0Avz2LROV_5bqfwbGzpu20fZ_hRFiWzX9fwvZceskHM8BWl0COQDgtqJMmk52RLOJYlBJmbkU0XdS_f9AaaWQaqrd92SIGn3B-e46cvQkCmt-zYNHxZg4rTKaVFNbB85G-ZN_8XoMi2lcH5BxoBPwYCvqKocvVEw_rqlc-2o7tvt_YqPlXDt5WpuVltugEPdgYvbE-nAObujzUSHBixTmRQv2D9tm46qZp9m0FlW0FpKJ61dMr5O9EV2lH_K88jim8oIFfqcxJ0OlNggOPACctVNTJ3XGbM__3oQWVaYc5FiJR7EmQlREXSpJxpUwm-ic6tDdWdKo969ZOq4NuUWVXlbv-E8MXLinNNEwovX388NwQIz06wL9A7YeeycWVRl6NzEsExVE5C1XizV2g2L_JiEX4RQQ3GwDNihc0ubRtwehMtk__Ipz_U0JJ86PKc4osYz-2enkYDCI7qNg_fTQMGnCQ44r6LnvCEAVbxEXmWX1kUeysX2CXkOFD_yRgcMyOghqrkEJPP2FE6hZRJEBjPTXPyWM00RczwtN\",\"summary\":[]},\"output_index\":2,\"sequence_number\":9}",
+  "event: response.reasoning_summary_part.added",
+  "data: {\"type\":\"response.reasoning_summary_part.added\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"output_index\":2,\"part\":{\"type\":\"summary_text\",\"text\":\"\"},\"sequence_number\":10,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\"**Gathering updates**\\n\\nI\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"dpkHJlJo\",\"output_index\":2,\"sequence_number\":11,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" need\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"5zXWDHMp9mC\",\"output_index\":2,\"sequence_number\":12,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" to\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"npXgCHeE1cQQO\",\"output_index\":2,\"sequence_number\":13,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" confirm\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"fsKDHNZu\",\"output_index\":2,\"sequence_number\":14,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" the\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"nYFH5DJL3Xqf\",\"output_index\":2,\"sequence_number\":15,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" latest\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"BV9MadDEI\",\"output_index\":2,\"sequence_number\":16,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" stable\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"AH4uowIcb\",\"output_index\":2,\"sequence_number\":17,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" release\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"ZSZfj7Dp\",\"output_index\":2,\"sequence_number\":18,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" of\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"xUfnoVuVQhCmn\",\"output_index\":2,\"sequence_number\":19,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" Python\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"RZtA3oHQO\",\"output_index\":2,\"sequence_number\":20,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\",\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"8C96XJZtpyoF5Yg\",\"output_index\":2,\"sequence_number\":21,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" which\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"62bXZjYpp4\",\"output_index\":2,\"sequence_number\":22,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" looks\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"3AAOhjihE9\",\"output_index\":2,\"sequence_number\":23,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" like\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"hVdSizsfzdg\",\"output_index\":2,\"sequence_number\":24,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" it's\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"v1CkQPOzFYc\",\"output_index\":2,\"sequence_number\":25,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" version\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"NM2igFYy\",\"output_index\":2,\"sequence_number\":26,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" 3\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"21wd3Mux7ntYe0\",\"output_index\":2,\"sequence_number\":27,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\".\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"kn6392Ilx33yGFa\",\"output_index\":2,\"sequence_number\":28,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\"15\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"DDlEoJhlR44fHW\",\"output_index\":2,\"sequence_number\":29,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\".\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"KWaajZjHGb7nANJ\",\"output_index\":2,\"sequence_number\":30,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\"3\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"pZxefOwcOyN2aYr\",\"output_index\":2,\"sequence_number\":31,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" from\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"buTJreeAQKX\",\"output_index\":2,\"sequence_number\":32,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" python\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"Xty471Wko\",\"output_index\":2,\"sequence_number\":33,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\".org\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"oCDksNoRRo3I\",\"output_index\":2,\"sequence_number\":34,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\".\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"Db0xSlZ42Gp5gPi\",\"output_index\":2,\"sequence_number\":35,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" I\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"Ay6DncRv5qVZcT\",\"output_index\":2,\"sequence_number\":36,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\"’ll\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"qxa1cEH1zysZ7\",\"output_index\":2,\"sequence_number\":37,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" use\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"D0FTIALLupTO\",\"output_index\":2,\"sequence_number\":38,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" citations\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"8ovN9y\",\"output_index\":2,\"sequence_number\":39,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" from\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"OHklUeBdXFY\",\"output_index\":2,\"sequence_number\":40,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" relevant\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"hn9P2Dr\",\"output_index\":2,\"sequence_number\":41,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" websites\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"F5B3cWy\",\"output_index\":2,\"sequence_number\":42,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\".\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"90HNImCUnPby2x9\",\"output_index\":2,\"sequence_number\":43,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" Regarding\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"pGWTAt\",\"output_index\":2,\"sequence_number\":44,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" the\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"l0WS3x5dr0kt\",\"output_index\":2,\"sequence_number\":45,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" weather\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"BIuHCrTh\",\"output_index\":2,\"sequence_number\":46,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\",\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"YqNbzkaBsG3bV2Q\",\"output_index\":2,\"sequence_number\":47,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" the\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"LvtNuEhaRrfX\",\"output_index\":2,\"sequence_number\":48,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" tool\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"j4aPRLOkYO3\",\"output_index\":2,\"sequence_number\":49,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" indicates\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"1XJ5js\",\"output_index\":2,\"sequence_number\":50,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" it's\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"6ZwjgJYW72q\",\"output_index\":2,\"sequence_number\":51,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" 4\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"3zUbq9qmzsWQrx\",\"output_index\":2,\"sequence_number\":52,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" degrees\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"Fv576gNM\",\"output_index\":2,\"sequence_number\":53,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" with\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"7PwYqpj9aHd\",\"output_index\":2,\"sequence_number\":54,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" snow\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"U9SB87B7o6E\",\"output_index\":2,\"sequence_number\":55,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\".\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"VfWRatOvsNXIIdj\",\"output_index\":2,\"sequence_number\":56,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" After\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"CEnF6XmL73\",\"output_index\":2,\"sequence_number\":57,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" getting\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"mkvCzQwo\",\"output_index\":2,\"sequence_number\":58,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" the\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"LiQfCoQOh20d\",\"output_index\":2,\"sequence_number\":59,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" tool\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"k35AT0TJuwx\",\"output_index\":2,\"sequence_number\":60,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\"'s\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"PmVS9LNzDnpW7P\",\"output_index\":2,\"sequence_number\":61,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" response\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"e6mZmu8\",\"output_index\":2,\"sequence_number\":62,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\",\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"bK43iWUug9EaCCY\",\"output_index\":2,\"sequence_number\":63,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" I'll\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"ax0LAsRG13N\",\"output_index\":2,\"sequence_number\":64,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" combine\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"pLMcZzmM\",\"output_index\":2,\"sequence_number\":65,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" both\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"KQ7FLsMTRN7\",\"output_index\":2,\"sequence_number\":66,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" pieces\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"OnppLz8gI\",\"output_index\":2,\"sequence_number\":67,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" of\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"8oHdJkmnEx4Nf\",\"output_index\":2,\"sequence_number\":68,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" information\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"xhF9\",\"output_index\":2,\"sequence_number\":69,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" into\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"f4GxylGGH3M\",\"output_index\":2,\"sequence_number\":70,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" one\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"OZjXVoXASmXk\",\"output_index\":2,\"sequence_number\":71,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" sentence\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"0axkyar\",\"output_index\":2,\"sequence_number\":72,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\":\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"WbH0iybVX5TfwJh\",\"output_index\":2,\"sequence_number\":73,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" something\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"oNkSrx\",\"output_index\":2,\"sequence_number\":74,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" like\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"BKMrCQjxzB8\",\"output_index\":2,\"sequence_number\":75,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" \\\"\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"JHpCHYg58vP6tc\",\"output_index\":2,\"sequence_number\":76,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\"Version\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"MBUrarztK\",\"output_index\":2,\"sequence_number\":77,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" 3\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"5NadLGfl9NxQLK\",\"output_index\":2,\"sequence_number\":78,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\".\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"CLWEmE2tpzHIJss\",\"output_index\":2,\"sequence_number\":79,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\"15\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"ohYmggj21XGW9g\",\"output_index\":2,\"sequence_number\":80,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\".\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"JHzQ4NJ40bQTOzM\",\"output_index\":2,\"sequence_number\":81,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\"3\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"iwqBhDRregidDNg\",\"output_index\":2,\"sequence_number\":82,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" and\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"r2fMOig3JwXI\",\"output_index\":2,\"sequence_number\":83,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" current\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"9Q86QTix\",\"output_index\":2,\"sequence_number\":84,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" weather\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"0zvaq9LA\",\"output_index\":2,\"sequence_number\":85,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" conditions\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"BNIT9\",\"output_index\":2,\"sequence_number\":86,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" are\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"4SM1vBEl8b6y\",\"output_index\":2,\"sequence_number\":87,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" 4\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"bu2rLItCa2x8wp\",\"output_index\":2,\"sequence_number\":88,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" degrees\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"i9pocmwl\",\"output_index\":2,\"sequence_number\":89,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" with\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"LjgDdfhaOcN\",\"output_index\":2,\"sequence_number\":90,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" snow\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"t2DBkZ7fDuQ\",\"output_index\":2,\"sequence_number\":91,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\".\\\"\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"Bpa2B17Xh8aUIC\",\"output_index\":2,\"sequence_number\":92,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" Let's\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"d2X8qOla27\",\"output_index\":2,\"sequence_number\":93,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" get\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"bCChzD9ZASTY\",\"output_index\":2,\"sequence_number\":94,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" that\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"yewLGzGDliK\",\"output_index\":2,\"sequence_number\":95,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\" organized\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"ZGQP6e\",\"output_index\":2,\"sequence_number\":96,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.delta",
+  "data: {\"type\":\"response.reasoning_summary_text.delta\",\"delta\":\"!\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"obfuscation\":\"XmboJftbrvOrci7\",\"output_index\":2,\"sequence_number\":97,\"summary_index\":0}",
+  "event: response.reasoning_summary_text.done",
+  "data: {\"type\":\"response.reasoning_summary_text.done\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"output_index\":2,\"sequence_number\":98,\"summary_index\":0,\"text\":\"**Gathering updates**\\n\\nI need to confirm the latest stable release of Python, which looks like it's version 3.15.3 from python.org. I’ll use citations from relevant websites. Regarding the weather, the tool indicates it's 4 degrees with snow. After getting the tool's response, I'll combine both pieces of information into one sentence: something like \\\"Version 3.15.3 and current weather conditions are 4 degrees with snow.\\\" Let's get that organized!\"}",
+  "event: response.reasoning_summary_part.done",
+  "data: {\"type\":\"response.reasoning_summary_part.done\",\"item_id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"output_index\":2,\"part\":{\"type\":\"summary_text\",\"text\":\"**Gathering updates**\\n\\nI need to confirm the latest stable release of Python, which looks like it's version 3.15.3 from python.org. I’ll use citations from relevant websites. Regarding the weather, the tool indicates it's 4 degrees with snow. After getting the tool's response, I'll combine both pieces of information into one sentence: something like \\\"Version 3.15.3 and current weather conditions are 4 degrees with snow.\\\" Let's get that organized!\"},\"sequence_number\":99,\"summary_index\":0}",
+  "event: response.output_item.done",
+  "data: {\"type\":\"response.output_item.done\",\"item\":{\"id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrLl3RTxD2yFfdB_dFQNdtaBptaAncCz8VJXhBjsV78T4HL5qFGJXN61DgCIAl_A6Uybsy1VlxKAI0PTfaA8y-pH5aa_tTBQSDMXpmKPSWSDSvB0IYTzi6877zuJ3cbAGTF2w7TW1pJOx2ANc0UWl6CVIvtyt0RVqyl190pSJ9nE1tqZrhUjf9BBW0KexbeM7qNyTQey__nsuAUreGvOBBwoRsdqyRlUzSL_wpQbgG_s5JS1fCQRjwqvAc140OXV8mL6RD0eeAk2-ube8TFX2lP8dpHA7V3YJd0MMqRR6LvUAXlEGjgLwAcBLveV4r6EFR0qugpp2SluOFuABrgfNaTj31CnaydEJuBecwWyN3C9H1ctVhT28hF51DqssRPpq6a1W8ixoU4Szpt3p1H-lhmAmzAd_Hq66_n7z6zZBujD2Xbkt8_jJTpSjojGcO_Oi01VY5JS9siZBUlqlEpdUU_8GshzZ4Dn5rTjOGHo-xzkcbqhGLNZhjDlwDZMKt2MIuBmeh_VDlRPd_gGkuwRWcHg8fMO_S7U5H9jmvTiskRxUb81syY3nUYHcR8en20T4sL-sCGfUIPoaZ9L55Gqo1HPv34lLJaB7-ituK-T7QiBgS7wysWo1AeTZxX1jyqkB9pwy3f5Wlu8DXn7MH7z2In9xrNtGECy8R8evP7Fga9H6r8GxuaoaqXSDvO5IIoEKHKOkWkqC043tuKYs5AvGAzVKaqBlhJatt7Do6uY1-gIZnvr4gTMfh0QPEY2sfOUTYgmdoj3r-7krExvg7oW_X_RfdcRvpRD4LqrQ7VSUiloQHIH8I8FAd1gaYJy9JY51xnl9I2Cm2upjMfzTr6kSQT5OcaJBbMktb4-VGF3shs3V8rr8aXDcjOGt7Qv6fOfFfk1j6nsoYIOL73KEEwsNCfY_7fvW9XYQiWSdnjkegTl4us_fdhVa4_ODRKEJotDXbDK52ktE4nZx1Yox5NypbtE75pO9km5Jwv5AjQ471nzZnGO5XUKBtLgOE1XzTCNIue3tVmqXUlBMMIzS5vPWr0pe5pqgUu0SntStnZOyBhP7mNwL1KYtnJYjpQQfEr2udW9AdLsMvmW4YmadkJY5a_sa3fjy9NtINAeeMp4ltZMs35_WWapQIQIw0OqyoRkDc7HzO_1fisR_NsbLrDFrY2_XlLAbiGUCkt-pHHHhiVeoEbkbqk2UeCdBkDFs2VOipd50UTbO8E_uisIagtr0_zL2p5g69leX37u-IjgVFezggwVsEU311Vt2PQY2uwOplBZ9xr8pZrgtoXe0T-uHKFXe2WhrqWgiBlaG2gHKHaH5ot1TRd_qlRLESfldChc3srJ1Dr3kXQH0n43USklBGZabNH5WMalPm8nBLU2PIFfkWC2gPhuDGrdAt0tL7CDa-qKWL1l1L2mFbfUkSFeaeNkLOZxzneBckEti-N7wyfUqAZNDF-NQPXtC65buThFxWbiEdA88t-ytYuMayUN11BMxP72JmxKAp2sMQFZsK-Us-mGc2mtJloZCKFiPrvk4NgSQvbxBMJ-O8CGyaeppZU8h42cRN_vFTLcYxQZqRx6CRRg1aelu_JQuy9fj17JZyZB4EfPpfLETm5l1yd3npmaTFgwb3Yi0enqpFf_pIzWws_O1hMRLOKhwxp_HQ93G0awlj4jynPhVlAy3UIjhER6R694WajvMtAiHWsxWiPeKYz1VUWTCrCIH1VlyZb-a-54ZFrgBQOOmXR_QX5JZfKxxsEKkLLF0Gjur1SR9jKTgSUVgbNKu2nRHbKE5WhxVTLNkA2x1dGLJBmCiXR-wvwyfXOWNuQBRv9Y9AOuTdn42Z9onQddHS-ooGe6F5tDxpCga3i7MDYsi_uyUQt40UHofxv-Zx5TVoQQnPfTQpnqKoeD8WKufQTxwq42a6I2-GYX0WQUgFRN3LfCWd6TrME_lwQVcxIrqSQ1PBmScK2kEzWIN6AVdUm8ruR5H-Q08LZ8F24K04YlTe683sEtDcyqc2elx9ylpjOUn-giR1XEjjMaP-anaGExSF79VIyTjVfQHsTJWszV5puVG64IEQBo26R0W5Fqe1SJsY1OGjNkmNs1EKIeCpzVqDjRxGKY6E4aQ9Z7HLEpZnr3NGFisMJ08bigpwkNtFo3mOk0TmveHqAwZYq6MzzvmAAdvoRvTcdT5Vdv2LphhYL5D72jh7KGhpqnsUiD912Sk_1-ycOCXAg-MQXkrYXuSMOppZrUJxAatgDGSXaI5f4UJFVL2ZLvdyGI-Fag0dkTGM74Uf8kl4pI4V2cTzMZlR9TaOAcftNsMdvVCmVfn111OX9aLwsM7L9XWaIXIkTi7tbEwc96stOXOajCbTY9s27qFtWoBtTJEr9HotLdmojl1tRl9ReOthoI__3SsXxBFIN1IZdz6VZU32hrS-UgF3VEa0dVpkmeqGmTlOnEWiW7p0Wkkuu3o3UKmfYaNDtTRUcqaGn7J7ZUTCfmGuGeUw9lFGfR9VAzfHcNx-mglw9kPDTRx1Jis81iUbpW6ePh5IAfS0s7vmhVuGJTjalyXSyuGihnuT50LIHVjjVi6NSxBqu4PCGA8275gnAQe7dxBBq8VjVT2Jz4ibIQ99OMnQ79WuA4hBUNH3tXfrXdhvnlDtAktH7rJ91YaqMb3tQWsaDHLINhw6O93qqLek52LT6_IPej6wDSlbbe9Cdah8YrfghGwU9cZFLEjhGxJ9aC00Ytvt0mI4uzbSw0qSBGl2b7KbKY_Dc85-0GzuB7jz9cPazeSg1x_EnNx26SUXPsHna8h2IOURPE7wPkMlytT2mqqOKNnecpCfu475QkdlwvYS2vTpFXIo-Scs0IqN-xDKRYIBGfo8PfQPdXF0aoZ-9uZTjUIU1EWOj2VyP7yPWWL9R5sr0oNPOKYj5en_6tAWdDhHoM0Ul4KJ_Oy3QdN9iBKZNchpc0Eo97CDrbeJTrhVI63ja9PERU21iPL4lBogy2Gutk-NZE52q_TjDWIhTR4hzbHnjbDIuvbPC2_1tBVxP4hOcSPSZuJGnPHDZ0xquBFg79f25JDDAW1cVi6FKNc_fPzEChyfosKfPDGgd0Ms7_BoA2VByqo4wW-e5y9Fq0uYro1_JJv6rIBA59ojrkzRW-17c3DsIQtYRc5VYH4iA8qiLaJcQpXhRU8fFgrMG1kYyPUrsyoaEd3Ak1m0FKae0M6GJoCHZEwsUxSqxahRKm-ssyIBnCthaShulLlUy1c8vt13Q8k3DlXPFBdXdWwtSA3JHkm0p9ucBv00Iw2laphUPgj3xS2UAFF2L0aNn_IZgjLzcVt5apy_pQX-dFy5ExrP6a0FZGtpNtWdWefx0vxeckJM77PkpapqlgnHFw9D_vLsnqaQoQ9aKUq8UXw2n8IFgbi0Lybh97PbJQY2s85aMh7vOHkZxbd3t_yMAHv6aOA-umktKLyW82Yt9xFJ8zwAPu7Dhv6J4d5XDZfFHAakJwCnj5JDo_3YFCCOEXgzgo3IAy-FONnT7UsSvARMJUd4pD--LHhSkVqK-Vq6aE7Bvl4q-PGrJyG6GUVaYrUzuCAW6MyMUWFy-Y9wcGZEh0kwyndpCECRlHaw3HiBaS5YYndneTDAvvN6Kw18_gsyvqiSEqWKhsCwDyyWwYpBKZhEVjYV2Az7Ucw6C0qEGsFB2GEexnpaE3rmAEjP0-U7xRze4vLR0j-PspVv9eFwGDb7Xg_N7IXNKtpui-3NqQthotQrN0gqmwM23LGo3oZazISH0tVFI5Y7lbbo3c8fb0ytAPobG3YRNHyw-mFcBNN3W9f4lQ6Az4lI_KZGhyJFURJBdUuvg5sUxeSCnz_oXRKBJEYOOmxfV1yn3x99LupG6-ankCvZ_6wuoWPlDsLekbYmjPgmfxXFZV1ItWKyDkM0EU6nmwQsI023YqmUfnfCd-rudI8UjhShTtHZF3z6fLURhyWjGs6egHLQLQdsguHXOFsgG4A016VHCLy0eLYI31YYOh8kXtuOkFVZ_HevdmrjL6t7nP6nJ6BvAN-c1kCI6BlXcWXeo8ZEri3tH1uda9FDgg==\",\"summary\":[{\"type\":\"summary_text\",\"text\":\"**Gathering updates**\\n\\nI need to confirm the latest stable release of Python, which looks like it's version 3.15.3 from python.org. I’ll use citations from relevant websites. Regarding the weather, the tool indicates it's 4 degrees with snow. After getting the tool's response, I'll combine both pieces of information into one sentence: something like \\\"Version 3.15.3 and current weather conditions are 4 degrees with snow.\\\" Let's get that organized!\"}]},\"output_index\":2,\"sequence_number\":100}",
+  "event: response.output_item.added",
+  "data: {\"type\":\"response.output_item.added\",\"item\":{\"id\":\"msg_0512d6654b64e86d016b2e5dd1f8ac87d1903eb0ae45912158\",\"type\":\"message\",\"status\":\"in_progress\",\"content\":[],\"phase\":\"final_answer\",\"role\":\"assistant\"},\"output_index\":3,\"sequence_number\":101}",
+  "event: response.content_part.added",
+  "data: {\"type\":\"response.content_part.added\",\"content_index\":0,\"item_id\":\"msg_0512d6654b64e86d016b2e5dd1f8ac87d1903eb0ae45912158\",\"output_index\":3,\"part\":{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"\"},\"sequence_number\":102}",
+  "event: response.output_text.delta",
+  "data: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\"Python’s latest stable release is **3.15.3** ([python.org](https://www.python.org/?utm_source=openai)), and in **Oslo** it’s **4°C with snow**.\",\"item_id\":\"msg_0512d6654b64e86d016b2e5dd1f8ac87d1903eb0ae45912158\",\"logprobs\":[],\"obfuscation\":\"4\",\"output_index\":3,\"sequence_number\":103}",
+  "event: response.output_text.annotation.added",
+  "data: {\"type\":\"response.output_text.annotation.added\",\"annotation\":{\"type\":\"url_citation\",\"end_index\":102,\"start_index\":45,\"title\":\"Welcome to Python.org\",\"url\":\"https://www.python.org/?utm_source=openai\"},\"annotation_index\":0,\"content_index\":0,\"item_id\":\"msg_0512d6654b64e86d016b2e5dd1f8ac87d1903eb0ae45912158\",\"output_index\":3,\"sequence_number\":104}",
+  "event: response.output_text.done",
+  "data: {\"type\":\"response.output_text.done\",\"content_index\":0,\"item_id\":\"msg_0512d6654b64e86d016b2e5dd1f8ac87d1903eb0ae45912158\",\"logprobs\":[],\"output_index\":3,\"sequence_number\":105,\"text\":\"Python’s latest stable release is **3.15.3** ([python.org](https://www.python.org/?utm_source=openai)), and in **Oslo** it’s **4°C with snow**.\"}",
+  "event: response.content_part.done",
+  "data: {\"type\":\"response.content_part.done\",\"content_index\":0,\"item_id\":\"msg_0512d6654b64e86d016b2e5dd1f8ac87d1903eb0ae45912158\",\"output_index\":3,\"part\":{\"type\":\"output_text\",\"annotations\":[{\"type\":\"url_citation\",\"end_index\":102,\"start_index\":45,\"title\":\"Welcome to Python.org\",\"url\":\"https://www.python.org/?utm_source=openai\"}],\"logprobs\":[],\"text\":\"Python’s latest stable release is **3.15.3** ([python.org](https://www.python.org/?utm_source=openai)), and in **Oslo** it’s **4°C with snow**.\"},\"sequence_number\":106}",
+  "event: response.output_item.done",
+  "data: {\"type\":\"response.output_item.done\",\"item\":{\"id\":\"msg_0512d6654b64e86d016b2e5dd1f8ac87d1903eb0ae45912158\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[{\"type\":\"url_citation\",\"end_index\":102,\"start_index\":45,\"title\":\"Welcome to Python.org\",\"url\":\"https://www.python.org/?utm_source=openai\"}],\"logprobs\":[],\"text\":\"Python’s latest stable release is **3.15.3** ([python.org](https://www.python.org/?utm_source=openai)), and in **Oslo** it’s **4°C with snow**.\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"},\"output_index\":3,\"sequence_number\":107}",
+  "event: response.completed",
+  "data: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp_0512d6654b64e86d016b2e5dcd083c87d1a4b99be4dc9a83b8\",\"object\":\"response\",\"created_at\":1798200781,\"status\":\"completed\",\"access_programs\":null,\"background\":false,\"completed_at\":1798200786,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":2000,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[{\"id\":\"rs_0512d6654b64e86d016b2e5dcdc51087d1b432459af525185c\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrLl3SX3GQUD1Jx5QTrJ1qQSj_UR5ZUxE6kS7NT8AeV4NQLrFqr_c76SJlbmKruZIXQEOstvJwqz961mIMtZhBW_WQQcJ1PQMDSLuFl99-4vNK9xup76hVOQ8QKdmFWA4x5yQEkqRv7DyTj6-PkeeDMH01VJk9nEkNK6P9-Agxj5ooV9Rz015-IzJ-XaEhc4tsB9pMeJ8_pTA3WN9q0KOnnywS_5lIg524Ra5uOz5iMhu78sOxjkUq1syntcZA_kNThFpqMybKcWWcm-HtdowwtqNleDIrCJsOw1Le48mKf9lX28dIAYpbqkrEEBr7RAibaOd0ETVxOA6E2OJ71sCjhLTi7ng1-f-Z1G8pIBOkQ-m6NO3bb5mhCGESQL6JpQ0esu0jkazcHpRZ7PpNW2Pw7vGOOYtdYslhtKeZ2clUh8GqKTZrVsDf5Kojc16UBofYRFUJNTRMDoRfxWuuZqIaSe7FOmq7Eve5MBbmBU4QshOGJvgLcS-bO-ZazFTZSQYA1sxhSHp68ULWvvOW1yPYj-yJbjBChbihafob1KiK_pWWG6JCzMI_aRRC_acIkhQf9dh-kdbNSI_119Hvyp8zQixU_QF4LzcBLh9oJ1RLfpb6tAeQNRNRa_6NvVzndZjjkhgP44uDLgwbVZIiyLCaSC-T1SXGj2L1xJNJV_XOVY8y39YSe9c2k2FcMmniNZh0hK9qMFvL_2JYXVMZv_BhVOpisGT-6xJJzqo14Xj5CfI7iaC1O0Q-qvlr-DwjGaW-rFlm2fd9kU5SE9qESwpvAfCIuk0AVUbzV6XZBNRoUz4Z6f6rT1RhrC8z6diM3JldsplHhTuw-3ZHuo2pSJ_R9TKRClPlI74BsKMc2zBzkD1Vc0mJV5QFfJ697KM__0siWZ1_q5BEvqsvMVM1gPVgKewXB2E221PfI3sXUNFJYZ8qNmRa_qmrxEmPIHurct-qxI2Wd6v0dt-cot4eyZbHq_xbc7ARxcsEFr0M1wrF1hJwaFEcLDOY7QD11OvdytQgnkNFpVcVCq6lwJrQgCY7H520fEetQifK-0SLyH8M5CrUIYVxWpp18z1y2GAGvhbs1y9Dj9vpwEWDRojESPV_NxbFFMa5E6cW7lo7rzUCE9J4QrVLgSH4jXF6KlzFdB4eos8IHLFGxV7R1IecyUrcb8lAhpb3j1cGDYclTSdT6ARkyQ1-n_e3xlD-CIO88lCMvNpmAeBS6Z59nX7XdU6t4bSdLFPjg9zFXmkcZysJjT_jMWIxTJ1yhw0G4JVQZXYJin0UVQbiEsHDnRgwkhL3ooGjBI_drrV77cDbPV0bqwPAjDvW13FuFNMMXfgFowp_GSt5qpTGR0oikUw1RvhmroAbpXnNa0B5kJ32F59GCOo3llUlyL4n7NP8qD4fbbBX9Ku6g6hIpRkCojpg-YQLrAZ1YeGLx6aIkBOmxKD2AhFgSndRL3DZNp5X05sqPfVhuK7HD3NC9_5xosTwmRffl_ZBwbO0Ta46LUcTC5-4AvxKrjPkmoT_BHjMI362bcTlx6iUqpLkCAWqRknL4SQJhcA8PSqype8MDpKELzWEzpBN4ePqWe3K-ngYarsIh_u19o6oPYwoOMiR-ifk6HJhPKtnYlEPZjiCEkhDGsMm30HSQGg0hH2eyXEqmoZ-3rRiWlBswuSQ6uEp2D_hYAOg2RKE3ng3LG4gMoZrNlVHclXQfUhKlTBAyRk83AFWOJfLYbYh_9xLJFqaSLVH_liEf6qx_kMbtYf0Q2fG03xmdD9ywPn8oCp5meRmeo_7CJqVSGCCmZnlHqF-v16PYzoqrluuZQN9ixsu-ekGzFKoEXCKYyHVodoen9V4ehrgAiEmqA96vySYg4ks7-M5ooIQqtg5l49Uh_mWrmEZ4I9F_0Lmzj7QvhNIgE62I-LzDUKu02SNploGuQ3KdVTqj2977b3NXg5M9Pd5MyArKyMWUaDG8p6bIEqth7kve0UP3p5x06lV9zUcHza-4bBs_d3WjXLJrNXzGcJqYFZtNSJzi-Kiv7jutaxjtgl27M4UFkjBm78fflyHZFy2I1OWwsisAaOVCQzKB-kTifzBRFyQvP4LIChm6Bo03mnpiQp3vOVqLw1L4yNOgLenzKI6-ovTH7bR4M2-PSiEkE9IjAYaVdcA4B-ssq1IixKptV6MGSgkXBKGmhHl12U6-7NCMKqEMD4qsRViPSgbhX3DKwdSAtbxeabdBNAJ3xK1yV73jSizWtpySibEVzjkGGFGysLiNGfiLe9EMHZzZT990VEVUw5OTOI5PK1qVvL3KVEQZn7WbxmlAvtE3sM_-oevSd-k49PKvxawII9-MlWITG9BAkDg5wSje4hF6cpYt8jW9zQ32mWmGNlsXTLE8l9BuqM6q6-61RqNb5MZiAeRiSWMmADwc-mPIGunw-OiN1mE2Elq1NDuSeDsqJBRGuo8tfwdO-6n9rq8dWhFPzvIkB3hdOAow2JF3fg6K8VI3lPpxicy4fsmKRk8inHWPspxM-rtkq-xW-ZU_jY8YSygqsfC7n_R9jx1RY_0iVO8C_ZGGSMeR6K3RH4cOS6Acz09tVrqBN2TcJyooA7O4cAu09FS1ShVnWOzcEMHbjBXq2fHmMpez6ynDrFMhyHW6CBEYU-upUZJ7Zk-GKGzROjWeZHhegotQdlNDJPrI96hGxu8gOZo3Avrv22UE-D8sIsQy-HHDY7uZjomFZzrlbYVcP57n7jZOvUBVEizZpcz1r8KcPDVzaXsQYAUxPWfTrsW_d9NiGByQRM_ThZjyijOwQw_OdJUrnicMWLsvWNTDr9YNWPFloeMxGejP8P8PWdMLMXivO9jcqiK4NoXbmhrm8XwQkVHcWqM22FSeTHSmYUCAGdj8t5dL5zUUVTTcrZFHcY_UHSyWCmu8zBWp3F-qFnbFBZvM4xPh9m9FGHIoGnWaqxZRnoaIXDDLE06xwbmWtJMUopoxcTgWRH2mzAKpDk_AGwQlddXPCVlsZmU51nwpY-TIukvKXVzjwtitkMfG5nO_ZPnFtHp0Bz36ICncl101uCQGcwQ5pGWYAv9-4blM7wtfNj0IKvx9teAjOLvmYj9vuF05LDdeY0bFAqG0D8MUBKEdG5Qt6thYtC4fM130-Ns4cG52JtEv0YUyXJacaygNbTSgS47hHS-D8BMiVBGOWuUpw-PNxMlZ2xjwbumv4URaEjhfCM0Cts8xaLRh5rXinYPhQ==\",\"summary\":[]},{\"id\":\"ws_0512d6654b64e86d016b2e5dceea8087d1bd1b176389da18e9\",\"type\":\"web_search_call\",\"status\":\"completed\",\"action\":{\"type\":\"search\",\"queries\":[\"Python latest stable release version 2026\",\"python.org download latest stable release\"],\"query\":\"Python latest stable release version 2026\",\"sources\":[{\"type\":\"url\",\"url\":\"https://www.python.org/\"},{\"type\":\"url\",\"url\":\"https://docs.python.org/pa/3/whatsnew/3.15.html\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/release/python-31411/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/release/python-3150/\"},{\"type\":\"url\",\"url\":\"https://devguide.python.org/versions/\"},{\"type\":\"url\",\"url\":\"https://blog.python.org/2026/10/python-3150-final-is-here/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/release/python-3150/?trk=public_post_comment-text\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/source/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/release/python-3150/?trk=article-ssr-frontend-pulse_little-text-block\"},{\"type\":\"url\",\"url\":\"https://www.python.org/doc/versions/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/windows/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/?af=7127&key5sk1=99d81780cda9a597a99b1fcfec9323adad7b4e2a\"},{\"type\":\"url\",\"url\":\"https://en.wikipedia.org/wiki/Python_%28programming_language%29\"},{\"type\":\"url\",\"url\":\"https://en.wikipedia.org/wiki/History_of_Python\"},{\"type\":\"url\",\"url\":\"https://web.stanford.edu/class/cs224n/slides_w25/2024%20CS224N%20Python%20Review%20Session%20Slides.pptx.pdf#page=13\"},{\"type\":\"url\",\"url\":\"https://en.wikipedia.org/wiki/CPython\"},{\"type\":\"url\",\"url\":\"https://platformfieldmanual.com/field-manuals/python.pdf#page=2\"},{\"type\":\"url\",\"url\":\"https://www.python.org/?utm_source=openai\"}]}},{\"id\":\"rs_0512d6654b64e86d016b2e5dcfcb3887d1b814e80007662eba\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrLl3SAQjscbo2fYiSULi_lK1BMeHkOl88DSA8zFro5B1Sb7sZ5Arjxy_ejHEvdfQwEopVPGZqiSqvwNLA19ScfN1x17DJ708wXu_xCoDstfdVtxzQ8-TDPfjqDVkY1eJthIaxsOEc9KVYieQfvYCXd5DApgTDDhtpRsJ-R0lsb5nHA14f3Q9hr_Rl0BFbuDutjold-LdfqACeB_7u9xDyMzjULXHEgoz7EIGs7FuvqcmkVKcyRnWQg0GtoPFMDxk51kJizOys8FJkM83moDFD13IgN6sHpIgp9j7jpi5SSMTSPVgnkehfetl1gs7SzPMncsw4zB3OfnTfr18vwzfbX2S6sabiEhqmMvSST-1RgPDstu5NzUhR7I1qoAJudG1wB3INfzyA08TEAIrtLCy7aXcA8yqKIsU6sTUlSUrEnUzplQkZKFoNhOFGWYDtVEUKzE7caITInh8ij3Qh8lNZQ-20_PVmzd3ft46sX4vIW7-Ujro7SnCbMJZySLCnpcPaUekGQX4TIxhpHpoedxvqPXF1S_K-Klwofgn4jenUte4rVUuAo7l15pT0BCo1uM-sn0iwhKT_kQ64eCgFyU0G2L8ENcDaXvIWgaPP5XO2f8R4rJCJk4h4huLy0rm3YNb6XjiwkndqTY2Wp8yn6fgVowA9UNEoPJ152q6kW7APiXNbWt4rGike7jSKzckh7F11dIJRB-oTVvaWSChoIaBcInKEfGfMavmpkWaCGjDOkAtzH71C2eexrlYBnGxCozZBpeAgaG_pqZK19hP-NsF0A5xft1rc2z2Ac-86lYsLfjq4UMehzy6mCEB-hzkl7CZQskIeYE2E88LEDQRXvPUZ8bfbM2LWK9Id__WuJxmoGOAh_omeT2Dl8S_VL6zfAnVG0Hv6-E1LX-aUO4rY4ei3dNX7dwFSm_ddvBfNbeASkusgfoJzBfkRH6F_5aeUZtD_IaBl0w6k1mKXmTb23V05WWCOGz8u9MR6z1EF65vuQdUWsALFjguNcujWQ2eftz7fHUqUnsTaG3Egsby9_HmlD1btKaLJ6067Hoj6DVquaqcX3SO-mDK8uZ0HM5AYYOoXMBB69nwLP6nHehhVemx7hzhC9YJloreLP1RrSuiOK3aRGslIB4hwHMn0yj85745zKYKPZZGmTVHCOjjkKNn7545nlfAzl6LJALpCYRsy90ALhrfWrGS0VuYg9YNMNPiKB1tkKLawdlGou_W8d8WbuzDoksJkiMr_9jMabJ7tAkCig4iEK1Ajs2cWqYSemIVwgo7YX1zNY1VBaLxbqqeEqnI0TpG8MNujrf9i_WXabRgIb4kU4QJEgaRpSP6WV62DUpJ_rLKGqYmGHLoXCH0QIRGIsqjrkaf5JbactkBDpWd37Rq4G99KganpkEYMc7nl4ju6JpnX2kpCXfxn8fhbl5zG6xUont6rL32Z7B9WhyhAWQIcKiqXMVGg946jIsrm5YsmuvXH1MYbtotYZvMqMKQVzRkj6YxsfzT_z4QhI321RM1PckYTue7ZKyqfrH4tOhxFD9XZXs8POYf0U28TPFc5sAQPjmm7tbwDZJ36d8PJJDJfzfZkVLcYivCLcg2aUIZu4lk5WVvJP5-o1YniCtoyxH_qiKYY1Qi9cDWI0g67mb_UtDhTJ-G3-1zOg_jvTLYLID1NMJBMjmWzrQmdBdoFaXDjVlVaUOsP0rbclMOIEIEDjg1eCO2tAff9dSINy3LDNF9UIJrl7aAThV5hYUDBJifRm4Ls32rZWUJgbPTn7y8wWCM9rtqpclouMLsKacGUf4v1VEVuaKqW2Qq_4bOnQLmjuqR8AshUjGgn1fijb44EKyH6etyqJrurpOA1icCIlaqNE2-DHVdP7m3WEFG70L-Qxjg1PWCD5r3NSge3_tFoXhaWZgbsVerB-HyAGEaQOWok855qsyn1wn2Ab_ZFmE9glOTf_Yd2KM0xbfGxx-shRT8Cvg3btpX979bhx2FmDzZYlN5Bokhmw4uuAGaskL_3r5uHaUNyeHnbudr6L0UqwkGfanzJy8iwCRuYPNhwlZp8Ye6QEHcainkFoDeWmZEgsY_lpVUfngMgQ52-gLOT7ofnW0-Ke0N0KL-qxNlvToOeP3BBPwRDHSrDF5KS4bGMxbqeiBFmlm2jR3M_x59g1xcKxjKrZmzCRfwS7SU7HZBxIH-ixaBNvntsz3GLaEnScgcGK1GK4GtLmL1Ri0EWyVoML-j-rC_pYPX1_ndp0C-0NNQv80RdKk5kWd3Ib62ITK7l8ZD7gh9WRwYkVyxGo3YkFSQnVqVHZGHAZLnUuibvolJo9gYKUynbm0xX78jDMgC_yY78M5Kb5NdDqTDYqILDtAKF2QfO6EKQDgWMlBshp2tNUtBVskmooUbOXPUKyNpXr1nG0oVDj_jvReqK66Kuz2wLafbd442Tf9WGFdYp2XTqKZp0LibrLbZgY2ePCBNyVbhM03pDcqNtuvCA1LMuyGMrXJ-m8qirYVV4-kUujDOsZx9OdpvWdd1bSWkKVHLsdGNNiDk2qhgOhBP-ImoL1J8njkcp0mNrl6xq5W1HDviPCgApUElTrUl521PO6kP_AuF7E1Se6pdWXCIa5PLiNk6b_U8IIlb1JTd3SA1yCbx9zvSSXAceJJwuwVmTatdz79rq48IZGqwp4vTD9dG4-3gceEfzXtKGJi10xF7p6UFzQLaO6FVE5M5HshrG7SA2t3Ua3PEz6FIiybgQztOQf9FMzbYl4jtSVKSx7A4UEXfOLy0Ep5n2o1Wr1gtTQYrSugs9YfcGRZwEoX67H70fiAr542wNx9Ysq6_eOtm8lWHmHAjFTzn6Ks5rMmHWboo4oBNZg5L-bOijiJn5qPxVKtYc_zF4lK71CWvJApc2gBxfmDFONOhmv3hmjYiB-7ooQ0Sxk9zPvvkXNi-Rnzb0q9lko0byFF6DPkSk55c2H9qdibdMS108pGqlgoI20LZEx8w_ehNehrgwbA4VYCiYirwFZrYuP62Yd11gKgK06PvMP8wGBFWnPHaxExucYpxxXh1j1XS20YSnAwzsUp2KoMp4KhLaPcFtDKnLNjDIdYR8fQVcHs9pqpcGayVO9TmGoki6CGtbE1_DsX_PKPHaDtFUyT7PyOrpY1kiMU_jPA5I8m8jKkAyb8eGabYeEuNr3ASycMPNk3QzMBXs6WY8FabQfErag2mjT84fvOP5KkHq1z2fhNfa8NzmcWBM8J300l7oX9SebY3JdbG_QLujCIIXMpJmDfbv6wu-03ojeTGTKQS10iEOVgL1oKCTj16F6VeEAtuPFK6xQBF1ZsLe0AXsRn5ZBtQ-Lduxw1VjExSuNVelJN2By-7VFMy7sJriZf7Luppq5IdA-Rte3SCplF6BPDqBVgjV2WmXGPTADobRUF_sx1Hm-bkEYMTgdSv2M4zlcTeNRRWqIg3I3itkC-t-LSZ730idL_CCoAbNp_uWMzL8qgBs0wWK8VqkXFiV7ajES0SmaN5m9Y9Zql8YGLp2Txc5UJPCFLF6h57xWjWSInwn4uN6Jri7Xkvn4D5UUU1bRq7imohJ1REdbNd2qoveD8nDU75p8uxwa5VGTWloTs4Y0BE2jPKX64suZ-koNYphmBCpVJ1GLxaLFpEWHusmhTOc4383JDs-xxIy8iH66Dmc_zhfsIIN8IWyJhmBoy8eKgfM_67gq1X016DuZnsmKSH4Emfy2y84EDQlwMUQ1xs3Pp2JJLL9CYYr81ASU_RMHqR0df5taVuTNdjGtdazhxaCcokMmnvsCqFEOoeX2A8VOznBjvdEEMic-mNmleNYmzjJM4tpWXe68QGPVCQfMhKfvrXBLXN3Bv2Ffb38XaZyJibyrRGzz5JSyd4CPtUCDPd7RvgLVS3fE6lFCvrN4KeOrKqmcFPed2qCnKMV-_3RwbP6qd8X9iWmulqgeymAItUQff5l2mCj5S8LJjUExbKYkIY91Aj1OsxqBU_ogFC3erotJAt10CHuNDf28z6NMluVS-t7DhRqkq41CCE0g1hksKll6fjhkJlXRIqu93I9kkoYS8nCDQ==\",\"summary\":[{\"type\":\"summary_text\",\"text\":\"**Gathering updates**\\n\\nI need to confirm the latest stable release of Python, which looks like it's version 3.15.3 from python.org. I’ll use citations from relevant websites. Regarding the weather, the tool indicates it's 4 degrees with snow. After getting the tool's response, I'll combine both pieces of information into one sentence: something like \\\"Version 3.15.3 and current weather conditions are 4 degrees with snow.\\\" Let's get that organized!\"}]},{\"id\":\"msg_0512d6654b64e86d016b2e5dd1f8ac87d1903eb0ae45912158\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[{\"type\":\"url_citation\",\"end_index\":102,\"start_index\":45,\"title\":\"Welcome to Python.org\",\"url\":\"https://www.python.org/?utm_source=openai\"}],\"logprobs\":[],\"text\":\"Python’s latest stable release is **3.15.3** ([python.org](https://www.python.org/?utm_source=openai)), and in **Oslo** it’s **4°C with snow**.\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"}],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"default\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":1}},\"tools\":[{\"type\":\"function\",\"description\":\"Get the current weather for one city.\",\"name\":\"get_weather\",\"output_schema\":null,\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]},\"strict\":false},{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":{\"input_tokens\":8812,\"input_tokens_details\":{\"cache_write_tokens\":0,\"cache_write_tokens_details\":{\"ttl_12h_tokens\":0,\"ttl_30m_tokens\":0},\"cached_tokens\":4480},\"output_tokens\":228,\"output_tokens_details\":{\"reasoning_tokens\":178},\"total_tokens\":9040},\"user\":null,\"metadata\":{}},\"sequence_number\":108}"
+ ],
+ "status": 200,
+ "seconds": 5.3,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-type": "text/event-stream; charset=utf-8",
+  "date": "Fri, 25 Dec 2026 12:13:01 GMT",
+  "openai-processing-ms": "539",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff",
+  "x-ratelimit-limit-requests": "10000",
+  "x-ratelimit-limit-tokens": "10000000",
+  "x-ratelimit-remaining-requests": "9999",
+  "x-ratelimit-remaining-tokens": "9994705",
+  "x-ratelimit-reset-requests": "6ms",
+  "x-ratelimit-reset-tokens": "31ms"
+ }
+}

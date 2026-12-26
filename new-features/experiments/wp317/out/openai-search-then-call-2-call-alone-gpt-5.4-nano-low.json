@@ -1,0 +1,145 @@
+{
+ "service": "openai",
+ "name": "search-then-call-2-call-alone-gpt-5.4-nano-low",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-5.4-nano",
+   "input": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Do these in order. First search the web for the latest stable release of the Python programming language. Then, in the same reply, call get_weather for the city of Oslo. After the tool answers, say in one sentence the version you found and the weather."
+      }
+     ]
+    },
+    {
+     "id": "fc_0512d6654b64e86d016b2e5dccb00087d199497ca62e34b341",
+     "type": "function_call",
+     "status": "completed",
+     "arguments": "{\"city\":\"Oslo\"}",
+     "call_id": "call_3uVRGgSK2FnWcU7dKUjDiRGf",
+     "name": "get_weather"
+    },
+    {
+     "type": "function_call_output",
+     "call_id": "call_3uVRGgSK2FnWcU7dKUjDiRGf",
+     "output": "4 degrees, snow"
+    }
+   ],
+   "store": false,
+   "stream": true,
+   "max_output_tokens": 2000,
+   "reasoning": {
+    "summary": "auto",
+    "effort": "low"
+   },
+   "include": [
+    "web_search_call.action.sources",
+    "reasoning.encrypted_content"
+   ],
+   "tools": [
+    {
+     "type": "web_search"
+    },
+    {
+     "type": "function",
+     "name": "get_weather",
+     "description": "Get the current weather for one city.",
+     "strict": false,
+     "parameters": {
+      "type": "object",
+      "properties": {
+       "city": {
+        "type": "string"
+       }
+      },
+      "required": [
+       "city"
+      ]
+     }
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "lines": [
+  "event: response.created",
+  "data: {\"type\":\"response.created\",\"response\":{\"id\":\"resp_0512d6654b64e86d016b2e5dd72d2c87d1a43723c7f5ee8caf\",\"object\":\"response\",\"created_at\":1798200791,\"status\":\"in_progress\",\"access_programs\":null,\"background\":false,\"completed_at\":null,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":2000,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"auto\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[{\"type\":\"function\",\"description\":\"Get the current weather for one city.\",\"name\":\"get_weather\",\"output_schema\":null,\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]},\"strict\":false},{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":null,\"user\":null,\"metadata\":{}},\"sequence_number\":0}",
+  "event: response.in_progress",
+  "data: {\"type\":\"response.in_progress\",\"response\":{\"id\":\"resp_0512d6654b64e86d016b2e5dd72d2c87d1a43723c7f5ee8caf\",\"object\":\"response\",\"created_at\":1798200791,\"status\":\"in_progress\",\"access_programs\":null,\"background\":false,\"completed_at\":null,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":2000,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"auto\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":0}},\"tools\":[{\"type\":\"function\",\"description\":\"Get the current weather for one city.\",\"name\":\"get_weather\",\"output_schema\":null,\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]},\"strict\":false},{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":null,\"user\":null,\"metadata\":{}},\"sequence_number\":1}",
+  "event: response.output_item.added",
+  "data: {\"type\":\"response.output_item.added\",\"item\":{\"id\":\"rs_0512d6654b64e86d016b2e5dd7ee2487d1ac2be383b6d8ccd0\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrLl3XJ9uELikKOXbud-txPfX0duEes0Rs81d428kwpHNG-QBrBbL4JOcxoo3ya13R_VaLD7wZFof2EOLRqpOs06ReDPYSnFigzJ5om-7rV8uFrzRyEyc-hBWJjJekty-nZQYSWIwhHlB0IxxciIGcxcVbUi5AEbCm3A3kUNcO6XKfSVl6WHw5s0nxFR7Txb1AtQjn3KzfG3Tuhyfjh3w53SqP6fLT97Gosjt4zY97zCX_OtBOPHu1JkCRSrnULS_iGMcJUbtcS2pYgudweCz7dwuzpZTMje6fluFNkjcKG88zE7j1hG-9DP_-jbKSYO8q_ZagH7bMu4PWW9xBa1vbpWng-J-C559w_7M4ikB34MZmPBs86GGPV3P1TBRkHOb5J4eCOIVIuOs0yCCthpWIskMCANtLfLCOXCq408n2Jl51v5UOrwymmY590spM_hu1v12uxI_VaWHjsR4JyCElCt-P-CAtMCt1o38PseEzRMdIr59kprZgdllcpc1GdWix_IilDACIpP7E5CS3R4IOYcREVkFXYBkpGRF9K3cbRIy7I0FSLIITfitdoTXOkwv6KfZKX57rVZ8vUr7UsWbAI86Wv3chhZxoi1JsJj4lHOXMJcmeopsq4Xg4hC07XqZJuWtUesTQjBDIDSju_faNVEZ3dCdwO-_5jtSmHPuatSAgJHnvT2S6ey2pDaaw27ADvDrNdHrOlrnQaMkKLLW_NKBpEeNrszIje6Az9t6gGDUF8hZrS4xdRD6i3K7vtqQ9Po2oDLnt0bx54kiI1F0etg8UVQTFw7MdsAQOV5QG8P-4WeChDvHonGVBZelzFg_4ME3F6t9PWHkVmYNrF9RKF6BwvnCXUwikR_dcB9W5Q7445TAzlZaxIZwawv0rFoY9WxSL2hGjORBxCxNzzFS8fqePh5dn5WbHaufcgWPSI2DiOCAt1JLVqmyXTTdEC3E1PfAdyZOvUX1dPNz2GJ5ev5cyEhZBXvaJYJv6cW0yn_8ElH44Ur1Bi-tbIfd5zkGnyiILkEauARrKJct7sBj6UVrVjVdJjnXmCcLkIYRlYPoCAvKHHJdk9BvpymBSz1UW-gOguTq945iiGxBu2OzdBEVr5WArfHhGILfgL2cU7E6Al2308Gqyf1MX34Ly314Q8DMkCo84QObrrNi-jXBpQuZ1KzbC3mIxMgp5qnEnPZvcxSLIqev4EQkvUYZ8Torr0i5UFTSsGJT4mEPdWEc3gSsZeGBR9xto2hpse1EITqDt-DerNQj_W6t54UkOsa9pJStxdWboJD_UUXMBozibl_Pwta84na13E41T8Y7deS-SUdxPu4PszvmoZgC1b7IzLSWLtJQyywIw3ZepEct3wCFOM1dp-2b7vtjnRhrNrcnYSQvunUUC853K6OLRuQ08_I8L\",\"summary\":[]},\"output_index\":0,\"sequence_number\":2}",
+  "event: response.output_item.done",
+  "data: {\"type\":\"response.output_item.done\",\"item\":{\"id\":\"rs_0512d6654b64e86d016b2e5dd7ee2487d1ac2be383b6d8ccd0\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrLl3YZecjEK4NNZZ51sYogB8dpN7A2FAHiJHv9zsv-B3_6HlvI5pvWju-_kJ4db_eNB39jw8NKvrgveOerombPBNhKeMqWicByaotGwAKhHWLnKi0G8M6ubTxV5gjSfp3ltkZgBGF8whOq0A5tzSKUoiF2sjUrlDHHqpF2zfJ2oFbWnbTLrlWpfAwWO6Rcu20aucuCBa-gG1WkGkJPrZUj66he1hXbN67aS7EMxMQMl8oh69a12zclrjkHmh3-P3_v39YPrmPpYJ3J0kIkSx07KkQ_a_fLdFYL6w34emScsgO97j959VHdIowz1oxWiWr-DIcs0UcKAaFl4XCUmRRSK3MWm0N-5dh6FnRW2KuacNz9dcx8khaxaB6deKJHyRpcY_1LJCXqyfgOXctFkXX7508e6qaEG6akEWxpE3Ya1NCcht5oNJCzXwmwPJqHcopaNh3wzw81AgjTmtlC9YstQS0zCkqdCa_Igk4KclA-hRSu6jcrnJHv9EAHQ-b-PrGaxNjRbLzVJOg4uH0Xzhno73wedezIt1kT3ECAAd-TDhWzBEVcYEdxO2yZTx__EM5NxPUjbJF0Un1W94G7InoH-8dPqZeJgM-Gv49lCrBF36MirDBsAgSAnvsKE2b7-M-lWWWtFjJuMEF-szGBI_pCYIVS7XUPgT1hm01M2rIA7nVEv53UEALaC8N4XTr3s-Xt80hMffX60gR6F4VKsa6JK3x9cjv27cDzyOsfHfghrus1sUOAUp1toLbGX2lMxUJM8sMRu2ykPiKoZBWxDEHJs2wuuYNbLkDasYJjmzPc2YVIedZFruayB3MleX-QwRt9QuaNYf8XOxe4wWRX9FopWgjtBkFOxbDgxHcwZi8k5Gy1MGAQZvDrOfKK7zw5H09CX92Znj8sfi-dFym7xQigE_NUEGb7TqgCQrl8cyfhqB0hj70IyG7NnFGLaC1Y6aFoDR-aD91j1la6NeFEqDSafUt00KIuydAXJkHVrIByiR6_KfIbHSQkaJG9AAxwhhwP7ErX9MOvPPsqR-a7Z6cImGgMf7kjfzL7IR3CgGCYIkMgmcnjdKppmdvjp-3cc4VRxPAulOMMRhjD2Po_VrTCBrQPkBfyR4tcwYFpzY_tl1VSPHXUfil9vX3IFd-_DKnM4zCGyv8pV3sDKDbqmrWGCi3PRHy4aP4qX-iZfdfO1lkcOdN11mmBwICI6ehGSw3MF3hKgIgAy6ig-oST0dMPkHlInBhf7YOyXmBJActxxehk8077FtAiFkv81HH49dE-yGo7vVPMpzwwaHJcSFz0g1J2zMwJue6_O-EwCuGLijm0mhZvn8bkM-NQ4aScWCIPZNI1x-8TEWJG3Fo8Oca1PU5rAAz7_x6l-eZPa02tQ4u0dzV56ukpS_k32yL9zkEWg9zcAzOWnWGyXdaFQ6MQQJ9WiQOFEg5rZ3vgGhto3YiqIZ0J4sZ5vduPsvBbP1CnTaAjlvUOOwDBHxLxuYoKsW1E3qVL0FCcEq4alR-T6mX4r7FrKSAOO_XqxEgc5AbDcnzh_AIpMSgav8ko0Yp4T_ffoEhJ0h_fAeg_iTQlaI1VSG0gl5DDQNZpFOaH-rxmjeLifEbFKz8Ic26YAR3fmE3Zu0c8X49z5ytX82bh8-jfACsAQE5D9Il2ADGEiAOEPIxw4fXxEdcKnb4J-p1BWVhK5_8UCqrVs2Ti-4-vpp65FOCqcfGyTblJpTnY1eQmX5YCgBjFFd5jRTN9lang9c2R9rDjjbUdPo53u1DZDl9ASUXVp-Td9B1W31Li24vhbP8eUscMz7JEbD0K1rYKbtXhPJcOpLuhINTuAr5QtdLr8dcILP3k9Qh1uc0LZEigrbK9Ijgv0OwP0vwa-oTS6sDI9ZTKcWK0VyFqPHeXdZctB80ZPNZ6j-wYzvELi1kn9BTGTQeC7s2m1Yx9O2J8qLTfzB4m-X-eH8SMkMJbDrx_qJKsMUZJLxCxsM1e-zXegRPpVUD1MWl86gB9nK1TXfZMAt93veA3ebql6OKmzGI2dOyYNixkqNRhS8DCqA38nTt_1zltxY61b_w2fjujD4NX55cYvx0inLMKcGIqv7z7nK-WG8ZcKZFfGcMy96bfOvG-oXNKk52SvPQe9nXEr88lGb5UYJil6zVWsCx0zqxIhVHPDWaPKVdueIGyvBx_kqKF_YQaeRDXej-PE3gy6X_MZ2dQuhjNIZMrXOizKIVfD_QXsM-nREXb2XaN_GjWdANqOids53AMOOvXMnW2l361P1PvQfc-dqv91FkMY7fvi1RIR-nT6RMfcxqpYo_0yT9B4yviG4JS5Mf9cgyq-vRRiRgpj0K08mrnj8R3nwIPZ3N0vwTXZQC46-nHpcAQRCKWnJDY8wf2bKwyFF9u2xvwNEF7_d7OI3Vu4xdVuAl_ZhANMtwSpj7nwCXrw99w5SmBn4DLoweTHDkmeHpc_Qjk473YcDH_jB61bfD3BDNhonolG7OrQh7KXJQ4dCldCr8Lle_RkmYxKJSWusHzbMAkEYCIJc9LiXGhmiDue-J4pizVjFTWjwE7yJC51blkkr4FMj7HJeh45IemS8lXpcaM6sEcLX4SGT8HvhrjVcN3-xzaznbUhrDEDZl7zELIGQKGhdPySFEGTCEl2KzuoVEhJSEMbu7qi9H1XaQEgPGC77ChqQskpdejmNBRTqnUMmsW4Tok-8SNd65g0aYY_d4Y9YjuOR3Y2yJJr_rJ4StdOmIMz1NQc2CAsmfwDLRLoHbF-E-cE4xPJasYf7JODsMFTZRQF27fc9HQZWqXjIaG2Pswo_6jRjOPW6pgkOrSGzt6F5PIsAY7X81MvWzceODEQ==\",\"summary\":[]},\"output_index\":0,\"sequence_number\":3}",
+  "event: response.output_item.added",
+  "data: {\"type\":\"response.output_item.added\",\"item\":{\"id\":\"ws_0512d6654b64e86d016b2e5dd8677487d1b9e407fee2c3fac0\",\"type\":\"web_search_call\",\"status\":\"in_progress\"},\"output_index\":1,\"sequence_number\":4}",
+  "event: response.web_search_call.in_progress",
+  "data: {\"type\":\"response.web_search_call.in_progress\",\"item_id\":\"ws_0512d6654b64e86d016b2e5dd8677487d1b9e407fee2c3fac0\",\"output_index\":1,\"sequence_number\":5}",
+  "event: response.web_search_call.searching",
+  "data: {\"type\":\"response.web_search_call.searching\",\"item_id\":\"ws_0512d6654b64e86d016b2e5dd8677487d1b9e407fee2c3fac0\",\"output_index\":1,\"sequence_number\":6}",
+  "event: response.web_search_call.completed",
+  "data: {\"type\":\"response.web_search_call.completed\",\"item_id\":\"ws_0512d6654b64e86d016b2e5dd8677487d1b9e407fee2c3fac0\",\"output_index\":1,\"sequence_number\":7}",
+  "event: response.output_item.done",
+  "data: {\"type\":\"response.output_item.done\",\"item\":{\"id\":\"ws_0512d6654b64e86d016b2e5dd8677487d1b9e407fee2c3fac0\",\"type\":\"web_search_call\",\"status\":\"completed\",\"action\":{\"type\":\"search\",\"queries\":[\"latest stable release Python programming language version\"],\"query\":\"latest stable release Python programming language version\",\"sources\":[{\"type\":\"url\",\"url\":\"https://docs.python.org/pa/3/whatsnew/3.15.html\"},{\"type\":\"url\",\"url\":\"https://www.python.org/\"},{\"type\":\"url\",\"url\":\"https://docs.python.org/3.15/whatsnew/3.15.html\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/release/python-3150/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/?hl=EN\"},{\"type\":\"url\",\"url\":\"https://blog.python.org/2026/10/python-3150-final-is-here/\"},{\"type\":\"url\",\"url\":\"https://blog.python.org/2026/10/python-3150-final-is-here/?trk=article-ssr-frontend-pulse_little-text-block\"},{\"type\":\"url\",\"url\":\"https://blog.python.org/2026/10/python-3150-final-is-here/?featured_on=pythonbytes\"},{\"type\":\"url\",\"url\":\"https://www.python.org/?v=1\"},{\"type\":\"url\",\"url\":\"https://devguide.python.org/versions/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/?page=1\"},{\"type\":\"url\",\"url\":\"https://www.python.org/?popup=false\"},{\"type\":\"url\",\"url\":\"https://events.gnome.org/event/304/contributions/1452/attachments/704/1359/Automatizaci%C3%B3n%20simple%20con%20Python%20-%20crea%20tus%20primeras%20herramientas%20libres.pdf#page=28\"},{\"type\":\"url\",\"url\":\"https://en.wikipedia.org/wiki/Python_%28programming_language%29\"},{\"type\":\"url\",\"url\":\"https://web.stanford.edu/class/cs224n/slides_w25/2024%20CS224N%20Python%20Review%20Session%20Slides.pptx.pdf#page=13\"}]}},\"output_index\":1,\"sequence_number\":8}",
+  "event: response.output_item.added",
+  "data: {\"type\":\"response.output_item.added\",\"item\":{\"id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"type\":\"message\",\"status\":\"in_progress\",\"content\":[],\"phase\":\"final_answer\",\"role\":\"assistant\"},\"output_index\":2,\"sequence_number\":9}",
+  "event: response.content_part.added",
+  "data: {\"type\":\"response.content_part.added\",\"content_index\":0,\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"output_index\":2,\"part\":{\"type\":\"output_text\",\"annotations\":[],\"logprobs\":[],\"text\":\"\"},\"sequence_number\":10}",
+  "event: response.output_text.delta",
+  "data: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\"Python’s latest stable release is **3\",\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"logprobs\":[],\"obfuscation\":\"CPTqk0jA00U\",\"output_index\":2,\"sequence_number\":11}",
+  "event: response.output_text.delta",
+  "data: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\".15.3**.\",\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"logprobs\":[],\"obfuscation\":\"rCQ4B3Ok\",\"output_index\":2,\"sequence_number\":12}",
+  "event: response.output_text.delta",
+  "data: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\" ([python.org](https://www.python.org/?utm_source=openai)\",\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"logprobs\":[],\"obfuscation\":\"xMc8tR2\",\"output_index\":2,\"sequence_number\":13}",
+  "event: response.output_text.delta",
+  "data: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\")  \\nOslo\",\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"logprobs\":[],\"obfuscation\":\"QulTod8x\",\"output_index\":2,\"sequence_number\":14}",
+  "event: response.output_text.annotation.added",
+  "data: {\"type\":\"response.output_text.annotation.added\",\"annotation\":{\"type\":\"url_citation\",\"end_index\":103,\"start_index\":46,\"title\":\"Welcome to Python.org\",\"url\":\"https://www.python.org/?utm_source=openai\"},\"annotation_index\":0,\"content_index\":0,\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"output_index\":2,\"sequence_number\":15}",
+  "event: response.output_text.delta",
+  "data: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\" weather: **4 degrees, snow**.  \\n\",\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"logprobs\":[],\"obfuscation\":\"pXZlTc1eDiNLua2\",\"output_index\":2,\"sequence_number\":16}",
+  "event: response.output_text.delta",
+  "data: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\"\\nVersion found: **Python 3.15.3**,\",\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"logprobs\":[],\"obfuscation\":\"4ImSznjHVoahm6\",\"output_index\":2,\"sequence_number\":17}",
+  "event: response.output_text.delta",
+  "data: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\" and the weather in Oslo is **4°C with\",\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"logprobs\":[],\"obfuscation\":\"iKsPeJYKFf\",\"output_index\":2,\"sequence_number\":18}",
+  "event: response.output_text.delta",
+  "data: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\" snow**. \",\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"logprobs\":[],\"obfuscation\":\"of3ozG6\",\"output_index\":2,\"sequence_number\":19}",
+  "event: response.output_text.delta",
+  "data: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\"([python.org](https://www.python.org/?utm_source=openai)\",\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"logprobs\":[],\"obfuscation\":\"aYvoY7qj\",\"output_index\":2,\"sequence_number\":20}",
+  "event: response.output_text.delta",
+  "data: {\"type\":\"response.output_text.delta\",\"content_index\":0,\"delta\":\")\",\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"logprobs\":[],\"obfuscation\":\"khBppaYj2hJUMXi\",\"output_index\":2,\"sequence_number\":21}",
+  "event: response.output_text.annotation.added",
+  "data: {\"type\":\"response.output_text.annotation.added\",\"annotation\":{\"type\":\"url_citation\",\"end_index\":281,\"start_index\":224,\"title\":\"Welcome to Python.org\",\"url\":\"https://www.python.org/?utm_source=openai\"},\"annotation_index\":1,\"content_index\":0,\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"output_index\":2,\"sequence_number\":22}",
+  "event: response.output_text.done",
+  "data: {\"type\":\"response.output_text.done\",\"content_index\":0,\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"logprobs\":[],\"output_index\":2,\"sequence_number\":23,\"text\":\"Python’s latest stable release is **3.15.3**. ([python.org](https://www.python.org/?utm_source=openai))  \\nOslo weather: **4 degrees, snow**.  \\n\\nVersion found: **Python 3.15.3**, and the weather in Oslo is **4°C with snow**. ([python.org](https://www.python.org/?utm_source=openai))\"}",
+  "event: response.content_part.done",
+  "data: {\"type\":\"response.content_part.done\",\"content_index\":0,\"item_id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"output_index\":2,\"part\":{\"type\":\"output_text\",\"annotations\":[{\"type\":\"url_citation\",\"end_index\":103,\"start_index\":46,\"title\":\"Welcome to Python.org\",\"url\":\"https://www.python.org/?utm_source=openai\"},{\"type\":\"url_citation\",\"end_index\":281,\"start_index\":224,\"title\":\"Welcome to Python.org\",\"url\":\"https://www.python.org/?utm_source=openai\"}],\"logprobs\":[],\"text\":\"Python’s latest stable release is **3.15.3**. ([python.org](https://www.python.org/?utm_source=openai))  \\nOslo weather: **4 degrees, snow**.  \\n\\nVersion found: **Python 3.15.3**, and the weather in Oslo is **4°C with snow**. ([python.org](https://www.python.org/?utm_source=openai))\"},\"sequence_number\":24}",
+  "event: response.output_item.done",
+  "data: {\"type\":\"response.output_item.done\",\"item\":{\"id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[{\"type\":\"url_citation\",\"end_index\":103,\"start_index\":46,\"title\":\"Welcome to Python.org\",\"url\":\"https://www.python.org/?utm_source=openai\"},{\"type\":\"url_citation\",\"end_index\":281,\"start_index\":224,\"title\":\"Welcome to Python.org\",\"url\":\"https://www.python.org/?utm_source=openai\"}],\"logprobs\":[],\"text\":\"Python’s latest stable release is **3.15.3**. ([python.org](https://www.python.org/?utm_source=openai))  \\nOslo weather: **4 degrees, snow**.  \\n\\nVersion found: **Python 3.15.3**, and the weather in Oslo is **4°C with snow**. ([python.org](https://www.python.org/?utm_source=openai))\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"},\"output_index\":2,\"sequence_number\":25}",
+  "event: response.completed",
+  "data: {\"type\":\"response.completed\",\"response\":{\"id\":\"resp_0512d6654b64e86d016b2e5dd72d2c87d1a43723c7f5ee8caf\",\"object\":\"response\",\"created_at\":1798200791,\"status\":\"completed\",\"access_programs\":null,\"background\":false,\"completed_at\":1798200794,\"error\":null,\"frequency_penalty\":0.0,\"image\":{\"context_compression\":\"disabled\"},\"incomplete_details\":null,\"input_transformations\":[],\"instructions\":null,\"max_output_tokens\":2000,\"max_tool_calls\":null,\"model\":\"gpt-5.4-nano-2026-03-17\",\"moderation\":null,\"output\":[{\"id\":\"rs_0512d6654b64e86d016b2e5dd7ee2487d1ac2be383b6d8ccd0\",\"type\":\"reasoning\",\"content\":[],\"encrypted_content\":\"gAAAAABrLl3asqcB9pm7mLIln3PA2Q_SGz40nHLrXmDXQ_ki3mYXe_P6gNJdUuMwHS8BSA2Ln7uQ3ocX09Wv4lNqs1EyuSoTNMvNccr2w0OBJWJ2JiWe289nSXnw3c8ozyBxwQow206hWxSHSnguDGemcnxCHu64mMHkpUfgdaIx97AoeJ1ZcGya11XoACs670E79ICUi0p7F_iBpUCAaYKP7hDlC3XmSk0vufKRD7hBLfJjYK-XB9iN7pnblTI7Uw5BdzMhqcPqUOIBFDC9bCX2OhRYrMUB6VII5JS1CusWaE2BhGS1kU2uxmtN6bdDyGZqtjsmLXkdFOMo1Wh9ZhamLfmIZWf2QBiOUTp0GBIJYD2OLGCT8rjcvyxVP4r17ZHV6-B48mnkhZ0QUjSYc46W0n0TwQkJ-tTwKshM2CKkeBxbZpmzOlrHCqk8LGVm9ngvCHddzonLmlq2ofGVSmx0C67uAybCFqAo6VE_9pb3GZMd1pjzSiTQ-OOURR_4a-r9njG2KGCYLl_OE5DMpP6T4_KLz1_zULPE_bvmKvVDEtajpWXPby26pVlKdE80HcINeWJGf6wlK3bHqGlO-Bj5DMdYcSBM-Fve9HtH060J9a1AJ-fx530LhTO_3hAtm_n9Net4xmBZ6iXrsQQ9fcLXjYOq_grlPeO38YldfhT27tsqCUb4essZ6-qY5MdaTjeunikK2VAlQj3I5edW2X_kZukjt1lV6LREusfCCoLSDQtcpaBqCd5kEgcb8O1MSx0nZz3VC9IP5rU3og1xTHq8yGj-skNGqNXMUoUWT_i4RedWpbRdeH8D3EUGiLyVkDtMG1CKqfH58tEqM4iwlqvDQq_snTnaGsJjmN4vllAU_1lMXv5e-NoHiDQz-OlMcJGsX2rZYESdONssWgb411xq-gpMyPm0xjMtQx957unkih_HO-YxeKGq5RMbYPrq30gD6mwF7EP5xxwhXrm65bBEyxV9ruToKu17BGxwJO4ZeYvlbYuFDnyxjH7G7MEAzDHCmFTxzfOJxM7H3MYdbhcC1mQFQ6EIfpDUwU7Ls8mo8CXwS1AEQ4kodm0S-8VhzyQnLDtxk46diKaX-bEWblhhCZ_x9FFD-wLOtcwR126P3yOBTQFLrRzWBAf1MJ-e3fH_WhYl1jkNGvIqp4JOsBLNv-TwCE3rONbNzFqLndySOM2n0xBVcqTYpDBHUSCg9v8TQmEZy8Mm0P1igx3XrbqgSVbkqVa5Gzs8Lr5rNonjVe2QPPMFm_hx-MP2qVzhOvUaRd7iK3zqNigmkbnp8oPBeVxDOzenh44GInyv9N9zeiQtOi0cYBzwStyStSsb3r6zGD7oQF9nQjgCJqwngaK6mL19SC4-pW6icYiXqSWZ3rGwMBzAssTaVQvelx1eJA_70iNlzek_RQ2E6k66m1jVBUqtRH03hIN-IwmxGodGoxpjXP3HO347SpQDlT8h-NlIUVI1I3xJhNBqPRIIR0F1VHpL9tgWZFQMzXRaC1R-9w6e_-xRYyLbTgra4IQmF_UALHwoi1Vnp0f74oUAAguLeEdOlGh_-ZtvctMBOkKSETAk9baoW-gFdl1wHlkKJVAZu-nin9yCouPnw6gV_oqtoDoPuq9TL5JRJTruavrldv2YuMdrYeS_HvidDDwziWf4ImPNZuU4sd-KdvNE5JgHCstAIB8ZP8PMEz6Bnn_EOedus7YihXCcW4NXcBA3_ao_Ju-WqJFWy9sb3kuJ3oZjMN2ryyRxD8sA__USc3mWESzKH0uh8_gniEo41d1QYIsm6EfHanK1XgT7Cy_aR2ns2lZKokE4ufljLsm59-6b3x0ZTqLSLH-ZeUmMYYDfDCugG8I2buQCL9e6Sf5nZ0jqN9q64tZoGcJVAR3zShCPL8sKk9rwuGfvoKqYLN3u1NJSHeZmV-vbBDINM8hHn5r6Qc3HpuCPrUYQmBKEvV3Z741eMuLCqFNpaHBkVVOf03eiKjAtpTK0LpqonzLMeclyXqWB_vaMTQvKh_Z4aHxFesU9JE67U1zr0AWZvDtuj2uZvB-qZG60ISgy9ml-0J7vPf5KSK_ytVw_0IAsXewhoWnuXZK8wris_t_PN7wFqYBpMfq_9BO5d2iqzghluz26JFWUELM4X1AdtW1qBA9z3drkiVXil04A1zyl_dVJLH_KuymS-gDNu49Cx1S9U6DCJTJq8vK9LN5k2qLdjI6Mgwd6W5-lraC57k1R4Kv7T2yCpVQDF2W2odwPc_XB-O7gWnPZqhW9j-ndk7V3i_rrfp5IuHMmqU_yw4Aqg44uY9TMfI0Jb1U4WTunftQUBsSdECVfO2CxaakfkKcKy5wP5uBm9GF9DZPXyUeieuLYItUq5jWom3qTsFPwZqdZqRTx5Pdm-FjXVMbt2lwHwQiNTndrgLvksCDp5-htNdfTsfqL1JHneW3LFT-2nS6z1ye6JpMXf3j66dE0-wyayAmLoUVw8K2h8b3mk7k7WRgcyeOA50wL6YtDg5qR7PtHfq11j9GcBZZsoMly7gfvI0-okjJuVV3Kdsk9JlvEjaU7QtEW3NuEqE9Z1Qc2t_lWQNzVxgc_VZfRDqjnHbjT8jHnhLOwJRa6DLlzO3IsS7KcZkiZO1kJFof6E5WB1AcChOMJxEhmnzCmjIGMIGLHAorpwzQFqgU_Q2A_4fxH3wywwzWPF0pDFKnw-u-vR54sEUK3v8qRBHE92_m7Bcchum2w57-xZUEr60tO1B0N3wKQWgtlkFRrsarn3L4bW-yLvPA0OVRRLX-KwJTiQ-exSL9jH0qB9Se4cdn0w4E3JjpT6pQWFFfMkDmRpxBfjhQ1vF7clf4ALY7X-w==\",\"summary\":[]},{\"id\":\"ws_0512d6654b64e86d016b2e5dd8677487d1b9e407fee2c3fac0\",\"type\":\"web_search_call\",\"status\":\"completed\",\"action\":{\"type\":\"search\",\"queries\":[\"latest stable release Python programming language version\"],\"query\":\"latest stable release Python programming language version\",\"sources\":[{\"type\":\"url\",\"url\":\"https://docs.python.org/pa/3/whatsnew/3.15.html\"},{\"type\":\"url\",\"url\":\"https://www.python.org/\"},{\"type\":\"url\",\"url\":\"https://docs.python.org/3.15/whatsnew/3.15.html\"},{\"type\":\"url\",\"url\":\"https://www.python.org/downloads/release/python-3150/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/?hl=EN\"},{\"type\":\"url\",\"url\":\"https://blog.python.org/2026/10/python-3150-final-is-here/\"},{\"type\":\"url\",\"url\":\"https://blog.python.org/2026/10/python-3150-final-is-here/?trk=article-ssr-frontend-pulse_little-text-block\"},{\"type\":\"url\",\"url\":\"https://blog.python.org/2026/10/python-3150-final-is-here/?featured_on=pythonbytes\"},{\"type\":\"url\",\"url\":\"https://www.python.org/?v=1\"},{\"type\":\"url\",\"url\":\"https://devguide.python.org/versions/\"},{\"type\":\"url\",\"url\":\"https://www.python.org/?page=1\"},{\"type\":\"url\",\"url\":\"https://www.python.org/?popup=false\"},{\"type\":\"url\",\"url\":\"https://events.gnome.org/event/304/contributions/1452/attachments/704/1359/Automatizaci%C3%B3n%20simple%20con%20Python%20-%20crea%20tus%20primeras%20herramientas%20libres.pdf#page=28\"},{\"type\":\"url\",\"url\":\"https://en.wikipedia.org/wiki/Python_%28programming_language%29\"},{\"type\":\"url\",\"url\":\"https://web.stanford.edu/class/cs224n/slides_w25/2024%20CS224N%20Python%20Review%20Session%20Slides.pptx.pdf#page=13\"},{\"type\":\"url\",\"url\":\"https://www.python.org/?utm_source=openai\"}]}},{\"id\":\"msg_0512d6654b64e86d016b2e5dd9603c87d1bd0c3f128eabd87a\",\"type\":\"message\",\"status\":\"completed\",\"content\":[{\"type\":\"output_text\",\"annotations\":[{\"type\":\"url_citation\",\"end_index\":103,\"start_index\":46,\"title\":\"Welcome to Python.org\",\"url\":\"https://www.python.org/?utm_source=openai\"},{\"type\":\"url_citation\",\"end_index\":281,\"start_index\":224,\"title\":\"Welcome to Python.org\",\"url\":\"https://www.python.org/?utm_source=openai\"}],\"logprobs\":[],\"text\":\"Python’s latest stable release is **3.15.3**. ([python.org](https://www.python.org/?utm_source=openai))  \\nOslo weather: **4 degrees, snow**.  \\n\\nVersion found: **Python 3.15.3**, and the weather in Oslo is **4°C with snow**. ([python.org](https://www.python.org/?utm_source=openai))\"}],\"phase\":\"final_answer\",\"role\":\"assistant\"}],\"parallel_tool_calls\":true,\"presence_penalty\":0.0,\"previous_response_id\":null,\"prompt_cache_key\":null,\"prompt_cache_retention\":\"24h\",\"reasoning\":{\"context\":\"current_turn\",\"effort\":\"low\",\"mode\":\"standard\",\"summary\":\"detailed\"},\"safety_identifier\":null,\"service_tier\":\"default\",\"store\":false,\"temperature\":1.0,\"text\":{\"format\":{\"type\":\"text\"},\"verbosity\":\"medium\"},\"tool_choice\":\"auto\",\"tool_usage\":{\"image_gen\":{\"input_tokens\":0,\"input_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"output_tokens\":0,\"output_tokens_details\":{\"image_tokens\":0,\"text_tokens\":0},\"total_tokens\":0},\"web_search\":{\"num_requests\":1}},\"tools\":[{\"type\":\"function\",\"description\":\"Get the current weather for one city.\",\"name\":\"get_weather\",\"output_schema\":null,\"parameters\":{\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"]},\"strict\":false},{\"type\":\"web_search\",\"return_token_budget\":\"default\",\"search_content_types\":[\"text\"],\"search_context_size\":\"medium\",\"user_location\":{\"type\":\"approximate\",\"city\":null,\"country\":\"US\",\"region\":null,\"timezone\":null}}],\"top_logprobs\":0,\"top_p\":0.98,\"truncation\":\"disabled\",\"usage\":{\"input_tokens\":8719,\"input_tokens_details\":{\"cache_write_tokens\":0,\"cache_write_tokens_details\":{\"ttl_12h_tokens\":0,\"ttl_30m_tokens\":0},\"cached_tokens\":4480},\"output_tokens\":153,\"output_tokens_details\":{\"reasoning_tokens\":51},\"total_tokens\":8872},\"user\":null,\"metadata\":{}},\"sequence_number\":26}"
+ ],
+ "status": 200,
+ "seconds": 3.22,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-type": "text/event-stream; charset=utf-8",
+  "date": "Fri, 25 Dec 2026 12:13:11 GMT",
+  "openai-processing-ms": "540",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff",
+  "x-ratelimit-limit-requests": "10000",
+  "x-ratelimit-limit-tokens": "10000000",
+  "x-ratelimit-remaining-requests": "9999",
+  "x-ratelimit-remaining-tokens": "9994792",
+  "x-ratelimit-reset-requests": "6ms",
+  "x-ratelimit-reset-tokens": "31ms"
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "service": "openai",
+ "name": "accept-gpt-4.1-nano-None",
+ "request": {
+  "method": "POST",
+  "path": "/v1/responses",
+  "body": {
+   "model": "gpt-4.1-nano",
+   "input": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "input_text",
+       "text": "Say only the word OK."
+      }
+     ]
+    }
+   ],
+   "store": false,
+   "stream": true,
+   "max_output_tokens": 64,
+   "tools": [
+    {
+     "type": "web_search"
+    }
+   ]
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': \"Tool 'web_search_preview' is not supported with gpt-4.1-nano.\", 'type': 'invalid_request_error', 'param': 'tools', 'code': None}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "message": "Tool 'web_search_preview' is not supported with gpt-4.1-nano.",
+    "type": "invalid_request_error",
+    "param": "tools",
+    "code": null
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.48,
+ "response_headers": {
+  "access-control-expose-headers": "CF-Ray",
+  "alt-svc": "h3=\":443\"; ma=86400",
+  "cf-cache-status": "DYNAMIC",
+  "content-length": "176",
+  "content-type": "application/json",
+  "date": "Fri, 25 Dec 2026 12:02:41 GMT",
+  "openai-processing-ms": "86",
+  "openai-version": "2020-10-01",
+  "server": "cloudflare",
+  "strict-transport-security": "max-age=31536000; includeSubDomains; preload",
+  "x-content-type-options": "nosniff"
+ }
+}

@@ -53,6 +53,8 @@ The rules every agent that builds or reviews a [package](README.md) is given. Th
 
 ## Running the tests
 
+**Since 2026-12-24 a builder runs a narrow set, and CI the whole suite:** read [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) first. In short: your new test files whole; the tests you added or changed in an old file by name (`TUREEN_TEST_NAMES`); the lists kept by hand; `ruff` and `mypy`. Not the whole suite, and not every file that touches what you changed: list those in your report as left to CI. What follows says how a run is made.
+
 The host Python lacks `sqlite_vec`, so the suite runs inside the Flatpak build folder, on a Broadway display:
 
 ```sh
@@ -63,7 +65,7 @@ The script, run from the repository root inside the sandbox:
 
 1. `meson compile -C _build`
 2. Start `gtk4-broadwayd :NN &` on a display number nobody else is using, and note its PID.
-3. Export `GDK_BACKEND=broadway BROADWAY_DISPLAY=:NN TUREEN_REQUIRE_DISPLAY=1 PYTHONDONTWRITEBYTECODE=1`, and `TUREEN_TEST_PATTERN=$1` to run part of the suite.
+3. Export `GDK_BACKEND=broadway BROADWAY_DISPLAY=:NN TUREEN_REQUIRE_DISPLAY=1 PYTHONDONTWRITEBYTECODE=1`, and `TUREEN_TEST_PATTERN=$1` to run part of the suite. `TUREEN_TEST_NAMES='word other_word'` beside it runs only the tests of those files whose names hold one of the words (added on 2026-12-24).
 4. `dbus-run-session -- python3 tests/run.py "$PWD" "$PWD/_build/src/tureen.gresource"`
 5. Kill your own `broadwayd` by its PID.
 
@@ -75,7 +77,7 @@ The script, run from the repository root inside the sandbox:
 ## What "done" means
 
 1. The package's own "done" test passes.
-2. The whole suite passes, apart from the baseline's failures.
+2. The tests you were to run pass (since 2026-12-24: [the narrow set](README.md#how-the-tests-are-run-since-2026-12-24)), and the files you left to CI are listed. The whole suite passing is CI's to show, after the lead's push.
 3. `ruff check .` and `mypy` are clean.
 4. No process of yours is still running.
 
@@ -90,6 +92,8 @@ Say it plainly, in this order:
 5. Anything you did that was not asked.
 
 ## For an agent that runs the tests
+
+**Not used since 2026-12-04:** CI runs the whole suite on every push. Kept for a run the user asks for.
 
 - Run the whole suite, `ruff check .` and `mypy`, as above.
 - Return the output itself: the summary line, every failure with its traceback, and every `ruff` and `mypy` message. Do not say only that it passed.
@@ -107,4 +111,6 @@ The lead session reviews. When it gives a review to a fresh agent:
 
 - One commit for each package, on `agentic-architecture`, after the checks pass. The message says what the package does, in the style of the repository's history.
 - No attribution line on a commit. No push.
+- **Since 2026-12-04** the commit is on the step's branch and the lead pushes it after its review, so that CI runs on the step's pull request; the lead goes on with the next package and mends what CI finds in a commit that follows.
+- **Since 2026-12-24** the lead runs the narrow set too, and at the end of a set of packages decides whether [the wide run](README.md#how-the-tests-are-run-since-2026-12-24) is needed, and says on the step's page which it chose.
 - Stage only the package's files. Look at `git status` first.

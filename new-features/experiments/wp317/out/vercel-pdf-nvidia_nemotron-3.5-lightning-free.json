@@ -1,0 +1,98 @@
+{
+ "service": "vercel",
+ "name": "pdf-nvidia_nemotron-3.5-lightning-free",
+ "request": {
+  "method": "POST",
+  "path": "/v1/chat/completions",
+  "body": {
+   "model": "nvidia/nemotron-3.5-lightning-free",
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "type": "file",
+       "file": {
+        "filename": "two-pages.pdf",
+        "file_data": "data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUiA1IDAgUl0gL0NvdW50IDIgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNCAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNyAwIFIgPj4gPj4gPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA2MSA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDcyIDcyMCBUZCAoVGhlIGhlcm9uIG9uIHBhZ2Ugb25lIGlzIGdyZXkuKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA2MTIgNzkyXSAvQ29udGVudHMgNiAwIFIgL1Jlc291cmNlcyA8PCAvRm9udCA8PCAvRjEgNyAwIFIgPj4gPj4gPj4KZW5kb2JqCjYgMCBvYmoKPDwgL0xlbmd0aCA2OSA+PgpzdHJlYW0KQlQgL0YxIDE4IFRmIDcyIDcyMCBUZCAoVGhlIGtldHRsZSBvbiBwYWdlIHR3byBob2xkcyAzIGxpdHJlcy4pIFRqIEVUCmVuZHN0cmVhbQplbmRvYmoKNyAwIG9iago8PCAvVHlwZSAvRm9udCAvU3VidHlwZSAvVHlwZTEgL0Jhc2VGb250IC9IZWx2ZXRpY2EgPj4KZW5kb2JqCnhyZWYKMCA4CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMjEgMDAwMDAgbiAKMDAwMDAwMDI0NyAwMDAwMCBuIAowMDAwMDAwMzU4IDAwMDAwIG4gCjAwMDAwMDA0ODQgMDAwMDAgbiAKMDAwMDAwMDYwMyAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDggL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjY3MwolJUVPRgo="
+       }
+      },
+      {
+       "type": "text",
+       "text": "What colour is the heron, and how many litres does the kettle hold? Answer in one sentence."
+      }
+     ]
+    }
+   ],
+   "stream": true,
+   "max_tokens": 400,
+   "stream_options": {
+    "include_usage": true
+   }
+  },
+  "headers": {}
+ },
+ "error": {
+  "words": "{'message': 'Bad Request', 'type': 'AI_APICallError', 'param': {'error': 'Bad Request', 'statusCode': 400, 'name': 'AI_APICallError', 'message': 'Bad Request', 'isRetryable': False, 'type': 'AI_APICallError'}}",
+  "status": 400,
+  "kind": "status",
+  "code": null,
+  "body": {
+   "error": {
+    "message": "Bad Request",
+    "type": "AI_APICallError",
+    "param": {
+     "error": "Bad Request",
+     "statusCode": 400,
+     "name": "AI_APICallError",
+     "message": "Bad Request",
+     "isRetryable": false,
+     "type": "AI_APICallError"
+    }
+   },
+   "providerMetadata": {
+    "gateway": {
+     "routing": {
+      "originalModelId": "nvidia/nemotron-3.5-lightning-free",
+      "resolvedProvider": "nvidia",
+      "fallbacksAvailable": [],
+      "canonicalSlug": "nvidia/nemotron-3.5-lightning-free",
+      "modelAttemptCount": 1,
+      "modelAttempts": [
+       {
+        "canonicalSlug": "nvidia/nemotron-3.5-lightning-free",
+        "success": false,
+        "providerAttemptCount": 1,
+        "providerAttempts": [
+         {
+          "provider": "nvidia",
+          "credentialType": "system",
+          "success": false,
+          "error": "Bad Request",
+          "startTime": 1798200701274,
+          "endTime": 1798200701307,
+          "statusCode": 400
+         }
+        ]
+       }
+      ],
+      "totalProviderAttemptCount": 1,
+      "clientSessionId": "532ae9c92a89162e4d1525b17da7f0fe",
+      "clientSessionIdSource": "fingerprint"
+     },
+     "generationId": "gen_01MAPHTCA5TP4BVQNTP3N2HDFD"
+    }
+   }
+  }
+ },
+ "status": 400,
+ "seconds": 0.31,
+ "response_headers": {
+  "cache-control": "public, max-age=0, must-revalidate",
+  "content-type": "application/json",
+  "date": "Fri, 25 Dec 2026 12:11:41 GMT",
+  "server": "Vercel",
+  "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+  "x-matched-path": "/v1/chat/completions"
+ }
+}
