@@ -39,57 +39,100 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | Step | Who | What |
 | --- | --- | --- |
 | 1 | Lead session (Mythos 5.2) | Reads the package and its plan sections. Writes the builder's brief. |
-| 2 | Builder subagent (Opus 5.5) | Writes the code and its tests. Runs the tests. Reports what it did, what it could not do and what it found that the plan did not expect. |
+| 2 | Builder subagent (Opus 5.5) | Writes the code and its tests. Runs [the narrow set](#how-the-tests-are-run-since-2026-12-24) (B1 to B5) and nothing else. Reports what it did, what it could not do and what it found that the plan did not expect. |
 | 3 | Lead session | Reviews the diff against the plan sections: faults, departures from the plan, an old path left beside the new one. Sends faults back to the builder. |
-| 4 | Test subagent (Opus 5.5) | Runs the whole suite, `ruff` and `mypy`, and returns the output. The lead reads the output, not a summary of it. |
-| 5 | Lead session | Commits the package on `agentic-architecture`. Does not push. Writes findings into the plans where a plan was wrong. Tells the user what landed. |
+| 4 | Lead session | With the builder finished, runs `tools/package-checks.sh` once. No test subagent, no whole suite, no second run of the builder's tests. |
+| 5 | Lead session | Commits the package on the step's branch and pushes it; CI runs the whole suite. Writes findings into the plans where a plan was wrong. Tells the user what landed. |
 
-**The table above is as it was decided on 2026-11-28.** Three things have changed since, each at the user's word: the whole suite is run by CI and not by a test subagent (2026-12-04); the lead pushes each package to the step's branch after review, and CI runs on the step's pull request (2026-12-04); and what is run on the development machine is narrow, as [the next section](#how-the-tests-are-run-since-2026-12-24) says (2026-12-24).
+**The table is as it stands since 2026-12-25.** As decided on 2026-11-28, a test subagent ran the whole suite here for each package and the lead did not push; the user changed that on 2026-12-04 (CI runs the suite, the lead pushes to the step's branch) and on 2026-12-24 and 2026-12-25 (what is run here is narrow).
 
 ### How the tests are run, since 2026-12-24
 
-[Decided on 2026-12-24](#decided-on-2026-12-24-on-how-the-tests-are-run), during step 14's WP-324. The development machine takes about ten times as long as CI for a test: `test_agent_view` took about twenty minutes there and 126 seconds on a runner, and the builder of WP-324's second half wrote for twenty minutes and tested for over seventy.
+**Tightened on 2026-12-25; this section replaces every older rule on tests, wherever it stands.** [What was decided and why](#decided-on-2026-12-25-tests-only-where-they-can-tell-something). It binds the lead, every builder and every reviewer. **Where a brief, a prompt or a step's page asks for more tests than this section, this section wins:** run what is here, and say in the report which line of the brief you did not follow.
 
-**1. A builder, for its package, runs only:**
+The rule in one sentence: **on the development machine a test is run only if this package wrote it, changed it, broke it, or it is one of the fixed checks below; everything else is CI's.** The machine takes about ten times as long as a CI runner for a window test.
 
-| What | How |
-| --- | --- |
-| The test files it added | Whole. |
-| The tests it added or changed in a file that was there | **By name,** not the whole file, where the file is a window's or takes over two minutes. A short file may be run whole. |
-| The lists kept by hand, when it added a module, an import, a string, a call, a setting, a table or a tool | Whole: `test_architecture`, `test_window_imports`, `test_cli`, `test_mcp_bridge`, `test_i18n`, `test_window_modes`, and the list that fits what was added. |
-| Tests that were there and that its change breaks or should change | By name, found by grep for the name, the figure or the words changed. |
-| A window test it added or changed | Three times by name, and once more under [the delay aid](tools/README.md#run_delayedpy-find-tests-that-read-the-window-too-early), which must say it delayed more than 0 handoffs. |
-| The source's checks | `ruff`, `mypy`, the check of type hints for Python 3.11, and that a file added to `tests/run_core.py` loads with no GTK. |
+**1. The builder** runs these five things and nothing else:
 
-- **It runs nothing else:** not the whole suite, and not every test file that touches a module it changed. It **lists those files in its report as left to CI,** so that a red job is quick to place.
-- **A fix round** runs only the tests it added or changed, by name, and the source's checks.
-
-**2. The lead, before a commit,** runs the same narrow set where it changed anything itself, and always the lists kept by hand and the source's checks. It reads the diff; it does not run the builder's tests again.
-
-**3. CI is the wide net.** The lead pushes after its review and goes on with the next package. Every push runs the whole suite on the step's pull request:
-
-| Job | What | Parts |
+| | What | How, and how many times |
 | --- | --- | --- |
-| `core (K)` | The core tests on Python 3.11 with no GTK (`tests/run_core.py`); `ruff` and `mypy` in part 1 | 3 |
-| `flatpak (runner, K)` | The whole suite in the Flatpak on xvfb, on x86_64 and aarch64 | 5 on each |
-| `conformance` | The MCP conformance suites | 1 |
+| B1 | Test files it **added** | Whole, once. A new *window* test file: three times, and once under the delay aid. |
+| B2 | Tests it **added or changed** in a file that was there | **By name,** once. A *window* test: three times by name, and once by name under [the delay aid](tools/README.md#run_delayedpy-find-tests-that-read-the-window-too-early), which must say it delayed more than 0 handoffs. |
+| B3 | Tests that were there and that its change **breaks or must change,** found by grep for the name, figure or words it changed | By name, once after the mend. |
+| B4 | The **fixed checks** whose trigger applies (the table under 3) | Once, at the very end, after the last edit: `tools/package-checks.sh`. |
+| B5 | `core-loads.sh`, for a test file it added to `tests/run_core.py` | Once. |
 
-- **The parts** are `TUREEN_TEST_PART=K/N`: the test files, sorted by name, are dealt out in turn (`tests/suite_parts.py`), so a new file needs no list. `tests/test_suite_parts.py` holds each job's matrix to the number its step asks for. To change the number of parts, change the matrix and the number after the stroke together.
+- **While it writes,** a builder may run the one test it is working on, by name, as often as it needs. A test that failed is run again alone, not its file.
+- **"Three times" is for window tests only** (a test that opens a window or a widget). An engine, store, command or documentation test is run once.
+- **It never runs:** the whole suite; an old window test file whole; a file because it *touches*, *uses* or *tests* a module it changed; a file a second time because "the tree has changed since".
+- **It reports "left to CI":** the test files that touch what it changed and that it did not run, by name. Finding them is a grep, not a run.
+- **A fix round** runs the tests it added or changed in that round, by name, and B4 once more at its end.
+- **If local testing passes thirty minutes in all,** it stops testing, reports what ran and what did not, and leaves the rest to CI.
+
+**2. The lead** runs one thing, once for each package, **after the builder's last report, with no builder at work in the tree:**
+
+| | What | How |
+| --- | --- | --- |
+| L1 | `ruff`, `mypy`, the check of type hints, and the fixed checks whose trigger applies | `tools/package-checks.sh TAG trigger…`, once. |
+| L2 | A test the lead itself wrote or changed | By name, once (a window test as B2). |
+
+- **It does not run the builder's tests again,** and makes no list of files "to be safe": it reads the diff and the builder's result lines, commits, pushes, and goes on. (On WP-339 the lead ran 52 whole files for 45 minutes; the lead's runs of WP-336 to WP-339 were 208 files and 169 minutes, and found one failure, in a test the builder was still writing.)
+- **A builder must not be editing while the lead checks:** the one failure above was that.
+- **If CI is red,** the lead or a builder runs the failing test by name, mends it, and pushes a further commit. No commit is amended. A test that failed on time alone is mended by the helper that fits (**5** below), not by a longer timeout.
+
+**What a brief says about tests, and what it may not.** A brief's section on tests has exactly three parts: the **cases to write**; the **triggers** that apply; and the files **left to CI.** It does not list files to run whole, does not ask for "any other file that tests a module you changed", and does not repeat this section in its own words: it links it.
+
+**3. The fixed checks.** Fast checks (none opens the app's window but two tests of the Preferences dialog, by name) that a package breaks without knowing it. The triggers are the script's arguments; without one, only the source's checks run:
+
+| Trigger | Give it when the package | What runs |
+| --- | --- | --- |
+| (none) | always | `ruff`, `mypy`, `annotations.sh` |
+| `module` | added a module under `src/`, or an import in one | `test_architecture`, `test_window_imports`, `test_cli`, `test_mcp_bridge` |
+| `string` | added, changed or removed a string shown to a person | `test_i18n` |
+| `page` | changed a page under `documentation/`, or a label, figure, default or command that one states | the nine `test_*documentation` files |
+| `call` | added or changed a call or notice of the engine | `test_client`, `test_socket`, `test_own_calls` |
+| `setting` | added or changed a setting or its row | `test_settings_store`, `test_settings_import`, `test_settings_file`, `test_sent_figures`, `test_checklist`; by name the list of rows in `test_preferences` and the leak test in `test_model_tools` |
+| `table` | added a table, a column or a migration | `test_upgrade`, `test_upgrade_warning`, `test_run_schema`, `test_checklist` |
+| `tool` | added a tool or changed what a run is offered | `test_new_agent`, `test_os_read`; by name the lists in `test_mcp_server` |
+
+```sh
+docs/new-features/development/tools/package-checks.sh wp340 module string page setting   # its last line says passed or FAILED
+```
+
+The script takes triggers, not test files, and refuses anything else, so that the list cannot grow by habit. **To add a file to it,** it must have been the cause of a red CI run at least twice, and take under a minute on a runner; write the runs beside it here.
+
+**4. CI is the wide net.** The lead pushes after its review and goes on with the next package. Every push runs, on the step's pull request:
+
+| Job | What | Parts | When |
+| --- | --- | --- | --- |
+| `core (K)` | The core tests on Python 3.11 with no GTK (`tests/run_core.py`); `ruff` and `mypy` in part 1 | 3 | every push |
+| `flatpak (ubuntu-26.04, K)` | The whole suite in the Flatpak on xvfb, x86_64 | 5 | every push |
+| `flatpak (ubuntu-26.04-arm, K)` | The same on aarch64 | 5 | **only where the pushed commit's message holds `[arm]`,** on a push to `main`, or by hand |
+| `conformance` | The MCP conformance suites | 1 | every push |
+
+- **`[arm]` is required twice:** on the last commit of a set of packages, and on the last commit before the pull request is merged. Where that commit is already pushed, push an empty one: `git commit --allow-empty -m "run ci on arm as well, at the end of the set [arm]"`. It is not put on other commits: the ARM jobs were 97 of a push's 247 machine-minutes. **A pull request is not merged until an `[arm]` run of its last source is green.**
+- **The parts** are `TUREEN_TEST_PART=K/N`, balanced by the seconds each file took (`tests/seconds.json`; a new file counts as five seconds until it is recorded, and needs no list). When one part takes half as long again as another, record the seconds anew from a run's artifacts: `tools/test_seconds.py` says how. `tests/test_suite_parts.py` holds each job's matrix to the number its step asks for.
 - **The lead reads the result** with `gh pr checks`, and a failure with `gh run view --log-failed`. The Flatpak jobs' full log, with the seconds each test file took, is in each part's artifact, `validation-<runner>-part<K>`, at `_build/meson-logs/testlog.txt`.
-- **A fault CI finds is mended in a commit that follows,** by the lead or a builder, running only the tests it concerns. No commit is amended.
 
-**4. Tests by name.** `TUREEN_TEST_NAMES` has `tests/run.py` run only the tests whose names (`module.Class.method`) hold one of its words, separated by spaces or commas; a word with `*` is a pattern for the whole name. With `TUREEN_TEST_PATTERN=test_chat_view.py TUREEN_TEST_NAMES=too_long` only that file is loaded and only its tests with `too_long` in their names run. A file that does not load still fails the run, and a name that finds no test ends it in words. CI never sets it. A step's work folder has scripts that take it as a third argument (`run-tests.sh N 'test_chat_view.py' 'too_long'`, and the same for the delayed run).
+**5. Writing a test that does not fail now and then.** Six of the sixteen red runs of step 14 were tests that read the window too early. Before a window test is written, read the helpers in `tests/test_ui.py` and use them:
 
-**5. The wide run at the end of a set of packages.** What the narrow runs give up is a window test that is flaky: one that an older, unchanged file races with shows only in CI, and only some of the time. So at the end of a set of packages (a group of a step's table, before its stop and look), **where the lead judges the set needs it,** the lead makes the wider run once for the set, not once for each package:
+- **Wait with `pump_until` on the very condition asserted,** not on "idle", and not on something that happens before it.
+- **Never keep a row's widget across a wait.** The list binds widgets only to the rows near what is on screen, and may bind another: look the row up each time and bring it into view, `shown_row(timeline, row_id)`.
+- **An exact list of the engine's notices over a socket** starts from `heard(engine, wait)` of `tests/engine_modes.py`, which lets go of the notices of calls made before.
+- **A window test case runs as the application does,** its engine over the socket: its `setUp` is `test_ui.UITests.setUp`, or calls `window_modes.connect(self)` before any view is made. There is one setup, and no second copy of a test in another. What a test writes straight to the store, the window learns by `self.context.directory.load()`.
+- **No test that a thing is gone,** no list of phrases a page must not say, and no test that repeats a page's sentence: a test of a page holds its names, figures, commands and links to the source. A list kept by hand that the source could give is worked out from the source.
 
-- **Three whole runs on CI:** the run of the set's last commit is run again twice with `gh run rerun`. Where the token may not, the lead tells the user, and pushes an empty commit for each further run (`git commit --allow-empty`, its message saying it is there to run CI again): it changes no file, so nothing has to be taken back (the user's word, 2026-12-24). A job that fails in one run and passes in another names a flaky test, which is mended before the set is called done.
-- **The delay aid on whole files, on the development machine:** each window test file the set changed, whole, once under the aid, one at a time. It is the one check that makes a test that reads the window too early fail every time, and CI does not have it.
-- **When it is needed:** a set that changed how the window is told of things (the timeline, a tab's rows, notices, a dialog opened from a row), or that added many window tests. A set of engine work alone, or one whose pushes were all green at the first run, may go without; the lead says on the step's page which it chose and why.
-- **Where it is written:** a row on the [baseline](baseline.md) for the set, with the runs, what failed and what was mended.
+**6. Tests by name.** `TUREEN_TEST_NAMES` has `tests/run.py` run only the tests whose names (`module.Class.method`) hold one of its words, separated by spaces or commas; a word with `*` is a pattern for the whole name. `TUREEN_TEST_PATTERN` says which files are loaded, one glob or several with spaces between. A file that does not load still fails the run, and a name that finds no test ends it in words. The work folder's scripts take both: `run-tests.sh N 'test_chat_view.py' 'too_long'`, and the same for `run-delayed.sh`.
 
-**6. What this costs, and was accepted:** a commit on the step's branch may be red for the twenty minutes CI takes and the time a mend takes, and a fault may be found under the next package's work. Step 13 needed three such mends in nineteen packages.
+**7. The wide run at the end of a set of packages.** What the narrow runs give up is a window test that is flaky. At the end of a set (a group of a step's table, before its stop and look):
 
-**One package at a time, in the main tree** (decided on 2026-11-28). `docs/` is excluded from git, so an agent in a separate worktree would not see the plans, and a full test run takes about 250 seconds on the development machine (corrected on 2026-11-28 from "about 100"; see the [baseline](baseline.md)), which parallel work would not shorten.
+- **Always:** one CI run with `[arm]`.
+- **Where the set changed how the window is told of things** (the timeline, a tab's rows, notices, a dialog opened from a row) **or added many window tests:** that run three times, by two more empty commits with `[arm]` (the token may not run a workflow again); and each window test file the set changed, whole, once under the delay aid on the development machine, one at a time. A job that fails in one run and passes in another names a flaky test, which is mended before the set is called done.
+- The lead says on the step's page which it made and why, and adds a row to the [baseline](baseline.md).
+
+**8. What this costs, and was accepted:** a commit on the step's branch may be red for the twenty minutes CI takes and the time a mend takes; a fault may be found under the next package's work; and a fault that only ARM shows is found at the end of a set.
+
+**One package at a time, in the main tree** (decided on 2026-11-28). `docs/` is excluded from git, so an agent in a separate worktree would not see the plans, and two test runs at once on the development machine slow each other and fail on time.
 
 **The review is the lead's own** is my reading of "Mythos 5.2 orchestrates, reviews". For a package marked L the lead may also start a fresh reviewer that sees the diff and the plan and not the builder's report.
 
@@ -657,7 +700,7 @@ Planned on 2026-12-24, at the user's request, while step 14 was being built. A p
 | [WP-336](step-15.md#wp-336-one-summariser-for-both) | One summariser for both, and a place for a compact between runs. | **Done 2026-12-25, `73db887`.** A compact between runs is a run of kind `compact`; schema still 47. | L |
 | [WP-337](step-15.md#wp-337-compact-now-in-an-agents-session) | Compact now in an agent's session, and the word everywhere. | **Done 2026-12-25, `29d10e0`.** `sessions/compact`; the place, the dialog and the words were ruled by the lead and are on the step page for the user. | M |
 | [WP-338](step-15.md#wp-338-compact-now-in-a-chat) | Compact now in a chat. | **Done 2026-12-25, `5c38f50`.** The place, the marker, the notice's button and the outline were ruled by the lead and are on the step page for the user. | L |
-| [WP-339](step-15.md#wp-339-autocompact) | Autocompact. | Proposed. | M |
+| [WP-339](step-15.md#wp-339-autocompact) | Autocompact. | **Done 2026-12-25, `50a5e89`.** Pushed at the user's word with one local failure not run again (see the step page); the build is stopped after it. | M |
 | [WP-340](step-15.md#wp-340-the-summarys-model) | The summary's model, as a setting. | Proposed. | M |
 | [WP-341](step-15.md#wp-341-old-tool-results-trimmed) | Old tool results trimmed in agents' runs. | Proposed. | M |
 | [WP-342](step-15.md#wp-342-undo) | Undo. | Proposed. | S |
@@ -788,6 +831,22 @@ During step 14, after WP-324's builder had spent three times as long testing as 
 | **The method is written into the development pages.** | "let's make sure we document this new methodology you just created, and this update, in our step development documentation." |
 
 Built as `49bba3e` on `step-14` (no package): `TUREEN_TEST_NAMES`; the Flatpak's tests in five parts on each runner where they were two, and the core tests in three where they were one. [How the tests are run](#how-the-tests-are-run-since-2026-12-24) has the method. **The lead's own reading, told to the user:** the three runs of the wider run are made on CI, by running the last run again, since a runner is ten times as fast and is where a flaky test would show; the delay aid, which CI does not have, is run on whole files on the development machine.
+
+## Decided on 2026-12-25, tests only where they can tell something
+
+The user stopped step 15 after WP-339 "to optimize how we run tests" and asked whether the tests are all needed. What was found, from the sources, CI's logs and the 3,211 logs of local runs of steps 13 to 15:
+
+- About 37 hours of local test runs; 219 of 263 files never failed in any of them.
+- The rule of 2026-12-24 was right and was not followed: WP-339's and WP-340's briefs still listed files to run whole, and the lead ran 52 whole files before a commit.
+- Of 41 CI runs on step 14's branch 16 were red: eight for a test out of date (a list or a sentence kept by hand), six for a test that failed on time, two for a real fault.
+
+| Decided | In the user's words |
+| --- | --- |
+| **The rule is tightened and made explicit,** for the lead and for builders, and overrides any brief. WP-340's brief is rewritten by it. | "Yes, rewrite the brief and tighten the README rule. Be explicit with instructions so future orchestrator and builder agents are clear." |
+| **The lead's local checks are the fixed list, once, after the builder has finished;** the three repeats and the delay aid are for new or changed window tests only; the three layout tests that cannot pass on Broadway are skipped there and run on CI. | "You can also implement steps 1 through 5 in 'What I'd do now'" |
+| **CI:** ARM at the end of a set and before a merge; parts balanced by recorded time. **Tests:** low-value ones removed, lists worked out from the source, shared helpers for what fails on time, window tests in the setup the application has. | "and proceed with recommended changes from your first answer." |
+
+Chosen by the lead in carrying it out, for the user to change: the `[arm]` mark in a commit's message as what asks for the ARM jobs; the thirty minutes after which a builder stops testing; the bar for adding a file to the fixed checks. **Done at the user's word (`01d7759`):** the unreleased migrations 17 to 47 are one step, 16 to 47, the user's own databases having all been opened at 47. A database at 17 to 46 is refused; the next version is 48.
 
 ## Still open in this plan
 

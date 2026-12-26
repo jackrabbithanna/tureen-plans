@@ -16,20 +16,21 @@ Read first, in this order:
 4. docs/new-features/development/source-map.md, then the source files WP-NN touches.
 
 Before any code is written:
-- Check that the packages WP-NN depends on are done: their "done" tests pass.
+- Check that the packages WP-NN depends on are done: their commits are on the branch and CI is green. Run no tests for it.
 - If a plan section and the source disagree, or the package cannot be done as written, stop and tell me. Do not redesign it yourself.
 - Tell me in a few lines what will be built and how it will be proved. Then go on; do not wait for an answer unless you found a problem.
 
 Build it:
-- Start one builder subagent on Opus 5.5 (model "opus"). Its prompt holds: the agent brief, whole; the package's row; the plan sections by path and heading; the files it touches; the "done" test; and anything you learned from reading the source. Tell it what is out of scope.
+- Start one builder subagent on Opus 5.6 (model "opus"). Its prompt holds: the agent brief, whole; the package's row; the plan sections by path and heading; the files it touches; the "done" test; and anything you learned from reading the source. Its section on tests has three parts and no more: the cases to write, the triggers of tools/package-checks.sh that apply, and the test files left to CI. It names no file to run whole. Tell it what is out of scope.
 - When it reports, review the diff yourself against the plan sections (`git diff`, plus new files). Treat the builder's report as a claim, not a fact. For a package marked L you may also start a fresh reviewer that sees the diff and the plan and not the builder's report.
 - Send faults back to the builder in plain words. Fix a small fault yourself.
-- Start one test subagent on Opus 5.5 to run the whole suite, ruff and mypy and return the output itself. Read the output.
+- Tests: "How the tests are run" in the README binds you and the builder, and wins over any other page. When the builder has made its last report and nobody edits the tree, run docs/new-features/development/tools/package-checks.sh once, with the triggers that apply. Do not start a test subagent, do not run the builder's tests again, and do not run a file because it touches what changed: CI runs the whole suite on your push.
 
 Commit it:
-- When the checks pass, look at `git status`, stage only this package's files and make one commit on agentic-architecture.
+- When the checks pass, look at `git status`, stage only this package's files and make one commit on the step's branch.
 - The message says what the package does, in the style of `git log`. No Co-Authored-By or other attribution line.
-- Do not push. Do not amend an earlier commit; a later fault is a further commit.
+- Push it, and go on. Read CI with gh pr checks; a red job is mended by the failing test's name, in a further commit. Do not amend.
+- The last commit of a set of packages, and the last before a merge, has [arm] in its message: only then does CI run on ARM.
 
 Rules for you:
 - One builder at a time, in the main tree. No worktrees: docs/ is not in git.
@@ -47,20 +48,16 @@ Then mark WP-NN in docs/new-features/development/README.md as done, with the dat
 
 ## Notes on using it
 
-- **How the tests are run, since 2026-12-24.** The prompt's lines on a test subagent and the whole suite are replaced, as are "list and run every test file that touches a module it changed" in the prompts given for steps 9 to 14. [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) has the method; a prompt for a step can say it so:
+- **How the tests are run.** The prompt above holds the rule as it stands since 2026-12-25. The prompts given for steps 9 to 14 say "list and run every test file that touches a module it changed": that is no longer done, and [the README's section](README.md#how-the-tests-are-run-since-2026-12-24) wins over them. For a step's own prompt, paste this:
 
   ```text
-  - Tests: this machine is about ten times slower than CI. A builder runs only its new test files, the tests it
-    added or changed in old files by name (TUREEN_TEST_NAMES), the lists kept by hand (test_architecture,
-    test_window_imports, test_cli, test_mcp_bridge, test_i18n, test_window_modes), ruff and mypy. It lists every
-    other test file that touches what it changed as left to CI. A window test it adds or changes is run three times
-    by name and once under the delay aid. No whole-suite run here.
-  - Push each package to the step's branch after your review and go on; CI runs the whole suite in parts on the
-    step's pull request. Read it with gh and mend what it finds in a commit that follows.
-  - At the end of a set of packages, where you judge the set needs it (it changed how the window is told of things,
-    or added many window tests): run the last CI run again twice, three in all (gh run rerun; if the token may not, tell me and
-    push an empty commit for each run), and run each window test file the
-    set changed whole, once, under the delay aid. Say on the step's page which you chose and why.
+  - Tests: read "How the tests are run" in docs/new-features/development/README.md; it wins over every other page
+    and over this prompt. Builder: its new test files whole, once; the tests it added, changed or broke, by name,
+    once; window tests among those three times and once under the delay aid; tools/package-checks.sh once at the end.
+    Lead: tools/package-checks.sh once, after the builder has finished. Nobody runs a file because it touches what
+    changed, and nobody runs the whole suite here: those files are named as left to CI.
+  - Push each package to the step's branch after your review and go on; mend what CI finds in a further commit.
+  - The last commit of a set, and the last before a merge, has [arm] in its message.
   ```
 
 - **A package of step 5** (WP-130 to WP-143) has its detail on [step 5's page](step-5.md), read the same way. A package that writes protocol reads the specification's own text for the revision it builds; it installs nothing on the host and starts no real MCP client before WP-143 (added on 2026-12-04).

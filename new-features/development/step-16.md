@@ -173,7 +173,7 @@ Asked for on 2026-12-24: "Wondering if we can squeeze 2 more into Step 16 D1 - M
 
 **Order.** Of the first set, WP-345 and WP-346 first, WP-356 last. WP-357 to WP-360 follow in their numbers; the two pairs do not need each other. The rest stand alone by company; WP-352 is before WP-353, which adds to the same part of a request. **Of step 14:** WP-349 needs WP-323 and WP-324, WP-355 needs WP-323, and WP-351 is better after WP-318 and WP-321, whose links and extracted text it can use. **With step 15:** none needs the other, and step 15 is built first (point 9).
 
-**Safety, for every package.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted server throughout, a real one only at WP-346, WP-356, WP-358 and WP-360, with the cheapest model that shows the point and what it was charged reported; a builder runs the test files it touched, headless, and the whole suite runs in CI; a new or changed string is translated in all 14 catalogues. Every table of models gets its mark in `documentation/model-updates.md`.
+**Safety, for every package.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted server throughout, a real one only at WP-346, WP-356, WP-358 and WP-360, with the cheapest model that shows the point and what it was charged reported; tests as [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) has it and no more, the whole suite in CI; a new or changed string is translated in all 14 catalogues. Every table of models gets its mark in `documentation/model-updates.md`.
 
 ### WP-345. OpenAI's type brought up to date
 

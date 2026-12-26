@@ -26,16 +26,27 @@ It prints `SWEEP delayed handoffs: N` at the end; if that line is missing the ai
 proves nothing. **With N of 0 it proves nothing either:** the tests that ran handed nothing over from an untracked
 thread (seen on 2026-12-24 with `test_timeline`, which plays a log and has no engine).
 
-**How it is used since 2026-12-24** ([How the tests are run](../README.md#how-the-tests-are-run-since-2026-12-24)):
-for a package, on the window tests it added or changed, by name (`TUREEN_TEST_NAMES` beside the pattern: both are
-passed on to `tests/run.py`); and, where the lead judges it needed, at the end of a set of packages on each window
-test file the set changed, whole, once. A whole window file takes long on the development machine
-(`test_chat_view` and `test_agent_view` twenty minutes and more), so it is not run whole for each package.
+**When it is used** ([How the tests are run](../README.md#how-the-tests-are-run-since-2026-12-24)): for a package, on
+the window tests it added or changed, by name, once; and at the end of a set that changed how the window is told of
+things, on each window test file the set changed, whole, once. Never for an engine, store or command test.
 
 **Seen and left on 2026-12-24:** under the aid `test_chat_view` prints `RuntimeError: cannot schedule new futures
 after shutdown` three times from `directory._notice`, in tests that pass: a notice delivered late, after a test
 shut its lane. It is the aid's delay meeting a test's end, not a fault a person would meet. It covers only results handed over with `GLib.idle_add`, at one delay. It is not in git and not in
 CI; it could become a `tools/` script and an optional job.
+
+## `package-checks.sh`: the fixed checks of a package
+
+Written on 2026-12-25. The one thing the lead runs before a commit, and the last thing a builder runs: the fast tests
+that a package breaks without knowing it, by trigger, then `ruff`, `mypy` and the check of type hints. The triggers and
+when each is given are in [How the tests are run](../README.md#how-the-tests-are-run-since-2026-12-24). It takes no
+test file, on purpose. Its last line is `PACKAGE CHECKS passed` or `PACKAGE CHECKS FAILED`; each run's log is named.
+
+```sh
+docs/new-features/development/tools/package-checks.sh wp340 module string page setting
+```
+
+It uses the work folder's `run-tests.sh` and `annotations.sh` (`TUREEN_WORK`, by default `/var/tmp/tureen-step14`).
 
 ## `walk_tool.py`: one test tool end to end
 
