@@ -778,12 +778,12 @@ Planned on 2026-12-26, from the user's own words. **Planning is open:** the user
 
 ## Step 19: a daemon that gives way to a new build, and small packages
 
-Planned from 2026-12-27 on. **Planning is open:** the user may add packages ([what was decided](step-19.md#decided-on-2026-12-27)). Nothing is built.
+Planned from 2026-12-27 on. **Planning is open:** the user may add packages ([what was decided](step-19.md#decided-on-2026-12-27)). **The build began on 2026-12-27,** on the branch `step-19` (pull request 46), by the user's word to build WP-383 and WP-384, then stop.
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-383](step-19.md#wp-383-a-daemon-that-gives-way-to-a-new-build) | A daemon that gives way to a new build at the same version, and one unknown setting that marks one row of Preferences. | A window of another build gets a daemon of its own; the same build, or none stated, takes nothing over; a command never interrupts. | S to M |
-| [WP-384](step-19.md#wp-384-a-chats-pages-start-at-half-of-the-height) | A chat's pages start at half of the height, as an agent's. | A new chat's editor and a new agent's have the same share in a tall window. | S |
+| [WP-383](step-19.md#wp-383-a-daemon-that-gives-way-to-a-new-build) | A daemon that gives way to a new build at the same version, and one unknown setting that marks one row of Preferences. | **Done 2026-12-27, `5fad266`.** A stamp installed beside the sources, a hash of them made at build time (`tools/build_stamp.py`); the daemon says its own in `initialize`'s result and grants `daemon/exit` at its own version where two stamps differ; a window that starts takes such a daemon over, one that attaches again shows a banner and asks nothing; a command asks only an idle daemon and otherwise goes on with one line on standard error; one unknown setting marks one row of Preferences. Two details ruled by the lead, on [the step's page](step-19.md#wp-383-a-daemon-that-gives-way-to-a-new-build). | S to M |
+| [WP-384](step-19.md#wp-384-a-chats-pages-start-at-half-of-the-height) | A chat's pages start at half of the height, as an agent's. | **Done 2026-12-27, `46a704a`.** `SHARE` in `src/tab.py` is `1 / 2`; a test holds a new chat's editor and a new agent's to the same height in a tall window (477 px each of a tab of 955). | S |
 | | **Stop and look.** | | |
 
 ## Steps 2 to 8, in outline

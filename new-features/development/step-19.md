@@ -1,15 +1,18 @@
-# Step 19: a daemon that gives way to a new build, and small packages
+# Step 19: a daemon that gives way to a new build, the chat's pages and Sign in with ChatGPT
 
-Begun as a plan on 2026-12-27. This page cuts step 19 of the [development plan](README.md) into packages. **Planning is open:** two packages are planned, WP-383 and WP-384, with nothing left to ask, and the user may add more. The next number is WP-385. Nothing is built; the build begins at the user's word.
+Begun as a plan on 2026-12-27. This page cuts step 19 of the [development plan](README.md) into packages. **Planning is open.** WP-383 and WP-384 are followed by seven proposals for Sign in with ChatGPT, WP-385 to WP-391. The next number is WP-392.
+
+**The build began on 2026-12-27,** at the user's word, on the branch `step-19` (pull request 46). The work folder is `/var/tmp/tureen-step19/`. **Build WP-383, then WP-384, then stop.** The user asked for research and planning only for WP-385 to WP-391.
 
 | Part | What it holds |
 | --- | --- |
 | [What step 19 is](#what-step-19-is) | The step, in a few lines |
-| [What the source has today](#what-the-source-has-today) | What the package builds on |
+| [What the source has today](#what-the-source-has-today) | What the packages build on |
+| [Sign in with ChatGPT](#sign-in-with-chatgpt) | What OpenAI offers a local open-source app and on what terms |
 | [Decided on 2026-12-27](#decided-on-2026-12-27) | What the user decided |
 | [Proposed by the lead and not asked](#proposed-by-the-lead-and-not-asked) | Defaults the user has not decided |
-| [The packages](#the-packages) | WP-383 and WP-384 |
-| [Stop and look](#stop-and-look) | What the user tries at the end |
+| [The packages](#the-packages) | WP-383 and WP-384, then the proposals WP-385 to WP-391 |
+| [Stop and look](#stop-and-look) | What the user tries after WP-384 and, separately, after WP-391 |
 | [Left out of this step](#left-out-of-this-step) | What was weighed and is not built |
 
 ---
@@ -19,6 +22,7 @@ Begun as a plan on 2026-12-27. This page cuts step 19 of the [development plan](
 - **A new build is what runs:** after an install at the same version number, the next window started gets a daemon of the code just installed. Row I13 of the [package proposals](package-proposals.md#i-the-source-and-its-tests).
 - **One setting the daemon does not know marks one row** of Preferences, not every row read with it.
 - **A chat's pages start at half of the height,** as an agent's do.
+- **Use a ChatGPT plan in Tureen.** In Manage Hosts, choose ChatGPT, sign in through the browser and allow plan use. Pick a model offered to that account and chat or give Tureen's agent a coding task. The existing OpenAI host keeps its API key, models and billing.
 
 ## What the source has today
 
@@ -33,6 +37,30 @@ Read by the lead on 2026-12-27, on `main` at `8bb176d`. To be read again at the 
 - **What it has cost** is in row I13: the user's first tries of steps 8 and 12.
 - **The chat's first height** (read for WP-384) is one figure, `SHARE = 1 / 3` in `src/tab.py`, given to the `RunSplit` an agent's tab shares, which gives it `1 / 2` (`src/widgets/agent_view.py`). A chat, a response and a comparison have the one editor, so the one figure.
 
+**For Sign in with ChatGPT**, read on `step-19` at `319a654` on 2026-12-27.
+
+- [The OpenAI host](../../openai-provider.md) (`openai_official` in `src/providers/openai_platform.py`) is fixed at `https://api.openai.com`. It streams Responses with storage off, reads `data[].id`, looks up capabilities by model name, sends flat function tools and also offers embeddings, decisions, image generation and exact token counts. `src/providers/openai.py` is the separate OpenAI-compatible type.
+- [WP-357](step-16.md#wp-357-signing-in-to-an-mcp-server) and [WP-358](step-16.md#wp-358-signing-in-from-the-window) already put a browser sign-in in the daemon. See `src/mcp/oauth_listener.py`, `oauth_http.py`, `oauth.py`, `sign_in.py`, `src/credentials.py` and `src/engine/servers.py`. OpenAI has its own registration and requires verification of an OpenID Connect ID token. Today's `requirements.lock` has no JWT verifier.
+- `src/storage.py` can keep a key on a change of type at the same address. `src/engine/hosts.py` reports `hasKey` and offers a test of an unsaved host. Neither tells whether a person allowed use of a plan. `hosts/account` reports dollar figures for gateways.
+- `Engine._start` checks the targets it knows when a run starts. A tool, a sub-agent or a summary can choose another later. A run can outlive the window, and [outside clients](../../../documentation/mcp-server.md) can ask for text or start a saved agent. A check in the host editor alone would miss all three.
+
+## Sign in with ChatGPT
+
+**Research, 2026-12-27.** OpenAI documents a direct route for [local open-source applications](https://developers.openai.com/siwc/token-sharing-open-source). Tureen can register under its own name during the first browser sign-in. This needs neither a pre-issued partner key nor a client secret. Tureen can keep its own agent loop and use the public Responses API. The [desktop example](https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt) shows the same division of work between the local process and its window.
+
+| Question | What follows for Tureen |
+| --- | --- |
+| What does signing in allow? | [Sign in with ChatGPT](https://learn.chatgpt.com/docs/sign-in-with-chatgpt) separates identity from permission to use a plan. A person may sign in and decline plan use. Neither permission brings over ChatGPT conversations, memories or an API key. |
+| Who can use it? | The [developer quickstart](https://developers.openai.com/siwc/quickstart) names eligible Plus and Pro users. [OpenAI Help](https://help.openai.com/en/articles/20001542-using-your-chatgpt-plan-in-other-apps-and-sites) lists Go, Plus, Pro and Business for commercial apps and describes supported open-source tools as available to all ChatGPT users. Avoid promising a particular entitlement or hard-coding a plan list. Check the grant, account catalogue and service response, including workspace restrictions. |
+| What does a request cost? | Eligible requests use the person's existing allowance and may use credits under their ChatGPT settings. An app can reach its own limit first. Link to [Manage usage](https://chatgpt.com/settings/usage). Tureen's dollar budget cannot measure or cap plan usage. |
+| What can the host call? | The [preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) narrow the request fields and tools even for a model also on the API-key host. [Models and inference](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference) specifies the two routes and the event that means a reply finished. Recheck both pages when building. |
+
+**Rules for WP-385 to WP-391, from the [Sign in with ChatGPT Terms](https://openai.com/policies/sign-in-with-chatgpt-terms/) effective 2026-11-04, §§1–5.**
+
+- Identify Tureen truthfully. Use only the supported sign-in flow. Never ask for passwords, cookies or tokens, read another client's credentials or impersonate Codex. Keep persistent tokens local and under the person's control.
+- Only the connected person's work in Tureen may use the plan. Obtain express consent before background use. No proxy for other tools, serving other users, pooling, resale, splitting requests or rotating accounts to evade limits. Tureen must offer this without a fee or paid upgrade.
+- Show a privacy notice before processing personal information, collect only what is needed and provide consent and revocation controls. Exclude personal information of children under 13 or the applicable age of digital consent. Follow the usage and branding rules. Document who handles reports and promptly alerts OpenAI to vulnerabilities or breaches that could affect users.
+
 ## Decided on 2026-12-27
 
 The lead asked three questions with a recommendation for each. The user: "Use your recommendations for the questions".
@@ -43,6 +71,7 @@ The lead asked three questions with a recommendation for each. The user: "Use yo
 | 2 | **A command that finds another build in use goes on with it,** with one line on standard error. To stop, as for another version, would block every command while an MCP client's bridge is connected. |
 | 3 | **A window left open across an install does not notice it by itself.** Left out for now. |
 | 4 | **A chat's lower part starts at half of the tab's height,** as an agent's does. This replaces the third of [step 18's decision 4](step-18.md#decided-on-2026-12-26). "have the chat lower pane start with default height of 50% like agents is" |
+| 5 | **Plan a way to use the person's ChatGPT subscription in Tureen through OpenAI's official Sign in with ChatGPT flow.** Keep the API-key option. The division into packages and the choices below are proposals. |
 
 ## Proposed by the lead and not asked
 
@@ -57,6 +86,10 @@ Each stands unless the user says otherwise.
 | E | A bridge, and a command Tureen's agent started | Never ask, as today |
 | F | An unknown setting | Mended in the window, since a daemon already running cannot be changed |
 | G | A response and a comparison | Start at half too: they share the chat's editor |
+| H | Where to connect | A separate **ChatGPT** host (`chatgpt`) beside **OpenAI**. One named host per account and workspace registration. Choose the host to switch. Add a host for a different registration. |
+| I | Where sign-in lives | The window starts it, the local daemon handles it and the desktop keyring keeps it, as for an MCP sign-in. Require a working keyring. No paste field or plaintext fallback. |
+| J | First uses | Chats and Tureen's own agents, including coding tools and prompt recipes, from the window and Tureen's commands with a person to answer. Authorize continued work after closing the window per run. See [who may use the plan](#wp-389-who-may-use-the-plan). |
+| K | How to implement it | Use the published protocol in Python and GTK. The [DevKit licence](https://github.com/openai/sign-in-with-chatgpt-devkit/blob/main/LICENSE) limits its code and documentation to noncommercial purposes. Keep Tureen's implementation independent, with no bundled DevKit, Node runtime or Codex installation. Check rights for any branded assets separately. |
 
 ## The packages
 
@@ -65,10 +98,20 @@ Each stands unless the user says otherwise.
 | [WP-383](#wp-383-a-daemon-that-gives-way-to-a-new-build) | A daemon that gives way to a new build | S to M |
 | [WP-384](#wp-384-a-chats-pages-start-at-half-of-the-height) | A chat's pages start at half of the height | S |
 | | **[Stop and look](#stop-and-look)** | |
+| [WP-385](#wp-385-register-tureen-and-verify-the-sign-in) | Register Tureen and verify the sign-in | M to L |
+| [WP-386](#wp-386-keep-renew-and-end-a-session) | Keep, renew and end a session | M |
+| [WP-387](#wp-387-models-and-replies-on-a-chatgpt-plan) | Models and replies on a ChatGPT plan | L |
+| [WP-388](#wp-388-tools-for-chats-and-coding-agents) | Tools for chats and coding agents | M |
+| [WP-389](#wp-389-who-may-use-the-plan) | Who may use the plan | L |
+| [WP-390](#wp-390-chatgpt-in-manage-hosts-and-the-model-picker) | ChatGPT in Manage Hosts and the model picker | M to L |
+| [WP-391](#wp-391-the-terminal-and-the-final-checks) | The terminal and the final checks | M |
+| | **[Try the ChatGPT host](#try-the-chatgpt-host)** | |
 
-**Order:** either first; neither needs the other.
+**Order.** WP-383 and WP-384 are independent. If the ChatGPT packages are taken up, build WP-385 through WP-391 in order. Keep the provider out of the public registry until the daemon enforces WP-389 and the window can show consent in WP-390. Leave command use off until WP-391.
 
 **Safety, for every package.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted server; tests as [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) has it and no more, the whole suite in CI; a new or changed string is translated in all 14 catalogues. **For this package above all:** the user's own daemon is never asked to exit or signalled; every take-over is tried in folders of the test's own.
+
+**For WP-385 to WP-391** use a fake keyring, test signing keys, a controlled clock, a stand-in browser and scripted OAuth, model and event responses. Inject test addresses only in tests. No real sign-in, desktop keyring, API key, paid request or captured account data. The last check with a real account is the user's own.
 
 ### WP-383. A daemon that gives way to a new build
 
@@ -89,6 +132,25 @@ Each stands unless the user says otherwise.
 - An update between versions, whole: `tests/test_daemon.py`'s take-over tests pass unchanged.
 - A daemon that refuses or does not go is left as it is, never signalled.
 - The notice `daemon/exiting` keeps its fields: a window tells another build by the version being its own.
+
+**Ruled by the lead on 2026-12-27, as the build began** (the source read again at `319a654`; each stands unless the user says otherwise):
+
+- **Who is in the way of a command of another build** is narrower than "as one of another version is". The asker itself is passed over; every other client counts, another command of the asker's build among them. A command of a later version never works with the old daemon, so today's rule may pass every such command over; by decision 2 a refused command of another build goes on working with it, and a second command must not take the daemon from under it.
+- **`Counted.counts` stays as it is.** `initialize` refuses any field it does not know, in `clientInfo` too (`src/engine/calls.py`), so a client says no stamp as it attaches, or a daemon from before this package would refuse it, against proposal D. The daemon learns a stamp only from `daemon/exit`. A window of another build is therefore counted for the moment it is attached, which costs at most one restart of the grace.
+- **The toast** that says how many runs were interrupted keeps its words, "Runs interrupted by the update: {0}".
+- **The words:**
+
+| Where | English |
+| --- | --- |
+| A working run closed by the daemon as it goes | Interrupted by another build of Tureen {0} |
+| The window's banner | Another build of Tureen {0} was installed while this window was open. Close Tureen and start it again. |
+| The start-up's progress | Another build of Tureen {0} is running: closing its background service… |
+| A command's line, with what is in use | Another build of Tureen {0} is running and is in use ({1}): this command goes on with it. |
+| A command's line, otherwise | Another build of Tureen {0} is running: this command goes on with it. |
+| A row of Preferences | The background service that is running does not know this setting. |
+
+- **Corners with no words of their own:** a daemon of another build that refuses or does not go as a window starts is said as an earlier version's is.
+- **A third page:** the limits below are said to the user in `documentation/development.md`, in a new section "Installing another build", since whoever installs twice at one version builds from source.
 
 **Limits, to be said to the user**
 
@@ -111,6 +173,25 @@ Each stands unless the user says otherwise.
 - A command takes over an idle daemon of another build, and goes on with one in use, its line on standard error alone.
 - One unknown setting marks one row of Preferences.
 
+**As built on 2026-12-27 (`5fad266`).**
+
+- **The stamp** is 32 characters of hex, SHA-256 over each file's installed path and bytes, for every file the build installs under `tureen`: the Python sources, the engine's schema, the built-in skills. It is made at build time from the lists of `src/meson.build` by `tools/build_stamp.py` and installed beside the sources as `build-stamp`. A test holds that every list installed there is in it, and that an install with a stray module in its folder gives the same stamp.
+- **The launcher reads it** before its first import of `tureen`, into `attach.BUILD`; a file that is absent, empty, over 128 bytes or not plain hex is no stamp.
+- **In a Flatpak** (read from the manifest, not built): the file is `/app/share/tureen/tureen/build-stamp`. A running instance and the daemon it started keep the old deployment's file; a new instance reads the new one, finds the old daemon by the shared socket folder and takes it over.
+- **Corners, as they are said:** a daemon of another build that refuses at a window's start reads "Tureen X is still running in the background. Wait until its work ends…"; one that accepts and does not go, "…did not exit to make way for this version within N seconds"; another stamp found again after the take-over reads as a refusal, with Retry.
+- **No test that was there was changed.** The take-over tests between versions were not run on the development machine: CI's.
+
+**For the user, from this package:**
+
+| | Point |
+| --- | --- |
+| A | **What the stamp leaves out:** the launcher, the window's resources (the `.ui` files and styles) and the translations. A build that changes only those has the same stamp and takes nothing over. The window reads its own resources as it starts, so only a changed translation of the daemon's own words would wait for the daemon's next start. |
+| B | **`meson install --no-rebuild`** after an edit installs the stamp of the last compile. A plain `meson install` compiles first. |
+| C | **`tureen run` cut off by a window of another build** says "Tureen X took over Tureen's background service before the run ended…", with its own version: true, with no word of a build. No new sentence was written for it. |
+| D | **Quick Ask, alone and attaching again** to another build, shows the raw English of the refusal, as it does today for another version. Read in the code; no test. |
+| E | **With an MCP client's bridge attached,** every command of a new build says its one line until a window is started: the bridge is a client in the way, by decision 2. |
+| F | **The six sentences** are the lead's wording, in the table above. |
+
 ### WP-384. A chat's pages start at half of the height
 
 - **What it builds:** `SHARE` in `src/tab.py` becomes `1 / 2`. The composer with its pages has half of the tab's height as a new chat, response or comparison opens, and as a reopened chat's pages are first opened.
@@ -120,15 +201,136 @@ Each stands unless the user says otherwise.
 - **The user's pages:** none gives the height. `tureen-chat-settings.png` and the other chat pictures are to be retaken already.
 - **Done when,** proposed: in a window tall enough, a new chat's editor and a new agent's have the same share of the height, and the test holds it.
 
+**As built on 2026-12-27 (`46a704a`).** `SHARE` is `1 / 2`, and nothing else in the source changed. The "done" test is in `tests/test_agent_pages.py`, whose `sized()` already makes a tall window: at 1374 by 1047 px both tabs are 955 px high and each editor measured 477 px, their least heights 294 px (a chat's) and 284 px (an agent's), well under half. With the third put back for one trial the test failed, 318 px against 477. No page of `documentation/` gave the height. The delay aid delayed no handoff in these tests, which start no run: it proved nothing of them.
+
+### WP-385. Register Tureen and verify the sign-in
+
+**What it builds.** A headless sign-in for OpenAI's [open-source public client](https://developers.openai.com/siwc/token-sharing-open-source/sign-in). Share the bounded HTTP, PKCE and listener code from WP-357 where it fits. Keep MCP's client document, fixed ports, callback path and credentials independent.
+
+1. Before the first attempt, persist one opaque `ext_agent_host_id` per local Tureen installation, shared by its ChatGPT hosts. Use the [supported UUIDv4 form](https://developers.openai.com/siwc/token-sharing-open-source) (`urn:uuid:…`). Keep it across restarts, upgrades and sign-outs. Never derive it from a person or copy it with settings.
+2. Listen first on `http://127.0.0.1:<free-port>/auth/callback`. Keep that path across sign-ins and the identical URI throughout one attempt. Generate fresh state, nonce and PKCE verifier with an S256 challenge. Allow one attempt at a time. Close the listener on completion, cancellation, browser failure, ten-minute timeout or daemon shutdown. Ignore late callbacks. Keep codes, state, nonce, verifier and full URLs out of logs, errors, notices and saved data.
+3. Use `https://auth.openai.com/api/accounts/authorize` with `response_type=code`, the host ID, `resource=https://api.openai.com/v1` and scopes `openid profile email offline_access resource.invoke chatgpt.tokens.use.direct`. For a new registration only, send `client_id=dynamic_agent_client` and `agent_name_hint=Tureen`. On return visits use that registration's issued ID and omit the name hint.
+4. Check the callback's host, path and single-use state even on denial. Reject duplicate parameters, OAuth errors and a missing code before exchange. Require an issued `client_id` on first success. On a return visit it may be absent but must match if present. Keep the issued ID pending, so a failed exchange can start a fresh attempt with it. Send a form POST with `grant_type=authorization_code` to `https://auth.openai.com/api/accounts/oauth/token` with the code, issued ID, verifier, redirect URI and resource. Never exchange with `dynamic_agent_client` or reuse a code.
+5. Use a maintained JWT library to [verify the ID token](https://developers.openai.com/siwc/website) against OpenAI's public keys (JWKS). Start from `https://auth.openai.com/.well-known/openid-configuration`. Pin the issuer `https://auth.openai.com` and allowed signing algorithm (RS256 in OpenAI's Python example), check audience against the issued ID, expiry and nonce, and require a verified `sub`. Reject a different identity on reauthorization. Use only trusted HTTPS endpoints, bounded requests and no redirects.
+6. Read granted scopes from the token response. A verified identity without `chatgpt.tokens.use.direct` stays signed in with plan use off. Send neither model lists nor inference requests. Only an explicit request to enable it repeats OAuth for the saved client with the full scopes and [the consent prompt](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery). Use `prompt=consent` until OpenAI confirms `force_reconsent` for this integration.
+
+**Build and tests.** Pin the verifier and dependencies in `requirements.lock` and the Flatpak manifest for both architectures, check `tools/check_dependencies.py`, notices and Meson installation. Test with a local issuer and signed fixtures, including key rotation, invalid signature, issuer, audience, expiry, nonce, state, denied consent, substituted client, timeout and late callback. Keep `test_mcp_sign_in`'s existing contract.
+
+**Done when** a fresh registration and a return visit both yield verified results, and an invalid attempt cannot replace a working account or make a model request.
+
+### WP-386. Keep, renew and end a session
+
+**What it builds.** The daemon owns [accounts and sessions](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions). Add a separate libsecret schema in `src/credentials.py`. Check the keyring before opening a browser. Keep a distinct record per Tureen host, binding the issued client ID to the verified issuer and subject. The issued ID distinguishes workspace registrations, even for identical email addresses. Keep a stable local label for each.
+
+- Save the ID, access and refresh tokens, scopes and [expiry and renewal data](https://developers.openai.com/siwc/token-sharing-open-source/token-reference) together in the keyring. Keep only the opaque host reference and necessary non-secret state outside it. Stage a pending registration separately. Never put tokens in SQLite, settings, exports, logs, errors, model input, tool environments or command output.
+- Renew on demand near expiry, respecting `earliest_refresh_at`. Use `grant_type=refresh_token`, the latest refresh token, issued ID and resource, omitting `scope`. Serialize renewal per registration and atomically replace the rotating set. Recheck grants. Cancelling one waiting request must leave a successful rotation intact. Sign-out and deletion must prevent a late result from restoring a session. If saving a replacement fails, stop use and offer reconnection.
+- Temporary outages keep credentials. Confirmed revocation or an unusable refresh token stops use and clears unusable tokens. Offer sign-in again with the saved registration. An invalid client needs a registration error. No browser opens on its own.
+- **Sign Out** stops new requests and cancels active ones. Attempt revocation of the refresh token with the issued ID at the issuer's discovered `revocation_endpoint`. Bound retries on temporary failures. Clear local tokens even if remote revocation is unconfirmed, say which happened and retain the verified registration for next time. **Delete Host** also forgets the registration. If keyring cleanup fails, keep the host disabled and offer a retry.
+
+**Tests and done when.** With two hosts for the same email, concurrent expiry makes one refresh per session. Restart uses the replacement. Failed reauthorization leaves the original intact. Signing out of one leaves the other and an API key untouched. Race sign-out against refresh and restart, test locked and absent keyrings, and scan every output above for distinctive fake secrets.
+
+### WP-387. Models and replies on a ChatGPT plan
+
+**What it builds.** A provider in `src/providers/` using WP-386. Share the Responses history, event and usage helpers from `openai_platform.py` where the contracts agree. Give the plan its own request builder, capability checks and errors. Restrict its bearer access token to the following [fixed requests](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference) with redirects disabled. Obtain it only at send time.
+
+| Request | Contract |
+| --- | --- |
+| `GET https://api.openai.com/v1/models` | Read `models[]` with `visibility == "list"`, in server order. Display `display_name`, keep and send `slug`. Use this for Test Connection too. Never send a test prompt. |
+| `POST https://api.openai.com/v1/responses` | Send `model`, `store: false`, `stream: true` and the needed history as an `input` array on each turn. Map system instructions to `instructions` or developer messages. Keep conversation state locally. |
+
+- **Model choices.** Scope caches and in-flight discoveries in `services.ModelCatalog` and `directory.py` to the host and current registration. Invalidate on change of account, grant or session. Drop stale answers. Check the selected slug before sending, including one from a saved session. Never fill gaps from the API-key catalogue.
+- **Capabilities.** Start with text and enable inline images and PDFs only for models known to accept them. Offer reasoning levels only where established. Build from an allowlist checked against the [preview limits](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations). Omit `previous_response_id`, `conversation`, `background`, `max_output_tokens`, `max_tool_calls`, sampling, logprobs, tier overrides and all other unsupported fields. Hide those controls, reject explicit unsupported requests before sending and keep local context estimates. No call to the input-token counter.
+- **Completion.** Stream text and retain reported token counts. Only `response.completed` succeeds. A failed or incomplete response, explicit error, cancellation or lost stream leaves any partial text marked as such. Execute no partial tool call. Never replay a started stream.
+
+**Recovery** for HTTP failures and events, following [OpenAI's error table](https://developers.openai.com/siwc/token-sharing-open-source/errors-and-recovery). Keep status, error shape, code, parameter and request ID where supplied, with secrets redacted. Extend `providers/transport.py` and the event decoder as needed. A plain `detail` is diagnostic text.
+
+| What came back | What Tureen does |
+| --- | --- |
+| `subscription_sharing_usage_limit_exceeded`, even mid-stream | Pause plan requests and offer **Manage usage** first. Let the person retry after reviewing the limit. Never guess a reset time, suggest another account or switch to a key. |
+| `subscription_sharing_user_not_eligible`, policy or scope refusal | Explain the restriction. No repeat request or sign-in loop. |
+| Unsupported capability or route | Identify the offending option or operation. Do not retry the same body. |
+| Rejected identity or 401 | Check the grant and session under WP-386. A single failed request does not prove revocation. |
+| `subscription_sharing_usage_unavailable`, user temporarily unavailable or other temporary 503 | Keep the connection. Use bounded backoff for safe retries. Leave an uncertain submission for the person to retry. |
+
+**Tests and done when.** Script a second turn, a hidden and a removed model, a switch with an outstanding list, each failure above before and during a stream, and a redirect. Assert the full request bodies, destinations and absence of a second chargeable request. Keep `test_openai_platform`, `test_openai_phase` and `test_transport` coverage for today's API keys.
+
+### WP-388. Tools for chats and coding agents
+
+**What it builds.** Give Tureen's own agent a complete tool round trip on this host.
+
+- Advertise only allowed functions in a [Responses namespace](https://developers.openai.com/api/docs/guides/function-calling#defining-namespaces) under `tools`. Map each returned namespace, name and call ID to the offered tool. Assemble streamed arguments and wait for `response.completed` before dispatch. Reject unknown names, mismatched namespaces and duplicate call IDs. Send the call and matching `function_call_output` back in the next request's history.
+- Keep Tureen's rules, folder grants, tool approvals, cancellation and limits. Tureen may invoke its configured MCP servers locally. Do not send server credentials or register hosted MCP tools with OpenAI. A client calling Tureen over MCP is a different direction, covered by WP-389.
+- Preserve assistant phases and any required reasoning items only for their originating host, model and registration (`providers.base.carried_for`). Exercise the agent loop, sub-agents and summaries. Mark `num_predict` unsupported in `Capabilities.left_out` so `agent/loop.py` and `agent/summary.py` skip their automatic caps. Say when a configured reply cap cannot apply.
+- Keep the host's web search off for this type. The preview may allow it, but Tureen's per-request search limit relies on `max_tool_calls`. A new chat or agent with [step 18's defaults](step-18.md#wp-379-the-web-on-by-default) must still work. **Fetch Web Page** remains a separate local tool subject to its rules.
+
+**Tests and done when.** A scripted coding agent reads a file in a temporary grant, requests an edit, honours a refusal and finishes with the tool result. Also test approval, parallel calls, a truncated argument, cancellation, compaction and a default new chat. Check the next request for the right IDs, roles and options. Keep the key host's flat tools working.
+
+### WP-389. Who may use the plan
+
+**What it builds.** The daemon binds permission to a Tureen action, its initiating connection, the selected registration and, for inference, the run. Check the actual target after resolution and again before handing a token to the transport. A host name, `clientInfo.kind`, the `tab` profile, a paid-host rule or an imported setting alone proves no consent.
+
+| Where the request comes from | Proposed rule |
+| --- | --- |
+| Manage Hosts or the model picker | Only the person's choice of a connected host, its model list or Test Connection may start discovery. No plan traffic on startup, periodic refresh, completion or an unrelated host scan. |
+| Send in a chat, Run in an agent or a prompt recipe | Show the selected account and plan use first. The action covers that task's foreground turns and tool follow-ups on that registration, subject to existing model and tool rules. |
+| A sub-agent, Generate Text, a role or a compact | Carry the original caller through every hop. Check again, including automatic compaction and the fallback in `agent/summary.py`. Ask before adding plan use to a run that did not select it. Never silently substitute a key or another registration on failure. |
+| The initiating window closes | Offer a separate, initially off choice to let **this run** continue using the plan after closing. Without express consent, cancel active plan work on disconnect and prevent another turn. Stop and Sign Out override permission. |
+| Resume, restart or another build taking over | Never restore permission from a draft, saved agent, recipe or settings file. A waiting run needs a fresh user action after restart. Recheck identity and the grant before resuming. |
+| An outside client, including `tureen mcp` and MCP over HTTP | Omit these hosts from the client's choices and refuse direct and indirect use, even through a saved agent, wildcard allowlist, tool, role or sub-agent. No approval or paid switch lifts this. |
+| A command or any other entry point | Refuse by default. WP-391 adds only the interactive command path. Refuse marked descendants, unattended jobs and unrecognized callers throughout. |
+
+**Where to enforce it.** Follow `engine/calls.py`, `engine/engine.py` (`_start`, `let_go`, resume and compact), `engine/models.py`, `tools/tureen.py`, `agent/subagents.py` and `mcp/agent_runs.py`. Pass the daemon's decision through discovery and inference workers. The local socket checks the peer user, but a client declares its own kind. Bind approvals to the pending operation and check them in the daemon. Do not expose a generic request method or accept a client-supplied “approved” flag.
+
+**Tests and done when.** Use a test registry and count calls at both the credential store and the server. Exercise each row with a cold and a warm catalogue. A refused caller causes zero token lookups, renewals or requests, even through an allowed agent. Close the initiating window with another still open, with and without consent. Check Stop, a paused run across a WP-383 restart and sign-out while queued. Cover `test_mcp_policy`, `test_mcp_agent_runs`, `test_model_tools`, `test_agent_subagents` and `test_compact_writer` by the cases changed.
+
+### WP-390. ChatGPT in Manage Hosts and the model picker
+
+**What it builds**
+
+- **A separate host.** Register `chatgpt` in `providers/registry.py`. Fix its address at `https://api.openai.com`. Give it no API-key controls. Refuse key material, address overrides and in-place conversions to or from this type in the daemon and `storage.py`. Leave existing hosts, defaults, keys and history alone. Treat plan use as paid for approvals, with cost unknown. The host's paid switch cannot waive WP-389.
+- **Window calls.** Add window-only `hosts/signIn`, `hosts/giveUpSignIn`, `hosts/signOut` and a status read in `engine/hosts.py`, `own.py` and `calls.py`. Mark sensitive calls in `own.SECRET`. Give only the requesting window the one-use browser URL, omitting optional identity hints. Return safe state and a distinct account label separately from `hasKey`. Signal changes by host ID. Refresh `directory.py` and all open views. Update the [engine protocol](../engine-protocol.md).
+- **Connection.** In `host_manager.py` and `host_edit_dialog.ui`, save the host first. Before connecting, show Tureen's privacy notice, what goes to OpenAI, what stays locally, plan limits, possible credit use and how to revoke. Follow the [UI guidelines](https://developers.openai.com/siwc/ui-ux-guidelines) for **Continue with ChatGPT**, browser launch and the first successful plan-use confirmation. Opening a view, testing a connection or starting a run never launches sign-in.
+- **In use.** Show **Using ChatGPT plan** and **[Manage usage](https://chatgpt.com/settings/usage)** by the model choice in chats, agents and prompt recipes, including when folded. Keep server order here (`widgets/chat_input.py` currently sorts names). Show the active registration unambiguously. Include the plan in a run's status and make Manage usage the primary action at a limit. Never present an estimated API bill or a zero-dollar balance.
+- **Portability.** `settings_file.py`, `settings_changes.py` and `export.py` carry only ordinary host choices. A newly imported host starts signed out. Exclude account data, host identifiers issued or generated for OAuth, tokens and consent. An import cannot relink an existing connection or authorize a run.
+
+| What the person sees | Action |
+| --- | --- |
+| Signed out, or sign-in needed again | Continue with ChatGPT |
+| Waiting for the browser | Cancel |
+| Signed in, plan use off | Enable plan use or Sign Out |
+| Connected | Choose a model, Test Connection, Manage usage or Sign Out |
+| Keyring unavailable, connection refused or session ended | Explain the particular cause and how to recover. Keep an existing registration recognizable. |
+
+**Tests and done when.** With a fake browser, exercise each state, two accounts with the same email, cancellation, failed browser launch, stale windows and a single welcome across reauthorization. Test the native and Flatpak browser paths and the keyring portal. A person can complete a two-turn chat and a tool-using agent run without entering a key. Export and reimport into a clean profile, then check that the existing OpenAI host still uses only its key.
+
+### WP-391. The terminal and the final checks
+
+- **What it builds.** Let a person use an already connected host in `tureen chat`, `tureen run` and `tureen recipe run` for a prompt recipe. Show the resolved host, model and plan before sending and require a per-run answer through `cli/approver.py`'s foreground terminal or an explicit `--ask-window` request answered in Tureen. Piped input, `--yes` and saved rules cannot answer for the person. With no answer, send nothing. End plan use when that command disconnects. Sign-in stays in Manage Hosts.
+- **Discovery and errors.** `tureen models --host NAME` and `tureen hosts test NAME` may fetch that account's catalogue on explicit request. Other listings and shell completion make no ChatGPT calls. Give the sign-in or usage remedy on standard error and a stable failure in the existing JSON form. Keep account details, links for authorization and prompts out of standard output.
+- **The pages.** Update the application README and [Hosts and providers](../../../documentation/hosts-and-providers.md), including its matrix and the separate privacy notice. Cover [agents and budgets](../../../documentation/agents.md#cost-and-context), [commands](../../../documentation/command-line.md), the [outside-client exclusion](../../../documentation/mcp-server.md), [settings files](../../../documentation/settings-file.md) and [model updates](../../../documentation/model-updates.md). Distinguish local history from OpenAI's processing. `store: false` alone says nothing about retention or training. Recheck the terms, disclosures and supported requests before release.
+- **Tests and done when.** Run the scripted flow through the real daemon protocol in temporary folders, including terminal refusal, piped prompts, a saved agent, a mid-stream quota error, sign-out and restart. A request refused on the plan leaves the API-key server's request count unchanged. Verify both build formats and the 14 translations under the step's test rules. Document any live checks still outstanding.
+
 ## Stop and look
 
-The user's, after the last package. It holds at least:
+The user's first stop stays after WP-384.
 
-0. **Once more by hand:** end the daemon that runs from before this package.
+0. **Once more by hand:** with `.venv` active, build and install; then end the daemon that runs from before this package, which has no stamp and is never asked: close Tureen and everything attached to it (Claude Code's `tureen` bridge among them) and wait half a minute, or log out and in. `ps` shows `tureen daemon` with its start time.
 1. Close the window, install a changed build at the same version, start Tureen with Claude Code's bridge attached: the new code runs without the daemon being ended by hand.
 2. Install the same code again: the daemon stays.
 3. The same with a run working: what the window says, and how the run is shown.
 4. A new chat beside a new agent, in a tall window: the same half.
+5. With a window of the old build left open, install a changed build and run `tureen tools list` in a terminal: the list as ever, and one line on standard error that says another build is running and in use (added on 2026-12-27, as built).
+
+What the build found for the user is under [WP-383](#wp-383-a-daemon-that-gives-way-to-a-new-build), points A to F.
+
+### Try the ChatGPT host
+
+**Proposed second stop, after WP-391.** The person chooses whether to try live sign-in and spend any plan allowance. Keep account details, callback URLs and credentials out of the report.
+
+1. Add ChatGPT beside an existing OpenAI host. Cancel once. Sign in and, where offered, decline plan use. Check that no model request goes out. Enable it deliberately and check the account, workspace and welcome.
+2. Test Connection, choose a listed model and send two short turns. Reopen Tureen and continue. Check **Manage usage** against ChatGPT's settings. Listing models alone does not prove a reply works.
+3. Give an agent a small coding task in a disposable folder. Check the tool approval and the choice about continuing after close. Try the same host from a terminal. Confirm an outside MCP client cannot select it.
+4. Sign out locally and sign in again. To remove access in ChatGPT, use **Settings → Security and login → Sign in with ChatGPT → Disconnect**. On the next confirmed refusal Tureen should offer reconnection. Check the OpenAI API-key host is unchanged.
 
 ## Left out of this step
 
@@ -136,6 +338,9 @@ The user's, after the last package. It holds at least:
 | --- | --- | --- |
 | 1 | An open window that notices an install by itself | Point 3 |
 | 2 | A bridge that connects again after a take-over | Not asked; an update between versions ends it too |
+| 3 | ChatGPT as a general API, relay or shared account | Outside the terms. Keep the API-key host for separately authorized API use. |
+| 4 | Embeddings, image generation, Decisions, file uploads, transcription, exact counts and hosted MCP on the plan | Outside the two documented routes or excluded by the preview. Inline image and PDF inputs are separate. |
+| 5 | Host web search, comparisons, model conversations, Quick Ask and unattended automation on this host | Proposed scope for the first release. Revisit search limits and how each surface shows and obtains consent before enabling it. |
 
 ## Related
 
