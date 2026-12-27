@@ -1,6 +1,6 @@
 # Step 18: the chat's composer in pages, the web on by default, and an agent's thinking levels
 
-Begun as a plan on 2026-12-26. This page cuts step 18 of the [development plan](README.md) into packages. **Planning is open:** four packages are planned, WP-378 to WP-381, each with nothing left to ask, and the user may add more. The next number is WP-382. **The build began on 2026-12-26,** on the branch `step-14`, by the user's word to build WP-379 through WP-381 in the plan's order: WP-380, WP-381, then WP-379, without WP-378. WP-380 (`f70b479`) and WP-381 (`ce97274`) are built.
+Begun as a plan on 2026-12-26. This page cuts step 18 of the [development plan](README.md) into packages. **Planning is open:** five packages are planned, WP-378 to WP-382, each with nothing left to ask, and the user may add more. The next number is WP-383. WP-382 was added on 2026-12-27, to be built after WP-378; the user gave the word for it the same day ("Build that next after wp-378"). **The build began on 2026-12-26,** on the branch `step-14`, by the user's word to build WP-379 through WP-381, which the lead read as WP-380, WP-381, then WP-379, without WP-378, and went on with where it should have asked. **On 2026-12-27 the user said** that the first word was in error and that WP-378 is built too, after WP-379. So the order built is WP-380 (`f70b479`), WP-381 (`ce97274`), WP-379 (`52fbc75`), then WP-378 (`ba7f84f`), then WP-382 (`ec4134a`): against the order below, WP-379 was built on the Options expander and WP-378 moves its switches to the Tools page. **All five packages were built by 2026-12-27;** the run's closing commit is `c3c1e50` `[arm]` (ARM green; on x86 one intermittent timeout of the compact tests is open, point 11 under WP-378), the head `b32c1b5`, and what each package leaves for the user is under it, "For the user at the stop".
 
 | Part | What it holds |
 | --- | --- |
@@ -8,7 +8,7 @@ Begun as a plan on 2026-12-26. This page cuts step 18 of the [development plan](
 | [What the source has today](#what-the-source-has-today) | What the packages build on |
 | [Decided on 2026-12-26](#decided-on-2026-12-26) | What the user decided |
 | [Proposed by the lead and not asked](#proposed-by-the-lead-and-not-asked) | Defaults the user has not decided |
-| [The packages](#the-packages) | WP-378 to WP-381 |
+| [The packages](#the-packages) | WP-378 to WP-382 |
 | [Stop and look](#stop-and-look) | What the user tries at the end |
 | [Left out of this step](#left-out-of-this-step) | What was weighed and is not built |
 
@@ -22,6 +22,7 @@ Begun as a plan on 2026-12-26. This page cuts step 18 of the [development plan](
 - **It does not ask at every message:** one answer to the host's search covers a chat.
 - **An agent thinks unless told not to, and how much is the person's to choose:** the levels a chat has, for every model that thinks.
 - **The orchestrator chooses a sub-agent's thinking level,** as it chooses its model already.
+- **An agent's notes are seen where its folders are chosen,** and it reads those of every folder chosen.
 
 ## What the source has today
 
@@ -65,6 +66,12 @@ Read by the lead on 2026-12-26, on `step-14` at `9095eee`. To be read again at e
 - **It takes no thinking.** The sub-agent has its parent's setting.
 - **`list_models`** gives each model's name, its roles and what it takes. That it gives no thinking levels is to be read again at the start.
 
+**An agent's notes** (step 17's WP-374 and WP-375, read on 2026-12-27 for WP-382)
+
+- **A run is sent** the notes of the deepest granted folder that holds its working folder, then those for everywhere (`tools.memory.folder_of`, `readable`; `agent.notes.take`). A further folder's reach no run.
+- **They are seen and changed** on the Memory page of Preferences alone (`widgets/memory_page.py`: `MemoryNotes`, `NoteDialog`, `ask_forget`), by calls that only an unmarked window may make (`engine/notes.py`).
+- **The Folders page** is `agent_folders.FolderPicker`: the working folder, the further ones, lines of notice, and in the Flatpak the workspace's files. It is locked while a run is under way.
+
 ## Decided on 2026-12-26
 
 | # | Decided | In the user's words |
@@ -89,6 +96,13 @@ Read by the lead on 2026-12-26, on `step-14` at `9095eee`. To be read again at e
 | 18 | **Where it names no level,** a sub-agent on the orchestrator's model has the orchestrator's level, and one on another model has **Model default**. | The same |
 | 19 | **It may choose a higher level than the person chose for the agent.** The cost budget, the allowed models and the asking for paid hosts hold as they do. | The same |
 | 20 | **The level is set as the sub-agent starts.** `send_input` does not change it. | The same |
+| 21 | **An agent's Folders page lists the notes of the folders chosen,** in a section under them, to be managed there. *Decided on 2026-12-27, as 22 to 27.* | "Have memories for the selected folders in an Agent be listed and manageable from the Folders tab, in a section under the folder selection area." |
+| 22 | **An agent reads its further folders' notes too:** the working folder's first, then theirs, then those for everywhere, in the same 4 KiB. It saves to the working folder or everywhere alone. This changes step 17's rule that a folder's notes reach no run in another folder. | "All as recommended" |
+| 23 | **Notes for everywhere are listed too,** last, closed to begin with. | The same |
+| 24 | **All that Preferences offers for a note is there,** but the search: Add Note, Edit…, Forget…, Open Session, Forget All…, and Open Memory. | The same |
+| 25 | **The five newest of each folder, then Show All.** | The same |
+| 26 | **With memory off the notes are still listed,** under a line that says they are not sent. | The same |
+| 27 | **Notes can be changed while a run is under way,** with a line that the change reaches the next run. WP-382 is built after WP-378. | The same |
 
 ## Proposed by the lead and not asked
 
@@ -115,6 +129,10 @@ Each stands unless the user says otherwise.
 | Q | A level the sub-agent's model does not take | The call is refused in words that list the levels it takes, before anything is asked of the person |
 | R | A level named with a recipe | Refused in words, as a role, a model and tools are: the recipe's run has thinking off |
 | S | A model whose details are not known | A level cannot be checked: the call is refused with words that say to leave it out |
+| T | A further folder's note, changed or forgotten by the agent | Refused, in words that say whose note it is. The person does it on the page |
+| U | The section's title | **Memory**, as the page in Preferences |
+| V | A chosen folder inside a granted one | Its notes are the grant's, so the heading is the grant's path, and two folders under one grant share a group |
+| W | A recipe's tab | No section: a recipe has no memory |
 
 ## The packages
 
@@ -124,9 +142,10 @@ Each stands unless the user says otherwise.
 | [WP-381](#wp-381-a-sub-agents-thinking-level) | A sub-agent's thinking level, chosen by the orchestrator | S to M |
 | [WP-378](#wp-378-the-chats-composer-in-pages) | The chat's composer in pages | L |
 | [WP-379](#wp-379-the-web-on-by-default) | The web on by default | M |
+| [WP-382](#wp-382-an-agents-memory-on-its-folders-page) | An agent's memory on its Folders page | M |
 | | **[Stop and look](#stop-and-look)** | |
 
-**Order:** as the table has it. WP-380 is first: it needs neither of the others, and today an agent on a model that always thinks has no control over it. WP-381 is straight after it, on the levels it brings. WP-378 is before WP-379, whose switches stand on its Tools page.
+**Order:** as the table has it. WP-380 is first: it needs neither of the others, and today an agent on a model that always thinks has no control over it. WP-381 is straight after it, on the levels it brings. WP-378 is before WP-379, whose switches stand on its Tools page. WP-382 is last, since WP-378 changes the agent tab's file too.
 
 **Safety, for every package.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted server; tests as [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) has it and no more, the whole suite in CI; a new or changed string is translated in all 14 catalogues.
 
@@ -148,6 +167,31 @@ Each stands unless the user says otherwise.
 - **The user's pages:** `chats.md`, and what `tool-calling.md`, `structured-output.md`, `hosts-and-providers.md`, `small-models.md` and `mcp-client.md` say of **Options**, **Chat Settings…** and **Context estimate**. `tureen-chat-settings.png` and the chat's other screenshots are the user's to retake.
 - **Done when,** proposed: every control of today is reached by the keyboard and at the narrow width; an old draft and an old chat reopen with their settings; folding loses no text and no focus; an agent's tab behaves as before.
 
+**As built, 2026-12-27 (`ba7f84f`),** after WP-379.
+
+- **Shared with the agent's tab:** `src/widgets/run_split.py` holds `RunSplit`, its three figures and `page_scroller` (the body of the agent's `add_page`). `RunSplit(share=)` takes the place of `even` (an agent's a half, a chat's a third), and `opens` is the chat's alone: a folded editor has its natural height, so the message grows as it is typed (to 184 px) and what is attached shows, the conversation giving the height down to 160 px. With `opens` not given every branch is the old one.
+- **`ChatEditor`** (`src/tab.py`, `tab.ui`) has the row, the message, the lines and the pages; a third mode, `comparison`. `OptionsPanel` hands out its parts and keeps the dialog for a model-to-model conversation alone.
+- **The pages' titles:** "Knowledge" or "Knowledge: On"; "Tools: {on}/{total}", plain "Tools" until the list is read, the host's search counted where it is shown and Manual Tools as one; "Chat Settings"; "Context Estimate".
+- **When it folds:** Send folds the pages each time a message is taken, also after the person opened them again, as an agent's Run does; Run Again, a send refused and one stopped do not.
+- **Strings:** gained "Context Estimate" and "Knowledge: On"; lost "{0} Tool"/"{0} Tools", "Output:" and "Chat Settings…".
+- **What is sent** was captured from the source before the change (`tests/composer_requests.json`) for a chat, a response and a comparison with one of each setting, and is the same.
+- **The fresh review** (the diff and the plan, no tests run): nothing serious. One small fault mended by the lead: a reopened chat's Tools title was not set from its last turn's tools.
+- **Seen as pictures by the lead** (`/var/tmp/tureen-step18/shots/`, made by `shots.py` from CI's layout tool on a scratch home): a new chat open at each page, folded, a reopened chat, a comparison, and the narrow width.
+
+**For the user at the stop, from the build and the review:**
+
+1. **A third is not reached at usual sizes.** The editor's least height (about 334 px) wins: in a 768 px high window a new chat's editor has about half.
+2. **At 360 px wide the four titles are shortened** ("Kno…", "Tools…", "Chat…", "Cont…"), so the count of tools is not read there.
+3. **Send folds at every message,** also after you opened the pages again (decision 3 as the builder and the reviewer read it). The other reading, that it folds a new chat once, is a small change.
+4. **The output's kind** (JSON, JSON Schema) is no longer seen without opening Chat Settings; the old Options label said it. No place was invented for it.
+5. **A chat's Tools page has a search,** which a chat had not; it does not cover **Let the host search the web** nor Manual Tools.
+6. **Changed beside the layout:** after Send the keyboard's focus goes back to the message (before, it went nowhere while the entry was insensitive); Chat Settings are insensitive in the moment between Send and the engine having the run (before, only tools and output were); and **Advanced settings…** of a model-to-model conversation now opens its dialog, where by reading the source it opened nothing before.
+7. **Small, left as they are:** an editor opened by the button to a height under its new least cannot be folded by a drag down until it is dragged up first; Count Exactly with a wrong value shows Chat Settings and writes its line on the page just left; a chat whose only turn was refused reopens folded; the line on what the host takes stands between Output and Generation Limits.
+8. **Tests that prove less than their names:** the participant's wrong value (the dialog is opened, no wrong value given); `test_usability`'s height after a wrong value (no pump before the assertion); the "refused" send (a failed send, not a rejected task); `test_model_capabilities` no longer holds that a JSON output a model lacks is not counted.
+9. **One agent test fails on this machine's 768 px display at `HEAD` too** (`test_a_session_s_tab_is_split_half_and_half_its_settings_scroll_run_in_view`): not of this package; CI passes it.
+10. **Pictures to retake:** `tureen-screenshot.png`, `tureen-chat-narrow.png`, `tureen-chat-settings.png` (now a page), `tureen-history.png`, `tureen-history-expanded.png`, and a sliver in `tureen-history-narrow-ar.png`.
+11. **Open, found by CI after the build: a refused turn's notice out of view.** Since this package, `test_compact_tab` times out now and then on CI (3 of 9 x86 runs, 1 of 3 ARM runs, one or two of its tests each time) where it presses **Compact and Try Again** on a turn its host refused as too long. CI's kept log shows the button visible and sensitive and its row in the conversation not mapped: the newest row is out of view, so the conversation did not keep its end in view. The lead suspects the conversation's height, which now changes around Send, against the rule by which it follows its end (`timeline.go_to_end`, `_resized`, `_scrolled_to`): not proved, and whether a person would meet it is not known. It cannot show on this machine: under Broadway these tests' conversation is never laid out. The tests were not made to scroll the row into view, which would hide it; `ChatCompactCase.click` (`61580c4`, `002f297`) says where the conversation stands at the next timeout (following, the adjustment, the rows bound and mapped, the sizes). To try by hand on X11 or Wayland: a chat of several long turns, then a message, and whether the reply's end is in view each time.
+
 ### WP-379. The web on by default
 
 - **What it builds for agents:** `web_search` in the agents' default, never in a recipe's (point 14).
@@ -160,6 +204,30 @@ Each stands unless the user says otherwise.
 - **Tests.** `test_host_search` (its "a second turn asks again" turns round), `test_openai_search`, `test_agent_session`, `test_new_agent`, `test_recipe_agent`, `test_small_model`, `test_chat_view`, `test_tools`. By name.
 - **The user's pages:** `agents.md`, `chats.md` and `recipes.md`, which say the search is off to begin with.
 - **Done when,** proposed: a new chat on a scripted host that searches asks once, at its first message, and not at its second; a no holds as long; a new chat on a local model without tools answers with nothing sent of either; an agent's run left unanswered ends with its answer; no recipe gains the search.
+
+**As built, 2026-12-27 (`52fbc75`),** before WP-378, on the chat's Options expander as it stood.
+
+- **Agents.** `presets.default_tools` has the host's search with `agents`, never without: a new session, a saved agent or session that names no tools, `tureen run` and an agent a client starts have it; a recipe's default never; Small Model names its own. `tools/list` with `preset` or `contextId` lists `web_search` where it is on (`ToolSet.mcp_tools(hosted=)`); the plain list does not.
+- **Outside clients.** Nothing built: an agent allowed to them that names no tools stands widened by `web_search` and waits for **Allow Again** once. A test holds it and `mcp-server.md` says it.
+- **A new chat** (`options_panel.START_TOOLS`, `start_tools`, `started`): the search and `fetch_url` on, no draft made of it. While untouched, neither is sent to a model reported to take no tools; where the host does not say, they are sent.
+- **One answer a chat.** A turn that would ask reads the turn before (`RunDatabase.turn_before`, `Executor.permit_answer`, `ChatKind._answered_before`): the same host and a person's yes or no, its own or one it went by. It then writes its own permit answered the same way (`answer`, and `goneBy`, that turn's run) and its card says "Allowed earlier in this chat, so it was not asked again." or "Not allowed earlier in this chat, so it was not asked again. Switch the search off and on to be asked." The question's words say "in this chat?". Asked anew: the first turn, another host, the search off the turn before, a turn stopped or unanswered, one the policy let through or refused without asking, and where the person switched the search on by hand since (the chat's request member `askSearch`, the panel's `search_switched`).
+- **Nobody answers** (`Settled.permit`): the permit is refused as `unanswered`, the round counts as answered and the run or turn goes on without the search; every other unanswered question ends the run as before. `tureen run` with no terminal: refused by the policy (`nobody`), status 0; with `--ask-window` and no answer: `unanswered`, status 0.
+- **Also:** a draft now keeps the search's switch, which it lost before; `tureen run --tools` takes `web_search` by name.
+- **Found, for the user at the stop:**
+  1. `tureen run --tools all` has `web_search` with `--folder` and not without: `all` is the list the command reads, and only the default's list, read with a folder, names it (as it is with the plan and the tools of sub-agents). The page says so.
+  2. An old session or client preset of the Conductor that names no tools gains the search too.
+  3. **Save Task as Recipe…** leaves `web_search` out while the tab's tools are the untouched default; else every recipe saved from a new tab would name it, and `tureen recipe run` would refuse it as switched off. With the tools chosen by hand it is saved as switched.
+  4. A recipe that names no tools, run as a sub-agent, has its parent's tools without the search (decision 14), also where the person had switched the search on for the parent.
+  5. Not tested: the import dialog's and `tureen recipe`'s leaving the search out of a recipe's default (two lines each, read by the lead).
+  6. **Found by CI:** a recipe saved by **Save Task as Recipe…** from a tab whose tools were chosen by hand names `web_search`, since the search was on there; opened to run, its tab has the search off and says the tool is missing until it is switched on. This is a recipe's rule for any tool it names (decision 14, "as today"), but most recipes saved from now on will meet it.
+
+**Checked on a real host by the lead, 2026-12-27** (`run-sub18.sh N web openai gpt-5.4-nano`, an export of `52fbc75`): all ten points passed.
+
+- **An agent's default run, answered yes:** asked once, "Allow OpenAI to search the web as the model answers, in this run?"; its request then offered the host's search beside its functions.
+- **The same, answered no:** asked once, the run went on and answered, and no request offered the search.
+- **A new chat,** with what it starts with: the first message asked once, in the words "in this chat?", and the host searched once; the second message asked nothing, its permit written as gone by the first's answer, and the host searched once more.
+- **On a scripted host that cannot search** nothing was asked and nothing of the search sent.
+- **Cost:** two searches and some 40,000 tokens on `gpt-5.4-nano`, a few cents.
 
 ### WP-380. Thinking levels for agents
 
@@ -224,6 +292,71 @@ Each stands unless the user says otherwise.
 - **LM Studio, `google/gemma-4-e2b`, told to choose:** it called `list_models`, then failed nine calls in a row: a model's name given as a tool, a model's name given as its host, the task left out; no sub-agent started. It then answered both questions itself, rightly, and **did not say that no sub-agent had answered**. A model of this size does not manage the choice; left alone it leaves both out, which is what the instructions ask.
 - **Cost:** about 110,000 tokens of input on `gpt-5.4-nano` and one request each on two other small models, a few cents, far under the dollar; nothing on the other services.
 
+### WP-382. An agent's memory on its Folders page
+
+Added on 2026-12-27 (decisions 21 to 27). Two parts in one commit: what a run reads, then the page.
+
+**What a run reads** (`src/tools/memory.py`, `src/agent/notes.py`)
+
+- **Further folders' notes too:** `readable` gives the working folder's notes, then each further folder's in the order chosen, then those for everywhere, the newest first in each. `BYTES`, 4 KiB in all, stays, and so does the count of those not shown.
+- **Whose they are:** a further folder is found as the working one is, by the deepest granted folder that holds it (`folder_of`), a folder granted for one run alone among them. Two chosen folders under one grant give its notes once.
+- **The part of the prompt** has a heading for each further folder, with its path on one line. The log's event keeps which folder each note is of; one from before, with `here` alone, reads as it did.
+- **`recall`** finds them and names the folder of each.
+- **`remember` and `forget`** act on the working folder and everywhere alone, as today. A change or a forgetting of a further folder's note is refused in words that say whose note it is (proposal T).
+- **A sub-agent** reads what its own folders give, by the same rule.
+
+**The section Memory** on the agent tab's Folders page, under the further folders
+
+- **The groups:** the working folder's, each further folder's, then **Everywhere**, closed to begin with. Each is headed by the granted folder's path and its count. With no folder chosen, **Everywhere** alone.
+- **A group shows its five newest notes,** then **Show All**.
+- **A note's row** is the Memory page's: its words, who wrote it and when, **Open Session**, **Edit…**, **Forget…**. A group has **Forget All…**; the section has **Add Note**, whose **Belongs To** starts at the working folder's grant, and **Open Memory**.
+- **One set of rows and dialogs for both places:** taken out of `MemoryNotes` (`src/widgets/memory_page.py`), not written again. The calls are those there are (`notes/list`, `add`, `change`, `forget`, `forgetAll`); no new call and no step of the schema is expected.
+- **Memory off,** for this agent or in Preferences: the notes are listed and can be changed, under a line that says they are not sent and where to switch it on.
+- **While a run is under way** the folders are locked and the notes are not; a line says that a change reaches the next run.
+- **Read again** at each notice of the notes and of the granted folders, as the folders chosen change, and as the page is shown; not while it is hidden.
+
+**What it must keep**
+
+- The notes of a folder neither chosen nor holding a chosen one reach no run, and are not on the page.
+- A run with no further folder is sent what it is sent today, byte for byte.
+- A recipe's run, a chat and an agent an outside client starts have no notes; a recipe's tab has no section.
+- A note changed meanwhile is not overwritten, and Forget All… leaves what came since.
+- The Memory page of Preferences behaves as before.
+- **Read n notes** at a run's head shows the further folders' notes, each under its folder.
+
+**To look at in the build:** `agent_view.py` as WP-378 leaves it; the page's height with many folders at the narrow width; in the Flatpak, the section above **Workspace Files**, and a folder shown by its real path.
+
+**Tests.** `test_memory`, `test_memory_calls`, `test_memory_page`, `test_memory_window`, `test_agent_folders`, `test_agent_folders_page`, `test_i18n`. By name.
+
+**The user's pages:** [Memory](../../../documentation/agents.md#memory) in `agents.md`, which says today that a folder's notes reach no run in another folder, and that an agent has only the notes of its own.
+
+**Done when,** proposed: a note of a further folder is in the next run's first request and in none once the folder is taken away; one corrected on the Folders page is sent as corrected, and Preferences shows it so; a further folder's note is refused to `remember` and `forget`; with memory off the notes are listed and none is sent.
+
+**As built, 2026-12-27 (`ec4134a`),** after WP-378.
+
+- **What a run reads:** `memory.folders_of` (the working folder's grant, then each further folder's, each once) and `readable(notes, folders)`. The part of the prompt heads a further folder's notes `For the folder {path}:`, between `For this folder:` and `For every folder:`. A path too long for the 4 KiB stops the taking there, as a note does.
+- **The log's event:** a further folder's note has `here` false and `folder`, the granted folder's real path; an event from before reads as it did (`run_words.notes_by_place`).
+- **`recall`** marks such a note `"scope": "other_folder"` with `folder`. **`remember`** with its number and **`forget`** are refused before anything is asked: `Note #{id} belongs to {path}, a further folder of this run: you can read it, and only the user can change or forget it.` The three tools' definitions did not change.
+- **Shared rows:** `src/widgets/note_rows.py` holds `NoteList`, `NoteDialog` (with a starting place), `ask_forget`, `CHARACTERS`; `memory_page.py` keeps `MemoryNotes` alone. A note's buttons are now in a box that wraps, in Preferences too.
+- **The section:** `src/widgets/folder_notes.py` (`FolderNotes`, `FIRST` five), put by `FolderPicker.add_section` above the workspace's files. A chosen folder that is no longer granted has a group only where notes of that very path exist, and says they are sent to no agent. The line on a run under way is hidden while a memory-off line shows.
+- **Strings:** six added, none changed or removed.
+- **Not as the brief said:** Preferences' Memory page has no count at a group's heading and was left so; only the section counts. `tureen history show` does not say "Read n notes", so nothing changed there.
+- **`tests/run_core.py`** gained `test_memory_folders` (headless), which CI's core job runs without GTK.
+
+**Checked on a real host by the lead, 2026-12-27** (`real/run-sub18.sh N notes`, OpenAI `gpt-5.4-nano`, three runs, under a cent; the scratch home under a path that names nothing, since a folder's path is sent):
+
+- A person's note for a further folder was in the run's first request under `For the folder …/harbour:`, the log's event held it with its folder, and the model answered from it. A note of a granted folder that was not chosen was in no request.
+- Told to forget that note, the model called `forget` once, was refused in the words above with nothing asked, and said so; the note stayed.
+- With the further folder taken away the log held no notes and no request held either.
+- 10 of 11 checks passed. The one that failed was the check's own: it counted WP-379's question about the web search as a question of the notes. On the scripted host all 11 passed.
+
+**For the user at the stop:**
+
+1. **Further folders with no working folder.** The tab then sends no folders, so those notes reach no run, yet the section lists them. The user's page says so; a line in the section could.
+2. **A long working folder widens the whole tab: there before, seen now.** The section itself asks for 212 px. The picker's first row, the working folder's dropdown with its buttons, asks for 908 px with a path of 51 characters chosen (the dropdown alone 614 px), so the window asks for 1,152 px: at 1,024 px wide its right edge is cut, and at 360 px the sidebar does not fold away. WP-382 changed four lines of `agent_folders.py` (`add_section`) and none of that row; it was not mended in this step. Pictures by the lead of the section: `/var/tmp/tureen-step18/shots/11` to `14-folders-page-*.png` (`shots382.py`).
+3. **Rows that wrap** are on Preferences' Memory page too now, since both places share them.
+4. **Step 11's rule and decision 23 disagree, and the lead went by the newer.** Step 11's done test says that no page of the agent's tab has a group to open, and `test_agent_pages` held it; decision 23 has **Everywhere** closed to begin with, which is a group that opens. CI found it (the builder had read that test and missed it). The test now lets the notes' groups alone fold (`06a35e6`), and still refuses any other expander and every scroller inside a page. If the old rule is to stand, the other way is groups that do not fold, with **Everywhere** shown by a button.
+
 ## Stop and look
 
 The user's, after the last package. It holds at least:
@@ -235,6 +368,7 @@ The user's, after the last package. It holds at least:
 5. A new chat on a paid host: the one question, then the messages after it.
 6. An agent on a model that always thinks, at two levels: the time, the cost and the work.
 7. A task that wants several sub-agents: which models and levels the orchestrator chooses, and whether they are worth it.
+8. The Folders page with notes in two folders: whether it is plain which notes the agent is sent, and whether the section crowds the page.
 
 ## Left out of this step
 
