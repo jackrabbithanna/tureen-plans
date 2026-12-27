@@ -607,6 +607,33 @@ By points 15 to 17.
 - **The real check:** Claude Code starts an agent on a scratch folder, by both ways, and one of its commands is answered in Tureen's window.
 - **Tests.** The Preferences page's, `test_mcp_documentation`, `test_mcp_runs_view`, the settings file's, `test_i18n`.
 - **Done when,** proposed: an agent allowed, widened and allowed again; one removed from the list is gone from the client within a minute.
+- **Settled at the start (2026-12-26, the lead; `/var/tmp/tureen-step16/brief-wp360.md`):** an entry keeps what was allowed, not when; widened waits, any other change leaves it offered; removing an entry stops the runs it started; the row's sentence is made from the agent's tools as the registry knows them; the question's card and notification name the client and the agent from names the server itself writes; the MCP server page is written so that every sentence is true with nothing allowed and with an agent allowed, and says each point the fresh review of WP-359 left.
+- **As built (2026-12-26, `2cdf79a`, schema still 51):**
+  - **An entry of `mcp_server.agents`:** `{agent, folder, folders, allowed: {tools, runs, models, skills, recipes, subagents}}`. `runs` is the models that run the agent, its target and each role's, compared exactly; `models` its allowed list (`*` where it has none), compared by cover; `skills` is `*` where its run has skills, `!NAME` for one switched off, `NAME` for one named. `src/agent/allowance.py` (headless) makes it, compares it (`beyond`) and says how an entry stands.
+  - **Widened, and so waiting:** a tool not allowed, one the default gains later included; another model to run it or one of its roles, **also for an agent that may use every model** (the lead's mend: as first built, an agent with no allowed list could have its model changed to any other and stay offered); a model more on its list; skills switched on, one no longer off, one newly named; a recipe more, while it starts sub-agents; sub-agents switched on. Not widened: its name, description, instructions, thinking, a limit, anything taken away. An agent with no model of its own runs on the orchestrator role's, and a change of that role does not count.
+  - **The page:** the group **Agents** on MCP Clients (`src/widgets/mcp_agents.py`), a row for each entry with its sentence ("A client can have it read files (ls, find, grep, read) and change files (write, edit) in FOLDER."), then where they hold "In this folder it changes files without asking you." (a tool that changes files, git among them, in a folder granted to write without asking) and "A command that runs contained with the network off is not asked about."; a warning in its place for an entry widened (with what is new, and **Allow Again**), its agent gone, a folder no longer granted, tool calls without a limit, a model clients may not use. **Allow an Agent…**, **Edit…**, **Remove**. One new call, the window's alone, `agents/forClients`, gives each entry as it stands from one reading.
+  - **Taking the permission back:** removing an entry stops the runs it started, tasks' among them, as soon as the change is told, with "It was stopped, as the user no longer lets clients start this agent."; a failed stop is tried again after 20 seconds.
+  - **How a change reaches a client:** `run_agent` computes the offer at every call, so a removed or widened agent is refused at once. Tureen sends no list-changed notice (as for a tool switched off on the page): a client sees the shorter list when it asks again, which the newer form tells it to do within 60 seconds and the older form does not. **So "gone within a minute" holds for the refusal in both forms, for the list only in the newer.**
+  - **The question in the window:** "{client} started {agent}, which asks:" above the card, "{client}: {agent} asks" in the notification, from `startedFor: {client, agent}` in the run's request, written by the MCP server from the lane and the entry, 40 characters each, never from the client's arguments.
+  - **The pages:** `documentation/mcp-server.md` has a new part "Starting an agent" (what a client can and cannot do, the three tools' table held to the source, who is asked, how long a run lasts, the lease, tasks, what counts as changed, runs under way, an exchange the page's test runs) and says each point WP-359's review left; Claude Code's part has six steps to allow an agent and start it, with the commands the page had already; `agents.md`, `planning.md`, `os-agent.md`, `skills.md`, `settings-file.md`, both READMEs follow.
+  - **Mended on the way:** the setting refused any write while it named an agent since deleted, so one deleted agent would have blocked every change of the list.
+  - **For the user:**
+    - **A row can look startable and still be refused as it starts** where the agent's own allowed list leaves out its own model, or a role's model is not among those clients may use: the row judges the agent's own target against the clients' list and nothing more.
+    - **Two windows writing at once:** each write reads the list just before and changes its own entry, so a stale page drops nothing; between that read and the write another window's write can still be lost, as `settings/set` has no compare-and-set.
+    - **The confirmation of an imported settings file** shows `mcp_server.agents` as raw JSON, long now.
+    - **The built-in Small Model agent cannot be allowed** (it has no saved row), with no word about it on the page.
+    - The steps for Claude Code on the page were not tried with Claude Code.
+    - Translations of some sixty strings in WP-359 and WP-360 are the builders'; no speaker has read them.
+  - **Not tested:** a sub-agent's question under the same words; the words above a plan's question or an options question (the same code as the tested card).
+  - **`tests/test_agent_allowance.py` is new in `tests/run_core.py`.**
+- **The real check (2026-12-26, the lead, on `2cdf79a`):** harness `/var/tmp/tureen-step16/real/check_agent_tool.py` with `run-agent-tool.sh`, inside the Flatpak build folder on a scratch store and a scratch project, `gpt-5.4-mini` on OpenAI, three runs of it, about 4 cents in all. **A scripted client stood for Claude Code** (the tests' own client, which checks every message against the protocol's schema), and a window's connection answered as a person pressing a button; Claude Code itself and Tureen's real window were not used.
+  - **Nothing allowed:** 8 tools; `run_agent` is an unknown tool.
+  - **One agent allowed** (read, write, edit and shell, in a folder at Ask Before Writing): 11 tools; the description names the agent with its own description; an agent not allowed and a name that does not exist are refused in the same words.
+  - **By the line, the first form, a plain call:** the agent wrote `NOTES.md` after the window was asked "Allow Write File to change …/NOTES.md?" and allowed it once; then asked to run the task's command, said to run "on this computer, not contained" (the scratch engine was given the mode a daemon has with containing switched off, since no sandbox starts inside the build folder). **In one run the model added a filter to the command, the stand-in window refused it, and the answer said the command could not be run; in the next the command was the one named, the window allowed it once, and the answer gave its first line, "60 items worth 1560.90".** The result came within the first wait (7 to 9 seconds): state completed, tokens spent, `changed: NOTES.md`. No cost was in `spent`.
+  - **Over HTTP, the second form, a task:** answered at once with the task (`working`, a poll time of 5 seconds, kept an hour); `tasks/get` gave `completed` with the answer after 5 seconds; no question, as the task only read. The same task asked for under another client's name: "Task not found".
+  - **The entry removed:** 8 tools again, `run_agent` unknown.
+  - **Each run a session of its own,** titled "MCP: Claude Code (scripted): Larder Keeper".
+  - **Not checked for real:** Claude Code itself; the page in Preferences on a screen; a card and a notification in the real window; a command contained; the lease's 120 seconds; a run stopped from the Activity window and reverted; the Flatpak as installed.
 
 ## Stop and look
 
@@ -647,6 +674,27 @@ The user's, after WP-360. It holds at least:
 4. A command's question of that run, answered in the window, and one left without an answer.
 5. The run stopped from the window, and its changes reverted.
 6. The words on both pages that say what a server or a client may do.
+
+**For the user at this stop (2026-12-26, the lead).** WP-357 to WP-360 are built and pushed; nobody has looked at any of it on a screen, no hosted server was signed in to, and no real client started an agent. Beside the six above:
+
+- A. **Before a first real sign-in:** GitHub Pages switched on for the repository with its source set to **GitHub Actions**, and the branch merged, so that the client document is live at `https://jackrabbithanna.github.io/tureen/oauth/client.json` (WP-357). The workflow `pages.yml` has never run.
+- B. **The real check of signing in is the user's** (WP-358): two hosted servers the user has accounts with, natively and in the Flatpak, a real browser and the real keyring.
+- C. **The three decisions of 2026-12-26 on an agent's run as a tool** are built as answered (WP-359): a session of its own, the window answers everything, over HTTP too with a lease of 120 seconds. **Over HTTP the token alone says who calls,** so a program Tureen's own agent started that has the token can start an allowed agent; the page says so.
+- D. **Nothing caps what a client spends over a day:** each run has its own limits and budget, and a client may start one after another (WP-359).
+- E. **Your own "Never" rules bind a client's agent, your "Always" rules give it nothing** (WP-359, the lead's ruling after the review). Whether an "Always" of yours should hold for an agent you allowed is yours to say.
+- F. **The thirty minutes are time worked;** a run that waits for your answer holds one of the two places meanwhile (WP-359).
+- G. **Removing an agent from the list stops its runs; switching HTTP off or renewing the token does not** stop a task's run, which goes to its bounds or to Stop in the Activity window (WP-360).
+- H. **"Another model" waits also for an agent that may use every model** (WP-360, the lead's mend); an agent with no model of its own follows the orchestrator role without counting as changed.
+- I. **A recipe or a skill rewritten under the name an agent has** is what its next run uses, without the agent counting as changed (WP-359).
+- J. **A list a client holds:** Tureen sends no list-changed notice, so an older-form client that never asks again keeps showing an agent that is refused when called (WP-360).
+- K. **A required server that is signed out does not fail a run's start in the newer protocol form** (WP-358, older behaviour): its first call fails with the words instead.
+- L. **No command lists servers,** so the sign-in's state is in the window alone (WP-358, ruling 10 not met).
+- M. **A company's own sign-in server on a private address is refused** (WP-357, ruling 17).
+- N. **The row's two sentences on asking** (WP-360): files in a folder granted to write without asking, and a contained command with the network off, in any folder. To read on a screen.
+- O. **Two tests that raced on CI and never here were mended** (`836dd8d`: the compact dialog's on ARM, the search provider's stand-in). The closing `[arm]` run, on `b4aab7a`, was green on every job, ARM among them.
+- P. **Lists kept by hand that the builders missed in this set,** each found by the package checks and mended before a commit: the `mcp_servers` table's text (`test_settings_store`); every other was named in the briefs.
+- Q. **The protocol page under `docs/`** does not yet name `servers/signIn`, `servers/giveUpSignIn`, `servers/signOut`, `agents/forClients`, a server's `signIn`, or a run's `startedFor`.
+- R. **The points left under each package** (WP-357 nine, WP-358 four, WP-359 twelve, WP-360 six) are in their "As built" parts above.
 
 ## Left out of this step
 

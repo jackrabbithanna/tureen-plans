@@ -23,6 +23,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 15](step-15.md) | Step 15's packages, each in detail: Compact, for chats and agents, as the user decided it on 2026-12-24 |
 | [Step 16](step-16.md) | Step 16's packages, each in detail: more of the APIs of OpenAI, Anthropic, OpenRouter, Vercel and LM Studio, as the user chose them on 2026-12-24 |
 | [Step 17](step-17.md) | Step 17's packages, each in detail, as the user chose them on 2026-12-26: the library's documents for outside clients, other servers' resources and prompts, agents adding to collections, live text in a tool's card, a notification from an agent, memory, a run's changes in one view |
+| [Step 18](step-18.md) | Step 18's packages, each in detail, as the user decided them on 2026-12-26: the chat's composer in pages, as an agent's is, the web on by default, and thinking levels for agents and their sub-agents. Planning is open |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -731,34 +732,46 @@ Planned on 2026-12-24, from row E10 of the [package proposals](package-proposals
 | [WP-357](step-16.md#wp-357-signing-in-to-an-mcp-server) | Signing in to an MCP server: the flow and its tokens. | **Done 2026-12-26, `a7844b6`.** The sign-in's flow in the engine, its tokens in the keyring, schema 51; every auth scenario of the conformance suite passes; a fresh review found nothing serious. | L |
 | [WP-358](step-16.md#wp-358-signing-in-from-the-window) | Signing in from the window. | **Done 2026-12-26, `e07d78c`.** Sign In…, Give Up and Sign Out on a server's page, three window-only calls, a client id and secret in the editor; proved on scripted servers. **The real check with two hosted servers is the user's and was not made.** | M |
 | [WP-359](step-16.md#wp-359-an-agents-run-as-a-tool) | An agent's run as a tool. | **Done 2026-12-26, `dfa10b5`.** `run_agent`, `wait_agent_run`, `stop_agent_run` and tasks, by the user's three decisions of that day (a session of its own, the window answers all, over HTTP too with a lease); the allowed list is a setting until WP-360; a fresh review found nothing serious. | L |
-| [WP-360](step-16.md#wp-360-letting-a-client-start-an-agent) | Letting a client start an agent. | Proposed. | M |
+| [WP-360](step-16.md#wp-360-letting-a-client-start-an-agent) | Letting a client start an agent. | **Done 2026-12-26, `2cdf79a`.** The Agents group on the MCP Clients page; an entry keeps what was allowed and a widened agent waits; removing an entry stops its runs; the card names the client's run; the MCP server page written anew. Real check by the lead with a scripted client and a real model; Claude Code itself is the user's. | M |
 | | **Stop and look.** | | |
 
 ## Step 17: documents in and out, an agent's notes, and a run's changes
 
-Planned on 2026-12-26, from rows D5, D2, D6, B15, B4 and B3 of the [package proposals](package-proposals.md), and **complete as a plan** by the user's word of that day. A client sees only the collections the person shares, none to begin with, and reads their documents without being asked about ([what was decided](step-17.md#decided-on-2026-12-26)). It is built after step 16. **Nothing is built.**
+Planned on 2026-12-26, from rows D5, D2, D6, B15, B4 and B3 of the [package proposals](package-proposals.md), and **complete as a plan** by the user's word of that day. A client sees only the collections the person shares, none to begin with, and reads their documents without being asked about ([what was decided](step-17.md#decided-on-2026-12-26)). It is built after step 16. **The build began on 2026-12-26,** on the branch `step-14`, by the user's word to build WP-361 through WP-377.
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-361](step-17.md#wp-361-collections-shared-with-outside-clients) | Collections shared with outside clients. | Proposed. | M |
-| [WP-362](step-17.md#wp-362-a-document-read-by-a-tool) | A document read, by a tool. | Proposed. | M |
-| [WP-363](step-17.md#wp-363-documents-as-resources) | Documents as resources. | Proposed. | M |
-| [WP-364](step-17.md#wp-364-output-schemas) | Output schemas for the two tools. | Proposed. | S |
-| [WP-366](step-17.md#wp-366-an-agent-opens-a-servers-resources) | An agent opens a server's resources. | Proposed. | M |
-| [WP-367](step-17.md#wp-367-a-servers-resource-attached) | A server's resource attached. | Proposed. | M |
-| [WP-368](step-17.md#wp-368-a-servers-prompts-in-the-composer) | A server's prompts in the composer. | Proposed. | M |
-| [WP-369](step-17.md#wp-369-a-resource-saved-to-a-collection) | A resource saved to a collection. | Proposed. | S |
-| [WP-370](step-17.md#wp-370-an-agent-adds-to-a-collection) | An agent adds to a collection. | Proposed. | M |
-| [WP-371](step-17.md#wp-371-live-text-in-a-tools-card) | Live text in a tool's card. | Proposed. | S to M |
-| [WP-372](step-17.md#wp-372-an-agent-sends-a-notification) | An agent sends a notification. | Proposed. | S |
-| [WP-365](step-17.md#wp-365-the-real-check-and-the-users-pages) | The real check and the user's pages, first part. | Proposed. | M |
+| [WP-361](step-17.md#wp-361-collections-shared-with-outside-clients) | Collections shared with outside clients. | **Done 2026-12-26, `e010645`.** The setting `mcp_server.collections`, the group Collections on the MCP Clients page, and one place (`tools.shared`) that says which collections a run may see, read at each call. | M |
+| [WP-362](step-17.md#wp-362-a-document-read-by-a-tool) | A document read, by a tool. | **Done 2026-12-26, `ad0baae`.** `read_document`: a document's text a page at a time by an offset or by pages, an image document, or a collection's list, in the collections a run may see; a hit gains `offset`; a person's own agent has it by default. | M |
+| [WP-363](step-17.md#wp-363-documents-as-resources) | Documents as resources. | **Done 2026-12-26, `4ecf2b0`.** `tureen:collection/<id>` and `tureen:document/<id>` with `?offset=`; a read is a run of `read_document` in the client's session; parts of 100,000 characters and 500 documents; links in the two tools' answers. | M |
+| [WP-364](step-17.md#wp-364-output-schemas) | Output schemas for the two tools. | **Done 2026-12-26, `e226f9e`.** `search_collection` and `read_document` declare their object's shape, closed, with room for `_tureen`, which the server adds wherever a schema has that room. | S |
+| [WP-366](step-17.md#wp-366-an-agent-opens-a-servers-resources) | An agent opens a server's resources. | **Done 2026-12-26, `f6c0d66`.** A switch **Resources and Prompts** on each server (schema 52); the client's three resource methods; `read_resource`, one tool for every such server, in a request only while a server has the switch on, never a client's. | M |
+| [WP-367](step-17.md#wp-367-a-servers-resource-attached) | A server's resource attached. | **Done 2026-12-26, `2377a9a`.** A second button and a dialog **From a Server** in a chat; a text, an image or a PDF attached as a copy, the text a new kind of attachment (`src/attached_text.py`); in the agent tab the dialog inserts the resource's name and address. | M |
+| [WP-368](step-17.md#wp-368-a-servers-prompts-in-the-composer) | A server's prompts in the composer. | **Done 2026-12-26, `c925aa0`.** `prompts/list`, `prompts/get` and suggestions in the client under the server's switch; the prompts in the `/` list of the agent tab and, for the first time, of a chat; taken only by choosing, put in the field to change, never sent by itself. | M |
+| [WP-369](step-17.md#wp-369-a-resource-saved-to-a-collection) | A resource saved to a collection. | **Done 2026-12-26, `ad46e98`.** **Save to Collection…** in the dialog From a Server and on a server's text attached to a message, through the library's own import; a record of a document's origin (`knowledge_origins`, schema 53), shown where a web page's address is. | S |
+| [WP-370](step-17.md#wp-370-an-agent-adds-to-a-collection) | An agent adds to a collection. | **Done 2026-12-26, `df253a5`.** `create_collection` and `add_to_collection` for the person's own agents; each call asked about whatever allows a write (`Risk.keeps`), with "for this run" for one collection; the origin kept in WP-369's record. No step of the schema. | M |
+| [WP-371](step-17.md#wp-371-live-text-in-a-tools-card) | Live text in a tool's card. | **Done 2026-12-26, `24b31d8`.** `generate_text`'s reply in its call's card as it is written, at a command's own pace (twice a second for ten seconds, then once in five); `Tool.live_output`. No string, setting, call or schema change. | S to M |
+| [WP-372](step-17.md#wp-372-an-agent-sends-a-notification) | An agent sends a notification. | **Done 2026-12-26, `123afe0`.** `notify`: a person's own agent sends a desktop notification in the middle of its work; a switch in Preferences; one in 30 seconds, ten in a run; nothing while the session is in view. A new notice and the call `notices/answer`. No step of the schema. With it `ea3cd21`: the agent tab's **Files and Commands** holds the file tools alone. | S |
+| [WP-365](step-17.md#wp-365-the-real-check-and-the-users-pages) | The real check and the user's pages, first part. | **Done 2026-12-26, `d174f33`** (the pages), with `f405306` (a template's `{?…}` may be absent, a fault the harness found). The real check run by the lead the same day; its results and the first stop-and-look list are on the step page. The set's last commit is `781b1bf` `[arm]`. | M |
 | | **Stop and look.** | | |
-| [WP-373](step-17.md#wp-373-instructions-of-the-persons-own) | Instructions of the person's own. | Proposed. | S |
-| [WP-374](step-17.md#wp-374-notes-an-agent-keeps) | Notes an agent keeps. | Proposed. | L |
-| [WP-375](step-17.md#wp-375-notes-seen-corrected-and-emptied) | Notes seen, corrected and emptied. | Proposed. | M |
-| [WP-376](step-17.md#wp-376-what-a-run-changed-kept-and-compared) | What a run changed, kept and compared. | Proposed. | M |
-| [WP-377](step-17.md#wp-377-a-runs-changes-in-one-view) | A run's changes in one view. | Proposed. | M |
-| [WP-365](step-17.md#wp-365-the-real-check-and-the-users-pages) | The real check and the user's pages, second part. | Proposed. | S |
+| [WP-373](step-17.md#wp-373-instructions-of-the-persons-own) | Instructions of the person's own. | **Done 2026-12-26, `6afe590`.** `agent.own_instructions`: **Your Instructions** on the Tools page of Preferences, sent to every agent of the person's after the project's file, taken once into the run's log. No step of the schema. | S |
+| [WP-374](step-17.md#wp-374-notes-an-agent-keeps) | Notes an agent keeps. | **Done 2026-12-26, `408666e`** (schema 55; L, fresh review: nothing serious, five points mended before the commit). `remember`, `recall`, `forget`; notes by granted folder and for every folder; asked each time; no mark for this computer's models (the user's word of 2026-12-26). | L |
+| [WP-375](step-17.md#wp-375-notes-seen-corrected-and-emptied) | Notes seen, corrected and emptied. | **Done 2026-12-26, `5b90fb7`.** A page **Memory** in Preferences (the switch, a search, notes by folder and Everywhere, Add, Edit, Forget, Forget All); five calls of the window alone; **Read n notes** at a run's head; Forget beside a step; `tureen memory list`. | M |
+| [WP-376](step-17.md#wp-376-what-a-run-changed-kept-and-compared) | What a run changed, kept and compared. | **Done 2026-12-26, `c1f4e18`** (schema 54). What a `write` or an `edit` wrote is kept; `changes/diff` gives one diff a file for a run or a session; what commands and git changed in a repository is named; a notice when changes are put back. Built before WP-374, which waited for the user's word. | M |
+| [WP-377](step-17.md#wp-377-a-runs-changes-in-one-view) | A run's changes in one view. | **Done 2026-12-26, `fbc81fd`.** The line under a run and **Show Changes**; the window **Changes** (This Run, The Whole Session; each file once with its diff and who changed it; what commands changed, named); Revert for a file, any run or the session; `tureen history changes`, `tureen revert`. | M |
+| [WP-365](step-17.md#wp-365-the-real-check-and-the-users-pages) | The real check and the user's pages, second part. | **Done 2026-12-26, `2637881`** (the pages). The last real check run by the lead the same day (`run-last17.sh`): notes, your instructions and a run's changes with the window, on a small local model and a hosted one; its results and the last stop-and-look list are on the step page. The step's last commit is `9095eee` `[arm]`, CI green with ARM. | S |
+| | **Stop and look.** | | |
+
+## Step 18: the chat's composer in pages, the web on by default, and an agent's thinking levels
+
+Planned on 2026-12-26, from the user's own words. **Planning is open:** the user may add packages. Nothing is built, and the build waits for the user's word ([what was decided](step-18.md#decided-on-2026-12-26)).
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-380](step-18.md#wp-380-thinking-levels-for-agents) | Thinking levels for agents, at Model default to begin with. Built first. | An agent on a model that always thinks offers its levels, and the one chosen reaches the host in every request; a new tab sends none; an agent saved with on or off runs as before. | M |
+| [WP-381](step-18.md#wp-381-a-sub-agents-thinking-level) | A sub-agent's thinking level, chosen by the orchestrator as it starts it. | Two sub-agents on two models run at the two levels named; a level a model lacks is refused with those it takes; the timeline says each one's model and level. | S to M |
+| [WP-378](step-18.md#wp-378-the-chats-composer-in-pages) | The chat's composer in pages, for chats, responses and comparisons. | Every control of today is reached by the keyboard and at the narrow width; an old draft and an old chat reopen with their settings; folding loses no text and no focus; an agent's tab behaves as before. | L |
+| [WP-379](step-18.md#wp-379-the-web-on-by-default) | The web on by default: the host's search for agents and chats, Fetch Web Page for chats. | A new chat asks about the search once and not at each message; an agent's run left unanswered goes on without it; no recipe gains it; a model without tools answers as before. | M |
 | | **Stop and look.** | | |
 
 ## Steps 2 to 8, in outline
