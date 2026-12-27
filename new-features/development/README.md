@@ -24,6 +24,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 16](step-16.md) | Step 16's packages, each in detail: more of the APIs of OpenAI, Anthropic, OpenRouter, Vercel and LM Studio, as the user chose them on 2026-12-24 |
 | [Step 17](step-17.md) | Step 17's packages, each in detail, as the user chose them on 2026-12-26: the library's documents for outside clients, other servers' resources and prompts, agents adding to collections, live text in a tool's card, a notification from an agent, memory, a run's changes in one view |
 | [Step 18](step-18.md) | Step 18's packages, each in detail, as the user decided them on 2026-12-26: the chat's composer in pages, as an agent's is, the web on by default, thinking levels for agents and their sub-agents, and an agent's memory on its Folders page. Planning is open |
+| [Step 19](step-19.md) | Step 19's packages, each in detail, as the user decides them from 2026-12-27 on: a daemon that gives way to a new build, and a chat's pages at half of the height. Planning is open |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -773,6 +774,16 @@ Planned on 2026-12-26, from the user's own words. **Planning is open:** the user
 | [WP-378](step-18.md#wp-378-the-chats-composer-in-pages) | The chat's composer in pages, for chats, responses and comparisons. | **Done 2026-12-27, `ba7f84f`,** after WP-379 at the user's word. The model's row, the message, the lines by it and four pages under a switcher that fold away; a response and a comparison with theirs; the split shared with the agent's tab in `widgets/run_split.py`; nothing sent or kept changed. Fresh review: nothing serious, one small fault mended by the lead. | L |
 | [WP-379](step-18.md#wp-379-the-web-on-by-default) | The web on by default: the host's search for agents and chats, Fetch Web Page for chats. | **Done 2026-12-27, `52fbc75`,** before WP-378, on the Options expander of then. The search is in an agent's default tools and never in a recipe's; a new chat starts with the search and Fetch Web Page on; a chat asks once and a turn goes by the answer of the turn before; a question about the search nobody answers lets the run go on without it. | M |
 | [WP-382](step-18.md#wp-382-an-agents-memory-on-its-folders-page) | An agent's memory on its Folders page: the notes of the folders chosen, managed there, and further folders' notes read by the agent. Added 2026-12-27; built after WP-378, on the user's word. | **Done 2026-12-27, `ec4134a`,** after WP-378. A run is sent its further folders' notes, each under its path; `recall` names the folder, `remember` and `forget` refuse a further folder's note; the section Memory on the Folders page with the rows and dialogs of Preferences, now in `widgets/note_rows.py`. Checked by the lead on a real host. | M |
+| | **Stop and look.** | | |
+
+## Step 19: a daemon that gives way to a new build, and small packages
+
+Planned from 2026-12-27 on. **Planning is open:** the user may add packages ([what was decided](step-19.md#decided-on-2026-12-27)). Nothing is built.
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-383](step-19.md#wp-383-a-daemon-that-gives-way-to-a-new-build) | A daemon that gives way to a new build at the same version, and one unknown setting that marks one row of Preferences. | A window of another build gets a daemon of its own; the same build, or none stated, takes nothing over; a command never interrupts. | S to M |
+| [WP-384](step-19.md#wp-384-a-chats-pages-start-at-half-of-the-height) | A chat's pages start at half of the height, as an agent's. | A new chat's editor and a new agent's have the same share in a tall window. | S |
 | | **Stop and look.** | | |
 
 ## Steps 2 to 8, in outline
