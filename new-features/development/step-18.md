@@ -1,6 +1,6 @@
 # Step 18: the chat's composer in pages, the web on by default, and an agent's thinking levels
 
-Begun as a plan on 2026-12-26. This page cuts step 18 of the [development plan](README.md) into packages. **Planning is open:** four packages are planned, WP-378 to WP-381, each with nothing left to ask, and the user may add more. The next number is WP-382. **Nothing is built,** and the build waits for the user's word.
+Begun as a plan on 2026-12-26. This page cuts step 18 of the [development plan](README.md) into packages. **Planning is open:** four packages are planned, WP-378 to WP-381, each with nothing left to ask, and the user may add more. The next number is WP-382. **The build began on 2026-12-26,** on the branch `step-14`, by the user's word to build WP-379 through WP-381 in the plan's order: WP-380, WP-381, then WP-379, without WP-378. WP-380 (`f70b479`) and WP-381 (`ce97274`) are built.
 
 | Part | What it holds |
 | --- | --- |
@@ -174,6 +174,21 @@ Each stands unless the user says otherwise.
 - **The user's pages:** `agents.md`, `command-line.md`, and what `small-models.md` says of thinking.
 - **Done when,** proposed: a tab on a scripted `gpt-6.2-sol` offers Model default, Low, Medium, High and Max, and High reaches the host in the run's every request; a new tab sends no level; Off is sent where chosen and offered; a level is there after a restart and in a saved agent; an agent saved with true or false runs as before.
 
+**As built, 2026-12-26 (`f70b479`).** Settled by the lead at the start, and built so:
+
+- **The values.** An agent's `thinking`, wherever it is kept or sent, is `false`, `true`, `low`, `medium`, `high`, `max`, or the word `default` for Model default (`records.MODEL_DEFAULT`, `is_thinking`, `chosen_thinking`); absent means nothing was said, which is Model default too. `THINKING` moved to `src/records.py`.
+- **Model default chosen over something kept.** The tab keeps nothing for it: the draft, the session's `request` and a saved agent's fields then say nothing of thinking. The run's request from the tab says `default` by name, so a run never takes a level the session's settings still hold while the tab's write of them is on its way. Where the list is not shown, the request says nothing, as before.
+- **A saved agent's format stays 1.** No released Tureen reads saved agents, and a build from before refuses a level in words by its own check. The check's words: "{field}: must be true, false, default, low, medium, high or max."
+- **The list is the composer's own** (`ChatInput.keep_thinking`, `thinking`), no second widget; the switch and `agent_view.thinks` are gone. A recipe's tab shows nothing of thinking, as before: its row is not shown.
+- **A model that lacks what is kept** (default N): back to Model default with a toast, "This model does not offer High for Thinking. Thinking is Model default again.", told with the speed's and Reply Detail's where more than one goes back.
+- **With it, not asked:** `ChatInput.await_model`: while an agent's tab still reads its session's runs or the role orchestrator's binding, no choice goes back for a model that only stands in. It mends the same loss for the speed and Reply Detail.
+- **A sub-agent** (`subagents.Agents._record`): on the run's own model (its request's target, else the role orchestrator's as resolved) the run's `thinking`; on another, `default`. A recipe's sub-agent false.
+- **Found, for the user at the stop:**
+  1. **Small Model chosen while a model that has no On is selected** (one that takes levels alone, or does not think) says "This model does not offer On for Thinking…" and its thinking is then at Model default: a model chosen afterwards that has On is not switched on, where the switch of before kept it. It follows default N; the speed does the same. Choosing the model first, then Small Model, keeps On.
+  2. **A sub-agent started while the run plans on a planner's model** runs on that model and has Model default, since the level is the orchestrator's model's.
+  3. **Sessions and saved agents that say nothing of thinking now think at the model's default** (default K): a line for the release text.
+  4. The engine's check of a request takes any text for `thinking`, as a chat's does; a word that is no level is sent as the model's default.
+
 ### WP-381. A sub-agent's thinking level
 
 - **What it builds:** an argument `thinking` of `spawn_agent`: `default`, `off`, `on`, `low`, `medium`, `high` or `max`, checked against what the model of the call takes (`providers.thinking_values`), a near name settled first.
@@ -185,6 +200,29 @@ Each stands unless the user says otherwise.
 - **Tests.** `test_agent_subagents`, `test_subagent_views`, `test_named_model`, `test_tureen_tools`, `test_recipe_agent`, `test_small_model`, `test_agent_loop`, `test_i18n`. By name.
 - **The user's pages:** [Sub-agents](../../../documentation/agents.md#sub-agents) in `agents.md`, which says too, more plainly than today, that the orchestrator chooses the model.
 - **Done when,** proposed: a scripted orchestrator starts two sub-agents on two models at two levels, and each level reaches its host in every request; a level the model lacks is refused with those it takes, and nothing is asked; with none named, the same model has the agent's level and another its default; the timeline says each one's model and level.
+
+**As built, 2026-12-27 (`ce97274`).**
+
+- **The argument:** `thinking`, an enum of the seven words, its description 149 bytes: "With task: how much it thinks, one its model takes, as list_models says. By default as much as you on your model, and the model's default on another." The tool's own description is unchanged.
+- **The refusals,** words a model reads: "{who} does not take thinking {name}. It takes {takes}." (as "two on OpenRouter (you named TW) does not take thinking high. It takes default, off and on."); "What thinking {who} takes is not known, so {name} cannot be checked: leave thinking out."; "thinking is not given with a recipe: its run has thinking off." (any value, `default` too).
+- **The model's details** are had before the check as the loop has a run's model's (`AgentKind.details_of`: the catalogue's, else asked of the host), outside the lock the run's agents share.
+- **Kept** as the member `thinking` of the sub-agent's record on its start, read by every later stretch.
+- **`list_models`:** 24 bytes more for a model that takes Off and On, 41 for four levels, 52 for all six; none for a model with its default alone, one whose details are not held, and (the lead's mend) one whose details say nothing of thinking, for which a chat's list offers every level and a spawn's check takes any.
+- **What it costs a run:** `spawn_agent`'s definition 2,511 to 2,777 bytes (+266, about 67 tokens); the default instructions 704 to 938 bytes (+234, about 58 tokens), sent to every run on the default instructions, one with no sub-agents too.
+- **The heading:** "links · gpt-6-luna · Thinking: Low", with a recipe "b · Summarise · two · Thinking: Off", a record from before "c · two". The card and the terminal's question gain "Thinking: High" after the model's line. No new string.
+- **Not changed:** the trace of `tureen run` and `tureen history show` name a sub-agent by its name alone.
+- **Found, for the user at the stop:** a sub-agent that has the run's level by decision 18 keeps it as recorded where its model does not take it (it is then sent the default), so its heading may name a level the model was not sent.
+
+**Measured by the lead, 2026-12-27** (harness `/var/tmp/tureen-step18/real/run-sub18.sh`, `check_sub18.py`; the source an export of `2dc0342`, scratch stores, no display).
+
+- **What it adds to a run.** The default agent's first request with no folder, before (`f70b479`) and after: the tools 23,437 to 23,703 bytes (+266, about 67 tokens, all of it `spawn_agent`, 2,511 to 2,777); the system prompt 3,799 to 4,033 bytes (+234, about 59 tokens). About 125 tokens more in every request of a run on the default instructions, whether it starts a sub-agent or not. `list_models` adds 24 to 52 bytes a model that says its levels, only where it is called.
+- **On a scripted host,** through the real provider path: `thinking` `off` was sent as `reasoning_effort: none`, `high` as `high`, `default` as nothing; the three records kept `False`, `high` and `default`.
+- **OpenAI, `gpt-5.4-nano`, said nothing of a choice:** it loaded the skill on sub-agents, started both sub-agents on its own model and named no thinking; both kept `default`. Both answers right (Canberra; seven crossings).
+- **OpenAI, `gpt-5.4-nano`, told to look at the list and choose:** it called `list_models`, then started the easy question on `gpt-4o-mini` with `thinking: low`, which was refused ("gpt-4o-mini on OpenAI does not take thinking low. It takes default."), started it again with `default`, and the hard question on `gpt-5.4-mini` with `medium`. The requests sent: the easy sub-agent's says nothing of reasoning, the hard one's `"effort": "medium"`. Two sub-agents on two models at the two levels named, the package's test, on a real host. It was asked before each start (a paid host), the question naming the model. A sensible choice, and the refusal's words were enough to mend the call at once.
+- **In the first try on OpenAI** the same model named the role `writer`, which has no model, and the run asked which model to use: a model does name roles for a sub-agent, as it may.
+- **LM Studio, `google/gemma-4-e2b` (16,384 tokens of context), said nothing:** both sub-agents started on its own model with no thinking named, both answers right.
+- **LM Studio, `google/gemma-4-e2b`, told to choose:** it called `list_models`, then failed nine calls in a row: a model's name given as a tool, a model's name given as its host, the task left out; no sub-agent started. It then answered both questions itself, rightly, and **did not say that no sub-agent had answered**. A model of this size does not manage the choice; left alone it leaves both out, which is what the instructions ask.
+- **Cost:** about 110,000 tokens of input on `gpt-5.4-nano` and one request each on two other small models, a few cents, far under the dollar; nothing on the other services.
 
 ## Stop and look
 

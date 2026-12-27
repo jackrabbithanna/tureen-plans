@@ -764,12 +764,12 @@ Planned on 2026-12-26, from rows D5, D2, D6, B15, B4 and B3 of the [package prop
 
 ## Step 18: the chat's composer in pages, the web on by default, and an agent's thinking levels
 
-Planned on 2026-12-26, from the user's own words. **Planning is open:** the user may add packages. Nothing is built, and the build waits for the user's word ([what was decided](step-18.md#decided-on-2026-12-26)).
+Planned on 2026-12-26, from the user's own words. **Planning is open:** the user may add packages ([what was decided](step-18.md#decided-on-2026-12-26)). **The build began on 2026-12-26,** on the branch `step-14`, by the user's word to build WP-379 through WP-381 in the plan's order (WP-380, WP-381, WP-379), without WP-378.
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-380](step-18.md#wp-380-thinking-levels-for-agents) | Thinking levels for agents, at Model default to begin with. Built first. | An agent on a model that always thinks offers its levels, and the one chosen reaches the host in every request; a new tab sends none; an agent saved with on or off runs as before. | M |
-| [WP-381](step-18.md#wp-381-a-sub-agents-thinking-level) | A sub-agent's thinking level, chosen by the orchestrator as it starts it. | Two sub-agents on two models run at the two levels named; a level a model lacks is refused with those it takes; the timeline says each one's model and level. | S to M |
+| [WP-380](step-18.md#wp-380-thinking-levels-for-agents) | Thinking levels for agents, at Model default to begin with. Built first. | **Done 2026-12-26, `f70b479`.** The composer's list Thinking in the agent's row for every model that offers more than its default; Model default unless chosen, in the tab, `fill`, `tureen run` and a client's agent; a level kept in the draft, the session and a saved agent (format still 1), the word `default` taken wherever a level is; a sub-agent on the run's model at its level, on another at the model's default. | M |
+| [WP-381](step-18.md#wp-381-a-sub-agents-thinking-level) | A sub-agent's thinking level, chosen by the orchestrator as it starts it. | **Done 2026-12-27, `ce97274`.** `spawn_agent`'s `thinking`, checked against the call's model before anything is asked and kept in the sub-agent's record from its start; `list_models` says which levels a chat model takes; the heading, the card and the terminal's question name model and level; a sentence on choosing in the default instructions. | S to M |
 | [WP-378](step-18.md#wp-378-the-chats-composer-in-pages) | The chat's composer in pages, for chats, responses and comparisons. | Every control of today is reached by the keyboard and at the narrow width; an old draft and an old chat reopen with their settings; folding loses no text and no focus; an agent's tab behaves as before. | L |
 | [WP-379](step-18.md#wp-379-the-web-on-by-default) | The web on by default: the host's search for agents and chats, Fetch Web Page for chats. | A new chat asks about the search once and not at each message; an agent's run left unanswered goes on without it; no recipe gains it; a model without tools answers as before. | M |
 | | **Stop and look.** | | |
