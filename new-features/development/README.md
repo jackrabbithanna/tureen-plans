@@ -26,7 +26,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 18](step-18.md) | Step 18's packages, each in detail, as the user decided them on 2026-12-26: the chat's composer in pages, as an agent's is, the web on by default, thinking levels for agents and their sub-agents, and an agent's memory on its Folders page. Planning is open |
 | [Step 19](step-19.md) | Step 19's packages, each in detail, as the user decides them from 2026-12-27 on: a daemon that gives way to a new build, and a chat's pages at half of the height. Planning is open |
 | [Step 20](step-20.md) | Step 20's packages, each in detail, as the user decided them on 2026-12-27: diagrams in Mermaid, drawn offline, in plans and replies and as named diagrams with a history of their own |
-| [Step 21](step-21.md) | Step 21's packages, each in detail, as the user decided them on 2026-12-28: one connection kept open for a run on a ChatGPT plan, so that OpenAI's cache is used |
+| [Step 21](step-21.md) | Step 21's packages, each in detail, as the user decided them on 2026-12-28: one connection kept open for a run on a ChatGPT plan, so that OpenAI's cache is used, plan use allowed once in Manage Hosts, fewer questions by default, and the checklist first on the Plan page |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -820,10 +820,13 @@ Planned on 2026-12-27; [its page](step-20.md). Diagrams in Mermaid 13, drawn off
 
 ## Step 21: one connection for a run on a ChatGPT plan
 
-Planned on 2026-12-28; [its page](step-21.md). A run on the ChatGPT host keeps one WebSocket open and sends the whole conversation with each request. In the user's trial that raised what OpenAI's cache gave from 28% to 85%. **The build has not begun:** the user makes the branch `step-21` and gives the word.
+Planned on 2026-12-28; [its page](step-21.md). A run on the ChatGPT host keeps one WebSocket open and sends the whole conversation with each request. In the user's trial that raised what OpenAI's cache gave from 28% to 85%. **WP-409,** added the same day and built first, lets a person allow plan use once in Manage Hosts instead of at every run. **WP-410,** built second, gives agents looser defaults: no limit of turns or tool calls, and fewer questions. **WP-411,** built third, puts the checklist and its buttons over the document on the Plan page. **The build has not begun:** the user makes the branch `step-21` and gives the word.
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
+| [WP-409](step-21.md#wp-409-plan-use-allowed-once-in-manage-hosts) | Plan use allowed once, in Manage Hosts, with a switch to be asked each time. **Built first.** | After one sign-in, a chat, an agent's run and Quick Ask go through with no plan question, and every caller refused today is still refused. | M |
+| [WP-410](step-21.md#wp-410-fewer-questions-and-no-counted-limits-by-default) | Fewer questions, and no counted limits, by default, in the window. **Built second.** | On a new installation an agent works in a granted folder on a paid host, and the only question is the first command that is not contained or has the network. | M |
+| [WP-411](step-21.md#wp-411-the-checklist-first-on-the-plan-page) | The checklist and the three buttons over the document on the Plan page. **Built third.** | With a document longer than the page, the checklist and the buttons are seen without scrolling past it. | S |
 | [WP-404](step-21.md#wp-404-how-long-a-kept-connection-helps) | How long a kept connection helps, measured on the plan by the user. | The time a connection may rest has a measured figure. | S |
 | [WP-405](step-21.md#wp-405-websockets-in-the-transport) | WebSockets in the transport, used by no provider yet. | Its tests pass on both runtimes, and none leaves a connection or a thread. | M |
 | [WP-406](step-21.md#wp-406-a-run-on-one-connection) | A run on one connection, an agent's or a chat's, with HTTP as the way back. | A scripted run of five replies with an approval card opens one connection, and each way of ending leaves none. | M to L |

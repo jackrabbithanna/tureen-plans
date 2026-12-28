@@ -1,6 +1,6 @@
 # Step 21: one connection for a run on a ChatGPT plan
 
-Begun as a plan on 2026-12-28. This page cuts step 21 of the [development plan](README.md) into packages, WP-404 to WP-408. **The build has not begun:** the user's word was to write this page only. The user makes the branch, `step-21`. The next number is WP-409.
+Begun as a plan on 2026-12-28. This page cuts step 21 of the [development plan](README.md) into packages, WP-404 to WP-411. WP-409, plan use allowed once in Manage Hosts, WP-410, fewer questions and no counted limits by default, and WP-411, the checklist first on the Plan page, were added later the same day and are built first. **The build has not begun:** the user's word was to write this page only. The user makes the branch, `step-21`. The next number is WP-412.
 
 It follows from the live testing of the ChatGPT host of [step 19](step-19.md), and from [a trial the user ran on their own plan](../experiments/ws-trial/trial.py).
 
@@ -8,10 +8,10 @@ It follows from the live testing of the ChatGPT host of [step 19](step-19.md), a
 | --- | --- |
 | [What the user asked for](#what-the-user-asked-for) | The step, in a few lines |
 | [Decided on 2026-12-28](#decided-on-2026-12-28) | What the user decided |
-| [What was found](#what-was-found) | The trial's figures, and what they mean for real runs |
+| [What was found](#what-was-found) | The trial's figures, what they mean for real runs, and what OpenAI asks of consent |
 | [What the source has today](#what-the-source-has-today) | What the packages build on |
 | [How it is built](#how-it-is-built) | The lead's proposals, which stand unless the user objects |
-| [The packages](#the-packages) | WP-404 to WP-408 |
+| [The packages](#the-packages) | WP-404 to WP-411 |
 | [Stop and look](#stop-and-look) | What the user tries, after WP-407 |
 | [Later, perhaps](#later-perhaps) | What is left out |
 | [Risks](#risks) | What may go wrong |
@@ -20,6 +20,9 @@ It follows from the live testing of the ChatGPT host of [step 19](step-19.md), a
 
 - A run on the ChatGPT host uses less of the plan, by letting OpenAI reuse what it has read before (its prompt cache).
 - One WebSocket is kept open for this, and each request still holds the whole conversation: the way the trial calls `ws-full`.
+- **Plan use is allowed once, in Manage Hosts,** and not asked for at every run. A user wanted to set it up there. "As it is now, Tureen asks permission to use the ChatGPT plan every run. Is that necessary?"
+- **An agent asks less by default:** no limit of turns or tool calls, and looser defaults for writing files, commands and paid hosts. The web search question comes at every run, "whether or not its even used", and should not.
+- **On the Plan page the checklist and its three buttons come first,** "before the narrative".
 
 ## Decided on 2026-12-28
 
@@ -30,6 +33,17 @@ It follows from the live testing of the ChatGPT host of [step 19](step-19.md), a
 | 3 | **Chats are included,** not agents alone. |
 | 4 | **The branch is `step-21`,** made by the user. |
 | 5 | **This page first.** The build waits for the user's word. |
+| 6 | **A package for plan use allowed once** (WP-409), with the lead's proposals 7 to 9: "go with your recommendations in the decisions". |
+| 7 | **A new sign-in starts with asking off,** and the text before sign-in says so. A host already signed in keeps asking until it is switched, since its user was told that Tureen would. |
+| 8 | **Terminal commands keep asking.** The answer there is the only sign that a person is present. |
+| 9 | **WP-409 is built first,** so that WP-406 and WP-407 are tested against the final rule. |
+| 10 | **New defaults for the built-in Agent** (WP-410): **Maximum turns** and **Maximum tool calls** Unlimited, **Writing files** and **Paid hosts** Allow Without Asking, **Running commands** Ask Once per Run. |
+| 11 | **Web search by the host is a setting of its own,** allowed always by default (WP-410, proposal k). In the setting's words that is **Allow Without Asking**, as in the rows beside it. |
+| 12 | **Writing files decides at which level a new folder is granted** (proposal l): **Write Without Asking** by default. The home folder, and folders granted before, stay as they are. |
+| 13 | **The new defaults hold in the window,** for chats and agents (proposal m). Terminal commands and outside clients keep today's. |
+| 14 | **The warning under an unlimited limit** is shown only where a person emptied it (proposal n). |
+| 15 | **No budget and no time limit by default** (proposal o). |
+| 16 | **The checklist, then the three buttons, stand over the document on the Plan page,** under the two switches (WP-411). |
 
 ## What was found
 
@@ -72,6 +86,16 @@ Read on 2026-12-28 in [WebSocket mode](https://developers.openai.com/api/docs/gu
 
 **Not known:** how long the cache holds while nothing is sent; whether a new connection finds what an old one cached; how large one request may be; whether a connection outlives the access token it was opened with.
 
+### Whether Tureen must ask before each run
+
+**No.** Asking at every run was the lead's own proposal in [step 19](step-19.md#wp-389-who-may-use-the-plan), not a rule of OpenAI's. Read on 2026-12-28:
+
+- **The [terms](https://openai.com/policies/sign-in-with-chatgpt-terms/),** effective 2026-11-04, ask that requests are the signed-in person's and arise from their activity, or from automations they expressly authorized. They name no question for each run or request.
+- **The [interface guidelines](https://developers.openai.com/siwc/ui-ux-guidelines)** ask for a welcome message at the first sign-in with plan use and not again, a lasting **Using ChatGPT plan** near the composer or the model choice, and a link to **Manage usage**. Tureen has all three.
+- **The permission itself is given in the browser,** apart from the sign-in, and can be withdrawn in ChatGPT's settings: [Sign in with ChatGPT](https://learn.chatgpt.com/docs/sign-in-with-chatgpt).
+- **One thing needs more.** "Obtain express consent before background use" (terms, 3.1). Neither background use nor the way to ask is defined. A switch that starts off is the lead's reading of it.
+- **The plan may serve Tureen alone** (terms, 3.1: no "general-purpose API access for other tools"). So outside clients stay refused, whatever a switch says.
+
 ## What the source has today
 
 Read on `step-20` at `4453e41`. To be read again when a package starts.
@@ -84,6 +108,30 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 - **An error's kind is worked out from HTTP's status.** `_Request.failure` calls an error in an event `ANSWER` and not `STATUS`, and the way back for a refused `prompt_cache_key` looks for `STATUS`.
 - **libsoup 3 has WebSockets,** so nothing new is bundled. It takes messages of 128 KiB at most unless told otherwise, and it needs a main loop that runs, also while nothing is asked, to answer the server's pings.
 
+**For WP-409**
+
+- **The question is asked in one place,** `Access._ask` (`src/engine/plans.py`), for the run's own host and for one reached later through a role, a tool or a sub-agent. Quick Ask asks for each question.
+- **The other checks are apart from it:** `permitted` for the caller, `Pending.check` for the sign-in, the host's record and the pause at a usage limit, and the keyring's tokens for each request.
+- **The line Using ChatGPT plan by a running task** is filled in by the answer to the question (`Questions._present`, `src/widgets/chatgpt.py`). With no question it would stay hidden.
+- **Going on after the window closes** is a check box in each question (`afterClose`). Without it `Engine.let_go` cancels the run. The question at Quit (`ask_about_runs`) is told only that runs work or wait, not that one is on a plan.
+- **The session marker** (`src/chatgpt_records.py`) already remembers a grant after its first 64 bytes. A build of today takes any other text there for no grant known, and shows **Check sign-in**.
+
+**For WP-410**
+
+- **The defaults** are in `src/settings_policy.py`: 50 turns, 100 tool calls (50 for outside clients), paid hosts, commands and the network asked every time, writing once per run. They are the same for chats, agents and terminal commands. The built-in Agent holds nothing of its own. **Small Model** has its own lower limits.
+- **The web search question is Network access's** (`approval.network`), not Paid hosts'. No single search can be stopped to ask, so Tureen asks before the first request that offers the search (`chat_run.search_offered`, `Executor.permit`), used or not. A chat remembers the answer for its later turns. An agent's session does not.
+- **Ask Once per Run does not help there:** the search is offered once in a run, so once per run is every run. A yes to it covers no page fetched either, since the two have different sources.
+- **Network access also decides** **Fetch Web Page**, git's fetch, and git's pull in a **Write Without Asking** folder. A push and an address on this computer or the local network are asked every time whatever it says.
+- **Writing files (`approval.write`) decides almost nothing.** A change in a granted folder goes by the folder's trust level, one outside by a question each time, an outside server's tool by the server's level, and notes, collections and skills always ask. No built-in tool was found that goes by the setting (read in `src/tools/policy.py` and each tool's `risk`, not tried).
+- **A folder is granted at Ask Before Writing** (`src/widgets/agent_folders.py`), which asks once in each run.
+- **A command contained with the network off** already runs without a question.
+- **A value a person set wins over a default.** On the user's own computer these are set: **Maximum turns** 50, **Running commands** Ask Every Time, **Paid hosts** and **Network access** Ask Once per Run. Its four folders are at Ask Before Writing.
+
+**For WP-411**
+
+- **The Plan page draws the document first,** then the steps, then **Copy Plan**, **Open Plan** and **Clear Plan…** (`plan_box` in `src/widgets/plan_page.py`). A long document pushes them out of sight.
+- **No test was found that fixes this order.** The one that has the document before the steps (`test_plan_page`) is on the card that asks for approval, which stays.
+
 ## How it is built
 
 | | Matter | Proposed | Why |
@@ -95,7 +143,7 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 | e | When a new one is opened | After 55 minutes, where the token was renewed since, or where it is found closed before a request is sent | OpenAI's limit is 60 minutes, a token's life one hour |
 | f | A reply that breaks off | It fails, as today. A request that may have been taken is never sent twice | It may have been paid for |
 | g | Where no WebSocket can be opened | HTTP, as today, for the rest of that run | Some networks block them |
-| h | What an open connection permits | Nothing. Permission, sign-in and the plan's limit are checked for each request, and Tureen asks before each run | Step 19's rules stand |
+| h | What an open connection permits | Nothing. Permission, sign-in and the plan's limit are checked for each request. Whether Tureen asks before a run is for [WP-409](#wp-409-plan-use-allowed-once-in-manage-hosts) to say, not for the connection | Step 19's checks stand |
 | i | How many may rest | Eight. The one unused longest is closed first | A person has a few sessions at work, not dozens |
 | j | What is recorded | A line in `daemon.log` when one opens and closes, with the reason, its age and how many requests it carried | To see that it works. Never contents, tokens or account names |
 
@@ -103,7 +151,17 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 
 **Stays on HTTP:** Quick Ask, summaries and compacts, **Generate Text**, the model list, and every other host.
 
-**No new setting, and no new string is expected.**
+**WP-404 to WP-408 add no setting, and no new string is expected of them.** WP-409 and WP-410 have both.
+
+**For WP-410,** all decided by the user on 2026-12-28 (decisions 11 to 15):
+
+| | Matter | Proposed | Why |
+| --- | --- | --- | --- |
+| k | The web search question | A setting of its own under **When to Ask**, **Web search by the host**, Allow Without Asking by default. **Network access** stays at Ask Every Time | The search goes to the host that has the conversation already, and has a switch of its own. **Network access** at Allow Without Asking would also let an agent open any address unasked, and text in a file or a page could make it send what it read there |
+| l | What **Writing files** does | It says at which level a new folder is granted: **Write Without Asking** at Allow Without Asking, else **Ask Before Writing**. The question at the grant says which. The home folder is always granted at Ask Before Writing. Folders granted before keep their level | Without this the new default would change nothing |
+| m | Where the new defaults hold | In the window: chats and agents. Terminal commands and outside clients keep today's | A script or another program has nobody watching. With **Paid hosts** at Allow Without Asking, `tureen run` in a script could spend money unasked |
+| n | The warning under an unlimited limit | Shown where a person emptied the limit, not where Tureen's own default is Unlimited. The row's help says what still ends a run | Otherwise every new installation shows two warnings about its own defaults |
+| o | A budget or a time limit by default | None, as today | The user wants fewer interruptions. See [Risks](#risks) for what that leaves |
 
 **Weighed and not proposed**
 
@@ -114,6 +172,9 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 
 | Package | What | Size |
 | --- | --- | --- |
+| [WP-409](#wp-409-plan-use-allowed-once-in-manage-hosts) | Plan use allowed once, in Manage Hosts. **Built first** | M |
+| [WP-410](#wp-410-fewer-questions-and-no-counted-limits-by-default) | Fewer questions, and no counted limits, by default. **Built second** | M |
+| [WP-411](#wp-411-the-checklist-first-on-the-plan-page) | The checklist first on the Plan page. **Built third** | S |
 | [WP-404](#wp-404-how-long-a-kept-connection-helps) | How long a kept connection helps, measured | S |
 | [WP-405](#wp-405-websockets-in-the-transport) | WebSockets in the transport | M |
 | [WP-406](#wp-406-a-run-on-one-connection) | A run on one connection, an agent's or a chat's | M to L |
@@ -121,13 +182,104 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 | | **[Stop and look](#stop-and-look)** | |
 | [WP-408](#wp-408-the-pages-and-the-last-checks) | The pages and the last checks | S |
 
-**Order.** As numbered. WP-405 needs nothing of WP-404, so it can be built while the user's figures are awaited. The times of point d wait for them.
+**Order.** WP-409 first (decision 9), then WP-410 and WP-411, then as numbered. WP-405 needs nothing of WP-404, so it can be built while the user's figures are awaited. The times of point d wait for them.
 
 **Rules for every package**
 
 - **The plan is the user's to spend.** No agent sends a request on it. Checks on an API key use the cheapest model and invented prompts.
 - **Tests use a local server** and invented credentials, never the keyring or the data folder of the person.
 - Tests are run as [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) has it.
+
+### WP-409. Plan use allowed once, in Manage Hosts
+
+**What it builds.** Two switches on a signed-in ChatGPT host in Manage Hosts, under its connection. The words are proposals.
+
+- **Ask before each use.** Off after a new sign-in that grants plan use, on for a host signed in before this package (decision 7).
+- **Let runs use the plan after I close the window.** Starts off. It counts where asking is off. Where asking is on, each question has its own check box, as today.
+
+| Where the request comes from | Asking off | Asking on |
+| --- | --- | --- |
+| Send, Run or a prompt recipe in the window, with its tool follow-ups | No question | One for each run, as today |
+| A compact, a planner, a role, **Generate Text** or a sub-agent of such a run that reaches this host | No plan question. The ordinary tool, paid and network approvals go by their settings, whose defaults [WP-410](#wp-410-fewer-questions-and-no-counted-limits-by-default) changes | A question of its own, as today |
+| Quick Ask | No question. Closing still cancels the exchange | One for each question, as today |
+| Run on after a pause or a restart | The person's own press is enough | Asked again, as today |
+| The window closes while a run works | The second switch decides | The check box in that run's question decides |
+| `tureen chat`, `run` and `recipe run` on a terminal | Asked (decision 8) | Asked |
+| Piped input, unattended jobs, commands an agent started, outside MCP clients | Refused | Refused |
+
+- **The daemon decides,** in `Access._ask`: where the host's switch allows it and the caller is a window, the permission is made as an answer would make it. A client's request cannot claim it.
+- **Each host for itself.** A run on one registration that reaches another goes by that one's switch.
+- **Every other check stays, for each request:** the sign-in, the grant, the allowed models, the pause at a usage limit, Quick Ask's check that host, account and model are those shown, Stop and Sign Out.
+- **Where it is kept:** with the sign-in, on this computer, for that registration. Only a window can change it. Sign Out, Delete Host and a grant found withdrawn clear it. A renewed token and a restart keep it, and so does signing in again where the person had chosen. It is in no settings file, export or import, and no recipe or saved agent can set it.
+- **A switch changed while a run works** counts from the next run. Stop and Sign Out act at once.
+- **The line Using ChatGPT plan** by a running task follows the run's host and model, with **Manage usage**, whether or not a question was asked. Without the question it is what tells the person.
+- **The text before sign-in** says that Tureen will use the plan for what the person starts in its window without asking each time, and where to change that.
+- **The question at Quit** says that a run on the plan ends with the window, where it does.
+
+**Tests,** with the scripted service: each row of the table with asking off and on; the window closed with each setting; Sign Out, a withdrawn grant, a second registration and a restart; a host signed in before this package; a refused caller, with no token read; the switches absent from an export and refused from any client but a window; the line by a run that was not asked about. `test_chatgpt_plans` and `test_chatgpt_window` keep their cases with asking on.
+
+**The pages:** `documentation/hosts-and-providers.md` with its privacy notice, `desktop.md` (Quick Ask), `command-line.md` (why a command still asks), and the [engine protocol](../engine-protocol.md#hosts). New strings go into all 14 catalogues.
+
+**To settle at the start:** OpenAI's terms and guidelines, read again, with its pages on registration and on errors, which were not read for this plan.
+
+**Done when,** proposed: after one sign-in, a chat of two turns, an agent's run with tools and a Quick Ask question go through with no plan question, and every caller refused today is still refused.
+
+**Triggers:** `module`, `page`.
+
+### WP-410. Fewer questions, and no counted limits, by default
+
+**What it builds** (decisions 10 to 15). In the window:
+
+| Setting | Default today | New default |
+| --- | --- | --- |
+| **Maximum turns** | 50 | Unlimited |
+| **Maximum tool calls** | 100 | Unlimited |
+| **Writing files** | Ask Once per Run | Allow Without Asking, and new folders granted at **Write Without Asking** |
+| **Running commands** | Ask Every Time | Ask Once per Run |
+| **Paid hosts** | Ask Every Time | Allow Without Asking |
+| **Web search by the host** (new) | As **Network access**: Ask Every Time | Allow Without Asking |
+| **Network access** | Ask Every Time | Unchanged |
+
+- **Terminal commands and outside clients keep today's defaults,** as defaults of their profiles, each written out so that a later change of the window's does not move them. In a terminal the search goes by **Network access**, as today.
+- **A value a person set stays,** and so does what a saved agent, a recipe or **Small Model** names. **Reset to Default** brings the new one.
+- **Unlimited turns hold for sub-agents too.** They end with their answer, their run or the rules for stuck runs.
+- **Once per run for commands:** one yes covers the run's later commands of the same kind, contained or not and with the network or not. The card says so.
+- **What is asked whatever the settings say stays:** paths outside the folders, files that may hold secrets, a push, local addresses, notes, collections and skills. So do **Read Only** folders, the blocked commands, **Never Allow** rules and **Plan first**.
+- **A recipe may only be stricter than the settings.** With the new defaults a recipe that names 200 turns is no longer refused in the window.
+
+**Tests:** each default for each of the four profiles; a stored value kept; an agent's run of over 50 turns and 100 calls with no question; a paid sub-agent, a second command and a search with no question in the window, and each asked in a terminal and for an outside client; a file changed in a folder granted after and before; the home folder; a **Never Allow** rule for the search; the warning in both cases.
+
+**Lists kept by hand:** `test_preferences` (the defaults 100 and 50, and the order of the rows), `test_small_model` (it reads the usual number of turns from the default, which becomes empty), `test_settings_import` (looser and tighter than the defaults), `test_cli_recipe` (`was 100`, which stays).
+
+**The pages:** `documentation/agents.md` (the tables of limits and approvals, the web search), `os-agent.md` (the levels of a folder), `chats.md`, `mcp-server.md`, `small-models.md`, `data-and-upgrades.md` (the defaults that changed, as it lists earlier ones) and the README. New strings go into all 14 catalogues.
+
+**Done when,** proposed: on a new installation an agent works in a granted folder on a paid host, writes files and starts a sub-agent, and the only question is the first command that is not contained or has the network.
+
+**Triggers:** `module`, `page`.
+
+### WP-411. The checklist first on the Plan page
+
+**What it builds** (decision 16). The agent tab's **Plan** page, from the top:
+
+1. **The switches,** **Plan tool** and **Plan first**, as today.
+2. **This session's plan was approved,** with **Plan Again**, or the line that there is no plan, as today.
+3. **The checklist:** its count and its steps, with **From an earlier run.** over it where that holds.
+4. **The buttons,** **Copy Plan**, **Open Plan** and **Clear Plan…**.
+5. **The document,** with the line on its version and **Show the Approved Version** directly over it.
+6. **Diagrams,** then each sub-agent's steps, as today.
+
+- **What each button does, and when it is shown, stays.** A plan with a document and no checklist begins with the buttons.
+- **Copy Plan** still copies the document and then the steps, as an export writes them.
+- **The plan window and the approval card stay as they are.**
+- **No new setting and no new string.** The order of the keyboard and of a screen reader follows the new one.
+
+**Tests:** one new case in `test_plan_page` for the order: a document with steps, steps alone, a document alone.
+
+**The pages:** the list under "The Plan page" in `documentation/planning.md`, and the description at the head of `plan_page.py`.
+
+**Done when,** proposed: with a document longer than the page, the checklist and the buttons are seen without scrolling past it.
+
+**Triggers:** `page`.
 
 ### WP-404. How long a kept connection helps
 
@@ -162,7 +314,7 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 ### WP-407. Kept for the next run
 
 - **What it builds** (decision 2): when a run ends, its first agent's connection, or the chat's, rests for the time of point d. The session's next run takes it, if the same window started it and it is on the same registration.
-- **Tureen asks before the next run,** as now. A declined question sends nothing and leaves the connection to its rest.
+- **Where Tureen asks before the next run** ([WP-409](#wp-409-plan-use-allowed-once-in-manage-hosts)), a declined question sends nothing and leaves the connection to its rest.
 - **A changed conversation is no matter:** Run Again, an edited message and a compact send another beginning, and are only paid for as such. Another model starts a cache of its own.
 - **A terminal's command** gains only within its run: the connection goes with the command.
 - **Tests:** a second run in time, and one too late; the question declined; another window; another host and back; Run Again; the session deleted at rest; the ninth connection; the daemon asked to give way to another build while one rests.
@@ -185,6 +337,21 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 4. Stop a run in the middle of a reply, then sign out. Expected: the log says that each connection closed.
 5. Compare **Manage usage** in ChatGPT before and after, to see whether the plan counts cached tokens for less.
 
+**WP-409 can be tried as soon as it is built:**
+
+1. Open the ChatGPT host in Manage Hosts. Expected: **Ask before each use** is on, since this sign-in is older. Switch it off.
+2. Send a chat message, run an agent and ask something in Quick Ask. Expected: no plan question, and **Using ChatGPT plan** beside each.
+3. Close the window while an agent works, once with the second switch off and once on. Expected: the run ends, then goes on.
+4. `tureen run` on a terminal. Expected: it asks.
+
+**WP-410, as soon as it is built:**
+
+1. In Preferences, on the **Tools** page, press **Reset to Default** on **Maximum turns**, **Running commands** and **Paid hosts**. Your own values hide the new defaults until then.
+2. Set the folders the agent may change to **Write Without Asking**. Folders granted before keep their level.
+3. Give an agent a coding task. Expected: no question about the search, a file or a sub-agent, and one for the run's first command that needs it.
+
+**WP-411, as soon as it is built:** open the **Plan** page of a session with a long plan. Expected: the checklist and the three buttons under the switches, then the document.
+
 ## Later, perhaps
 
 - **Sending only what is new,** if uploads are found to slow long runs down.
@@ -198,6 +365,11 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 - **The plan may count usage otherwise** than the rate card. Then less is gained than the table says.
 - **Images may be read again after a fall back to HTTP:** OpenAI's guide says that it may treat a tool's images otherwise on the two routes.
 - **An idle connection may be cut** by a router or a proxy. The next reply is then paid in full, once.
+- **With asking off, plan allowance is spent without a word before it,** also by a role or a sub-agent that is bound to the host. What is left is the line, Stop, the run's own limits and the pause at the plan's limit.
+- **OpenAI may come to define background use** more narrowly than a switch in Manage Hosts. The second switch would then have to ask for each run.
+- **With WP-410 nothing asks before a run on a paid host has spent much.** Turns, calls and paid hosts were three separate stops, and all three go. What is left is the run's answer, the rules for stuck runs, Stop, and a budget or a time limit where the person sets one. A budget counts nothing on OpenAI, Anthropic and Google Gemini, which give no price. A time limit works there.
+- **Files are changed unasked in new folders.** **Revert…** puts back what the file tools changed, not what a command or git changed.
+- **One yes to a command covers the next ones.** Where commands are not contained, a yes to a harmless one also lets a harmful one run later in that run.
 
 ## Related
 
