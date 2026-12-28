@@ -1,0 +1,347 @@
+{
+ "model": "gpt-6.3-astra",
+ "route": "plan",
+ "at": 1798490259.8412454,
+ "ways": {
+  "http": {
+   "replies": [
+    {
+     "sentKB": 34.0,
+     "input": 10757,
+     "cached": 3712,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 1.17,
+     "seconds": 2.56,
+     "server": {
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "one.txt"
+     ],
+     "before": 0
+    },
+    {
+     "sentKB": 40.0,
+     "input": 11686,
+     "cached": 3712,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 2.07,
+     "seconds": 4.13,
+     "server": {
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "two.txt"
+     ],
+     "before": 10757
+    },
+    {
+     "sentKB": 46.0,
+     "input": 12615,
+     "cached": 3712,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 1.64,
+     "seconds": 3.24,
+     "server": {
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "three.txt"
+     ],
+     "before": 11686
+    },
+    {
+     "sentKB": 52.0,
+     "input": 13544,
+     "cached": 3712,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 1.47,
+     "seconds": 2.91,
+     "server": {
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "four.txt"
+     ],
+     "before": 12615
+    },
+    {
+     "sentKB": 58.0,
+     "input": 14473,
+     "cached": 3712,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 1.59,
+     "seconds": 2.99,
+     "server": {
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "five.txt"
+     ],
+     "before": 13544
+    },
+    {
+     "sentKB": 64.0,
+     "input": 15402,
+     "cached": 3712,
+     "written": 0,
+     "output": 5,
+     "firstEvent": 1.74,
+     "seconds": 4.03,
+     "server": {
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [],
+     "before": 14473
+    }
+   ],
+   "ended": null
+  },
+  "ws-full": {
+   "replies": [
+    {
+     "sentKB": 34.0,
+     "input": 10759,
+     "cached": 3712,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 0.17,
+     "seconds": 3.1,
+     "server": {
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "one.txt"
+     ],
+     "before": 0
+    },
+    {
+     "sentKB": 40.1,
+     "input": 11688,
+     "cached": 10756,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 0.18,
+     "seconds": 2.68,
+     "server": {
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "two.txt"
+     ],
+     "before": 10759
+    },
+    {
+     "sentKB": 46.0,
+     "input": 12617,
+     "cached": 11685,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 0.28,
+     "seconds": 2.52,
+     "server": {
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "three.txt"
+     ],
+     "before": 11688
+    },
+    {
+     "sentKB": 52.0,
+     "input": 13546,
+     "cached": 12614,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 0.2,
+     "seconds": 3.81,
+     "server": {
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "four.txt"
+     ],
+     "before": 12617
+    },
+    {
+     "sentKB": 58.0,
+     "input": 14475,
+     "cached": 13543,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 0.23,
+     "seconds": 3.05,
+     "server": {
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "five.txt"
+     ],
+     "before": 13546
+    },
+    {
+     "sentKB": 64.0,
+     "input": 15404,
+     "cached": 14472,
+     "written": 0,
+     "output": 5,
+     "firstEvent": 0.21,
+     "seconds": 3.57,
+     "server": {
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [],
+     "before": 14475
+    }
+   ],
+   "ended": null
+  },
+  "ws": {
+   "replies": [
+    {
+     "sentKB": 34.0,
+     "input": 10757,
+     "cached": 3968,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 0.21,
+     "seconds": 3.73,
+     "server": {
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "one.txt"
+     ],
+     "before": 0
+    },
+    {
+     "sentKB": 39.6,
+     "input": 11686,
+     "cached": 10754,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 0.31,
+     "seconds": 3.35,
+     "server": {
+      "prompt_cache_options": {
+       "comparison_response_id": "resp_026ac9dd472a0681016b32c87e385487d19da7db5581c59280",
+       "mode": "implicit",
+       "ttl": "30m"
+      },
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "two.txt"
+     ],
+     "before": 10757
+    },
+    {
+     "sentKB": 39.6,
+     "input": 12615,
+     "cached": 11683,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 0.17,
+     "seconds": 2.75,
+     "server": {
+      "prompt_cache_options": {
+       "comparison_response_id": "resp_026ac9dd472a0681016b32c881fa9487d1bbfee2a146dc2f4f",
+       "mode": "implicit",
+       "ttl": "30m"
+      },
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "three.txt"
+     ],
+     "before": 11686
+    },
+    {
+     "sentKB": 39.6,
+     "input": 13544,
+     "cached": 12612,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 0.17,
+     "seconds": 2.51,
+     "server": {
+      "prompt_cache_options": {
+       "comparison_response_id": "resp_026ac9dd472a0681016b32c88532e887d18da98d2a78edfc87",
+       "mode": "implicit",
+       "ttl": "30m"
+      },
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "four.txt"
+     ],
+     "before": 12615
+    },
+    {
+     "sentKB": 39.6,
+     "input": 14473,
+     "cached": 13541,
+     "written": 0,
+     "output": 18,
+     "firstEvent": 0.17,
+     "seconds": 2.66,
+     "server": {
+      "prompt_cache_options": {
+       "comparison_response_id": "resp_026ac9dd472a0681016b32c887f10c87d1ac05c4ae1560946d",
+       "mode": "implicit",
+       "ttl": "30m"
+      },
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [
+      "five.txt"
+     ],
+     "before": 13544
+    },
+    {
+     "sentKB": 39.6,
+     "input": 15402,
+     "cached": 14470,
+     "written": 0,
+     "output": 5,
+     "firstEvent": 0.21,
+     "seconds": 4.88,
+     "server": {
+      "prompt_cache_options": {
+       "comparison_response_id": "resp_026ac9dd472a0681016b32c88a7bb887d1a14816de83dc521a",
+       "mode": "implicit",
+       "ttl": "30m"
+      },
+      "prompt_cache_retention": "24h",
+      "service_tier": "default"
+     },
+     "calls": [],
+     "before": 14473
+    }
+   ],
+   "ended": null
+  }
+ }
+}

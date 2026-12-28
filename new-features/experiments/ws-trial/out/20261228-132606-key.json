@@ -1,0 +1,250 @@
+{
+ "model": "gpt-6-luna",
+ "route": "key",
+ "at": 1798489566.096872,
+ "ways": {
+  "http": {
+   "replies": [
+    {
+     "sentKB": 34.0,
+     "input": 10761,
+     "cached": 0,
+     "written": 10758,
+     "output": 18,
+     "firstEvent": 1.87,
+     "seconds": 2.32,
+     "calls": [
+      "one.txt"
+     ],
+     "before": 0
+    },
+    {
+     "sentKB": 40.0,
+     "input": 11690,
+     "cached": 10758,
+     "written": 929,
+     "output": 58,
+     "firstEvent": 1.6,
+     "seconds": 2.67,
+     "calls": [
+      "two.txt"
+     ],
+     "before": 10761
+    },
+    {
+     "sentKB": 49.2,
+     "input": 12659,
+     "cached": 11687,
+     "written": 969,
+     "output": 27,
+     "firstEvent": 0.9,
+     "seconds": 1.5,
+     "calls": [
+      "three.txt"
+     ],
+     "before": 11690
+    },
+    {
+     "sentKB": 58.1,
+     "input": 13597,
+     "cached": 12656,
+     "written": 938,
+     "output": 18,
+     "firstEvent": 0.76,
+     "seconds": 1.14,
+     "calls": [
+      "four.txt"
+     ],
+     "before": 12659
+    },
+    {
+     "sentKB": 64.1,
+     "input": 14526,
+     "cached": 13594,
+     "written": 929,
+     "output": 18,
+     "firstEvent": 0.69,
+     "seconds": 1.13,
+     "calls": [
+      "five.txt"
+     ],
+     "before": 13597
+    },
+    {
+     "sentKB": 70.1,
+     "input": 15455,
+     "cached": 14523,
+     "written": 929,
+     "output": 18,
+     "firstEvent": 0.93,
+     "seconds": 1.4,
+     "calls": [],
+     "before": 14526
+    }
+   ],
+   "ended": null
+  },
+  "ws-full": {
+   "replies": [
+    {
+     "sentKB": 34.0,
+     "input": 10763,
+     "cached": 0,
+     "written": 10760,
+     "output": 18,
+     "firstEvent": 0.37,
+     "seconds": 1.19,
+     "calls": [
+      "one.txt"
+     ],
+     "before": 0
+    },
+    {
+     "sentKB": 40.1,
+     "input": 11692,
+     "cached": 10760,
+     "written": 929,
+     "output": 18,
+     "firstEvent": 0.31,
+     "seconds": 1.45,
+     "calls": [
+      "two.txt"
+     ],
+     "before": 10763
+    },
+    {
+     "sentKB": 46.0,
+     "input": 12621,
+     "cached": 11689,
+     "written": 929,
+     "output": 18,
+     "firstEvent": 0.34,
+     "seconds": 1.03,
+     "calls": [
+      "three.txt"
+     ],
+     "before": 11692
+    },
+    {
+     "sentKB": 52.0,
+     "input": 13550,
+     "cached": 12618,
+     "written": 929,
+     "output": 18,
+     "firstEvent": 0.38,
+     "seconds": 0.99,
+     "calls": [
+      "four.txt"
+     ],
+     "before": 12621
+    },
+    {
+     "sentKB": 58.0,
+     "input": 14479,
+     "cached": 13547,
+     "written": 929,
+     "output": 31,
+     "firstEvent": 0.38,
+     "seconds": 1.2,
+     "calls": [
+      "five.txt"
+     ],
+     "before": 13550
+    },
+    {
+     "sentKB": 67.2,
+     "input": 15421,
+     "cached": 14476,
+     "written": 942,
+     "output": 5,
+     "firstEvent": 0.55,
+     "seconds": 1.17,
+     "calls": [],
+     "before": 14479
+    }
+   ],
+   "ended": null
+  },
+  "ws": {
+   "replies": [
+    {
+     "sentKB": 34.0,
+     "input": 10761,
+     "cached": 0,
+     "written": 10758,
+     "output": 18,
+     "firstEvent": 0.37,
+     "seconds": 1.21,
+     "calls": [
+      "one.txt"
+     ],
+     "before": 0
+    },
+    {
+     "sentKB": 39.6,
+     "input": 11690,
+     "cached": 10758,
+     "written": 929,
+     "output": 50,
+     "firstEvent": 0.33,
+     "seconds": 1.18,
+     "calls": [
+      "two.txt"
+     ],
+     "before": 10761
+    },
+    {
+     "sentKB": 39.6,
+     "input": 12651,
+     "cached": 11687,
+     "written": 961,
+     "output": 31,
+     "firstEvent": 0.3,
+     "seconds": 2.44,
+     "calls": [
+      "three.txt"
+     ],
+     "before": 11690
+    },
+    {
+     "sentKB": 39.6,
+     "input": 13593,
+     "cached": 12648,
+     "written": 942,
+     "output": 18,
+     "firstEvent": 0.31,
+     "seconds": 2.54,
+     "calls": [
+      "four.txt"
+     ],
+     "before": 12651
+    },
+    {
+     "sentKB": 39.6,
+     "input": 14522,
+     "cached": 13590,
+     "written": 929,
+     "output": 18,
+     "firstEvent": 0.33,
+     "seconds": 1.16,
+     "calls": [
+      "five.txt"
+     ],
+     "before": 13593
+    },
+    {
+     "sentKB": 39.6,
+     "input": 15451,
+     "cached": 14519,
+     "written": 929,
+     "output": 5,
+     "firstEvent": 0.31,
+     "seconds": 0.91,
+     "calls": [],
+     "before": 14522
+    }
+   ],
+   "ended": null
+  }
+ }
+}

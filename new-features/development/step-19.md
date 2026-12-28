@@ -2,7 +2,7 @@
 
 Begun as a plan on 2026-12-27. This page cuts step 19 of the [development plan](README.md) into packages. **Planning is open.** WP-383 and WP-384 are followed by nine packages for Sign in with ChatGPT, WP-385 to WP-393. [Step 20](step-20.md) holds WP-394 to WP-403. The next number is WP-404.
 
-**The build began on 2026-12-27,** at the user's word, on the branch `step-19` (pull request 46). The work folder is `/var/tmp/tureen-step19/`. **The first stop was after WP-384.** On 2026-12-27 the user asked to build WP-385 through WP-391 on the same branch, then extended the run to WP-392 and WP-393 in that order. The checks use scripted services throughout. The live sign-in is the user’s to try.
+**The build began on 2026-12-27,** at the user's word, on the branch `step-19` (pull request 46). The work folder for WP-383 and WP-384 was `/var/tmp/tureen-step19/`. From WP-385 on 2026-12-27 the work folder is `_build/step19/`. **The first stop was after WP-384.** On 2026-12-27 the user asked to build WP-385 through WP-391 on the same branch, then extended the run to WP-392 and WP-393 in that order. The checks use scripted services throughout. The live sign-in is the user’s to try.
 
 | Part | What it holds |
 | --- | --- |
@@ -11,8 +11,8 @@ Begun as a plan on 2026-12-27. This page cuts step 19 of the [development plan](
 | [Sign in with ChatGPT](#sign-in-with-chatgpt) | What OpenAI offers a local open-source app and on what terms |
 | [Decided on 2026-12-27](#decided-on-2026-12-27) | What the user decided |
 | [Proposed by the lead and not asked](#proposed-by-the-lead-and-not-asked) | Defaults the user has not decided |
-| [The packages](#the-packages) | WP-383 through WP-391 and the planned WP-392 and WP-393 |
-| [Stop and look](#stop-and-look) | What the user tries after WP-384 and WP-391, then web search and Quick Ask once built |
+| [The packages](#the-packages) | WP-383 through WP-393 |
+| [Stop and look](#stop-and-look) | What the user can try after WP-384, WP-391, WP-392 and WP-393 |
 | [Left out of this step](#left-out-of-this-step) | What was weighed and is not built |
 
 ---
@@ -115,7 +115,7 @@ Each stands unless the user says otherwise.
 | [WP-393](#wp-393-quick-ask-on-a-chatgpt-plan) | Quick Ask on a ChatGPT plan | S to M |
 | | **[Try Quick Ask](#try-quick-ask)** | |
 
-**Order.** WP-383 and WP-384 are independent. Build WP-385 through WP-391 in order. Keep the provider out of the public registry until the daemon enforces WP-389 and the window can show consent in WP-390. Leave command use off until WP-391. WP-392 and WP-393 are planned for after the stop at WP-391. Neither depends on the other.
+**Order.** WP-383 and WP-384 are independent. Build WP-385 through WP-391 in order. Keep the provider out of the public registry until the daemon enforces WP-389 and the window can show consent in WP-390. Leave command use off until WP-391. On 2026-12-27 the user extended the run beyond WP-391 to web search (WP-392) followed by Quick Ask (WP-393). Neither depends on the other.
 
 **Safety, for every package.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted server; tests as [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) has it and no more, the whole suite in CI; a new or changed string is translated in all 14 catalogues. **For this package above all:** the user's own daemon is never asked to exit or signalled; every take-over is tried in folders of the test's own.
 
@@ -322,7 +322,7 @@ Each stands unless the user says otherwise.
 
 **Tests and done when.** With a fake browser, exercise each state, two accounts with the same email, cancellation, failed browser launch, stale windows and a single welcome across reauthorization. Test the native and Flatpak browser paths and the keyring portal. A person can complete a two-turn chat and a tool-using agent run without entering a key. Export and reimport into a clean profile, then check that the existing OpenAI host still uses only its key.
 
-**As built on 2026-12-27 (`79358b4`).** The daemon and window use a host name chosen by the person and a distinct local label for each registration, including when two accounts share an email address. Opening a view reads a local marker. After a restart the grant is unchecked until an explicit action verifies it. The initiating window alone can open and finish its sign-in. The daemon remembers whether it has welcomed that registration separately from any consent. The window can clear the usage pause after review without repeating the request. See [the window calls](../engine-protocol.md#hosts). Live sign-in, the desktop keyring and the real browser remain for the person to try.
+**As built on 2026-12-27 (`79358b4`).** The daemon and window use a host name chosen by the person and a distinct local label for each registration, including when two accounts share an email address. Opening a view reads a local marker. After a restart the grant is unchecked until an explicit action verifies it (changed on 2026-12-28 on the user's word: the marker remembers a grant that a sign-in, a check or a renewal saw, after the 64 bytes that earlier builds read, so the window opens on **Using ChatGPT plan**; it permits nothing, each use is still asked for and each request reads the tokens, and a request or a check that finds the grant gone forgets it and tells the window). The initiating window alone can open and finish its sign-in. The daemon remembers whether it has welcomed that registration separately from any consent. The window can clear the usage pause after review without repeating the request. See [the window calls](../engine-protocol.md#hosts). Live sign-in, the desktop keyring and the real browser remain for the person to try.
 
 ### WP-391. The terminal and the final checks
 
@@ -351,6 +351,8 @@ Each stands unless the user says otherwise.
 
 **The pages.** Update [Chats](../../../documentation/chats.md#web-search-by-the-host), [Agents](../../../documentation/agents.md#web-search-by-the-host) and the [host comparison](../../../documentation/hosts-and-providers.md#what-each-host-type-supports) with eligibility, what leaves the computer and how the two limits differ.
 
+**As built on 2026-12-27 (`a68b195`).** Eligibility requires a known model slug in the registration’s catalogue that supports search. The existing Network decision is separate from the plan question. A request with permission offers the hosted search alongside any namespace and asks for sources. It sends no search count or budget. Completed hosted calls are read by ID and recorded once through the usual tool log. A failed search counts. Opening a page does not. Tureen can withhold search on the next request, but cannot enforce a cap within a reply. Answer text stays unchanged. The timeline draws numbered links from the saved annotations. See [the two limits](../../../documentation/chats.md#web-search-by-the-host). The group used one ARM run. Search uses the existing permission, tool and reply events, and adds two window tests. The four window cases passed by name with 29 delayed handoffs.
+
 ### WP-393. Quick Ask on a ChatGPT plan
 
 **Planned on 2026-12-27, after WP-391.** [Quick Ask](../../../documentation/desktop.md#quick-ask) already sends a plain chat through `chat_run.send_params(..., quick=True)`. Use WP-387's streaming replies, WP-389's permission checks and WP-390's account display.
@@ -367,13 +369,19 @@ Each stands unless the user says otherwise.
 
 **The pages.** Update [Quick Ask](../../../documentation/desktop.md#quick-ask) and the [host comparison](../../../documentation/hosts-and-providers.md#what-each-host-type-supports). Explain that closing removes Tureen's temporary copy and that a question already sent can still count against the plan.
 
+**As built on 2026-12-27 (`420dd06`).** The window shows the local name chosen for the account or workspace and the registration label from WP-390. It checks the resolved selection again on Send and Retry. The daemon compares the host, model and generation and asks the initiating Quick Ask window to allow that question once. The bar stays visible between turns. A plan answer must finish or be stopped before Continue in Tureen. A programmatic close cancels even with a decision open. See [the private notice](../engine-protocol.md#hosts) and [Quick Ask](../../../documentation/desktop.md#quick-ask). The live shortcut, sign-in and plan remain for [the person to try](#try-quick-ask).
+
 ### What CI found on the ChatGPT packages
 
 **2026-12-27, `7e9971b`.** Three jobs on WP-389 failed. The four tests now hold both discovery replies until the disconnect, bring the compact button into view and accept the new model-check argument in two stand-ins. The cases passed by name, including three window runs and a delayed run. See [the baseline](baseline.md).
 
-**2026-12-27, `5dedad2`.** Gemini keeps its place after Anthropic. The declaration test can now accommodate the new ChatGPT host that follows it. A second compact test now finds its button immediately before pressing it. Both changes passed by name, including three window runs and a delayed run.
+**2026-12-27, `5dedad2`.** Gemini keeps its place after Anthropic. The declaration test can now accommodate the new ChatGPT host that follows it. A second compact test now finds its button immediately before pressing it. Both changes passed by name, including three window runs and a delayed run. All ten CI jobs then passed.
 
-**Wide checks through WP-391, 2026-12-27.** The daemon now asks a particular window about a plan operation and the window can answer for a command. These new notices call for three runs with ARM, on `ec85eb5`, `337996a` and `b5151a4`. The latter two are empty commits. All six changed window test files passed under the delay aid, one at a time. Of 283 tests, the two files for model capabilities and OpenAI had no handoff to delay. See [the baseline](baseline.md).
+**2026-12-27, `ed83ea1`.** With WP-392 the model used by the planner and the paused agent could search the web. Both tests waited for completion while the agent waited for Network permission. They now switch off search. A separate case still answers the Network question. Both cases passed by name three times and once under delay. The three runs with ARM for WP-393 include this change.
+
+**Wide checks through WP-391, 2026-12-27.** The daemon now asks a particular window about a plan operation and the window can answer for a command. These new notices call for three runs with ARM, on `ec85eb5`, `337996a` and `b5151a4`. The latter two are empty commits. All six changed window test files passed under the delay aid, one at a time. Of 283 tests, the two files for model capabilities and OpenAI had no handoff to delay. See [the baseline](baseline.md). All three CI runs passed all 15 jobs, including both Flatpak architectures and Python 3.11 without GTK.
+
+**Wide checks for WP-393, 2026-12-27.** The new `quick` action on a private question and eight new window cases call for three runs with ARM, on `420dd06`, `fddd350` and `8fa3a30`. The last two commits are empty. Both changed window test files ran once under delay, one at a time. All 42 Quick Ask cases passed. Four of five command cases passed at first. The main-window child cleared the scratch Python path and could not import PyJWT. A temporary Python environment pointing to the same scratch dependencies let that case pass by name. The aid delayed no handoffs in the isolated rerun. See [the baseline](baseline.md). All three CI runs passed all 15 jobs, including the two WP-392 cases on both architectures. The run stopped here on 2026-12-27.
 
 ### What CI found after the two packages (2026-12-27)
 
