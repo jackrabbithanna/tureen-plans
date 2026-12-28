@@ -300,6 +300,8 @@ Each stands unless the user says otherwise.
 
 **Tests and done when.** Use a test registry and count calls at both the credential store and the server. Exercise each row with a cold and a warm catalogue. A refused caller causes zero token lookups, renewals or requests, even through an allowed agent. Close the initiating window with another still open, with and without consent. Check Stop, a paused run across a WP-383 restart and sign-out while queued. Cover `test_mcp_policy`, `test_mcp_agent_runs`, `test_model_tools`, `test_agent_subagents` and `test_compact_writer` by the cases changed.
 
+**As built on 2026-12-27 (`39c2c61`).** The daemon holds a one-use operation for up to two minutes. The initiating connection alone can answer it. A plan request waits in the worker before discovery or inference, including for a role resolved late. A fresh action after restart checks the session again. A local socket verifies the peer user. The protocol does not independently verify that a program running as that user and completing the entire exchange really displayed a prompt. A declared client kind on its own grants nothing. The tests use a scripted transport and count both keyring and server access. Only the test registry offers the provider at this point.
+
 ### WP-390. ChatGPT in Manage Hosts and the model picker
 
 **What it builds**
@@ -320,12 +322,16 @@ Each stands unless the user says otherwise.
 
 **Tests and done when.** With a fake browser, exercise each state, two accounts with the same email, cancellation, failed browser launch, stale windows and a single welcome across reauthorization. Test the native and Flatpak browser paths and the keyring portal. A person can complete a two-turn chat and a tool-using agent run without entering a key. Export and reimport into a clean profile, then check that the existing OpenAI host still uses only its key.
 
+**As built on 2026-12-27 (`79358b4`).** The daemon and window use a host name chosen by the person and a distinct local label for each registration, including when two accounts share an email address. Opening a view reads a local marker. After a restart the grant is unchecked until an explicit action verifies it. The initiating window alone can open and finish its sign-in. The daemon remembers whether it has welcomed that registration separately from any consent. The window can clear the usage pause after review without repeating the request. See [the window calls](../engine-protocol.md#hosts). Live sign-in, the desktop keyring and the real browser remain for the person to try.
+
 ### WP-391. The terminal and the final checks
 
 - **What it builds.** Let a person use an already connected host in `tureen chat`, `tureen run` and `tureen recipe run` for a prompt recipe. Show the resolved host, model and plan before sending and require a per-run answer through `cli/approver.py`'s foreground terminal or an explicit `--ask-window` request answered in Tureen. Piped input, `--yes` and saved rules cannot answer for the person. With no answer, send nothing. End plan use when that command disconnects. Sign-in stays in Manage Hosts.
 - **Discovery and errors.** `tureen models --host NAME` and `tureen hosts test NAME` may fetch that account's catalogue on explicit request. Other listings and shell completion make no ChatGPT calls. Give the sign-in or usage remedy on standard error and a stable failure in the existing JSON form. Keep account details, links for authorization and prompts out of standard output.
 - **The pages.** Update the application README and [Hosts and providers](../../../documentation/hosts-and-providers.md), including its matrix and the separate privacy notice. Cover [agents and budgets](../../../documentation/agents.md#cost-and-context), [commands](../../../documentation/command-line.md), the [outside-client exclusion](../../../documentation/mcp-server.md), [settings files](../../../documentation/settings-file.md) and [model updates](../../../documentation/model-updates.md). Distinguish local history from OpenAI's processing. `store: false` alone says nothing about retention or training. Recheck the terms, disclosures and supported requests before release.
 - **Tests and done when.** Run the scripted flow through the real daemon protocol in temporary folders, including terminal refusal, piped prompts, a saved agent, a mid-stream quota error, sign-out and restart. A request refused on the plan leaves the API-key server's request count unchanged. Verify both build formats and the 14 translations under the step's test rules. Document any live checks still outstanding.
+
+**As built on 2026-12-27 (`ec85eb5`).** The command listens for a question before starting the task. A terminal answer comes from the controlling terminal while the command is in the foreground. An explicit `--ask-window` routes the private question to one listening main window. The command owns the run in either case. Only a named host gets a plan connection test or model lookup. See [the private calls](../engine-protocol.md#hosts) and [the privacy notice](../../../documentation/hosts-and-providers.md). Rechecked OpenAI’s [terms](https://openai.com/policies/sign-in-with-chatgpt-terms/), [UI guidance](https://developers.openai.com/siwc/ui-ux-guidelines), [sessions](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions), [requests](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference) and [preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations). All checks here use scripted replies. The desktop, live sign-in, account eligibility, usage and remote revocation remain for [the person to try](#try-the-chatgpt-host).
 
 ### WP-392. Web search on a ChatGPT plan
 
@@ -360,6 +366,14 @@ Each stands unless the user says otherwise.
 **Tests and done when.** Extend `test_quick_ask`, `test_quick_ask_command` and `test_quick_session` with scripted replies. Check both model choices, opening without a request, a changed default, sign-out between turns, a limit and explicit retry. Close mid-stream and check cancellation and absence from history. Continue a completed exchange and check there is one saved chat and no extra request. Cover the OpenAI API-key host alongside ChatGPT.
 
 **The pages.** Update [Quick Ask](../../../documentation/desktop.md#quick-ask) and the [host comparison](../../../documentation/hosts-and-providers.md#what-each-host-type-supports). Explain that closing removes Tureen's temporary copy and that a question already sent can still count against the plan.
+
+### What CI found on the ChatGPT packages
+
+**2026-12-27, `7e9971b`.** Three jobs on WP-389 failed. The four tests now hold both discovery replies until the disconnect, bring the compact button into view and accept the new model-check argument in two stand-ins. The cases passed by name, including three window runs and a delayed run. See [the baseline](baseline.md).
+
+**2026-12-27, `5dedad2`.** Gemini keeps its place after Anthropic. The declaration test can now accommodate the new ChatGPT host that follows it. A second compact test now finds its button immediately before pressing it. Both changes passed by name, including three window runs and a delayed run.
+
+**Wide checks through WP-391, 2026-12-27.** The daemon now asks a particular window about a plan operation and the window can answer for a command. These new notices call for three runs with ARM, on `ec85eb5`, `337996a` and `b5151a4`. The latter two are empty commits. All six changed window test files passed under the delay aid, one at a time. Of 283 tests, the two files for model capabilities and OpenAI had no handoff to delay. See [the baseline](baseline.md).
 
 ### What CI found after the two packages (2026-12-27)
 
