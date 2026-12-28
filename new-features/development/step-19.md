@@ -1,6 +1,6 @@
 # Step 19: a daemon that gives way to a new build, the chat's pages and Sign in with ChatGPT
 
-Begun as a plan on 2026-12-27. This page cuts step 19 of the [development plan](README.md) into packages. **Planning is open.** WP-383 and WP-384 are followed by nine packages for Sign in with ChatGPT, WP-385 to WP-393. The next number is WP-394.
+Begun as a plan on 2026-12-27. This page cuts step 19 of the [development plan](README.md) into packages. **Planning is open.** WP-383 and WP-384 are followed by nine packages for Sign in with ChatGPT, WP-385 to WP-393. [Step 20](step-20.md) holds WP-394 to WP-403. The next number is WP-404.
 
 **The build began on 2026-12-27,** at the user's word, on the branch `step-19` (pull request 46). The work folder is `/var/tmp/tureen-step19/`. **The first stop was after WP-384.** On 2026-12-27 the user asked to build WP-385 through WP-391 on the same branch, then extended the run to WP-392 and WP-393 in that order. The checks use scripted services throughout. The live sign-in is the user’s to try.
 

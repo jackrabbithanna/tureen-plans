@@ -1,0 +1,134 @@
+[
+ {
+  "id": "seq-0-0-none-direct",
+  "kind": "seq",
+  "how": "semicolons to commas",
+  "args": {
+   "source": "sequenceDiagram\n    participant B as Browser\n    participant A as App backend\n    participant I as Identity provider\n    B->>A: Start login\n    Note over A: Generate and store code_verifier, state, and nonce<br/>Derive code_challenge = BASE64URL(SHA256(code_verifier))\n    A-->>B: Redirect to authorization endpoint\n    B->>I: GET /authorize (response_type=code, client_id, redirect_uri, scope=openid, state, nonce, code_challenge, code_challenge_method=S256)\n    I-->>B: Prompt for sign-in and consent if needed\n    B->>I: Complete sign-in and consent if prompted\n    I-->>B: Redirect to app callback with code and state\n    B->>A: GET /callback (code, state)\n    Note over A: Verify state against stored login transaction\n    A->>I: POST /token (grant_type=authorization_code, code, redirect_uri, code_verifier, client authentication as required)\n    Note over I: Validate code and match verifier to stored challenge\n    I-->>A: Return ID token and access token\n    Note over A: Validate ID token, including nonce, and create app session\n    A-->>B: Set session cookie and redirect to app"
+  },
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "seq-0-2-none-direct",
+  "kind": "seq",
+  "how": "semicolons to commas",
+  "args": {
+   "source": "sequenceDiagram\n    participant B as Browser\n    participant A as App backend\n    participant I as Identity provider\n    B->>A: Start login\n    Note over A: Generate verifier, state, and nonce.<br/>Store them with the login transaction.<br/>Derive S256 challenge from verifier.\n    A-->>B: Redirect to authorization endpoint\n    B->>I: GET /authorize (response_type=code, client_id, redirect_uri,<br/>scope=openid, state, nonce, code_challenge, code_challenge_method=S256)\n    I-->>B: Prompt for sign-in and consent as needed\n    B->>I: Complete sign-in and any consent\n    I-->>B: Redirect to app callback with code and state\n    B->>A: GET /callback?code=...&state=...\n    Note over A: Validate state against the stored transaction\n    A->>I: POST /token (grant_type=authorization_code, code,<br/>redirect_uri, code_verifier, authenticate client as configured)\n    Note over I: Validate code and check verifier against stored challenge\n    I-->>A: ID token and access token\n    Note over A: Validate ID token signature, issuer,<br/>audience, expiry, and nonce\n    A-->>B: Set secure session cookie and redirect to app"
+  },
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "seq-1-0-none-direct",
+  "kind": "seq",
+  "how": "semicolons to commas",
+  "args": {
+   "source": "sequenceDiagram\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Job queue and state store\n    participant W as Worker\n    participant D as Dead-letter queue\n    C->>A: POST /jobs\n    A->>Q: Enqueue job (queued)\n    A-->>C: 202 Accepted + job ID\n    par Client polls\n        loop Until terminal status\n            C->>A: GET /jobs/{id}\n            A->>Q: Read job status and result\n            Q-->>A: Status and result if available\n            A-->>C: 200 OK (queued, running, retrying, succeeded, or failed)\n        end\n    and Worker processes job\n        loop Initial attempt + up to 3 retries (stop on terminal status)\n            W->>Q: Claim an eligible job\n            Q-->>W: Job + lease token (30 s)\n            Note over Q,W: Lease held from claim to committed outcome or expiry. Renew before expiry if needed, reject stale tokens.\n            W->>W: Execute job\n            alt Success\n                W->>Q: Store result, mark succeeded, and release lease\n            else Failure with retries remaining\n                W->>Q: Schedule retry with back-off and release lease\n                Note over Q,W: No lease held during back-off, next claim gets a fresh lease.\n            else Failure after final retry\n                W->>Q: Mark failed and hand off to DLQ durably, release lease\n                Q->>D: Deliver failed job and error details\n            end\n        end\n    end"
+  },
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "seq-1-1-none-direct",
+  "kind": "seq",
+  "how": "semicolons to commas",
+  "args": {
+   "source": "sequenceDiagram\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Job queue and status store\n    participant W as Worker\n    participant D as Dead-letter queue\n    C->>A: POST /jobs\n    A->>Q: Enqueue job (queued)\n    A-->>C: 202 Accepted + job ID\n    par Job processing\n        loop Initial attempt + up to 3 retries, stop on terminal state\n            W->>Q: Claim eligible job atomically\n            Q-->>W: Job + lease token (30 s), status running\n            Note over Q,W: Lease held during this attempt only. Renew before expiry if needed.\n            W->>W: Execute job\n            alt Success\n                W->>Q: Verify lease, store result, mark succeeded, release lease\n            else Failure with retries remaining\n                W->>Q: Verify lease, schedule retry with back-off, release lease\n                Note over Q,W: No lease held during back-off, next claim gets a fresh lease.\n            else Failure with no retries remaining\n                W->>Q: Verify lease, request dead-letter transition\n                Q->>D: Move job to dead-letter queue\n                Q->>Q: Mark failed and release lease as part of transition\n            end\n        end\n    and Client polling\n        loop Until succeeded or failed\n            C->>A: GET /jobs/{id}\n            A->>Q: Read status and result if available\n            Q-->>A: Job record\n            A-->>C: 200 OK + status and result if succeeded\n        end\n    end"
+  },
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "seq-1-2-none-direct",
+  "kind": "seq",
+  "how": "semicolons to commas",
+  "args": {
+   "source": "sequenceDiagram\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Job queue / state store\n    participant W as Worker\n    participant D as Dead-letter queue\n    C->>A: POST /jobs\n    A->>Q: Create job (queued)\n    A-->>C: 202 Accepted + job ID\n    par Client polls until terminal status\n        loop While job is not terminal\n            C->>A: GET /jobs/{id}\n            A->>Q: Read job status and result\n            A-->>C: Status, result if succeeded\n        end\n    and Worker processes job\n        loop Until terminal (initial attempt + up to 3 retries)\n            W->>Q: Atomically claim ready job\n            Q-->>W: Job + lease token (30 s)\n            Note over Q,W: Lease held during processing and final state update.<br/>Renew if needed, if lost, stop and discard stale output.\n            W->>W: Run job\n            alt Success\n                W->>Q: Verify lease, store result, mark succeeded, release lease\n            else Failure with retries remaining\n                W->>Q: Verify lease, schedule next attempt, release lease\n                Note over Q: No lease during back-off, job becomes claimable when due.\n            else Failure on final attempt\n                W->>Q: Verify lease, mark dead-lettered, record DLQ handoff, release lease\n                Q->>D: Deliver dead-letter entry\n            end\n        end\n    end"
+  },
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "agentflow-1-0-brief-direct",
+  "kind": "agentflow",
+  "how": "style to styleAgent",
+  "args": {
+   "source": "agentflow TB\nconnector gh[\"GitHub\"]\ngh@{ protocol: \"http\" }\nglobal\n  rules[\"House rules\"]@{ shape: refdoc }\nend\nflow orch[\"Orchestrator agent\"]\n  pr[\"Pull request\"]@{ shape: input }\n  flow sec[\"Security agent\"]\n    scan[\"Static security scanner\"]@{ shape: tool }\n    security[\"Security findings\"]@{ shape: task }\n    scan --> security\n    security -.- rules\n  end\n  flow styleAgent[\"Style agent\"]\n    lint[\"Linter\"]@{ shape: tool }\n    retry[\"Retry linter once; capture outcome\"]@{ shape: task }\n    styleReport[\"Style findings or linter error\"]@{ shape: task }\n    lint -- completed --> styleReport\n    lint --x retry\n    retry --> styleReport\n    styleReport -.- rules\n  end\n  decide[\"Wait for both reports and decide review outcome\"]@{ shape: decision }\n  comment[\"Post review comment\"]@{ shape: action, connectorRef: \"gh.createPullRequestComment\" }\n  pr --> scan\n  pr --> lint\n  security --> decide\n  styleReport --> decide\n  decide --> comment\nend\norch@{ model: \"GPT-4.1\", instruction: \"Run both reviews in parallel, wait for both reports, decide the review outcome, and post one GitHub comment. Disclose any incomplete checks.\" }\nsec@{ model: \"GPT-4.1\", instruction: \"Use the static scanner and house rules to identify security risks and recommend fixes.\" }\nstyleAgent@{ model: \"GPT-4.1 mini\", instruction: \"Run the linter and check findings against house rules. Retry once on execution failure and report any persistent error.\" }"
+  },
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "agentflow-1-1-brief-direct",
+  "kind": "agentflow",
+  "how": "style to styleAgent",
+  "args": {
+   "source": "agentflow TB\nglobal\n  pr[\"Pull request\"]@{ shape: input }\n  rules[\"House rules\"]@{ shape: refdoc }\nend\nconnector gh[\"GitHub\"]\ngh@{ protocol: \"http\" }\nflow orchestrator[\"Orchestrator agent\"]\n  dispatch[\"Dispatch both reviews in parallel\"]@{ shape: task }\n  flow security[\"Security agent\"]\n    scan[\"Static security scanner\"]@{ shape: tool }\n    secReport[\"Summarize defensive findings\"]@{ shape: task }\n    scan --> secReport\n  end\n  flow styleAgent[\"Style agent\"]\n    lint[\"Run linter\"]@{ shape: tool }\n    retry[\"Retry linter once\"]@{ shape: task }\n    styleReport[\"Summarize style findings or lint failure\"]@{ shape: task }\n    lint -- success --> styleReport\n    lint --x retry\n    retry --> styleReport\n  end\n  decide[\"Wait for both reports and decide review outcome\"]@{ shape: decision }\n  comment[\"Post review comment\"]@{ shape: action, connectorRef: \"gh.createComment\" }\n  dispatch --> scan\n  dispatch --> lint\n  secReport --> decide\n  styleReport --> decide\n  decide --> comment\nend\npr --> dispatch\nsecReport -.- rules\nstyleReport -.- rules\norchestrator@{ model: \"GPT-4.1\", instruction: \"Dispatch security and style reviews in parallel, wait for both reports, weigh findings, and post a concise review decision.\" }\nsecurity@{ model: \"GPT-4.1\", instruction: \"Review the diff with the static security scanner and house rules; report defensive findings and recommended fixes.\" }\nstyleAgent@{ model: \"GPT-4.1 mini\", instruction: \"Check the diff against house rules with the linter. Retry a failed run once, then report findings or an unresolved lint failure.\" }"
+  },
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "agentflow-1-2-brief-direct",
+  "kind": "agentflow",
+  "how": "style to styleAgent",
+  "args": {
+   "source": "agentflow TB\nconnector gh[\"GitHub\"]\ngh@{ protocol: \"http\" }\nglobal\n  pr[\"Pull request\"]@{ shape: input }\n  rules[\"Shared house rules\"]@{ shape: refdoc }\nend\nflow orch[\"Orchestrator agent\"]\n  dispatch[\"Dispatch parallel reviews\"]@{ shape: task }\n  flow sec[\"Security agent\"]\n    scan[\"Run defensive static analysis\"]@{ shape: tool }\n    secReport[\"Report security findings\"]@{ shape: task }\n  end\n  flow styleAgent[\"Style agent\"]\n    lint[\"Run linter\"]@{ shape: tool }\n    retry[\"Retry linter once on execution failure\"]@{ shape: task }\n    styleReport[\"Report style findings or linter unavailability\"]@{ shape: task }\n  end\n  decide[\"Wait for both reports and decide review outcome\"]@{ shape: decision }\n  comment[\"Post pull request comment\"]@{ shape: action, connectorRef: \"gh.createPullRequestComment\" }\nend\norch@{ model: \"GPT-4.1\", instruction: \"Run both reviews in parallel, wait for both reports, decide the outcome, and post a summary to GitHub.\" }\nsec@{ model: \"GPT-4.1\", instruction: \"Consult the house rules, run defensive static analysis on the diff, and report actionable findings.\" }\nstyleAgent@{ model: \"GPT-4.1 mini\", instruction: \"Consult the house rules, lint the diff, retry an execution failure once, and report violations or tool unavailability.\" }\npr --> dispatch\ndispatch --> scan\ndispatch --> lint\nscan --> secReport\nsecReport -.- rules\nlint -.- rules\nlint --> styleReport\nlint --x retry\nretry --> styleReport\nsecReport --> decide\nstyleReport --> decide\ndecide --> comment"
+  },
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "agentflow-1-0-page-direct",
+  "kind": "agentflow",
+  "how": "style to styleAgent",
+  "args": {
+   "source": "agentflow TB\n  connector github[\"GitHub API\"]\n  github@{ protocol: \"http\", endpoint: \"https://api.github.com\" }\n  global\n    rules[\"Shared house rules\"]@{ shape: refdoc }\n  end\n  flow orchestrator[\"Orchestrator Agent\"]\n    pr[\"Pull request\"]@{ shape: input }\n    dispatch[\"Start both reviews in parallel\"]@{ shape: task }\n    pr --> dispatch\n    flow security[\"Security Agent\"]\n      sec[\"Review changed code for security risks\"]@{ shape: task }\n      scan[\"Run static security scan\"]@{ shape: tool }\n      sr[\"Report security findings\"]@{ shape: task }\n      sec --> scan --> sr\n      sec -.- rules\n    end\n    security@{ model: \"gpt-4.1\", instruction: \"Apply the house rules and report security findings with file and line references and suggested fixes.\" }\n    flow styleAgent[\"Style Agent\"]\n      sty[\"Review style against house rules\"]@{ shape: task }\n      lint[\"Run linter\"]@{ shape: tool }\n      retry[\"Retry linter once\"]@{ shape: task }\n      rr[\"Report style findings and lint status\"]@{ shape: task }\n      sty --> lint --> rr\n      sty -.- rules\n      lint --x retry\n      retry --> rr\n    end\n    styleAgent@{ model: \"gpt-4.1-mini\", instruction: \"Apply the house rules, retry a linter execution failure once, and report violations or an unavailable lint result.\" }\n    join[\"Wait for both review reports\"]@{ shape: task }\n    decide[\"Approve, request changes, or mark review incomplete?\"]@{ shape: decision }\n    comment[\"Post verdict and findings as a PR comment\"]@{ shape: action, connectorRef: \"github.create_issue_comment\" }\n    dispatch --> sec\n    dispatch --> sty\n    sr --> join\n    rr --> join\n    join --> decide --> comment\n  end\n  orchestrator@{ model: \"gpt-4.1\", instruction: \"Run security and style reviews in parallel, wait for both reports, decide the review outcome, and post one consolidated GitHub comment.\" }"
+  },
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "agentflow-1-1-page-direct",
+  "kind": "agentflow",
+  "how": "style to styleAgent",
+  "args": {
+   "source": "agentflow TB\n  connector github[\"GitHub API\"]\n  github@{ protocol: \"http\", endpoint: \"https://api.github.com\" }\n  global\n    rules[\"Shared house rules\"]@{ shape: refdoc }\n  end\n  flow orchestrator[\"Orchestrator Agent\"]\n    pr[\"Pull request\"]@{ shape: input }\n    dispatch[\"Dispatch both reviews in parallel\"]@{ shape: task }\n    pr --> dispatch\n    flow security[\"Security Agent\"]\n      sec_scan[\"Run static security analysis\"]@{ shape: tool }\n      deps[\"Scan dependencies for known vulnerabilities\"]@{ shape: tool }\n      sec_report[\"Summarize security findings\"]@{ shape: task }\n      sec_scan --> deps --> sec_report\n      sec_report -.- rules\n    end\n    security@{ model: \"gpt-4.1\", instruction: \"Review the diff and dependency changes against house rules. Report actionable risks with file references and remediation suggestions.\" }\n    flow styleAgent[\"Style Agent\"]\n      lint[\"Run linter\"]@{ shape: tool }\n      retry[\"Retry once on execution failure\"]@{ shape: task }\n      format[\"Check formatting\"]@{ shape: tool }\n      style_report[\"Summarize style findings or report incomplete checks\"]@{ shape: task }\n      lint --x retry\n      retry -- retry available --> lint\n      retry -- retry exhausted --> style_report\n      lint --> format --> style_report\n      style_report -.- rules\n    end\n    styleAgent@{ model: \"gpt-4.1-mini\", instruction: \"Check the diff against house rules. Report lint and formatting violations with file references. Retry a linter execution failure once and flag any incomplete check.\" }\n    join[\"Wait for both review reports\"]@{ shape: task }\n    decide[\"Approve, request changes, or flag incomplete review?\"]@{ shape: decision }\n    comment[\"Post review comment\"]@{ shape: action, connectorRef: \"github.create_pr_comment\" }\n    dispatch --> sec_scan\n    dispatch --> lint\n    sec_report --> join\n    style_report --> join\n    join --> decide --> comment\n  end\n  orchestrator@{ model: \"gpt-4.1\", instruction: \"Run both reviews in parallel, wait for both reports, decide the outcome, and post one consolidated GitHub comment.\" }"
+  },
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "agentflow-1-2-page-direct",
+  "kind": "agentflow",
+  "how": "style to styleAgent",
+  "args": {
+   "source": "agentflow TB\n  connector github[\"GitHub API\"]\n  github@{ protocol: \"http\", endpoint: \"https://api.github.com\" }\n  global\n    rules[\"Shared house rules\"]@{ shape: refdoc }\n  end\n  flow orchestrator[\"Orchestrator Agent\"]\n    pr[\"Pull request\"]@{ shape: input }\n    dispatch[\"Dispatch both reviews in parallel\"]@{ shape: task }\n    join[\"Wait for both review reports\"]@{ shape: task }\n    decide[\"Approve, request changes, or flag incomplete review?\"]@{ shape: decision }\n    comment[\"Post PR review comment\"]@{ shape: action, connectorRef: \"github.create_issue_comment\" }\n    pr --> dispatch\n    join --> decide --> comment\n  end\n  orchestrator@{ model: \"gpt-4.1\", instruction: \"Run both reviews in parallel, wait for both reports, decide the outcome, and post one consolidated PR comment.\" }\n  flow security[\"Security Agent\"]\n    scan[\"run_static_analysis\"]@{ shape: tool }\n    deps[\"check_dependency_advisories\"]@{ shape: tool }\n    sec_report[\"Summarize risks and recommend fixes\"]@{ shape: task }\n    scan --> deps --> sec_report\n    sec_report -.- rules\n  end\n  security@{ model: \"gpt-4.1\", instruction: \"Review the PR for security risks against the house rules and recommend fixes for supported findings.\" }\n  flow styleAgent[\"Style Agent\"]\n    format[\"check_formatting\"]@{ shape: tool }\n    lint[\"run_linter\"]@{ shape: tool }\n    retry[\"Retry linter once; record any remaining failure\"]@{ shape: task }\n    style_report[\"Summarize style findings and lint status\"]@{ shape: task }\n    format --> lint --> style_report\n    lint -- execution failure --x retry\n    retry --> style_report\n    style_report -.- rules\n  end\n  styleAgent@{ model: \"gpt-4.1-mini\", instruction: \"Check formatting and lint against the house rules. Retry a linter execution failure once; report lint violations as findings.\" }\n  dispatch --> scan\n  dispatch --> format\n  sec_report --> join\n  style_report --> join"
+  },
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": []
+ }
+]

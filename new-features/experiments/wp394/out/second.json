@@ -1,0 +1,790 @@
+[
+ {
+  "id": "seq-0-0-none-fix1",
+  "kind": "seq",
+  "help": "error",
+  "args": {
+   "title": "OAuth 2.0 authorization code login with PKCE",
+   "source": "sequenceDiagram\n    participant B as Browser\n    participant A as App backend\n    participant I as Identity provider\n    B->>A: Start login\n    Note over A: Generate and store verifier, state, and nonce<br/>Compute S256 code challenge from verifier\n    A-->>B: Redirect to authorization endpoint\n    B->>I: GET /authorize with response_type=code, client_id, redirect_uri, scope=openid, state, nonce, code_challenge, code_challenge_method=S256\n    I-->>B: Prompt for sign-in and consent if needed\n    B->>I: Complete sign-in and consent if prompted\n    I-->>B: Redirect to app callback with code and state\n    B->>A: GET /callback with code and state\n    Note over A: Verify state against stored login transaction\n    A->>I: POST /token with grant_type=authorization_code, code, redirect_uri, and code_verifier\n    Note over A,I: Authenticate the client as required\n    Note over I: Validate the code and check the verifier against the challenge\n    I-->>A: Return ID token and access token\n    Note over A: Validate ID token and nonce, then create app session\n    A-->>B: Set session cookie and redirect to app"
+  },
+  "cost": 0.004126,
+  "tokens": [
+   538,
+   305,
+   0
+  ],
+  "seconds": 4.2,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "seq-0-2-none-fix1",
+  "kind": "seq",
+  "help": "error",
+  "args": {
+   "title": "OAuth 2.0 authorization code login with PKCE (OpenID Connect)",
+   "source": "sequenceDiagram\n    participant B as Browser\n    participant A as App backend\n    participant I as Identity provider\n    B->>A: Start login\n    Note over A: Generate and store verifier, state, and nonce.<br/>Derive the S256 challenge from the verifier.\n    A-->>B: Redirect to authorization endpoint\n    B->>I: GET /authorize with response_type=code, client_id, redirect_uri,<br/>scope=openid, state, nonce, code_challenge, and code_challenge_method=S256\n    I-->>B: Prompt for sign-in and consent as needed\n    B->>I: Complete sign-in and any consent\n    I-->>B: Redirect to app callback with code and state\n    B->>A: GET /callback?code=...&state=...\n    Note over A: Validate state against the stored login transaction\n    A->>I: POST /token with grant_type=authorization_code,<br/>code, redirect_uri, and code_verifier\n    Note over A,I: App authenticates to token endpoint if required\n    Note over I: Validate code and match verifier to stored challenge\n    I-->>A: Return ID token and access token\n    Note over A: Validate ID token signature, issuer, audience, expiry, and nonce\n    A-->>B: Set secure session cookie and redirect to app"
+  },
+  "cost": 0.004374,
+  "tokens": [
+   547,
+   328,
+   0
+  ],
+  "seconds": 4.6,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "seq-1-0-none-fix1",
+  "kind": "seq",
+  "help": "error",
+  "args": {
+   "title": "Job queue sequence",
+   "source": "sequenceDiagram\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Queue and job store\n    participant W as Worker\n    participant D as Dead-letter queue\n    C->>A: POST /jobs\n    A->>Q: Enqueue job\n    A-->>C: 202 Accepted with job ID\n    par Client polls until succeeded or failed\n        loop Poll\n            C->>A: GET /jobs/{id}\n            A->>Q: Read status and result\n            Q-->>A: Current job state\n            A-->>C: 200 OK with status and result if ready\n        end\n    and Worker processes job\n        loop Initial attempt plus up to 3 retries, stopping on success\n            W->>Q: Claim eligible job\n            Q-->>W: Job and 30-second lease token\n            Note over Q,W: Lease held during execution and outcome commit. Renew before expiry if needed.\n            W->>W: Execute job\n            alt Success\n                W->>Q: Store result, mark succeeded, and release lease\n            else Failure with retries remaining\n                W->>Q: Schedule retry after backoff and release lease\n                Note over Q,W: No lease during backoff. Next claim gets a fresh lease.\n            else Failure with no retries remaining\n                W->>Q: Mark failed, record durable DLQ handoff, and release lease\n                Q->>D: Deliver failed job and error details\n            end\n        end\n    end"
+  },
+  "cost": 0.004764000000000001,
+  "tokens": [
+   642,
+   348,
+   0
+  ],
+  "seconds": 5.1,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "seq-1-1-none-fix1",
+  "kind": "seq",
+  "help": "error",
+  "args": {
+   "title": "Job queue lifecycle",
+   "source": "sequenceDiagram\n participant C as Client\n participant A as API\n participant Q as Queue and status store\n participant W as Worker\n participant D as Dead-letter queue\n C->>A: POST /jobs\n A->>Q: Enqueue job\n A-->>C: 202 Accepted with job ID\n par Processing\n  loop Initial attempt plus up to 3 retries\n   W->>Q: Atomically claim eligible job\n   Q-->>W: Job and 30 s lease token\n   Note over Q,W: Worker holds lease during execution and finalization. Renew if needed.\n   W->>W: Execute job\n   alt Success\n    W->>Q: Validate lease, store result, mark succeeded and release\n   else Failure with retries left\n    W->>Q: Validate lease, schedule retry and release\n    Note over Q,W: No lease during back-off. Next attempt gets a fresh lease.\n   else Retries exhausted\n    W->>Q: Request dead-letter transition with lease token\n    Q->>D: Move job to dead-letter queue\n    Q->>Q: Mark failed and release lease\n   end\n  end\n and Polling\n  loop Until terminal status\n   C->>A: GET /jobs/{id}\n   A->>Q: Read job status and result\n   Q-->>A: Job record\n   A-->>C: 200 OK with status and result if successful\n  end\n end"
+  },
+  "cost": 0.004594,
+  "tokens": [
+   632,
+   333,
+   0
+  ],
+  "seconds": 4.7,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "seq-1-2-none-fix1",
+  "kind": "seq",
+  "help": "error",
+  "args": {
+   "title": "Job queue with retries and a 30-second lease",
+   "source": "sequenceDiagram\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Queue and job store\n    participant W as Worker\n    participant D as Dead-letter queue\n    C->>A: POST /jobs\n    A->>Q: Enqueue job\n    A-->>C: 202 Accepted with job ID\n    par Client polls\n        loop Until terminal status\n            C->>A: GET /jobs/{id}\n            A->>Q: Read status and result\n            Q-->>A: Current job state\n            A-->>C: Status and result if available\n        end\n    and Worker processes job\n        loop Initial attempt plus up to 3 retries\n            W->>Q: Atomically claim ready job\n            Q-->>W: Job and 30-second lease token\n            Note over Q,W: Lease held from claim through state update.<br/>Renew if needed and reject writes under a stale token.\n            W->>W: Execute job\n            alt Success\n                W->>Q: Store result, mark succeeded, and release lease\n            else Failure with retries remaining\n                W->>Q: Schedule retry after back-off and release lease\n                Note over Q,W: No lease held during back-off\n            else Retries exhausted\n                W->>Q: Mark dead-lettered, record DLQ handoff, and release lease\n                Q->>D: Deliver dead-letter entry\n            end\n        end\n    end"
+  },
+  "cost": 0.004666,
+  "tokens": [
+   613,
+   344,
+   0
+  ],
+  "seconds": 5.2,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "agentflow-1-0-brief-fix1",
+  "kind": "agentflow",
+  "help": "error",
+  "args": {
+   "title": "Parallel pull request review",
+   "source": "agentflow TB\nconnector gh[\"GitHub\"]\ngh@{ protocol: \"http\" }\nglobal\n  rules[\"House rules\"]@{ shape: refdoc }\nend\nflow orch[\"Orchestrator agent\"]\n  pr[\"Pull request\"]@{ shape: input }\n  flow sec[\"Security agent\"]\n    scan[\"Static security scanner\"]@{ shape: tool }\n    security[\"Security findings\"]@{ shape: task }\n    scan --> security\n    security -.- rules\n  end\n  flow styleAgent[\"Style agent\"]\n    lint[\"Linter\"]@{ shape: tool }\n    retry[\"Retry linter once and capture outcome\"]@{ shape: task }\n    styleReport[\"Style findings or linter error\"]@{ shape: task }\n    lint -- completed --> styleReport\n    lint --x retry\n    retry --> styleReport\n    styleReport -.- rules\n  end\n  decide[\"Wait for both reports and decide review outcome\"]@{ shape: decision }\n  comment[\"Post review comment\"]@{ shape: action, connectorRef: \"gh.createPullRequestComment\" }\n  pr --> scan\n  pr --> lint\n  security --> decide\n  styleReport --> decide\n  decide --> comment\nend\norch@{ model: \"GPT-4.1\", instruction: \"Run both reviews in parallel, wait for both reports, decide the outcome, and post one GitHub comment. Disclose incomplete checks.\" }\nsec@{ model: \"GPT-4.1\", instruction: \"Use the static scanner and house rules to identify security risks and recommend fixes.\" }\nstyleAgent@{ model: \"GPT-4.1 mini\", instruction: \"Check linter findings against house rules. Retry once on execution failure and report any persistent error.\" }"
+  },
+  "cost": 0.00598,
+  "tokens": [
+   865,
+   425,
+   0
+  ],
+  "seconds": 5.6,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "agentflow-1-1-brief-fix1",
+  "kind": "agentflow",
+  "help": "error",
+  "args": {
+   "title": "Parallel pull request review",
+   "source": "agentflow TB\nglobal\n  pr[\"Pull request\"]@{ shape: input }\n  rules[\"House rules\"]@{ shape: refdoc }\nend\nconnector gh[\"GitHub\"]\ngh@{ protocol: \"http\" }\nflow orchestrator[\"Orchestrator agent\"]\n  dispatch[\"Start both reviews in parallel\"]@{ shape: task }\n  flow securityAgent[\"Security agent\"]\n    scan[\"Static security scanner\"]@{ shape: tool }\n    secReport[\"Report security findings and fixes\"]@{ shape: task }\n    scan --> secReport\n  end\n  flow styleAgent[\"Style agent\"]\n    lint[\"Linter\"]@{ shape: tool }\n    retry[\"Retry linter once\"]@{ shape: task }\n    styleReport[\"Report style findings or unresolved lint failure\"]@{ shape: task }\n    lint -- success --> styleReport\n    lint --x retry\n    retry --> styleReport\n  end\n  decide[\"Wait for both reports and decide review outcome\"]@{ shape: decision }\n  post[\"Post review comment\"]@{ shape: action, connectorRef: \"gh.createComment\" }\n  dispatch --> scan\n  dispatch --> lint\n  secReport --> decide\n  styleReport --> decide\n  decide --> post\nend\npr --> dispatch\nsecReport -.- rules\nstyleReport -.- rules\norchestrator@{ model: \"GPT-4.1\", instruction: \"Run both reviews in parallel, wait for both reports, decide the outcome, and post a concise GitHub comment.\" }\nsecurityAgent@{ model: \"GPT-4.1\", instruction: \"Review the diff using the static scanner and house rules. Report security findings and recommend fixes.\" }\nstyleAgent@{ model: \"GPT-4.1 mini\", instruction: \"Check the diff with the linter and house rules. Retry a failed run once, then report findings or an unresolved lint failure.\" }"
+  },
+  "cost": 0.0063880000000000004,
+  "tokens": [
+   899,
+   459,
+   0
+  ],
+  "seconds": 6,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "agentflow-1-2-brief-fix1",
+  "kind": "agentflow",
+  "help": "error",
+  "args": {
+   "title": "Pull request review system",
+   "source": "agentflow TB\nconnector gh[\"GitHub\"]\ngh@{ protocol: \"http\" }\nglobal\n  pr[\"Pull request\"]@{ shape: input }\n  rules[\"Shared house rules\"]@{ shape: refdoc }\nend\nflow orch[\"Orchestrator agent\"]\n  dispatch[\"Start both reviews in parallel\"]@{ shape: task }\n  flow securityAgent[\"Security agent\"]\n    scan[\"Run static analyzer on the diff\"]@{ shape: tool }\n    secReport[\"Report security findings\"]@{ shape: task }\n  end\n  flow styleAgent[\"Style agent\"]\n    lint[\"Run linter on the diff\"]@{ shape: tool }\n    retry[\"Rerun linter once\"]@{ shape: task }\n    styleReport[\"Report style findings or linter unavailability\"]@{ shape: task }\n  end\n  decide[\"Wait for both reports and decide review outcome\"]@{ shape: decision }\n  comment[\"Post pull request comment\"]@{ shape: action, connectorRef: \"gh.createPullRequestComment\" }\nend\norch@{ model: \"GPT-4.1\", instruction: \"Run both reviews in parallel, wait for both reports, decide the outcome, and post a summary to GitHub.\" }\nsecurityAgent@{ model: \"GPT-4.1\", instruction: \"Consult the house rules, scan the diff for vulnerabilities, and recommend fixes.\" }\nstyleAgent@{ model: \"GPT-4.1 mini\", instruction: \"Consult the house rules, lint the diff, retry an execution failure once, and report violations or tool unavailability.\" }\npr --> dispatch\ndispatch --> scan\ndispatch --> lint\nscan -.- rules\nlint -.- rules\nscan --> secReport\nlint -- Results available --> styleReport\nlint --x retry\nretry --> styleReport\nsecReport --> decide\nstyleReport --> decide\ndecide --> comment"
+  },
+  "cost": 0.006342,
+  "tokens": [
+   886,
+   457,
+   0
+  ],
+  "seconds": 6.1,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "agentflow-1-0-page-fix1",
+  "kind": "agentflow",
+  "help": "error",
+  "args": {
+   "title": "Pull request review",
+   "source": "agentflow TB\n  connector github[\"GitHub API\"]\n  github@{ protocol: \"http\", endpoint: \"https://api.github.com\" }\n  global\n    rules[\"Shared house rules\"]@{ shape: refdoc }\n  end\n  flow coordinator[\"Orchestrator Agent\"]\n    pr[\"Pull request\"]@{ shape: input }\n    fork[\"Start both reviews in parallel\"]@{ shape: task }\n    pr --> fork\n    flow security_agent[\"Security Agent\"]\n      sec[\"Review changed code\"]@{ shape: task }\n      scan[\"Static security scanner\"]@{ shape: tool }\n      sec --> scan\n      sec -.- rules\n    end\n    security_agent@{ model: \"gpt-4.1\", instruction: \"Check the diff against house security rules and report findings with locations and fixes.\" }\n    flow style_agent[\"Style Agent\"]\n      check[\"Review code style\"]@{ shape: task }\n      lint[\"Run linter\"]@{ shape: tool }\n      retry[\"Retry linter once\"]@{ shape: task }\n      report[\"Report style findings and final lint status\"]@{ shape: task }\n      check --> lint --> report\n      check -.- rules\n      lint --x retry\n      retry --> report\n    end\n    style_agent@{ model: \"gpt-4.1-mini\", instruction: \"Apply house style rules, retry a linter execution failure once, and report violations or an unavailable result.\" }\n    join[\"Wait for both review results\"]@{ shape: task }\n    verdict[\"Approve, request changes, or mark incomplete\"]@{ shape: decision }\n    post[\"Post verdict and findings as a PR comment\"]@{ shape: action, connectorRef: \"github.create_issue_comment\" }\n    fork --> sec\n    fork --> check\n    scan --> join\n    report --> join\n    join --> verdict --> post\n  end\n  coordinator@{ model: \"gpt-4.1\", instruction: \"Dispatch both reviews in parallel, wait for both results, decide the outcome, and post one consolidated GitHub comment.\" }"
+  },
+  "cost": 0.010678,
+  "tokens": [
+   2829,
+   502,
+   0
+  ],
+  "seconds": 6.4,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "agentflow-1-1-page-fix1",
+  "kind": "agentflow",
+  "help": "error",
+  "args": {
+   "title": "Pull request review agentflow",
+   "source": "agentflow TB\n  connector github[\"GitHub API\"]\n  github@{ protocol: \"http\", endpoint: \"https://api.github.com\" }\n  global\n    rules[\"Shared house rules\"]@{ shape: refdoc }\n  end\n  flow orchestrator[\"Orchestrator Agent\"]\n    pr[\"Pull request\"]@{ shape: input }\n    dispatch[\"Launch both reviews in parallel\"]@{ shape: task }\n    flow security_agent[\"Security Agent\"]\n      scan[\"Static security analysis\"]@{ shape: tool }\n      deps[\"Dependency advisory check\"]@{ shape: tool }\n      sec_report[\"Report security findings\"]@{ shape: task }\n      scan --> deps --> sec_report\n      scan -.- rules\n    end\n    security_agent@{ model: \"gpt-4.1\", instruction: \"Review the diff and dependencies against house rules. Report risks with file references and suggested fixes.\" }\n    flow style_agent[\"Style Agent\"]\n      lint[\"Run linter\"]@{ shape: tool }\n      retry[\"Retry linter once\"]@{ shape: task }\n      format_check[\"Check formatting\"]@{ shape: tool }\n      style_report[\"Report style findings and check status\"]@{ shape: task }\n      lint --x retry\n      lint -- success --> format_check\n      retry -- success --> format_check\n      retry --x style_report\n      format_check --> style_report\n      lint -.- rules\n    end\n    style_agent@{ model: \"gpt-4.1-mini\", instruction: \"Apply house style rules and report violations with file references. Retry a linter execution failure once and flag an incomplete check if the retry fails.\" }\n    collect[\"Wait for both reports\"]@{ shape: task }\n    decide[\"Decide: approve, request changes, or flag incomplete\"]@{ shape: decision }\n    comment[\"Post one consolidated PR comment\"]@{ shape: action, connectorRef: \"github.create_pr_comment\" }\n    pr --> dispatch\n    dispatch --> scan\n    dispatch --> lint\n    sec_report --> collect\n    style_report --> collect\n    collect --> decide --> comment\n  end\n  orchestrator@{ model: \"gpt-4.1\", instruction: \"Launch both reviews in parallel, wait for both reports, decide the outcome, and post one consolidated GitHub comment.\" }"
+  },
+  "cost": 0.01127,
+  "tokens": [
+   2865,
+   554,
+   0
+  ],
+  "seconds": 7.1,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "agentflow-1-2-page-fix1",
+  "kind": "agentflow",
+  "help": "error",
+  "args": {
+   "title": "Parallel pull request review",
+   "source": "agentflow TB\n  connector github[\"GitHub API\"]\n  github@{ protocol: \"http\", endpoint: \"https://api.github.com\" }\n  global\n    rules[\"Shared house rules\"]@{ shape: refdoc }\n  end\n  flow orchestrator[\"Orchestrator Agent · gpt-4.1\"]\n    pr[\"Pull request\"]@{ shape: input }\n    dispatch[\"Launch both reviews in parallel\"]@{ shape: task }\n    join[\"Wait for both reports\"]@{ shape: task }\n    decide[\"Choose review outcome\"]@{ shape: decision }\n    comment[\"Post consolidated PR comment\"]@{ shape: action, connectorRef: \"github.create_issue_comment\" }\n    pr --> dispatch\n    join --> decide --> comment\n  end\n  orchestrator@{ model: \"gpt-4.1\", instruction: \"Launch both reviews in parallel, wait for their reports, decide the outcome, and post one consolidated comment.\" }\n  flow security_agent[\"Security Agent · gpt-4.1\"]\n    scan[\"run_static_analysis\"]@{ shape: tool }\n    deps[\"check_dependency_advisories\"]@{ shape: tool }\n    sec_report[\"Report security findings and fixes\"]@{ shape: task }\n    scan --> deps --> sec_report\n    sec_report -.- rules\n  end\n  security_agent@{ model: \"gpt-4.1\", instruction: \"Apply the house rules, report supported security findings, and recommend fixes.\" }\n  flow style_agent[\"Style Agent · gpt-4.1-mini\"]\n    fmt[\"check_formatting\"]@{ shape: tool }\n    lint[\"run_linter\"]@{ shape: tool }\n    retry_lint[\"Retry linter once\"]@{ shape: task }\n    style_report[\"Report style findings and lint status\"]@{ shape: task }\n    fmt --> lint\n    lint -- completed --> style_report\n    lint -- execution failure --x retry_lint\n    retry_lint --> style_report\n    style_report -.- rules\n  end\n  style_agent@{ model: \"gpt-4.1-mini\", instruction: \"Apply the house rules to formatting and lint findings. Retry execution failures once and report the final lint status.\" }\n  dispatch --> scan\n  dispatch --> fmt\n  sec_report --> join\n  style_report --> join"
+  },
+  "cost": 0.011256,
+  "tokens": [
+   2843,
+   557,
+   0
+  ],
+  "seconds": 7,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": []
+ },
+ {
+  "id": "seq-0-0-rules",
+  "kind": "seq",
+  "help": "rules",
+  "args": {
+   "title": "Authorization code login with PKCE",
+   "source": "sequenceDiagram\n    participant B as Browser\n    participant A as App\n    participant I as Identity Provider\n    B->>A: Start login\n    Note over A: Generate and store state, nonce, and code_verifier<br/>Derive code_challenge using S256\n    A-->>B: Redirect to the authorization endpoint\n    B->>I: Authorization request with client_id, redirect_uri, response_type=code,<br/>scope=openid, state, nonce, code_challenge, and code_challenge_method=S256\n    I-->>B: Prompt for authentication and consent as needed\n    B->>I: Complete authentication and any required consent\n    I-->>B: Redirect to app callback with authorization code and state\n    B->>A: Load callback with code and state\n    Note over A: Verify state against the stored login attempt\n    A->>I: Token request with grant_type=authorization_code,<br/>code, redirect_uri, and code_verifier\n    Note over I: Validate the code and check the verifier against the stored challenge\n    I-->>A: Return access token and ID token\n    Note over A: Validate the ID token and nonce, then create a session\n    A-->>B: Set session cookie and redirect to the signed-in page"
+  },
+  "cost": 0.0033940000000000003,
+  "tokens": [
+   207,
+   298,
+   0
+  ],
+  "seconds": 4.1,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a sequence diagram of an OAuth 2.0 authorization code login with PKCE between a browser, an app and an identity provider."
+ },
+ {
+  "id": "seq-0-0-medium",
+  "kind": "seq",
+  "help": "none, medium effort",
+  "effort": "medium",
+  "args": {
+   "title": "OAuth 2.0 Authorization Code Flow with PKCE (OpenID Connect Login)",
+   "source": "sequenceDiagram\n    actor B as Browser\n    participant A as App (server)\n    participant I as Identity Provider\n\n    B->>A: GET /login\n    A->>A: Generate and store code_verifier, state, and nonce\n    A->>A: code_challenge = BASE64URL(SHA256(code_verifier)), without padding\n    A-->>B: 302 Redirect to IdP /authorize\n    B->>I: GET /authorize (response_type=code, client_id, redirect_uri, scope=openid, state, nonce, code_challenge, code_challenge_method=S256)\n    I-->>B: Prompt for sign-in and consent if needed\n    B->>I: Complete sign-in and consent if prompted\n    I-->>B: 302 Redirect to app callback with code and state\n    B->>A: GET /callback?code=...&state=...\n    A->>A: Verify state against the stored value\n    A->>I: POST /token (grant_type=authorization_code, code, redirect_uri, code_verifier)\n    Note over A,I: The app authenticates at the token endpoint if it is a confidential client.\n    I->>I: Validate the code and verify the PKCE challenge\n    I-->>A: ID token and access token\n    A->>A: Validate the ID token, including nonce, and create an app session\n    A-->>B: Set session cookie and redirect to the app"
+  },
+  "cost": 0.0037960000000000003,
+  "tokens": [
+   108,
+   358,
+   0
+  ],
+  "seconds": 4.7,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a sequence diagram of an OAuth 2.0 authorization code login with PKCE between a browser, an app and an identity provider."
+ },
+ {
+  "id": "seq-0-1-rules",
+  "kind": "seq",
+  "help": "rules",
+  "args": {
+   "title": "OAuth 2.0 authorization code login with PKCE",
+   "source": "sequenceDiagram\n    participant B as Browser\n    participant A as App\n    participant I as Identity Provider\n    B->>A: Start login\n    Note over A: Generate and store code_verifier, state, and OIDC nonce\n    Note over A: Derive code_challenge using S256\n    A-->>B: Redirect to authorization endpoint\n    B->>I: Authorization request with response_type=code, client_id, redirect_uri, scope=openid, state, nonce, code_challenge, and code_challenge_method=S256\n    I->>B: Prompt for sign-in and consent if needed\n    B->>I: Complete sign-in and any consent\n    I-->>B: Redirect to app callback with code and state\n    B->>A: Request callback with code and state\n    Note over A: Verify state against the stored value\n    A->>I: Token request with grant_type=authorization_code, code, redirect_uri, and code_verifier\n    Note over I: Validate the code and check the verifier against the stored challenge\n    I-->>A: Return access token and OIDC ID token\n    Note over A: Validate the ID token and nonce, then create an app session\n    A-->>B: Set session cookie and redirect to the signed-in page"
+  },
+  "cost": 0.003474,
+  "tokens": [
+   207,
+   306,
+   0
+  ],
+  "seconds": 4.3,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a sequence diagram of an OAuth 2.0 authorization code login with PKCE between a browser, an app and an identity provider."
+ },
+ {
+  "id": "seq-0-1-medium",
+  "kind": "seq",
+  "help": "none, medium effort",
+  "effort": "medium",
+  "args": {
+   "title": "OAuth 2.0 authorization code login with PKCE (OpenID Connect)",
+   "source": "sequenceDiagram\n    actor B as Browser\n    participant A as App (server)\n    participant I as Identity Provider\n\n    B->>A: GET /login\n    Note over A: Generate and store one-time state, nonce, and code_verifier.<br/>Compute code_challenge = BASE64URL(SHA256(code_verifier)).\n    A-->>B: 302 Redirect to identity provider /authorize\n    B->>I: GET /authorize with response_type=code, client_id, redirect_uri,<br/>scope=openid, state, nonce, code_challenge, code_challenge_method=S256\n    I-->>B: Prompt for sign-in and consent if needed\n    B->>I: Complete sign-in and any required consent\n    I-->>B: 302 Redirect to app callback with code and state\n    B->>A: GET /callback?code=…&state=…\n    Note over A: Verify state against the stored login request.\n    A->>I: POST /token with grant_type=authorization_code, code,<br/>redirect_uri, code_verifier, and client authentication if required\n    Note over I: Validate the code and check that the verifier<br/>recomputes the stored challenge.\n    I-->>A: ID token and access token\n    Note over A: Validate the ID token, including signature, issuer,<br/>audience, expiry, and nonce. Create an app session.\n    A-->>B: Set session cookie and redirect to the app"
+  },
+  "cost": 0.0038160000000000004,
+  "tokens": [
+   108,
+   360,
+   0
+  ],
+  "seconds": 5.1,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a sequence diagram of an OAuth 2.0 authorization code login with PKCE between a browser, an app and an identity provider."
+ },
+ {
+  "id": "seq-0-2-rules",
+  "kind": "seq",
+  "help": "rules",
+  "args": {
+   "title": "OAuth 2.0 Authorization Code Flow with PKCE and OpenID Connect",
+   "source": "sequenceDiagram\n    participant B as Browser\n    participant A as App backend\n    participant I as Identity provider\n    B->>A: Start login\n    A->>A: Generate and store state, nonce, and code_verifier\n    A->>A: Derive code_challenge using S256\n    A-->>B: Redirect to authorization endpoint\n    B->>I: Authorization request with response_type=code, scope=openid, client_id, redirect_uri, state, nonce, code_challenge, and code_challenge_method=S256\n    I-->>B: Prompt for sign-in and consent if needed\n    B->>I: Complete sign-in and consent\n    I-->>B: Redirect to app callback with code and state\n    B->>A: Request callback with code and state\n    A->>A: Verify state against stored login attempt\n    A->>I: Exchange code with redirect_uri and code_verifier, authenticate client as configured\n    I->>I: Validate code and compare derived challenge with stored challenge\n    I-->>A: Return ID token and access token\n    A->>A: Validate ID token and nonce, then create app session\n    A-->>B: Set secure session cookie and redirect into app"
+  },
+  "cost": 0.003424,
+  "tokens": [
+   207,
+   301,
+   0
+  ],
+  "seconds": 4.6,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a sequence diagram of an OAuth 2.0 authorization code login with PKCE between a browser, an app and an identity provider."
+ },
+ {
+  "id": "seq-0-2-medium",
+  "kind": "seq",
+  "help": "none, medium effort",
+  "effort": "medium",
+  "args": {
+   "title": "Authorization Code login with PKCE",
+   "source": "sequenceDiagram\n    actor B as Browser\n    participant A as App (server)\n    participant I as Identity Provider\n\n    B->>A: GET /login\n    Note over A: Generate random code_verifier, state, and OIDC nonce.<br/>Store them for this login. Compute S256 code_challenge.\n    A-->>B: 302 to /authorize with client_id, redirect_uri,<br/>response_type=code, scope=openid, state, nonce,<br/>code_challenge, code_challenge_method=S256\n    B->>I: GET /authorize with those parameters\n    I-->>B: Sign-in prompt (if needed)\n    B->>I: Authenticate (and consent if required)\n    I-->>B: 302 to app callback with code and state\n    B->>A: GET /callback?code=...&state=...\n    Note over A: Verify state against the stored login transaction.\n    A->>I: POST /token with grant_type=authorization_code,<br/>code, redirect_uri, code_verifier, and client authentication if required\n    Note over I: Check the code and verify that the S256<br/>challenge derived from the verifier matches the stored challenge.\n    I-->>A: Access token and OIDC ID token\n    Note over A: Validate the ID token, including nonce,<br/>then establish an app session.\n    A-->>B: Set session cookie and redirect into the app"
+  },
+  "cost": 0.0036360000000000003,
+  "tokens": [
+   108,
+   342,
+   0
+  ],
+  "seconds": 4.6,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a sequence diagram of an OAuth 2.0 authorization code login with PKCE between a browser, an app and an identity provider."
+ },
+ {
+  "id": "seq-1-0-rules",
+  "kind": "seq",
+  "help": "rules",
+  "args": {
+   "title": "Job queue with a 30-second lease and up to three retries",
+   "source": "sequenceDiagram\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Job queue and status store\n    participant W as Worker\n    participant D as Dead letter queue\n    C->>A: POST /jobs\n    A->>Q: Create queued job\n    A-->>C: 202 Accepted with job ID\n    par Worker processing\n        loop Initial attempt plus up to 3 retries while job is nonterminal\n            W->>Q: Claim an eligible job\n            Q-->>W: Job and lease token\n            Note over Q,W: Queue records a 30 s lease held by the claiming worker\n            W->>W: Execute job\n            alt Success\n                W->>Q: Validate lease and store result, mark succeeded, release lease\n            else Failure with retries remaining\n                W->>Q: Validate lease and schedule retry with backoff, release lease\n                Note over Q,W: No lease during backoff. Next claim gets a fresh lease\n            else Failure on final attempt\n                W->>Q: Validate lease and mark failed, record dead letter, release lease\n                Q->>D: Publish dead letter\n            end\n        end\n    and Client polling\n        loop Until status is succeeded or failed\n            C->>A: \"GET /jobs/{id}\"\n            A->>Q: Read job status and result if available\n            Q-->>A: Current status and available result\n            A-->>C: 200 OK with status and available result\n        end\n    end\n    Note over Q,W: If a lease expires, reject writes using its token and recover the job"
+  },
+  "cost": 0.004318000000000001,
+  "tokens": [
+   249,
+   382,
+   0
+  ],
+  "seconds": 5.3,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a sequence diagram of a job queue: a client posts a job; a worker claims it; it retries up to 3 times with back-off; on success it stores the result, else it goes to a dead letter queue; the client polls GET /jobs/{id}; note where the lock (lease; 30 s) is held."
+ },
+ {
+  "id": "seq-1-0-medium",
+  "kind": "seq",
+  "help": "none, medium effort",
+  "effort": "medium",
+  "args": {
+   "title": "Job queue with retries and a 30-second lease",
+   "source": "sequenceDiagram\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Job queue and status store\n    participant W as Worker\n    participant D as Dead-letter queue\n\n    C->>A: POST /jobs\n    A->>Q: Create job (queued)\n    Q-->>A: Job ID\n    A-->>C: 202 Accepted, job ID\n\n    par Process job\n        loop Initial attempt + up to 3 retries (stop on success)\n            W->>Q: Claim eligible job\n            Q-->>W: Job + lease token (30 s), status running\n            Note over Q,W: Queue holds the 30 s lease for this worker during the attempt.<br/>Renew before expiry if more time is needed.\n            W->>W: Execute job\n            alt Success\n                W->>Q: Store result, mark succeeded, release lease (validate token)\n            else Failure with retries remaining\n                W->>Q: Schedule retry after backoff, release lease (validate token)\n                Note over Q,W: No lease is held during backoff. Next claim gets a new lease.\n            else Failure with no retries remaining\n                W->>Q: Mark failed and transfer to DLQ, release lease (validate token)\n                Q->>D: Record dead-lettered job\n            end\n        end\n    and Poll until terminal status\n        loop While job is nonterminal\n            C->>A: GET /jobs/{id}\n            A->>Q: Read status and result (no lease needed)\n            Q-->>A: Queued, running, retrying, succeeded, or failed\n            A-->>C: 200 OK, status + result or failure details when available\n        end\n    end"
+  },
+  "cost": 0.00441,
+  "tokens": [
+   150,
+   411,
+   0
+  ],
+  "seconds": 5.5,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a sequence diagram of a job queue: a client posts a job; a worker claims it; it retries up to 3 times with back-off; on success it stores the result, else it goes to a dead letter queue; the client polls GET /jobs/{id}; note where the lock (lease; 30 s) is held."
+ },
+ {
+  "id": "seq-1-1-rules",
+  "kind": "seq",
+  "help": "rules",
+  "args": {
+   "title": "Job queue with retries and a 30-second lease",
+   "source": "sequenceDiagram\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Job queue and status store\n    participant W as Worker\n    participant D as Dead letter queue\n    C->>A: POST /jobs\n    A->>Q: Enqueue job and record queued status\n    A-->>C: 202 Accepted with job ID\n    par Job processing\n        loop Initial attempt plus up to 3 retries, stop on success\n            W->>Q: Claim an eligible job\n            Q-->>W: Job and lease token\n            Note over Q,W: Worker holds a 30 s lease tracked by the queue\n            W->>W: Execute job\n            Note over Q,W: Renew before expiry if needed. Reject stale updates.\n            alt Success\n                W->>Q: Store result, mark succeeded, and release lease\n            else Failure with retries left\n                W->>Q: Schedule retry with back-off and release lease\n                Note over Q: No lease is held during back-off\n            else Failure with no retries left\n                W->>Q: Mark failed and dead-letter under the current lease\n                Q->>D: Record dead-lettered job\n                Q->>Q: Release lease\n            end\n        end\n    and Client polling\n        loop Until succeeded or failed\n            C->>A: \"GET /jobs/{id}\"\n            A->>Q: Read job status and any stored result\n            Q-->>A: Status and result if available\n            A-->>C: 200 OK with status and result if available\n        end\n    end"
+  },
+  "cost": 0.0042380000000000004,
+  "tokens": [
+   249,
+   374,
+   0
+  ],
+  "seconds": 5.1,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a sequence diagram of a job queue: a client posts a job; a worker claims it; it retries up to 3 times with back-off; on success it stores the result, else it goes to a dead letter queue; the client polls GET /jobs/{id}; note where the lock (lease; 30 s) is held."
+ },
+ {
+  "id": "seq-1-1-medium",
+  "kind": "seq",
+  "help": "none, medium effort",
+  "effort": "medium",
+  "args": {
+   "title": "Job queue: 30-second leases, retries, and polling",
+   "source": "sequenceDiagram\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Job queue and state\n    participant W as Worker\n    participant D as Dead-letter queue\n\n    C->>A: POST /jobs\n    A->>Q: Enqueue job and set status to queued\n    A-->>C: 202 Accepted, job ID\n\n    par Process job\n        loop Initial attempt plus up to 3 retries, stop on success or final failure\n            W->>Q: Claim an eligible job\n            Q-->>W: Grant 30 s lease and set status to running\n            Note over Q,W: Queue holds the lease for this worker until completion, release, or expiry.\n            W->>W: Execute attempt\n            Note over Q,W: Renew before expiry if needed. Reject updates from stale lease holders.\n            alt Success\n                W->>Q: Store result, mark succeeded, and release lease\n            else Failure with retries remaining\n                W->>Q: Schedule retry after backoff and release lease\n                Note over Q,W: No lease is held during backoff. Next claim gets a new 30 s lease.\n            else Failure with all 3 retries used\n                W->>Q: Finalize failure under the current lease\n                Q->>D: Move job to dead-letter queue\n                Q->>Q: Mark failed and release lease\n            end\n        end\n    and Poll for status\n        loop Until succeeded or failed\n            C->>A: GET /jobs/{id}\n            A->>Q: Read job status and stored result\n            Q-->>A: Status and result if available\n            A-->>C: 200 OK, status and result if succeeded\n        end\n    end"
+  },
+  "cost": 0.00438,
+  "tokens": [
+   150,
+   408,
+   0
+  ],
+  "seconds": 5.4,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a sequence diagram of a job queue: a client posts a job; a worker claims it; it retries up to 3 times with back-off; on success it stores the result, else it goes to a dead letter queue; the client polls GET /jobs/{id}; note where the lock (lease; 30 s) is held."
+ },
+ {
+  "id": "seq-1-2-rules",
+  "kind": "seq",
+  "help": "rules",
+  "args": {
+   "title": "Job queue with leased claims and retries",
+   "source": "sequenceDiagram\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Job Queue and Status Store\n    participant W as Worker\n    participant D as Dead Letter Queue\n    C->>A: POST /jobs\n    A->>Q: Enqueue job and set status to queued\n    A-->>C: 202 Accepted with job ID\n    par Process job\n        loop Initial attempt plus up to 3 retries while pending\n            W->>Q: Claim eligible job atomically\n            Q-->>W: Job and lease token\n            Note over Q,W: Queue records a 30 s lease held by this worker through attempt finalization\n            W->>W: Execute job\n            opt Attempt needs more time\n                W->>Q: Renew lease before expiry\n            end\n            alt Success\n                W->>Q: With valid lease, store result and mark succeeded\n                Note over Q,W: Commit releases lease and ends retries\n            else Failure with retries remaining\n                W->>Q: With valid lease, schedule retry after backoff and release lease\n                Note over Q: No lease held during backoff\n            else Failure with retries exhausted\n                W->>Q: With valid lease, mark failed and record DLQ delivery\n                Note over Q,W: Commit releases lease and ends retries\n                Q->>D: Deliver dead-lettered job\n            end\n        end\n    and Poll status\n        loop Until succeeded or failed\n            C->>A: \"GET /jobs/{id}\"\n            A->>Q: Read status and result if available\n            A-->>C: Status and result if available\n        end\n    end"
+  },
+  "cost": 0.004328,
+  "tokens": [
+   249,
+   383,
+   0
+  ],
+  "seconds": 5.5,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a sequence diagram of a job queue: a client posts a job; a worker claims it; it retries up to 3 times with back-off; on success it stores the result, else it goes to a dead letter queue; the client polls GET /jobs/{id}; note where the lock (lease; 30 s) is held."
+ },
+ {
+  "id": "seq-1-2-medium",
+  "kind": "seq",
+  "help": "none, medium effort",
+  "effort": "medium",
+  "args": {
+   "title": "Job queue: processing, retries, and the 30-second lease",
+   "source": "sequenceDiagram\n    autonumber\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Job queue and status store\n    participant W as Worker\n    participant D as Dead-letter queue\n\n    C->>A: POST /jobs\n    A->>Q: Create job (queued)\n    A-->>C: 202 Accepted (job ID)\n\n    par Background processing\n        loop Initial attempt + up to 3 retries (stop on success or final failure)\n            W->>Q: Claim an eligible job\n            Q-->>W: Job and 30 s lease token\n            Note over Q,W: Worker holds the lease from claim through the attempt and its outcome update.\n            W->>W: Process job\n            alt Success\n                W->>Q: Store result, mark succeeded, and release lease\n            else Failure with retries remaining\n                W->>Q: Schedule retry with back-off and release lease\n                Note over Q,W: No lease during back-off; the next claim gets a fresh lease.\n            else Final failure\n                W->>Q: Dead-letter job, mark failed, and release lease\n                Q->>D: Move job to dead-letter queue\n            end\n        end\n    and Client polling\n        loop Until succeeded or failed\n            C->>A: GET /jobs/{id}\n            A->>Q: Read job status and result, if available\n            Q-->>A: Status and result, if available\n            A-->>C: 200 OK (status and result, if available)\n        end\n    end\n    Note over Q,W: If the lease expires, the job can be reclaimed. Updates with stale lease tokens are rejected."
+  },
+  "cost": 0.0043100000000000005,
+  "tokens": [
+   150,
+   401,
+   0
+  ],
+  "seconds": 5.3,
+  "status": "completed",
+  "ok": false,
+  "message": "Error at line 23, column 92: Expected an arrow such as `->>`, got a line break; write a message as `<from><arrow><to>: <text>`, e.g. `Alice->>Bob: Hello`.\n23 |                 Note over Q,W: No lease during back-off; the next claim gets a fresh lease.\n   |                                                                                            ^\nExpected: an arrow such as `->>`",
+  "code": "SYNTAX",
+  "input": "Draw a sequence diagram of a job queue: a client posts a job; a worker claims it; it retries up to 3 times with back-off; on success it stores the result, else it goes to a dead letter queue; the client polls GET /jobs/{id}; note where the lock (lease; 30 s) is held."
+ },
+ {
+  "id": "agentflow-0-0-briefrules",
+  "kind": "agentflow",
+  "help": "brief+rules",
+  "args": {
+   "title": "Research team agentflow",
+   "source": "agentflow TB\nflow leadAgent[\"Lead Agent\"]\n  question[\"Receive question\"]@{ shape: input }\n  review[\"Is the draft ready to publish?\"]@{ shape: decision }\n  publish[\"Publish final answer\"]@{ shape: action }\nend\nflow researcherAgent[\"Researcher Agent\"]\n  research[\"Gather and summarize findings\"]@{ shape: task }\n  webSearch[\"Web search\"]@{ shape: tool }\nend\nflow writerAgent[\"Writer Agent\"]\n  draft[\"Draft or revise the answer\"]@{ shape: task }\nend\nquestion --> research\nresearch -.- webSearch\nresearch -- Findings --> draft\ndraft --> review\nreview -- No, return with feedback --> draft\nreview -- Yes --> publish"
+  },
+  "cost": 0.0027559999999999998,
+  "tokens": [
+   388,
+   198,
+   0
+  ],
+  "seconds": 3.1,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a research team: a lead agent takes a question, a researcher agent uses a web search tool, a writer agent drafts, the lead decides whether the draft is good enough, and publishes it."
+ },
+ {
+  "id": "agentflow-0-1-briefrules",
+  "kind": "agentflow",
+  "help": "brief+rules",
+  "args": {
+   "title": "Research team workflow",
+   "source": "agentflow TB\nflow lead[\"Lead agent\"]\n  question[\"Receive research question\"]@{ shape: input }\n  review[\"Is the draft good enough?\"]@{ shape: decision }\n  publish[\"Publish final draft\"]@{ shape: action }\nend\nflow researcher[\"Researcher agent\"]\n  research[\"Research the question\"]@{ shape: task }\n  webSearch[\"Web search\"]@{ shape: tool }\nend\nflow writer[\"Writer agent\"]\n  draft[\"Draft or revise the answer\"]@{ shape: task }\nend\nquestion --> research\nresearch -.- webSearch\nresearch -- Findings --> draft\ndraft --> review\nreview -- Yes --> publish\nreview -- No, revise --> draft"
+  },
+  "cost": 0.002686,
+  "tokens": [
+   388,
+   191,
+   0
+  ],
+  "seconds": 3.6,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a research team: a lead agent takes a question, a researcher agent uses a web search tool, a writer agent drafts, the lead decides whether the draft is good enough, and publishes it."
+ },
+ {
+  "id": "agentflow-0-2-briefrules",
+  "kind": "agentflow",
+  "help": "brief+rules",
+  "args": {
+   "title": "Research team workflow",
+   "source": "agentflow TB\nflow leadAgent[\"Lead agent\"]\n  question[\"Receive question\"]@{ shape: input }\n  review[\"Draft good enough?\"]@{ shape: decision }\n  publish[\"Publish final answer\"]@{ shape: action }\nend\nflow researcherAgent[\"Researcher agent\"]\n  research[\"Research the question\"]@{ shape: task }\n  webSearch[\"Web search\"]@{ shape: tool }\nend\nflow writerAgent[\"Writer agent\"]\n  draft[\"Draft or revise the answer\"]@{ shape: task }\nend\nquestion --> research\nresearch -.- webSearch\nresearch -- findings --> draft\ndraft --> review\nreview -- Yes --> publish\nreview -- No, revise --> draft"
+  },
+  "cost": 0.002686,
+  "tokens": [
+   388,
+   191,
+   0
+  ],
+  "seconds": 4.5,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a research team: a lead agent takes a question, a researcher agent uses a web search tool, a writer agent drafts, the lead decides whether the draft is good enough, and publishes it."
+ },
+ {
+  "id": "agentflow-1-0-briefrules",
+  "kind": "agentflow",
+  "help": "brief+rules",
+  "args": {
+   "title": "Pull request review system",
+   "source": "agentflow TB\nglobal\n  rules[\"House rules\"]@{ shape: refdoc }\nend\nconnector gh[\"GitHub\"]\ngh@{ protocol: \"http\" }\nflow orchestrator[\"Orchestrator agent\"]\n  pr[\"Pull request\"]@{ shape: input }\n  flow securityAgent[\"Security agent\"]\n    securityScan[\"Static security scan\"]@{ shape: tool }\n    securityReport[\"Summarize security findings\"]@{ shape: task }\n    securityScan --> securityReport\n  end\n  flow styleAgent[\"Style agent\"]\n    linter[\"Run linter\"]@{ shape: tool }\n    retryLint[\"Retry linter once\"]@{ shape: task }\n    styleReport[\"Report style findings or linter failure\"]@{ shape: task }\n    linter -- success --> styleReport\n    linter --x retryLint\n    retryLint --> styleReport\n  end\n  verdict[\"Wait for both reports and decide the review outcome\"]@{ shape: decision }\n  postComment[\"Post review comment\"]@{ shape: action, connectorRef: \"gh.createPullRequestComment\" }\n  pr --> securityScan\n  pr --> linter\n  securityReport --> verdict\n  styleReport --> verdict\n  verdict --> postComment\nend\nsecurityReport -.- rules\nstyleReport -.- rules\norchestrator@{ model: \"gpt-4.1\", instruction: \"Run both reviewers in parallel, wait for both reports, then decide whether to approve, request changes, or flag an incomplete review. Post the rationale to GitHub.\" }\nsecurityAgent@{ model: \"gpt-4.1\", instruction: \"Use the static scanner and house rules to identify security risks. Report affected code, severity, and defensive fixes.\" }\nstyleAgent@{ model: \"gpt-4.1-mini\", instruction: \"Run the linter and compare findings with the house rules. Retry a failed run once and report any persistent failure separately from style violations.\" }"
+  },
+  "cost": 0.005562,
+  "tokens": [
+   421,
+   472,
+   0
+  ],
+  "seconds": 6.2,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a code review system: an orchestrator agent takes a pull request; a security agent and a style agent run in parallel, each with its own tools; both consult the shared house rules document; the orchestrator decides; it comments through the GitHub connector; a failing linter goes to a retry task. Name the model and the instruction of each agent."
+ },
+ {
+  "id": "agentflow-1-1-briefrules",
+  "kind": "agentflow",
+  "help": "brief+rules",
+  "args": {
+   "title": "Pull request review agents",
+   "source": "agentflow TB\nglobal\n  rules[\"House rules\"]@{ shape: refdoc }\nend\nconnector gh[\"GitHub\"]\ngh@{ protocol: \"http\" }\nflow orch[\"Orchestrator agent\"]\n  pr[\"Pull request\"]@{ shape: input }\n  flow securityAgent[\"Security agent\"]\n    scan[\"Run static security analysis\"]@{ shape: tool }\n    secReport[\"Summarize security findings\"]@{ shape: task }\n    scan --> secReport\n  end\n  flow styleAgent[\"Style agent\"]\n    lint[\"Run linter\"]@{ shape: tool }\n    retryLint[\"Retry linter\"]@{ shape: task }\n    styleReport[\"Summarize style findings\"]@{ shape: task }\n    lint -- success --> styleReport\n    lint --x retryLint\n    retryLint --> styleReport\n  end\n  decide[\"Decide after both reports arrive\"]@{ shape: decision }\n  post[\"Post review comment\"]@{ shape: action, connectorRef: \"gh.createComment\" }\n  pr --> scan\n  pr --> lint\n  secReport --> decide\n  styleReport --> decide\n  decide --> post\nend\norch@{ model: \"GPT-4.1\", instruction: \"Send the pull request to both reviewers in parallel, wait for both reports, decide the review outcome, and post a consolidated comment.\" }\nsecurityAgent@{ model: \"GPT-4.1\", instruction: \"Use static analysis and the house rules to identify security risks and recommend fixes.\" }\nstyleAgent@{ model: \"GPT-4.1 mini\", instruction: \"Check style against the house rules, retry a failed linter run once, and report violations or a persistent failure.\" }\nsecurityAgent -.- rules\nstyleAgent -.- rules"
+  },
+  "cost": 0.005162,
+  "tokens": [
+   421,
+   432,
+   0
+  ],
+  "seconds": 5.7,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a code review system: an orchestrator agent takes a pull request; a security agent and a style agent run in parallel, each with its own tools; both consult the shared house rules document; the orchestrator decides; it comments through the GitHub connector; a failing linter goes to a retry task. Name the model and the instruction of each agent."
+ },
+ {
+  "id": "agentflow-1-2-briefrules",
+  "kind": "agentflow",
+  "help": "brief+rules",
+  "args": {
+   "title": "Pull request review agentflow",
+   "source": "agentflow TB\nglobal\n  houseRules[\"House rules\"]@{ shape: refdoc }\n  connector gh[\"GitHub\"]\n  gh@{ protocol: \"http\" }\nend\nflow orchestrator[\"Orchestrator agent\"]\n  pr[\"Pull request\"]@{ shape: input }\n  dispatch[\"Start both reviews in parallel\"]@{ shape: task }\n  flow securityAgent[\"Security agent\"]\n    securityReview[\"Review security risks\"]@{ shape: task }\n    scanner[\"Static security scanner\"]@{ shape: tool }\n    securityReport[\"Report security findings\"]@{ shape: task }\n    securityReview --> scanner --> securityReport\n  end\n  flow styleAgent[\"Style agent\"]\n    styleReview[\"Review code style\"]@{ shape: task }\n    linter[\"Linter\"]@{ shape: tool }\n    retryLint[\"Retry linter once\"]@{ shape: task }\n    styleReport[\"Report style findings or linter failure\"]@{ shape: task }\n    styleReview --> linter\n    linter -- Completed --> styleReport\n    linter --x retryLint\n    retryLint --> styleReport\n  end\n  collect[\"Wait for both review reports\"]@{ shape: task }\n  decide[\"Decide review outcome\"]@{ shape: decision }\n  comment[\"Post review comment\"]@{ shape: action, connectorRef: \"gh.createPullRequestComment\" }\n  pr --> dispatch\n  dispatch --> securityReview\n  dispatch --> styleReview\n  securityReport --> collect\n  styleReport --> collect\n  collect --> decide --> comment\nend\nsecurityReview -.- houseRules\nstyleReview -.- houseRules\norchestrator@{ model: \"GPT-4.1\", instruction: \"Run both reviews in parallel, wait for both reports, decide the outcome, and post a GitHub comment.\" }\nsecurityAgent@{ model: \"GPT-4.1\", instruction: \"Consult the house rules, scan the diff for security risks, and report findings with file locations and remediation advice.\" }\nstyleAgent@{ model: \"GPT-4.1 mini\", instruction: \"Consult the house rules, run the linter, retry once if the tool fails, and report style findings or any persistent tool failure.\" }"
+  },
+  "cost": 0.0061920000000000005,
+  "tokens": [
+   421,
+   535,
+   0
+  ],
+  "seconds": 6.8,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a code review system: an orchestrator agent takes a pull request; a security agent and a style agent run in parallel, each with its own tools; both consult the shared house rules document; the orchestrator decides; it comments through the GitHub connector; a failing linter goes to a retry task. Name the model and the instruction of each agent."
+ },
+ {
+  "id": "edit-flow-1-0-none",
+  "kind": "edit",
+  "edit": true,
+  "help": "none",
+  "from": "flow-1-0-none",
+  "args": {
+   "old_text": "  C -- Yes --> F",
+   "new_text": "  C -- Yes --> I[\"print #quot;restored from cache#quot;\"] --> F"
+  },
+  "cost": 0.0011819999999999999,
+  "tokens": [
+   336,
+   51,
+   0
+  ],
+  "seconds": 2.7,
+  "status": "completed",
+  "found": 1,
+  "result": "flowchart TD\n  subgraph build[Build]\n    A[\"load(config)\"] --> B[\"parse args[0..n]\"] --> C{\"cache hit?\"}\n    C -- No --> D[\"run #quot;make -j8#quot;\"] --> E{\"exit code != 0\"}\n  end\n  subgraph publish[Publishing]\n    F[\"upload {artifact}\"] --> G[\"notify #builds (Slack)\"]\n  end\n  C -- Yes --> I[\"print #quot;restored from cache#quot;\"] --> F\n  E -- No --> F\n  E -- Yes --> H([Stop: build failed])",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "The current diagram:\n\nflowchart TD\n  subgraph build[Build]\n    A[\"load(config)\"] --> B[\"parse args[0..n]\"] --> C{\"cache hit?\"}\n    C -- No --> D[\"run #quot;make -j8#quot;\"] --> E{\"exit code != 0\"}\n  end\n  subgraph publish[Publishing]\n    F[\"upload {artifact}\"] --> G[\"notify #builds (Slack)\"]\n  end\n  C -- Yes --> F\n  E -- No --> F\n  E -- Yes --> H([Stop: build failed])\n\nAdd a step between the cache check and the build that prints \"restored from cache\" when the cache was hit, and leave the rest as it is."
+ },
+ {
+  "id": "edit-cls-0-0-none",
+  "kind": "edit",
+  "edit": true,
+  "help": "none",
+  "from": "cls-0-0-none",
+  "args": {
+   "old_text": "    class PluginLoader {\n        +load(name) Plugin\n    }\n    Plugin <|-- LoggingPlugin\n    Plugin <|-- MetricsPlugin\n    PluginRegistry --> \"0..*\" Plugin : stores\n    PluginLoader ..> PluginRegistry : looks up plug-ins",
+   "new_text": "    class PluginLoader2 {\n        +load(name) Plugin\n        +reload()\n    }\n    Plugin <|-- LoggingPlugin\n    Plugin <|-- MetricsPlugin\n    PluginRegistry --> \"0..*\" Plugin : stores\n    PluginLoader2 ..> PluginRegistry : looks up plug-ins"
+  },
+  "cost": 0.0020800000000000003,
+  "tokens": [
+   320,
+   144,
+   0
+  ],
+  "seconds": 2.4,
+  "status": "completed",
+  "found": 1,
+  "result": "classDiagram\n    class Plugin {\n        <<abstract>>\n        +run()*\n    }\n    class LoggingPlugin {\n        +run()\n    }\n    class MetricsPlugin {\n        +run()\n    }\n    class PluginRegistry {\n        +register(name, plugin)\n        +get(name) Plugin\n    }\n    class PluginLoader2 {\n        +load(name) Plugin\n        +reload()\n    }\n    Plugin <|-- LoggingPlugin\n    Plugin <|-- MetricsPlugin\n    PluginRegistry --> \"0..*\" Plugin : stores\n    PluginLoader2 ..> PluginRegistry : looks up plug-ins",
+  "ok": true,
+  "type": "classDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "The current diagram:\n\nclassDiagram\n    class Plugin {\n        <<abstract>>\n        +run()*\n    }\n    class LoggingPlugin {\n        +run()\n    }\n    class MetricsPlugin {\n        +run()\n    }\n    class PluginRegistry {\n        +register(name, plugin)\n        +get(name) Plugin\n    }\n    class PluginLoader {\n        +load(name) Plugin\n    }\n    Plugin <|-- LoggingPlugin\n    Plugin <|-- MetricsPlugin\n    PluginRegistry --> \"0..*\" Plugin : stores\n    PluginLoader ..> PluginRegistry : looks up plug-ins\n\nRename the loader class to PluginLoader2 wherever it appears in one passage, and give it a method reload()."
+ },
+ {
+  "id": "edit-state-1-0-none",
+  "kind": "edit",
+  "edit": true,
+  "help": "none",
+  "from": "state-1-0-none",
+  "args": {
+   "old_text": "    ChecksumResult --> Failed: checksum mismatch",
+   "new_text": "    ChecksumResult --> Transferring: checksum mismatch before fifth failure\n    ChecksumResult --> Failed: fifth checksum mismatch"
+  },
+  "cost": 0.001296,
+  "tokens": [
+   363,
+   57,
+   0
+  ],
+  "seconds": 1.5,
+  "status": "completed",
+  "found": 1,
+  "result": "stateDiagram-v2\n    [*] --> Active\n    state Active {\n        [*] --> Connecting\n        Connecting --> Connecting: retry (n < 5)\n        Connecting --> Transferring: HTTP 200 - start\n        Connecting --> Transferring: HTTP 206: resume\n        Transferring --> Verifying: transfer complete\n        state \"Verifying (checksum)\" as Verifying\n        state ChecksumResult <<choice>>\n        Verifying --> ChecksumResult\n    }\n    ChecksumResult --> Completed: checksum matches\n    ChecksumResult --> Transferring: checksum mismatch before fifth failure\n    ChecksumResult --> Failed: fifth checksum mismatch\n    Connecting --> Failed: connection failed (n >= 5)\n    Active --> Paused: pause\n    Paused --> Active: resume\n    Completed --> [*]\n    Failed --> [*]",
+  "ok": true,
+  "type": "stateDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "The current diagram:\n\nstateDiagram-v2\n    [*] --> Active\n    state Active {\n        [*] --> Connecting\n        Connecting --> Connecting: retry (n < 5)\n        Connecting --> Transferring: HTTP 200 - start\n        Connecting --> Transferring: HTTP 206: resume\n        Transferring --> Verifying: transfer complete\n        state \"Verifying (checksum)\" as Verifying\n        state ChecksumResult <<choice>>\n        Verifying --> ChecksumResult\n    }\n    ChecksumResult --> Completed: checksum matches\n    ChecksumResult --> Failed: checksum mismatch\n    Connecting --> Failed: connection failed (n >= 5)\n    Active --> Paused: pause\n    Paused --> Active: resume\n    Completed --> [*]\n    Failed --> [*]\n\nAdd a Failed state reached from Verifying when the checksum is wrong for the fifth time."
+ },
+ {
+  "id": "edit-er-0-0-none",
+  "kind": "edit",
+  "edit": true,
+  "help": "none",
+  "from": "er-0-0-none",
+  "args": {
+   "old_text": "    TAGS ||--o{ POST_TAGS : labels",
+   "new_text": "    TAGS ||--o{ POST_TAGS : labels\n    USERS ||--o{ LIKES : gives\n    POSTS ||--o{ LIKES : receives\n\n    LIKES {\n        int user_id PK, FK\n        int post_id PK, FK\n    }"
+  },
+  "cost": 0.001678,
+  "tokens": [
+   369,
+   94,
+   0
+  ],
+  "seconds": 3.9,
+  "status": "completed",
+  "found": 1,
+  "result": "erDiagram\n    USERS ||--o{ POSTS : authors\n    USERS ||--o{ COMMENTS : writes\n    POSTS ||--o{ COMMENTS : receives\n    POSTS ||--o{ POST_TAGS : has\n    TAGS ||--o{ POST_TAGS : labels\n    USERS ||--o{ LIKES : gives\n    POSTS ||--o{ LIKES : receives\n\n    LIKES {\n        int user_id PK, FK\n        int post_id PK, FK\n    }\n\n    USERS {\n        int id PK\n        string username UK\n        string email UK\n    }\n    POSTS {\n        int id PK\n        int author_id FK\n        string title\n        text body\n        datetime created_at\n    }\n    COMMENTS {\n        int id PK\n        int post_id FK\n        int author_id FK\n        text body\n        datetime created_at\n    }\n    TAGS {\n        int id PK\n        string name UK\n    }\n    POST_TAGS {\n        int post_id PK, FK\n        int tag_id PK, FK\n    }",
+  "ok": true,
+  "type": "er",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "The current diagram:\n\nerDiagram\n    USERS ||--o{ POSTS : authors\n    USERS ||--o{ COMMENTS : writes\n    POSTS ||--o{ COMMENTS : receives\n    POSTS ||--o{ POST_TAGS : has\n    TAGS ||--o{ POST_TAGS : labels\n\n    USERS {\n        int id PK\n        string username UK\n        string email UK\n    }\n    POSTS {\n        int id PK\n        int author_id FK\n        string title\n        text body\n        datetime created_at\n    }\n    COMMENTS {\n        int id PK\n        int post_id FK\n        int author_id FK\n        text body\n        datetime created_at\n    }\n    TAGS {\n        int id PK\n        string name UK\n    }\n    POST_TAGS {\n        int post_id PK, FK\n        int tag_id PK, FK\n    }\n\nAdd a table likes that joins users and posts."
+ },
+ {
+  "id": "edit-agentflow-0-0-brief",
+  "kind": "edit",
+  "edit": true,
+  "help": "none",
+  "from": "agentflow-0-0-brief",
+  "args": {
+   "old_text": "question --> research\nresearch --> draft\ndraft --> review",
+   "new_text": "flow factChecker[\"Fact checker agent\"]\n  verifyFacts[\"Verify factual claims against the evidence\"]@{ shape: task }\nend\nquestion --> research\nresearch --> draft\ndraft --> verifyFacts\nverifyFacts --> review"
+  },
+  "cost": 0.001852,
+  "tokens": [
+   501,
+   85,
+   0
+  ],
+  "seconds": 1.9,
+  "status": "completed",
+  "found": 1,
+  "result": "agentflow TB\nflow lead[\"Lead agent\"]\n  question[\"Receive question\"]@{ shape: input }\n  review[\"Is the draft good enough?\"]@{ shape: decision }\n  publish[\"Publish final draft\"]@{ shape: action }\nend\nflow researcher[\"Researcher agent\"]\n  research[\"Gather evidence\"]@{ shape: task }\n  search[\"Web search\"]@{ shape: tool }\n  research -.- search\nend\nflow writer[\"Writer agent\"]\n  draft[\"Write or revise draft\"]@{ shape: task }\nend\nflow factChecker[\"Fact checker agent\"]\n  verifyFacts[\"Verify factual claims against the evidence\"]@{ shape: task }\nend\nquestion --> research\nresearch --> draft\ndraft --> verifyFacts\nverifyFacts --> review\nreview -- Yes --> publish\nreview -- No: send feedback --> draft",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "The current diagram:\n\nagentflow TB\nflow lead[\"Lead agent\"]\n  question[\"Receive question\"]@{ shape: input }\n  review[\"Is the draft good enough?\"]@{ shape: decision }\n  publish[\"Publish final draft\"]@{ shape: action }\nend\nflow researcher[\"Researcher agent\"]\n  research[\"Gather evidence\"]@{ shape: task }\n  search[\"Web search\"]@{ shape: tool }\n  research -.- search\nend\nflow writer[\"Writer agent\"]\n  draft[\"Write or revise draft\"]@{ shape: task }\nend\nquestion --> research\nresearch --> draft\ndraft --> review\nreview -- Yes --> publish\nreview -- No: send feedback --> draft\n\nAdd a fact checker agent between the writer and the decision of the lead."
+ },
+ {
+  "id": "edit-flow-0-0-none",
+  "kind": "edit",
+  "edit": true,
+  "help": "none",
+  "from": "flow-0-0-none",
+  "args": {
+   "old_text": "    I --> J([End all existing sessions])",
+   "new_text": "    I --> J([End all existing sessions])\n    I --> K[Send password change confirmation email]"
+  },
+  "cost": 0.00118,
+  "tokens": [
+   310,
+   56,
+   0
+  ],
+  "seconds": 1.4,
+  "status": "completed",
+  "found": 1,
+  "result": "flowchart TD\n    A([Request password reset]) --> B{Rate limit exceeded?}\n    B -- Yes --> C([Try again later])\n    B -- No --> D[Send password reset email]\n    D --> E[Open reset link]\n    E --> F{Link valid?}\n    F -- Expired --> G[Request a new link]\n    G --> A\n    F -- Otherwise invalid --> H([Reject link])\n    F -- Valid --> I[Save new password and invalidate reset link]\n    I --> J([End all existing sessions])\n    I --> K[Send password change confirmation email]",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "The current diagram:\n\nflowchart TD\n    A([Request password reset]) --> B{Rate limit exceeded?}\n    B -- Yes --> C([Try again later])\n    B -- No --> D[Send password reset email]\n    D --> E[Open reset link]\n    E --> F{Link valid?}\n    F -- Expired --> G[Request a new link]\n    G --> A\n    F -- Otherwise invalid --> H([Reject link])\n    F -- Valid --> I[Save new password and invalidate reset link]\n    I --> J([End all existing sessions])\n\nAfter the new password is saved, also send a confirmation e-mail."
+ }
+]

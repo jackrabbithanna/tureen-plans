@@ -1,0 +1,1047 @@
+[
+ {
+  "id": "flow-0-0-none",
+  "kind": "flow",
+  "help": "none",
+  "args": {
+   "title": "Password reset flow",
+   "source": "flowchart TD\n    A([Request password reset]) --> B{Rate limit exceeded?}\n    B -- Yes --> C([Try again later])\n    B -- No --> D[Send password reset email]\n    D --> E[Open reset link]\n    E --> F{Link valid?}\n    F -- Expired --> G[Request a new link]\n    G --> A\n    F -- Otherwise invalid --> H([Reject link])\n    F -- Valid --> I[Save new password and invalidate reset link]\n    I --> J([End all existing sessions])"
+  },
+  "cost": 0.001708,
+  "tokens": [
+   114,
+   148,
+   0
+  ],
+  "seconds": 3.3,
+  "status": "completed",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a flowchart of a password reset: request, rate limit check, e-mail sent, link opened, link expired or valid, new password saved, sessions ended."
+ },
+ {
+  "id": "flow-0-1-none",
+  "kind": "flow",
+  "help": "none",
+  "args": {
+   "title": "Password reset flow",
+   "source": "flowchart TD\n    A([Password reset requested]) --> B{Rate limit exceeded?}\n    B -- Yes --> C([Ask user to try again later])\n    B -- No --> D[Send password reset email]\n    D --> E[User opens reset link]\n    E --> F{Is the link valid?}\n    F -- Expired or invalid --> G([Ask user to request a new link])\n    F -- Valid --> H[User enters a new password]\n    H --> I[Save new password and invalidate reset link]\n    I --> J([End all existing sessions])"
+  },
+  "cost": 0.001768,
+  "tokens": [
+   114,
+   154,
+   0
+  ],
+  "seconds": 3.7,
+  "status": "completed",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a flowchart of a password reset: request, rate limit check, e-mail sent, link opened, link expired or valid, new password saved, sessions ended."
+ },
+ {
+  "id": "flow-0-2-none",
+  "kind": "flow",
+  "help": "none",
+  "args": {
+   "title": "Password reset flow",
+   "source": "flowchart TD\n    A([Password reset requested]) --> B{Rate limit exceeded?}\n    B -- Yes --> C([Try again later])\n    B -- No --> D[Send password reset email]\n    D --> E[User opens reset link]\n    E --> F{Is the link still valid?}\n    F -- No: expired or invalid --> G([Request a new reset link])\n    F -- Yes --> H[Save new password]\n    H --> I([End existing sessions])"
+  },
+  "cost": 0.001568,
+  "tokens": [
+   114,
+   134,
+   0
+  ],
+  "seconds": 3.4,
+  "status": "completed",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a flowchart of a password reset: request, rate limit check, e-mail sent, link opened, link expired or valid, new password saved, sessions ended."
+ },
+ {
+  "id": "flow-1-0-none",
+  "kind": "flow",
+  "help": "none",
+  "args": {
+   "title": "Build script flowchart",
+   "source": "flowchart TD\n  subgraph build[Build]\n    A[\"load(config)\"] --> B[\"parse args[0..n]\"] --> C{\"cache hit?\"}\n    C -- No --> D[\"run #quot;make -j8#quot;\"] --> E{\"exit code != 0\"}\n  end\n  subgraph publish[Publishing]\n    F[\"upload {artifact}\"] --> G[\"notify #builds (Slack)\"]\n  end\n  C -- Yes --> F\n  E -- No --> F\n  E -- Yes --> H([Stop: build failed])"
+  },
+  "cost": 0.001908,
+  "tokens": [
+   154,
+   160,
+   0
+  ],
+  "seconds": 3.8,
+  "status": "completed",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a flowchart of how a build script works. Use these exact labels: `load(config)`, `parse args[0..n]`, `cache hit?`, `run \"make -j8\"`, `upload {artifact}`, `notify #builds (Slack)`, `exit code != 0`. Group the build steps and the publishing steps."
+ },
+ {
+  "id": "flow-1-1-none",
+  "kind": "flow",
+  "help": "none",
+  "args": {
+   "title": "Build script flowchart",
+   "source": "flowchart TD\n  subgraph build[Build steps]\n    A[\"load(config)\"] --> B[\"parse args[0..n]\"] --> C{\"cache hit?\"}\n    C -->|No| D[\"run #quot;make -j8#quot;\"]\n    D -->|Failure| F[\"exit code != 0\"]\n  end\n  subgraph publish[Publishing steps]\n    U[\"upload {artifact}\"] -->|Success| N[\"notify #builds (Slack)\"]\n  end\n  C -->|Yes| U\n  D -->|Success| U\n  U -->|Failure| F"
+  },
+  "cost": 0.0020180000000000003,
+  "tokens": [
+   154,
+   171,
+   0
+  ],
+  "seconds": 3.7,
+  "status": "completed",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a flowchart of how a build script works. Use these exact labels: `load(config)`, `parse args[0..n]`, `cache hit?`, `run \"make -j8\"`, `upload {artifact}`, `notify #builds (Slack)`, `exit code != 0`. Group the build steps and the publishing steps."
+ },
+ {
+  "id": "flow-1-2-none",
+  "kind": "flow",
+  "help": "none",
+  "args": {
+   "title": "Build script flowchart",
+   "source": "flowchart TD\n  subgraph Build[Build steps]\n    A[\"load(config)\"] --> B[\"parse args[0..n]\"] --> C{\"cache hit?\"}\n    C -->|No| D[\"run #quot;make -j8#quot;\"] --> E{\"exit code != 0\"}\n    E -->|Yes| F[Stop: build failed]\n  end\n  subgraph Publish[Publishing steps]\n    G[\"upload {artifact}\"] --> H[\"notify #35;builds (Slack)\"]\n  end\n  C -->|Yes: use cached artifact| G\n  E -->|No| G"
+  },
+  "cost": 0.0020280000000000003,
+  "tokens": [
+   154,
+   172,
+   0
+  ],
+  "seconds": 3.7,
+  "status": "completed",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a flowchart of how a build script works. Use these exact labels: `load(config)`, `parse args[0..n]`, `cache hit?`, `run \"make -j8\"`, `upload {artifact}`, `notify #builds (Slack)`, `exit code != 0`. Group the build steps and the publishing steps."
+ },
+ {
+  "id": "seq-0-0-none",
+  "kind": "seq",
+  "help": "none",
+  "args": {
+   "title": "OAuth 2.0 authorization code login with PKCE (OpenID Connect)",
+   "source": "sequenceDiagram\n    participant B as Browser\n    participant A as App backend\n    participant I as Identity provider\n    B->>A: Start login\n    Note over A: Generate and store code_verifier, state, and nonce<br/>Derive code_challenge = BASE64URL(SHA256(code_verifier))\n    A-->>B: Redirect to authorization endpoint\n    B->>I: GET /authorize (response_type=code, client_id, redirect_uri, scope=openid, state, nonce, code_challenge, code_challenge_method=S256)\n    I-->>B: Prompt for sign-in and consent if needed\n    B->>I: Complete sign-in and consent if prompted\n    I-->>B: Redirect to app callback with code and state\n    B->>A: GET /callback (code, state)\n    Note over A: Verify state against stored login transaction\n    A->>I: POST /token (grant_type=authorization_code, code, redirect_uri, code_verifier; client authentication as required)\n    Note over I: Validate code and match verifier to stored challenge\n    I-->>A: Return ID token and access token\n    Note over A: Validate ID token, including nonce, and create app session\n    A-->>B: Set session cookie and redirect to app"
+  },
+  "cost": 0.003376,
+  "tokens": [
+   108,
+   316,
+   0
+  ],
+  "seconds": 4.4,
+  "status": "completed",
+  "ok": false,
+  "message": "Error at line 14, column 125: Expected an arrow such as `->>`, got a line break; write a message as `<from><arrow><to>: <text>`, e.g. `Alice->>Bob: Hello`.\n14 |     A->>I: POST /token (grant_type=authorization_code, code, redirect_uri, code_verifier; client authentication as required)\n   |                                                                                                                             ^\nExpected: an arrow such as `->>`",
+  "code": "SYNTAX",
+  "input": "Draw a sequence diagram of an OAuth 2.0 authorization code login with PKCE between a browser, an app and an identity provider."
+ },
+ {
+  "id": "seq-0-1-none",
+  "kind": "seq",
+  "help": "none",
+  "args": {
+   "title": "OAuth 2.0 Authorization Code with PKCE (OpenID Connect login)",
+   "source": "sequenceDiagram\n    participant B as Browser\n    participant A as App backend\n    participant I as Identity provider\n    B->>A: Start login\n    Note over A: Generate and store code_verifier, state, and nonce<br/>Derive code_challenge = BASE64URL(SHA256(code_verifier))\n    A-->>B: Redirect to authorization endpoint\n    B->>I: GET /authorize with response_type=code, client_id,<br/>redirect_uri, scope=openid, state, nonce,<br/>code_challenge, code_challenge_method=S256\n    I-->>B: Prompt for sign-in and consent as needed\n    B->>I: Complete sign-in\n    I-->>B: Redirect to app callback with code and state\n    B->>A: GET /callback with code and state\n    Note over A: Verify state against the pending login\n    A->>I: POST /token with grant_type=authorization_code,<br/>code, redirect_uri, and code_verifier<br/>(authenticate client if required)\n    Note over I: Validate code and verify that the verifier<br/>matches the original PKCE challenge\n    I-->>A: ID token and access token\n    Note over A: Validate ID token, including nonce<br/>Create app session\n    A-->>B: Set session cookie and redirect to signed-in page"
+  },
+  "cost": 0.0034860000000000004,
+  "tokens": [
+   108,
+   327,
+   0
+  ],
+  "seconds": 4.7,
+  "status": "completed",
+  "ok": true,
+  "type": "sequence",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a sequence diagram of an OAuth 2.0 authorization code login with PKCE between a browser, an app and an identity provider."
+ },
+ {
+  "id": "seq-0-2-none",
+  "kind": "seq",
+  "help": "none",
+  "args": {
+   "title": "OAuth 2.0 authorization code login with PKCE (OpenID Connect)",
+   "source": "sequenceDiagram\n    participant B as Browser\n    participant A as App backend\n    participant I as Identity provider\n    B->>A: Start login\n    Note over A: Generate verifier, state, and nonce.<br/>Store them with the login transaction.<br/>Derive S256 challenge from verifier.\n    A-->>B: Redirect to authorization endpoint\n    B->>I: GET /authorize (response_type=code, client_id, redirect_uri,<br/>scope=openid, state, nonce, code_challenge, code_challenge_method=S256)\n    I-->>B: Prompt for sign-in and consent as needed\n    B->>I: Complete sign-in and any consent\n    I-->>B: Redirect to app callback with code and state\n    B->>A: GET /callback?code=...&state=...\n    Note over A: Validate state against the stored transaction\n    A->>I: POST /token (grant_type=authorization_code, code,<br/>redirect_uri, code_verifier; authenticate client as configured)\n    Note over I: Validate code and check verifier against stored challenge\n    I-->>A: ID token and access token\n    Note over A: Validate ID token signature, issuer,<br/>audience, expiry, and nonce\n    A-->>B: Set secure session cookie and redirect to app"
+  },
+  "cost": 0.0034560000000000003,
+  "tokens": [
+   108,
+   324,
+   0
+  ],
+  "seconds": 4.7,
+  "status": "completed",
+  "ok": false,
+  "message": "Error at line 14, column 129: Expected an arrow such as `->>`, got a line break; write a message as `<from><arrow><to>: <text>`, e.g. `Alice->>Bob: Hello`.\n14 |     A->>I: POST /token (grant_type=authorization_code, code,<br/>redirect_uri, code_verifier; authenticate client as configured)\n   |                                                                                                                                 ^\nExpected: an arrow such as `->>`",
+  "code": "SYNTAX",
+  "input": "Draw a sequence diagram of an OAuth 2.0 authorization code login with PKCE between a browser, an app and an identity provider."
+ },
+ {
+  "id": "seq-1-0-none",
+  "kind": "seq",
+  "help": "none",
+  "args": {
+   "title": "Job queue with retries and a 30-second lease",
+   "source": "sequenceDiagram\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Job queue and state store\n    participant W as Worker\n    participant D as Dead-letter queue\n    C->>A: POST /jobs\n    A->>Q: Enqueue job (queued)\n    A-->>C: 202 Accepted + job ID\n    par Client polls\n        loop Until terminal status\n            C->>A: GET /jobs/{id}\n            A->>Q: Read job status and result\n            Q-->>A: Status and result if available\n            A-->>C: 200 OK (queued, running, retrying, succeeded, or failed)\n        end\n    and Worker processes job\n        loop Initial attempt + up to 3 retries (stop on terminal status)\n            W->>Q: Claim an eligible job\n            Q-->>W: Job + lease token (30 s)\n            Note over Q,W: Lease held from claim to committed outcome or expiry. Renew before expiry if needed; reject stale tokens.\n            W->>W: Execute job\n            alt Success\n                W->>Q: Store result, mark succeeded, and release lease\n            else Failure with retries remaining\n                W->>Q: Schedule retry with back-off and release lease\n                Note over Q,W: No lease held during back-off; next claim gets a fresh lease.\n            else Failure after final retry\n                W->>Q: Mark failed and hand off to DLQ durably; release lease\n                Q->>D: Deliver failed job and error details\n            end\n        end\n    end"
+  },
+  "cost": 0.004070000000000001,
+  "tokens": [
+   150,
+   377,
+   0
+  ],
+  "seconds": 5.1,
+  "status": "completed",
+  "ok": false,
+  "message": "Error at line 21, column 133: Expected an arrow such as `->>`, got a line break; write a message as `<from><arrow><to>: <text>`, e.g. `Alice->>Bob: Hello`.\n21 |             Note over Q,W: Lease held from claim to committed outcome or expiry. Renew before expiry if needed; reject stale tokens.\n   |                                                                                                                                     ^\nExpected: an arrow such as `->>`\n(2 more errors)",
+  "code": "SYNTAX",
+  "input": "Draw a sequence diagram of a job queue: a client posts a job; a worker claims it; it retries up to 3 times with back-off; on success it stores the result, else it goes to a dead letter queue; the client polls GET /jobs/{id}; note where the lock (lease; 30 s) is held."
+ },
+ {
+  "id": "seq-1-1-none",
+  "kind": "seq",
+  "help": "none",
+  "args": {
+   "title": "Job queue: leasing, retries, and polling",
+   "source": "sequenceDiagram\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Job queue and status store\n    participant W as Worker\n    participant D as Dead-letter queue\n    C->>A: POST /jobs\n    A->>Q: Enqueue job (queued)\n    A-->>C: 202 Accepted + job ID\n    par Job processing\n        loop Initial attempt + up to 3 retries; stop on terminal state\n            W->>Q: Claim eligible job atomically\n            Q-->>W: Job + lease token (30 s); status running\n            Note over Q,W: Lease held during this attempt only. Renew before expiry if needed.\n            W->>W: Execute job\n            alt Success\n                W->>Q: Verify lease, store result, mark succeeded, release lease\n            else Failure with retries remaining\n                W->>Q: Verify lease, schedule retry with back-off, release lease\n                Note over Q,W: No lease held during back-off; next claim gets a fresh lease.\n            else Failure with no retries remaining\n                W->>Q: Verify lease, request dead-letter transition\n                Q->>D: Move job to dead-letter queue\n                Q->>Q: Mark failed and release lease as part of transition\n            end\n        end\n    and Client polling\n        loop Until succeeded or failed\n            C->>A: GET /jobs/{id}\n            A->>Q: Read status and result if available\n            Q-->>A: Job record\n            A-->>C: 200 OK + status and result if succeeded\n        end\n    end"
+  },
+  "cost": 0.00408,
+  "tokens": [
+   150,
+   378,
+   0
+  ],
+  "seconds": 5,
+  "status": "completed",
+  "ok": false,
+  "message": "Error at line 11, column 71: Expected an arrow such as `->>`, got a line break; write a message as `<from><arrow><to>: <text>`, e.g. `Alice->>Bob: Hello`.\n11 |         loop Initial attempt + up to 3 retries; stop on terminal state\n   |                                                                       ^\nExpected: an arrow such as `->>`\n(2 more errors)",
+  "code": "SYNTAX",
+  "input": "Draw a sequence diagram of a job queue: a client posts a job; a worker claims it; it retries up to 3 times with back-off; on success it stores the result, else it goes to a dead letter queue; the client polls GET /jobs/{id}; note where the lock (lease; 30 s) is held."
+ },
+ {
+  "id": "seq-1-2-none",
+  "kind": "seq",
+  "help": "none",
+  "args": {
+   "title": "Job queue with retries and a 30-second lease",
+   "source": "sequenceDiagram\n    participant C as Client\n    participant A as Jobs API\n    participant Q as Job queue / state store\n    participant W as Worker\n    participant D as Dead-letter queue\n    C->>A: POST /jobs\n    A->>Q: Create job (queued)\n    A-->>C: 202 Accepted + job ID\n    par Client polls until terminal status\n        loop While job is not terminal\n            C->>A: GET /jobs/{id}\n            A->>Q: Read job status and result\n            A-->>C: Status; result if succeeded\n        end\n    and Worker processes job\n        loop Until terminal (initial attempt + up to 3 retries)\n            W->>Q: Atomically claim ready job\n            Q-->>W: Job + lease token (30 s)\n            Note over Q,W: Lease held during processing and final state update.<br/>Renew if needed; if lost, stop and discard stale output.\n            W->>W: Run job\n            alt Success\n                W->>Q: Verify lease, store result, mark succeeded, release lease\n            else Failure with retries remaining\n                W->>Q: Verify lease, schedule next attempt, release lease\n                Note over Q: No lease during back-off; job becomes claimable when due.\n            else Failure on final attempt\n                W->>Q: Verify lease, mark dead-lettered, record DLQ handoff, release lease\n                Q->>D: Deliver dead-letter entry\n            end\n        end\n    end"
+  },
+  "cost": 0.00393,
+  "tokens": [
+   150,
+   363,
+   0
+  ],
+  "seconds": 5,
+  "status": "completed",
+  "ok": false,
+  "message": "Error at line 14, column 48: Expected an arrow such as `->>`, got a line break; write a message as `<from><arrow><to>: <text>`, e.g. `Alice->>Bob: Hello`.\n14 |             A-->>C: Status; result if succeeded\n   |                                                ^\nExpected: an arrow such as `->>`\n(2 more errors)",
+  "code": "SYNTAX",
+  "input": "Draw a sequence diagram of a job queue: a client posts a job; a worker claims it; it retries up to 3 times with back-off; on success it stores the result, else it goes to a dead letter queue; the client polls GET /jobs/{id}; note where the lock (lease; 30 s) is held."
+ },
+ {
+  "id": "cls-0-0-none",
+  "kind": "cls",
+  "help": "none",
+  "args": {
+   "title": "Plug-in system",
+   "source": "classDiagram\n    class Plugin {\n        <<abstract>>\n        +run()*\n    }\n    class LoggingPlugin {\n        +run()\n    }\n    class MetricsPlugin {\n        +run()\n    }\n    class PluginRegistry {\n        +register(name, plugin)\n        +get(name) Plugin\n    }\n    class PluginLoader {\n        +load(name) Plugin\n    }\n    Plugin <|-- LoggingPlugin\n    Plugin <|-- MetricsPlugin\n    PluginRegistry --> \"0..*\" Plugin : stores\n    PluginLoader ..> PluginRegistry : looks up plug-ins"
+  },
+  "cost": 0.0017800000000000001,
+  "tokens": [
+   110,
+   156,
+   0
+  ],
+  "seconds": 2.7,
+  "status": "completed",
+  "ok": true,
+  "type": "classDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a class diagram of a plug-in system: a registry, an abstract plug-in, two plug-ins, and a loader that uses the registry."
+ },
+ {
+  "id": "cls-0-1-none",
+  "kind": "cls",
+  "help": "none",
+  "args": {
+   "title": "Plug-in system",
+   "source": "classDiagram\n    class Plugin {\n        <<abstract>>\n        +execute()*\n    }\n    class ExportPlugin {\n        +execute()\n    }\n    class ReportPlugin {\n        +execute()\n    }\n    class PluginRegistry {\n        +register(id: String, plugin: Plugin)\n        +get(id: String) Plugin\n    }\n    class PluginLoader {\n        +load(id: String) Plugin\n    }\n    Plugin <|-- ExportPlugin\n    Plugin <|-- ReportPlugin\n    PluginRegistry --> \"0..*\" Plugin : stores\n    PluginLoader --> PluginRegistry : looks up plug-ins"
+  },
+  "cost": 0.00185,
+  "tokens": [
+   110,
+   163,
+   0
+  ],
+  "seconds": 2.7,
+  "status": "completed",
+  "ok": true,
+  "type": "classDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a class diagram of a plug-in system: a registry, an abstract plug-in, two plug-ins, and a loader that uses the registry."
+ },
+ {
+  "id": "cls-0-2-none",
+  "kind": "cls",
+  "help": "none",
+  "args": {
+   "title": "Plug-in system class diagram",
+   "source": "classDiagram\n    class Plugin {\n        <<abstract>>\n        +run()*\n    }\n    class LoggingPlugin {\n        +run()\n    }\n    class MetricsPlugin {\n        +run()\n    }\n    class PluginRegistry {\n        +register(name: String, plugin: Plugin)\n        +get(name: String) Plugin\n    }\n    class PluginLoader {\n        +load(name: String) Plugin\n    }\n    Plugin <|-- LoggingPlugin\n    Plugin <|-- MetricsPlugin\n    PluginRegistry --> \"0..*\" Plugin : stores\n    PluginLoader --> PluginRegistry : looks up plug-ins"
+  },
+  "cost": 0.0018700000000000001,
+  "tokens": [
+   110,
+   165,
+   0
+  ],
+  "seconds": 2.8,
+  "status": "completed",
+  "ok": true,
+  "type": "classDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a class diagram of a plug-in system: a registry, an abstract plug-in, two plug-ins, and a loader that uses the registry."
+ },
+ {
+  "id": "cls-1-0-none",
+  "kind": "cls",
+  "help": "none",
+  "args": {
+   "title": "Cache class diagram",
+   "source": "classDiagram\n    class Cache~K,V~ {\n        <<abstract>>\n        +get(key: K) Optional~V~\n        +evict_until(size: int) None\n    }\n    class LruCache\n    class Entry {\n        +value: bytes\n        +expires_at: float | None\n    }\n    Cache <|-- LruCache\n    Cache \"1\" o-- \"0..*\" Entry : holds"
+  },
+  "cost": 0.001536,
+  "tokens": [
+   158,
+   122,
+   0
+  ],
+  "seconds": 2.2,
+  "status": "completed",
+  "ok": true,
+  "type": "classDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a class diagram with these members: `Cache<K, V>` with `get(key: K) -> Optional[V]` and `evict_until(size: int) -> None`; `LruCache` that inherits it; `Entry` with `value: bytes` and `expires_at: float | None`; a cache holds many entries; mark `Cache` as abstract."
+ },
+ {
+  "id": "cls-1-1-none",
+  "kind": "cls",
+  "help": "none",
+  "args": {
+   "title": "Cache class diagram",
+   "source": "classDiagram\n    class Cache~K,V~ {\n        <<abstract>>\n        +get(key: K) Optional~V~\n        +evict_until(size: int) None\n    }\n    class LruCache\n    class Entry {\n        +value: bytes\n        +expires_at: float | None\n    }\n    Cache <|-- LruCache\n    Cache \"1\" o-- \"0..*\" Entry : holds"
+  },
+  "cost": 0.001536,
+  "tokens": [
+   158,
+   122,
+   0
+  ],
+  "seconds": 2.2,
+  "status": "completed",
+  "ok": true,
+  "type": "classDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a class diagram with these members: `Cache<K, V>` with `get(key: K) -> Optional[V]` and `evict_until(size: int) -> None`; `LruCache` that inherits it; `Entry` with `value: bytes` and `expires_at: float | None`; a cache holds many entries; mark `Cache` as abstract."
+ },
+ {
+  "id": "cls-1-2-none",
+  "kind": "cls",
+  "help": "none",
+  "args": {
+   "title": "Cache class diagram",
+   "source": "classDiagram\n    class Cache~K,V~ {\n        <<abstract>>\n        +get(key: K) Optional~V~\n        +evict_until(size: int) None\n    }\n    class LruCache\n    class Entry {\n        +bytes value\n        +float | None expires_at\n    }\n    Cache <|-- LruCache\n    Cache \"1\" o-- \"0..*\" Entry : holds"
+  },
+  "cost": 0.001516,
+  "tokens": [
+   158,
+   120,
+   0
+  ],
+  "seconds": 2.3,
+  "status": "completed",
+  "ok": true,
+  "type": "classDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a class diagram with these members: `Cache<K, V>` with `get(key: K) -> Optional[V]` and `evict_until(size: int) -> None`; `LruCache` that inherits it; `Entry` with `value: bytes` and `expires_at: float | None`; a cache holds many entries; mark `Cache` as abstract."
+ },
+ {
+  "id": "state-0-0-none",
+  "kind": "state",
+  "help": "none",
+  "args": {
+   "title": "Order lifecycle",
+   "source": "stateDiagram-v2\n    [*] --> Created\n    Created --> Paid: Payment confirmed\n    Created --> Cancelled: Cancel unpaid order\n    Paid --> Shipped: Dispatch order\n    Paid --> Refunded: Cancel before shipping and refund\n    Shipped --> Delivered: Confirm delivery\n    Delivered --> Refunded: Approve return and refund\n    Cancelled --> [*]\n    Refunded --> [*]"
+  },
+  "cost": 0.0013,
+  "tokens": [
+   100,
+   110,
+   0
+  ],
+  "seconds": 2.2,
+  "status": "completed",
+  "ok": true,
+  "type": "stateDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a state diagram of an order: created, paid, shipped, delivered, cancelled, refunded."
+ },
+ {
+  "id": "state-0-1-none",
+  "kind": "state",
+  "help": "none",
+  "args": {
+   "title": "Order lifecycle",
+   "source": "stateDiagram-v2\n    [*] --> Created\n    Created --> Paid : Payment accepted\n    Created --> Cancelled : Cancel unpaid order\n    Paid --> Shipped : Dispatch order\n    Paid --> Refunded : Cancel before shipment and refund\n    Shipped --> Delivered : Confirm delivery\n    Delivered --> Refunded : Approve return and issue refund\n    Cancelled --> [*]\n    Delivered --> [*] : Close order without refund\n    Refunded --> [*]"
+  },
+  "cost": 0.0014300000000000003,
+  "tokens": [
+   100,
+   123,
+   0
+  ],
+  "seconds": 2.4,
+  "status": "completed",
+  "ok": true,
+  "type": "stateDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a state diagram of an order: created, paid, shipped, delivered, cancelled, refunded."
+ },
+ {
+  "id": "state-0-2-none",
+  "kind": "state",
+  "help": "none",
+  "args": {
+   "title": "Order lifecycle",
+   "source": "stateDiagram-v2\n    [*] --> Created\n    Created --> Paid : Payment confirmed\n    Created --> Cancelled : Cancel before payment\n    Paid --> Shipped : Order dispatched\n    Paid --> Cancelled : Cancel before shipment\n    Shipped --> Delivered : Delivery confirmed\n    Cancelled --> Refunded : Refund issued if paid\n    Delivered --> Refunded : Refund issued after return"
+  },
+  "cost": 0.0012300000000000002,
+  "tokens": [
+   100,
+   103,
+   0
+  ],
+  "seconds": 2.7,
+  "status": "completed",
+  "ok": true,
+  "type": "stateDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a state diagram of an order: created, paid, shipped, delivered, cancelled, refunded."
+ },
+ {
+  "id": "state-1-0-none",
+  "kind": "state",
+  "help": "none",
+  "args": {
+   "title": "Download manager state diagram",
+   "source": "stateDiagram-v2\n    [*] --> Active\n    state Active {\n        [*] --> Connecting\n        Connecting --> Connecting: retry (n < 5)\n        Connecting --> Transferring: HTTP 200 - start\n        Connecting --> Transferring: HTTP 206: resume\n        Transferring --> Verifying: transfer complete\n        state \"Verifying (checksum)\" as Verifying\n        state ChecksumResult <<choice>>\n        Verifying --> ChecksumResult\n    }\n    ChecksumResult --> Completed: checksum matches\n    ChecksumResult --> Failed: checksum mismatch\n    Connecting --> Failed: connection failed (n >= 5)\n    Active --> Paused: pause\n    Paused --> Active: resume\n    Completed --> [*]\n    Failed --> [*]"
+  },
+  "cost": 0.0022520000000000005,
+  "tokens": [
+   146,
+   196,
+   0
+  ],
+  "seconds": 3.1,
+  "status": "completed",
+  "ok": true,
+  "type": "stateDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a state diagram of a download manager with a composite state Active that holds Connecting, Transferring and Verifying (checksum), a choice after Verifying, a Paused state entered from Active and left back to it, and transition labels such as `retry (n < 5)` and `HTTP 206: resume`."
+ },
+ {
+  "id": "state-1-1-none",
+  "kind": "state",
+  "help": "none",
+  "args": {
+   "title": "Download manager state diagram",
+   "source": "stateDiagram-v2\n    [*] --> Active : start download\n    state Active {\n        [*] --> Connecting\n        Connecting --> Transferring : HTTP 200: start\n        Connecting --> Transferring : HTTP 206: resume\n        Connecting --> Connecting : retry (n < 5)\n        Transferring --> Verifying : transfer complete\n        state \"Verifying (checksum)\" as Verifying\n        state ChecksumResult <<choice>>\n        Verifying --> ChecksumResult\n    }\n    ChecksumResult --> Completed : checksum matches\n    ChecksumResult --> Failed : checksum mismatch\n    Active --> Paused : pause / save offset\n    Paused --> Active : resume / request saved offset\n    Connecting --> Failed : retries exhausted\n    Completed --> [*]\n    Failed --> [*]"
+  },
+  "cost": 0.002292,
+  "tokens": [
+   146,
+   200,
+   0
+  ],
+  "seconds": 3.2,
+  "status": "completed",
+  "ok": true,
+  "type": "stateDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a state diagram of a download manager with a composite state Active that holds Connecting, Transferring and Verifying (checksum), a choice after Verifying, a Paused state entered from Active and left back to it, and transition labels such as `retry (n < 5)` and `HTTP 206: resume`."
+ },
+ {
+  "id": "state-1-2-none",
+  "kind": "state",
+  "help": "none",
+  "args": {
+   "title": "Download manager state diagram",
+   "source": "stateDiagram-v2\n    [*] --> Active : start download\n    state Active {\n        [*] --> Connecting\n        state \"Verifying (checksum)\" as Verifying\n        Connecting --> Transferring : HTTP 200: start\n        Connecting --> Transferring : HTTP 206: resume\n        Connecting --> Connecting : retry (n < 5)\n        Transferring --> Verifying : all bytes received\n    }\n    state ChecksumResult <<choice>>\n    Verifying --> ChecksumResult : checksum computed\n    ChecksumResult --> Completed : checksum matches\n    ChecksumResult --> Failed : checksum mismatch\n    Connecting --> Failed : connection failed (n >= 5)\n    Active --> Paused : pause\n    Paused --> Active : resume with saved offset\n    Completed --> [*]\n    Failed --> [*]"
+  },
+  "cost": 0.0023520000000000004,
+  "tokens": [
+   146,
+   206,
+   0
+  ],
+  "seconds": 3.2,
+  "status": "completed",
+  "ok": true,
+  "type": "stateDiagram",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a state diagram of a download manager with a composite state Active that holds Connecting, Transferring and Verifying (checksum), a choice after Verifying, a Paused state entered from Active and left back to it, and transition labels such as `retry (n < 5)` and `HTTP 206: resume`."
+ },
+ {
+  "id": "er-0-0-none",
+  "kind": "er",
+  "help": "none",
+  "args": {
+   "title": "Blog entity relationship diagram",
+   "source": "erDiagram\n    USERS ||--o{ POSTS : authors\n    USERS ||--o{ COMMENTS : writes\n    POSTS ||--o{ COMMENTS : receives\n    POSTS ||--o{ POST_TAGS : has\n    TAGS ||--o{ POST_TAGS : labels\n\n    USERS {\n        int id PK\n        string username UK\n        string email UK\n    }\n    POSTS {\n        int id PK\n        int author_id FK\n        string title\n        text body\n        datetime created_at\n    }\n    COMMENTS {\n        int id PK\n        int post_id FK\n        int author_id FK\n        text body\n        datetime created_at\n    }\n    TAGS {\n        int id PK\n        string name UK\n    }\n    POST_TAGS {\n        int post_id PK, FK\n        int tag_id PK, FK\n    }"
+  },
+  "cost": 0.0023140000000000005,
+  "tokens": [
+   97,
+   212,
+   0
+  ],
+  "seconds": 3.3,
+  "status": "completed",
+  "ok": true,
+  "type": "er",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw an entity relationship diagram of a blog with users, posts, comments and tags."
+ },
+ {
+  "id": "er-0-1-none",
+  "kind": "er",
+  "help": "none",
+  "args": {
+   "title": "Blog entity relationship diagram",
+   "source": "erDiagram\n    USERS ||--o{ POSTS : authors\n    USERS ||--o{ COMMENTS : writes\n    POSTS ||--o{ COMMENTS : receives\n    POSTS ||--o{ POST_TAGS : has\n    TAGS ||--o{ POST_TAGS : labels\n\n    USERS {\n        int id PK\n        string username UK\n        string email UK\n    }\n    POSTS {\n        int id PK\n        int author_id FK\n        string title\n        text body\n        datetime created_at\n    }\n    COMMENTS {\n        int id PK\n        int post_id FK\n        int author_id FK\n        text body\n        datetime created_at\n    }\n    TAGS {\n        int id PK\n        string name UK\n    }\n    POST_TAGS {\n        int post_id PK, FK\n        int tag_id PK, FK\n    }"
+  },
+  "cost": 0.0023140000000000005,
+  "tokens": [
+   97,
+   212,
+   0
+  ],
+  "seconds": 3.2,
+  "status": "completed",
+  "ok": true,
+  "type": "er",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw an entity relationship diagram of a blog with users, posts, comments and tags."
+ },
+ {
+  "id": "er-0-2-none",
+  "kind": "er",
+  "help": "none",
+  "args": {
+   "title": "Blog entity–relationship diagram",
+   "source": "erDiagram\n    USERS ||--o{ POSTS : authors\n    USERS ||--o{ COMMENTS : writes\n    POSTS ||--o{ COMMENTS : receives\n    POSTS ||--o{ POST_TAGS : has\n    TAGS ||--o{ POST_TAGS : labels\n\n    USERS {\n        int id PK\n        string username UK\n        string email UK\n    }\n    POSTS {\n        int id PK\n        int author_id FK\n        string title\n        text body\n        datetime created_at\n    }\n    COMMENTS {\n        int id PK\n        int post_id FK\n        int author_id FK\n        text body\n        datetime created_at\n    }\n    TAGS {\n        int id PK\n        string name UK\n    }\n    POST_TAGS {\n        int post_id PK, FK\n        int tag_id PK, FK\n    }"
+  },
+  "cost": 0.0023240000000000005,
+  "tokens": [
+   97,
+   213,
+   0
+  ],
+  "seconds": 3.3,
+  "status": "completed",
+  "ok": true,
+  "type": "er",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw an entity relationship diagram of a blog with users, posts, comments and tags."
+ },
+ {
+  "id": "er-1-0-none",
+  "kind": "er",
+  "help": "none",
+  "args": {
+   "title": "Clinic entity relationship diagram",
+   "source": "erDiagram\n    PATIENT ||..o{ APPOINTMENT : books\n    DOCTOR ||..o{ APPOINTMENT : attends\n    ROOM o|..o{ APPOINTMENT : hosts\n    APPOINTMENT ||..o{ PRESCRIPTION : generates\n    PRESCRIPTION ||--|{ PRESCRIPTION_ITEM : contains\n    MEDICINE ||..o{ PRESCRIPTION_ITEM : appears_in\n\n    PATIENT {\n        bigint patient_id PK \"Patient identifier\"\n        varchar(255) full_name \"Patient name\"\n        date date_of_birth \"Birth date\"\n    }\n    DOCTOR {\n        bigint doctor_id PK \"Doctor identifier\"\n        varchar(255) full_name \"Doctor name\"\n        varchar(100) license_number UK \"Unique professional license number\"\n    }\n    ROOM {\n        bigint room_id PK \"Room identifier\"\n        varchar(30) room_code UK \"Unique clinic room code\"\n    }\n    APPOINTMENT {\n        bigint appointment_id PK \"Appointment identifier\"\n        bigint patient_id FK \"Required patient\"\n        bigint doctor_id FK \"Required attending doctor\"\n        bigint room_id FK \"Nullable until assigned or for virtual visits\"\n        timestamp starts_at \"Scheduled start time\"\n        varchar(30) status \"Scheduling status\"\n    }\n    PRESCRIPTION {\n        bigint prescription_id PK \"Prescription identifier\"\n        bigint appointment_id FK \"Required originating appointment\"\n        timestamp issued_at \"Time of issue\"\n    }\n    PRESCRIPTION_ITEM {\n        bigint prescription_id PK, FK \"Parent prescription and first part of composite key\"\n        integer line_number PK \"Line number and second part of composite key\"\n        bigint medicine_id FK \"Required medicine catalog entry\"\n        decimal(10,2) dose_amount \"Amount per administration\"\n        varchar(30) dose_unit \"Dose unit such as mg or mL\"\n        varchar(255) instructions \"Route, frequency, and duration as applicable\"\n    }\n    MEDICINE {\n        bigint medicine_id PK \"Medicine catalog identifier\"\n        varchar(255) name \"Medicine name\"\n        varchar(100) strength \"Labeled strength such as 250 mg per tablet\"\n    }"
+  },
+  "cost": 0.005216,
+  "tokens": [
+   133,
+   495,
+   0
+  ],
+  "seconds": 6.4,
+  "status": "completed",
+  "ok": true,
+  "type": "er",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw an entity relationship diagram of a clinic: patients, appointments, doctors, rooms, prescriptions with several medicines each. Give keys, column types such as `decimal(10,2)` and `varchar(255)`, comments on columns, and mark optional relations."
+ },
+ {
+  "id": "er-1-1-none",
+  "kind": "er",
+  "help": "none",
+  "args": {
+   "title": "Clinic entity–relationship diagram",
+   "source": "erDiagram\n    PATIENT ||..o{ APPOINTMENT : books\n    DOCTOR ||..o{ APPOINTMENT : attends\n    ROOM |o..o{ APPOINTMENT : hosts\n    APPOINTMENT ||..o{ PRESCRIPTION : generates\n    PRESCRIPTION ||--|{ PRESCRIPTION_ITEM : contains\n    MEDICINE ||--o{ PRESCRIPTION_ITEM : appears_in\n\n    PATIENT {\n        bigint patient_id PK \"Patient identifier\"\n        varchar(255) full_name \"Patient name\"\n        date date_of_birth \"Birth date\"\n    }\n    DOCTOR {\n        bigint doctor_id PK \"Doctor identifier\"\n        varchar(255) full_name \"Doctor name\"\n        varchar(255) specialty \"Clinical specialty\"\n    }\n    ROOM {\n        bigint room_id PK \"Room identifier\"\n        varchar(32) room_code UK \"Unique room label\"\n    }\n    APPOINTMENT {\n        bigint appointment_id PK \"Appointment identifier\"\n        bigint patient_id FK \"Required patient\"\n        bigint doctor_id FK \"Required doctor\"\n        bigint room_id FK \"Nullable; no room assigned\"\n        timestamp starts_at \"Scheduled start\"\n        timestamp ends_at \"Scheduled end\"\n        varchar(32) status \"Scheduling status\"\n    }\n    PRESCRIPTION {\n        bigint prescription_id PK \"Prescription identifier\"\n        bigint appointment_id FK \"Required originating appointment\"\n        timestamp issued_at \"Time issued\"\n    }\n    MEDICINE {\n        bigint medicine_id PK \"Medicine identifier\"\n        varchar(255) name \"Medicine name\"\n        varchar(100) strength \"Product strength and unit\"\n        varchar(64) dosage_form \"Tablet, solution, or other form\"\n    }\n    PRESCRIPTION_ITEM {\n        bigint prescription_id PK, FK \"Parent prescription\"\n        bigint medicine_id PK, FK \"Prescribed medicine\"\n        decimal(10,2) quantity \"Positive quantity to dispense\"\n        varchar(32) quantity_unit \"Dispensing unit, such as tablet or mL\"\n        varchar(255) directions \"Dose, route, frequency, and duration\"\n    }"
+  },
+  "cost": 0.005126,
+  "tokens": [
+   133,
+   486,
+   0
+  ],
+  "seconds": 6.7,
+  "status": "completed",
+  "ok": true,
+  "type": "er",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw an entity relationship diagram of a clinic: patients, appointments, doctors, rooms, prescriptions with several medicines each. Give keys, column types such as `decimal(10,2)` and `varchar(255)`, comments on columns, and mark optional relations."
+ },
+ {
+  "id": "er-1-2-none",
+  "kind": "er",
+  "help": "none",
+  "args": {
+   "title": "Clinic entity–relationship diagram",
+   "source": "erDiagram\n    PATIENT ||--o{ APPOINTMENT : books\n    DOCTOR ||--o{ APPOINTMENT : attends\n    ROOM o|--o{ APPOINTMENT : hosts\n    APPOINTMENT ||--o{ PRESCRIPTION : generates\n    PRESCRIPTION ||--|{ PRESCRIPTION_ITEM : contains\n    MEDICINE ||--o{ PRESCRIPTION_ITEM : appears_on\n\n    PATIENT {\n        bigint patient_id PK \"Patient identifier\"\n        varchar(255) full_name \"Patient name\"\n        date birth_date \"Date of birth\"\n    }\n    DOCTOR {\n        bigint doctor_id PK \"Doctor identifier\"\n        varchar(255) full_name \"Doctor name\"\n        varchar(255) specialty \"Clinical specialty\"\n    }\n    ROOM {\n        bigint room_id PK \"Room identifier\"\n        varchar(30) room_code UK \"Unique room label\"\n    }\n    APPOINTMENT {\n        bigint appointment_id PK \"Appointment identifier\"\n        bigint patient_id FK \"Required patient\"\n        bigint doctor_id FK \"Required doctor\"\n        bigint room_id FK \"Nullable for virtual or unassigned visits\"\n        timestamp starts_at \"Scheduled start time\"\n        varchar(30) status \"Appointment status\"\n    }\n    PRESCRIPTION {\n        bigint prescription_id PK \"Prescription identifier\"\n        bigint appointment_id FK \"Required originating appointment\"\n        timestamp issued_at \"Time of issue\"\n    }\n    MEDICINE {\n        bigint medicine_id PK \"Medicine identifier\"\n        varchar(255) name \"Medicine name\"\n        varchar(100) strength \"Labeled strength, e.g. 250 mg per tablet\"\n    }\n    PRESCRIPTION_ITEM {\n        bigint prescription_id PK, FK \"Parent prescription; part of composite key\"\n        integer line_no PK \"Line number; part of composite key\"\n        bigint medicine_id FK \"Required medicine\"\n        decimal(10,2) dose_amount \"Numeric amount per administration\"\n        varchar(30) dose_unit \"Dose unit, e.g. mg or mL\"\n        varchar(255) directions \"Route, frequency, and duration as applicable\"\n    }"
+  },
+  "cost": 0.0051660000000000005,
+  "tokens": [
+   133,
+   490,
+   0
+  ],
+  "seconds": 6.6,
+  "status": "completed",
+  "ok": true,
+  "type": "er",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw an entity relationship diagram of a clinic: patients, appointments, doctors, rooms, prescriptions with several medicines each. Give keys, column types such as `decimal(10,2)` and `varchar(255)`, comments on columns, and mark optional relations."
+ },
+ {
+  "id": "agentflow-0-0-none",
+  "kind": "agentflow",
+  "help": "none",
+  "args": {
+   "title": "Research team agent flow",
+   "source": "flowchart TD\n    Q([Research question]) --> L[Lead agent: receive question]\n    L --> R[Researcher agent: investigate]\n    R --> S[[Web search tool]]\n    S -->|Search results| F[Researcher agent: summarize findings]\n    F --> W[Writer agent: draft or revise]\n    W --> D{Lead agent: is the draft good enough?}\n    D -->|No: send feedback| W\n    D -->|Yes| P([Lead agent: publish])"
+  },
+  "cost": 0.0016320000000000002,
+  "tokens": [
+   126,
+   138,
+   0
+  ],
+  "seconds": 2.4,
+  "status": "completed",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a research team: a lead agent takes a question, a researcher agent uses a web search tool, a writer agent drafts, the lead decides whether the draft is good enough, and publishes it."
+ },
+ {
+  "id": "agentflow-0-1-none",
+  "kind": "agentflow",
+  "help": "none",
+  "args": {
+   "title": "Research Team Agentflow",
+   "source": "flowchart TD\n    Q([Research question]) --> L[Lead agent: receive question]\n    L --> R[Researcher agent: investigate]\n    R --> S[(Web search tool)]\n    S -->|Search results| F[Researcher agent: summarize findings]\n    F --> W[Writer agent: draft response]\n    W --> D{Lead agent: is the draft good enough?}\n    D -->|Yes| P([Lead agent: publish response])\n    D -->|No: send feedback| W"
+  },
+  "cost": 0.0016420000000000002,
+  "tokens": [
+   126,
+   139,
+   0
+  ],
+  "seconds": 2.4,
+  "status": "completed",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a research team: a lead agent takes a question, a researcher agent uses a web search tool, a writer agent drafts, the lead decides whether the draft is good enough, and publishes it."
+ },
+ {
+  "id": "agentflow-0-2-none",
+  "kind": "agentflow",
+  "help": "none",
+  "args": {
+   "title": "Research Team Agent Flow",
+   "source": "flowchart TD\n    Q([Research question]) --> L[Lead agent: Assign research]\n    L --> R[Researcher agent: Investigate question]\n    R --> S[[Web search tool]]\n    S --> F[Researcher agent: Summarize findings]\n    F --> W[Writer agent: Draft response]\n    W --> D{Lead agent: Is the draft good enough?}\n    D -->|No: Send feedback| V[Writer agent: Revise draft]\n    V --> D\n    D -->|Yes| P([Lead agent: Publish response])"
+  },
+  "cost": 0.0017620000000000001,
+  "tokens": [
+   126,
+   151,
+   0
+  ],
+  "seconds": 2.7,
+  "status": "completed",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a research team: a lead agent takes a question, a researcher agent uses a web search tool, a writer agent drafts, the lead decides whether the draft is good enough, and publishes it."
+ },
+ {
+  "id": "agentflow-1-0-none",
+  "kind": "agentflow",
+  "help": "none",
+  "args": {
+   "title": "Pull request review agentflow",
+   "source": "flowchart TD\n    PR([Pull request]) --> O[\"Orchestrator agent<br/>Model: GPT-4.1<br/>Instruction: Dispatch both reviews, then decide and summarize\"]\n    O --> F{{Parallel fan-out}}\n    F --> S[\"Security agent<br/>Model: GPT-4.1<br/>Instruction: Flag security risks in changed code and suggest fixes\"]\n    F --> T[\"Style agent<br/>Model: GPT-4.1 mini<br/>Instruction: Check changed code against style rules and report lint findings\"]\n    H[(Shared house rules document)] -.-> S\n    H -.-> T\n    S <--> ST[Security tools: static analyzer and dependency scanner]\n    T --> L[Style tools: linter and formatter check]\n    L --> P{Linter passed?}\n    P -->|Yes| TR[Style report]\n    P -->|No| R[Retry task: rerun linter once]\n    R -->|Record final outcome| TR\n    S --> SR[Security report]\n    SR --> J{{Wait for both reports}}\n    TR --> J\n    J --> D{Orchestrator decision}\n    D -->|Approve or request changes| G[GitHub connector]\n    G --> C([Post review comment on pull request])"
+  },
+  "cost": 0.0034180000000000005,
+  "tokens": [
+   159,
+   310,
+   0
+  ],
+  "seconds": 4.2,
+  "status": "completed",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a code review system: an orchestrator agent takes a pull request; a security agent and a style agent run in parallel, each with its own tools; both consult the shared house rules document; the orchestrator decides; it comments through the GitHub connector; a failing linter goes to a retry task. Name the model and the instruction of each agent."
+ },
+ {
+  "id": "agentflow-1-1-none",
+  "kind": "agentflow",
+  "help": "none",
+  "args": {
+   "title": "Pull request review agent flow",
+   "source": "flowchart TD\n    PR[Pull request] --> O[\"Orchestrator agent · GPT-4.1<br/>Instruction: Dispatch both reviews, reconcile findings, and decide the review outcome.\"]\n    O -->|Run in parallel| S[\"Security agent · GPT-4.1<br/>Instruction: Review changed code for security risks and report evidence and fixes.\"]\n    O -->|Run in parallel| T[\"Style agent · GPT-4.1 mini<br/>Instruction: Check changed code against house style and report actionable violations.\"]\n    S -.->|Consults| H[(Shared house rules)]\n    T -.->|Consults| H\n    S --> A[Security tools: static analyzer and dependency scanner]\n    A --> SR[Security findings]\n    T --> F[Style tool: formatter check]\n    F --> L[Style tool: linter]\n    L --> P{Linter passed?}\n    P -->|Yes| TR[Style findings]\n    P -->|No| R[Retry task: rerun linter once]\n    R -->|Record result, including any persistent failure| TR\n    SR --> J[Wait for both reviews]\n    TR --> J\n    J --> D{Orchestrator decides review outcome}\n    D --> G[GitHub connector]\n    G --> C[Post review comment on pull request]"
+  },
+  "cost": 0.0035780000000000005,
+  "tokens": [
+   159,
+   326,
+   0
+  ],
+  "seconds": 5.6,
+  "status": "completed",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a code review system: an orchestrator agent takes a pull request; a security agent and a style agent run in parallel, each with its own tools; both consult the shared house rules document; the orchestrator decides; it comments through the GitHub connector; a failing linter goes to a retry task. Name the model and the instruction of each agent."
+ },
+ {
+  "id": "agentflow-1-2-none",
+  "kind": "agentflow",
+  "help": "none",
+  "args": {
+   "title": "Code review agent flow",
+   "source": "flowchart TD\n  PR([Pull request]) --> O[\"Orchestrator agent<br/>Model: GPT-4.1<br/>Instruction: Dispatch both reviews, weigh findings against house rules, and decide the review outcome.\"]\n  O -->|Parallel| S[\"Security agent<br/>Model: GPT-4.1<br/>Instruction: Review changed code for security risks and report evidence and fixes.\"]\n  O -->|Parallel| T[\"Style agent<br/>Model: GPT-4.1 mini<br/>Instruction: Check formatting and conventions; report violations and unresolved lint failures.\"]\n  H[(Shared house rules)] -.-> S\n  H -.-> T\n  S -.-> ST[\"Security tools: static analyzer, dependency scanner\"]\n  S --> J[\"Orchestrator decision: wait for both reports, then approve or request changes\"]\n  T --> L[\"Style tools: formatter check and linter\"]\n  L --> C{Lint passed?}\n  C -->|Yes| R[Style report]\n  C -->|No| X[\"Retry task: rerun lint once\"]\n  X -->|Record retry result| R\n  R --> J\n  J --> G[GitHub connector]\n  G --> P([Post review comment on pull request])"
+  },
+  "cost": 0.0033980000000000004,
+  "tokens": [
+   159,
+   308,
+   0
+  ],
+  "seconds": 4.3,
+  "status": "completed",
+  "ok": true,
+  "type": "flowchart-v2",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a code review system: an orchestrator agent takes a pull request; a security agent and a style agent run in parallel, each with its own tools; both consult the shared house rules document; the orchestrator decides; it comments through the GitHub connector; a failing linter goes to a retry task. Name the model and the instruction of each agent."
+ },
+ {
+  "id": "agentflow-0-0-brief",
+  "kind": "agentflow",
+  "help": "brief",
+  "args": {
+   "title": "Research team agentflow",
+   "source": "agentflow TB\nflow lead[\"Lead agent\"]\n  question[\"Receive question\"]@{ shape: input }\n  review[\"Is the draft good enough?\"]@{ shape: decision }\n  publish[\"Publish final draft\"]@{ shape: action }\nend\nflow researcher[\"Researcher agent\"]\n  research[\"Gather evidence\"]@{ shape: task }\n  search[\"Web search\"]@{ shape: tool }\n  research -.- search\nend\nflow writer[\"Writer agent\"]\n  draft[\"Write or revise draft\"]@{ shape: task }\nend\nquestion --> research\nresearch --> draft\ndraft --> review\nreview -- Yes --> publish\nreview -- No: send feedback --> draft"
+  },
+  "cost": 0.0024460000000000003,
+  "tokens": [
+   288,
+   187,
+   0
+  ],
+  "seconds": 3,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a research team: a lead agent takes a question, a researcher agent uses a web search tool, a writer agent drafts, the lead decides whether the draft is good enough, and publishes it."
+ },
+ {
+  "id": "agentflow-0-1-brief",
+  "kind": "agentflow",
+  "help": "brief",
+  "args": {
+   "title": "Research team agentflow",
+   "source": "agentflow TB\nflow lead[\"Lead agent\"]\n  question[\"Receive question\"]@{ shape: input }\n  review[\"Is the draft good enough?\"]@{ shape: decision }\n  publish[\"Publish approved draft\"]@{ shape: action }\nend\nflow researcher[\"Researcher agent\"]\n  research[\"Research the question\"]@{ shape: task }\n  search[\"Web search\"]@{ shape: tool }\nend\nflow writer[\"Writer agent\"]\n  draft[\"Write or revise the draft\"]@{ shape: task }\nend\nquestion --> research\nresearch -.- search\nresearch -- Findings --> draft\ndraft --> review\nreview -- Yes --> publish\nreview -- No, revise --> draft"
+  },
+  "cost": 0.0024660000000000003,
+  "tokens": [
+   288,
+   189,
+   0
+  ],
+  "seconds": 2.8,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a research team: a lead agent takes a question, a researcher agent uses a web search tool, a writer agent drafts, the lead decides whether the draft is good enough, and publishes it."
+ },
+ {
+  "id": "agentflow-0-2-brief",
+  "kind": "agentflow",
+  "help": "brief",
+  "args": {
+   "title": "Research team agentflow",
+   "source": "agentflow TB\nflow lead[\"Lead agent\"]\n  question[\"Receive question\"]@{ shape: input }\n  review[\"Is the draft good enough?\"]@{ shape: decision }\n  publish[\"Publish answer\"]@{ shape: action }\nend\nflow researcher[\"Researcher agent\"]\n  research[\"Research the question\"]@{ shape: task }\n  search[\"Web search\"]@{ shape: tool }\nend\nflow writer[\"Writer agent\"]\n  draft[\"Draft or revise the answer\"]@{ shape: task }\nend\nquestion --> research\nresearch -.- search\nresearch -- Findings --> draft\ndraft --> review\nreview -- Yes --> publish\nreview -- No: revise --> draft"
+  },
+  "cost": 0.0024560000000000003,
+  "tokens": [
+   288,
+   188,
+   0
+  ],
+  "seconds": 3.6,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a research team: a lead agent takes a question, a researcher agent uses a web search tool, a writer agent drafts, the lead decides whether the draft is good enough, and publishes it."
+ },
+ {
+  "id": "agentflow-0-0-page",
+  "kind": "agentflow",
+  "help": "page",
+  "args": {
+   "title": "Research Team Agentflow",
+   "source": "agentflow TB\n  flow team[\"Research Team\"]\n    flow lead[\"Lead Agent\"]\n      question[\"Question\"]@{ shape: input }\n      assign[\"Assign research\"]@{ shape: task }\n      review[\"Draft good enough to publish?\"]@{ shape: decision }\n      publish[\"Publish final answer\"]@{ shape: action }\n      question --> assign\n      review -- Yes --> publish\n    end\n    flow researcher[\"Researcher Agent\"]\n      plan[\"Formulate search queries\"]@{ shape: task }\n      search[\"Web search\"]@{ shape: tool, params: \"query :: String\", returns: \"Search results\" }\n      findings[\"Summarize findings and cite sources\"]@{ shape: task }\n      plan --> search --> findings\n    end\n    flow writer[\"Writer Agent\"]\n      draft[\"Draft or revise the answer\"]@{ shape: task }\n    end\n    assign -- Research brief --> plan\n    findings -- Findings and sources --> draft\n    draft -- Draft --> review\n    review -- No: revision feedback --> draft\n  end"
+  },
+  "cost": 0.007036,
+  "tokens": [
+   2148,
+   274,
+   0
+  ],
+  "seconds": 4,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a research team: a lead agent takes a question, a researcher agent uses a web search tool, a writer agent drafts, the lead decides whether the draft is good enough, and publishes it."
+ },
+ {
+  "id": "agentflow-0-1-page",
+  "kind": "agentflow",
+  "help": "page",
+  "args": {
+   "title": "Research team workflow",
+   "source": "agentflow TB\n  flow team[\"Research Team\"]\n    flow lead[\"Lead Agent\"]\n      question[\"Receive research question\"]@{ shape: input }\n      review[\"Is the draft ready to publish?\"]@{ shape: decision }\n      publish[\"Publish final answer\"]@{ shape: action }\n      review -- Yes --> publish\n    end\n    flow researcher[\"Researcher Agent\"]\n      research[\"Plan the search\"]@{ shape: task }\n      search[\"Web search\"]@{ shape: tool, params: \"query :: String\", returns: \"Search results\" }\n      findings[\"Summarize findings and cite sources\"]@{ shape: task }\n      research --> search --> findings\n    end\n    flow writer[\"Writer Agent\"]\n      draft[\"Draft the answer\"]@{ shape: task }\n      revise[\"Revise the draft\"]@{ shape: task }\n    end\n    question --> research\n    findings --> draft\n    draft --> review\n    review -- No: send feedback --> revise\n    revise --> review\n  end"
+  },
+  "cost": 0.0069559999999999995,
+  "tokens": [
+   2148,
+   266,
+   0
+  ],
+  "seconds": 4,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a research team: a lead agent takes a question, a researcher agent uses a web search tool, a writer agent drafts, the lead decides whether the draft is good enough, and publishes it."
+ },
+ {
+  "id": "agentflow-0-2-page",
+  "kind": "agentflow",
+  "help": "page",
+  "args": {
+   "title": "Research Team",
+   "source": "agentflow TB\n  flow team[\"Research Team\"]\n    flow lead[\"Lead Agent\"]\n      question[\"Receive question\"]@{ shape: input }\n      review[\"Is the draft ready to publish?\"]@{ shape: decision }\n      publish[\"Publish final answer\"]@{ shape: action }\n      review -- Yes --> publish\n    end\n    flow researcher[\"Researcher Agent\"]\n      plan[\"Formulate search queries\"]@{ shape: task }\n      search[\"Web search\"]@{ shape: tool }\n      findings[\"Summarize findings and cite sources\"]@{ shape: task }\n      plan --> search --> findings\n    end\n    flow writer[\"Writer Agent\"]\n      draft[\"Draft or revise the answer\"]@{ shape: task }\n    end\n    question --> plan\n    findings -- Findings and sources --> draft\n    draft -- Draft --> review\n    review -- No: return with feedback --> draft\n  end"
+  },
+  "cost": 0.006685999999999999,
+  "tokens": [
+   2148,
+   239,
+   0
+  ],
+  "seconds": 3.6,
+  "status": "completed",
+  "ok": true,
+  "type": "agentflow",
+  "warnings": [],
+  "diagnostics": [],
+  "input": "Draw a Mermaid agentflow diagram of a research team: a lead agent takes a question, a researcher agent uses a web search tool, a writer agent drafts, the lead decides whether the draft is good enough, and publishes it."
+ },
+ {
+  "id": "agentflow-1-0-brief",
+  "kind": "agentflow",
+  "help": "brief",
+  "args": {
+   "title": "Parallel pull request review",
+   "source": "agentflow TB\nconnector gh[\"GitHub\"]\ngh@{ protocol: \"http\" }\nglobal\n  rules[\"House rules\"]@{ shape: refdoc }\nend\nflow orch[\"Orchestrator agent\"]\n  pr[\"Pull request\"]@{ shape: input }\n  flow sec[\"Security agent\"]\n    scan[\"Static security scanner\"]@{ shape: tool }\n    security[\"Security findings\"]@{ shape: task }\n    scan --> security\n    security -.- rules\n  end\n  flow style[\"Style agent\"]\n    lint[\"Linter\"]@{ shape: tool }\n    retry[\"Retry linter once; capture outcome\"]@{ shape: task }\n    styleReport[\"Style findings or linter error\"]@{ shape: task }\n    lint -- completed --> styleReport\n    lint --x retry\n    retry --> styleReport\n    styleReport -.- rules\n  end\n  decide[\"Wait for both reports and decide review outcome\"]@{ shape: decision }\n  comment[\"Post review comment\"]@{ shape: action, connectorRef: \"gh.createPullRequestComment\" }\n  pr --> scan\n  pr --> lint\n  security --> decide\n  styleReport --> decide\n  decide --> comment\nend\norch@{ model: \"GPT-4.1\", instruction: \"Run both reviews in parallel, wait for both reports, decide the review outcome, and post one GitHub comment. Disclose any incomplete checks.\" }\nsec@{ model: \"GPT-4.1\", instruction: \"Use the static scanner and house rules to identify security risks and recommend fixes.\" }\nstyle@{ model: \"GPT-4.1 mini\", instruction: \"Run the linter and check findings against house rules. Retry once on execution failure and report any persistent error.\" }"
+  },
+  "cost": 0.004922,
+  "tokens": [
+   321,
+   428,
+   0
+  ],
+  "seconds": 5.8,
+  "status": "completed",
+  "ok": false,
+  "message": "Error at line 34, column 6: Expected a space, got `@{`; write it as `style <node id> <styles>`, e.g. `style A fill:#f9f,stroke:#333`.\n34 | style@{ model: \"GPT-4.1 mini\", instruction: \"Run the linter and check findings against house rules. Retry once on execution failure and report any persistent error.\" }\n   |      ^^\nExpected: a space",
+  "code": "SYNTAX",
+  "input": "Draw a Mermaid agentflow diagram of a code review system: an orchestrator agent takes a pull request; a security agent and a style agent run in parallel, each with its own tools; both consult the shared house rules document; the orchestrator decides; it comments through the GitHub connector; a failing linter goes to a retry task. Name the model and the instruction of each agent."
+ },
+ {
+  "id": "agentflow-1-1-brief",
+  "kind": "agentflow",
+  "help": "brief",
+  "args": {
+   "title": "Pull request review agents",
+   "source": "agentflow TB\nglobal\n  pr[\"Pull request\"]@{ shape: input }\n  rules[\"House rules\"]@{ shape: refdoc }\nend\nconnector gh[\"GitHub\"]\ngh@{ protocol: \"http\" }\nflow orchestrator[\"Orchestrator agent\"]\n  dispatch[\"Dispatch both reviews in parallel\"]@{ shape: task }\n  flow security[\"Security agent\"]\n    scan[\"Static security scanner\"]@{ shape: tool }\n    secReport[\"Summarize defensive findings\"]@{ shape: task }\n    scan --> secReport\n  end\n  flow style[\"Style agent\"]\n    lint[\"Run linter\"]@{ shape: tool }\n    retry[\"Retry linter once\"]@{ shape: task }\n    styleReport[\"Summarize style findings or lint failure\"]@{ shape: task }\n    lint -- success --> styleReport\n    lint --x retry\n    retry --> styleReport\n  end\n  decide[\"Wait for both reports and decide review outcome\"]@{ shape: decision }\n  comment[\"Post review comment\"]@{ shape: action, connectorRef: \"gh.createComment\" }\n  dispatch --> scan\n  dispatch --> lint\n  secReport --> decide\n  styleReport --> decide\n  decide --> comment\nend\npr --> dispatch\nsecReport -.- rules\nstyleReport -.- rules\norchestrator@{ model: \"GPT-4.1\", instruction: \"Dispatch security and style reviews in parallel, wait for both reports, weigh findings, and post a concise review decision.\" }\nsecurity@{ model: \"GPT-4.1\", instruction: \"Review the diff with the static security scanner and house rules; report defensive findings and recommended fixes.\" }\nstyle@{ model: \"GPT-4.1 mini\", instruction: \"Check the diff against house rules with the linter. Retry a failed run once, then report findings or an unresolved lint failure.\" }"
+  },
+  "cost": 0.005222000000000001,
+  "tokens": [
+   321,
+   458,
+   0
+  ],
+  "seconds": 6,
+  "status": "completed",
+  "ok": false,
+  "message": "Error at line 36, column 6: Expected a space, got `@{`; write it as `style <node id> <styles>`, e.g. `style A fill:#f9f,stroke:#333`.\n36 | style@{ model: \"GPT-4.1 mini\", instruction: \"Check the diff against house rules with the linter. Retry a failed run once, then report findings or an unresolved lint failure.\" }\n   |      ^^\nExpected: a space",
+  "code": "SYNTAX",
+  "input": "Draw a Mermaid agentflow diagram of a code review system: an orchestrator agent takes a pull request; a security agent and a style agent run in parallel, each with its own tools; both consult the shared house rules document; the orchestrator decides; it comments through the GitHub connector; a failing linter goes to a retry task. Name the model and the instruction of each agent."
+ },
+ {
+  "id": "agentflow-1-2-brief",
+  "kind": "agentflow",
+  "help": "brief",
+  "args": {
+   "title": "Pull request review system",
+   "source": "agentflow TB\nconnector gh[\"GitHub\"]\ngh@{ protocol: \"http\" }\nglobal\n  pr[\"Pull request\"]@{ shape: input }\n  rules[\"Shared house rules\"]@{ shape: refdoc }\nend\nflow orch[\"Orchestrator agent\"]\n  dispatch[\"Dispatch parallel reviews\"]@{ shape: task }\n  flow sec[\"Security agent\"]\n    scan[\"Run defensive static analysis\"]@{ shape: tool }\n    secReport[\"Report security findings\"]@{ shape: task }\n  end\n  flow style[\"Style agent\"]\n    lint[\"Run linter\"]@{ shape: tool }\n    retry[\"Retry linter once on execution failure\"]@{ shape: task }\n    styleReport[\"Report style findings or linter unavailability\"]@{ shape: task }\n  end\n  decide[\"Wait for both reports and decide review outcome\"]@{ shape: decision }\n  comment[\"Post pull request comment\"]@{ shape: action, connectorRef: \"gh.createPullRequestComment\" }\nend\norch@{ model: \"GPT-4.1\", instruction: \"Run both reviews in parallel, wait for both reports, decide the outcome, and post a summary to GitHub.\" }\nsec@{ model: \"GPT-4.1\", instruction: \"Consult the house rules, run defensive static analysis on the diff, and report actionable findings.\" }\nstyle@{ model: \"GPT-4.1 mini\", instruction: \"Consult the house rules, lint the diff, retry an execution failure once, and report violations or tool unavailability.\" }\npr --> dispatch\ndispatch --> scan\ndispatch --> lint\nscan --> secReport\nsecReport -.- rules\nlint -.- rules\nlint --> styleReport\nlint --x retry\nretry --> styleReport\nsecReport --> decide\nstyleReport --> decide\ndecide --> comment"
+  },
+  "cost": 0.005122000000000001,
+  "tokens": [
+   321,
+   448,
+   0
+  ],
+  "seconds": 5.8,
+  "status": "completed",
+  "ok": false,
+  "message": "Error at line 24, column 6: Expected a space, got `@{`; write it as `style <node id> <styles>`, e.g. `style A fill:#f9f,stroke:#333`.\n24 | style@{ model: \"GPT-4.1 mini\", instruction: \"Consult the house rules, lint the diff, retry an execution failure once, and report violations or tool unavailability.\" }\n   |      ^^\nExpected: a space",
+  "code": "SYNTAX",
+  "input": "Draw a Mermaid agentflow diagram of a code review system: an orchestrator agent takes a pull request; a security agent and a style agent run in parallel, each with its own tools; both consult the shared house rules document; the orchestrator decides; it comments through the GitHub connector; a failing linter goes to a retry task. Name the model and the instruction of each agent."
+ },
+ {
+  "id": "agentflow-1-0-page",
+  "kind": "agentflow",
+  "help": "page",
+  "args": {
+   "title": "Pull request review",
+   "source": "agentflow TB\n  connector github[\"GitHub API\"]\n  github@{ protocol: \"http\", endpoint: \"https://api.github.com\" }\n  global\n    rules[\"Shared house rules\"]@{ shape: refdoc }\n  end\n  flow orchestrator[\"Orchestrator Agent\"]\n    pr[\"Pull request\"]@{ shape: input }\n    dispatch[\"Start both reviews in parallel\"]@{ shape: task }\n    pr --> dispatch\n    flow security[\"Security Agent\"]\n      sec[\"Review changed code for security risks\"]@{ shape: task }\n      scan[\"Run static security scan\"]@{ shape: tool }\n      sr[\"Report security findings\"]@{ shape: task }\n      sec --> scan --> sr\n      sec -.- rules\n    end\n    security@{ model: \"gpt-4.1\", instruction: \"Apply the house rules and report security findings with file and line references and suggested fixes.\" }\n    flow style[\"Style Agent\"]\n      sty[\"Review style against house rules\"]@{ shape: task }\n      lint[\"Run linter\"]@{ shape: tool }\n      retry[\"Retry linter once\"]@{ shape: task }\n      rr[\"Report style findings and lint status\"]@{ shape: task }\n      sty --> lint --> rr\n      sty -.- rules\n      lint --x retry\n      retry --> rr\n    end\n    style@{ model: \"gpt-4.1-mini\", instruction: \"Apply the house rules, retry a linter execution failure once, and report violations or an unavailable lint result.\" }\n    join[\"Wait for both review reports\"]@{ shape: task }\n    decide[\"Approve, request changes, or mark review incomplete?\"]@{ shape: decision }\n    comment[\"Post verdict and findings as a PR comment\"]@{ shape: action, connectorRef: \"github.create_issue_comment\" }\n    dispatch --> sec\n    dispatch --> sty\n    sr --> join\n    rr --> join\n    join --> decide --> comment\n  end\n  orchestrator@{ model: \"gpt-4.1\", instruction: \"Run security and style reviews in parallel, wait for both reports, decide the review outcome, and post one consolidated GitHub comment.\" }"
+  },
+  "cost": 0.009662,
+  "tokens": [
+   2181,
+   530,
+   0
+  ],
+  "seconds": 6.7,
+  "status": "completed",
+  "ok": false,
+  "message": "Error at line 29, column 10: Expected a space, got `@{`; write it as `style <node id> <styles>`, e.g. `style A fill:#f9f,stroke:#333`.\n29 |     style@{ model: \"gpt-4.1-mini\", instruction: \"Apply the house rules, retry a linter execution failure once, and report violations or an unavailable lint result.\" }\n   |          ^^\nExpected: a space",
+  "code": "SYNTAX",
+  "input": "Draw a Mermaid agentflow diagram of a code review system: an orchestrator agent takes a pull request; a security agent and a style agent run in parallel, each with its own tools; both consult the shared house rules document; the orchestrator decides; it comments through the GitHub connector; a failing linter goes to a retry task. Name the model and the instruction of each agent."
+ },
+ {
+  "id": "agentflow-1-1-page",
+  "kind": "agentflow",
+  "help": "page",
+  "args": {
+   "title": "Pull request review agentflow",
+   "source": "agentflow TB\n  connector github[\"GitHub API\"]\n  github@{ protocol: \"http\", endpoint: \"https://api.github.com\" }\n  global\n    rules[\"Shared house rules\"]@{ shape: refdoc }\n  end\n  flow orchestrator[\"Orchestrator Agent\"]\n    pr[\"Pull request\"]@{ shape: input }\n    dispatch[\"Dispatch both reviews in parallel\"]@{ shape: task }\n    pr --> dispatch\n    flow security[\"Security Agent\"]\n      sec_scan[\"Run static security analysis\"]@{ shape: tool }\n      deps[\"Scan dependencies for known vulnerabilities\"]@{ shape: tool }\n      sec_report[\"Summarize security findings\"]@{ shape: task }\n      sec_scan --> deps --> sec_report\n      sec_report -.- rules\n    end\n    security@{ model: \"gpt-4.1\", instruction: \"Review the diff and dependency changes against house rules. Report actionable risks with file references and remediation suggestions.\" }\n    flow style[\"Style Agent\"]\n      lint[\"Run linter\"]@{ shape: tool }\n      retry[\"Retry once on execution failure\"]@{ shape: task }\n      format[\"Check formatting\"]@{ shape: tool }\n      style_report[\"Summarize style findings or report incomplete checks\"]@{ shape: task }\n      lint --x retry\n      retry -- retry available --> lint\n      retry -- retry exhausted --> style_report\n      lint --> format --> style_report\n      style_report -.- rules\n    end\n    style@{ model: \"gpt-4.1-mini\", instruction: \"Check the diff against house rules. Report lint and formatting violations with file references. Retry a linter execution failure once and flag any incomplete check.\" }\n    join[\"Wait for both review reports\"]@{ shape: task }\n    decide[\"Approve, request changes, or flag incomplete review?\"]@{ shape: decision }\n    comment[\"Post review comment\"]@{ shape: action, connectorRef: \"github.create_pr_comment\" }\n    dispatch --> sec_scan\n    dispatch --> lint\n    sec_report --> join\n    style_report --> join\n    join --> decide --> comment\n  end\n  orchestrator@{ model: \"gpt-4.1\", instruction: \"Run both reviews in parallel, wait for both reports, decide the outcome, and post one consolidated GitHub comment.\" }"
+  },
+  "cost": 0.009951999999999999,
+  "tokens": [
+   2181,
+   559,
+   0
+  ],
+  "seconds": 7.3,
+  "status": "completed",
+  "ok": false,
+  "message": "Error at line 30, column 10: Expected a space, got `@{`; write it as `style <node id> <styles>`, e.g. `style A fill:#f9f,stroke:#333`.\n30 |     style@{ model: \"gpt-4.1-mini\", instruction: \"Check the diff against house rules. Report lint and formatting violations with file references. Retry a linter execution failure once and flag any incomplete check.\" }\n   |          ^^\nExpected: a space",
+  "code": "SYNTAX",
+  "input": "Draw a Mermaid agentflow diagram of a code review system: an orchestrator agent takes a pull request; a security agent and a style agent run in parallel, each with its own tools; both consult the shared house rules document; the orchestrator decides; it comments through the GitHub connector; a failing linter goes to a retry task. Name the model and the instruction of each agent."
+ },
+ {
+  "id": "agentflow-1-2-page",
+  "kind": "agentflow",
+  "help": "page",
+  "args": {
+   "title": "Parallel pull request review",
+   "source": "agentflow TB\n  connector github[\"GitHub API\"]\n  github@{ protocol: \"http\", endpoint: \"https://api.github.com\" }\n  global\n    rules[\"Shared house rules\"]@{ shape: refdoc }\n  end\n  flow orchestrator[\"Orchestrator Agent\"]\n    pr[\"Pull request\"]@{ shape: input }\n    dispatch[\"Dispatch both reviews in parallel\"]@{ shape: task }\n    join[\"Wait for both review reports\"]@{ shape: task }\n    decide[\"Approve, request changes, or flag incomplete review?\"]@{ shape: decision }\n    comment[\"Post PR review comment\"]@{ shape: action, connectorRef: \"github.create_issue_comment\" }\n    pr --> dispatch\n    join --> decide --> comment\n  end\n  orchestrator@{ model: \"gpt-4.1\", instruction: \"Run both reviews in parallel, wait for both reports, decide the outcome, and post one consolidated PR comment.\" }\n  flow security[\"Security Agent\"]\n    scan[\"run_static_analysis\"]@{ shape: tool }\n    deps[\"check_dependency_advisories\"]@{ shape: tool }\n    sec_report[\"Summarize risks and recommend fixes\"]@{ shape: task }\n    scan --> deps --> sec_report\n    sec_report -.- rules\n  end\n  security@{ model: \"gpt-4.1\", instruction: \"Review the PR for security risks against the house rules and recommend fixes for supported findings.\" }\n  flow style[\"Style Agent\"]\n    format[\"check_formatting\"]@{ shape: tool }\n    lint[\"run_linter\"]@{ shape: tool }\n    retry[\"Retry linter once; record any remaining failure\"]@{ shape: task }\n    style_report[\"Summarize style findings and lint status\"]@{ shape: task }\n    format --> lint --> style_report\n    lint -- execution failure --x retry\n    retry --> style_report\n    style_report -.- rules\n  end\n  style@{ model: \"gpt-4.1-mini\", instruction: \"Check formatting and lint against the house rules. Retry a linter execution failure once; report lint violations as findings.\" }\n  dispatch --> scan\n  dispatch --> format\n  sec_report --> join\n  style_report --> join"
+  },
+  "cost": 0.009792,
+  "tokens": [
+   2181,
+   543,
+   0
+  ],
+  "seconds": 6.7,
+  "status": "completed",
+  "ok": false,
+  "message": "Error at line 35, column 8: Expected a space, got `@{`; write it as `style <node id> <styles>`, e.g. `style A fill:#f9f,stroke:#333`.\n35 |   style@{ model: \"gpt-4.1-mini\", instruction: \"Check formatting and lint against the house rules. Retry a linter execution failure once; report lint violations as findings.\" }\n   |        ^^\nExpected: a space",
+  "code": "SYNTAX",
+  "input": "Draw a Mermaid agentflow diagram of a code review system: an orchestrator agent takes a pull request; a security agent and a style agent run in parallel, each with its own tools; both consult the shared house rules document; the orchestrator decides; it comments through the GitHub connector; a failing linter goes to a retry task. Name the model and the instruction of each agent."
+ }
+]

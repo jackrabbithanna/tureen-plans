@@ -798,6 +798,24 @@ Planned from 2026-12-27 on. **Planning is open:** the user may add packages ([wh
 | [WP-393](step-19.md#wp-393-quick-ask-on-a-chatgpt-plan) | Quick Ask on a ChatGPT plan. Planned after the stop at WP-391. | The picker and default model show which account will answer. Each question uses the displayed plan only on submission. Closing cancels and discards the exchange. Continue in Tureen saves it once without resending. | S to M |
 | | **[Try Quick Ask](step-19.md#try-quick-ask).** | | |
 
+## Step 20: diagrams
+
+Planned on 2026-12-27; [its page](step-20.md). Diagrams in Mermaid 13, drawn offline by librsvg, with no embedded browser: first in plans and replies, then as named diagrams with a history of their own. **Nothing of the product is built;** the build waits for the user's word.
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-394](step-20.md#wp-394-what-a-large-model-writes) | What a large model writes, measured. | **Done 2026-12-27.** Sol 6.2 writes four of the six types with no help. Sequence diagrams need one rule and AgentFlow its syntax. [Results](../experiments/wp394/results.md). | S |
+| [WP-395](step-20.md#wp-395-the-renderer) | The renderer: a helper process of the daemon, with Mermaid pinned. | The same bytes on GNOME 50 and 51, on ARM and x86; a request that never ends stops nothing else. | M to L |
+| [WP-396](step-20.md#wp-396-a-mermaid-block-drawn) | A Mermaid block drawn wherever Markdown is. | The six types are drawn in a chat, an agent, Quick Ask and the plan window, and the window never waits. | M |
+| [WP-397](step-20.md#wp-397-a-diagram-at-full-size) | A diagram at full size. | A diagram larger than the screen can be read whole with the mouse alone and with the keyboard alone. | S to M |
+| [WP-398](step-20.md#wp-398-diagrams-in-the-plan) | Diagrams in the plan, and the skill that teaches them. | A model mends its faulty diagrams with no word from the person. | M |
+| [WP-399](step-20.md#wp-399-into-the-projects-documentation) | Into the project's documentation. | A saved plan with three diagrams opens in another Markdown viewer with its pictures. | M |
+| [WP-400](step-20.md#wp-400-the-command-outside-clients-and-the-users-pages) | The command, outside clients and the user's pages. | The link check is clean and every command on the pages has been run. | S to M |
+| | **[Stop and look](step-20.md#stop-and-look).** | | |
+| [WP-401](step-20.md#wp-401-named-diagrams) | Named diagrams with a history of their own. | Cut in full after the stop. | M to L |
+| [WP-402](step-20.md#wp-402-tureen-draws-an-agent-and-a-run) | Tureen draws an agent and a run, with no model asked. | Every built-in agent and a real run with three sub-agents draw without a fault. | M |
+| [WP-403](step-20.md#wp-403-the-pages-and-checks-of-the-second-part) | The pages and checks of the second part. | A named diagram is revised over three runs with Sol 6.2. | S |
+
 ## Steps 2 to 8, in outline
 
 Steps 2 and 3 are cut into packages, [above](#step-2-tools-policy-and-the-chats-loop). Steps 4 to 8 are not yet. **On 2026-12-02 step 4 was cut too;** steps 5 to 8 are not yet. **On 2026-12-04 step 5 was cut;** steps 6 to 8 are not yet.
