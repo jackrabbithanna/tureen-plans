@@ -1,8 +1,8 @@
 # Step 19: a daemon that gives way to a new build, the chat's pages and Sign in with ChatGPT
 
-Begun as a plan on 2026-12-27. This page cuts step 19 of the [development plan](README.md) into packages. **Planning is open.** WP-383 and WP-384 are followed by seven proposals for Sign in with ChatGPT, WP-385 to WP-391. The next number is WP-392.
+Begun as a plan on 2026-12-27. This page cuts step 19 of the [development plan](README.md) into packages. **Planning is open.** WP-383 and WP-384 are followed by nine packages for Sign in with ChatGPT, WP-385 to WP-393. The next number is WP-394.
 
-**The build began on 2026-12-27,** at the user's word, on the branch `step-19` (pull request 46). The work folder is `/var/tmp/tureen-step19/`. **Build WP-383, then WP-384, then stop.** The user asked for research and planning only for WP-385 to WP-391.
+**The build began on 2026-12-27,** at the user's word, on the branch `step-19` (pull request 46). The work folder is `/var/tmp/tureen-step19/`. **The first stop was after WP-384.** On 2026-12-27 the user asked to build WP-385 through WP-391 on the same branch, then extended the run to WP-392 and WP-393 in that order. The checks use scripted services throughout. The live sign-in is the user’s to try.
 
 | Part | What it holds |
 | --- | --- |
@@ -11,8 +11,8 @@ Begun as a plan on 2026-12-27. This page cuts step 19 of the [development plan](
 | [Sign in with ChatGPT](#sign-in-with-chatgpt) | What OpenAI offers a local open-source app and on what terms |
 | [Decided on 2026-12-27](#decided-on-2026-12-27) | What the user decided |
 | [Proposed by the lead and not asked](#proposed-by-the-lead-and-not-asked) | Defaults the user has not decided |
-| [The packages](#the-packages) | WP-383 and WP-384, then the proposals WP-385 to WP-391 |
-| [Stop and look](#stop-and-look) | What the user tries after WP-384 and, separately, after WP-391 |
+| [The packages](#the-packages) | WP-383 through WP-391 and the planned WP-392 and WP-393 |
+| [Stop and look](#stop-and-look) | What the user tries after WP-384 and WP-391, then web search and Quick Ask once built |
 | [Left out of this step](#left-out-of-this-step) | What was weighed and is not built |
 
 ---
@@ -23,6 +23,8 @@ Begun as a plan on 2026-12-27. This page cuts step 19 of the [development plan](
 - **One setting the daemon does not know marks one row** of Preferences, not every row read with it.
 - **A chat's pages start at half of the height,** as an agent's do.
 - **Use a ChatGPT plan in Tureen.** In Manage Hosts, choose ChatGPT, sign in through the browser and allow plan use. Pick a model offered to that account and chat or give Tureen's agent a coding task. The existing OpenAI host keeps its API key, models and billing.
+- **Web search on a ChatGPT plan.** An eligible model can search as it answers. The reply shows its sources and the run counts the searches the host reports.
+- **Quick Ask on a ChatGPT plan.** Choose a ChatGPT model for a temporary text conversation. See which account will answer before sending, even with the main window closed.
 
 ## What the source has today
 
@@ -55,7 +57,7 @@ Read by the lead on 2026-12-27, on `main` at `8bb176d`. To be read again at the 
 | What does a request cost? | Eligible requests use the person's existing allowance and may use credits under their ChatGPT settings. An app can reach its own limit first. Link to [Manage usage](https://chatgpt.com/settings/usage). Tureen's dollar budget cannot measure or cap plan usage. |
 | What can the host call? | The [preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) narrow the request fields and tools even for a model also on the API-key host. [Models and inference](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference) specifies the two routes and the event that means a reply finished. Recheck both pages when building. |
 
-**Rules for WP-385 to WP-391, from the [Sign in with ChatGPT Terms](https://openai.com/policies/sign-in-with-chatgpt-terms/) effective 2026-11-04, §§1–5.**
+**Rules for WP-385 to WP-393, from the [Sign in with ChatGPT Terms](https://openai.com/policies/sign-in-with-chatgpt-terms/) effective 2026-11-04, §§1–5.**
 
 - Identify Tureen truthfully. Use only the supported sign-in flow. Never ask for passwords, cookies or tokens, read another client's credentials or impersonate Codex. Keep persistent tokens local and under the person's control.
 - Only the connected person's work in Tureen may use the plan. Obtain express consent before background use. No proxy for other tools, serving other users, pooling, resale, splitting requests or rotating accounts to evade limits. Tureen must offer this without a fee or paid upgrade.
@@ -72,6 +74,8 @@ The lead asked three questions with a recommendation for each. The user: "Use yo
 | 3 | **A window left open across an install does not notice it by itself.** Left out for now. |
 | 4 | **A chat's lower part starts at half of the tab's height,** as an agent's does. This replaces the third of [step 18's decision 4](step-18.md#decided-on-2026-12-26). "have the chat lower pane start with default height of 50% like agents is" |
 | 5 | **Plan a way to use the person's ChatGPT subscription in Tureen through OpenAI's official Sign in with ChatGPT flow.** Keep the API-key option. The division into packages and the choices below are proposals. |
+| 6 | **Add a package for web search on eligible ChatGPT models.** Keep network approvals, queries, results and citations. Explain why the per-request search limit cannot apply. Count reported searches against the run's tool-call budget. |
+| 7 | **Add a package for Quick Ask on the ChatGPT host.** Keep the existing choice of a dedicated model or the default and the temporary exchange. |
 
 ## Proposed by the lead and not asked
 
@@ -106,12 +110,16 @@ Each stands unless the user says otherwise.
 | [WP-390](#wp-390-chatgpt-in-manage-hosts-and-the-model-picker) | ChatGPT in Manage Hosts and the model picker | M to L |
 | [WP-391](#wp-391-the-terminal-and-the-final-checks) | The terminal and the final checks | M |
 | | **[Try the ChatGPT host](#try-the-chatgpt-host)** | |
+| [WP-392](#wp-392-web-search-on-a-chatgpt-plan) | Web search on a ChatGPT plan | M |
+| | **[Try web search](#try-web-search)** | |
+| [WP-393](#wp-393-quick-ask-on-a-chatgpt-plan) | Quick Ask on a ChatGPT plan | S to M |
+| | **[Try Quick Ask](#try-quick-ask)** | |
 
-**Order.** WP-383 and WP-384 are independent. If the ChatGPT packages are taken up, build WP-385 through WP-391 in order. Keep the provider out of the public registry until the daemon enforces WP-389 and the window can show consent in WP-390. Leave command use off until WP-391.
+**Order.** WP-383 and WP-384 are independent. Build WP-385 through WP-391 in order. Keep the provider out of the public registry until the daemon enforces WP-389 and the window can show consent in WP-390. Leave command use off until WP-391. WP-392 and WP-393 are planned for after the stop at WP-391. Neither depends on the other.
 
 **Safety, for every package.** [Step 10's rules](step-10.md#the-packages), whole: never Tureen's real data folder, database or keyring; a scripted server; tests as [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) has it and no more, the whole suite in CI; a new or changed string is translated in all 14 catalogues. **For this package above all:** the user's own daemon is never asked to exit or signalled; every take-over is tried in folders of the test's own.
 
-**For WP-385 to WP-391** use a fake keyring, test signing keys, a controlled clock, a stand-in browser and scripted OAuth, model and event responses. Inject test addresses only in tests. No real sign-in, desktop keyring, API key, paid request or captured account data. The last check with a real account is the user's own.
+**For WP-385 to WP-393** use a fake keyring, test signing keys, a controlled clock, a stand-in browser and scripted OAuth, model and event responses. Inject test addresses only in tests. No real sign-in, desktop keyring, API key, paid request or captured account data. The last check with a real account is the user's own.
 
 ### WP-383. A daemon that gives way to a new build
 
@@ -218,6 +226,8 @@ Each stands unless the user says otherwise.
 
 **Done when** a fresh registration and a return visit both yield verified results, and an invalid attempt cannot replace a working account or make a model request.
 
+**As built on 2026-12-27 (`104f78a`).** One opaque UUID is kept in `chatgpt-host-id` under the local data folder. A new attempt binds a free loopback port and has ten minutes even when no worker has begun to wait. Cancelling closes the listener but holds the place of a pending registration until its write finishes, so a retry cannot lose its issued ID. The verifier fetches the issuer’s current keys for each exchange. The build pins PyJWT 2.15.1, cryptography 51.0.1, cffi 2.1.1 and pycparser 3.12. The tests use signed local fixtures, a scripted issuer and a real loopback callback. No account was used.
+
 ### WP-386. Keep, renew and end a session
 
 **What it builds.** The daemon owns [accounts and sessions](https://developers.openai.com/siwc/token-sharing-open-source/profiles-and-sessions). Add a separate libsecret schema in `src/credentials.py`. Check the keyring before opening a browser. Keep a distinct record per Tureen host, binding the issued client ID to the verified issuer and subject. The issued ID distinguishes workspace registrations, even for identical email addresses. Keep a stable local label for each.
@@ -228,6 +238,8 @@ Each stands unless the user says otherwise.
 - **Sign Out** stops new requests and cancels active ones. Attempt revocation of the refresh token with the issued ID at the issuer's discovered `revocation_endpoint`. Bound retries on temporary failures. Clear local tokens even if remote revocation is unconfirmed, say which happened and retain the verified registration for next time. **Delete Host** also forgets the registration. If keyring cleanup fails, keep the host disabled and offer a retry.
 
 **Tests and done when.** With two hosts for the same email, concurrent expiry makes one refresh per session. Restart uses the replacement. Failed reauthorization leaves the original intact. Signing out of one leaves the other and an API key untouched. Race sign-out against refresh and restart, test locked and absent keyrings, and scan every output above for distinctive fake secrets.
+
+**As built on 2026-12-27 (`e97078f`).** The keyring holds the issued ID, verified identity and tokens. A small file named from the local host ID selects the current record and records whether it is safe to use. An interrupted rotation requires reconnection. Sign Out and Delete Host disable use before revocation. If an old keyring record cannot be removed, the host stays disabled across restart until cleanup is retried. A local failure to write that marker can block use only in the current process until the write succeeds. Refresh keeps the ID token verified at sign-in, and accepts a rotating access and refresh pair only. Tests used fake keyring operations and a scripted issuer.
 
 ### WP-387. Models and replies on a ChatGPT plan
 
@@ -254,6 +266,8 @@ Each stands unless the user says otherwise.
 
 **Tests and done when.** Script a second turn, a hidden and a removed model, a switch with an outstanding list, each failure above before and during a stream, and a redirect. Assert the full request bodies, destinations and absence of a second chargeable request. Keep `test_openai_platform`, `test_openai_phase` and `test_transport` coverage for today's API keys.
 
+**As built on 2026-12-27 (`b571d8b`).** The provider has no public registry entry yet. It requires an action check even on a warm catalogue, checks again before supplying a token, and rejects a stale session. The picker keeps separate display names and slugs. An unfamiliar model gets text only. Only model discovery retries a temporary failure, once after a quarter of a second. A stream that ends early keeps the unfinished text. Recovery keeps the structured fields and discards server prose, which could echo secrets. The limit pause lasts for the current session in the daemon.
+
 ### WP-388. Tools for chats and coding agents
 
 **What it builds.** Give Tureen's own agent a complete tool round trip on this host.
@@ -261,9 +275,11 @@ Each stands unless the user says otherwise.
 - Advertise only allowed functions in a [Responses namespace](https://developers.openai.com/api/docs/guides/function-calling#defining-namespaces) under `tools`. Map each returned namespace, name and call ID to the offered tool. Assemble streamed arguments and wait for `response.completed` before dispatch. Reject unknown names, mismatched namespaces and duplicate call IDs. Send the call and matching `function_call_output` back in the next request's history.
 - Keep Tureen's rules, folder grants, tool approvals, cancellation and limits. Tureen may invoke its configured MCP servers locally. Do not send server credentials or register hosted MCP tools with OpenAI. A client calling Tureen over MCP is a different direction, covered by WP-389.
 - Preserve assistant phases and any required reasoning items only for their originating host, model and registration (`providers.base.carried_for`). Exercise the agent loop, sub-agents and summaries. Mark `num_predict` unsupported in `Capabilities.left_out` so `agent/loop.py` and `agent/summary.py` skip their automatic caps. Say when a configured reply cap cannot apply.
-- Keep the host's web search off for this type. The preview may allow it, but Tureen's per-request search limit relies on `max_tool_calls`. A new chat or agent with [step 18's defaults](step-18.md#wp-379-the-web-on-by-default) must still work. **Fetch Web Page** remains a separate local tool subject to its rules.
+- Keep the host's web search off through WP-391. [WP-392](#wp-392-web-search-on-a-chatgpt-plan) adds it with a notice about the unavailable per-request limit. A new chat or agent with [step 18's defaults](step-18.md#wp-379-the-web-on-by-default) must still work. **Fetch Web Page** remains a separate local tool subject to its rules.
 
 **Tests and done when.** A scripted coding agent reads a file in a temporary grant, requests an edit, honours a refusal and finishes with the tool result. Also test approval, parallel calls, a truncated argument, cancellation, compaction and a default new chat. Check the next request for the right IDs, roles and options. Keep the key host's flat tools working.
+
+**As built on 2026-12-27 (`85dfce2`).** The provider offers functions in the `tureen` namespace. The parser checks each call against the offered names, streamed arguments, finished item and completed response before the run sees any of them. A separate random tag beside the session marker associates phases and encrypted reasoning with the local sign-in. It survives restart and ordinary token rotation. A successful new sign-in or a change in scopes replaces it. It grants no permission. [OpenAI’s guide](https://developers.openai.com/api/docs/guides/reasoning) says encrypted content comes with a stateless reply by default. The request omits the legacy `include` field. A positive explicit reply cap is refused before inference. Automatic or zero works without a cap. Host search stays off through WP-391 and Fetch Web Page remains a local tool.
 
 ### WP-389. Who may use the plan
 
@@ -277,6 +293,7 @@ Each stands unless the user says otherwise.
 | The initiating window closes | Offer a separate, initially off choice to let **this run** continue using the plan after closing. Without express consent, cancel active plan work on disconnect and prevent another turn. Stop and Sign Out override permission. |
 | Resume, restart or another build taking over | Never restore permission from a draft, saved agent, recipe or settings file. A waiting run needs a fresh user action after restart. Recheck identity and the grant before resuming. |
 | An outside client, including `tureen mcp` and MCP over HTTP | Omit these hosts from the client's choices and refuse direct and indirect use, even through a saved agent, wildcard allowlist, tool, role or sub-agent. No approval or paid switch lifts this. |
+| Quick Ask | Keep plan use off until [WP-393](#wp-393-quick-ask-on-a-chatgpt-plan) can show the account and authorize one question at a time. |
 | A command or any other entry point | Refuse by default. WP-391 adds only the interactive command path. Refuse marked descendants, unattended jobs and unrecognized callers throughout. |
 
 **Where to enforce it.** Follow `engine/calls.py`, `engine/engine.py` (`_start`, `let_go`, resume and compact), `engine/models.py`, `tools/tureen.py`, `agent/subagents.py` and `mcp/agent_runs.py`. Pass the daemon's decision through discovery and inference workers. The local socket checks the peer user, but a client declares its own kind. Bind approvals to the pending operation and check them in the daemon. Do not expose a generic request method or accept a client-supplied “approved” flag.
@@ -310,6 +327,47 @@ Each stands unless the user says otherwise.
 - **The pages.** Update the application README and [Hosts and providers](../../../documentation/hosts-and-providers.md), including its matrix and the separate privacy notice. Cover [agents and budgets](../../../documentation/agents.md#cost-and-context), [commands](../../../documentation/command-line.md), the [outside-client exclusion](../../../documentation/mcp-server.md), [settings files](../../../documentation/settings-file.md) and [model updates](../../../documentation/model-updates.md). Distinguish local history from OpenAI's processing. `store: false` alone says nothing about retention or training. Recheck the terms, disclosures and supported requests before release.
 - **Tests and done when.** Run the scripted flow through the real daemon protocol in temporary folders, including terminal refusal, piped prompts, a saved agent, a mid-stream quota error, sign-out and restart. A request refused on the plan leaves the API-key server's request count unchanged. Verify both build formats and the 14 translations under the step's test rules. Document any live checks still outstanding.
 
+### WP-392. Web search on a ChatGPT plan
+
+**Planned on 2026-12-27, after WP-391.** OpenAI's [preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations) allow web search subject to the model and account or workspace policy. The subscription route rejects `max_tool_calls`, which Tureen's API-key host uses to limit the searches in one request.
+
+**What it builds**
+
+- **When to offer it.** Enable **Web search by the host** for supported models in the selected registration. Keep unfamiliar models text-only. Use the existing chat and agent switches, defaults and recipe choices. Preserve WP-389's caller checks and WP-391's consent rules. Keep outside MCP clients excluded.
+- **Permission.** Use `chat_run.search_offered` and `Executor.permit` with the existing Network access rules. Keep the chat's remembered answer for the same host and the agent's once-per-run decision. If refused or unanswered, continue without search. Approval to use the ChatGPT plan alone grants no network permission.
+- **What the person sees.** Beside the switch and in the approval question, explain that searches use the ChatGPT plan and Tureen cannot limit the number in one reply. Replace the API pricing sentence for this host, including in terminal approvals. Mark **Host web searches in one request** (`limits.host_searches`) as inapplicable here. Keep its saved value and enforcement on the OpenAI API-key host.
+- **Request.** In `src/providers/chatgpt.py`, separate the approved `web_search` entry from local functions before building their namespace. Send `{"type":"web_search"}` alongside that namespace, or alone, in the same streaming Responses request. Request `web_search_call.action.sources` in `include` when search is offered. Never send `max_tool_calls`, `max_uses` or the remaining budget. Leave requests without search unchanged.
+- **Reply.** Teach `chatgpt_tools.Round` to distinguish [hosted search events and URL citations](https://developers.openai.com/api/docs/guides/tools-web-search) from function calls. Reuse `openai_platform.py`'s search and citation readers. Show each query, its returned results or failure, and clickable citations. Keep them in the timeline on reopening. Never dispatch a hosted search locally or replay it as a function call.
+- **Counting.** After `response.completed`, use `write_searches` and `Executor.host_calls` to count each reported search once against **Maximum tool calls** (`limits.max_tool_calls`), including failed searches. Opening a result adds no search. One reply can exceed the remaining budget. Record all its searches and withhold search on later requests while the budget is exhausted.
+- **Failure.** On a model or workspace refusal, explain that search is unavailable and let the person retry with it off. Follow WP-387 for quota errors and interrupted streams. An unfinished reply may have consumed plan usage even when Tureen has no final count. Never resend automatically or fall back to an API key.
+
+**Tests and done when.** Extend the scripted cases in `test_chatgpt_provider`, `test_chatgpt_tools` and `test_host_search`. Check search alone and beside a local function, disabled and refused search, missing permission, an unsupported model, repeated stream events, a failed search and a mid-stream limit. With one call left and two searches in the reply, both appear once and the next request omits search. Check the notice in the window and terminal and retain `test_openai_search`'s API-key cap.
+
+**The pages.** Update [Chats](../../../documentation/chats.md#web-search-by-the-host), [Agents](../../../documentation/agents.md#web-search-by-the-host) and the [host comparison](../../../documentation/hosts-and-providers.md#what-each-host-type-supports) with eligibility, what leaves the computer and how the two limits differ.
+
+### WP-393. Quick Ask on a ChatGPT plan
+
+**Planned on 2026-12-27, after WP-391.** [Quick Ask](../../../documentation/desktop.md#quick-ask) already sends a plain chat through `chat_run.send_params(..., quick=True)`. Use WP-387's streaming replies, WP-389's permission checks and WP-390's account display.
+
+**What it builds**
+
+- **Model choice.** Offer eligible ChatGPT models in the Quick Ask picker and **Quick ask model** in Preferences. When `quick_ask.model` is unset, resolve **Default model** on the default host. Show the actual host, account, workspace and model beside the question, with **Using ChatGPT plan** and **Manage usage**, even when Quick Ask runs alone.
+- **One question at a time.** The shortcut, menu and `tureen quick-ask` only open or focus the window. Opening it starts no sign-in, discovery or inference. Extend WP-389 to cover a question submitted in that window, including an explicit **Retry**. The `quick` flag alone grants nothing. Keep `_check_quick` in force. Send text only, without tools, web search, Knowledge or attachments.
+- **Check before sending.** `src/quick_ask.py` reads the settings again for each question. If the resolved host, registration or model differs from the one shown, keep the question, show the change and wait for a fresh send. Have the daemon recheck the registration and permission. Never silently switch accounts or use an API key.
+- **Recovery.** Use WP-386's renewal. If sign-in or plan access is needed, direct the person to **Manage Hosts**. Offer the picker for an unavailable model and **Manage usage** first at a limit. Keep an interrupted answer visible and never repeat the request automatically.
+- **Temporary exchange.** Follow-ups keep the earlier turns. **Stop** keeps the partial answer. Closing cancels and discards the exchange even if the main window stays open. Allow no background continuation. **Continue in Tureen** moves the exchange into an ordinary chat once, without resending or granting permission for another turn.
+
+**Tests and done when.** Extend `test_quick_ask`, `test_quick_ask_command` and `test_quick_session` with scripted replies. Check both model choices, opening without a request, a changed default, sign-out between turns, a limit and explicit retry. Close mid-stream and check cancellation and absence from history. Continue a completed exchange and check there is one saved chat and no extra request. Cover the OpenAI API-key host alongside ChatGPT.
+
+**The pages.** Update [Quick Ask](../../../documentation/desktop.md#quick-ask) and the [host comparison](../../../documentation/hosts-and-providers.md#what-each-host-type-supports). Explain that closing removes Tureen's temporary copy and that a question already sent can still count against the plan.
+
+### What CI found after the two packages (2026-12-27)
+
+- **The run command's tests** failed in three jobs on both commits, 53 errors in all, every one a base folder that was gone: a fault of the tests' own teardown, older than this step, which showed once the new file `test_build_stamp` moved two test files into one of CI's parts. Mended in `b2be9ef`. Neither package's code failed.
+- **Open Memory opened nothing.** One ARM job failed in `test_memory_page`, which led to a fault of step 17 ([WP-375](step-17.md)): in the dialog of the notes a run read, **Open Memory** closed the dialog and did not open Preferences, since a closing dialog finds no action of the window. Its tests had activated the action by hand. Mended in `5dc58bf`: the button opens the page, then closes the dialog. **For the user to try:** an agent's run that read notes, its head "Read n notes", then **Open Memory**, in the tab and in the Activity window.
+- **A chat view test that answered too early** timed out once on ARM (`test_edits_made_while_the_writer_holds_an_error_are_stored_after_retry`): the test pressed Retry before the window had been told of the failed draft. A fault of the test alone, mended in `ceae9bd`.
+- **The last run, on `ceae9bd` `[arm]`, is green in all fifteen jobs.** The wide run of this set: three runs with ARM were made in effect, each a push that was needed, so no empty commit was added; the window tests the set added or changed were each run under the delay aid by name, and no file whole. The lead's choice: the set added four window tests and changed how the window is told of one thing, the daemon going for another build.
+
 ## Stop and look
 
 The user's first stop stays after WP-384.
@@ -325,12 +383,20 @@ What the build found for the user is under [WP-383](#wp-383-a-daemon-that-gives-
 
 ### Try the ChatGPT host
 
-**Proposed second stop, after WP-391.** The person chooses whether to try live sign-in and spend any plan allowance. Keep account details, callback URLs and credentials out of the report.
+**Second stop, after WP-391.** The person chooses whether to try live sign-in and spend any plan allowance. Keep account details, callback URLs and credentials out of the report.
 
 1. Add ChatGPT beside an existing OpenAI host. Cancel once. Sign in and, where offered, decline plan use. Check that no model request goes out. Enable it deliberately and check the account, workspace and welcome.
 2. Test Connection, choose a listed model and send two short turns. Reopen Tureen and continue. Check **Manage usage** against ChatGPT's settings. Listing models alone does not prove a reply works.
 3. Give an agent a small coding task in a disposable folder. Check the tool approval and the choice about continuing after close. Try the same host from a terminal. Confirm an outside MCP client cannot select it.
 4. Sign out locally and sign in again. To remove access in ChatGPT, use **Settings → Security and login → Sign in with ChatGPT → Disconnect**. On the next confirmed refusal Tureen should offer reconnection. Check the OpenAI API-key host is unchanged.
+
+### Try web search
+
+**After WP-392, if the person chooses to spend plan allowance.** In a ChatGPT chat, decline web search and check that the reply proceeds without it. In a fresh chat, allow it, ask for a current fact with sources and open a citation. Check the query and results after reopening. In an agent run, check the warning and the tool count. Switch to the OpenAI API-key host and check that its per-request limit still applies.
+
+### Try Quick Ask
+
+**After WP-393, if the person chooses to spend plan allowance.** With the main window closed, open Quick Ask by shortcut. Choose a ChatGPT model, check the account and plan indicator, ask a question and stop the reply. Close and check that no chat was saved. With ChatGPT as the default, choose **Default model**, ask two related questions and use **Continue in Tureen**. Check that both turns appear in one chat.
 
 ## Left out of this step
 
@@ -340,7 +406,7 @@ What the build found for the user is under [WP-383](#wp-383-a-daemon-that-gives-
 | 2 | A bridge that connects again after a take-over | Not asked; an update between versions ends it too |
 | 3 | ChatGPT as a general API, relay or shared account | Outside the terms. Keep the API-key host for separately authorized API use. |
 | 4 | Embeddings, image generation, Decisions, file uploads, transcription, exact counts and hosted MCP on the plan | Outside the two documented routes or excluded by the preview. Inline image and PDF inputs are separate. |
-| 5 | Host web search, comparisons, model conversations, Quick Ask and unattended automation on this host | Proposed scope for the first release. Revisit search limits and how each surface shows and obtains consent before enabling it. |
+| 5 | Comparisons, model conversations and unattended automation on this host | Revisit how each surface shows and obtains consent before enabling it. |
 
 ## Related
 

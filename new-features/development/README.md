@@ -778,13 +778,25 @@ Planned on 2026-12-26, from the user's own words. **Planning is open:** the user
 
 ## Step 19: a daemon that gives way to a new build, and small packages
 
-Planned from 2026-12-27 on. **Planning is open:** the user may add packages ([what was decided](step-19.md#decided-on-2026-12-27)). **The build began on 2026-12-27,** on the branch `step-19` (pull request 46), by the user's word to build WP-383 and WP-384, then stop.
+Planned from 2026-12-27 on. **Planning is open:** the user may add packages ([what was decided](step-19.md#decided-on-2026-12-27)). **The build began on 2026-12-27,** on the branch `step-19` (pull request 46), by the user's word to build WP-383 and WP-384, then stop. **Both are built** (2026-12-27); CI found one fault of the tests' own teardown, one of step 17's product (**Open Memory** opened nothing) and one test that answered too early, mended in `b2be9ef`, `5dc58bf` and `ceae9bd`, the last green with ARM. On 2026-12-27 the user asked to build WP-385 through WP-391 on the same branch, then extended the run to WP-392 and WP-393 in that order.
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
 | [WP-383](step-19.md#wp-383-a-daemon-that-gives-way-to-a-new-build) | A daemon that gives way to a new build at the same version, and one unknown setting that marks one row of Preferences. | **Done 2026-12-27, `5fad266`.** A stamp installed beside the sources, a hash of them made at build time (`tools/build_stamp.py`); the daemon says its own in `initialize`'s result and grants `daemon/exit` at its own version where two stamps differ; a window that starts takes such a daemon over, one that attaches again shows a banner and asks nothing; a command asks only an idle daemon and otherwise goes on with one line on standard error; one unknown setting marks one row of Preferences. Two details ruled by the lead, on [the step's page](step-19.md#wp-383-a-daemon-that-gives-way-to-a-new-build). | S to M |
 | [WP-384](step-19.md#wp-384-a-chats-pages-start-at-half-of-the-height) | A chat's pages start at half of the height, as an agent's. | **Done 2026-12-27, `46a704a`.** `SHARE` in `src/tab.py` is `1 / 2`; a test holds a new chat's editor and a new agent's to the same height in a tall window (477 px each of a tab of 955). | S |
 | | **Stop and look.** | | |
+| [WP-385](step-19.md#wp-385-register-tureen-and-verify-the-sign-in) | Register Tureen and verify the sign-in. | **Done 2026-12-27, `104f78a`.** The daemon can prepare one browser sign-in, check the callback and verify the ID token for a new or returning registration. A grant without plan use remains separate. No host is offered yet. | M to L |
+| [WP-386](step-19.md#wp-386-keep-renew-and-end-a-session) | Keep, renew and end a session. | **Done 2026-12-27, `e97078f`.** Each saved host has its own keyring record. A request renews it once when needed. Sign Out cancels work and keeps the registration, Delete Host forgets it, and unfinished keyring cleanup blocks further use. | M |
+| [WP-387](step-19.md#wp-387-models-and-replies-on-a-chatgpt-plan) | Models and replies on a ChatGPT plan. | **Done 2026-12-27, `b571d8b`.** Test Connection lists models. Each turn rechecks the selected model and sends local history. Only a completed response succeeds. A usage limit stops further requests pending review. Registration in Manage Hosts waits for WP-390. | L |
+| [WP-388](step-19.md#wp-388-tools-for-chats-and-coding-agents) | Tools for chats and coding agents. | **Done 2026-12-27, `85dfce2`.** A chat or agent offers local functions in one namespace. Only complete, matched calls reach the usual approvals and tools. Replies carry their phases and reasoning back to the same model and registration. | M |
+| [WP-389](step-19.md#wp-389-who-may-use-the-plan) | Who may use the plan. | Planned. | L |
+| [WP-390](step-19.md#wp-390-chatgpt-in-manage-hosts-and-the-model-picker) | ChatGPT in Manage Hosts and the model picker. | Planned. | M to L |
+| [WP-391](step-19.md#wp-391-the-terminal-and-the-final-checks) | The terminal and the final checks. | Planned. | M |
+| | **[Try the ChatGPT host](step-19.md#try-the-chatgpt-host).** | | |
+| [WP-392](step-19.md#wp-392-web-search-on-a-chatgpt-plan) | Web search on a ChatGPT plan. Planned after the stop at WP-391. | Eligible models can search with network permission, show queries, results and citations, explain the unavailable per-request limit and count searches against the run's tool-call budget. | M |
+| | **[Try web search](step-19.md#try-web-search).** | | |
+| [WP-393](step-19.md#wp-393-quick-ask-on-a-chatgpt-plan) | Quick Ask on a ChatGPT plan. Planned after the stop at WP-391. | The picker and default model show which account will answer. Each question uses the displayed plan only on submission. Closing cancels and discards the exchange. Continue in Tureen saves it once without resending. | S to M |
+| | **[Try Quick Ask](step-19.md#try-quick-ask).** | | |
 
 ## Steps 2 to 8, in outline
 
