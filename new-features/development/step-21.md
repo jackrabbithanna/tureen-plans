@@ -457,6 +457,15 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 - **Done when:** the note's words are the three cases in both forms, the tests that hold the old words hold the new, and the user's pages agree.
 - **Size:** S. **Triggers:** `page`.
 
+**As built, 2026-12-28 (`a32076f`).**
+
+- **The line, the same in both forms of the note:** "If the task you are given now is part of this plan, carry on with it. If it adds to what the plan describes, do the work, keeping a checklist with update_plan where it has three or more steps, and once it is done add a short section on it to the document with write_plan, giving old_text and new_text and not the whole again (read it first where you have only its handle). If it changes what the plan decided, or is large work of another kind, write a new document with write_plan. Do not clear the document unless the user asks for that."
+- **The words in brackets are the builder's,** for the form that gives only the title and the handle, and for a document too long to give whole.
+- **The tools' descriptions stay:** "a small task gets none" is of a new document, "empty clears it" is still true, and the checklist's "Skip it for a task of one or two steps" agrees with three or more.
+- **One bound of a test moved** with the line's length (`test_plan_given`, the first request's growth in a small context).
+- **Two things to know:** a run that plans first with a document standing reads "do the work" beside its own "Change nothing", and the policy still refuses changes while it plans; and a small task that has nothing to do with the plan fits none of the three cases, so it is only told not to clear.
+- **Not proved with a real model.** The user's next run in a session with a plan shows whether `gpt-6.3-astra` follows it.
+
 ### WP-418. A cleared plan on the Plan page
 
 **Added on 2026-12-28, for the same run.** Once the document was cleared, the **Plan** page showed nothing of it: no line, and no **Open Plan**, though versions 1 and 2 were kept and the plan window lists every version. **The user's word:** they saw no way to the old versions.
@@ -474,6 +483,16 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 - **Done when:** after a clearing, by the agent or by the person, the Plan page says so and opens the plan window at the last text; a version restored there is the session's document again, on the page, in the window's list and in the next run's note.
 - **Size:** M. **Triggers:** `module` (if one is added), `string`, `call`, `page`.
 
+**As built, 2026-12-28 (`57f7c88`).**
+
+- **The line on the Plan page,** in place of the document's line: "The agent cleared the plan document on {date}." or "You cleared the plan document on {date}.", then "{n} earlier version is kept." in its plural forms. The count is of versions with a text. **Open Plan** opens the newest of them among the turns that stand, and one of a replaced turn only where there is no other. **Copy Plan** is hidden where there is nothing to copy, and "No plan yet…" is not shown beside the line.
+- **Who cleared it needed nothing new in the store:** the agent's clearing is a `planDocument` activity with that version in its run's log, the person's is in no log. `sessions/planDocument` gives it as `clearedBy`. Should Tureen end between the agent's write and its event, the page would say "You".
+- **`sessions/restorePlanDocument`** (`contextId`, `version` → `version`): the text written as the newest version, by the run that wrote the newest version that stands. Nothing is written where the newest has that text already. Refused in words while a run is at work or waits, for a version not kept or with no text, and where every version kept is of a replaced turn. A version of a replaced turn is restored as any other.
+- **Restore This Version** in the plan window is off, with the reason as its tooltip, while a run works or waits; afterwards the window shows the new version, and a refusal is a toast.
+- **After a restore the approval stands again** (`plan_first.stands`, unchanged), and the page says "Changed since you approved it (version 1 approved)" even where the text is the approved one, because the number is new. The next run's note says the same.
+- **Left as it was:** the question of **Clear Plan…** still names only the timeline's line as the way to the versions, which is true and no longer the only way.
+- **Eight strings,** one of them plural; `test_client`'s count of calls is 117. No file added to `tests/run_core.py`.
+
 ### WP-419. A folder's settings from the agent's tab
 
 **Added on 2026-12-28, for the same run.** The session had **Writing files** at **Allow Without Asking**, and the run still asked before five edits: the folder was granted at **Ask Before Writing**, and for a write in a granted folder the folder's level alone decides (`tools/policy.py`). The level can only be changed in Preferences, some pages away. **The user's word:** "get to the preferences for a folder from the folder tab in the agents, and not have to dig into the global Preferences dialog".
@@ -490,6 +509,15 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 
 - **Done when:** from a tab whose working folder is granted, one press shows that folder's page in Preferences, and a level changed there is the level the tab shows.
 - **Size:** S. **Triggers:** `string`, `page`.
+
+**As built, 2026-12-28 (`1cedd58`, with `[arm]`).**
+
+- **The page showed the level already,** which the plan section did not know: the working folder's drop-down says "path (Ask Before Writing)", and each further folder's row has its level under its path. So the working folder's level now stands twice: in the drop-down, and on the new dim line under it that carries the button.
+- **Folder Settings…** is on that line and at the end of each further folder's row that is granted; its tooltip and accessible name are "Folder Settings: {path}". A further folder that is not granted keeps "Not granted" and has no button. A folder inside a granted one says "In {grant}: {trust}", and its button opens the grant's settings.
+- **The way to Preferences** is a window action, `win.folder_settings`, with the folder's id (`TureenWindow.show_folder`, `PreferencesDialog.show_folder`, `AgentFolders.show_folder`): the Preferences dialog that is open is used, the list of folders is read anew, and the folder's page is pushed once it is read. A folder no longer granted shows the list alone.
+- **The level follows a change** by the notice of changed folders, which the page read already. The button works while a run is at work.
+- **Two strings.** Three window tests in `test_agent_view` (the picker's tests are there), three times and once delayed.
+- **Seen and not mended, not of this package:** with a very long path the working folder's drop-down does not shrink (869 px in the builder's test), and GTK logs that the content exceeds the window's width.
 
 ## Stop and look
 
