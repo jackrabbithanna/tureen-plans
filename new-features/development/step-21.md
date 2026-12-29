@@ -1,6 +1,6 @@
 # Step 21: one connection for a run on a ChatGPT plan
 
-Begun as a plan on 2026-12-28. This page cuts step 21 of the [development plan](README.md) into packages, WP-404 to WP-411. WP-409, plan use allowed once in Manage Hosts, WP-410, fewer questions and no counted limits by default, and WP-411, the checklist first on the Plan page, were added later the same day and are built first. **The build has not begun:** the user's word was to write this page only. The user makes the branch, `step-21`. The next number is WP-412.
+Begun as a plan on 2026-12-28. This page cuts step 21 of the [development plan](README.md) into packages, WP-404 to WP-411. WP-409, plan use allowed once in Manage Hosts, WP-410, fewer questions and no counted limits by default, and WP-411, the checklist first on the Plan page, were added later the same day and are built first. **The build began on 2026-12-28** on the branch `step-21` (pull request 48), by the user's word to build WP-404 through WP-411 in the plan's order. The next number is WP-412.
 
 It follows from the live testing of the ChatGPT host of [step 19](step-19.md), and from [a trial the user ran on their own plan](../experiments/ws-trial/trial.py).
 
@@ -226,6 +226,17 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 
 **Triggers:** `module`, `page`.
 
+**As built, 2026-12-28 (`22ed482`).**
+
+- **Settled at the start:** the terms, the interface guidelines, the user's page, the preview limitations and the pages on registration and on errors were read again. None asks for a question at each run or request, and none changed the package.
+- **Where the choice is kept:** in the marker file after its first 64 bytes. `plan` is asking on (the old form, still written for it), `plan unasked` asking off, `plan unasked after` and `plan ask after` the same with the second switch on. In a state that is not signed in only the choice's words are written, so signing in again keeps them. Words not known say no grant is known, and asking on.
+- **What each starts as:** a sign-in with no choice kept starts at asking off. A grant found by **Check sign-in** on an older marker starts at asking on. **One case differs from decision 7 in the letter:** a host that an older build had left at **Sign in again** holds no words, so its next sign-in is a new one and starts at asking off. Its person reads the new text before that sign-in.
+- **The calls:** `hosts/planUse {id, generation, ask?, afterClose?}`, a window's alone, gives the registration's state, which now has `ask` and `afterClose`; `plans/ending {}` gives `{taskIds}`, the window's runs that end when it closes, for the question at Quit; the private notice `notifications/plans/use {taskId, hostId, generation, model, action}` goes to the run's window each time a permission is made without a question, and the line **Using ChatGPT plan** is shown from it.
+- **Where the switch is read:** once, when a run begins or is run on (`plans.Access`), and carried across its stretches. A change reaches no run under way, in either direction, a sub-use that first reaches the host after the change included.
+- **After the window has closed** a run goes on with the registration it began with, where the second switch allows it. It cannot begin to use another plan host, or the plan at all, without a window: `permitted` asks for one, as before this package.
+- **Left as they were,** since the table does not name them: **Refresh models list**, a model's details and **Test Connection** still ask with asking off. The question at Quit keeps **Stop and Quit** also where every run ends anyway.
+- **A fault the tests found, mended:** `hosts/planUse` first emptied the model catalogue as other host changes do, and a run waiting for the plan's model list then stayed at work. It now only sends `hosts/list_changed`. **Not tried:** whether a rename of a host does the same to a run that waits for the list.
+
 ### WP-410. Fewer questions, and no counted limits, by default
 
 **What it builds** (decisions 10 to 15). In the window:
@@ -257,6 +268,20 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 
 **Triggers:** `module`, `page`.
 
+**As built, 2026-12-28 (`42cd4d6`).**
+
+- **Which profile a run goes by:** the window's chats and tools `tab`, its agents and recipes `agent`, a terminal's commands `cli`, an outside client's calls and the runs it starts `mcp`. So the new defaults are the descriptors' own, and `cli` and `mcp` have today's written out as `profile_defaults`. An imported agent is checked against `agent` and `cli` both, so it is still held to a terminal's limits.
+- **The new setting** is `approval.host_search`, read for `tab` and `agent` alone. For `cli` and `mcp` the search goes by `approval.network` as before, `--yes network` included, and the MCP Clients page has no row for it.
+- **A new folder's level** is the daemon's to say: `folders/list` gives `newTrust`, and `folders/add` brings a `trusted` it is sent down to `ask` where **Writing files** does not resolve to Allow Without Asking for the window's agents (with the settings of the session named by `contextId`), or where the home folder was confirmed. **The plan was wrong in a detail:** before this package a window's `folders/add` took any level; it did not refuse one. A terminal's grant for one run stays at `ask`.
+- **Once per run for commands:** a question asked under Ask Once per Run says so on its card, "If you allow it, this run’s later commands run without asking too, in the sandbox or not and with the network or not.", and its yes is kept as covering them (`Ask.covers`, `Answer.covers`). A yes to a question asked every time (a **Read Only** folder, a run that plans first) or about a skill's script covers no other kind of command. One agent's yes covers a sub-agent's command of the same source, as answers did before.
+- **The warning** is given the layer each value comes from, and is silent where the empty limit is Tureen's own default. A limit emptied by hand shows it though the value equals the default; **Reset to Default** takes it away.
+- **The lead's choices, for the user to change:**
+  - **The Flatpak's workspace** is granted at the new level with no question, as it had none before. By default an agent writes there unasked.
+  - **A chat in which a person once said no to the search** under the old default now searches unasked: with Allow Without Asking no earlier answer is read. The switch of the web in the composer still turns it off.
+  - **A new tab with no session yet:** its own looser **Writing files** does not raise a folder's level, since the daemon cannot read it; a stricter one lowers it.
+  - **A stored limit that cannot be read** falls back to the profile's default, which in the window is now no limit.
+- **The tests:** the four shared fixtures (`ChatCase`, `ExecutorCase`, `ToolCase`, `ViewCase`) set the old values for every profile (`tool_kit.asks`), so the tests under them go on testing the asking; the window's own defaults are held by `test_fewer_questions` and the window tests of this package.
+
 ### WP-411. The checklist first on the Plan page
 
 **What it builds** (decision 16). The agent tab's **Plan** page, from the top:
@@ -281,12 +306,27 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 
 **Triggers:** `page`.
 
+**As built, 2026-12-28 (`483291a`).** Only the order inside `plan_box` changed: **From an earlier run.**, the steps, the buttons, the version's line, **Show the Approved Version**, the line on when it was approved, the document. Nothing in the page sets a focus order by hand, so the keyboard and a screen reader follow. One new case in `test_plan_page` reads every text shown on a real tab's page in the order of its widgets, for a document with steps, steps alone and a document alone. **Not measured:** the "done" line on a laid-out page with a document longer than it; it follows from the order, and is the user's to look at.
+
 ### WP-404. How long a kept connection helps
 
 - **What it builds:** a second mode of [the trial](../experiments/ws-trial/trial.py), `--waits`. No product code.
 - **On the plan, run by the user:** one connection with two replies at once, then one after 90 seconds, one after 5 minutes and one after 15 minutes, then a new connection with the same conversation. Six requests, about 80,000 input tokens and 25 minutes.
 - **On an API key, run by the lead,** for some cents: requests of several megabytes with images, eight connections at once, and what the server says when a connection is closed on it.
 - **Done when,** proposed: point d has a measured figure, and it is known whether a new connection finds the old one's cache.
+
+**As built, 2026-12-28 (the script and the lead's part; the plan's run is the user's and not yet made).** `trial.py` has two more modes. `--waits` is the run above; `--rests 0,0,5,5,5` gives other silences, and the token must have the silences and five minutes left. `--bounds`, with `--api-key` only, is the lead's part, and sends no tool definitions. Run by the lead on `gpt-6-luna`, for a few cents ([the figures](../experiments/ws-trial/out/20261228-144335-key-bounds.json), and [a short `--waits`](../experiments/ws-trial/out/20261228-144529-key-waits.json)):
+
+| Asked | Found on the API key's route |
+| --- | --- |
+| How large a request a WebSocket takes | 2, 4, 8, 16 and 32 MB of images each went through, the 32 MB one in 12.8 s. No bound was found, and none larger was tried. **So WP-406 has no figure to go by.** The lead's reading of its line "a request too large for a WebSocket goes over HTTP": where the server closes the connection as too large (close code 1009) before any event of the reply, that request goes over HTTP, once. |
+| Eight connections at once | All eight opened and each answered, within 0.84 s. |
+| A faulty request | One event, `{"type": "error", "status": 404, "error": {"code": "model_not_found", "type": "invalid_request_error", "message": …}}`. The connection stays open, and the next request on it is answered. |
+| A second request during a reply | Both were answered in full. Tureen never sends one. |
+| The connection closed by Tureen in a reply | Answered with close code 1000 after 2 s, with 18 events unread. Whether the reply is counted in full cannot be seen from the connection. |
+| A short `--waits`: 20 s and 65 s of silence, then a new connection | 92 to 93% cached each time, the new connection too. On this route HTTP caches as well, so this says only that the script works. |
+
+**Still the plan's alone to show:** how long its cache holds while nothing is sent, and whether a new connection finds it. Until the user's run, point d's 15 and 10 minutes stand as proposed.
 
 ### WP-405. WebSockets in the transport
 
@@ -298,6 +338,23 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 - **Tests,** against a local libsoup server: an opening refused with 401, 403 and 503; silence at the opening and in a reply; a loss before, during and after a reply; a cancel in each state; a message over the bound; pings while nothing is asked; two connections at once; the transport shut down.
 - **Done when,** proposed: they pass on both runtimes, and no connection or thread is left after any of them.
 - **Triggers:** `module`.
+
+**As built, 2026-12-28 (`7a3bd44`).** `src/providers/sockets.py`, used by no provider.
+
+- **The shape:** `Sockets()` owns one application's connections; `open(url, timeout, cancellable, prepare, failure)` gives a `Socket` with `send(data)`, `events(timeout, cancellable, decode)`, `close()`, and `open`, `age`, `sent`, `close_code` and `close_words` to read. `shut_down()` cancels every opening and connection, refuses new ones and waits up to 6 seconds for the thread.
+- **The thread** is one, `TureenSockets`, with a main context of its own. It starts with the first connection, ends after the last and starts again for the next. Every WebSocket call of libsoup is made on it.
+- **The oldest libsoup is 3.6.6** (the GNOME 50 SDK and this machine); the manifest's runtime has 3.8.0. Nothing newer than 3.6 is used. 3.8 bounds a whole message (`max-total-message-size`); 3.6 bounds each piece, so the module checks the whole once it has come.
+- **Figures:** a ping every 30 seconds; messages up to 32 MiB; at most 64 MiB or 100,000 messages unread; 10 seconds for the thread to take a message to send; 3 seconds for the server to answer a close before the stream is ended.
+- **A refused opening's body is read whole** up to 64 KiB, through libsoup's logger, which is asked for responses alone; `failure(status, decoded)` gets the JSON as over HTTP. The response's headers are on the message `prepare` was given.
+- **What WP-406 and WP-407 build on:**
+  - The cancellable given to `open` is the connection's for its whole life; the one given to `events` is that reading's. Either, cancelled, closes the connection.
+  - Silence in a reply (`TIMEOUT`) closes the connection, since the late rest would be read as the next reply. An error `decode` raises leaves it open.
+  - `send` raises only where nothing was sent. After this side's `close()` it raises `CONNECTION`, not `RequestCancelled`.
+  - Messages that came before a loss are read first, then the error. A server's close with code 1009 is `CONNECTION` with `close_code` 1009.
+- **The plan expected no new string; two were needed:** "The server closed the connection." and "The server sent more than Tureen takes at once.", in all 14 catalogues.
+- **Over TLS, by the lead with an API key** (`gpt-6-luna`, under a cent, 2026-12-28): a wrong key is refused with 401 and its body is read (`invalid_api_key`); an opening took 0.9 seconds; two replies with a rest of 65 seconds between them on one connection; a faulty request came as an event with `status` 404 and left the connection open; this side's close was answered with code 1000 after 2.1 seconds, and the thread ended. **So a close takes about two seconds:** nothing a person waits for may wait for `close()`.
+- **Not proved:** a proxy, and the 32 MiB bound at its real size (tested with the bound set low, and 4 MiB each way).
+- **Open, for the user: a link that dies without a close is not noticed.** The pings keep a router's entry alive, but after a change of network (another Wi-Fi, a VPN switched) a kept connection takes a request into nothing, and the reply fails after its time limit (300 seconds) and is not sent again. Over HTTP each request opens anew, so today this does not happen. libsoup 3.6 can end a connection whose ping is not answered (`keepalive-pong-timeout`); it is left off, because a ping waiting behind a slow upload of many megabytes would end a healthy connection. The lead's proposal: turn it on only while a connection rests and no request is being sent. Not built; for the user to decide before or at the stop and look.
 
 ### WP-406. A run on one connection
 
@@ -311,6 +368,28 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 - **Done when,** proposed: a scripted run of five replies with an approval card opens one connection, and each way of ending leaves none.
 - **Triggers:** `module`.
 
+**As built, 2026-12-28 (`82a3224`).** Reviewed by a fresh reader of the diff and the plan, who found no deadlock, no connection left open and no request sent twice; its points were mended before the commit.
+
+- **The table** is `src/chatgpt_lines.py`: one `Lines` for the application (`AppContext.lines`) with one `sockets.Sockets`, and one `Line` for each key of host, generation, session, run and sub-agent. A run holds a `Seat`, which `plans.Access._seat` puts on the provider it gives.
+- **What gets a seat:** the run's own requests, a sub-agent's (told by `owner.of(context)`, its id) and a planner's, which are the first agent's own turns and never beside another of them. **No seat, so HTTP:** Quick Ask, a compact, a summary, **Generate Text**, the answer to an outside server's question, the model list.
+- **A request** passes every check of an HTTP request first (`_Request.authorize`: the guard, the token read from the keyring, the guard again), then takes its line, checks once more, sends, and is checked at each event. `Lines.take` opens a new connection where there is none, where the kept one is found closed, is 55 minutes old, was opened with another token or for another record of the host.
+- **Sent again, once, on a new connection:** where `send` raised, or where the reply's first event is the error `websocket_connection_limit_reached`. **Over HTTP, once:** a request larger than 32 MiB, and a close with code 1009 before any event.
+- **An error as an event** is `STATUS` where it is the reply's first event and carries a `status`; the connection stays, and a refused `prompt_cache_key` is sent again without it on the same connection. A later error, a failed or incomplete reply, silence and a loss end the reply and the connection; the next request opens a new one.
+- **A server's close during a reply** reads "Response ended before completion.", as an HTTP body that ends early does. Silence reads "The host did not answer within 300 seconds." (WP-405's words; HTTP gives GLib's own).
+- **The way back to HTTP:** every failed opening but a cancel. That request and the run's later ones, its sub-agents' included, go over HTTP; one warning in the log with the kind and the status.
+- **Who closes one:** `Engine._released` (the run ended, however: Stop, finished, failed, the session deleted), `Engine.let_go` (the window or command gone, where the run may not go on), `_Entry._cancel` and the other places a sign-in ends or changes, `HostCalls._hosts_changed` (any change of the host's record), the sub-agent's end in `agent/subagents.py`, and `AppContext.cancel_requests` and `shutdown`. A line at rest closes at once and nobody waits for it; one in use is marked and closes when its reply ends or is cancelled. **The one place for WP-407** is `Lines.run_ended`.
+- **A host changed during a reply:** the guard refuses the reply's next event and the run fails with "Check your ChatGPT sign-in and permission to use the plan.", as over HTTP.
+- **The log** (`daemon.log`, INFO): "ChatGPT connection opened for run …: new" and "… closed for run …: the run ended; 42 seconds old, 5 requests". The reasons are in `src/chatgpt_reasons.py`. A run's and a sub-agent's ids, never a host, an account, a token or a reply.
+- **`Socket.age`** (WP-405) now stops when the connection is over, so that a close's line says the connection's age and not the run's.
+- **No string and no setting.** `src/chatgpt_lines.py` is in `po/POTFILES.in` for "Request stopped", which exists.
+- **The tests:** 35 in `tests/test_chatgpt_lines.py`, with the real sockets against a scripted server on this computer. The older tests of the plan host say HTTP by patching `plans.Access._seat` to give no seat (four fixtures), so none can reach OpenAI's address.
+- **Known, and left:**
+  - A Stop in the moment between the last check and the send can still let the request go out; its reply is then cancelled unread and the connection closed. HTTP has a narrower moment of the same kind.
+  - Sign Out during a reply ends the run cancelled, or failed where an event is read between the sign-in's end and the cancel; only the first order is tested.
+  - A run that waits keeps its connection with no bound of time until OpenAI's 60 minutes; point d's 15 minutes come with WP-407.
+  - **For the user:** a network that lets no WebSocket through costs each run its opening's time limit (10 seconds) once, and a chat's turn is a run. Remembering it longer than a run is not in the plan and not built.
+  - The daemon's end waits for the sockets' thread where a connection was open: about two seconds against OpenAI, six at most.
+
 ### WP-407. Kept for the next run
 
 - **What it builds** (decision 2): when a run ends, its first agent's connection, or the chat's, rests for the time of point d. The session's next run takes it, if the same window started it and it is on the same registration.
@@ -320,12 +399,41 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 - **Tests:** a second run in time, and one too late; the question declined; another window; another host and back; Run Again; the session deleted at rest; the ninth connection; the daemon asked to give way to another build while one rests.
 - **Done when,** proposed: two scripted runs in one session open one connection, and an idle daemon has none after ten minutes.
 
+**As built, 2026-12-28 (`eb2c495`).** In `src/chatgpt_lines.py`, with two calls from the engine.
+
+- **What is kept:** as a run ends, `Lines.run_ended` keeps its first agent's line, or the chat's, where the line is at rest, the run ended by itself (finished or failed, not Stop) and the window that started it is still there. Every other line of the run closes as before: a sub-agent's, a terminal command's, one after Stop.
+- **Under what:** the same key with the run's id emptied and the window in a new last field (`Key.kept`). "The same window" is the window's connection to the daemon (`plans.Access.holder`), compared by identity: another window, one closed and opened again, and a terminal do not find it.
+- **Who takes it:** the next run's first request, in `Lines.take`, after the request's checks; a declined question never gets there. The log says "ChatGPT connection taken for run B: left by run A; N seconds old, M requests".
+- **The rests:** 15 minutes after the last reply within a run (`RUN_REST_SECONDS`), 10 after the run (`KEPT_REST_SECONDS`), on the clock that counts the computer's sleep. `take` gives no line past its rest, and one timer thread (`TureenChatGPTRests`), there only while a line rests, closes them; it looks again every 60 seconds at least, since its own wait does not count sleep.
+- **A resting line closes** when its rest is over; when it is found closed, 55 minutes old or the token was renewed (at `take`); as the ninth comes to rest; when its window goes (`Engine.let_go`, `window_gone`); when the session is deleted (`session_deleted`); at Sign Out, Delete Host and a changed host; where a later run of the session left another; and as Tureen ends.
+- **The daemon's end:** `Engine.idle` counts runs and jobs, so a resting line never keeps the daemon. As Tureen ends each server has 0.2 seconds to answer the close (`Sockets.shut_down(answer)`), not OpenAI's two, because the daemon of another build waits for the data folder's lock behind it.
+- **Known, and left:**
+  - A next run whose first request comes in the moment between the run's end being stored and its line being kept opens a new connection; the older one then closes as replaced. One reply paid in full.
+  - The timer's thread starts and ends around each reply while no other line rests.
+  - The real 10 and 15 minutes were never waited for; the tests patch them or move the clock.
+- **Over TLS, by the lead with an API key** (`gpt-6-luna`, under a cent, 2026-12-28), the table driven by hand since the plan is the user's to spend: a line left by one run was taken by the next ("taken for run run-2: left by run run-1; 3 seconds old, 1 requests"); with the rest set to 2 seconds the timer closed it, OpenAI answered with code 1000 and both threads ended; and the application's end with a line at rest took 0.2 seconds and left nothing. The provider's own path over a WebSocket (`_over_socket`) needs a sign-in with a plan and was not run against OpenAI: that is the stop and look.
+
 ### WP-408. The pages and the last checks
 
 - **`documentation/hosts-and-providers.md`:** what is kept open and when it closes, in the section on ChatGPT and in its privacy notice.
 - **`documentation/agents.md`,** in the lines on cost: what of a run is reused on a plan, and what makes a reply dear again (a long wait, a compact).
 - **CI on both architectures,** and what the stop and look brought.
 - **Triggers:** `page`.
+
+**As built, 2026-12-28 (`16056d7`, with `[arm]`).** The stop and look had not been made when the pages were written: what it brings is still to be worked in.
+
+- **`documentation/hosts-and-providers.md`:** a new heading in the section on ChatGPT, "The connection a run keeps open" (what is kept, how long, when it closes sooner, what stays the same, what does not use it, where it cannot be opened, how to see it, what is not known), and a new bullet in the privacy notice, **Keeping a connection open**.
+- **`documentation/agents.md`:** under "Cost and context", what of a run on a plan is read from the cache and after what one reply is dear again; the paragraph "Confirm the plan for each run…", false since WP-409, now says when Tureen asks; and under "With the window closed", that a run on a plan ends with the window even at **Quit** unless it may go on.
+- **The figures are the code's,** held by one test of the page (`test_step11_documentation`): 15 and 10 minutes, 55 minutes, eight at rest, 10 seconds for an opening, a keep-alive every 30 seconds, and a close's line in the log.
+- **The trial's figures on the page are "92 to 94%" and "24 to 32%",** from the trial's own file (92.0 to 93.9, 24.1 to 31.8); this page's table above rounds them down.
+- **Left out, for the user to say:** a change of network (the open point under WP-405); `documentation/model-updates.md` has no line on the WebSocket's address or its 60 minutes for a maintainer to check.
+
+**The wide run at the end of the set, 2026-12-28.** Made in full, because the set changed how the window is told of plan use (WP-409's notice and line), the question at a folder's grant and the Plan page, and because one window test failed once on CI.
+
+- **On the development machine:** each window test file the set changed, whole, once under the delay aid, one at a time: `test_chatgpt_window` (13 tests), `test_plan_page` (19), `test_agent_folders_page` (33), `test_agent_pages` (26), `test_import_confirm` (11), `test_window_daemon` (23), `test_quick_ask` (43), `test_preferences` (73) and `test_chat_view` (161, 2,973 delayed handoffs). All passed.
+- **On CI:** three runs with `[arm]`, on `16056d7` (one x86 job failed, below; ARM green), `602f99a` and `863aecc` (an empty commit), both green on both architectures; a fourth on the mend, `f3290d2` (all green but core part 3, below), and a fifth on `7da02ae`: **all 15 jobs green on both architectures.**
+- **A third, older test failed once, on the mend's own run** (`f3290d2`, core part 3): `test_running_commands.AgentsTests.test_an_agent_s_end_ends_its_commands_not_another_s_and_it_cannot_reach_another_s` (WP-266, step 10). It looked once whether the command of an ended sub-agent had ended, while `end_agent` asks a command to end and does not wait: the command ends a moment later on its own watching thread. The test now waits for it, for at most three seconds of the loop's eight (`7da02ae`, by name once here). Nothing of this step touches that path.
+- **Two flaky tests, one cause, found and mended:** `test_chatgpt_window.PlanTests.test_planner_asks_separately_from_local_orchestrator` failed once on `82a3224` (x86, Flatpak part 1: the run had ended and nothing was posted), and `test_quick_ask.QuickAskTests.test_plan_default_questions_and_continue` once on `16056d7` (x86, part 3: no answer came). Both passed in every other run and here, plain and delayed. **The fault was the tests' own:** their helper answered the plan question with a response emitted by hand and then closed the dialog, and the close gave a second response, `cancel`. The window sent both answers on its pool of two workers (seen with a spy: `allow`, then `decline`, for one question), and where the second reached the engine first the run was declined. A press of the real button gives one response, so Tureen itself is not at fault. Both helpers now set the answer as the close's response and close once; the spy then showed one answer (`f3290d2`; both files three times plain and once delayed here, all passed). The fault is older than this step (the helpers are step 19's); the failure itself was not made to happen here.
 
 ## Stop and look
 
@@ -336,6 +444,13 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 3. The same in a chat with two short turns.
 4. Stop a run in the middle of a reply, then sign out. Expected: the log says that each connection closed.
 5. Compare **Manage usage** in ChatGPT before and after, to see whether the plan counts cached tokens for less.
+
+**Seen on the user's plan, 2026-12-28 (run `1effda41`, 20:31, the lead read the database and the log at the user's word).** A follow-up task in a session with three earlier runs, `gpt-6.3-astra`, 10 replies in 134 seconds:
+
+- **One connection:** the log has "ChatGPT connection opened for run …: new" and, ten minutes after the run, "closed …: its rest is over; 724 seconds old, 10 requests".
+- **The cache:** 7% of the first reply's input (51,076 tokens, eight hours after the session's last run), then 96 to 100% of each of the nine that followed; 90% of the run's 544,494 input tokens, against 8% in the two runs at midday.
+- **A wait of 21 seconds on approval cards cost nothing:** the reply after it was 98% cached.
+- **Not yet tried:** a second run within ten minutes (point 2), a chat (3), Stop and sign-out (4), and **Manage usage** (5).
 
 **WP-409 can be tried as soon as it is built:**
 

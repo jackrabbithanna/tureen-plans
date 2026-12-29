@@ -1,0 +1,161 @@
+{
+ "model": "gpt-6-luna",
+ "route": "key",
+ "at": 1798494285.5672505,
+ "bounds": {
+  "sizes": [
+   {
+    "sentMB": 1.91,
+    "ok": true,
+    "input": 321,
+    "output": 5,
+    "seconds": 1.5,
+    "route": "ws",
+    "megabytes": 2,
+    "images": 1
+   },
+   {
+    "sentMB": 3.82,
+    "ok": true,
+    "input": 629,
+    "output": 5,
+    "seconds": 2.47,
+    "route": "ws",
+    "megabytes": 4,
+    "images": 2
+   },
+   {
+    "sentMB": 7.63,
+    "ok": true,
+    "input": 1245,
+    "output": 5,
+    "seconds": 3.91,
+    "route": "ws",
+    "megabytes": 8,
+    "images": 4
+   },
+   {
+    "sentMB": 15.26,
+    "ok": true,
+    "input": 2477,
+    "output": 5,
+    "seconds": 6.98,
+    "route": "ws",
+    "megabytes": 16,
+    "images": 8
+   },
+   {
+    "sentMB": 32.44,
+    "ok": true,
+    "input": 5249,
+    "output": 5,
+    "seconds": 12.78,
+    "route": "ws",
+    "megabytes": 32,
+    "images": 17
+   }
+  ],
+  "atOnce": [
+   {
+    "connection": 1,
+    "ok": true,
+    "seconds": 0.84
+   },
+   {
+    "connection": 2,
+    "ok": true,
+    "seconds": 0.84
+   },
+   {
+    "connection": 3,
+    "ok": true,
+    "seconds": 0.84
+   },
+   {
+    "connection": 4,
+    "ok": true,
+    "seconds": 0.84
+   },
+   {
+    "connection": 5,
+    "ok": true,
+    "seconds": 0.84
+   },
+   {
+    "connection": 6,
+    "ok": true,
+    "seconds": 0.84
+   },
+   {
+    "connection": 7,
+    "ok": true,
+    "seconds": 0.84
+   },
+   {
+    "connection": 8,
+    "ok": true,
+    "seconds": 0.84
+   }
+  ],
+  "faults": {
+   "unknownModel": {
+    "events": [
+     {
+      "type": "error",
+      "status": 404,
+      "keys": [
+       "error",
+       "status",
+       "type"
+      ],
+      "error": {
+       "code": "model_not_found",
+       "type": "invalid_request_error",
+       "message": "The model `no-such-model-of-the-trial` does not exist or you do not have access to it."
+      }
+     }
+    ],
+    "stillOpen": true
+   },
+   "afterAFault": {
+    "sentMB": 0.0,
+    "ok": true,
+    "input": 13,
+    "output": 5,
+    "seconds": 0.46
+   },
+   "twoAtOnce": {
+    "events": [
+     {
+      "type": "response.completed",
+      "responseStatus": "completed",
+      "keys": [
+       "response",
+       "sequence_number",
+       "type"
+      ],
+      "error": {}
+     },
+     {
+      "type": "response.completed",
+      "responseStatus": "completed",
+      "keys": [
+       "response",
+       "sequence_number",
+       "type"
+      ],
+      "error": {}
+     }
+    ],
+    "stillOpen": true
+   },
+   "closedInAReply": {
+    "afterDeltas": 3,
+    "answer": "code 1000",
+    "seconds": 2.07,
+    "left": 18
+   },
+   "sentAfterClose": "the WebSocket was closed: code 1000"
+  }
+ }
+}
