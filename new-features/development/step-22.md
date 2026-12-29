@@ -1,6 +1,6 @@
 # Step 22: a pane beside the run
 
-Begun as a plan on 2026-12-28. This page cuts step 22 of the [development plan](README.md) into packages, WP-412 to WP-416. **Nothing is built,** and the build waits for the user's word. The next number is WP-417.
+Begun as a plan on 2026-12-28. This page cuts step 22 of the [development plan](README.md) into packages, WP-412 to WP-416. **Nothing is built,** and the build waits for the user's word. The next number is WP-420.
 
 It is the first part of a new look at how an agent's tab is laid out. It builds on the pages of the lower half ([step 11](step-11.md)), the Plan page ([step 12](step-12.md)) and a run's changes in one view ([step 17](step-17.md)).
 

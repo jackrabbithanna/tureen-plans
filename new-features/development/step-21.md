@@ -1,6 +1,6 @@
 # Step 21: one connection for a run on a ChatGPT plan
 
-Begun as a plan on 2026-12-28. This page cuts step 21 of the [development plan](README.md) into packages, WP-404 to WP-411. WP-409, plan use allowed once in Manage Hosts, WP-410, fewer questions and no counted limits by default, and WP-411, the checklist first on the Plan page, were added later the same day and are built first. **The build began on 2026-12-28** on the branch `step-21` (pull request 48), by the user's word to build WP-404 through WP-411 in the plan's order. The next number is WP-412.
+Begun as a plan on 2026-12-28. This page cuts step 21 of the [development plan](README.md) into packages, WP-404 to WP-411. WP-409, plan use allowed once in Manage Hosts, WP-410, fewer questions and no counted limits by default, and WP-411, the checklist first on the Plan page, were added later the same day and are built first. **The build began on 2026-12-28** on the branch `step-21` (pull request 48), by the user's word to build WP-404 through WP-411 in the plan's order. WP-417 to WP-419 were added on the evening of the same day, after the user's first run on the new build (WP-412 to WP-416 are [step 22](step-22.md)'s). The next number is WP-420.
 
 It follows from the live testing of the ChatGPT host of [step 19](step-19.md), and from [a trial the user ran on their own plan](../experiments/ws-trial/trial.py).
 
@@ -434,6 +434,59 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 - **On CI:** three runs with `[arm]`, on `16056d7` (one x86 job failed, below; ARM green), `602f99a` and `863aecc` (an empty commit), both green on both architectures; a fourth on the mend, `f3290d2` (all green but core part 3, below), and a fifth on `7da02ae`: **all 15 jobs green on both architectures.**
 - **A third, older test failed once, on the mend's own run** (`f3290d2`, core part 3): `test_running_commands.AgentsTests.test_an_agent_s_end_ends_its_commands_not_another_s_and_it_cannot_reach_another_s` (WP-266, step 10). It looked once whether the command of an ended sub-agent had ended, while `end_agent` asks a command to end and does not wait: the command ends a moment later on its own watching thread. The test now waits for it, for at most three seconds of the loop's eight (`7da02ae`, by name once here). Nothing of this step touches that path.
 - **Two flaky tests, one cause, found and mended:** `test_chatgpt_window.PlanTests.test_planner_asks_separately_from_local_orchestrator` failed once on `82a3224` (x86, Flatpak part 1: the run had ended and nothing was posted), and `test_quick_ask.QuickAskTests.test_plan_default_questions_and_continue` once on `16056d7` (x86, part 3: no answer came). Both passed in every other run and here, plain and delayed. **The fault was the tests' own:** their helper answered the plan question with a response emitted by hand and then closed the dialog, and the close gave a second response, `cancel`. The window sent both answers on its pool of two workers (seen with a spy: `allow`, then `decline`, for one question), and where the second reached the engine first the run was declined. A press of the real button gives one response, so Tureen itself is not at fault. Both helpers now set the answer as the close's response and close once; the spy then showed one answer (`f3290d2`; both files three times plain and once delayed here, all passed). The fault is older than this step (the helpers are step 19's); the failure itself was not made to happen here.
+
+### WP-417. A later task and the session's plan
+
+**Added on 2026-12-28, after the user's first run on the new build** (run `1effda41`, [seen on the user's plan](#stop-and-look)). The session's plan document was given to a run whose task, an Undo, was not in it, with the line "If the task you are given now is not part of this plan, clear it with write_plan and empty content, or write a new one." The model cleared the document in a reply of its own (6 seconds, 51,000 input tokens), wrote none, and kept no checklist. **The user's word:** no more invitation to clear; a small task may work without a new plan; the checklist or the document should get the new details. The lead's proposal "A and B together" was taken.
+
+**What it builds.** The line a later run is given after the session's plan document (`agent.plan_document.NOT_THIS`, words a model reads, in English) says three cases in place of the clearing:
+
+1. **The task is part of the plan:** carry on with it.
+2. **The task adds to what the plan describes:** do the work, with a checklist (`update_plan`) where it has three or more steps, and once it is done add a short section on it to the document, with `old_text` and `new_text` and not the whole again.
+3. **The task changes what the plan decided, or is large work of another kind:** write a new plan document.
+
+- **The document is cleared only where the person asks for it.** The tool still clears with empty content, and **Clear Plan…** stays.
+- **Both forms of the note carry the line:** the whole document, and the one line with its title and handle where its checklist is completed.
+- **No engine logic changes.** With **Plan first** on and an approval that stands, a new plan written in the middle of a run is not asked about: that run began without planning. **Plan Again** is still the way to have the next run plan first.
+- **The user's page** (`documentation/planning.md`) says what a later run is told, and no longer that the orchestrator clears a plan a new task is not part of; `documentation/model-updates.md` where it holds the words.
+- **Not built:** a control beside Send to plan one message first, and a record written by Tureen of the work since the plan (the lead's options C and D).
+
+- **Done when:** the note's words are the three cases in both forms, the tests that hold the old words hold the new, and the user's pages agree.
+- **Size:** S. **Triggers:** `page`.
+
+### WP-418. A cleared plan on the Plan page
+
+**Added on 2026-12-28, for the same run.** Once the document was cleared, the **Plan** page showed nothing of it: no line, and no **Open Plan**, though versions 1 and 2 were kept and the plan window lists every version. **The user's word:** they saw no way to the old versions.
+
+**What it builds.**
+
+1. **A line on the Plan page** where the session's document is cleared and versions with a text are kept: that it was cleared and when, by the agent or by the person where the store can tell, and how many versions are kept.
+2. **Open Plan there too:** it opens the plan window at the newest version that has a text.
+3. **Restore, in the plan window:** on a version with a text that is not the session's document now, **Restore This Version** writes its text as a new version, the person's own as **Clear Plan…** is (`sessions/clearPlanDocument`), by a new call of the engine. Not offered while a run of the session is at work or waits for an answer.
+
+- **The approval follows today's rule** (`plan_first.stands`): its mark stays, and stands again once the document is no longer cleared. The page then says which version was approved, as it does for a version written after an approval.
+- **A later run is given the restored document** as any newest version.
+- **New strings** in all 14 catalogues; the call in `engine-protocol.md` and in the tests that list calls.
+
+- **Done when:** after a clearing, by the agent or by the person, the Plan page says so and opens the plan window at the last text; a version restored there is the session's document again, on the page, in the window's list and in the next run's note.
+- **Size:** M. **Triggers:** `module` (if one is added), `string`, `call`, `page`.
+
+### WP-419. A folder's settings from the agent's tab
+
+**Added on 2026-12-28, for the same run.** The session had **Writing files** at **Allow Without Asking**, and the run still asked before five edits: the folder was granted at **Ask Before Writing**, and for a write in a granted folder the folder's level alone decides (`tools/policy.py`). The level can only be changed in Preferences, some pages away. **The user's word:** "get to the preferences for a folder from the folder tab in the agents, and not have to dig into the global Preferences dialog".
+
+**What it builds.** On the agent tab's **Folders** page (`widgets.agent_folders.FolderPicker`):
+
+1. **Beside the working folder and each further folder that is granted,** its trust level in words (**Read Only**, **Ask Before Writing**, **Write Without Asking**) and a button, **Folder Settings…**.
+2. **The button opens Preferences at that folder's own page** (`AgentFolders.open_editor`), where its level, network and the rest are changed as today. Nothing of the folder is edited on the tab itself.
+3. **Back on the tab, the level shown follows** what was changed.
+
+- **No change to what decides a question:** the folder's level still decides a write in it.
+- **Not built, and not answered by the user yet:** one **Allow for This Run** that settles every waiting card of the folder, and a line beside **Writing files** where the folder still asks.
+- **New strings** in all 14 catalogues; the user's pages on folders and on the tab.
+
+- **Done when:** from a tab whose working folder is granted, one press shows that folder's page in Preferences, and a level changed there is the level the tab shows.
+- **Size:** S. **Triggers:** `string`, `page`.
 
 ## Stop and look
 
