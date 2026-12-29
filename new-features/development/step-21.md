@@ -1,6 +1,6 @@
 # Step 21: one connection for a run on a ChatGPT plan
 
-Begun as a plan on 2026-12-28. This page cuts step 21 of the [development plan](README.md) into packages, WP-404 to WP-411. WP-409, plan use allowed once in Manage Hosts, WP-410, fewer questions and no counted limits by default, and WP-411, the checklist first on the Plan page, were added later the same day and are built first. **The build began on 2026-12-28** on the branch `step-21` (pull request 48), by the user's word to build WP-404 through WP-411 in the plan's order. WP-417 to WP-419 were added on the evening of the same day, after the user's first run on the new build (WP-412 to WP-416 are [step 22](step-22.md)'s). The next number is WP-420.
+Begun as a plan on 2026-12-28. This page cuts step 21 of the [development plan](README.md) into packages, WP-404 to WP-411 and WP-417 to WP-419. WP-409, plan use allowed once in Manage Hosts, WP-410, fewer questions and no counted limits by default, and WP-411, the checklist first on the Plan page, were added later the same day and are built first. **The build began on 2026-12-28** on the branch `step-21` (pull request 48), by the user's word to build WP-404 through WP-411 in the plan's order. WP-417 to WP-419 were added on the evening of the same day, after the user's first run on the new build (WP-412 to WP-416 are [step 22](step-22.md)'s). The next number is WP-420.
 
 It follows from the live testing of the ChatGPT host of [step 19](step-19.md), and from [a trial the user ran on their own plan](../experiments/ws-trial/trial.py).
 
@@ -11,7 +11,7 @@ It follows from the live testing of the ChatGPT host of [step 19](step-19.md), a
 | [What was found](#what-was-found) | The trial's figures, what they mean for real runs, and what OpenAI asks of consent |
 | [What the source has today](#what-the-source-has-today) | What the packages build on |
 | [How it is built](#how-it-is-built) | The lead's proposals, which stand unless the user objects |
-| [The packages](#the-packages) | WP-404 to WP-411 |
+| [The packages](#the-packages) | WP-404 to WP-411, and WP-417 to WP-419 |
 | [Stop and look](#stop-and-look) | What the user tries, after WP-407 |
 | [Later, perhaps](#later-perhaps) | What is left out |
 | [Risks](#risks) | What may go wrong |
@@ -181,8 +181,11 @@ Read on `step-20` at `4453e41`. To be read again when a package starts.
 | [WP-407](#wp-407-kept-for-the-next-run) | Kept for the session's next run | S to M |
 | | **[Stop and look](#stop-and-look)** | |
 | [WP-408](#wp-408-the-pages-and-the-last-checks) | The pages and the last checks | S |
+| [WP-417](#wp-417-a-later-task-and-the-sessions-plan) | A later task and the session's plan: no more invitation to clear it. **Added after the user's first run** | S |
+| [WP-418](#wp-418-a-cleared-plan-on-the-plan-page) | A cleared plan on the Plan page, and a version restored. **Added after the user's first run** | M |
+| [WP-419](#wp-419-a-folders-settings-from-the-agents-tab) | A folder's settings from the agent's tab. **Added after the user's first run** | S |
 
-**Order.** WP-409 first (decision 9), then WP-410 and WP-411, then as numbered. WP-405 needs nothing of WP-404, so it can be built while the user's figures are awaited. The times of point d wait for them.
+**Order.** WP-409 first (decision 9), then WP-410 and WP-411, then as numbered; WP-417 to WP-419 last, in their order. WP-405 needs nothing of WP-404, so it can be built while the user's figures are awaited. The times of point d wait for them.
 
 **Rules for every package**
 
