@@ -523,3 +523,17 @@ These are the places the [overview](../architecture.md#re-architecting-the-exist
 **WP-415 (2026-12-28, `bc6c86f`).** `agent_view.AgentTab`: `tools_panel` (no `tools_page`, no page `'tools'` in `page_scrollers`), `_count_tools`, `show_tools_button`, `_tools_named`. Tests reach the tools with `show_panel(tab, 'tools')`.
 
 **WP-420 (2026-12-29, `6329c86`).** `agent_view.AgentTab.skills_panel` (no page `'skills'` below); the tools' box begins with `plan_page.list` and `memory_list`. `session_guards.LIMITS` has `SUMMARY_LIMITS` first. `window_state.PANE_WIDTH` 680; the schema's `window-width` 900.
+
+**WP-425 (2026-12-29, `ef80996`).** `setting_rows.SettingRow`: an entry row follows its window's `focus-widget` (`_rooted`, `_focused`) and writes an edit that waits (`_waiting`: not the value last shown, sent or offered) when left, on `flush(quiet)` and `close(discard)`; `_emptied` needs the stored value empty. `session_guards.GuardPanel.flush`, `.writing`, `close(discard)`; `AgentTab.writing`, which the window's quit waits for; `model_manager` closes a model's two rows with its page.
+
+**WP-421 (2026-12-29, `354af5f`).** `AgentTab.ask_list` holds `ask_switch` in the tools' box, after `memory_list`; `GuardPanel.place_ask` is gone.
+
+**WP-422 (2026-12-29, `9f5b76a`).** `presets.PRESETS[AGENT].own` is `(*OWN_TOOLS, CREATE_SKILL)`; `presets.ASKED_FOR` is gone, each use names `CREATE_SKILL`. `tools.types.NEVER_OUTSIDE` holds `create_skill` (`types.CREATE_SKILL`). `laying.own_tools` and `cli/agents.py` no longer add the tool by hand. `AgentTab`: the save dialog's `leaves` only where `_tools is not None`.
+
+**WP-423 (2026-12-29, `74157bb`).** `AgentTab.session_panels` (`agents`, `models`, `asking`, `limits`, each a `page_scroller`) are the pane's fifth to eighth panels; the lower half's `pages` hold `folders` and `instructions` alone, and `_page_shown` is gone (the recipes are read at the Sub-agents panel's `map`). `GuardPanel.place` and its signal `said`; `AgentTab.show_refused_button`, `_refused`. `role_picker.RolePicker(narrow=True)`, `whole_rows`, `CUT_CHARS`; `ModelSettingRow` uses it. Icons `tureen-{subagents,models,asking,limits}-symbolic`.
+
+**WP-426 (2026-12-29, `f1d3f95`).** `AgentTab.plan_panel` is the Plan panel: `plan_page`, and under it `plan_switches` (`plan_page.list`, then `ask_list`), which alone is insensitive while a tab is read. The tools' box begins with `memory_list`. `GuardPanel.place` is `'plan'` for Plan first.
+
+**WP-427 (2026-12-29, `27f86be`).** `AgentTab.memory_panel` (`memory_list`, then `folder_notes.row`) is the pane's third panel, `'memory'`; the tools' box begins with `tool_search`. `folder_notes`: no heading of its own, `_Heading` (an expander that asks height for width), `_listed` says a failed read of the granted folders. `agent_folders.add_section` is gone. Icon `tureen-memory-symbolic`.
+
+**WP-428 (2026-12-29, `61d77b9`).** `note_rows.NoteDialog`: `content_width` 600; **Belongs To** has a `factory` whose label is cut at its start and a `list-factory` from `role_picker.ticked_rows(dropdown, **shape)` (was `whole_rows`), its rows at most `PATH_CHARS` (60) wide.
