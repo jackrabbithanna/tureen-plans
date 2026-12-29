@@ -587,6 +587,21 @@ The lead's proposals. The figures are settled in WP-412.
 - **Tests:** the ten buttons and no switcher; the instructions kept and sent by a draft, a session and a saved agent as before, **Start from the Default** as before; the folders under the task and their scroller; the split at a third; Run folding the lower part as before.
 - **Triggers:** `string`, `page`.
 
+**As built (2026-12-29, `9371f7c`):**
+
+- **The tenth panel:** `session_panels['instructions']`, last in the strip, no number; the field in `page_scroller(framed=True)` and under it the line with **Start from the Default**, now an `Adw.WrapBox`: as a box the pane needed 438 px in German. The panel's least width is 234 px in English, 276 in German, at most 286 (French) over the 14 languages.
+- **Gone:** `pages`, `page_scrollers`, `switcher`, `add_page`, `_show_instructions`. The folders are in `folders_scroller`, with the agent's line over them; both fold as before.
+- **A third never shows at the default size.** At 900 by 800 the tab is 708 px and a third is 236; the lower part's least is 262 px without the line on why Run is off and 313 with it (German 329), so a new tab begins at the least. At 1024 by 768 (tab 676): 244, and 282 with the line (German 295). Only a taller window gives a real third.
+- **The folders' scroller is then at its least, 96 px:** the working folder and its trust line show whole, the heading **Further Folders** is cut, and no further folder is seen without scrolling. A working folder with two further ones needs 253 px.
+- **The strip of ten buttons** needs 406 px, and 422, 438 and 454 with one, two and three numbers. At the window's least height of 500 px the tab had 408; `height-request` in `src/window.ui` is now 550, which gives 458.
+- **A fault older than the package, mended:** an edit of the instructions, the tools or Thinking made while the write before it was under way was dropped when the tab closed. `AgentTab._write_last_request` queues it at the tab's close and at the quit. An edit held because the tools are not yet read is not covered, as before.
+- **Not mended, older:** the working folder's drop-down never cuts its path; a long path made the editor need 831 px where a 900 px window gives it 605.
+- **Not built:** a refused write of the instructions is still said under the task with no button to the panel (a **Show Instructions** like WP-423's).
+- **Strings:** none added; three changed from "on the Folders page" to "under the task".
+- **Two faults of tests found by CI on `27f86be` and `61d77b9`, mended here:** `test_side_pane`'s list of the strip's buttons lacked `memory` (WP-427's brief did not name the file); a line of `test_plan_page` added in WP-426 held the refusal beside the Plan first switch, which lasts only until the panel is read again, and failed on ARM.
+- **The brief had wrong:** `tests/test_side_pane.py` was missing from its lists kept by hand.
+- **Checks:** `package-checks.sh wp429-lead string page`: 155 tests, ruff, mypy 431 files, type hints 13,315 failing 0, passed. Nothing added to `tests/run_core.py`.
+
 ### Four more instructions a person may change
 
 **Asked on 2026-12-29:** "are there other places we hardcode instructions, that we could put as text entry fields in the "Instructions" right sidebar pane?" The lead named the parts of an agent's system prompt and the two fixed texts outside it, and recommended four fields; **the user's word:** "Ok, I like your recommendations, to do all four fields, using the logic you describe."
@@ -618,6 +633,29 @@ The lead's proposals. The figures are settled in WP-412.
 - **Tests:** each default sends today's words; each override sends its own, in a session and for every agent; the bounds; a planning run with its own Planning text is still refused a write; a later run's note ends with the text of the run that begins; the lists of settings kept by hand.
 - **Triggers:** `setting`, `string`, `page`, `call` if a call's schema names settings.
 
+**As built (2026-12-29, `d4f4afa`):**
+
+- **Where the texts live:** all four in `settings_registry.py` (`DEFAULT_PLANNING`, `DEFAULT_DELEGATING`, `DEFAULT_LATER_TASK`, `DEFAULT_SUMMARY`), since the registry cannot import the old modules (`summary` and `presets` import it, `plan_document` loads the run store). `plan_first.DOCUMENT_INSTRUCTIONS`, `plan_document.NOT_THIS` and `summary.OUTLINE` name them; `subagents.PARENT` is `parent()`: `PARENT_TOOLS`, the text, `PARENT_END`. Byte for byte the words at the commit before; the new test holds each one's SHA-256. The marks `plan-words` and `summary-outline` moved with the texts.
+- **Read** with `settings_registry.words_of(values, key)` from the run's resolved settings: white space stripped, an empty text is the default.
+
+| Text | Read in | A change reaches |
+| --- | --- | --- |
+| Planning | `AgentKind._wire` | The next run; a run under way keeps its own, over a restart too |
+| Delegating | `AgentKind._wire`, for an agent offered `spawn_agent` | The next run |
+| A later task | `AgentKind._give_plan`, written once into the run's log | The next run |
+| Summarising, in a run | `AgentKind._summarise`, the orchestrator's and a sub-agent's | The next run |
+| Summarising, Compact by hand between runs | `CompactKind.way`, from the compact's own settings | At once |
+
+- **Descriptors:** `text`, at most 8 KiB, `session=True`, `brought=False`, `imports='confirm'`, no `group`, not shown in Preferences until WP-431.
+- **`brought=False`, the builder's choice by the brief's stop:** neither `agent.system_prompt` nor the person's own instructions may come in as a setting of a recipe or an imported agent, and `tureen agents import` shows nothing of a file's settings. **The cost:** a saved agent that holds one of the texts exports, and its file is refused whole at import, on the person's own other computer too, as with **Model for Compact**.
+- **An empty text is stored** and read as Tureen's default: a session's empty text gives Tureen's words, not the text for every agent. WP-431 clears the override when a field is emptied.
+- **A run that plans with no `write_plan`** (a Never Allow rule refuses the tool) is sent the fixed `INSTRUCTIONS` while the setting is at its default, and the person's text otherwise.
+- **A run an outside client starts** has the value for every agent, unless its saved agent holds a text of its own.
+- **The check for a character not seen** is still `agent.recipe.hidden`; `settings_descriptors._hidden` passes printable ASCII with line breaks and tabs without loading the recipes, since every process that reads settings registers these defaults.
+- **Strings:** eight, the four labels and their lines of help.
+- **The brief had wrong:** `tureen settings` lists and reads settings and cannot set one, so until WP-431 the four are set only through a settings file or the engine's calls.
+- **Checks:** `package-checks.sh wp430-lead setting string page`: 376 tests and 3 named, ruff, mypy 431 files, type hints 13,325 failing 0, passed. **`tests/test_given_words.py` (20 tests) is added to `tests/run_core.py`.**
+
 ### WP-431. The four fields in the Instructions panel and in Preferences
 
 - **The Instructions panel,** from the top: the tab's instructions as they are; then **Planning**, **Delegating**, **A later task** and **Summarising**, each folded until opened, its heading saying whether the session has its own; then **Your Instructions**, to be read, with a way to Preferences.
@@ -625,7 +663,38 @@ The lead's proposals. The figures are settled in WP-412.
 - **Preferences** has the same four for every agent, beside **Your Instructions**, each with **Start from the Default** from Tureen's text.
 - **A saved agent** keeps a session's own texts and gives them to a tab that chooses it; the tab's line on what differs from the agent counts them.
 - **Tests:** each field written, read back, emptied; a draft, a session and a saved agent; Preferences; the panel at 360 px.
+- **Two more, the user's word of 2026-12-29 after WP-429** ("Yes, cut the long folder path with WP-431. You mention 33% is not enough for the height. So use 40%"):
+  - **The lower part of an agent's tab begins at two fifths of the height** (was a third), or at its least where that is more. By WP-429's figures, at 900 by 800 two fifths are 283 px: more than the least without the line on why Run is off (262), less than the least with it (313, German 329).
+  - **The working folder's drop-down cuts a long path at its front,** in the closed row and in the open list, as **Belongs To** of Add Note does (WP-428, `role_picker.ticked_rows`), so that the lower part never needs more width than the window gives it.
 - **Triggers:** `string`, `page`.
+
+**As built (2026-12-29, `ab8ae6e`, `[arm]`):**
+
+- **The panel** scrolls as a whole. The tab's own field is 200 px high, about ten lines. Under it four `Adw.ExpanderRow` sections (**Planning**, **Delegating**, **A Later Task**, **Summarising**), each saying in its subtitle when the text is sent and, after a dot, "This session's own" where there is one; opened: the field 160 px high, the count of bytes, the line on whose text is used with **Start from the Default**, a refusal under the field. Then **Your Instructions**, read only, with **Open Preferences** (action `win.own_instructions`, which puts the focus in that field).
+- **Written** when the field loses the focus or goes out of view, and as the tab or the application closes; an emptied field takes the session's override away. A text too long or with a character not seen is never sent: why stands under the field and the text stays.
+- **A refused write** of any of the five is said in the panel, and the line under the task has **Show Instructions**.
+- **New module** `src/widgets/given_words.py` (`WordsRow`, `SessionWords`, `OwnWords`); `FocusLeft`, taken out of `SettingRow`, is shared from `setting_rows.py`; `session_guards.OVERRIDES` has the four.
+- **Preferences:** a new group **Instructions for Agents** after **Your Instructions** (`own_instructions.AgentWords`), the same row with **Apply** on each. Edits not applied are dropped when Preferences closes, as **Your Instructions** does.
+- **A saved agent** keeps and gives the four and the line on what differs counts them, with no change to the product. No page lists a saved agent's settings where the four could be named, and none says that an exported file cannot be imported: none added. `tureen agents show` prints the texts whole.
+- **Two fifths:** `share=2 / 5`; a chat's stays a half. First split, the run's height and the lower part's:
+
+| Window | Language | With the line on why Run is off | Without it |
+| --- | --- | --- | --- |
+| 900 by 800 (tab 708) | English | 394 / 313 | 425 / 282 |
+| 900 by 800 (tab 708) | German | 378 / 329 | 425 / 282 |
+| 1024 by 768 (tab 676) | English | 393 / 282 | 405 / 270 |
+| 1024 by 768 (tab 676) | German | 380 / 295 | 405 / 270 |
+
+- **The folders still do not fit:** their scroller has 96 to 116 px, the picker needs 168 with a working folder alone and about 55 more for each further folder. Worked out from measured heights, not seen on a screen.
+- **The working folder's path** is cut at its front in the closed row and the open list (`role_picker.cut_paths`, shared with **Belongs To**), whole in a tooltip; the open list is 60 characters wide, where it was 247 px and cut a short path too. The editor's least width, English: 707 px with a path of 20 characters and 1,534 with one of 121 before, 486 with either now (German 744, 1,571, 485). **Further Folders**' rows widen nothing and are left.
+- **Measured:** the panel's least width 262 px English, 304 German, at most 314 (French), folded and opened alike; its height at 360 px 684 px folded (German 720), 957 with one section open (1,009); two sections open in a 676 px tab make 1,244 px (1,298), scrolled as a whole. Preferences' Tools page: 322 px least (German 316), set by the Roles group.
+- **Open, for the stop and look:**
+  - This machine's Broadway aborts (`broadway-server.c:1797 decode_nodes`) where a section unfolds after text was put in another field still unfolding; `tests/test_session_words.py` switches GTK's animations off, so no test that edits text covers the animated unfolding. Not seen on X11 or Wayland.
+  - In the 1024 by 768 rows with the line, the builder measured the lower part's least as 300 (English) and 313 (German), more than the height shown; not looked into.
+  - The 16 new strings in 14 languages are the builder's translations.
+- **Strings:** 16 (the four titles and their lines, the two lines on whose text is used, "This session's own", "None.", "Your own", "Instructions for Agents" and its line, "Show Instructions").
+- **Lists kept by hand:** `src/meson.build`, `po/POTFILES.in`, the groups' order in `preferences.py`, `OVERRIDES`; in `test_preferences` the rows' titles, `TOOLS_GROUPS` and the count of subscribers (11 to 12).
+- **Checks:** `package-checks.sh wp431-lead string page module`: 241 tests, ruff, mypy 432 files, type hints 13,325 failing 0, passed. New `tests/test_session_words.py` (9 tests), a window file, not in `tests/run_core.py`.
 
 ## Stop and look
 

@@ -1,0 +1,559 @@
+# Step 23: projects
+
+Begun as a plan on 2026-12-29. This page cuts step 23 of the [development plan](README.md) into packages, WP-432 to WP-444. **Nothing is built:** the build waits for the user's word. The user reviewed the first draft the same day, and [what they recommended](#the-users-review) is worked in. When it was written, WP-431 and WP-416 of [step 22](step-22.md) were still open.
+
+It follows from the user's comparison of Tureen with Codex, which names "Project-oriented navigation and multiple task management" as its fourth priority.
+
+| Part | What it holds |
+| --- | --- |
+| [What the user asked for](#what-the-user-asked-for) | The step, in a few lines |
+| [Decided on 2026-12-29](#decided-on-2026-12-29) | What the user decided |
+| [The user's review](#the-users-review) | What the user recommended for the first draft, and where it went |
+| [What the source has today](#what-the-source-has-today) | What the packages build on |
+| [How it looks](#how-it-looks) | The header, a project's page and the groups, drawn |
+| [How it is built](#how-it-is-built) | The lead's proposals, which stand unless the user objects |
+| [The packages](#the-packages) | WP-432 to WP-444, in build order |
+| [What must hold](#what-must-hold) | The review's scenarios, each with the package that proves it |
+| [Stop and look](#stop-and-look) | What the user tries, twice |
+| [Later, perhaps](#later-perhaps) | What is left out |
+| [Risks](#risks) | What may go wrong |
+
+## What the user asked for
+
+- **An agent that is more project oriented.** "Any Agent has many of the features of a project, we can select the main working folder and add more folders. In what ways could we make Tureen's Agent more project oriented?"
+- **A project that is a thing of its own,** with a folder or without one.
+- **Everything of a project together:** its agents, chats, images, decisions and knowledge collections.
+- **Ongoing work, not only order.** From the review: the first draft was "more complete as a system for organizing sessions than it is as a system for managing ongoing work".
+
+## Decided on 2026-12-29
+
+| # | Decided | In the user's words |
+| --- | --- | --- |
+| 1 | **A project is a record of its own,** not the main folder under another name. | "I think the project should be its own record." |
+| 2 | **A project may have no folder.** | "It's a good feature to allow projects to optionally not be associated with a folder." |
+| 3 | **Agents, chats, images, decisions and knowledge collections** can belong to a project. | "I think it would be good to allow agents, chats, images, decisions, and knowledge collections to be associated with a project." |
+| 4 | **The sidebars group sessions by project,** with those outside any project below. Not a switcher that shows one project at a time, which would hide a run that waits in another. | "use your recommendation of groups" |
+| 5 | **A sixth section in the header, Projects.** | "yes a sixth section in the header" |
+| 6 | **Notes for a project,** a third kind beside a folder's and those for everywhere. | "Yes." |
+| 7 | **A project's collections are offered in its chats, not switched on.** | "Yes" |
+| 8 | **Tureen offers to make projects from folders already used,** by a button and never unasked. | "Yes." |
+| 9 | **The recommendations of the user's review are taken in.** | "let's integrate these into step-23.md" |
+
+**In the plan the user read before asking for this page,** and so agreed with it:
+
+- **A session is in one project or in none.** A collection can be in several, since the library is shared.
+- **A project grants nothing.** Folder permissions, and what outside MCP clients may use, stay where they are.
+- **A new session copies the project's defaults,** as it does a saved agent's. Later changes to the project leave it alone.
+- **Moving a session** to another project does not change its settings. What does change for its next runs is said before it is moved (point 4 of the review).
+- **Deleting a project** deletes no session and no collection. A finished project can be archived.
+- **With no folder,** a new agent begins with **Files and Commands** off.
+
+## The user's review
+
+Written by the user on 2026-12-29 against the first draft and the source (`~/Projects/tureen-projects-step23-analysis-recommendations.md`). It keeps the design and asks for these:
+
+| # | Recommended | Where it went |
+| --- | --- | --- |
+| 1 | **An indicator for the whole app** of what waits and what works, seen from every section. "A request for user attention should never disappear because another project was used more recently." | [WP-435](#wp-435-what-runs-and-what-waits) |
+| 2 | **A group with a waiting run** is shown whatever the limit of five | [WP-434](#wp-434-groups-in-the-sidebars) |
+| 3 | **A project's page led by current work:** "Where did I leave off, and what needs my attention?" | [WP-433](#wp-433-the-projects-section), [WP-441](#wp-441-the-project-page-second-half) |
+| 4 | **What a move changes, said before it is made;** a project's rule bound to a folder too | [WP-434](#wp-434-groups-in-the-sidebars), [WP-439](#wp-439-approval-rules-for-a-project) |
+| 5 | **Three separate scopes for notes,** so that a project's note never reads as one for everywhere | [WP-438](#wp-438-notes-for-a-project) |
+| 6 | **The project in a rule's identity,** and what always holds of rules written down | [WP-439](#wp-439-approval-rules-for-a-project) |
+| 7 | **Protection of files built early,** for every run, by comparing what a file holds | [WP-440](#wp-440-two-sessions-in-one-folder), now second |
+| 8 | **Spending belongs to the project a run began in** | [WP-432](#wp-432-the-project-record), [WP-441](#wp-441-the-project-page-second-half) |
+| 9 | **Where a command's session is seen,** how long it is kept and whether it counts | [WP-442](#wp-442-the-command) |
+| 10 | **A tab the person has set up is not overwritten** by a project's defaults | [WP-436](#wp-436-what-a-project-gives-a-new-session) |
+| 11 | **No silent change from a local model to a remote one** | [WP-436](#wp-436-what-a-project-gives-a-new-session) |
+| 12 | **A view of the instructions in effect:** each part, where it comes from and about how much context it takes | [WP-444](#wp-444-what-instructions-are-sent), a new package |
+| 13 | **The project's collections under a heading of their own,** those that do not fit marked before a message is sent, and it is said that an agent can search the others too | [WP-437](#wp-437-a-projects-collections) |
+| 14 | **Groups that fold** and stay as they were left; **the project's name as the way back** to its page | [WP-434](#wp-434-groups-in-the-sidebars) |
+| 15 | **More widths and languages measured,** and the sidebars' cost while four runs work | [WP-433](#wp-433-the-projects-section), [WP-435](#wp-435-what-runs-and-what-waits), [WP-434](#wp-434-groups-in-the-sidebars) |
+| 16 | **Another order,** and larger sizes for WP-435, WP-439, WP-440 and WP-442 | [The packages](#the-packages) |
+| 17 | **Thirteen scenarios** to be proved | [What must hold](#what-must-hold) |
+| 18 | **Handing on, the task list and project actions** weighed for what comes next | [Later, perhaps](#later-perhaps) |
+
+**Where the lead settled something the review left open,** for the user to change:
+
+- **A project's rule that allows a command is always bound to the project's folders,** where it has any. The review would "consider" it. It closes the case the review describes: project B's allowance never runs in project A's folder.
+- **A group folds by a row of its own.** Libadwaita's group heading (1.9.1) has a title and a menu for its rows, and can be neither pressed nor folded.
+- **A file the agent never read** is still replaced as today. The review says only that it needs handling of its own.
+- **Failed runs not read yet** are in the indicator's list too, without being counted on the button.
+- **Deleting sessions lowers a project's spending,** since a run's cost goes with the run. The page says what it counts.
+
+## What the source has today
+
+Read on `step-21` at `d4f4afa`, with WP-431 in work in the tree, and again for the review. To be read again when a package starts.
+
+**What already belongs to a folder**
+
+- **The granted folder's row** (`agent_folders`) keeps its trust level, network, environment values, `AGENTS.md` answer, skills answer and skills chosen by name.
+- **Notes** (`notes`) are for one granted folder or, with no folder, for every folder. A project with no folder has only the second.
+- **"For every folder" is written as no folder at all.** `NoteDatabase.of(None)` asks for `folder IS NULL`, and so do the count of a place's notes and **Forget All**. A project's note with no folder would match all three.
+
+**What belongs to nothing**
+
+- **Sessions.** The table `sessions` has a kind, a title, a pin, an origin and settings. An agent's folders are in its settings (`request.folder`, `allowedFolders`), so no query lists the sessions of a folder.
+- **Approval rules** (`approval_rules`) are kept for a profile, not for a folder: one that allows a command allows it in any folder.
+- **A rule is one row for what it names** (the index `approval_rules_key`). The same rule given again with another effect replaces the first. Without the project in that index, project B's answer would change project A's.
+- **Saved agents** hold no folder, on purpose: "no file grants a folder" (`agent/saved.py`).
+- **A new agent's tab** has no folder chosen. With a file tool on, **Run** is off until one is.
+
+**The window**
+
+- **Five sections** in one `Adw.ViewStack`: Chats, Decisions, Images, Agents, Knowledge. The switcher in the header has the narrow form, each icon over its title.
+- **Four of them are a `WorkspaceSection`** (`widgets/workspace_section.py`): a sidebar and tabs. Knowledge is a view of its own.
+- **A sidebar's groups are fixed** (`history.CATEGORIES`): Drafts, Pinned, then one for each kind, five rows each and **Show more**. All come from one read, `sessions/overview`.
+- **A row has a title and, in a search, the words found.** It says nothing of its run. Nothing in the store says whether a session was looked at since its run ended.
+- **When any run moves, every section's sidebar is read again** (`WindowLink`, gathered over 150 ms, then `load_history_sidebar`). A run's state can be shown with no new notice, and each read costs four.
+- **The Activity window** lists what commands and outside clients did, never the window's own sessions.
+
+**Several runs at once**
+
+- **Four runs work at once** across the app (`engine.MAX_RUNNING`). The next waits as submitted.
+- **Commands in one folder take turns,** whichever run they are of (`runner._Turns`). `edit` matches the file as it is under a lock.
+- **`write` is guarded only in a run of several agents.** There it refuses to replace a file another agent of the run changed since this one read it (`_changed_by_others`, [WP-260](step-10.md#wp-260-agents-in-one-folder)). In a run of one agent the executor does not even tell it what the agent last saw (`ToolContext.seen` is None), so two ordinary sessions have no protection at all. The first draft of this page had only half of this.
+- **`write` reads the file whole under the path's lock** before it replaces it, so a comparison there costs little. `read` reads only the part it gives.
+- **What commands changed is told by comparing the repository before and after the run** (`file_changes.outside_paths`). By my reading, a file another session's agent wrote meanwhile is then listed as this run's. To be shown by a test first.
+
+**Collections**
+
+- **A chat's collections must fit together:** the first one chosen decides the embedding configuration. One that is empty or not fully indexed stops the message, and the draft is kept.
+- **An agent may search every collection** (`tools/shared.py`). An outside MCP client sees only those the person shares.
+
+**Models and cost**
+
+- **Tureen knows whether a host is paid** (`SettingsDatabase.is_paid`), by the person's answer or its type. It does not say whether one is near or far. A host's row is gone once it is removed.
+- **In the window, paid hosts are not asked about** since [WP-410](step-21.md#wp-410-fewer-questions-and-no-counted-limits-by-default). So nothing would stop a default from passing to one.
+- **A run's cost is worked out from its whole log** (`run_words.spending`): what is known, and whether some is not.
+
+**Commands**
+
+- **A command's session is in the activity record,** not in the sidebars, until `--save` moves it. It is removed after **Keep activity for (days)**, 30. `--no-log` keeps nothing.
+- **A command an agent started may only read,** so an agent cannot start a run in a project from its shell.
+
+## How it looks
+
+The header, with the indicator beside the menu, and a project's page:
+
+```
+┌──────────────────────────────────────────────────────────────────────────┐
+│    Projects  Chats  Decisions  Images  Agents  Knowledge   [? 2  ◌ 3] [≡]│
+├──────────────────────┬───────────────────────────────────────────────────┤
+│ Projects         [+] │  Tureen                     [New ▾]  [Edit…]  [⋮] │
+│ [Search projects   ] │  ~/Projects/tureen and 2 further folders          │
+│                      │                                                   │
+│ Tureen        1 asks │  Needs attention                                  │
+│ Garden house         │   ? Update the agent's sidebar             [Open] │
+│ Translations  2 work │  In progress                                      │
+│                      │   ◌ Look into the failing tests           working │
+│ Archived             │   … Review the translations                queued │
+│   Old site           │  Unfinished plans                                 │
+│                      │   Projects, first part                    4 of 12 │
+│                      │  Repository                                       │
+│                      │   step-23                         8 files changed │
+│                      │  Recent sessions                                  │
+│                      │   ◆ Mend the memory dialog                        │
+│                      │   ▭ Layouts in GTK                                │
+│                      │  Knowledge                                        │
+│                      │   GTK documentation                 [Use in Chat] │
+│                      │  Spending                                         │
+│                      │   30 days $12.48, and some cost not known         │
+└──────────────────────┴───────────────────────────────────────────────────┘
+        projects                          the project's page
+```
+
+The indicator, pressed:
+
+```
+ Waiting for you
+   Tureen          Approve changes to window.py      Open
+   Garden house    Allow access to a website         Open
+ Failed, not read yet
+   Research        Compare the providers             Open
+ Working
+   Tureen          Look into the failing tests       Open
+   Translations    Review the German words           Open
+   No project      Rename my photos          queued  Open
+```
+
+A sidebar of the other sections, here Agents:
+
+```
+ Drafts
+ Pinned
+ ▾ Tureen                  [+]   the project used last here first
+     Plan the side pane     ?    waits for you
+     Mend the strip's test  ◌    working
+     Show more
+ ▸ Garden house             1    folded: one of its sessions waits
+ ▾ Translations            [+]
+     Check the plurals      •    finished, not read yet
+ Recent agent runs               sessions in no project
+     Rename my photos
+ Saved agents, Recipes           as today
+```
+
+## How it is built
+
+The lead's proposals, with the review worked in.
+
+| | Matter | Proposed | Why |
+| --- | --- | --- | --- |
+| a | What a project keeps | A name no other project has, case aside; a description; a main folder and further folders; defaults; when it was archived | As agents and recipes are named |
+| b | A folder of a project | Its path alone. One that is not granted, or not there any more, is shown as such, with **Grant…** | A project grants nothing |
+| c | Copied, or asked each time | **Copied into a new session:** folders, agent, models, instructions. **Asked as a run begins:** the project's notes and collections. **Asked at each call:** its rules, so that one taken back is gone from the next call | The first are a session's own settings today. The others are kept beside it today |
+| d | A session moved while it works | The run keeps the project it began in, for its rules, its notes and its cost. The next run has the new one | Rules must not change under a run |
+| e | Who may change a project | The window. A command may read projects and start a session in one. An outside MCP client is told of none | A project's rules allow things |
+| f | Which kinds "chats" means | The whole Chats section: chats, comparisons and model conversations. A recipe's session counts as an agent's. A quick ask has no project | They share a sidebar |
+| g | Where Projects stands | First in the header. Tureen still opens on Chats | It is the widest view |
+| h | How many groups | The five projects used last in that section, **and every other one with a session there that waits for you.** Each has five rows and **Show more**. All others are in Projects | A sidebar with twenty groups is no overview, and a question must not be hidden |
+| i | Pinned sessions | They stay in **Pinned** at the top, with the project's name under the title | One place for what is pinned, as today |
+| j | A group's heading | A row: the project's name, pressed to fold or open it, and **+** for a new session there. Folded, it says how many wait | A heading of libadwaita's can do neither |
+| k | Which project a tab is in | A button with its name, whose menu has **Open Project**, **New Session in Project**, **Move to Project…** and **Remove from Project** | It decides folders and rules, so it must be seen, and it is the way back |
+| l | Notes when a project is deleted | Deleted with it. The question says how many | Nothing could show them or send them |
+| m | Rules when a project is deleted | Deleted with it, and the question says so | An allowance must not outlive its place |
+| n | A project's rule for a command | An allowance holds only while the run's working folder is one of the project's folders or inside one. A **Never** holds in any folder. In a project with no folder, both hold for the project alone | A moved session keeps its old folder |
+| o | Waiting and paused | Two states. The indicator counts what waits for an answer, not what the person paused | A pause is the person's own doing |
+| p | What makes a file "changed since it was read" | Its content, compared by a hash, whoever changed it | It also catches an editor, a formatter and a checkout |
+| q | Near and far | A host is near at an address of this computer or of the local network. The project keeps that beside its default model | The host's row may be gone when it matters |
+
+**Every package keeps these:**
+
+- **Nothing changes for a person with no project,** but the sixth section, the indicator, the state shown on a row, and a safer `write`.
+- **A project's name and description are shown as plain text,** never as markup.
+- **New strings go into all 14 catalogues.**
+
+**Weighed and not proposed**
+
+- **A project as another name for a folder.** Two projects could not share a folder, and one with none could not be. Decided against (1 and 2).
+- **A project as a layer of settings** between the app's and the session's. Seven layers are enough, and a change to a project would reach into sessions begun long ago.
+- **Folders of sessions or labels** (F4 of the [package proposals](package-proposals.md)). A project does what F4 asks of folders and an archive. Labels stay a proposal.
+- **A whole development workspace in this step.** The review: "I would resist expanding this step into a complete IDE."
+
+## The packages
+
+In build order, as the review has it:
+
+| Package | What | Size |
+| --- | --- | --- |
+| [WP-432](#wp-432-the-project-record) | The project record, its calls, and the project of each session, run, draft and collection | M |
+| [WP-440](#wp-440-two-sessions-in-one-folder) | Two sessions in one folder: `write` refuses a file that changed since it was read, whoever changed it, and a line in the tab | L |
+| [WP-433](#wp-433-the-projects-section) | The Projects section: the list, the page, create, edit, archive, delete; projects from folders already used | L |
+| [WP-435](#wp-435-what-runs-and-what-waits) | The state of each session's run, on its row and in an indicator for the whole app | L |
+| [WP-434](#wp-434-groups-in-the-sidebars) | Groups that fold in the four sidebars, a session moved, the way back to the project | L |
+| [WP-436](#wp-436-what-a-project-gives-a-new-session) | Defaults for new sessions: folders, agent, models, instructions | M |
+| | **[Stop and look, the first](#stop-and-look)** | |
+| [WP-437](#wp-437-a-projects-collections) | A project's collections, offered in its chats and named to its agents | M |
+| [WP-438](#wp-438-notes-for-a-project) | Notes for a project | M |
+| [WP-439](#wp-439-approval-rules-for-a-project) | Approval rules that hold in one project | L |
+| [WP-441](#wp-441-the-project-page-second-half) | The project's page: unfinished plans, the repository, spending | M |
+| [WP-444](#wp-444-what-instructions-are-sent) | What instructions are sent: each part, its source and its size | M |
+| | **[Stop and look, the second](#stop-and-look)** | |
+| [WP-442](#wp-442-the-command) | `--project` for the commands that start sessions, and what becomes of those sessions | M |
+| [WP-443](#wp-443-the-pages-and-the-last-checks) | The user's pages and the last checks | S |
+
+**Why this order.** WP-440 comes before anything that invites several agents into one folder. WP-435 comes before WP-434, so that the groups are ordered and shown by state from the beginning. WP-444 comes after the notes and the project's instructions, which are two of its parts.
+
+**What needs what.** All but WP-440 need WP-432. WP-434 needs WP-433 and WP-435. WP-441 needs WP-433 and WP-435. WP-442 needs WP-436.
+
+**The branch** is the user's to make. The next number after this step is WP-445.
+
+**Rules for every package**
+
+- **A sentence of the user's pages that a package makes false is put right in that package.** WP-443 reads the pages whole.
+- Tests are run as [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) has it.
+
+### WP-432. The project record
+
+- **Schema 57:**
+  - `projects`: id, name, description, main folder or none, further folders, defaults, when made, changed and archived. An id is never used again, so a project made anew under an old name starts with nothing.
+  - `project_collections`: which collections are in which projects. A row goes with its project or its collection.
+  - `sessions.project_id`, null for none.
+  - `runs.project_id`, with an index: the project the run began in, never changed by a move.
+  - `drafts.project_id`, for a draft with no session yet. A draft of a session has the session's project and none of its own, and the table refuses both at once.
+  - Deleting a project sets the three columns to null.
+- **Every session, run and draft there is has no project** after the upgrade.
+- **Calls:** `projects/list`, `projects/get`, `projects/put`, `projects/delete`, and a notice that the projects changed. `sessions/update` takes a project or null. A message that makes a session may name its project, beside `sessionSettings`. `sessions/list` and `sessions/overview` give each session's project.
+- **Who may:** proposal e, refused in the daemon and not only in the window.
+- **A folder** is checked as a path when it is stored and kept by its real path, as the Folders page does it. It is not granted.
+- **Tests:** the upgrade from 56 with sessions, runs and drafts in it; a name taken, case aside; a project deleted with sessions, drafts and collections in it, all of which stay; a session moved while its run works, and its earlier runs, which stay where they were; a draft that becomes a session; each caller refused what it may not do.
+- **Triggers:** `table`, `call`, `module`, `string` for the refusals.
+
+### WP-440. Two sessions in one folder
+
+- **What an agent saw of a file is kept as a hash of the whole file,** with the result of each `read`, `edit` and `write`, in the run's log. For every run that has file tools, also one with a single agent and sub-agents off. A `read` of a part counts for the whole file.
+- **`write` compares under the lock,** just before it replaces a file: if the file does not hold what this agent last saw, it is refused, in words that tell the model to read it again. `export_diagram` goes by the same rule. `edit` needs nothing more.
+- **It catches** a change by another session's tools or commands, by the person's editor, by a formatter and by a checkout. The agent's own command counts too, which costs it one more read.
+- **The refusal says who,** where Tureen knows: another agent of the run, or another session by its title. Else it says only that the file changed.
+- **What a run's commands changed** leaves nothing out. A file that another session's tools wrote in the same time is listed with that session's name, and where Tureen cannot tell who changed it, the line says so.
+- **A line in the tab** while another session's agent works in the same folder, one inside it or one that holds it: which session, with **Show**. It stops nothing.
+- **Still not caught, and said on the user's page:** a file this agent never read, which is replaced as today; and a program outside Tureen that writes between the comparison and the replacement.
+- **Measured:** what the hash adds to a `read` of a small part of a file of 16 MiB, the largest the file tools write.
+- **Tests:** two runs of one agent each, sub-agents off, on one real file; a file changed by a command, by hand and by a checkout between read and write; a file read in part and changed elsewhere in it; a file changed and changed back, which is written; a new file; a restart between read and write; the line as the other run begins and ends; a folder inside another.
+- **Triggers:** `tool`, `string`, `page`; `table` if an index is added.
+
+### WP-433. The Projects section
+
+**First, a measurement:** the header with six titles and the indicator of WP-435 at its widest, in all 14 languages, at 360, 600, 900 and 1200 px, with large text, in German and in Arabic from right to left, and an agent's side pane open in a narrow window. If it does not fit, stop and bring the figures to the user.
+
+- **The sidebar:** search by name, the active projects with the one used last first, then **Archived**. An empty list says what a project is.
+- **The page of a project** answers "Where did I leave off, and what needs my attention?" From the top: name, description and folders, with **New**, **Edit…** and the menu; **Needs attention**; **In progress**; **Recent sessions**; **Knowledge**. WP-441 adds the plans, the repository and the spending in between. A part with nothing in it is not shown.
+- **The order of the sessions:** waiting for you, working, queued, failed and not read, pinned, then the newest. Until WP-435 is built, which gives the states, pinned and then the newest.
+- **Collections** have **Add Collection…** and **Remove**, which takes one out of the project and not out of the library.
+- **A session opens in its own section,** in a tab, as from that section's sidebar.
+- **New and Edit** are one dialog: name, description, main folder and further folders, chosen with the folder picker there is. A folder not granted yet is granted there by the picker's own question or left as it is.
+- **Archive and Unarchive.** An archived project has no group in the sidebars and is offered for no new session. Its sessions stay in Projects and are found by search. A run that works goes on, and is still in the indicator.
+- **Delete…** says what stays and what goes: how many sessions and collections stay, and whether a run is still open there.
+- **From Folders You Used…** (decision 8): on the empty page, and in the sidebar's menu later. It lists the working folders of the agent sessions that are in no project, each with its number of sessions and a name made from the folder's last part, which can be changed. Nothing is ticked to begin with. For each one ticked, Tureen makes a project and moves those sessions into it. A session that already has a project is never moved by it.
+- **Tests:** made, edited, archived and deleted; a project with no folder; a folder that is gone; a name that holds markup; archived while a run works; the list of folders with two sessions in one folder, one in a folder inside it and one that has a project.
+- **Triggers:** `module`, `string`, `page`.
+
+### WP-435. What runs and what waits
+
+**First, a measurement, before anything changes:** four runs at work for some minutes, how often the sidebars are read again, how long each read takes and how long the window's main loop is held. Every section's sidebar is read at each move today, so the sum matters more than one read. If the rows' states make it worse, only the section in view is read again and the others as they are shown.
+
+**The states**
+
+- **Six on a row,** in the sidebars and on a project's page: **Waiting for you**, **Paused**, **Working**, **Queued** where four runs work already, **Failed** and **Finished**, the last two until they are read. Else nothing.
+- **Read** means that the session's tab was in view after its run ended. `sessions.seen_at` keeps it. After the upgrade every session counts as read.
+- **By an icon and in words:** the words are the icon's tooltip and what a screen reader is told. No state is shown by colour alone.
+- **A project in the list of Projects** says how many of its sessions wait, or else how many work.
+- **A queued run says so in its tab** too, with how many work before it.
+
+**The indicator**
+
+- **A button in the header, beside the menu, in every section:** how many wait for you and how many work. With neither it is an icon alone, so that the header does not move. In a narrow window it keeps only the number that waits.
+- **Pressed, it lists them:** waiting for you, failed and not read, working and queued, each with its project, its title and **Open**. **Show Activity** at its foot opens the Activity window.
+- **It reaches past the sidebars:** a session in no project, in an archived one or beyond the five groups is there too. So is a run of a command or an outside client that waits for the window, whose **Open** leads to its card in the Activity window.
+- **Nothing is answered from the list.** A question is answered on its card, as from a notification.
+
+- **It may be cut in two as it starts,** the states and then the indicator.
+- **Tests:** each state and each change between them; paused and waiting told apart; a run that ends while its tab is in view, and while another is; an agent that waits while Images is in view; six projects, the one used longest ago waiting; a command's run that waits; an archived project's run; a restart.
+- **Triggers:** `table`, `call`, `module`, `string`, `page`.
+
+### WP-434. Groups in the sidebars
+
+- **The groups** as drawn above, in Chats, Decisions, Images and Agents, each with the kinds of its own section. The groups for sessions in no project keep today's titles.
+- **Which groups:** proposal h. A project with a session there that waits is shown whatever was used last.
+- **A group folds** by its heading, and stays as it was left, for each section, over a restart. Folded, it says how many of its sessions wait. **+** on the heading starts a new session there.
+- **`sessions/overview` gives the groups in one read,** as it does now, however many projects there are.
+- **A search** goes through every project, the archived too, and through folded groups. A row found says its project.
+- **Move to Project…** in a row's menu: the active projects, **No Project** and **New Project…**. A draft has it too.
+- **What a move changes is said first,** where it changes something for the session's next runs, as for an agent when either project has notes, rules or collections:
+
+```
+Move to Garden house?
+
+This session keeps its folders, model, tools and instructions.
+Its next runs use the notes, collections and approval rules of Garden house.
+Its working folder, ~/Projects/tureen, is not a folder of Garden house,
+so commands that project allows are still asked about.
+
+                                                    [Cancel]  [Move]
+```
+
+- **The tab says its project** on a button (proposal k), which is the way back to the project's page. An agent's tab has it first in the agent's row. Where it goes in the other tabs is settled in the package, with a picture for the user.
+- **Measured:** the overview's read with 2,000 sessions in 50 projects, against today's, and WP-435's measurement again with the groups there.
+- **Tests:** each section's groups; six projects, the one used longest ago waiting; folded and opened, and after a restart; a session moved, by this window and by another client, with the question and without; Show more in a group; the narrow window; a right-to-left language; the heading by keyboard and to a screen reader.
+- **Triggers:** `call`, `string`, `page`; `setting` if the folds are kept as one.
+
+### WP-436. What a project gives a new session
+
+- **For an agent:** the folders, a saved agent or the built-in one, and what differs from it: model, tools, MCP servers' tools, skills, limits. Kept in the form of a saved agent's document, so that the same checks are made. It is set by **Save as Project Defaults** in a tab's menu, or on the project's page.
+- **For a chat, a decision and an image:** a model for each.
+- **Instructions for the project,** at most 8 KiB, checked as **Your Instructions** are. A new chat has them in its system prompt field. A new agent has them as a text of its own beside its instructions, shown in the Instructions panel and sent after **Your Instructions** and before the notes. A saved agent's instructions are not replaced.
+- **A tab moved into a project before its first run:**
+  - The task written and the files attached are never touched.
+  - Where the person has changed no setting, the project's defaults are put in.
+  - Where they have, Tureen asks: **Keep My Settings** or **Use the Project's**.
+- **A folder that is not granted** is chosen all the same, and the tab says that it needs a grant, with the way there. Nothing is granted by a default.
+- **With no folder,** the tab begins with **Files and Commands** off, so that **Run** is on. Choosing a folder later leaves the switches as they are and says where they are.
+- **A saved agent that is gone** gives way to the built-in one, and the tab says so.
+- **A model that is gone** gives way to the app's own default, and the tab names both. Where the project's model was near and the other is far or paid (proposal q), the first message or run asks before anything is sent: which model, on which host, in place of which. This is asked whatever **Paid hosts** says.
+- **Tests:** each default in a new session; the project changed afterwards and the session as it was; a tab moved to a project untouched, with settings changed and with a task and files; no folder; the agent gone; a near model gone with a near, a far and a paid default; the host itself removed.
+- **Triggers:** `setting`, `call`, `tool`, `string`, `page`.
+
+### WP-437. A project's collections
+
+- **In a chat of the project,** the choice of sources has two headings, **Project Collections** and **Other Collections**. **Use Knowledge** stays off (decision 7).
+- **A collection that does not fit** with those chosen, is empty or is not fully indexed says so in the list, before a message is written.
+- **To an agent of the project** that may search collections, the system prompt names them, by name alone and at most 1 KiB. **List Models** gives them first and marks them.
+- **The others stay within an agent's reach,** and the project's page says so under **Knowledge**: a collection in a project is not private to it.
+- **On the Knowledge page,** a collection says which projects it is in.
+- **Use in Chat,** on the project's page, opens a new chat of the project with that collection on.
+- **What outside MCP clients see does not change.**
+- **Tests:** two collections that do not fit together; one not ready; one in two projects; one deleted; a collection's name that holds line breaks.
+- **Triggers:** `tool`, `string`, `page`.
+
+### WP-438. Notes for a project
+
+- **Three scopes, and a check in the table** that refuses a fourth:
+
+| Scope | `folder` | `project_id` |
+| --- | --- | --- |
+| Everywhere | null | null |
+| A folder | set | null |
+| A project | null | set |
+
+- **Every query names its scope.** None asks for "no folder" alone any more: a place's notes, its count and its limit, a note corrected or moved, **Forget All**, the folders' counts for the page, and the notes a run's log holds by place.
+- **An agent of the project** is sent its working folder's notes, then the project's, then those of its further folders, then those for everywhere, still 4 KiB in all.
+- **`remember` can save for the project,** and asks every time, as it does today. `recall` and `forget` follow.
+- **The limits are a folder's:** 200 notes, 500 characters each.
+- **The Memory panel and the Memory page** show them under the project's name, and **Belongs To** offers projects.
+- **Deleting the project deletes its notes** (proposal l), by the table itself and never by setting the project to null, which would make them notes for everywhere. Archiving keeps them.
+- **Tests:** a project's note made with no working folder, which no other run is sent, finds or counts; each query above with all three scopes there; what each run is sent, with and without a folder; a session moved between two runs; a sub-agent, which may only read; the question's words; another project's note, which must read as one that is not there; the project deleted, and one made again under its name.
+- **Triggers:** `table`, `tool`, `call`, `string`, `page`.
+
+### WP-439. Approval rules for a project
+
+**What always holds:**
+
+1. **A Never for everywhere** wins over a project's allowance.
+2. **A project's Never** wins over an allowance for everywhere.
+3. **A project's allowance** holds in no other project and in no session without one.
+4. **For a command,** it holds only in the project's folders (proposal n).
+5. **No rule of a project** reaches a run that an outside MCP client started.
+6. **A project deleted** takes its rules with it, by the table itself. None becomes a rule for everywhere.
+7. **A rule taken back** is gone from the next call, also in a run that works.
+8. **A question keeps the project it was asked in.** Its session moved meanwhile, a rule it writes is for the project the card named. That project deleted meanwhile, the call is allowed once and no rule is written.
+
+- **The project is part of what a rule is:** in the table, in the index that makes it one row, and in the comparison an import makes. So the same rule stands for two projects and for everywhere side by side.
+- **On the card,** in a session of a project, **Always Allow** gets a second form for this project alone, and says where it holds. Which stands first is settled with the card drawn for the user.
+- **Preferences** shows a project's rules under its name, and the project's page has a line that leads there.
+- **A sub-agent's calls** go by the run's project.
+- **The settings file leaves these rules out** and says how many.
+- **A fresh reviewer reads this package,** since it decides what runs unasked. They begin with a list of every place where rules are read, written, compared, exported or handed on.
+- **Tests:** each of the eight; the same rule for two projects with different effects; a session with project A's folder in project B; the project's folders changed after the rule was made; a project with no folder.
+- **Triggers:** `table`, `call`, `setting`, `string`, `page`.
+
+### WP-441. The project page, second half
+
+- **Unfinished plans:** each agent session whose checklist has a step left, with its count, from the newest 20. A click opens the session at its plan.
+- **The repository** of the main folder: its branch, and how many files are not committed, with their names. Read through the git tool's own checks, as the page is opened and by **Refresh**, never on a timer. Where the tool would refuse, the page says so.
+- **Spending,** for the last 30 days and in all:
+  - **By the project each run began in,** so that a session moved leaves its earlier cost behind.
+  - **Four things told apart:** a cost that is known, zero among them; a sum of which some is not known; none known; and runs on a ChatGPT plan, which have no price. A compact's cost counts.
+  - **What it counts:** the runs still kept. A session deleted, or removed from the activity, takes its cost with it, and the page says so.
+  - **Not worked out from every run's log each time.** Whether `runs.usage` holds enough is read as the package starts. Else each run keeps its cost on its row as it ends, and older runs are worked out once.
+- **Each part is left out where it has nothing to show,** as for a project with no folder.
+- **Tests:** each part empty, full and refused; a repository that takes long; a session that cost something in two projects; each of the four; a compact; a session deleted.
+- **Triggers:** `call`, `string`, `page`; `table` if a column is added.
+
+### WP-444. What instructions are sent
+
+With this step an agent's instructions come from up to ten places. In a model with a small context they compete with the task.
+
+- **In the Instructions panel, What Is Sent:** the parts in the order they are sent, each with where it comes from and about how many tokens it takes, by the estimate the context uses. Opened, a part shows its words, to be read. A line leads to where it is changed.
+- **The parts,** as `agent.loop.system_prompt` joins them: Tureen's rules for tools; the words on sub-agents; roles and models; the folder's rules; `AGENTS.md`; **Your Instructions**; the project's instructions; the notes and the project's collections; the skills; the planning instructions; the agent's own.
+- **Of which run:** the newest run's, as its log has it. Before the first, what a run started now would be sent, with `AGENTS.md` marked as asked about where it is.
+- **Made from the same parts the request is made from,** so that the view cannot drift from what is sent.
+- **It says what it leaves out:** the tools' definitions, the conversation and what tools gave back take context too.
+- **Agents only.** Chats can follow.
+- **Tests:** the parts joined are byte for byte the system prompt that was sent; each part there and not there; a sub-agent's prompt not mixed in; a long part.
+- **Triggers:** `call`, `string`, `page`.
+
+### WP-442. The command
+
+- **`--project NAME`** for `chat`, `decide`, `image`, `run` and `recipe run`: the session is made in the project, with its defaults. What the command names itself wins.
+- **What becomes of such a session.** The history and the activity stay as they are:
+
+| | A command's session in a project |
+| --- | --- |
+| On the project's page | Yes, marked **From a command** and with the day it will be removed |
+| In the sidebars | No, until it is saved |
+| In the indicator | Yes, while it works or waits for the window |
+| In the project's spending | Yes, while it is kept |
+| **Keep activity for (days)** | Removes it as today |
+| `--save` | Puts it in the history: in the sidebar's group, and kept |
+| `--no-log`, or **Record commands** off | Nothing is kept once it has ended, and nothing counted |
+
+- **With `--continue`** the session keeps its project, and `--project` is refused beside it. Moving is the window's.
+- **`tureen projects list`,** so that a name can be found, and the names in shell completion. The lead's addition.
+- **An archived project** is refused, and so is a name there is none of, with the names that are near.
+- **A project's folders** are asked about at the terminal as those of `--folder` are.
+- **A default model that is gone** is an error that names it. A command never passes to another model by itself.
+- **Tests:** each command; each row of the table; a command that an agent started, which may list projects and start nothing.
+- **Triggers:** `call`, `module`, `string`, `page`.
+
+### WP-443. The pages and the last checks
+
+- **A page of its own,** `documentation/projects.md`, and what changes in the pages on agents, chats, knowledge, the command, settings and data.
+- **What it must cover beside the use:**
+  - **The upgrade:** what a store from before has, and that nothing is put into a project unasked.
+  - **Privacy:** what of a project is sent to a model (its instructions, its notes, its collections' names) and what never is (its name, its description, its rules).
+  - **How runs behave:** four at once, the queue, two agents in one folder, a session moved.
+- **What a project does not do** is said there: it grants nothing, and it is no sandbox between projects.
+- **CI is green on both architectures.**
+- **Triggers:** `page`, and the one `[arm]` run.
+
+## What must hold
+
+The review's scenarios. Each is a test of the package named.
+
+| Scenario | What must happen | Package |
+| --- | --- | --- |
+| Six projects, the one used longest ago waits for an approval | It is in the indicator, and its group is shown | WP-435, WP-434 |
+| An agent waits while Images is in view | The indicator says so | WP-435 |
+| A project is archived while a run works in it | The run goes on and can be reached | WP-433, WP-435 |
+| A project is deleted while an approval is open | No allowance of the project becomes one for everywhere | WP-439 |
+| An agent moves between projects with different rules | What changes is said before the move | WP-434 |
+| A project's note is made with no working folder | It is never a note for everywhere | WP-438 |
+| Two agents in two sessions, sub-agents off, change one file | The stale replacement is refused | WP-440 |
+| The project's local model is gone | A far or paid one is used only after a question | WP-436 |
+| A tab the person has set up changes project | Their settings are kept, or replaced at their word | WP-436 |
+| **From Folders You Used…** meets sessions that have a project | They stay where they are | WP-433 |
+| A session with past cost changes project | The past cost stays with the first | WP-441 |
+| A command's session starts in a project | It is seen and kept as the table of WP-442 says | WP-442 |
+| A project is deleted and made again under the same name | It has none of the old rules or notes | WP-432, WP-438, WP-439 |
+
+## Stop and look
+
+**The first, after WP-436:**
+
+1. **Make projects from the folders you used.** Are the names and the counts right?
+2. **Make one with no folder.** Start a chat and an agent in it. Expected: **Run** is on at once.
+3. **Start two agents in two projects, and go to Chats.** Expected: the header says that one waits, and leads you to it.
+4. **Have two agents, in two sessions, replace the same file.** Expected: the second is told to read it again.
+5. **Move an old session into a project,** and one out of it. Does the question say what you need to know, and not more?
+6. **Set up a tab, then choose a project.** Expected: you are asked, and your task is untouched.
+7. **Set defaults, start a session, change the defaults.** Expected: the session stays as it was.
+8. **Archive a project,** find one of its sessions by search, and bring the project back.
+
+**To say then:** is Projects right as the first section? Are five groups in a sidebar too many, now that they fold? Is it clear which project a tab is in? Is the indicator quiet enough when nothing waits?
+
+**The second, after WP-444:**
+
+1. **Allow a command in one project,** and have an agent in another run it. Expected: it asks.
+2. **Move that session to the first project,** with its old folder. Expected: it still asks.
+3. **Have an agent keep a note for the project,** and start another there, and one outside it.
+4. **Read What Is Sent** for an agent on a small local model. Is there something you would take out?
+5. **Read the project's page** after a day of work. What is missing, and what is never looked at?
+
+## Later, perhaps
+
+In the order the review gives them weight:
+
+- **Handing on:** a summary or an approved plan given to a new session of the project, so that one agent researches, another plans, a third builds and a fourth reviews, each on its own model. The review calls it "particularly valuable for Tureen", and projects are what it needs first.
+- **A task list:** tasks written down now and started later, or one after another. "Strong candidate for the next step."
+- **Project actions:** test, build and run as buttons.
+- **Worktrees:** a checkout for each task, and the full answer to several agents in one repository. A step of its own: the git tool refuses a linked worktree today (`tools/git.py`), as B8 of the [package proposals](package-proposals.md) says. The record leaves room for it, since a session's folder and its project are two things.
+- **Collections kept to a project,** for a person who works for several clients.
+- **A project written out** for another computer, once its form has settled. Its folders are paths of this one.
+- **Recipes in a project,** and a schedule.
+
+## Risks
+
+- **Six titles and the indicator in the header** may not fit in some languages. WP-433 measures both before either is built.
+- **The sidebars get longer.** A person with many projects may find a session less quickly than today. The limit of five groups, the folds and the search are the answer to try first.
+- **The sidebars are read more often than they need be,** at every move of every run. WP-435 measures it first.
+- **A project can look like a wall.** It is none: an agent in one project may search every collection and use every granted folder that is chosen for it.
+- **Two ways to give defaults,** a saved agent and a project. A tab must say where its settings came from.
+- **`write` refuses more often than today,** also for a person who never makes a project. A small model may take the refusal badly. The words are tried on one before the package is done.
+- **Rules are read, written and compared in many places.** One missed in WP-439 or one query missed in WP-438 would give a project's words or allowances to every agent. Hence the check in the table, the list for the reviewer and [what must hold](#what-must-hold).
+- **At least four packages change the schema** (WP-432, WP-435, WP-438 and WP-439). Each upgrade is tested from a store with real sessions in it.
+- **The step is large:** thirteen packages, five of them L. The first stop comes after six.
+
+## Related
+
+- [Development plan](README.md), [step 10](step-10.md) (agents in one folder), [step 11](step-11.md) (saved agents), [step 17](step-17.md) (notes, and what a run changed), [step 21](step-21.md) (fewer questions by default), [step 22](step-22.md) (the side pane, the instructions a person may change), [package proposals](package-proposals.md).
