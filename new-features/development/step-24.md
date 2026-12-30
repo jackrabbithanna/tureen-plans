@@ -1,16 +1,16 @@
 # Step 24: outside tools, mended after Notion
 
-Begun as a plan on 2026-12-29. This page cuts step 24 of the [development plan](README.md) into packages, WP-450 to WP-457. **Nothing is built.** It waits until [step 23](step-23.md) is done, by the user's word. The numbers begin at WP-450 by the user's word, so that WP-445 to WP-449 are free for what step 23 may still need. The next number after this step is WP-458.
+Begun as a plan on 2026-12-29. This page cuts step 24 of the [development plan](README.md) into packages, WP-450 to WP-461. **Nothing is built.** It waits until [step 23](step-23.md) is done, by the user's word. The numbers begin at WP-450 by the user's word, so that WP-445 to WP-449 are free for what step 23 may still need. The next number after this step is WP-462.
 
 It follows from the first real work with a hosted MCP server: two agent runs in one session on 2026-12-29, in which an agent copied the skill `tureen-tools` into Notion.
 
 | Part | What it holds |
 | --- | --- |
 | [What the user asked for](#what-the-user-asked-for) | The step, in a few lines |
-| [What was found](#what-was-found) | The two runs, and each fault with its package |
-| [To decide](#to-decide) | Four questions for the user, each with a proposal |
+| [What was found](#what-was-found) | The runs with Notion and with DuckDuckGo, and each fault with its package |
+| [Decided on 2026-12-29](#decided-on-2026-12-29) | What the user decided |
 | [What the source has today](#what-the-source-has-today) | What the packages build on |
-| [The packages](#the-packages) | WP-450 to WP-457, in build order |
+| [The packages](#the-packages) | WP-450 to WP-461, in build order |
 | [Stop and look](#stop-and-look) | What the user tries |
 | [Left out](#left-out) | What was seen and gets no package |
 | [Risks](#risks) | What may go wrong |
@@ -19,6 +19,9 @@ It follows from the first real work with a hosted MCP server: two agent runs in 
 
 - **A review of the two runs:** "analyze the behavior of Tureen".
 - **This page:** "a packages planning document for fixes for all the found issues".
+- **A shorter Tools panel,** added the same day: "MCP Servers provide lots of tools so the list can get quite long. Can we have a collapsible fieldset that is collapsed at first, for each MCP server's tools?" This is [WP-458](#wp-458-a-servers-tools-folded).
+- **What two runs with a local server showed,** the same day, DuckDuckGo's over stdio: "yes, add them all to step-24". These are [WP-460](#wp-460-a-sandbox-that-shows-what-a-server-needs), [WP-461](#wp-461-questions-that-say-what-they-ask), and more in WP-452 and WP-456.
+- **Signing in as a server is added,** the same day: "That step is not clear, to save and reopen the MCP server's settings, to see the Sign In button." This is [WP-459](#wp-459-connect-one-way-to-add-a-server). Its design is the lead's, [decided](#decided-on-2026-12-29) by the user (point 5).
 
 ## What was found
 
@@ -42,18 +45,39 @@ Session `e13ccbfe-59d6-4142-9e81-468d4343f8f3`, `gpt-6.2-sol` on OpenAI with an 
 | 6 | **A skill's text has no handle,** so an agent that passes it on types it again. | The body was typed twice, 2,329 and 2,355 output tokens. `examples.md` gained a word. | [WP-455](#wp-455-a-skills-text-under-a-handle) |
 | 7 | **An agent does not know that a server has more tools, switched off.** | Run 1 said that no tool could do it. The user had to work out why. | [WP-456](#wp-456-tools-that-are-switched-off) |
 
+**Two runs with a local server,** `duckduckgo-mcp-server` in a Python virtual environment under the home folder, on OpenRouter:
+
+| | Papers by Michael Levin | News about Cuba |
+| --- | --- | --- |
+| Session | `dffcc8bf-054d-485d-8b97-0915ee7a4f23` | `2e65540d-427d-4728-b173-7e0332964f52` |
+| Model | `meta/muse-glimmer-30b` | `meta/muse-glimmer-1.5` |
+| The server | In a sandbox, did not start | Without a sandbox, worked |
+| Time | 94 s | 35 s, about 25 s of it waiting for answers |
+| Calls | 24 pages with `fetch_url`, 1 `list_models` | 3 searches, 7 pages |
+| Input tokens | 607,960 | 80,671 |
+| Questions | 1 | 8, in three rounds |
+
+| # | Fault | Measured | Package |
+| --- | --- | --- | --- |
+| 8 | **The folder Tureen names for the sandbox is not enough.** It named the environment's `bin`; the program's code lies beside it. | In a like sandbox with `bin` alone: `ModuleNotFoundError: No module named 'duckduckgo_mcp_server'`. With the whole environment, it started. | [WP-460](#wp-460-a-sandbox-that-shows-what-a-server-needs) |
+| 9 | **A sandbox switched on is not tried.** The server had started without one; that it could not start in one was found by a run. | The log and the run's first event | [WP-460](#wp-460-a-sandbox-that-shows-what-a-server-needs) |
+| 10 | **An agent is not told that a server was left out.** | It reasoned "No direct web search", guessed addresses for 55 s, and its answer does not say that the search was missing | [WP-456](#wp-456-tools-that-are-switched-off) |
+| 11 | **A text wrapped as `{"result": …}` is read twice too.** | 32,885 of the 65,245 characters of its results | [WP-452](#wp-452-an-outside-result-given-once) |
+| 12 | **The question does not say what for.** | Seven times "Allow fetch_content of the outside server ddg to run?", with no address in the question | [WP-461](#wp-461-questions-that-say-what-they-ask) |
+
 **What worked:** the sign-in and its connection opened again after a pause, the limit of 40 outside tools, the approvals, the plan carried from run 1 to run 2, and a refused call that the agent could recover from.
 
-## To decide
+## Decided on 2026-12-29
 
-The proposals stand unless the user objects.
+The lead's proposals, taken by the user as they stood. Points 1 to 4: "Use your recommendations for the 4 questions". Point 5: "yes, mark Connect as decided".
 
-| # | Question | Proposal |
+| # | Question | Decided |
 | --- | --- | --- |
 | 1 | **How does a model write braces that stay?** | **`{{=text#1}}` becomes `{{text#1}}`.** One `=` is taken away, so `{{==text#1}}` gives `{{=text#1}}`. A backslash is the usual way, but in JSON it must be doubled, which small models get wrong. |
 | 2 | **Should a write to an outside server that has a handle in it always ask,** also where **Always Allow** or **Allow for This Run** holds? | **No.** It is said on the card and in the result. Asking again would stop the ordinary use of handles. |
 | 3 | **Is the agent told the names of tools that are switched off, or only how many there are?** | **Only how many, by server.** The names are the server's words, and there can be hundreds. |
-| 4 | **May a found tool be called through one fixed tool** instead of joining the list, if WP-454's measurement shows that this alone keeps the cache? | **Decided after the measurement.** It changes what a call looks like to the model. |
+| 4 | **May a found tool be called through one fixed tool** instead of joining the list, if WP-454's measurement shows that this alone keeps the cache? | **Left until the measurement is made,** and then asked of the user with its figures. It changes what a call looks like to the model. |
+| 5 | **How is a server that asks for a sign-in added?** | **With one button, Connect,** which goes through to the accepted tools without leaving the page ([WP-459](#wp-459-connect-one-way-to-add-a-server)). **The server is saved as soon as a sign-in is needed,** and stays saved, signed out, if the sign-in is given up or fails. |
 
 ## What the source has today
 
@@ -64,6 +88,8 @@ The proposals stand unless the user objects.
 - **An outside result:** `tools/mcp.py` makes the text the summary and `structuredContent` the structured value. `tools/executor.py` gives the summary with the structured value after it. The MCP specification asks servers to send both, so most servers with an output schema will do as Notion does.
 - **`find_tools`:** `tools/finding.py`. BM25 over the name, title and description as one text, the names counted twice, at most 5 matches. A long description lowers the score of a match in the name.
 - **Found tools:** `ToolSet.offering` takes them off the held list, so each appears at its place in the registry's order, in the middle of the tools sent.
+- **The Tools panel:** `widgets/tool_switches.py`, shared by four places. In a chat's options and on the pages of MCP servers and clients, a server is an `Adw.ExpanderRow`, folded at first. The agent's tab alone draws its groups flat (`ToolGroup`, since WP-268 of [step 11](step-11.md)), so Notion's 66 tools are 66 rows, always in view.
+- **Adding a server:** `ServerEditor` in `widgets/mcp_servers.py`. A sign-in needs the server's row in the store (`servers/signIn` takes its id), so the page shows none for a new server; and `_saved` closes the page. A person who signs in to a new server opens the page twice, and saves twice: the second time to accept the tools a test found.
 - **Skills:** `agent/skill_tools.py`. `load_skill` and `read_skill_resource` give a text between two marker lines and store nothing.
 
 ## The packages
@@ -78,13 +104,17 @@ In build order:
 | [WP-453](#wp-453-a-tools-own-name-first) | A tool's own name first in `find_tools` | S |
 | [WP-454](#wp-454-found-tools-and-the-cache) | Found tools and the cache: a measurement, then the change it points to | M |
 | [WP-455](#wp-455-a-skills-text-under-a-handle) | A skill's text under a handle | S to M |
-| [WP-456](#wp-456-tools-that-are-switched-off) | The agent is told that a server has tools switched off | S |
+| [WP-456](#wp-456-tools-that-are-switched-off) | The agent is told that a server has tools switched off, or was left out of the run | S to M |
+| [WP-458](#wp-458-a-servers-tools-folded) | Each MCP server's tools in the agent's Tools panel fold, and are folded at first | S |
+| [WP-459](#wp-459-connect-one-way-to-add-a-server) | **Connect:** a server is added, signed in to and its tools accepted without leaving its page | M |
+| [WP-460](#wp-460-a-sandbox-that-shows-what-a-server-needs) | The right folder for a server's sandbox, and a sandbox that is tried as it is switched on | M |
+| [WP-461](#wp-461-questions-that-say-what-they-ask) | A question about an outside tool says what the call is for, and several to one tool are answered together | M |
 | | **[Stop and look](#stop-and-look)** | |
 | [WP-457](#wp-457-the-pages-and-the-last-checks) | The user's pages, the skill and the last checks | S |
 
-**Why this order.** WP-450 and WP-451 come first because they protect what is written to somebody's workspace. The rest saves tokens and time.
+**Why this order.** WP-450 and WP-451 come first because they protect what is written to somebody's workspace. The rest saves tokens and time. WP-458 to WP-461 were added last and keep their numbers, but are built before the stop and look, so that they are seen there. WP-460 stands alone and is a fault that stops a server, so it may be built first.
 
-**What needs what.** WP-451 needs WP-450. WP-455 is best after both, since a skill's text passed by its handle needs no escaping. The others stand alone.
+**What needs what.** WP-451 needs WP-450. WP-455 is best after both, since a skill's text passed by its handle needs no escaping. WP-461 needs WP-451, since both change the card. The others stand alone.
 
 **Rules for every package**
 
@@ -94,7 +124,7 @@ In build order:
 
 ### WP-450. Braces that stay as written
 
-- **`{{=text#1}}` in a text argument becomes `{{text#1}}`,** with or without a path, in one pass with the handles (question 1). It looks nothing up, so it works for a handle that is not there.
+- **`{{=text#1}}` in a text argument becomes `{{text#1}}`,** with or without a path, in one pass with the handles (point 1). It looks nothing up, so it works for a handle that is not there.
 - **Only before what would otherwise be a handle.** `{{=name}}`, `{{ name }}` and any other braces stay as they are, as today.
 - **One reading of it for all,** in `tools/handles.py`. Each other reader of `IN_TEXT` is gone through: a recipe's own text, a run saved as a recipe, and a call opened as a tab must show and send the same as the call did.
 - **A tool marked `as_written` changes nothing,** neither form. Its description does not name the new one.
@@ -113,7 +143,7 @@ In build order:
 - **In the timeline's step,** the same lines, also where nothing was asked.
 - **The model reads it too,** for a call to an outside server: one line after the result, such as "text#3 (7,744 characters) was put in for {{text#3}}". So an agent that meant the braces sees its mistake and can mend the page.
 - **Tureen's own tools give the model no such line.** There a handle is nearly always meant, and the line would cost tokens in every chain.
-- **It does not ask again** (question 2).
+- **It does not ask again** (point 2).
 - **A large text is not hidden by a small screen:** the lines are above the part of the card that scrolls.
 - **Tests:** none, one and many handles; the same handle twice; one with a path; a call that needs no answer; a call answered after a restart; a refused call; a sub-agent's call; a call in a chat; the line in an outside result and not in one of Tureen's own; an old run, whose steps say nothing.
 - **Triggers:** `tool`, `string`, `page`.
@@ -121,12 +151,13 @@ In build order:
 ### WP-452. An outside result given once
 
 - **Where a server's one text part is the JSON of its `structuredContent`,** the model reads the value once, with the handle's line. Else both are given, as today: a text that says something of its own is kept.
-- **"The same" is compared as JSON,** with the order of an object's keys left aside. `1` and `true` are not the same, which a plain comparison in Python would say they are.
+- **A text wrapped in one member is the same too.** Many Python servers give a plain text and `{"result": "the same text"}` beside it. Where the structured value is an object with one member, whose value is a string equal to the text, the model reads the text alone, which is shorter than the JSON. The name of the member does not matter.
+- **"The same" is compared as JSON,** with the order of an object's keys left aside. `1` and `true` are not the same, which a plain comparison in Python would say they are. A wrapped text is compared letter for letter.
 - **The text is parsed only up to a bound,** set as the package starts.
-- **The handle stays,** and `{{text#1.title}}` reaches into it as today. For a result too large to give, only one artifact is stored, where today there can be two.
+- **The handle stays,** and `{{text#1.title}}` reaches into it as today. For a wrapped text it is the text's, as today. For a result too large to give, only one artifact is stored, where today there can be two.
 - **What the result limit measures** is the one copy, so more of a long result fits.
 - **The call's record keeps what the window needs.** The step looks as it does today.
-- **Tests:** the same value with other spacing and another order of keys; `1` against `true`; a number written two ways; text that differs; two text parts; an image beside them; a result too large, read on with `read_result`; an error result; a structured value with no text; a result of an old run read again.
+- **Tests:** the same value with other spacing and another order of keys; `1` against `true`; a number written two ways; text that differs; two text parts; an image beside them; a result too large, read on with `read_result`; an error result; a structured value with no text; a text wrapped under `result` and under another name, one that differs by a letter, and one with a second member beside it; a result of an old run read again.
 - **Triggers:** `tool`.
 
 ### WP-453. A tool's own name first
@@ -145,7 +176,7 @@ In build order:
 | Way | What it does | What is not known |
 | --- | --- | --- |
 | A | **Found tools go last,** in the order they were found | Whether a host keeps any of the cache when the list of tools grows at its end. The tools may stand before the conversation, and then all of that is still lost. |
-| B | **The list never changes.** A found tool is called through one fixed tool of Tureen's, with its name and arguments | Whether models fill in arguments well when the schema stands only in a result (question 4) |
+| B | **The list never changes.** A found tool is called through one fixed tool of Tureen's, with its name and arguments | Whether models fill in arguments well when the schema stands only in a result (point 4) |
 | C | **The host's own way** to add tools later, where it has one | Which hosts have it, and in what form |
 
 - **What is measured:** tokens cached and written after each search, the calls that fail, and the cost of the whole run.
@@ -153,6 +184,7 @@ In build order:
 - **The policy stays the same.** A call is asked about, recorded and shown as the outside tool's own, by its server and name, also in way B.
 - **Tools once found stay found** for the rest of the run, as today. Whether they should for the session's next run is weighed here too: run 2 of a session begins with none.
 - **To look at on the way:** 5.8 s passed between the end of a reply and the start of its second `find_tools` call, with nothing asked. The log does not say why.
+- **Way B is not built without the user's word** (point 4).
 - **If no way is better,** only the doubled definition goes, and the page says what was measured.
 - **Tests:** the list of tools sent before and after a search, in its order; two searches; the same tool found twice; a restart between a search and the call; a summary between them; a sub-agent's own finds; a model with a small context; under way B, a refusal, an approval and a rule for the outside tool.
 - **Triggers:** `tool`, `string`; `page` if what the user sees changes.
@@ -172,18 +204,92 @@ In build order:
 
 ### WP-456. Tools that are switched off
 
-- **One line for the agent,** for each server in the run that has accepted tools the user switched off: "The server Notion has 62 more tools that are switched off. If the task needs one, say so: the user can switch it on in the Tools panel." The number alone (question 3).
+Two things an agent is not told today: that a server has tools switched off, and that a server was left out of the run because it did not start.
+
+- **One line for the agent,** for each server in the run that has accepted tools the user switched off: "The server Notion has 62 more tools that are switched off. If the task needs one, say so: the user can switch it on in the Tools panel." The number alone (point 3).
 - **Where it stands:** beside the words on outside tools in the system prompt, so that it does not change within a run and costs the cache nothing.
 - **Only what the user can switch on.** Tools not yet accepted are told apart: they are accepted in Preferences. Tools that cannot be read are not counted.
+- **A server left out of the run is said too,** with the kind of reason: "The MCP server ddg did not start, so its 3 tools are not available in this run. Say so in your answer if the task needed them." The tools' names are not given, so that the model does not call them.
+- **The kind of reason only:** did not start, ran out of time, asks for a sign-in, stopped by the user. The words of today name folders of this computer and what the server wrote, and the model's host need not have them. The step in the timeline shows them whole to the person.
+- **It is known only once the servers were started,** which is before the first request, so it stands in the prompt from the first request on. A server tried again after a question changes it before that request too.
+- **For the person,** the step that says that a server was left out gets a button that opens its settings.
 - **Not in a run that an outside client starts,** which must not learn how Tureen is set up.
 - **A chat says it too,** where the server marks tools as read only and some are off.
 - **What Is Sent** ([WP-444](step-23.md#wp-444-what-instructions-are-sent)) shows the line as a part of its own, or in the part on tools.
-- **Tests:** none off, some, all; a tool not accepted; a server left out of the run; two servers; an outside client's run; a sub-agent; a tool switched on between two runs.
+- **Tests:** none off, some, all; a tool not accepted; a server left out of the run; two servers; an outside client's run; a sub-agent; a tool switched on between two runs; a server that does not start, one out of time, one that asks for a sign-in and one stopped; two left out; one tried again that then starts; a restart in the middle of such a run; no path and no word of the server's in what the model reads.
 - **Triggers:** `string`, `page`.
+
+### WP-458. A server's tools, folded
+
+- **In the agent's Tools panel, each MCP server is a group that folds,** and it is folded at first. This changes what WP-268 decided for the agent's tab, that nothing opens there.
+- **The heading stays in view,** with what it has today: the server's name, "4 of 66 chosen", and the switch for all of its tools. An arrow stands before the name.
+- **A click on the heading opens and folds it,** and so do Enter and Space when it has the focus. The switch switches and never folds. A screen reader is told whether the group is open.
+- **Only the servers' groups fold.** Tureen's own tools and **Files and Commands** stay as they are.
+- **The search looks into folded groups.** A group with a match opens while there are words, and is as it was once they are gone, as a chat's list does today.
+- **An opened group stays open** while its tab is open, also when the list of tools is read again. A new tab, or one opened again, begins folded. Nothing is stored.
+- **What opens or folds changes no tool,** and does not count as a change to the session or its draft.
+- **How it is built:** `ToolGroup` learns to fold, and the rule for the search is one for both forms. The other three places keep their `Adw.ExpanderRow`. Whether the panel should take that row too, now that it folds, is looked at first: the flat form was chosen for its heading at a narrow width.
+- **Tests:** folded at first, with one server and with three; opened by the mouse and by the keys; the switch in a folded group, and its count; a search that matches in a folded group, in an opened one and in none, and its end; the list read again while a group is open and while there are words; a tool switched on by a draft, a session and a saved agent under a folded group; a server that is removed; **Show Tools**, which still leads to the panel; the panel's least width in English and German. `test_tools_panel` and the tests of the flat form in `test_mcp_tools` are gone through for rows they expect in view.
+- **Done when,** proposed: with Notion's 66 tools, the panel shows one line for them until it is opened, and an agent sends the same tools as before.
+- **Triggers:** `string`, `page`.
+
+### WP-459. Connect: one way to add a server
+
+Proposed by the lead and decided by the user on 2026-12-29 (point 5).
+
+**Today,** for a server that asks for a sign-in: name and address, **Save**, the page closes, open the server from the list, **Sign In…**, **Open Browser**, **Test**, **Save** again. **With this package:** name and address, **Connect**, **Open Browser**, **Accept Tools**.
+
+- **For a server reached by an address, Connect takes the place of Test,** and is the page's suggested button until the server has been connected to. It does the next thing that is needed, and the page stays open throughout:
+  1. **It tries the server,** as Test does.
+  2. **If the server asks for a sign-in,** Tureen saves it and goes on to the dialog of today, which names the site and has **Open Browser**. The dialog says that the server was saved.
+  3. **Once the sign-in is made, it tries again by itself** and lists the tools.
+  4. **Accept Tools** accepts what was found and closes the page.
+- **A server that asks for no sign-in** goes from 1 to 4, and is saved by **Accept Tools**.
+- **One row says where it stands:** "Connecting…", "Notion asks you to sign in", "Finish in your browser", "Signed in. Reading its tools…", "66 tools found". The row **Sign-in** stays below for later, with **Sign Out**.
+- **Only the person starts a sign-in,** as today: they pressed **Connect**, and the browser opens only with **Open Browser**. Opening the page, a run and a command still start none.
+- **Given up or failed,** the server stays saved and signed out. The page stays open, says so and why, and offers **Connect** again. Nothing the person typed is lost. **Remove Server** is there for one they no longer want.
+- **The page left while the browser is open:** the sign-in goes on, as today, and the server's row in the list says what is left to do, **Tools to look at** among it.
+- **Save stays,** for a server to be set up now and connected later. **Saving a new server with an address no longer closes the page** where it was never connected to: it says "Saved. Connect to sign in, if it asks, and to choose its tools."
+- **A missing or bad name is said before anything is sent,** since the server may have to be saved on the way.
+- **An address changed after the sign-in** is asked about as today, since it is another program.
+- **The site that takes no unknown program** (`noClient`) opens **Sign-in client** as today, and **Connect** goes on from there.
+- **A program on this computer (stdio)** keeps **Test** and **Save** as they are.
+- **Read first:** whether a test of a server that is not saved tells a sign-in apart from any other failure. The window has the job's words today, and needs a code beside them.
+- **Tests,** on a scripted server and sign-in site: the whole way with a sign-in and without; given up at each step; a refusal at the site; the browser that does not open; the page closed in the middle; two servers at once, of which one must wait; a name that is taken, found out before the browser opens; a header with `Authorization`; a client id asked for; a changed address; Save alone; a server already saved and signed out; no keyring; in the Flatpak, where stdio cannot be chosen.
+- **Done when,** proposed: a person who has never read the user's page adds a server like Notion without leaving its page.
+- **Triggers:** `call` if the job's answer changes, `string`, `page`.
+
+### WP-460. A sandbox that shows what a server needs
+
+- **For a program in a Python virtual environment, the folder is the environment's,** the one that holds `pyvenv.cfg`, not its `bin`. It is read-only, as today. One rule gives the folder in both places: in the words of a server that did not start (`contain.server_arguments`) and in the folders suggested (`contain.server_suggestions`).
+- **The interpreter is looked at too.** The environment's `python` is a link, and a script's first line names one. Where it leads into a hidden folder, as with a Python from `uv` or `pyenv`, that folder is suggested beside it.
+- **Other programs that lie apart from their code** are looked at as the package starts: what `pipx`, `uv tool` and `npm` with a prefix in the home folder make. Each gets a rule only where a trial shows that one is needed.
+- **Never more than is needed:** never the home folder, `~/.local` or `~/.local/share`. The environment's folder goes through the same test as any folder added (`server_folder_fault`).
+- **Switching Run in a Sandbox on tries the server at once,** as **Test** does, and says so in the row: "Starting it in the sandbox…". So does a change of its folders or of **Network** while it is on.
+- **Where it does not start,** the row says why, with each missing folder and **Add and Try Again**. Nothing is added without that click, and the sandbox stays on: the server never runs outside it by itself.
+- **It proves the start, not every tool.** A tool may still miss a file later, and the page says so.
+- **A test of a new server** is made as it will run. Where the sandbox can be chosen only once a server is saved, that is weighed here: a test made without it proves nothing about it.
+- **Tests:** an environment whose program is a script, with `python` a link to `/usr/bin` and to a hidden folder; a `bin` with no `pyvenv.cfg` above it; an environment reached by a link; one in the home folder itself; a toolchain that has a rule today, unchanged; the switch turned on with a server that starts, one that lacks a folder, and one that fails for another reason; the switch turned twice in a row, and the page left meanwhile; a real server in a real sandbox, which only CI's core job can run.
+- **Done when,** proposed: `duckduckgo-mcp-server`, installed as the user has it, runs in its sandbox after one click.
+- **Triggers:** `tool`, `string`, `page`.
+
+### WP-461. Questions that say what they ask
+
+- **The question names what the call is for,** from its arguments: "Allow fetch_content of ddg for www.pbs.org?", "Allow search of ddg for “latest news Cuba”?" So does the notification, which has no room for the arguments.
+- **What is named is chosen by rule, not by the server:** the one argument that is an address, by its site; else the one text the tool requires, cut to a line; else nothing, as today. A server's own words choose nothing here.
+- **It is shown as text from the model,** with hidden characters shown or refused, as on the card today. A secret from the server's settings is never in it.
+- **Several calls to one tool in one reply are answered together.** One card lists them, each with what it is for, with **Allow These 4**, and each can be refused on its own. Calls to other tools keep their own cards.
+- **It allows those calls alone.** **Allow for This Run** and **Always Allow** are there as today, and cover what they cover today.
+- **Nothing that asks every time joins others,** such as an address on this computer or the local network.
+- **Read first:** what the card shows of the arguments today, how a terminal and an outside client are asked, and what WP-451 has added to the card.
+- **Not changed:** a tool its server does not mark read-only counts as one that writes. `ddg` marks none, so its searches ask as writes do. The person can set **When to ask** for each tool, and the card gets a link to that place.
+- **Tests:** an address, two addresses, a required text, neither; a long text, one with line breaks and one with hidden characters; a secret; four calls to one tool, of which one is refused; calls to two tools; one that must ask alone among them; the card answered after a restart; a sub-agent's calls; the notification; a terminal; a call in a chat; the card's height with sixteen calls.
+- **Done when,** proposed: the run on Cuba asks three times, not eight, and each question says for what.
+- **Triggers:** `string`, `page`; `call` if the question's record changes.
 
 ### WP-457. The pages and the last checks
 
-- **The user's pages:** `agents.md`, `tool-calling.md`, `mcp-client.md` and `recipes.md`, on the braces, on what was put in, and on many tools.
+- **The user's pages:** `agents.md`, `tool-calling.md`, `mcp-client.md` and `recipes.md`, on the braces, on what was put in, on many tools, on the groups that fold, and on **Connect**, which replaces "Save the server first, then open it from the list".
 - **The skill `tureen-tools`** is read whole: the new form, and that `find_tools` takes a name.
 - **The run again,** with a scripted server, as one test: the skill copied with its files and compared, no call to another model on the way, and no search repeated.
 - **The figures again** on the real Notion server, beside those [above](#what-was-found). This is the user's to run.
@@ -191,18 +297,27 @@ In build order:
 
 ## Stop and look
 
-After WP-456, on the native build, signed in to Notion:
+After WP-461, on the native build:
+
+- **First, remove Notion and add it again with Connect.** Was there a moment when you did not know what to do next?
+
+Then, signed in to Notion:
 
 1. **Switch on four Notion tools and ask for the same task.** Expected: the agent says that Notion has more tools, switched off, and where to switch them on.
 2. **Switch them all on and ask again,** in a new session. Expected: no question about **Generate Text**, and fewer searches than five.
 3. **Compare the copy in Notion with the skill.** Are the braces right? Are both files unchanged?
 4. **Have an agent put a stored result into a Notion page.** Does the card make plain what goes in?
 5. **Look at the run's tokens.** Fewer than 1,155,583? How many came from the cache?
+6. **Open the Tools panel of a new agent.** Is Notion one line? Open it, switch a tool, search for one, and clear the search. Is the group as you left it?
+7. **Switch the sandbox on for DuckDuckGo's server.** Expected: it is tried at once, names the whole environment, and starts after one click.
+8. **Ask for the latest news** with that server. Can you tell from each question what will be opened? Is one answer for several calls right, or too easy?
+9. **Break the server,** by another command, and ask again. Does the answer say that the search was missing?
 
 **To say then:** are the lines on what was put in worth their room on the card? Should such a call ask again after all?
 
 ## Left out
 
+- **Pages that refused DuckDuckGo's server** (four of seven, "403 Forbidden"). It gives them as ordinary results, and the answer did not name them. That is the server's and the model's.
 - **The agent said "confirmed" without opening the two files.** It saw their names and the main text. That is the model's own judgement, and a rule for it would cost every run a sentence.
 - **Notion dropped the top heading and wrote one `[3]` as `\[3\]`.** That is Notion's form.
 - **Nine questions in one run.** Each tool of the server asks once, by the user's own setting. **Allow for This Run** by server instead of by tool could be weighed on its own.
@@ -215,6 +330,8 @@ After WP-456, on the native build, signed in to Notion:
 - **Two readers of handles could drift apart:** the executor and the window's **Open as Chat**. Hence one reading for all in WP-450.
 - **The measurement in WP-454 costs money and may show nothing to gain.** Its runs are capped, and its smaller half stands without it.
 - **More handles (WP-455) move the numbers** that recipes and models count by.
+- **One answer for several calls (WP-461) is given faster and read less.** Hence a line for each call, and no joining of what asks every time.
+- **A folder suggested too wide (WP-460)** would show a server more than it needs. Hence the environment's own folder and nothing above it.
 
 ## Related
 
