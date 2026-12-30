@@ -1189,6 +1189,18 @@ With this step an agent's instructions come from up to ten places. In a model wi
 - **Tests:** the user's four cases, read from the request that is stored; the three rows of the table; no project as the place it goes to; Undo; a project renamed after the draft was made, whose words must stay; a draft left by a deleted project before the upgrade; two drafts of one deleted project; **What Is Sent** in the opened tab.
 - **Triggers:** `string`, `page`.
 
+**As built (2026-12-31, `28079a2`).** The user's four cases failed on the old source (`FAILED (failures=4)`: the left project's words in the stored request of a chat and of an agent) and pass. Reviewed by the lead.
+
+- **One function,** `project_words.left_out(mode, settings, was, project)`, pure, with `put_in` for Undo. A draft keeps the id of the project its words are of beside them (`projectInstructionsOf` in its settings: the draft's own content, **no schema change**).
+- **Done in the window's code, not the engine's** (`drafts.move_draft`, `drafts.read_draft`): a move is an ordinary `drafts/save`, and where a chat's system prompt stands in a draft's settings only the window knows. No other client moves or opens drafts.
+- **As a draft is read** whose project is gone or is another than the words' own, they are taken out and the draft is kept again once (so it goes to the top of the drafts), and the tab says so. For a deleted project two messages follow each other, as in an open tab.
+- **An older draft** (no id): the words are its project's where the name or the text matches, and the id is added on reading. One whose project was both renamed and rewritten since loses them, as the line above says.
+- **Undo** never puts words into a project they are not of. It works too where the draft was opened in between.
+- **A chat's edited system prompt** stays and only the mark that it came from the project goes; nothing is said, as in an open tab.
+- **Strings:** "Removed from {project}. Its instructions are no longer in this draft." and "Moved to {project}. The instructions of {old} are no longer in this draft." (the open tab's say "in this tab").
+- **Not mended, as before:** one draft open in two windows: the other window's next save puts its own project back, and now that project's words with it.
+- `test_draft_words` is in `tests/run_core.py`.
+
 ### WP-447. A cost that is not known is never zero
 
 **The fault.** `run_costs.worked_out` takes a reply for a model's answer only where the host sent figures with it. A run with none looks like one that asked no model, whose cost is a known zero.
