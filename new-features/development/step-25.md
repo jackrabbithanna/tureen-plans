@@ -1,6 +1,6 @@
 # Step 25: plans and task lists for a project
 
-Begun as a plan on 2026-12-30. This page cuts step 25 of the [development plan](README.md) into packages, WP-465 to WP-475. **Nothing is built:** the build waits for the user's word, and comes after [step 24](step-24.md), which also changes the approval card. The user will add more packages, so the list is not closed. The next number is WP-476.
+Begun as a plan on 2026-12-30. This page cuts step 25 of the [development plan](README.md) into packages, WP-465 to WP-475. **Nothing is built:** the build waits for the user's word, and comes after [step 24](step-24.md), which also changes the approval card. The next number is WP-476.
 
 It follows from [step 23](step-23.md), which gave Tureen projects. A session has a plan today; a project has none.
 
@@ -8,7 +8,6 @@ It follows from [step 23](step-23.md), which gave Tureen projects. A session has
 | --- | --- |
 | [What the user asked for](#what-the-user-asked-for) | The step, in a few lines |
 | [Decided on 2026-12-30](#decided-on-2026-12-30) | What the user decided |
-| [Still open](#still-open) | What waits for the user's word |
 | [What the source has today](#what-the-source-has-today) | What the packages build on |
 | [How it looks](#how-it-looks) | The project's page, the plan's window and the agent's tab, drawn |
 | [How it is built](#how-it-is-built) | The lead's proposals, which stand unless the user objects |
@@ -41,12 +40,8 @@ It follows from [step 23](step-23.md), which gave Tureen projects. A session has
 | 9 | **An agent can be started from a plan or a task** in this step. | "Yes." |
 | 10 | **Chats record what they cost.** | "Yes" |
 | 11 | **The numbers begin at WP-465,** so that step 24 can still grow. | "to allow step-24 a few more packages if necessary" |
-
-## Still open
-
-**1. What does a chat on a computer of your own cost?** Its host gives no price, so it would still count as not known. WP-475 proposes that a host the person marked as not paid counts as nothing to pay, on a line of its own.
-
-**2. More packages,** which the user will add.
+| 12 | **A run on a host that is not paid counts as nothing to pay,** on a line of its own in **Spending**. | "For 1, yes." |
+| 13 | **No more packages for now.** | "No extra packages in this step at this point." |
 
 ## What the source has today
 
@@ -211,7 +206,7 @@ In build order:
 
 ### WP-465. The store
 
-- **The next free schema,** 63 as it stands today:
+- **The next free schema,** 64 once [WP-447](step-23.md#wp-447-a-cost-that-is-not-known-is-never-zero) of step 23 has taken 63:
   - `project_plans`: id, project, name, the version approved or none, when made, changed and finished.
   - `project_plan_versions`: plan, version, time, size, text, who wrote it (an agent, the person, or copied from a session), and the session and run it came from.
   - `project_tasks`: plan, number, place, text, status, when and by whom last changed, the session that took it, and when it was taken out.
@@ -348,7 +343,7 @@ In build order:
 
 - **Each reply of a chat, a comparison and a model conversation** keeps its cost, worked out as an agent's is (`reply_cost`): what the host says, else the tokens at its model's prices.
 - **What a chat's tools and its summaries cost** counts in its run, as an agent's does. Whether they do today is read as the package starts.
-- **A host that is not paid,** by its type or the person's word, counts as nothing to pay. **Spending** says those runs on a line of their own, as it does those on a ChatGPT plan. This goes for agents too, and is [still open](#still-open), point 1.
+- **A host that is not paid,** by its type or the person's word, counts as nothing to pay. **Spending** says those runs on a line of their own, as it does those on a ChatGPT plan. This goes for agents too (decided, 12).
 - **Runs from before** stay not known. What their models cost at that time is not kept, and today's price would be a guess.
 - **The chat shows it** where an agent's reply does. To be settled with a picture.
 - **Read first:** whether a chat has its model's prices at hand as it answers. If it must ask its host for them, it asks no more often than an agent does.

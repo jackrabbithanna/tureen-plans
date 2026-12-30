@@ -1,6 +1,6 @@
 # Step 23: projects
 
-Begun as a plan on 2026-12-29. This page cuts step 23 of the [development plan](README.md) into packages, WP-432 to WP-444. **In building since 2026-12-29** on branch `step-23`, by the user's word: all thirteen packages, WP-444 among them, and both stop-and-look lists at the end. The user reviewed the first draft the same day, and [what they recommended](#the-users-review), in two rounds, is worked in. When it was written, WP-431 and WP-416 of [step 22](step-22.md) were still open.
+Begun as a plan on 2026-12-29. This page cuts step 23 of the [development plan](README.md) into packages, WP-432 to WP-449. **In building since 2026-12-29** on branch `step-23`, by the user's word: all thirteen packages, WP-444 among them, and both stop-and-look lists at the end. The user reviewed the first draft the same day, and [what they recommended](#the-users-review), in two rounds, is worked in. When it was written, WP-431 and WP-416 of [step 22](step-22.md) were still open. **All thirteen were built by 2026-12-30.** The same day the user reviewed what was built, and [what they found](#the-review-of-what-was-built) became five more packages, WP-445 to WP-449. **These five are planned and not built.**
 
 It follows from the user's comparison of Tureen with Codex, which names "Project-oriented navigation and multiple task management" as its fourth priority.
 
@@ -9,11 +9,12 @@ It follows from the user's comparison of Tureen with Codex, which names "Project
 | [What the user asked for](#what-the-user-asked-for) | The step, in a few lines |
 | [Decided on 2026-12-29](#decided-on-2026-12-29) | What the user decided |
 | [The user's review](#the-users-review) | What the user recommended for the first draft, and where it went |
+| [The review of what was built](#the-review-of-what-was-built) | Six faults the user found on 2026-12-30, and the package that mends each |
 | [What the source has today](#what-the-source-has-today) | What the packages build on |
 | [How it looks](#how-it-looks) | The header, a project's page and the groups, drawn |
 | [How it is built](#how-it-is-built) | The lead's proposals, which stand unless the user objects |
-| [The packages](#the-packages) | WP-432 to WP-444, in build order |
-| [What must hold](#what-must-hold) | The review's scenarios, each with the package that proves it |
+| [The packages](#the-packages) | WP-432 to WP-449, in build order |
+| [What must hold](#what-must-hold) | The scenarios of the reviews, each with the package that proves it |
 | [Stop and look](#stop-and-look) | What the user tries, twice |
 | [Later, perhaps](#later-perhaps) | What is left out |
 | [Risks](#risks) | What may go wrong |
@@ -100,7 +101,32 @@ Written by the user on 2026-12-29 against the first draft and the source (`~/Pro
 - **A folder taken out of a project and put back** has its allowances again, since they were given for it. The dialog says so as it is put back.
 - **A project's Never can be made without a card.** What is allowed everywhere is never asked about, so no card would offer it.
 - **Each system prompt sent is kept with its run.** Nothing keeps it today, and it cannot be made again afterwards.
-- **A host that moved from one remote address to another,** neither newly paid, is named in the tab and not asked about.
+- **A host that moved from one remote address to another,** neither newly paid, is named in the tab and not asked about. **Changed by the user on 2026-12-30:** it is asked about ([WP-445](#wp-445-a-run-keeps-where-it-may-send)).
+
+## The review of what was built
+
+The user's feedback of 2026-12-30 names six faults, reproduced with simulated model providers and in the window. The source was read for each: **all six are there.** The scenarios themselves were not run again. Only the function behind 34 was, on logs made up for it.
+
+| # | Found | Weight | Where it goes |
+| --- | --- | --- | --- |
+| 32 | **A changed host gets words nobody agreed to send there.** A model you chose yourself, on a near host, is sent to. Then the host's address becomes a remote one. A message that waited in the queue goes there unasked, and so does a chat's conversation after you approve a tool. | High | [WP-445](#wp-445-a-run-keeps-where-it-may-send) |
+| 33 | **A closed draft keeps the instructions of the project it was in,** moved to another project or left by a deleted one. A chat and an agent then send them. | High | [WP-446](#wp-446-a-closed-draft-leaves-its-projects-instructions) |
+| 34 | **A cost nobody knows can be shown as $0.00.** A comparison whose hosts gave neither prices nor token counts was counted as free. | Medium | [WP-447](#wp-447-a-cost-that-is-not-known-is-never-zero) |
+| 35 | **Last Request Sent can show the wrong instructions.** Where those of the work could not be stored, it goes on showing those of the planning, with the planning model. | Medium | [WP-448](#wp-448-a-last-request-that-could-not-be-kept) |
+| 36 | **Two collections added at the same moment:** one is lost. | Medium | [WP-449](#wp-449-collections-and-folders-added-one-at-a-time) |
+| 37 | **A changed host is asked for its models before you agree to it,** as a project's chat is opened. The command looks first. | Lower | [WP-445](#wp-445-a-run-keeps-where-it-may-send) |
+
+**Found beside them,** in reading:
+
+- **34 is wider than comparisons.** Any reply without metrics is counted as no model asked, a chat's and an agent's too.
+- **36 has a smaller sister:** a project's further folders are read and then written in two calls as well.
+- **35 and 37 were known** and had been left, the one by WP-444 and the other by WP-442. They are left no longer.
+
+**Decided on 2026-12-30,** by the user, the first two as recommended:
+
+- **WP-445 holds for every session,** in a project or in none. Outside a project nothing is looked at today, and the words are as much the person's own there.
+- **A far host that moved to another far address counts as changed,** and is asked about. Until now that was so only after an earlier yes.
+- **`tureen chat --continue` goes on with a far or paid model that is named in the command,** also in a session begun with a project's model. "yes let it go on"
 
 ## What the source has today
 
@@ -253,7 +279,7 @@ The lead's proposals, with the review worked in.
 
 **Every package keeps these:**
 
-- **Nothing changes for a person with no project,** but the sixth section, the indicator, the state shown on a row, **What Is Sent**, and a safer `write`.
+- **Nothing changes for a person with no project,** but the sixth section, the indicator, the state shown on a row, **What Is Sent**, a safer `write`, and since [WP-445](#wp-445-a-run-keeps-where-it-may-send) a question where a host leads elsewhere.
 - **A project's name and description are shown as plain text,** never as markup.
 - **New strings go into all 14 catalogues.**
 
@@ -285,16 +311,23 @@ In build order, as the review has it:
 | | **[Stop and look, the second](#stop-and-look)** | |
 | [WP-442](#wp-442-the-command) | `--project` for the commands that start sessions, and what becomes of those sessions | M |
 | [WP-443](#wp-443-the-pages-and-the-last-checks) | The user's pages and the last checks | S |
+| | **[After the review of what was built](#the-review-of-what-was-built)** | |
+| [WP-445](#wp-445-a-run-keeps-where-it-may-send) | Each run keeps where it may send, and a host that changed is asked about before it is sent or asked anything | M to L |
+| [WP-446](#wp-446-a-closed-draft-leaves-its-projects-instructions) | A closed draft that leaves its project leaves that project's instructions behind | S to M |
+| [WP-447](#wp-447-a-cost-that-is-not-known-is-never-zero) | A reply counts as a model's answer whether or not it came with figures, and earlier runs are worked out again | S to M |
+| [WP-448](#wp-448-a-last-request-that-could-not-be-kept) | **What Is Sent** says so where the last request's instructions could not be kept | S |
+| [WP-449](#wp-449-collections-and-folders-added-one-at-a-time) | Collections and further folders are added and taken out one at a time, in the writer | S |
 
-**Why this order.** WP-440 comes before anything that invites several agents into one folder. WP-435 comes before WP-434, so that the groups are ordered and shown by state from the beginning. WP-444 comes after the notes and the project's instructions, which are two of its parts.
+**Why this order.** WP-440 comes before anything that invites several agents into one folder. WP-435 comes before WP-434, so that the groups are ordered and shown by state from the beginning. WP-444 comes after the notes and the project's instructions, which are two of its parts. Of the last five, WP-445 and WP-446 come first, since they keep words from going where they should not.
 
-**What needs what.** All but WP-440 need WP-432. WP-434 needs WP-433 and WP-435. WP-441 needs WP-433 and WP-435. WP-442 needs WP-436.
+**What needs what.** All but WP-440 need WP-432. WP-434 needs WP-433 and WP-435. WP-441 needs WP-433 and WP-435. WP-442 needs WP-436. WP-445 to WP-449 need only what is built, and none of them needs another. They come before [step 24](step-24.md).
 
-**The branch** is the user's to make. The next number after this step is WP-445.
+**The branch** is the user's to make. WP-445 to WP-449 are the last free numbers before step 24, which begins at WP-450. What this step may still need takes a letter, such as WP-449a.
 
 **Rules for every package**
 
 - **A sentence of the user's pages that a package makes false is put right in that package.** WP-443 reads the pages whole.
+- **WP-445 to WP-449 each begin with the user's scenario as a test that fails.** Then the fault is mended. The last of the five to be built has the one `[arm]` run.
 - Tests are run as [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) has it.
 
 ### WP-432. The project record
@@ -716,7 +749,7 @@ M = {hostId, model, hostType, address, near, paid}
 - **A tab moved in before its first run:** untouched, it takes the defaults. With a setting changed, it asks **Keep My Settings** or **Use the Project's**, after WP-434a's own question where that is asked. The task and the attachments are never touched. Nothing is taken while the first message is on its way.
 - **How a tab tells:** each handler of a setting marks the draft (`chosen`); an untouched draft is kept with `asOpened`. A picker changed by the program (a host removed) counts as the person's and leads to one question more.
 - **A tab that leaves a project before its first run** loses that project's instructions, and the toast says so. A session that has run keeps its copy, and the panel is read only: **it cannot be taken out. For the stop and look.**
-- **A closed draft** moved from its row takes nothing and asks nothing, also when opened later.
+- **A closed draft** moved from its row takes nothing and asks nothing, also when opened later. **It kept the instructions of the project it left, which was a fault:** [WP-446](#wp-446-a-closed-draft-leaves-its-projects-instructions).
 - **Folders:** one that is not granted is chosen, said, and has **Grant…**; nothing is granted, and Run stays off until it is. One that is gone is said as gone. With no folder, a new tab begins with Files and Commands off.
 - **A default that is not there** (the agent deleted, the model or its host gone): the tab takes nothing for it and says so. WP-436b builds the rest.
 - **The look at a model's host ends after 4 seconds;** a host that has not answered has its model taken as kept, unlooked.
@@ -730,11 +763,11 @@ M = {hostId, model, hostType, address, near, paid}
 
 - **A saved agent that is gone:** a new tab has the built-in one and says "The project's agent “…” is gone. The built-in agent “…” is used." A moved tab keeps its own, and says so.
 - **A model that is gone, or whose host is removed:** the app's own default is used and both are named. With none, only what is gone is said.
-- **A host that leads elsewhere** (its address or its type is not what was kept): "{host} was {type} at {address} when this project's default was saved. It is now {type2} at {address2}." A host only renamed says nothing.
+- **A host that leads elsewhere** (its address or its type is not what was kept): "{host} was {type} at {address} when this project's default was saved. It is now {type2} at {address2}." A host only renamed says nothing. **The tab asks such a host for its models all the same, before any question:** [WP-445](#wp-445-a-run-keeps-where-it-may-send).
 
 **The question before anything is sent**
 
-- **Asked where the model that will be used is far where the kept one was near, or paid where it was not.** Not where nothing got worse. Facts that are missing count as "ask" for a far or paid model.
+- **Asked where the model that will be used is far where the kept one was near, or paid where it was not.** Not where nothing got worse. Facts that are missing count as "ask" for a far or paid model. **By the user's decision of 2026-12-30** a far or paid host with another address or type is to be asked about too ([WP-445](#wp-445-a-run-keeps-where-it-may-send)).
 - **It stands in the engine,** so no client goes round it:
 
 | Where | What is looked at | On refusal |
@@ -748,7 +781,7 @@ M = {hostId, model, hostType, address, near, paid}
 - **Kept in the session's settings as `projectModels`:** `{project, target?, roles?}`, each entry the host, the model, the four facts and `yes`. `sessions/update` can neither set it nor drop it. Only a window may send `modelChosen` or `modelsAgreed`.
 - **The dialog:** "Use This Model?", "This is not what the project's default was saved with. Nothing has been sent.", a line for each use ("The model of this session: {model} on {host}, at {address}", "The role {role}: …"), then what is true of it: in place of what, "This is not on your computer or network.", "This host is marked as paid.", "This host is now {type2}; it was {type}." One question for an agent's model and all its roles.
 - **Cancel** (default and Escape): nothing sent, nothing stored but the draft. **Yes:** for this session. **Use This from Now On:** also the project's default, with the facts as the dialog showed them; refused where the host changed meanwhile, and left out where the project is gone or archived or its default is by now another. It keeps the old facts of every model that was not in the question.
-- **A model the person chose in the tab is judged by what its host was when they chose it.** A far or paid model chosen as such is not asked about. One chosen while near, whose host then moves, is. The first build never asked about a choice, however long the draft lay. Settled in review. It holds only where the project's default is in the tab: a tab moved in that kept its own settings is as a tab of no project.
+- **A model the person chose in the tab is judged by what its host was when they chose it.** A far or paid model chosen as such is not asked about. One chosen while near, whose host then moves, is. The first build never asked about a choice, however long the draft lay. Settled in review. It holds only where the project's default is in the tab: a tab moved in that kept its own settings is as a tab of no project. **It holds only until the message is sent:** then nothing of the choice is kept, and a run that waits is judged by nothing. Found by the user ([WP-445](#wp-445-a-run-keeps-where-it-may-send)).
 - **Near, written out:** a Unix socket; 127/8, 10/8, 172.16/12, 192.168/16, 169.254/16, `0.0.0.0`; `::1`, `::`, `fe80::/10`, `fc00::/7`; an IPv4-mapped address by the address inside; `localhost`, a name under `.localhost`, `.local` or `.home.arpa`, a name with no dot. All else is far, 100.64.0.0/10 among it: **a Tailscale address is asked about once.** The first half leaned on the source's wide test for a local address, which passed that range and others.
 - **Paid hosts** is applied to tools' calls alone, not to a chat's, a decision's or an image's own model: for those this question is the only one. Where both ask, this one comes first.
 - **Not asked about:** a tab opened from an agent's step (Open as Chat, Decision, Image); a model an agent names itself in a call from its allowed models; a comparison and a model conversation, which take nothing from a project.
@@ -921,7 +954,7 @@ The person who runs you put these collections of the knowledge library in the pr
 
 - **`runs.usage` was not enough,** read as the package began: it holds the tokens a host reported, by model, never a cost nor that none is known, and is null for a run that reported nothing. So, the plan's second way: **schema 61,** `runs.cost` (US dollars known, 0 for a run that asked no model, null where nothing is known), `runs.cost_unknown` and `runs.on_plan`, written in the transaction that ends a run (`run_costs.keep`) from that run's own events, and worked out once for the runs that had ended, in the upgrade (`run_costs.migrate`; 0.49 s for 1,000 runs with 40,000 events here). `runs_of_project` is remade over them, and a project's spending is one statement over that index for each of the two times.
 - **By kind:** an agent's, a recipe's and a generate run's replies, its tools that asked a model and its summaries, sub-agents among them; a decision's, an image's and a compact's closing cost; a tool run's results.
-- **Chats, comparisons and model conversations keep no cost in the source,** so each of their runs is one whose cost is not known, on a priced host and on a local one alike. A project of chats says "Not known: its 12 runs gave no cost". For the user to look at.
+- **Chats, comparisons and model conversations keep no cost in the source,** so each of their runs is one whose cost is not known, on a priced host and on a local one alike. A project of chats says "Not known: its 12 runs gave no cost". For the user to look at. **Not so where the host gave no figures at all:** such a run is counted as $0.00 ([WP-447](#wp-447-a-cost-that-is-not-known-is-never-zero)).
 - **Not counted as unknown:** a sub-agent stopped before its first reply, and a tool stopped while it asked a model, leave no trace. A run a restart cut inside a tool call counts as unknown.
 - **US dollars only,** as everything in the source; another currency would be a cost not known.
 - **`projects/overview`** (READ): `plans` (of the newest 20 agent sessions the history lists, those whose plan has a step left: `{contextId, title, done, steps}`) and `spending` (`days30` and `all`: `{cost, currency, runs, known, unknown, onPlan}`), each absent where there is nothing. Three statements beside the project's own, with one session and with 25.
@@ -961,7 +994,7 @@ With this step an agent's instructions come from up to ten places. In a model wi
 - **The one function that joins the parts gives them:** `agent.loop.system_prompt` returns a `Prompt` (`run_instructions`), a text made from its parts and from nothing else. A test holds every part, none, and each alone against the old joining, written out.
 - **Schema 62, `run_instructions`:** a run, a number, the agent it was for (`owner`), the time, the phase, the model and host, the parts. Written on the writer before the request leaves. **Kept again where the bytes, the model or the host differ from that agent's one before** (the last is read from the store, so a run that goes on after a restart writes no double): A, B, A is three rows. It goes with the run, by the table.
 - **Each reply says which it was asked with:** `instructions` in Tureen's metadata on the reply's `TEXT_MESSAGE_END`.
-- **A write that fails stops no run:** its replies carry no number, and an earlier prompt then stands as the last, with nothing said. Found in review, left, and said at the head of `run_instructions.py`.
+- **A write that fails stops no run:** its replies carry no number, and an earlier prompt then stands as the last, with nothing said. Found in review, left, and said at the head of `run_instructions.py`. **No longer left:** [WP-448](#wp-448-a-last-request-that-could-not-be-kept).
 - **A sub-agent is no run of its own:** it shares its parent's run, so its prompt is kept there with its `owner` and never shown as the session's. A compact's run keeps none. The plan's line read as if each were a run.
 - **What it costs in the store,** measured on 300 rows: about 42 MB for 10,000 runs with Tureen's rules and the default instructions alone, about 164 MB with a usual prompt (a folder, notes, skills; 14.5 KB), about 3.3 GB with `AGENTS.md` at its largest. A run that plans first keeps two. Nothing is cut and nothing is shared between runs. **For the user to look at.**
 - **`runs/instructions`** (the window's alone): the newest of the session's own agent, its parts with their tokens, and up to 50 earlier ones; `kept: false` for a run with none.
@@ -1009,18 +1042,18 @@ With this step an agent's instructions come from up to ten places. In a model wi
 
 - **The defaults are laid on by the command, as the window lays them on.** The engine, given `projectId`, makes the session and the run the project's (notes, collections' names, rules) and refuses an archived or missing project; the defaults are worked out by `project_giving.given`, which the command calls through its client with the profile `cli`, and laid on its request (`cli/in_project.py`). A test holds a command's `run --project` and a chat's first turn to what the window's new tab sends. Written a second time for the command, since the window's are in GTK modules: `in_project.kept`, `in_project.gone`, and leaving the person's own model out of `projectModels`.
 - **What the command names wins:** `--model` or `--role` over the default model (the default agent's own model is then neither looked at nor judged; its roles still are), `--agent` over the default agent, `--tools` over a default agent's tools, `--folder` over the main folder (the further folders stay), `--system` over a chat's project instructions (in a run they are sent beside it).
-- **A default is judged before any host is asked:** from the hosts' rows and the kept facts, by the engine's own rule (`project_models.Asking.looks`), before the list of models and before `chat.can`; then again by the engine as the message comes. A model that is gone, a role's model that is gone, and the models of a default agent that is gone are refused with status 3, where the window goes on with another: "A command never passes to another model by itself." **The window still asks the default's host for its models before the person is asked** (left; for the user's list).
+- **A default is judged before any host is asked:** from the hosts' rows and the kept facts, by the engine's own rule (`project_models.Asking.looks`), before the list of models and before `chat.can`; then again by the engine as the message comes. A model that is gone, a role's model that is gone, and the models of a default agent that is gone are refused with status 3, where the window goes on with another: "A command never passes to another model by itself." **The window still asks the default's host for its models before the person is asked** (left; for the user's list). **Taken up in** [WP-445](#wp-445-a-run-keeps-where-it-may-send).
 - **`decide` and `image` are one tool call, not a decision's or an image's run.** So: **saved with `--save`, one is kept and is on the project's page, in no sidebar,** as a saved one is in none without a project (the table's `--save` row holds for `chat`, `run` and `recipe run`); and the engine's check of a project's models now also judges a typed `decide` or `generate_image` call of a session that carries `projectModels`, at the send and again as the tool reaches its host, before the host is asked anything. A typed call of a session with no project is judged as before, which is not at all.
 - **`recipe run --project`:** the session and its runs are the project's (rules, collections' names, spending, page); it takes no default, folder, instructions or notes, as a recipe's tab takes none in the window.
 - **The indicator:** a command's session is there while it waits for the window (`--ask-window`), not while it works, with a project or without. The table's "while it works" did not hold in the source (WP-435).
-- **`--continue`: one line does not hold.** "With the model named in the command, it goes on" is true of a new session. In a continued session that carries a project's model, a far or paid model named with the command is refused (status 3): the engine judges every turn by the kept entry, and a command may not say that the person chose the model (`Engine._check_says`). No guard was changed. The words: "This session was begun with the project's model. To go on, continue it in Tureen's window, where you are asked." **For the user to decide.**
+- **`--continue`: one line does not hold.** "With the model named in the command, it goes on" is true of a new session. In a continued session that carries a project's model, a far or paid model named with the command is refused (status 3): the engine judges every turn by the kept entry, and a command may not say that the person chose the model (`Engine._check_says`). No guard was changed. The words: "This session was begun with the project's model. To go on, continue it in Tureen's window, where you are asked." **Decided by the user on 2026-12-30: it goes on.** Built in [WP-445](#wp-445-a-run-keeps-where-it-may-send).
 - **`ProjectModelsError` and `ProjectRefusedError` end with status 3** for every command, `chat --continue` of a window's session too (it was 1).
 - **On the project's page** a command's session is marked **From a command** with **Removed on {date}**: the sweep's own reckoning (`run_store` `_SWEPT`, `_LAST_ACTIVE`; `removedAt` on the session's record), none for a saved one, one with a run under way, or a setting of 0.
 - **A session shown in the Activity window is read** (on the page's `loaded`, however it was opened), so that a failed command's session leaves Needs attention once looked at. New for outside clients' sessions too: `tureen history list --activity --json` gives no `state` for one the person has looked at.
 - **What keeps nothing:** as the tables say, shown by tests for all five commands, `--no-log` and Record commands each by itself, with `run_instructions`, `messages`, `run_events` and files among what is counted, and the spending read before, while and after.
 - **`tureen projects list`:** name, main folder, sessions, id; archived last; `--json` with the further folders; **no description,** by picking its members. A name that begins with a dash is not completed and is given as `--project=-x`.
 - **A command an agent started** may run `projects list`; `--project` on each of the five is refused in the marked words before a folder's question and before any host is asked. **`projects/list` and `projects/get` give such a connection no `description`** (settled by the lead: the calls gave it to any caller since WP-432, so a program an agent runs could read what no command prints).
-- **Still asked before a refusal:** `chat --continue` with `--tool` or `--document` asks the session's host what the model can do before the engine refuses. Left.
+- **Still asked before a refusal:** `chat --continue` with `--tool` or `--document` asks the session's host what the model can do before the engine refuses. Left, and taken up in [WP-445](#wp-445-a-run-keeps-where-it-may-send).
 - **No new call, no schema change.** `test_cli_project` is in `tests/run_core.py`.
 
 ### WP-443. The pages and the last checks
@@ -1048,9 +1081,128 @@ With this step an agent's instructions come from up to ten places. In a model wi
 
 **Not done:** the page was compared with the source alone, not with a window, and has no picture. `docs/new-features/engine-protocol.md` lacks this step's calls (`projects/*`, `sessions/moveEffects`, `seen`, `attention`, `runs/instructions`, `runs/instructionsPreview`, `folders/workers`, `rules/addNever`, the projects-changed notice), fields (`projectId`, `projectModels`, `modelChosen`, `modelsAgreed`, `removedAt`, `project` and `ofProjects` of `rules/list`) and errors -32080 to -32083; calls of earlier steps are missing there too.
 
+### WP-445. A run keeps where it may send
+
+**The fault.** What a host was as you chose its model goes with your message and is looked at once. Then nothing of it is kept (`engine/project_models.py`, `settled`), so the look made as each stretch begins has nothing to compare. In a session of no project there is no look at all.
+
+**What a run keeps**
+
+- **For each model it was sent for:** the host and the model, with the host's type and address, and whether it was near and paid. These are the four facts of proposal q. They are for the run's own model, for each role, and for each model of a comparison and of a model conversation.
+- **The daemon writes them** from the host's row as it looks at the send, and takes them from no client. They stand in the run's request, so they outlive a restart, and the schema does not change.
+- **They are the run's own,** and do not go by what the session has of its project's defaults.
+
+**When a host counts as changed.** One rule, for a run, for a project's default and for a choice that waits in a draft:
+
+| The host now | What happens |
+| --- | --- |
+| Near and not paid | It is used, whatever it was |
+| Far or paid, and all as it was kept | It is used |
+| Far, and was near | Asked about |
+| Paid, and was not | Asked about |
+| Far or paid, with another address or type than was kept | Asked about |
+| Only renamed | It is used |
+
+**Where it is looked at**
+
+- **At the send,** in every session. The first message is judged by what the host was as you chose the model, which the window sends today for a project's session alone. A later message is judged by what the session's last run kept. **Compact** and **Count Exactly** send a session's words too, and are looked at with it.
+- **As each stretch of a run begins,** as today, now with something to compare.
+- **As you answer a run that waits,** before the answer is taken and so before the tool runs. The window asks **Use This Model?**. The run goes on waiting until you say yes, and then keeps the host as you saw it. With **Cancel** the run still waits, and can be stopped. A refusal of the tool is an answer too, since the conversation goes to the model with it.
+- **A paused run** that is resumed is looked at in the same way.
+
+**Where nobody can be asked**
+
+- **A run that waited in the queue** fails in words, with nothing sent. The message stays in the session, and the next one asks.
+- **A question that was closed because nobody was there** goes the same way as the next stretch begins.
+- **An answer given in a terminal or on a notification** is refused in words, and the run goes on waiting for the window.
+- **A command** cannot be asked. One that continues a session whose host changed is refused with status 3, in a session of no project too.
+- **With the model named in the command, `tureen chat --continue` goes on,** far or paid as it may be, as a new session's command does today. Naming it is the person's word for that model on that host as it is then, and the run keeps it so. A later `--continue` that names none is judged by that. It is refused today ([WP-442](#wp-442-the-command)).
+- **Only a command the person typed may say so.** One that an agent started is refused as today, or an agent could send a session's conversation to any host. Proposed by the lead with the user's decision, for the user to change.
+
+**Opening a tab** (37)
+
+- **A host that would be asked about is asked nothing as a tab opens:** not for its models, not for a model's details, not for the size of its context. Such a request holds no conversation, but it may carry the host's key.
+- **The tab takes the model as it was kept,** as it does today with a host that is slow to answer, and says that the host leads elsewhere now. The question comes at **Send** or **Run**, as today.
+- **The way is there:** `project_giving.given` tells its caller before it asks a host, and the command uses that. The window does not.
+- **What you ask for yourself is not held back:** that host chosen in the tab by hand, or its list of models read again.
+- **`tureen chat --continue` with `--tool` or `--document`** asks the session's host what its model can do before it is refused. It is to look first too.
+
+**What stays as it is**
+
+- Within a stretch an agent goes on with the connection it has, to the address that was made for.
+- A model an agent names itself in a call is not asked about here. **Paid hosts** and the list of allowed models stand there.
+- A quick ask and a ChatGPT plan have checks of their own, which stay.
+- A run from before this package has nothing kept, and is judged as today.
+
+**The words** of a refusal and of the question speak of a project's default today. In a session of no project they say what the host was when the message was sent.
+
+- **Read first:** every place a request leaves for a model host, as WP-436b listed them, with comparisons, model conversations, recipes and **Generate Text** added; and every request that opening a project's tab makes.
+- **Tests:** the user's two scenarios to the letter; the same two in a session of no project; each row of the table, for a chat, an agent, a role, a decision, an image, a comparison and a model conversation; a restart while a message is queued and while a run waits; a yes, then a second change while the question is open; an answer that refuses the tool; a paused run; a later message after the change; a command that continues such a session, with `--tool` too; a far and a paid model named with `--continue`, in a command the person typed and in one an agent started, and then a `--continue` that names none; a run from before; a tab opened on a changed host, which gets no request at all.
+- **Triggers:** `call`, `string`, `page`.
+- **It may be cut in two:** what a run keeps, with the send and the stretch; then the question at an answer, and the opening of a tab. A fresh reviewer reads it, as WP-436b was read.
+
+### WP-446. A closed draft leaves its project's instructions
+
+**The fault.** An open tab gives a project's instructions back as it leaves (`leave_project`). A closed draft is moved by being saved again as it is (`drafts.move_draft`). When its project is deleted, the draft only loses the link to it.
+
+- **One function takes them out,** for a draft that is moved and for one whose project is gone. A draft already keeps which words came from the project, so what is taken out is exactly that:
+
+| Draft | What goes | What stays |
+| --- | --- | --- |
+| An agent's | The project's instructions, which could never be edited in the tab | Its own instructions, the task, the files, the folders, the model |
+| A chat's, its system prompt still the project's word for word | The system prompt | The message, the files, the model |
+| A chat's, its system prompt edited | Nothing. The words are the person's by now, as in an open tab | All of it |
+
+- **The new project's instructions are not put in,** as today: a closed draft that is moved takes nothing.
+- **Undo** of the move gives them back, as it does for an open tab. The message at the bottom says that they went.
+- **A project deleted:** its drafts lose the words when they are next read, whether they are opened or moved first, and the tab says so.
+- **Drafts from before this package** are put right as they are opened: one in no project that still has a project's words, and one in a project that has another's. A draft keeps only the project's name beside the words today, so from now on it keeps its id too. For an older one, the words are taken out where neither the name nor the words are its project's.
+- **Tests:** the user's four cases, read from the request that is stored; the three rows of the table; no project as the place it goes to; Undo; a project renamed after the draft was made, whose words must stay; a draft left by a deleted project before the upgrade; two drafts of one deleted project; **What Is Sent** in the opened tab.
+- **Triggers:** `string`, `page`.
+
+### WP-447. A cost that is not known is never zero
+
+**The fault.** `run_costs.worked_out` takes a reply for a model's answer only where the host sent figures with it. A run with none looks like one that asked no model, whose cost is a known zero.
+
+- **Whether a model answered** is told by the reply itself, whatever came with it. Figures say how much, never whether.
+- **Zero stays for a run that asked no model:** one refused, or stopped, before its host was asked.
+- **A reply that was stopped or failed midway** counts as a cost not known, a column of a comparison too.
+- **On a ChatGPT plan** such a run is counted on the plan's line, as today.
+- **Schema 63.** No column is added. The upgrade works out again each ended run whose row says that nothing of its cost is unknown, by the same function, in its transaction. That covers a run with one priced reply and one without figures, not only those at $0.00. The runs' logs are there, so nothing is guessed.
+- **Read first:** which kinds of run write a text that no model made, so that none of those becomes a cost not known.
+- **It does not price anything.** What a chat costs is [WP-475](step-25.md#wp-475-what-chats-cost) of step 25, which builds on this.
+- **Tests:** the user's comparison; a chat, an agent, a model conversation, a recipe and a **Generate Text** run without figures; one column with figures and one without; an agent with one priced reply and one without; a run refused before its host was asked; a plan's run; the upgrade from 62 with each of these in the store, and how long it takes.
+- **Triggers:** `table`, `page`.
+
+### WP-448. A last request that could not be kept
+
+**The fault.** Instructions that could not be stored stop no run, which is right, but nothing says that they are missing. The ones before them then stand as the last.
+
+- **The run's log says it,** with the turn they were sent for: that they could not be kept, whether the run was planning, and which model of which host they went to.
+- **Last Request Sent** then says **Last request unavailable**, with the model, the time and the phase, and that its instructions could not be stored. It shows no other parts in their place.
+- **The planning instructions stay** in the list of earlier ones, under their own time and model.
+- **The next request tries again,** as today. Once one is stored, the view has it.
+- **A run from before WP-444** goes on saying that its instructions were not kept. The two are told apart.
+- **A sub-agent's** failure is written in the log too and not shown, as its instructions are not.
+- **`runs/instructions`** gives the failure as a case of its own.
+- **Tests:** the user's scenario; a failure at a run's first request, with nothing before it; a failure and then a success in one run; a failure in a newer run than the one kept; a sub-agent's; a restart in between; a run from before.
+- **Triggers:** `call`, `string`, `page`.
+
+### WP-449. Collections and folders added one at a time
+
+**The fault.** **Add Collection…** and **Remove** read the project, change the list and send the whole of it (`project_page._change_collections`). Two windows that do so together write one list over the other. **Edit…** saves a project's further folders in the same two calls.
+
+- **`projects/put` takes what is added and what is taken out,** for collections and for further folders, and applies it to what the project has in the transaction that writes it.
+- **The whole list** may still be given, as for a new project, but not beside what is added or taken out.
+- **Twice is no fault:** adding what is there and taking out what is not change nothing and are not refused.
+- **A collection deleted meanwhile** is refused only where it is the one being added.
+- **The limit of 32 further folders,** and the rule that the main folder is not among them, are looked at in the same transaction.
+- **What a change of folders does to the project's allowances** is said in **Edit…** before it is saved. Where the folders are others by the time of the write, nothing is written and the dialog says it anew, as today.
+- **Tests:** the user's scenario; two that add and take out the same one; one added while another window deletes it from the library; two that add a folder each; the thirty-second and the thirty-third folder; a folder added while another window takes out the main one.
+- **Triggers:** `call`, `page`.
+
 ## What must hold
 
-The review's scenarios, those of its second round last. Each is a test of the package named.
+The review's scenarios, then those of its second round, then those of [the review of what was built](#the-review-of-what-was-built). Each is a test of the package named.
 
 | Scenario | What must happen | Package |
 | --- | --- | --- |
@@ -1074,6 +1226,17 @@ The review's scenarios, those of its second round last. Each is a test of the pa
 | The host of a saved model is changed from near to far | Tureen asks before it sends anything | WP-436 |
 | An agent's plan is approved | **What Is Sent** shows the instructions without those for planning | WP-444 |
 | A run in a project is given `--no-log` | It is refused, as today | WP-442 |
+| A local model is chosen, the message waits for one of the four places, and the host's address becomes a remote one | Nothing is sent. The run says so, and the next message asks | WP-445 |
+| A chat waits for an approval, the host's address changes, and the tool is approved | Tureen asks before the tool runs, and the run goes on waiting | WP-445 |
+| The same two in a session of no project | The same | WP-445 |
+| A far host moves to another far address | It is asked about | WP-445 |
+| `tureen chat --continue` names a far model in a session begun with a near one | It goes on. Started by an agent, it is refused | WP-445 |
+| A project's chat is opened whose host leads elsewhere now | That host gets no request | WP-445 |
+| A closed draft moves from one project to another | It sends nothing of the first one's instructions | WP-446 |
+| A project is deleted and its draft opened again | The same, and what the person wrote is there | WP-446 |
+| Two models answer a comparison, and neither host gives figures | **Spending** says that the cost is not known | WP-447 |
+| The instructions of the work cannot be stored after a plan is approved | **Last request unavailable**, and those of the planning among the earlier ones | WP-448 |
+| Two windows each add another collection at once | Both are in the project | WP-449 |
 
 ## Stop and look
 
@@ -1099,6 +1262,13 @@ The review's scenarios, those of its second round last. Each is a test of the pa
 5. **Take the folder out of the first project** and put in another. Expected: the command asks there. Is it clear why?
 6. **Read the project's page** after a day of work. What is missing, and what is never looked at?
 
+**After WP-449,** added to the second list:
+
+7. **Send to a model on your own computer, and let the run wait for an approval.** Change the host's address, then approve. Expected: you are asked first, and the run still waits if you say no.
+8. **Write a chat in a project with instructions, close it without sending,** and move the draft to another project. Open it. Expected: the instructions are gone, and your message is there.
+9. **Read Spending** after a comparison. Expected: no $0.00 for a host that said nothing.
+10. **Work for a day in sessions of no project.** Were you asked **Use This Model?** where you did not expect it?
+
 ## Later, perhaps
 
 In the order the review gives them weight:
@@ -1121,8 +1291,10 @@ In the order the review gives them weight:
 - **Two ways to give defaults,** a saved agent and a project. A tab must say where its settings came from.
 - **`write` refuses more often than today,** also for a person who never makes a project. A small model may take the refusal badly. The words are tried on one before the package is done.
 - **Rules are read, written and compared in many places.** One missed in WP-439 or one query missed in WP-438 would give a project's words or allowances to every agent. Hence the check in the table, the list for the reviewer and [what must hold](#what-must-hold).
-- **At least five packages change the schema** (WP-432, WP-435, WP-438, WP-439 and WP-444). Each upgrade is tested from a store with real sessions in it.
-- **The step is large:** thirteen packages, five of them L. The first stop comes after six.
+- **At least seven packages change the schema** (WP-432, WP-435, WP-438, WP-439, WP-441, WP-444 and WP-447). Each upgrade is tested from a store with real sessions in it.
+- **The step is large:** thirteen packages, five of them L, and five more after the review of what was built. The first stop comes after six.
+- **WP-445 can ask too often.** It brings a question to sessions that had none, for a person with no project too. It asks only where the host is far or paid now and is not what it was. The last stop looks at it.
+- **One place missed in WP-445 is a leak nobody sees.** Hence the list of every place a request leaves, and the fresh reviewer.
 
 ## Related
 
