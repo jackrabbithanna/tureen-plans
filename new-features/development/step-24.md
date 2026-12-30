@@ -1,6 +1,6 @@
 # Step 24: outside tools, mended after Notion
 
-Begun as a plan on 2026-12-29. This page cuts step 24 of the [development plan](README.md) into packages, WP-450 to WP-461. **Nothing is built.** It waits until [step 23](step-23.md) is done, by the user's word. The numbers begin at WP-450 by the user's word, so that WP-445 to WP-449 are free for what step 23 may still need. The next number after this step is WP-462.
+Begun as a plan on 2026-12-29. This page cuts step 24 of the [development plan](README.md) into packages, WP-450 to WP-463. **Nothing is built.** It waits until [step 23](step-23.md) is done, by the user's word. The numbers begin at WP-450 by the user's word, so that WP-445 to WP-449 are free for what step 23 may still need. The next number after this step is WP-464.
 
 It follows from the first real work with a hosted MCP server: two agent runs in one session on 2026-12-29, in which an agent copied the skill `tureen-tools` into Notion.
 
@@ -10,7 +10,7 @@ It follows from the first real work with a hosted MCP server: two agent runs in 
 | [What was found](#what-was-found) | The runs with Notion and with DuckDuckGo, and each fault with its package |
 | [Decided on 2026-12-29](#decided-on-2026-12-29) | What the user decided |
 | [What the source has today](#what-the-source-has-today) | What the packages build on |
-| [The packages](#the-packages) | WP-450 to WP-461, in build order |
+| [The packages](#the-packages) | WP-450 to WP-463, in build order |
 | [Stop and look](#stop-and-look) | What the user tries |
 | [Left out](#left-out) | What was seen and gets no package |
 | [Risks](#risks) | What may go wrong |
@@ -22,6 +22,8 @@ It follows from the first real work with a hosted MCP server: two agent runs in 
 - **A shorter Tools panel,** added the same day: "MCP Servers provide lots of tools so the list can get quite long. Can we have a collapsible fieldset that is collapsed at first, for each MCP server's tools?" This is [WP-458](#wp-458-a-servers-tools-folded).
 - **What two runs with a local server showed,** the same day, DuckDuckGo's over stdio: "yes, add them all to step-24". These are [WP-460](#wp-460-a-sandbox-that-shows-what-a-server-needs), [WP-461](#wp-461-questions-that-say-what-they-ask), and more in WP-452 and WP-456.
 - **Signing in as a server is added,** the same day: "That step is not clear, to save and reopen the MCP server's settings, to see the Sign In button." This is [WP-459](#wp-459-connect-one-way-to-add-a-server). Its design is the lead's, [decided](#decided-on-2026-12-29) by the user (point 5).
+- **Explain why a server can be chosen in Agents but appears greyed out in a chat.** The user asked for a recommendation on 2026-12-30 after trying `ddg` and Notion. [WP-462](#wp-462-which-tools-a-chat-can-use) is a proposal.
+- **Use DuckDuckGo in chats.** The user suggested a manual read-only switch on 2026-12-30. [WP-463](#wp-463-trust-a-tool-as-read-only-in-chats) proposes how to give that choice for each tool.
 
 ## What was found
 
@@ -64,6 +66,8 @@ Session `e13ccbfe-59d6-4142-9e81-468d4343f8f3`, `gpt-6.2-sol` on OpenAI with an 
 | 10 | **An agent is not told that a server was left out.** | It reasoned "No direct web search", guessed addresses for 55 s, and its answer does not say that the search was missing | [WP-456](#wp-456-tools-that-are-switched-off) |
 | 11 | **A text wrapped as `{"result": …}` is read twice too.** | 32,885 of the 65,245 characters of its results | [WP-452](#wp-452-an-outside-result-given-once) |
 | 12 | **The question does not say what for.** | Seven times "Allow fetch_content of the outside server ddg to run?", with no address in the question | [WP-461](#wp-461-questions-that-say-what-they-ask) |
+| 13 | **A folded server in a chat gives no reason for its grey switch.** Even with every available tool chosen, a server's count can look incomplete. | On 2026-12-30 all three tools of `ddg` were accepted and enabled. `search`, `fetch_content` and `expand_link` all omitted `readOnlyHint`. Notion marked 31 of 66 tools read-only, so its switch could be on with "31 of 66 chosen". | [WP-462](#wp-462-which-tools-a-chat-can-use) |
+| 14 | **A person who knows a tool only reads has no way to say so.** | The installed DuckDuckGo server registers all three tools with `@mcp.tool()` and supplies no annotations. Even with **Allow Without Asking**, the chat refuses them. | [WP-463](#wp-463-trust-a-tool-as-read-only-in-chats) |
 
 **What worked:** the sign-in and its connection opened again after a pause, the limit of 40 outside tools, the approvals, the plan carried from run 1 to run 2, and a refused call that the agent could recover from.
 
@@ -89,6 +93,8 @@ The lead's proposals, taken by the user as they stood. Points 1 to 4: "Use your 
 - **`find_tools`:** `tools/finding.py`. BM25 over the name, title and description as one text, the names counted twice, at most 5 matches. A long description lowers the score of a match in the name.
 - **Found tools:** `ToolSet.offering` takes them off the held list, so each appears at its place in the registry's order, in the middle of the tools sent.
 - **The Tools panel:** `widgets/tool_switches.py`, shared by four places. In a chat's options and on the pages of MCP servers and clients, a server is an `Adw.ExpanderRow`, folded at first. The agent's tab alone draws its groups flat (`ToolGroup`, since WP-268 of [step 11](step-11.md)), so Notion's 66 tools are 66 rows, always in view.
+- **A chat's counts.** `ToolSwitches._allowed` checks `outside.readOnly`. The server switch acts on just those tools, but `_count` and `OptionsPanel.tools_on` count every listed tool in their totals. Only the rows inside the group explain why some tools cannot be chosen. `engine/servers.py` already supplies `readOnly` for each tool found by **Test**.
+- **A chat's checks.** `OutsideTool` and `engine.servers.described` reduce an absent hint and an explicit `false` to the same boolean. The accepted definition in `mcp_server_tool_list` still tells them apart. `ChatKind.refuse`, `tools.finding.searching` and the executor's risk check all take part in the decision.
 - **Adding a server:** `ServerEditor` in `widgets/mcp_servers.py`. A sign-in needs the server's row in the store (`servers/signIn` takes its id), so the page shows none for a new server; and `_saved` closes the page. A person who signs in to a new server opens the page twice, and saves twice: the second time to accept the tools a test found.
 - **Skills:** `agent/skill_tools.py`. `load_skill` and `read_skill_resource` give a text between two marker lines and store nothing.
 
@@ -109,12 +115,14 @@ In build order:
 | [WP-459](#wp-459-connect-one-way-to-add-a-server) | **Connect:** a server is added, signed in to and its tools accepted without leaving its page | M |
 | [WP-460](#wp-460-a-sandbox-that-shows-what-a-server-needs) | The right folder for a server's sandbox, and a sandbox that is tried as it is switched on | M |
 | [WP-461](#wp-461-questions-that-say-what-they-ask) | A question about an outside tool says what the call is for, and several to one tool are answered together | M |
+| [WP-462](#wp-462-which-tools-a-chat-can-use) | The folded server says which tools a chat can use and where to use the others | S |
+| [WP-463](#wp-463-trust-a-tool-as-read-only-in-chats) | Let the user trust an accepted tool for chats when its server omits the read-only hint | M |
 | | **[Stop and look](#stop-and-look)** | |
 | [WP-457](#wp-457-the-pages-and-the-last-checks) | The user's pages, the skill and the last checks | S |
 
-**Why this order.** WP-450 and WP-451 come first because they protect what is written to somebody's workspace. The rest saves tokens and time. WP-458 to WP-461 were added last and keep their numbers, but are built before the stop and look, so that they are seen there. WP-460 stands alone and is a fault that stops a server, so it may be built first.
+**Why this order.** WP-450 and WP-451 come first because they protect what is written to somebody's workspace. WP-458 to WP-463 keep their numbers and come before the stop and look. WP-460 stands alone and is a fault that stops a server, so it may be built first.
 
-**What needs what.** WP-451 needs WP-450. WP-455 is best after both, since a skill's text passed by its handle needs no escaping. WP-461 needs WP-451, since both change the card. The others stand alone.
+**What needs what.** WP-451 needs WP-450. WP-455 is best after both, since a skill's text passed by its handle needs no escaping. WP-461 needs WP-451, since both change the card. WP-462 follows WP-458 and WP-459 so it can use the shared groups and the finished **Connect** page. WP-463 builds on WP-462's counts and explanations. The others stand alone.
 
 **Rules for every package**
 
@@ -214,7 +222,7 @@ Two things an agent is not told today: that a server has tools switched off, and
 - **It is known only once the servers were started,** which is before the first request, so it stands in the prompt from the first request on. A server tried again after a question changes it before that request too.
 - **For the person,** the step that says that a server was left out gets a button that opens its settings.
 - **Not in a run that an outside client starts,** which must not learn how Tureen is set up.
-- **A chat says it too,** where the server marks tools as read only and some are off.
+- **A chat says it too,** counting only tools the chat can choose, including those the user has trusted under [WP-463](#wp-463-trust-a-tool-as-read-only-in-chats).
 - **What Is Sent** ([WP-444](step-23.md#wp-444-what-instructions-are-sent)) shows the line as a part of its own, or in the part on tools.
 - **Tests:** none off, some, all; a tool not accepted; a server left out of the run; two servers; an outside client's run; a sub-agent; a tool switched on between two runs; a server that does not start, one out of time, one that asks for a sign-in and one stopped; two left out; one tried again that then starts; a restart in the middle of such a run; no path and no word of the server's in what the model reads.
 - **Triggers:** `string`, `page`.
@@ -282,14 +290,60 @@ Proposed by the lead and decided by the user on 2026-12-29 (point 5).
 - **It allows those calls alone.** **Allow for This Run** and **Always Allow** are there as today, and cover what they cover today.
 - **Nothing that asks every time joins others,** such as an address on this computer or the local network.
 - **Read first:** what the card shows of the arguments today, how a terminal and an outside client are asked, and what WP-451 has added to the card.
-- **Not changed:** a tool its server does not mark read-only counts as one that writes. `ddg` marks none, so its searches ask as writes do. The person can set **When to ask** for each tool, and the card gets a link to that place.
+- **In an agent run,** a tool its server does not mark read-only counts as one that writes. `ddg` marks none, so its searches ask as writes do. The person can set **When to Ask** for each tool, and the card gets a link to that place. WP-463 changes only chats.
 - **Tests:** an address, two addresses, a required text, neither; a long text, one with line breaks and one with hidden characters; a secret; four calls to one tool, of which one is refused; calls to two tools; one that must ask alone among them; the card answered after a restart; a sub-agent's calls; the notification; a terminal; a call in a chat; the card's height with sixteen calls.
 - **Done when,** proposed: the run on Cuba asks three times, not eight, and each question says for what.
 - **Triggers:** `string`, `page`; `call` if the question's record changes.
 
+### WP-462. Which tools a chat can use
+
+**Proposed on 2026-12-30.** Explain the default from [step 6, decision 2](step-6.md#decided-on-2026-12-04). A chat can use an outside tool by default only if the server sets `annotations.readOnlyHint` to `true` for that tool. A name like `search` tells Tureen too little about what the tool does. [WP-463](#wp-463-trust-a-tool-as-read-only-in-chats) adds a choice when the server leaves the hint out.
+
+**On a chat's Tools page,** keep the server's name and arrow. Show the reason or count while the group is folded. Use the tools listed for that server in the chat.
+
+| Tools available in chat | Subtitle | Switch |
+| --- | --- | --- |
+| None, as on `ddg` at first | “The server hasn’t marked these tools read-only. You can use them in Agents.” | Omit the switch. The row still opens with the mouse or keyboard. |
+| Some, as on Notion | “0 of 31 chosen for chat · 35 more in Agents” | Chooses the 31. With all on, “31 of 31 chosen for chat · 35 more in Agents”. |
+| All | “2 of 3 chosen” | As today. |
+
+- **Keep unavailable tools in the expanded list and in search results,** with the reason on each row as today. Search leaves the counts and the scope of the switch unchanged. Let the subtitle wrap and make it available to a screen reader. Give a mixed group's switch an accessible name such as “All chat tools from Notion”.
+- **Count what the chat can choose.** Use the same `ToolSwitches._allowed` check for the switch, the group total and the outside tools in the composer's **Tools** total. Keep the existing rules for Tureen's own tools, the host's search and Manual Tools. Recompute when the list changes. In [WP-456](#wp-456-tools-that-are-switched-off) only tools the person could choose here count as switched off.
+- **During setup,** add one line after a successful **Test** or [**Connect**](#wp-459-connect-one-way-to-add-a-server) if any tools lack the mark. For `ddg`, use the same explanation as in the chat. For Notion, show “The server marks 31 of 66 tools read-only for chats.” This reports what the server declared before acceptance. Keep the instructions for saving or accepting the tools. Leave the messages for an empty list, a failed test and a request to sign in unchanged.
+- **In Preferences,** explain beside **When to Ask** that “This setting controls approval prompts. Choosing Allow Without Asking won’t make a tool available in chats.” Keep the per-tool choices. This package only changes how the window explains the rule.
+- **Tests** in `test_mcp_runs_view`, `test_chat_pages` and `test_mcp_servers_page` use scripted tools. Cover missing and false hints under **Allow Without Asking**, a mixed group with just one unavailable tool, all read-only, and no tools. Check both totals after switching all, searching for an unavailable tool, clearing the search and accepting a changed hint. A restored draft cannot switch on an ineligible tool. Check the setup messages for both transports, and that Agents can still choose every listed tool. Check the folded explanation at the narrowest width in English and German.
+- **Acceptance check.** A person can tell why `ddg` starts out unavailable in a chat without opening the group or changing any settings. Choosing all of Notion's chat tools gives a full count.
+- **Triggers** are `string` and `page`.
+
+### WP-463. Trust a tool as read-only in chats
+
+**Proposed on 2026-12-30.** Let a person who knows what an outside tool does supply the missing read-only hint for chats. Trust applies to one accepted definition of one tool. A server-wide switch would give tomorrow's tools the same permission without review.
+
+**From a chat.** When a server has tools the user can review, offer **Review Tools…** on its group. For `ddg` the folded row can now say “The server hasn’t marked these tools read-only. Review them for chats or use them in Agents.” The action opens **Preferences → MCP Servers → ddg → Tools**, keeping the chat and its draft in place. Opening the group still shows all three tools.
+
+**In Preferences.** Show **Trust as Read-Only in Chats** beside the relevant tool, off at first. Keep it separate from enabling the tool and choosing **When to Ask**.
+
+| What the accepted definition says | Chat availability |
+| --- | --- |
+| `readOnlyHint: true` | Available as today. Show “Marked read-only by the server”. |
+| No `readOnlyHint`, as on `ddg` | Offer the switch. When on, show “Trusted by you for chats” in Preferences and on the chat's tool row. |
+| `readOnlyHint: false`, a malformed hint, or an omitted hint with `destructiveHint: true` | Keep unavailable. Explain why on the row. No switch to override an explicit warning. |
+
+- **Confirm when turning it on.** Name the server and tool, show the accepted description and say “Only trust ddg’s search if you know it won’t change anything. Tureen can’t enforce this. The tool can send data over the network.” Show whether the current **When to Ask** level would normally prompt. Offer **Cancel** and **Trust for Chats**. Turning it off takes one click.
+- **Keep selection separate.** Trusting just `search` changes the open chat's heading to “0 of 1 chosen for chat · 2 more in Agents”. Select it in the chat to use it. The group switch can select only eligible tools. To use all three, review `fetch_content` and `expand_link` separately. **Accept All**, a saved draft and a change of approval level grant no trust.
+- **Scope.** Apply the choice to chats in the window and `tureen chat --tool`. Only Preferences can grant it. In a chat, treat that tool as `network` for the ordinary policy check. **Ask Every Time** still asks by default. **Ask for Writes** and **Allow Without Asking** can let it run without a prompt. Deny rules, limits and disabled tools still win. Agents, planning, recipes, typed tool calls and outside MCP clients keep their present rules.
+- **Store the choice locally.** Add a nullable trusted fingerprint to `mcp_server_tool_list`, empty on upgrade. Bind it to the server id, original tool name and accepted fingerprint. Clear it on the first fingerprint change, removal or program reset, even if the old definition returns. Reaccepting a changed tool requires a fresh choice. An unchanged list and a restart preserve it. Leave it out of settings and server exports and imports.
+- **Check what was reviewed.** Use a separate window action in the engine with the expected fingerprint. Check it against both the current and accepted fingerprints in the same write. Refuse a stale page, an ineligible definition or an unavailable tool. Allow revocation even while disabled. Avoid `servers/setTool` for this action because turning a tool on there can also accept a changed definition.
+- **One decision in the engine.** Preserve the server's own `readOnly` value. Report the reason a chat can use the tool separately in `servers/get` and `tools/list`. Distinguish an omitted hint from an explicit refusal in **Test** and **Connect**. Tell the user where to review unmarked tools once accepted. Use the engine's decision for WP-462's counts, `ChatKind.refuse`, the tools offered directly or through `find_tools`, and the risk checked at execution. Pass the run kind through to that check. Keep the refusal of actual `write` and `execute` calls in chats.
+- **On revocation,** refresh the registry and notify open windows even if only the trust choice changed. Drop the selection and recheck before dispatch, including a call awaiting approval or resumed after a restart. A call already sent cannot be recalled. A server or model cannot supply the user's choice in a tool definition or call.
+- **Tests** use a scripted server with three unmarked tools, one explicitly false and one true. Check the warning and cancellation, trusting just one, selecting and calling it in a chat, every approval level, a deny rule, a disabled tool, an unchanged restart, a changed definition and stale confirmation, removal and re-addition, a malformed or destructive hint, and revocation while waiting. Cover `find_tools` above the limit, command-line chat, an agent's unchanged risk, migration and export. Update the [engine protocol](../engine-protocol.md), [storage schema](../storage-schema.md) and [MCP trust rules](../mcp-client.md#trust) with the implementation.
+- **Acceptance check.** A chat can call `ddg__search` after the user trusts and selects it. The other two tools remain unavailable until reviewed. Revoking trust prevents the next call without restarting Tureen.
+- **Triggers** are `table`, `call`, `tool`, `setting`, `string` and `page`.
+
 ### WP-457. The pages and the last checks
 
 - **The user's pages:** `agents.md`, `tool-calling.md`, `mcp-client.md` and `recipes.md`, on the braces, on what was put in, on many tools, on the groups that fold, and on **Connect**, which replaces "Save the server first, then open it from the list".
+- **In `chats.md`, `mcp-client.md` and `command-line.md`,** show how to trust one unmarked tool, choose it in a chat and revoke trust. Explain how the chat counts tools, how **Ask for Writes** treats a trusted tool and when a change requires review. Cover the migration in `data-and-upgrades.md`.
 - **The skill `tureen-tools`** is read whole: the new form, and that `find_tools` takes a name.
 - **The run again,** with a scripted server, as one test: the skill copied with its files and compared, no call to another model on the way, and no search repeated.
 - **The figures again** on the real Notion server, beside those [above](#what-was-found). This is the user's to run.
@@ -297,7 +351,7 @@ Proposed by the lead and decided by the user on 2026-12-29 (point 5).
 
 ## Stop and look
 
-After WP-461, on the native build:
+After WP-463, on the native build:
 
 - **First, remove Notion and add it again with Connect.** Was there a moment when you did not know what to do next?
 
@@ -311,7 +365,9 @@ Then, signed in to Notion:
 6. **Open the Tools panel of a new agent.** Is Notion one line? Open it, switch a tool, search for one, and clear the search. Is the group as you left it?
 7. **Switch the sandbox on for DuckDuckGo's server.** Expected: it is tried at once, names the whole environment, and starts after one click.
 8. **Ask for the latest news** with that server. Can you tell from each question what will be opened? Is one answer for several calls right, or too easy?
-9. **Break the server,** by another command, and ask again. Does the answer say that the search was missing?
+9. **Open a chat's Tools page with both servers folded.** Can you tell why DuckDuckGo's tools start out unavailable? Switch on all of Notion's chat tools. Does the count look complete? Open the group and check that the other tools say why they are unavailable.
+10. **Use Review Tools… for DuckDuckGo.** Trust only `search`. Is it clear whether a call will ask? Back in the same chat, select it and ask for a search. Did only that tool become available? Turn trust off and check that it disappears from the selection.
+11. **Return to the agent and try a test server that fails to start.** Ask for the news again. Does the answer say that the search was missing?
 
 **To say then:** are the lines on what was put in worth their room on the card? Should such a call ask again after all?
 
@@ -332,6 +388,7 @@ Then, signed in to Notion:
 - **More handles (WP-455) move the numbers** that recipes and models count by.
 - **One answer for several calls (WP-461) is given faster and read less.** Hence a line for each call, and no joining of what asks every time.
 - **A folder suggested too wide (WP-460)** would show a server more than it needs. Hence the environment's own folder and nothing above it.
+- **A tool can change behaviour without changing its definition (WP-463).** A fingerprint detects changes to the published definition alone. The confirmation must make clear that the user is trusting the program, and that a read-only designation cannot prevent writes or network requests.
 
 ## Related
 
