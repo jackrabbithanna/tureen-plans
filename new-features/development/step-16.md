@@ -525,7 +525,7 @@ A script in `experiments/wp346/`, with its results, on the cheapest models, befo
     - **A token a server sends back re-encoded** (percent-encoding, base64) is not found by the hiding.
   - **Not built, being outside the rulings:** a client that proves itself with a signed key (`private_key_jwt`), the grants with no person in them, a second sign-in server where a server names several.
   - **Not proved here:** a whole sign-in over real HTTPS, with a real sign-in server and the real keyring (every flow ran over http on loopback with keys in memory; the HTTPS and private-address refusals are tested on the check itself); a sign-in inside a real daemon process; the ten seconds and the thirty of a request and of the finding; `pages.yml`, never run.
-  - **For the user before a first real sign-in:** GitHub Pages switched on for the repository with its source set to **GitHub Actions**, and the branch merged, so that `https://jackrabbithanna.github.io/tureen/oauth/client.json` is live: a sign-in site that reads the document refuses Tureen until then.
+  - **For the user before a first real sign-in:** GitHub Pages switched on for the repository with its source set to **GitHub Actions**, and the branch merged, so that `https://jackrabbithanna.github.io/tureen/oauth/client.json` is live: a sign-in site that reads the document refuses Tureen until then. **Done on 2026-12-29:** the branch was already merged, Pages is on, `pages.yml` ran green by hand on `main`, and the address answers `200`.
 
 ### WP-358. Signing in from the window
 
@@ -552,7 +552,7 @@ A script in `experiments/wp346/`, with its results, on the cheapest models, befo
     - Pressing Cancel while finding, where another window has a sign-in under way for the same server, can give that other one up.
     - Translations of 32 strings are the builder's; no speaker has read them.
   - **Not proved here, and the user's and the lead's to see:** a real browser; the portal in the Flatpak; a real keyring; a real hosted server; the page on a screen. `Gtk.UriLauncher` itself was never reached in a test (a test fails if it is).
-  - **The real check this section asks, two hosted servers the user names and has an account with, natively and in the Flatpak, was not made:** it needs the user's servers and accounts, a browser, and the client document live at its address (GitHub Pages with its source set to GitHub Actions, and the branch merged).
+  - **The real check this section asks, two hosted servers the user names and has an account with, natively and in the Flatpak, was not made:** it needs the user's servers and accounts, a browser, and the client document live at its address (GitHub Pages with its source set to GitHub Actions, and the branch merged). **The first of the two, 2026-12-29:** the document is live, and the user signed in to Notion's hosted server (`https://mcp.notion.com/mcp`), whose sign-in site says it takes client documents (`client_id_metadata_document_supported`). Still open: a second hosted server, and each in the Flatpak too (the Notion sign-in was made natively: its server is in the native store); the sign-in kept over a restart, renewed after the token ends (about 8 hours at Notion), and signing out.
 
 ### WP-359. An agent's run as a tool
 
@@ -675,9 +675,9 @@ The user's, after WP-360. It holds at least:
 5. The run stopped from the window, and its changes reverted.
 6. The words on both pages that say what a server or a client may do.
 
-**For the user at this stop (2026-12-26, the lead).** WP-357 to WP-360 are built and pushed; nobody has looked at any of it on a screen, no hosted server was signed in to, and no real client started an agent. Beside the six above:
+**For the user at this stop (2026-12-26, the lead).** WP-357 to WP-360 are built and pushed; nobody has looked at any of it on a screen, no hosted server was signed in to (one was on 2026-12-29: A), and no real client started an agent. Beside the six above:
 
-- A. **Before a first real sign-in:** GitHub Pages switched on for the repository with its source set to **GitHub Actions**, and the branch merged, so that the client document is live at `https://jackrabbithanna.github.io/tureen/oauth/client.json` (WP-357). The workflow `pages.yml` has never run.
+- A. **Before a first real sign-in:** GitHub Pages switched on for the repository with its source set to **GitHub Actions**, and the branch merged, so that the client document is live at `https://jackrabbithanna.github.io/tureen/oauth/client.json` (WP-357). **Done on 2026-12-29:** the workflow `pages.yml` failed on `main` on 2026-12-27, Pages being off, and ran green by hand on 2026-12-29; the user then signed in to Notion's hosted server. What is left of the real check is under WP-358.
 - B. **The real check of signing in is the user's** (WP-358): two hosted servers the user has accounts with, natively and in the Flatpak, a real browser and the real keyring.
 - C. **The three decisions of 2026-12-26 on an agent's run as a tool** are built as answered (WP-359): a session of its own, the window answers everything, over HTTP too with a lease of 120 seconds. **Over HTTP the token alone says who calls,** so a program Tureen's own agent started that has the token can start an allowed agent; the page says so.
 - D. **Nothing caps what a client spends over a day:** each run has its own limits and budget, and a client may start one after another (WP-359).

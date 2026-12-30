@@ -1,6 +1,6 @@
 # Step 23: projects
 
-Begun as a plan on 2026-12-29. This page cuts step 23 of the [development plan](README.md) into packages, WP-432 to WP-444. **Nothing is built:** the build waits for the user's word. The user reviewed the first draft the same day, and [what they recommended](#the-users-review), in two rounds, is worked in. When it was written, WP-431 and WP-416 of [step 22](step-22.md) were still open.
+Begun as a plan on 2026-12-29. This page cuts step 23 of the [development plan](README.md) into packages, WP-432 to WP-444. **In building since 2026-12-29** on branch `step-23`, by the user's word: all thirteen packages, WP-444 among them, and both stop-and-look lists at the end. The user reviewed the first draft the same day, and [what they recommended](#the-users-review), in two rounds, is worked in. When it was written, WP-431 and WP-416 of [step 22](step-22.md) were still open.
 
 It follows from the user's comparison of Tureen with Codex, which names "Project-oriented navigation and multiple task management" as its fourth priority.
 
@@ -314,6 +314,24 @@ In build order, as the review has it:
 - **Tests:** the upgrade from 56 with sessions, runs and drafts in it; a name taken, case aside; a project deleted with sessions, drafts and collections in it, all of which stay; the deletion refused for a run in each of the four states, one of them in a session moved elsewhere and one a command's; a run started as the project is deleted; a session moved while its run works, and its earlier runs, which stay where they were; a draft that becomes a session; each caller refused what it may not do.
 - **Triggers:** `table`, `call`, `module`, `string` for the refusals.
 
+**As built (2026-12-29, `032f20f`).**
+
+- **The store** is `src/project_store.py` (`ProjectDatabase`: `projects`, `get`, `named`, `put`, `delete`, `unfinished`, `check_open`, `move`), the calls `src/engine/projects.py` (`ProjectCalls`). The errors are `ProjectNotFoundError` (-32080), `ProjectRefusedError` (-32081, `data.field`, or `data.reason` `archived`) and `ProjectBusyError` (-32082, `data.runs`: `taskId`, `contextId`, `title`, `kind`, `origin`, `state`).
+- **The migration** adds the three columns with `ALTER TABLE`, the draft's `CHECK` among them, so no table is made anew. Indexes: `projects_folded_name`, `sessions_of_project(project_id, updated_at DESC, id)`, `runs_of_project(project_id, created_at DESC)`, `project_collections_by_collection`.
+- **A record of a project** has `lastActiveAt` beside what the page lists: when a session of it was last active, null for none. The lead's brief allowed it where the index gives it for nothing.
+- **`projects/put`** takes `name`, `description`, `folder`, `folders`, `archived`, `collectionIds` and `homeConfirmed` (the home folder's second confirmation, as `folders/add` has it), and answers `{project, created}`. What is left out of a put with `id` stays. **`defaults` is not taken yet:** WP-436 gives it its checks. A name is held to a saved agent's rules: one line, at most 100 characters, no space at either end, NFC. A description has at most 2,000 characters, a project at most 32 further folders.
+- **Case aside is `casefold`:** "Straße" and "STRASSE" are one name.
+- **A folder's refusals are the Folders page's own sentences,** and some say "cannot be granted" though a project grants nothing. WP-433's dialog says them in its own words.
+- **A paused run is kept in the state of one that waits** (`TASK_STATE_INPUT_REQUIRED`), told from it by its interrupt's reason, `tureen:paused`. The deletion looks for the four states of `runs_one_open`.
+- **One writer:** `runs` is written only in `RunDatabase.start_run`, whose three callers (`_start`, `undo_compact`, `compact`) are jobs of the writer, as the deletion is. A message that names a project is looked at twice, as it arrives and in the transaction that makes its session: one deleted in between refuses the message and makes nothing.
+- **A draft:** `drafts/save` takes `projectId` for a draft with no session, and one with a session that names a project is refused. A save that leaves it out takes it away, so WP-434's window sends it with every save. A draft may name an archived project, so that saving loses nothing; the send is then refused.
+- **A session of a quick ask or of an outside client** is refused a project. A command's session may be in one.
+- **A command an agent started** may call `projects/list` and `projects/get` (they are of the class that reads), and nothing else here: as WP-442 and WP-443 have it.
+- **`sessions/get`, `sessions/list` and `sessions/overview`** give `projectId`; a draft's row in the overview gives its own, or its session's.
+- **An outside MCP client:** no record that reaches one holds a project. The lane reads a session's `origin` alone; a test asks through the door and finds none.
+- **The window** ignores the new notice until WP-433 gives it a list (`directory.py`).
+- **CI:** the token could not open the pull request, and the workflow runs on a pull request only. It runs once the user has opened #49.
+
 ### WP-440. Two sessions in one folder
 
 - **What an agent saw of a file is kept as a hash of the whole file,** with the result of each `read`, `edit` and `write`, in the run's log. For every run that has file tools, also one with a single agent and sub-agents off.
@@ -335,6 +353,39 @@ In build order, as the review has it:
 - **Tests:** two runs of one agent each, sub-agents off, on one real file; a file changed by a command, by hand and by a checkout between read and write; a file deleted between them, then read, then made again; a file made where none was found; a file read in part and changed elsewhere in it; a file replaced, and one written over in place, in the middle of a read; a title that is not in what the model reads; a file changed and changed back, which is written; a new file nobody looked for; a restart between read and write; the line as the other run begins and ends; a folder inside another.
 - **Triggers:** `tool`, `string`, `page`; `table` if an index is added.
 
+**Cut in two by the lead (2026-12-29),** as the lead's prompt allows for a package marked L: WP-440a, the tools and the engine (what an agent saw, the comparison, the words, what commands changed), and WP-440b, the window (the step that names the other session, the changes' list, the line in the tab). The app works after each.
+
+**Settled by the lead, for the user to change:** what "this agent last saw" reaches back to. Within a run it is the run's log. Where the run under way has not looked at the path, **the newest look of the session's earlier runs counts,** for the session's first agent: the model still has that `read` in front of it and writes from it. A sub-agent lives in one run and has its own looks alone.
+
+**As built, the first half (WP-440a, 2026-12-29, `ba59781`).** Read by a fresh reviewer; six of its points and one of the lead's trial were mended before the commit.
+
+- **What a result keeps:** `facts.saw` (`types.SAW`), `{path, holds}`: the file's real path and the SHA-256 of the whole of it, `none` for no file, or `large` past 16 MiB. A `read` that finds no file keeps it with its error; no other failed call keeps one.
+- **`read` passes the file through once** (`files.Passing`): text, a PDF's bytes and a picture's alike. The start of the file is read beside it only to tell what it is.
+- **The comparison** is in `_FileTool._change`, under the path's lock, for `write` and `export_diagram`. A refusal keeps `facts.stale` (`types.STALE`): `{path, why}`, `why` one of `agent`, `session`, `changed`, `deleted`, `made`, with `{contextId, runId}` where another session is known. A file that is over 16 MiB now is refused in the words `write` had for that, whatever was seen.
+- **Where the look comes from** (`Executor._seen`): the run's log, the calls of the reply under way that came before, and for the session's first agent the earlier runs whose messages are still current (`RunDatabase.look_before`).
+- **A `read` of the same reply does not count.** The model wrote its `write` before it was given that `read`'s result. Found by the trial below: a small model answered a refusal with `read` and `write` in one reply every time, and as first built the stale write then passed.
+- **An `edit` moves the look on only where it began from what the agent saw,** or the agent had no look. An `edit` of a file that changed elsewhere still edits; the agent's next `write` is then refused until it reads. The plan's "`edit` needs nothing more" holds for the edit itself. Settled by the lead after the reviewer showed the other session's change lost without it.
+- **In the Flatpak** the check for a deleted file goes through the path as Tureen opens it (`paths.seen`). As first built it looked at the real path, which a folder from the file dialog does not have in the sandbox, and every `write` after a `read` was refused as deleted.
+- **Who changed it** is known only where a file tool did (`FileChangeDatabase.changed_by`, the newest change alone). A command's change, an editor's and a checkout's are "changed". After the agent's own `edit` of a file another session changed, a refused `write` says "changed" too.
+- **What commands changed:** the test showed the lead's reading right. A file another session wrote meanwhile was listed as this run's. `changes/diff`'s `outside.changedBy` now names such a session, `[{path, contextId, runId}]`: one whose file tool changed the path while the run worked, not that it alone did. Nothing is left out of the list.
+- **Not caught, three things:** a file the agent never looked at; a program outside Tureen that writes between the comparison and the replacement; **and a link pointed at another file since it was read,** since a look is kept by the real path. The third is the lead's addition to the user's page.
+- **The five sentences,** as tried on three small models through OpenRouter (`liquid/lfm-3-1.7b:free`, `meta-llama/llama-3.1-8b-instruct`, `mistralai/mistral-nemo`; 60 requests, $0.0007). The first wording, "Read it again, then make your change", was taken by one model as words for the person. With the tool named, it read again more often: "{path} has changed since you last read it, so nothing was written. Call read on {path} now, then make your change to what it holds." A file deleted is still told to the person by that model in place of a `read`, which does no harm.
+- **Measured:** the hash adds 15.5 ms to a `read` of the first 100 lines of a file of 16 MiB (0.40 to 15.86 ms, median of ten), 1.5 ms at 1 MiB, 0.4 ms at 64 KiB. The look across 50 earlier runs with 2,000 calls takes 0.2 to 0.6 ms where the newest call matches and 8 to 41 ms where none does, by the size of the results (500 to 16,000 characters each). It is asked under the file's lock, only where the run has no look at the path, so for each new file a later run makes. A session far longer than that will pass 50 ms.
+- **No table, column or index** was added: the schema is still 57.
+
+**As built, the second half (WP-440b, 2026-12-29, `04fe43b`).** Read by a fresh reviewer; six of its points and one of the lead's were mended before the commit.
+
+- **The step** of a refused `write` or `export_diagram` has a line for the person over the model's own words: which of the five it was, and that nothing was written. Another session is named by its title as it is now, with **Show** (`other_sessions.SessionLine`, the title read by `sessions/get` each time the line comes into view; `run_words.stale_words`). A session deleted since is "another session", with no button. `tureen agent` and `tureen history show` print the same sentence after the step's ending, with the title and no button; a title that cannot be read in 2 seconds is "another session", and the print goes on.
+- **What commands changed:** under a path in `changedBy`, **Also changed by “{session}”** with **Show**, in the panel, the Changes window and `tureen history changes`. Under the list one line: "Where no session is named, Tureen cannot tell who changed the file." where a session is named, and "Tureen cannot tell who changed these files." where none is. **So every such list has a line more than before.** The list is drawn anew only where it differs from what was drawn; a title changed while it stays in view is seen when it next comes into view.
+- **The line in the tab** (`other_sessions.FolderWorkers`), under the task after the line of a refused setting, and in a recipe's tab after the folder's note: "“{session}” has an unfinished run in this folder.", "in a folder inside this one" or "in a folder that holds this one", with **Show**; for more, a count, the first by name and **Show All**, a list with a **Show** each. Run is as it was.
+- **"Has an unfinished run", not "is working".** The four states count: queued, working, waiting for the person, paused. A pause does not expire, so "is working" would have stood for days and been false. The lead's wording; the plan's "works" is meant widely.
+- **The engine's read** is `folders/workers`, `{folder, contextId?}` giving `{folder, sessions: [{contextId, title, folder, state}]}`, the window's alone: one query of the open runs of kind `agent` or `recipe` whose request names a folder (`RunDatabase.open_in_folders`), each folder resolved, the asking session left out. A command's and an outside client's run in the folder is in it. A single tool run is not.
+- **When it is read:** while the tab is in view, as it opens, as its folder or session changes, and once for a burst of the notices that any run moved (`WindowLink` calls `runs_moved` on each agent's tab). One read under way and one after it at most. A tab with no working folder, and one whose session is being made, asks nothing. A read that fails leaves the line and is asked again at the next move.
+- **During the tab's own run the line is out of sight,** folded with the other lines under the task; opening the lower part shows it. Left so by the lead, for the user to judge at the stop and look.
+- **A command an agent runs can read other sessions' titles,** and could before this step: `sessions/list` and `sessions/get` are open to it. What point 29 keeps is that Tureen puts no title into a tool's result by itself. `tureen history show` and `history changes` now print the title beside the file.
+- **18 strings** in 14 catalogues; "Show" was not there before. The translations were read by nobody who speaks the languages.
+- **`COUNTS` is gone** from `tests/test_window_modes.py` (since `6ca25af`); a brief should not name it. `tests/seconds.json` holds the seconds a file takes for CI's parts, and a file missing there gets a default.
+
 ### WP-433. The Projects section
 
 **First, a measurement:** the header with six titles and the indicator of WP-435 at its widest, in all 14 languages, at 360, 600, 900 and 1200 px, with large text, in German and in Arabic from right to left, and an agent's side pane open in a narrow window. If it does not fit, stop and bring the figures to the user.
@@ -350,6 +401,27 @@ In build order, as the review has it:
 - **From Folders You Used…** (decision 8): on the empty page, and in the sidebar's menu later. It lists the working folders of the agent sessions that are in no project, each with its number of sessions and a name made from the folder's last part, which can be changed. Nothing is ticked to begin with. For each one ticked, Tureen makes a project and moves those sessions into it. A session that already has a project is never moved by it.
 - **Tests:** made, edited, archived and deleted; a project with no folder; a folder that is gone; a name that holds markup; archived while a run works; the dialog that refuses, and Archive Instead; the list of folders with two sessions in one folder, one in a folder inside it and one that has a project.
 - **Triggers:** `module`, `string`, `page`.
+
+**The measurement (2026-12-29), brought to the user.** The real window on Broadway with a stand-in sixth page and a stand-in indicator, Adwaita Sans 11, in all 14 languages. Scripts and figures: `/var/tmp/tureen-step23/wp433/`. X11 and Wayland were not tried.
+
+The header's least width in px, the same in every language, since the switcher only shortens titles (`policy` narrow):
+
+| Header | Close alone | Minimize, maximize, close | Close alone, text 1.5 | Three buttons, text 1.5 |
+|---|---|---|---|---|
+| Today: five titles | 194 | 268 | 219 | 293 |
+| Six titles | 215 | 289 | 245 | 319 |
+| Six and an icon alone | 257 | 331 | 287 | 361 |
+| Six and one number | 260 | 334 | 300 | 374 |
+| Six and the indicator at its widest | 314 | **388** | 359 | 433 |
+
+- **With three buttons in the title bar, Ubuntu's default, the widest indicator does not fit 360 px** (388). With the one number that WP-435 keeps in a narrow window it fits (334), and with GNOME's close alone everything fits.
+- **No title is cut at 900 px or more** in any language at ordinary size.
+- **At 360 px all six titles are cut** in English and ten more languages (today two to five are). At 600 px one to four are cut where none or one is today.
+- **With large text (1.5)** one title is cut at 900 px in de, es, fr, pt and sw, where none is today.
+- **Seen on the way, there before this step:** in Spanish the window's content needs 372 px at ordinary size, so it does not fit 360 today; with large text seven more languages need 371 to 521. An agent's tab with the side pane open needs about 535 px.
+- **Ways out, not chosen:** the titles in a bar at the foot of a narrow window (`AdwViewSwitcherBar`), which by subtraction leaves the header about 265 px and cuts fewer titles than today's header does; or a larger least width.
+- **The lead went on building** with Projects first in the switcher as it is and no indicator, since the plan's own narrow indicator fits. The narrow form of the titles is the user's to judge.
+- **The section in view is not kept today,** and none is added: the window opens on Chats, as the plan says.
 
 ### WP-435. What runs and what waits
 
