@@ -32,7 +32,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 24](step-24.md) | Step 24's packages, each in detail, as the user decided them on 2026-12-29: fixes for outside tools after the first runs with Notion and DuckDuckGo, one button to add a server, and which outside tools a chat can use. Not built |
 | [Step 25](step-25.md) | Step 25's packages, each in detail, as the user decided them on 2026-12-30: plans and task lists that belong to a project, for its agents and the person, with diagrams, an editor, agents started from a plan or a task, results of tasks, links between plans, and Markdown files brought in and mirrored. Not built |
 | [Step 26](step-26.md) | Step 26's packages, each in detail, as the user decided them on 2026-12-30: git, with hunks, commits, hooks, merge and rebase, servers, worktrees and pull requests. Not built |
-| [Step 27](step-27.md) | Limits on the MCP results a chat sends together and again, and Unicode properties in MCP input schemas. Planning is open |
+| [Step 27](step-27.md) | MCP result limits, Unicode in tool schemas, unlimited chat rounds by default, history menu labels, date and environment information for models, and message queuing in chats and agents. Planning is open |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -979,6 +979,10 @@ Begun on 2026-12-31. [The plan](step-27.md) follows three chat runs with alphaXi
 | [WP-504](step-27.md#wp-504-one-allowance-for-the-results-of-a-turn) | One allowance for MCP results across all rounds of a chat turn. | Ten large results share the allowance and all ten can be read back. | L |
 | [WP-505](step-27.md#wp-505-what-a-chat-sends-again) | Shorten earlier tool results and show what the model received. | A change of layout sends no full paper and a question about one can retrieve the passage it needs. | L |
 | [WP-506](step-27.md#wp-506-unicode-properties-in-mcp-input-schemas) | Unicode properties in the input schemas of outside tools. | The four tools register, bad arguments are refused and the same 23 tools remain eligible for chats. | L |
+| [WP-508](step-27.md#wp-508-unlimited-rounds-of-tool-calls-in-a-chat-by-default) | Make **Unlimited** the default for **Rounds of tool calls in a chat**. | A fresh chat completes 25 rounds, an explicit 20 still stops it and reset restores **Unlimited**. | S |
+| [WP-509](step-27.md#wp-509-the-right-name-in-each-history-menu) | Use the saved session's kind in both sidebar menus. | Pin, Unpin, Rename and Delete name the correct kind for all six kinds of session, including pinned and grouped items. | S |
+| [WP-510](step-27.md#wp-510-date-time-and-working-environment-in-chats-and-agents) | Give chats and agents the date, weekday, optional time zone and a clock tool. Tell agents about their OS, shell and permissions. | The date and weekday change at local midnight, the clock respects the sharing choice and each agent sees its own access limits. | L |
+| [WP-511](step-27.md#wp-511-message-queuing-in-chats-and-agents) | Queue follow-ups in chats and agents with their attachments and choices. Keep **Steer** for agents. | Messages start once in order after a normal finish. After **Stop**, failure or restart, pending items wait for **Resume Queue**. | L |
 | | **[Stop and look](step-27.md#stop-and-look).** | | |
 | [WP-507](step-27.md#wp-507-the-pages-and-the-last-checks) | The user's pages and the three turns again. | The scripted checks pass, the pages agree with the build and CI is green on both architectures. | S |
 

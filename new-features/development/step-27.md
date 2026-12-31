@@ -1,16 +1,16 @@
 # Step 27. MCP results in chats and Unicode in tool schemas
 
-Begun as a plan on 2026-12-31. This page divides step 27 of the [development plan](README.md) into WP-504 to WP-507. **Planning is open. Nothing is built.** [Step 26](step-26.md) ends at WP-499. By the user's request the first number here is five higher, leaving WP-500 to WP-503 free. The next number is WP-508.
+Begun as a plan on 2026-12-31. This page divides step 27 of the [development plan](README.md) into WP-504 to WP-511. **Planning is open. Nothing is built.** [Step 26](step-26.md) ends at WP-499. By the user's request the first number here is five higher, leaving WP-500 to WP-503 free. The next number is WP-512.
 
-Both problems came to light while testing [step 24](step-24.md) with alphaXiv on the native Meson installation.
+The first two problems came to light while testing [step 24](step-24.md) with alphaXiv on the native Meson installation. The user then added [WP-508](#wp-508-unlimited-rounds-of-tool-calls-in-a-chat-by-default) for chat rounds, [WP-509](#wp-509-the-right-name-in-each-history-menu) for the sidebar menus, [WP-510](#wp-510-date-time-and-working-environment-in-chats-and-agents) for the date, time and working environment and [WP-511](#wp-511-message-queuing-in-chats-and-agents) for follow-up messages.
 
 | Part | What it holds |
 | --- | --- |
-| [What the user asked for](#what-the-user-asked-for) | The two changes |
+| [What the user asked for](#what-the-user-asked-for) | The six changes |
 | [What was found](#what-was-found) | Three runs, a replay and four tools left out |
 | [What the source has today](#what-the-source-has-today) | Where results are sized, sent again and validated |
-| [How it is built](#how-it-is-built) | Proposed limits, recovery and choices still open |
-| [The packages](#the-packages) | WP-504 to WP-507 in build order |
+| [How it is built](#how-it-is-built) | Proposed limits, recovery, Unicode, [what other agents supply](#what-other-agents-supply) and [how they handle follow-ups](#how-other-agents-handle-follow-ups) |
+| [The packages](#the-packages) | WP-504 to WP-511 in build order |
 | [What must hold](#what-must-hold) | Checks across packages |
 | [Stop and look](#stop-and-look) | What to try on the native build |
 | [Left out](#left-out) | Other findings from the runs |
@@ -20,8 +20,12 @@ Both problems came to light while testing [step 24](step-24.md) with alphaXiv on
 
 - “Control cumulative MCP result size and repeated transmission of large chat results.”
 - “Support Unicode property expressions in MCP input schemas.”
+- Set **Rounds of tool calls in a chat** in Preferences to **Unlimited** by default.
+- Give each saved item's menu the right name. Under **Saved Agent Runs** the user wants **Rename Agent** and **Pin Agent**. The same rule applies to decisions, images, comparisons and conversations.
+- Give models the current date, day of the week, optional time zone and access to the current time on demand in chats and agent runs. Tell agents doing computer work about the operating system, shell and effective permissions.
+- Let people queue follow-up messages in chats and agents while a run is working, without having to stop it or wait to type the next message.
 
-The user chose these two items and the starting number. The division into packages, limits and defaults below are proposals.
+The user chose the six changes, the default for chat rounds, the [queue behaviour](#wp-511-message-queuing-in-chats-and-agents) marked below and the starting number. The result sizes, the defaults for sharing time information and the other implementation choices below are proposals.
 
 ## What was found
 
@@ -81,6 +85,14 @@ The second expression requires a letter or a number somewhere in the title. In a
 | `tools/mcp.py`, `tools/executor.py` | `result_of` stores the text and fits a preview. `_from_tool` can add a distinct structured value and the lines saying what a handle put into the call. The final message can therefore exceed the text's allowance. |
 | `tools/tureen.py`, `tools/types.py` | `read_result` reads a stored result by character offset or a path into a value. `how_to_read` goes by the tools actually selected. **Read Stored Result** was off in this chat. |
 | `chat_run.py`, `run_store.py`, `engine/sessions.py` | `sent_messages` and `context_of` reconstruct the history from the current turns, the log and any summary. The chat also has a draft estimate and a request for **Count Exactly**. |
+| `settings_policy.py`, `chat_run.py` | `limits.chat_tool_rounds` defaults to 20. The row already accepts **Unlimited** (`None`) or 1 to 50. `_round_limit` reads the run's setting and falls back to the descriptor. Several calls in one model reply count as one round. |
+| `window.py`, `widgets/history_sidebar.py` | `_fill_history_menu` uses **Chat** for every saved session in both the three-dot and right-click menus. `_upsert` gives every button the tooltip **Chat actions**. The row data already includes the session's `kind`. |
+| `chat_run.py`, `agent/loop.py`, `run_instructions.py` | A chat's `prepare` puts `wire.system` before the messages. An agent's `system_prompt` joins named parts that **What Is Sent** can show. Neither supplies the current date. |
+| `agent/loop.py`, `tools/runner.py`, `tools/contain.py`, `tools/policy.py` | `folder_rules` and `_commands` already describe folder grants, command isolation and network access. The runner uses `/bin/sh -c` where a shell is available. The policy checks each call. |
+| `tools/tureen.py`, `tools/registry.py`, `agent/presets.py` | Tureen registers its own read tools. A chat selects them by name. An agent's defaults can include every tool from a source, so adding a tool can change a preset. |
+| `widgets/chat_view.py`, `widgets/chat_input.py`, `chat_run.py` | `_send_blocked` prevents another turn while busy. The button becomes **Stop**. `ChatKind.steerable` is false. |
+| `widgets/agent_view.py`, `engine/engine.py`, `agent/loop.py` | **Run** is unavailable while busy. **Tell the orchestrator something** already sends text to the working agent through `_steer`. The agent reads it between rounds. |
+| `drafts.py`, `engine/drafts.py`, `run_store.py` | Draft revisions protect newer edits. `start_run` takes attachments and consumes the matching draft in the transaction that starts a run. A second open run in the same session is refused. |
 | `agent/trimming.py` | [WP-341](step-15.md#wp-341-old-tool-results-trimmed) shortens older results before an agent needs a summary. It requires a readable handle and `read_result`. Its first recorded replacement for a call persists. Chats have no such step. |
 | `tools/registry.py`, `tool_calling.py`, `structured.py` | Registration goes through `parse_tools` and `schema_validator`. A call's arguments are checked again, sometimes with a freshly made validator. The same helpers also serve manual tools and structured replies. |
 | `requirements.lock`, the Flatpak manifest and `src/meson.build` | `regex` 2026.9.10 is already pinned and packaged for both architectures. Meson checks for `jsonschema` but has no direct check for `regex`. |
@@ -124,6 +136,27 @@ Use one local interpretation for checking the schema and for checking arguments.
 
 The proposal is to use the packaged `regex` library for patterns with Unicode property escapes, with a bounded match time. Retain the ordinary validator for other expressions. Keep this choice local to MCP input schemas. Check both `pattern` and the keys of `patternProperties`, including how the draft decides which other properties remain to be checked. Keep the server's original schema for display, acceptance, fingerprints and transmission.
 
+### What other agents supply
+
+| Agent | Examples of context the model can receive |
+| --- | --- |
+| [Codex](https://github.com/openai/codex/blob/main/codex-rs/core/src/context/world_state/environment.rs) | Current date, time zone, working directory, shell, workspace roots and limits on file and network access, depending on the configuration |
+| [Gemini CLI](https://github.com/google-gemini/gemini-cli/blob/main/packages/core/src/utils/environmentContext.ts) | Date with the day of the week, operating system and workspace information |
+| [Claude Code](https://code.claude.com/docs/en/context-window) | Project instructions, saved memory, MCP tool names and skill descriptions |
+
+Tureen already gives [agents](../../../documentation/agents.md#what-is-sent) the applicable folder rules, project instructions, notes and skills. A local date and weekday help interpret “the last seven days” and “last Friday”. A time zone helps with deadlines across regions, but can disclose a location. For “how long until noon?” the model needs a fresh clock reading. Finding the newest papers still takes a current source.
+
+### How other agents handle follow-ups
+
+| Client | What happens while work is in progress | What to take from it |
+| --- | --- | --- |
+| [Codex Remote](https://developers.openai.com/blog/mastering-codex-remote-for-engineering) | **Queue** starts the next turn after this one finishes. **Steer** feeds a correction into the active turn. The default is configurable. | Name the two actions separately. The [Codex CLI tests](https://github.com/openai/codex/blob/main/codex-rs/tui/src/chatwidget/tests/composer_submission.rs) also cover editing queued input and checking which submissions arrived after a disconnect. |
+| [Claude Code in the terminal](https://code.claude.com/docs/en/interactive-mode#queue-messages-while-claude-works) | Queued text can reach Claude after the current tool calls, within the same turn. Pending entries are visible and can be taken back for editing. An attached editor selection is captured when queued. | Show pending messages and preserve what the person attached. In Tureen only **Steer** should affect the current run. |
+| [VS Code chat](https://code.visualstudio.com/docs/chat/chat-overview#send-messages-while-a-request-is-running) | Offers **Add to Queue**, **Steer with Message** and **Stop and Send**. Pending messages can be reordered. | Allow reordering and keep **Stop** separate so a person can stop spending without starting another run. |
+| [OpenCode in the terminal](https://opencode.ai/docs/cli/tui/) | Enter steers, while a separate key sequence queues a prompt for later. | Label the action Enter will take. Tureen's main composer will queue while busy in both kinds of tab. |
+
+**For the alphaXiv example**, queue “Reformat the list as headings” while the papers are still being fetched. It needs the completed list. In an agent run, “You have the wrong Michael Levin” belongs in **Steer** so the agent can change course before fetching more papers.
+
 ## The packages
 
 | Package | What | Size |
@@ -131,10 +164,14 @@ The proposal is to use the packaged `regex` library for patterns with Unicode pr
 | [WP-504](#wp-504-one-allowance-for-the-results-of-a-turn) | One allowance for all MCP results in a chat turn | L |
 | [WP-505](#wp-505-what-a-chat-sends-again) | Shorter history, reading further and showing what was sent | L |
 | [WP-506](#wp-506-unicode-properties-in-mcp-input-schemas) | Register and call tools whose input checks use Unicode properties | L |
+| [WP-508](#wp-508-unlimited-rounds-of-tool-calls-in-a-chat-by-default) | Make **Unlimited** the default for **Rounds of tool calls in a chat** | S |
+| [WP-509](#wp-509-the-right-name-in-each-history-menu) | Name the saved item correctly in each sidebar menu | S |
+| [WP-510](#wp-510-date-time-and-working-environment-in-chats-and-agents) | Date, weekday, optional time zone, time on demand and the agent's working environment | L |
+| [WP-511](#wp-511-message-queuing-in-chats-and-agents) | Queue follow-up messages in chats and agents and keep steering available for agents | L |
 | | **[Stop and look](#stop-and-look)** | |
 | [WP-507](#wp-507-the-pages-and-the-last-checks) | The user's pages, the three turns again and the last checks | S |
 
-WP-505 uses WP-504's measurement and recovery rules. WP-506 stands alone and may be built first. WP-507 needs all three.
+WP-505 uses WP-504's measurement and recovery rules. WP-506, WP-508, WP-509, WP-510 and WP-511 each stand alone and can be built first. WP-507 closes the step after all seven.
 
 **In every package** follow [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24). Use a scripted MCP server, a scripted model, invented texts and a temporary store. No test needs alphaXiv, the user's history or a paid request. Update any page the package makes inaccurate and translate new strings shown to the person.
 
@@ -171,10 +208,91 @@ WP-505 uses WP-504's measurement and recovery rules. WP-506 stands alone and may
 - **Done when** a scripted server with 23 read-only tools and 22 others registers all 45. The same 23 are eligible for chats. A valid title reaches the server unchanged, and a punctuation-only title or one with an embedded newline never reaches it. A separate malformed definition remains out after a restart.
 - **Triggers** include `module`, `tool`, `string` and `page`.
 
+### WP-508. Unlimited rounds of tool calls in a chat by default
+
+The user chose **Unlimited** on 2026-12-31. This replaces the default of 20 from [WP-327](step-14.md#wp-327-defaults-for-larger-models) using the empty value already supported by [WP-325](step-14.md#wp-325-unlimited-turns-and-tool-calls).
+
+- **Preferences → Tools → Run Limits.** Change the default of `CHAT_TOOL_ROUNDS` in `settings_policy.py` to `None`. With no override, the field is empty, the row says **Unlimited** and the tooltip gives the same default. **Reset to Default** removes the override. Keep the choice of a whole number from 1 to 50.
+- **Existing installations.** A chat that inherited 20 inherits **Unlimited** on its next run. A saved value, including an explicit 20 or an explicit empty value, stays at its own layer. Keep global, profile and session overrides, settings imports and the settings recorded for runs already under way. No migration or new preference is needed.
+- **Scope.** Use the same default for chats in the window and the terminal, as the setting has no separate profile defaults today. Keep the existing rules for counting rounds, approvals, **Maximum tool calls**, **Cost budget**, **Stop**, hosted searches and agents. Preserve the warning rule in `unstopped` for an explicitly emptied field with no budget. An inherited default shows no warning.
+- **Pages.** Update [Tool calling](../../../documentation/tool-calling.md#rounds-of-tureens-tools-in-a-chat) and [Data and upgrades](../../../documentation/data-and-upgrades.md#database-upgrades). Explain how to restore a limit of 20 and when a turn can keep spending. Use the stop message for 20 as an example of a limit the person set.
+- **Tests** cover fresh and reopened stores, resolution with no value, explicit 20, explicit empty, invalid input, reset, the tooltip and warning. Update the expectations in `test_settings_store`, `test_unlimited`, `test_preferences` and `test_step11_documentation`. Use a scripted chat with one call per reply and no saved round limit. Repeat with 20 set and with a lower independent call limit.
+- **Done when** the default chat completes 25 rounds and gives its answer, the same chat with 20 set stops before the 21st call runs, and **Reset to Default** restores **Unlimited**. A separate call limit still takes effect.
+- **Triggers** are `setting` and `page`, plus `string` if any displayed wording changes.
+
+### WP-509. The right name in each history menu
+
+The user found **Rename Chat** and **Pin Chat** under **Saved Agent Runs**. The same menu serves all six kinds of saved session. These are the English labels for both the three-dot menu and the context menu.
+
+| Session kind | When unpinned | When pinned | Rename | Delete |
+| --- | --- | --- | --- | --- |
+| `chat` | Pin Chat | Unpin Chat | Rename Chat | Delete Chat |
+| `agent` | Pin Agent | Unpin Agent | Rename Agent | Delete Agent |
+| `decision` | Pin Decision | Unpin Decision | Rename Decision | Delete Decision |
+| `image` | Pin Image | Unpin Image | Rename Image | Delete Image |
+| `comparison` | Pin Comparison | Unpin Comparison | Rename Comparison | Delete Comparison |
+| `conversation` | Pin Conversation | Unpin Conversation | Rename Conversation | Delete Conversation |
+
+- **Use the saved session's kind.** Keep `row['kind']` on the sidebar item in `HistorySidebar._upsert` before building its menu. Chats, comparisons and conversations share one sidebar. **Pinned**, project groups and search results can each contain several kinds. Use the item's kind and pin state whenever `_fill_history_menu` builds either menu.
+- **Keep the wording consistent.** Give the actions button the corresponding tooltip, such as **Comparison actions**. Match the heading and prompt of the rename dialog and the deletion question to the selection. For an agent, make clear in the dialog that the action affects the saved run. Keep the shared `delete_question` helper's existing behaviour for the Activity window.
+- **Keep the actions.** Preserve menu order, `win.history_*` action names and session ID targets. **Move to Project…**, **Export Markdown** and **Export JSON** stay as they are. Drafts, saved agent definitions and recipes have separate menus and keep them.
+- **Translations.** Give translators complete phrases for each action and kind so that word order and inflection can vary. Update the catalogues.
+- **Tests** in `tests/test_history_sidebar.py` check every row of the table in both menus, before and after pinning. Correct the existing pinned comparison test that expects **Unpin Chat**. Open a comparison and then a conversation from the same group, check the labels and action targets after a search or reload, and check the dialogs with **Cancel**. Verify that renaming a saved run leaves its agent definition alone.
+- **Done when** both menus under **Saved Agent Runs** say **Pin Agent** and **Rename Agent**, pinning changes the first to **Unpin Agent**, and all six kinds keep their own labels and targets wherever they appear.
+- **Triggers** are `string` and `page`. Check [History and the sidebar](../../../documentation/chats.md#history-and-the-sidebar) against the new labels.
+
+<a id="wp-510-the-current-date-in-chats-and-agents"></a>
+
+### WP-510. Date, time and working environment in chats and agents
+
+- **Read first** [what other agents supply](#what-other-agents-supply), [WP-444](step-23.md#wp-444-what-instructions-are-sent) and [WP-456](step-24.md#wp-456-tools-that-are-switched-off).
+
+| Information | Who receives it | How Tureen supplies it |
+| --- | --- | --- |
+| Local date and weekday | Every chat and agent, even offline with tools off | One line in the system instructions, for example `Today is Thursday, 2026-12-31 (local date).` |
+| Time zone | Chats and agents when **Share Time Zone** is on | Add an IANA name such as `America/Denver` and the current UTC offset. Use the offset alone if the name is unavailable. |
+| Current time | Chats and agents with **Current Time** enabled | A read-only `current_time` tool returns the date and time at the instant of the call. |
+| Operating system and shell | Agents with computer tools | Name the OS where the tools run and the shell that executes commands, such as Linux and `/bin/sh`. Say when commands are unavailable. |
+| Effective permissions | Each agent and sub-agent for its own tools | Extend the existing folder rules with the applicable limits on reading, writing, running commands and using the network. Identify actions that may require approval. |
+
+- **One clock.** Use the local time zone of the computer running Tureen. Derive the date, weekday and any offset from the same instant. Refresh them for each new model request, including after a tool round, approval, restart or return to an old session. Keep them fixed for retries of that request. Check that a host reusing earlier context receives each change once.
+- **Time zone choice.** Propose **Share Time Zone** in Preferences, off by default. Explain what a model host can learn from the name and offset. With sharing off, omit both from generated instructions and return explicitly labelled UTC from the clock tool. With sharing on, return local time with its offset and the available zone name. Recalculate the offset across daylight saving changes.
+- **Time on demand.** Offer **Current Time** through the usual tool switches. Take no arguments, read the clock locally and return an ISO 8601 timestamp. Keep the ticking clock out of the system instructions. Count each call and keep the timestamp in its tool result. Respect disabled tools, saved selections and sub-agent restrictions. Exclude the tool from outside MCP clients and runs they start.
+- **Computer work.** Use the actual runner and the tools offered to this agent. Extend `folder_rules` and `_commands` in place. Distinguish a native command, a Flatpak sandbox, host access and a run without a shell. Use the run's folder grants, planning phase and command network rules. A command's network restriction says nothing about a separate web tool. Keep per-call checks in `tools/policy.py` authoritative. Send no new paths, user names, host names or environment variables. Ordinary chats receive no machine profile.
+- **Count and show it.** Use the same formatter for the chat estimate, **Count Exactly** and sending in the window and terminal. Include Quick Ask, planning, execution and sub-agents. Preserve custom instructions and `--system`. Keep generated instructions out of editable fields, conversation messages, summaries and conversation exports. Show the calendar information as its own part in **What Is Sent** and the environment with the folder rules. **Preview Next Request** reads the current values. **Last Request Sent** keeps the exact words sent. Older records remain readable.
+- **Tests** control the clock and capture provider requests. Start on Thursday, 31 December locally when it is already Friday in UTC. Cross local midnight during a tool round and a daylight saving change in a separate test. Cover a retry, a resumed approval, custom instructions and a sub-agent with fewer tools. Check both time zone choices, the clock tool on and off, a read-only folder, planning, command network access and each shell mode. Repeated requests with unchanged inputs have identical system instructions.
+- **Done when** a chat and an agent each receive `Thursday, 2026-12-31` once, then `Friday, 2027-01-01` once after local midnight. The earlier agent request still shows Thursday. Two calls a minute apart at noon give different readings with identical instructions. Each agent's stated permissions match the decisions for scripted commands and file changes, including refusals and approvals.
+- **Triggers** include `module`, `setting`, `tool`, `string`, `page` and `call`. Update [Chat Settings](../../../documentation/chats.md#chat-settings), [Tools](../../../documentation/agents.md#tools), [What is sent](../../../documentation/agents.md#what-is-sent) and [Commands](../../../documentation/os-agent.md#commands).
+
+### WP-511. Message queuing in chats and agents
+
+**The user decided** on 2026-12-31 to make **Queue** the default in both busy composers, keep **Steer** for agents, accept text and the attachments each composer normally supports, and keep the model, tools and other choices made for each message when queued. After **Stop**, failure or restart, keep pending messages and wait for **Resume Queue**.
+
+**Recommended behaviour.** One queue per session, in the order shown. Each message starts a separate chat turn or agent run. The second follow-up can use the first follow-up's answer. A person can leave the tab open and work elsewhere. Switching tabs lets the queue continue. Closing the tab pauses it.
+
+| While the session is… | What the person can do | What advances the queue |
+| --- | --- | --- |
+| Idle with an empty queue | **Send** or **Run** as today | The message starts normally |
+| Working | Enter or **Queue** adds a follow-up. **Stop** stays available. An agent also has **Steer** in its own field | A normal finish starts the first pending message |
+| Paused or waiting for a question, plan, tool result or approval | Queue more work or answer on the existing card | The current run must continue and finish. A queued message can never answer a question or grant permission |
+| Stopped, failed, interrupted, rejected or reopened after restart | Inspect, edit, remove or add messages to the paused queue | Only **Resume Queue**, once the session is free. Show why the queue paused |
+| Checking a change of host, a missing attachment or an uncertain send | Resolve the problem or remove an unsent item | Keep later items in order. Check whether a run started before offering a retry |
+
+- **Read first** [how other agents handle follow-ups](#how-other-agents-handle-follow-ups), [WP-101](step-4.md#wp-101-stuck-loops-steering-and-pause), [Drafts](../../../documentation/chats.md#drafts) and [While it works](../../../documentation/agents.md#while-it-works).
+- **The composer.** Start with ordinary chat and agent tabs. Show a count and ordered previews above the input, with the model and any attachments. Let the person expand, edit, remove and move pending items up or down with the keyboard or pointer. Offer **Pause Queue** to hold the next item while the current run finishes. Keep Shift+Enter for a newline. Never let Enter in the composer press **Stop**. Keep the agent's existing text-only steering field, labelled **Steer**, for the active orchestrator.
+- **Capture the message.** Save the text and the composer's choices together, including model, tools, instructions and relevant session options. Retain the actual chat attachments as stored artifacts, even if the original file changes or disappears. Preserve the agent composer's existing insertion of server references into the task text. Wait for pending imports. Clear only the saved draft revision after the queue accepts it. Editing a queued item holds its place and preserves any newer draft.
+- **Use current history.** At the front of the queue, build the request from the saved choices and the session's history as it stands after the preceding answer. Run the usual checks for context size, compaction, host changes, tool availability, folder grants, approvals and budgets. If a choice can no longer be honoured, hold the item and explain why. Never silently substitute a model or widen access. Keep pending text out of the active prompt, summaries, exports and token counts.
+- **Store and start once.** Keep ordered items in the engine's store with stable message IDs, revisions and a saved queue state. The open tab requests a normal start for the first item. In the transaction that accepts the run, check the session, expected preceding run, queue state and first item's ID and revision. Remove the item, record which run took it and transfer its attachments together. Two windows or a repeated completion event must never start it twice. On a lost reply, look up the message ID before retrying. A failure before acceptance keeps the pending message. After acceptance the run owns it, and a failed run is never replayed automatically.
+- **Hold the queue.** Check how the run ended. A limit, stuck loop or unanswered question can end as `COMPLETED` with an incomplete answer. Hold remaining work for review in those cases too. Pause before cancelling on **Stop**. On tab close, window or daemon restart, preserve pending work without sending it in the background. If another client changes the history or **Edit** or **Run Again** replaces turns, show the new context before resuming. Removing an item or deleting the session releases only attachments no longer in use.
+- **Tests** use a scripted model held at a tool call. Queue B and C while A works, steer A in the agent case, and check the requests and saved history. In a separate test change the selected model and tools after queuing B, edit C, reorder the items, remove one and type a new draft. Test an approval, a pause, a limit, **Stop**, restart, two windows, a lost acknowledgement, a changed host and an attachment whose source was removed. Race adding the first item against the end of A. Check the queue in a narrow window and with the keyboard.
+- **Done when** A finishes uninterrupted, B sees A's answer and C sees B's, each in a separate run with its own saved choices. Only the deliberate steering message reaches the active agent. Repeat the trial and stop B. After reopening Tureen, C remains visible and makes no request until **Resume Queue**, then runs once.
+- **Triggers** include `module`, `table`, `call`, `string` and `page`. Cover migration from a store with drafts and no queue. Update [Chats](../../../documentation/chats.md#the-composer), [Agents](../../../documentation/agents.md#while-it-works) and the [engine protocol](../engine-protocol.md).
+
 ### WP-507. The pages and the last checks
 
 - Read [Chats](../../../documentation/chats.md), [Tool calling](../../../documentation/tool-calling.md), [MCP client](../../../documentation/mcp-client.md) and [Command line](../../../documentation/command-line.md) together. Show a short result, a shortened one and how to recover one page. Name the supported Unicode expressions and the reason a tool can still be left out.
 - Run the three turns as one scripted test. Capture the requests at the provider boundary. Compare each with the same fixture before the change. Record bytes, estimates, calls and which evidence the scripted model received. Keep any real host's cache and timing figures separate.
+- Repeat with the second and third messages queued during the first turn. Compare the answers and the history each request receives with the same messages sent one at a time.
 - **Done when** [the checks below](#what-must-hold) pass, the pages agree with the implementation and CI is green on both architectures.
 - **Triggers** include `page` and any others the changes require.
 
@@ -188,16 +306,31 @@ WP-505 uses WP-504's measurement and recovery rules. WP-506 stands alone and may
 | A later question needs the end of one paper | A local page supplies the missing fact. No other server is called to retrieve it | WP-505 |
 | A server returns or changes its list | Four compatible tools return. No write tool becomes selectable in a chat | WP-506 |
 | A title passes one of two checks | The other check still refuses it before dispatch | WP-506 |
+| Two installations upgrade, one with 20 saved and one with no value | Only the one that inherited 20 changes to **Unlimited** | WP-508 |
+| A comparison and a conversation are pinned beside a chat | Each menu offers to unpin, rename and delete the correct kind and targets that session | WP-509 |
+| A chat or agent continues past local midnight | The date and weekday change together. Earlier messages and recorded instructions keep their original text | WP-510 |
+| The model asks for the time twice | The tool reads the clock twice. With sharing off both results use UTC and the generated instructions omit the local zone and offset | WP-510 |
+| A sub-agent has fewer permissions than its parent | Its OS, shell and access information agree with its own tools and grants. The executor still enforces each restriction | WP-510 |
+| Two messages are queued during a tool call | Each starts once in order with its own model, tools and attachments. Only **Steer** changes the active agent's input | WP-511 |
+| A run is stopped, fails or reaches a limit | Later messages survive restart and wait for **Resume Queue**. No new call or charge occurs while held | WP-511 |
+| A window loses the reply to a send | Reconnecting finds the accepted run by message ID or retains the unsent item. The draft and attachments survive | WP-511 |
 | The same chat is opened after a restart | The same results are shortened, their handles work and the original history is readable | WP-507 |
 
 ## Stop and look
 
-On the native build, after WP-506, using a test server for any call that could write.
+On the native build, after WP-504, WP-505, WP-506, WP-508, WP-509, WP-510 and WP-511, using a test server for any call that could write.
 
 1. Open the server's tools. Can you tell which definitions were accepted, which a chat may choose and why any tool was left out?
 2. Ask for ten papers, then ask for headings. Compare the context estimate, actual input, cached input and elapsed time with [the first trial](#what-was-found). Can you see which passages were sent?
 3. Ask about a detail late in one paper, first with **Read Stored Result** off and then with it on. Is it clear how to get the missing passage? Does the answer use it?
 4. Reopen the chat and inspect a shortened result. Can you still read the full text and tell what the model saw?
+5. In a fresh test profile, open **Preferences → Tools → Run Limits**. Does **Rounds of tool calls in a chat** say **Unlimited**? Set it to 20, reopen Preferences and press **Reset to Default**. Does **Unlimited** return?
+6. Open the three-dot menu for a saved agent run, pin it and right-click it under **Pinned**. Do the actions say **Agent** throughout? Try a decision, an image, a comparison, a conversation and an ordinary chat, including a row found by search.
+7. With tools off, ask a chat and an agent “What date was last Friday?” Does each request give today's local date and weekday once? Does the agent's **What Is Sent** agree with the request?
+8. Enable **Current Time**. Ask for the time with **Share Time Zone** off, then on. Does the tool return UTC first and local time with its offset second? Can you see what the host learned in each case?
+9. Compare an agent planning in a read-only folder with one allowed to run commands. Does **What Is Sent** describe the OS, shell, folder access, command network access and approvals correctly? Check that an ordinary chat receives none of those details.
+10. While the chat fetches papers, queue the two follow-ups from the trial. Edit one and move it down and back up. Can you see what will run next? Try an agent and send a correction with **Steer** while its next task stays queued.
+11. Stop the second run and reopen Tureen. Is the remaining message still there with its attachments and choices? Does it wait for **Resume Queue** and then run exactly once?
 
 ## Left out
 
@@ -205,10 +338,14 @@ Approval subjects for arrays of names, turning hosted web searches off, and maki
 
 ## Risks
 
+- A chat with unlimited rounds and calls can keep spending until the model answers, a cost budget takes effect or the person presses **Stop**. A host that gives no price cannot be held to that budget. The agent's run time limit does not apply to a chat.
 - Shortening history can break an otherwise useful cache hit. The reformatting run read 98.8% of its input from cache. Compare uncached work and extra reads as well as total input.
 - The first page can omit the evidence needed for a good answer. The late passage in the third turn is as important as the size target.
 - A second pattern engine may accept syntax a host refuses or interpret a familiar expression differently. Keep the original definition and report which check failed.
 - Restoring a tool that was previously unavailable can change an agent's list enough to cross the discovery threshold. Check the direct and searched forms with the same approval policy.
+- A ticking clock can spoil cache hits. Keep the calendar line stable until the date or shared zone information changes. Measure the first request after midnight.
+- A time zone name may reveal a location. Switching off sharing stops new disclosures from the clock. Earlier tool results can still be part of the conversation history.
+- Several queued runs can spend several runs' worth of tokens. Show the pending count and model before starting each. Keep **Pause Queue** and **Stop** within reach even when the list is long.
 
 ## Related
 
