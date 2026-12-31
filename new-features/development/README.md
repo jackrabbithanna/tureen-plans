@@ -1002,7 +1002,7 @@ Begun on 2026-12-31. Raising Tureen's minimum GTK to 4.22 for GNOME 50 and revie
 | [WP-531](step-28.md#wp-531-window-and-widget-snapshots) | Render standalone UI and capture bounded images from a test session. | A fixture image can be viewed by handle and no other window appears. | L |
 | [WP-529](step-28.md#wp-529-interaction-and-assertions) | Exercise controls by meaning and run distinct keyboard tests. | A test demonstrates a broken Tab path even when direct activation works. | L |
 | | **[Stop and look, the first](step-28.md#stop-and-look).** | | |
-| [WP-528](step-28.md#wp-528-the-gtk-widget-tree) | Offer an opt-in adapter for layout, focus, properties, actions and signals. | A model can explain why an item is clipped and a stale node cannot select its replacement. | L |
+| [WP-528](step-28.md#wp-528-the-gtk-widget-tree) | Say why a layout is as it is, through the existing gtk-mcp where a project has built it in. | The widget that forces a width is named and an old row reference is refused. | M |
 | [WP-530](step-28.md#wp-530-accessibility-checks) | Report names, roles, relationships, state changes, keyboard and contrast evidence. | A missing name, a lost focus and an untested announcement are distinguished. | L |
 | [WP-532](step-28.md#wp-532-display-and-language-variants) | Exercise breakpoints, scale, themes, motion, translation and direction. | An RTL-only failure at a breakpoint is found and a missing locale is reported. | M |
 | [WP-533](step-28.md#wp-533-comparing-two-builds) | Compare pictures, measurements and semantics across revisions and worktrees. | A real change is localized, an incompatible comparison is marked and a baseline cannot change silently. | L |
