@@ -1,6 +1,6 @@
 # Step 24: outside tools, mended after Notion
 
-Begun as a plan on 2026-12-29. This page cuts step 24 of the [development plan](README.md) into packages, WP-450 to WP-463. **Nothing is built.** It waits until [step 23](step-23.md) is done, by the user's word. The numbers begin at WP-450 by the user's word, so that WP-445 to WP-449 are free for what step 23 may still need. The next number after this step is WP-464.
+Begun as a plan on 2026-12-29. This page cuts step 24 of the [development plan](README.md) into packages, WP-450 to WP-463. **In building since 2026-12-31** on branch `step-24`, after [step 23](step-23.md) was merged; each built package has "As built" under its section. The numbers begin at WP-450 by the user's word, so that WP-445 to WP-449 are free for what step 23 may still need. The next number after this step is WP-464.
 
 It follows from the first real work with a hosted MCP server: two agent runs in one session on 2026-12-29, in which an agent copied the skill `tureen-tools` into Notion.
 
@@ -144,6 +144,17 @@ In build order:
 - **Tests:** the form alone, with a path, twice in a string, beside a real handle, in a list and in an object; `{{==text#1}}`; an unknown handle; a text put in that itself holds the form, which is not read again; a call checked again after an approval and after a restart; an `as_written` tool; a recipe filled, and a run saved as one and played; the error's words; the whole of `tureen-tools` sent to a scripted outside tool and received byte for byte.
 - **Triggers:** `tool`, `string`, `page`.
 
+**As built (2026-12-31, `96c7e16`).** Reviewed by the lead against this section.
+
+- **One reading:** `handles.replaced(value, put)` reads a handle and a kept form in one pass; `resolve_text` is that with the session's lookup. `handles.kept` is its reverse (one `=` more). `IN_TEXT` still matches a handle alone, so every reader that counts, numbers or refuses handles leaves a kept form be.
+- **Spaces, settled by the builder:** the `=` stands straight after `{{`. Spaces round the handle are allowed and kept: `{{= text#1 }}` gives `{{ text#1 }}`. `{{ =text#1}}` stays as it is.
+- **Each other reader:** the executor (the arguments are read from the log at each check, so one `=` goes however often a call is checked); **Open as Chat** (`agent_view._put_in` is `handles.replaced`; a call with no handle loses its `=` there too); a recipe's `fill` (in the pass that puts handles in; with no resolver both forms stay as written); a recipe's check (a step with kept forms alone is checked at load, against the text it will send); saving a run (a kept form is not numbered again); `collections` (a kept form in `text` is taken and stored as written).
+- **`RULES` grew by 52 characters,** one sentence: "To send such braces as they are, write {{=text#1}}." Each `HandleError` from text ends "To send the braces themselves, write {{=text#1}}.", with its own handle and path; an error of `{"ref"}` or of `read_result` does not.
+- **Where the plan did not fit: a run saved as a recipe whose step names a tool that takes its arguments as written.** A recipe's fill puts handles in for every tool, and `notify`, `create_collection` and `add_to_collection` had got their braces unchanged in the first run. So saving such a call writes each handle and kept form with one `=` more, and the played recipe sends what the first run sent. The three names are `types.AS_WRITTEN`, held to the registry by a test, since the window cannot ask a tool. **What changes:** a `notify` call that held a plain `{{text#1}}` used to be numbered again and filled when played, or refused on saving; it now plays as the braces the first run sent. **For the user.**
+- **A text with kept forms alone may be made a variable;** its default is the text as it was sent.
+- **The pages:** one sentence each in `recipes.md`, `agents.md` and `mcp-server.md`. The skill has one bullet.
+- **No `{{=` stood** in `src`, `tests`, `data`, `documentation` or `po` before. The user's own stored recipes were not looked at.
+
 ### WP-451. What was put in is said
 
 - **Each handle put into a call's text is kept with the call:** its name, its path, and how many characters went in. Not the text, which the artifact holds.
@@ -155,6 +166,17 @@ In build order:
 - **A large text is not hidden by a small screen:** the lines are above the part of the card that scrolls.
 - **Tests:** none, one and many handles; the same handle twice; one with a path; a call that needs no answer; a call answered after a restart; a refused call; a sub-agent's call; a call in a chat; the line in an outside result and not in one of Tureen's own; an old run, whose steps say nothing.
 - **Triggers:** `tool`, `string`, `page`.
+
+**As built (2026-12-31, `3060593`).** Reviewed by the lead against this section.
+
+- **Kept with the call:** `handles.put_in(value, lookup)` gives the arguments and a `Put(handle, path, characters, artifact_id, count)` for each distinct handle with its path; `resolve_text` goes by it. The executor works it out at each check and keeps it as `putIn`, a list of `{handle, path, characters, count, artifactUrl}` (`path` only where there is one), in the facts of the approval, in the facts of a server's question and in the metadata of the result, whatever its ending but `invalid`: such a call was given nothing. A kept form and a `{"ref"}` are none of it.
+- **Bounds, settled by the builder:** 20 entries, the rest counted in `putInMore`; a path cut at 100 characters. The same handle twice is one entry with its count.
+- **The card and the step:** `timeline.PutIn`, a line for each, above the Arguments heading on the large card, on the chat's small form and on the timeline's step; a press opens the stored text in the dialog that shows a whole text (`tool_view.show_stored`, the timeline's `open-stored`). The card's least width is the same with 0, 1, 5 and 20 lines (352 px); with 20 lines the card is 1,167 px high, and the timeline scrolls.
+- **The terminal and an outside client:** the same lines before the arguments (`cli.approver.put_in_lines`, `mcp.server.question_words`, the last in English and without the artifact's URL).
+- **The model:** `text#3 (7,744 characters) was put in for {{text#3}}.` after the words of a result an outside server answered itself, also its own error (`ToolResult.arrived`); `, 2 times` where repeated. A call that was refused, cancelled, timed out or whose tool is gone gets no line: nothing reached a server. Room for the lines is taken from the result's bound before the tool runs, at most a quarter of it; lines that do not fit are counted, never cut.
+- **A fault the builder found in its own work and mended:** a call taken up again after its server's question lost the model's line, as it is not checked again. The interrupt of the question keeps `putIn` now.
+- **Not proved by a test:** an Always Allow rule for an outside tool with a handle; no line after a cancelled or timed-out outside call; a sub-agent's row in the window (its log is tested); a number's separator in another locale (nothing in the source sets a locale, so the terminal shows commas).
+- **For the user:** a line whose stored text is gone opens nothing and says nothing (a warning in the log). The user pages do not name the new lines yet (WP-457).
 
 ### WP-452. An outside result given once
 
@@ -168,6 +190,26 @@ In build order:
 - **Tests:** the same value with other spacing and another order of keys; `1` against `true`; a number written two ways; text that differs; two text parts; an image beside them; a result too large, read on with `read_result`; an error result; a structured value with no text; a text wrapped under `result` and under another name, one that differs by a letter, and one with a second member beside it; a result of an old run read again.
 - **Triggers:** `tool`.
 
+**As built (2026-12-31, `7fc15b4`).** Reviewed by the lead against this section.
+
+- **One function says whether the two are the same:** `tools.mcp.same_twice(texts, structured)`. One text part, not empty, that is the value's JSON (`_equal`: objects in any order, lists in order, `1` = `1.0` = `1e0`, never `true`; NaN and a number past a float's range the same as nothing), or, letter for letter, the string that is the value's only member.
+- **The bound** is 1 MiB of text (`SAME_BYTES`); the client itself bounds no result. Only a text that begins with `{` is parsed. Measured here: about 70 ms for a megabyte of ordinary rows, 413 ms for the densest text made up, on the call's own thread. A wrapped text is not parsed and has no bound.
+- **What the model reads,** settled by the lead when the builder asked, so that it never reads less than before:
+
+  | Case | Words |
+  | --- | --- |
+  | The text fits | the text as the server gave it, then `(stored as text#1)` |
+  | Only the compact JSON fits (a text with line breaks and indents is longer) | the compact JSON whole, then `(stored as text#1)` |
+  | Neither fits | the text cut, how much of it, and how to read on |
+
+- **`ToolResult.once`** says that the summary already is the value; the executor then adds no copy, and the record keeps `structured` as before. `told` could not serve: it only silences the note on a value too large.
+- **One artifact:** the text's, and its handle is the result's. A text that could not be stored: both given, as before.
+- **Where the page was wrong:** "what the result limit measures is the one copy, so more of a long result fits" has no case of its own. The text was always fitted to the whole limit, and the value came on top of it, so a result could take twice the limit. What changed is the total.
+- **The step in the window** shows the words the model read, so for an outside tool it shows the value once too.
+- **A few bytes past the limit,** settled by the builder: where the compact JSON, or a wrapped text, fits by itself and not with its handle's line and the lines on images and links, it is still given whole, and the result passes the limit by those lines.
+- **When the text is cut,** the note gives no example of a path into the value, as the note on a large value did; a path still works.
+- **Not proved by a test:** the middle case through the engine (it is tested on `result_of`); no window test was run.
+
 ### WP-453. A tool's own name first
 
 - **A query that holds a tool's name gives that tool first,** whatever its description: the name as the model calls it (`Notion__notion-create-pages`), the server's own (`notion-create-pages`), or that without a beginning all of the server's tools share (`create-pages`). Several names in one query give each, in the order asked.
@@ -176,6 +218,19 @@ In build order:
 - **Where more matched than are given,** the result says how many, so that the model asks again and does not conclude that there is no such tool.
 - **Tests:** the run's own five queries over 66 made-up tools with descriptions of the same lengths; each form of the name; a name in capitals; six names with a limit of five; a name that two servers have; a query with no name in it, against today's order; a tool of a server left out of the run, not found.
 - **Triggers:** `tool`.
+
+**As built (2026-12-31, `89e2e6f`).** Reviewed by the lead against this section.
+
+- **Names first:** `finding.named(query, tools)` gives the tools a query names, in the order it names them, each once; `matching` puts them first and the rest after, from `ranked`.
+- **The bounds of a name,** settled by the builder: an ASCII letter, a digit, `_` or `-` beside it makes it part of a longer name, and so does a dot with one of those past it. `server.tool` is not read as a name here.
+- **A name of one word** (`search`) counts only where it is the whole query, spaces, quotes and punctuation aside: "search for pages" stays words.
+- **The shared beginning** may be cut at each separator all of the server's tools share: where all begin `notion-create-`, both `create-pages` and `pages` are short forms.
+- **Two fields:** the names with lengths of their own and a weight of 3 (`NAMES_WEIGHT`), and the title with the description; `K1` and `B` as before.
+- **Where the page asked two things that cannot both hold:** "scored apart" with each field's own lengths, and "what is left keeps its order". The builder kept today's order: the description's length still counts the names twice, as before. Checked on 10,000 random pools with queries that hold no word of a name: no order differs from the old one.
+- **The summary** ends `7 more matched after these and are not given: ask again with other words or a tool's name.` (the lead's wording; the builder's had no "after these"). The count is of every match, weak ones too: an exact name with a limit of 1 over 66 tools of one server says 65 more, since all share the server's word.
+- **For the user: `search_skills` ranks the new way too.** It calls the same `ranked`, so a word in a skill's name now weighs more than the same word in its description. The same skills match. It does not read names first.
+- **A `limit` over 5** (seen in WP-454's measurement: 9 of 20 runs of one small model) is still refused by the schema. To answer it with five instead: a validator made without `maximum`, and `min(limit, MOST)` in `run`. Not built: the plan does not ask for it.
+- **Not proved:** no real model has read the new words. The five queries are the lead's, not the run's own word for word.
 
 ### WP-454. Found tools and the cache
 
@@ -196,6 +251,35 @@ In build order:
 - **If no way is better,** only the doubled definition goes, and the page says what was measured.
 - **Tests:** the list of tools sent before and after a search, in its order; two searches; the same tool found twice; a restart between a search and the call; a summary between them; a sub-agent's own finds; a model with a small context; under way B, a refusal, an approval and a rule for the outside tool.
 - **Triggers:** `tool`, `string`; `page` if what the user sees changes.
+
+**Measured (2026-12-31, by the lead, before anything was built).** The committed tree at `176e439`, in process on a scratch store, with real calls. A scripted MCP server of 66 made-up tools with descriptions of 300 to 2,600 characters, 22 of Tureen's own tools beside `find_tools`, and one task of four parts that needs five outside tools. Each run's tools began with words of its own, so that no run read another's cache. The ways were patches in the measuring script, not source: today's; A (found tools sent last); B (the tools never change, a found tool is called through one tool, `call_tool {name, arguments}`). Read from the cache / tokens of the request, by reply; a request after a search that read nothing is in bold.
+
+| Host, model | Way | Replies, searches | Read from the cache | Written | By reply |
+| --- | --- | --- | --- | --- | --- |
+| OpenAI `gpt-5.6-luna` | today | 11, 4 | 113,632 of 207,860 (55%) | 94,195 | 0/10120 10117/12461 **0**/14726 14723/15199 **0**/18241 18238/18708 **0**/21191 21188/22302 **0**/24310 24307/25062 25059/25540 |
+| OpenAI `gpt-5.6-luna` | A | 12, 5 | 115,249 of 236,177 (49%) | 120,892 | 0/10118 10115/12472 **0**/14736 14733/15218 **0**/18261 18258/18737 **0**/21223 21220/22334 **0**/24048 24045/24800 **0**/26881 26878/27349 |
+| OpenAI `gpt-5.6-luna` | B | 12, 5 | 183,932 of 206,738 (89%) | 22,770 | 0/10203 10200/12553 12550/13821 13818/14303 14300/16074 16071/16541 16538/17959 17956/19070 19067/20192 20189/20944 20941/22305 22302/22773 |
+| Anthropic `claude-haiku-5-5` | today | 10, 4 | 114,480 of 229,172 (50%) | 114,670 | 0/13005 **0**/16613 16611/17267 17265/17941 **0**/21932 21930/23408 **0**/26971 26969/27985 **0**/31707 31705/32343 |
+| Anthropic `claude-haiku-5-5` | A | 10, 4 | 115,220 of 230,680 (50%) | 115,438 | 0/13006 **0**/16611 16609/17265 17263/17964 **0**/21922 21920/23398 **0**/26977 26975/27991 **0**/32455 32453/33091 |
+| Anthropic `claude-haiku-5-5` | B | 11, 5 | 202,791 of 230,932 (88%) | 28,117 | 0/13212 13208/15113 15111/15824 15822/18393 18391/19062 19060/21121 21119/22645 22643/24473 24471/25520 25518/27450 27448/28119 |
+| Google `gemini-3.8-flash` | today | 11, 5 | 75,218 of 179,296 (42%) | not said | 0/6991 **0**/9848 8048/10412 **0**/13679 11689/14214 **0**/16867 15508/18011 **0**/20286 18288/21077 **0**/23692 21685/24219 |
+| Google `gemini-3.8-flash` | B | 11, 5 | 110,264 of 142,827 (77%) | not said | 0/7119 5188/8647 6986/9209 8756/11076 9095/11612 9650/13071 11718/14219 13159/15563 14353/16359 15650/17711 15709/18241 |
+| OpenRouter `openai/gpt-5.4-mini` | today | 9, 4 | 80,896 of 103,705 (78%) | not said | 0/5683 5504/5742 **3712**/8477 **3712**/12742 12672/13215 13056/13682 13568/14064 13952/14816 14720/15284 ($0.0251) |
+| OpenRouter `openai/gpt-5.4-mini` | B | 10, 5 | 83,840 of 98,039 (86%) | not said | 0/5767 5632/7263 7168/7378 7296/8783 8704/9885 9728/10358 10240/10825 10752/11936 11776/12688 12544/13156 ($0.0190) |
+| Vercel `openai/gpt-5.4-mini` | today | 6, 4 | 40,832 of 64,350 (63%) | not said | 0/5683 5504/5742 **3712**/8477 **3712**/12941 12800/15281 15104/16226 ($0.0227) |
+| Vercel `openai/gpt-5.4-mini` | B | 9, 5 | 78,336 of 95,385 (82%) | not said | 0/5769 5632/5828 5760/7325 7168/8848 8704/10451 10368/12303 12160/13647 13568/15053 14976/16161 ($0.0212) |
+
+OpenAI `gpt-5.4-mini` straight has the older kind of cache: after a search it still read the tools before the new one (6,912 of 12,854 today, 8,960 under A), and all of the request under B.
+
+- **The fault is as the user measured it.** On the newer OpenAI models, on Anthropic and on Gemini, each request after a search reads nothing from the cache, and the whole conversation is written again.
+- **Way A gains nothing.** A found tool joins today at places 23 and 24 of 25, nearly last already. Sent last, the result is the same: on every host the tools stand before the conversation, and a changed list loses the conversation. The hosts' pages say so too.
+- **Way B keeps the cache whole on every host:** 88 to 89% of a run's input read from the cache where today's is 50 to 55%; tokens written 22,770 against 94,195 (OpenAI) and 28,117 against 114,670 (Anthropic).
+- **Calls that failed under way B: none** of those through `call_tool` in eight runs on four hosts, all on small models, one of them with a list of objects in its arguments. The only invalid calls, in every way alike, were `find_tools` with a `limit` of 10 from `gpt-5.4-mini` (the most is 5), in 9 of its 20 runs.
+- **Way C, tried with direct requests** (no Tureen in it; the same tools and task). Anthropic, `defer_loading` on each outside tool and Tureen's own search answering with `tool_reference` blocks: 0/4488 4488/1500 5988/380 6368/405 6773/1587 8360/775 9135/1350 10485/545 11030/1750 12780/350 (read / written), ten replies with four searches, each reading all that the one before it sent. OpenAI Responses, `tool_search` with `execution: client`, answered with a `tool_search_output` that holds the definitions: 0/3401 3401/972 3401/1495 4896/1261 6157/299 6456/938 7394/609 8003/951 8954/413 9367/1307 10674/254, eleven replies with five searches. On both the model then calls the tool **by its own name, as any tool,** with arguments the host holds to the schema, and none of the 66 definitions is in the prompt before one is loaded: the first request was 4,488 and 3,404 tokens where Tureen's is 10,000 to 13,000 today.
+- **Where way C is not to be had:** chat completions, so OpenRouter's and Vercel's usual routes, LM Studio and the other local servers. Gemini has it in its Interactions API alone (preview), OpenRouter as a beta: neither was tried. Whether the ChatGPT plan's route takes `tool_search` was not tried either: that needs the user's sign-in.
+- **The 5.8 s between a reply and its second `find_tools` call** was not seen again: no gap of that kind in any of these runs.
+- **What the measurement cost:** OpenRouter $0.044 and Vercel $0.044 by their own figures. The three others gave Tureen no price for these models: about 2.5 million input tokens on OpenAI's two small models, 0.7 million on Haiku and 0.3 million on Gemini flash, most of it read from the cache.
+- **Waits for the user's word (decision 4):** which way is built. Nothing of WP-454 is built until then.
 
 ### WP-455. A skill's text under a handle
 

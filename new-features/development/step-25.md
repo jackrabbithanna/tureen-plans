@@ -1,6 +1,6 @@
 # Step 25: plans and task lists for a project
 
-Begun as a plan on 2026-12-30. This page cuts step 25 of the [development plan](README.md) into packages, WP-465 to WP-475. **Nothing is built:** the build waits for the user's word, and comes after [step 24](step-24.md), which also changes the approval card. The next number is WP-476. Three reviews of the plan were worked in on the same day: [what they changed](#the-reviews-of-this-plan).
+Begun as a plan on 2026-12-30. This page cuts step 25 of the [development plan](README.md) into packages, WP-465 to WP-477. **Nothing is built:** the build waits for the user's word, and comes after [step 24](step-24.md), which also changes the approval card. The next number is WP-478. Three reviews of the plan were worked in on the same day: [what they changed](#the-reviews-of-this-plan). After them the user added long documents, results of tasks, Markdown files and links between plans, and how much of a plan an agent is sent (decided, 15 to 23). A [fourth](#the-fourth) and a [fifth review](#the-fifth), of those additions, were worked in the same evening.
 
 It follows from [step 23](step-23.md), which gave Tureen projects. A session has a plan today; a project has none.
 
@@ -8,11 +8,11 @@ It follows from [step 23](step-23.md), which gave Tureen projects. A session has
 | --- | --- |
 | [What the user asked for](#what-the-user-asked-for) | The step, in a few lines |
 | [Decided on 2026-12-30](#decided-on-2026-12-30) | What the user decided |
-| [The reviews of this plan](#the-reviews-of-this-plan) | What a reader found, three times, and where it went |
+| [The reviews of this plan](#the-reviews-of-this-plan) | What a reader found, five times, and where it went |
 | [What the source has today](#what-the-source-has-today) | What the packages build on |
 | [How it looks](#how-it-looks) | The project's page, the plan's window and the agent's tab, drawn |
 | [How it is built](#how-it-is-built) | The lead's proposals, which stand unless the user objects |
-| [The packages](#the-packages) | WP-465 to WP-475, in build order |
+| [The packages](#the-packages) | WP-465 to WP-477, in build order |
 | [What must hold](#what-must-hold) | Scenarios, each with the package that proves it |
 | [Stop and look](#stop-and-look) | What the user tries, twice |
 | [Later, perhaps](#later-perhaps) | What is left out |
@@ -25,6 +25,9 @@ It follows from [step 23](step-23.md), which gave Tureen projects. A session has
 - **Diagrams.** "Diagram functionality should be included."
 - **A place to see them.** "Then we need a UI to see and be able to view them from the project page."
 - **Task lists too.** "let's consider project task lists as well as narrative plans, similar to what sessions have now."
+- **Long documents.** "Step 25 currently limits individual plan documents to 64 KiB. Your current Step 25 document is approximately 86 KiB, and Step 26 is approximately 141 KiB. Your own planning workflow already exceeds that limit. I would revisit it or provide a convenient way to divide large development plans into related documents."
+- **Files.** "I like the ability to bring existing markdown in, and have Tureen export or mirror to a documentation directory in the repo."
+- **Tokens.** "we've increased the size of plans, but it is still good to optimize token usage. Did we bake in strategies to manage this? Being able to get a list of sections in a plan, and retrieve only a particular section maybe good."
 
 ## Decided on 2026-12-30
 
@@ -34,7 +37,7 @@ It follows from [step 23](step-23.md), which gave Tureen projects. A session has
 | 2 | **Task lists as well as narrative plans, as two halves of one plan:** a document and a task list, and either may be empty. A list alone is a plan with no document. [Two other ways](#how-it-is-built) were weighed. | "similar to what sessions have now"; "Let's use A for question 1" |
 | 3 | **Tools offered only in a project's sessions.** Sub-agents and chats only read. A rewrite of a document that another session changed since it was read is refused. | "recommendations good to start" |
 | 4 | **Tureen asks once per run** before an agent changes a plan, and the card shows the change. Marking a task's status never asks. Adding a task does. | "use recommendations", twice |
-| 5 | **Every agent is told the plans' names and progress.** A session that works on a plan is given the whole of it, and which version the person approved. | "use recommendations" |
+| 5 | **Every agent is told the plans' names and progress.** A session that works on a plan is given the whole of it, and which version the person approved. Point 22 has since changed how much of it. | "use recommendations" |
 | 6 | **The person can edit a plan.** | "Yes make editable via simple Markdown editor." |
 | 7 | **Diagrams:** Mermaid blocks as today, named diagrams that belong to a project, and both copied with a session's plan that becomes a project's. | "use recommendations" |
 | 8 | **The project's page has one part for plans,** high up, and a plan opens in the plan window there is. | "Use recommendation." |
@@ -42,8 +45,20 @@ It follows from [step 23](step-23.md), which gave Tureen projects. A session has
 | 10 | **Chats record what they cost.** | "Yes" |
 | 11 | **The numbers begin at WP-465,** so that step 24 can still grow. | "to allow step-24 a few more packages if necessary" |
 | 12 | **A run on a host that is not paid counts as nothing to pay,** on a line of its own in **Spending**. | "For 1, yes." |
-| 13 | **No more packages for now.** | "No extra packages in this step at this point." |
+| 13 | **No more packages for now.** Points 18 and 26 have since added two, WP-476 and WP-477. | "No extra packages in this step at this point." |
 | 14 | **The points of the three reviews go into these packages.** | "I have some feedback to integrate into that"; "Another set of feedback to refine step-25.md further"; "One more round of feedback for the step-25.md plan" |
+| 15 | **A document may have 256 KiB,** a session's plan too. | "Yes write the 4 recommendations into the step-25.md plan." |
+| 16 | **An agent can write one section, a task can name its section,** and what an agent may rewrite whole goes by the length of its reply too. | The same |
+| 17 | **Each task keeps a short result:** what was done, and what came out otherwise. | "Adding a short result on each task seems like a good idea. Include in step-25." |
+| 18 | **Markdown files can be brought in as plans, and a plan saved or mirrored to a folder of the repository** ([WP-476](#wp-476-plans-from-files-and-files-from-plans)). The plan in Tureen stays the original (1). | "Let's bake this into step-25 as well." |
+| 19 | **Plans can link to each other.** | "Links between plans would be good. May as well do in step-25" |
+| 20 | **The way these pages are written is one way of working, which Tureen should handle well,** and not the only one. So nothing is built on their headings, their numbers or their form. | "These step documents are simply an example of how I've been working, other users will plan and document in other ways, but they are a very good working methodology we can make sure we handle well." |
+| 21 | **Three choices of the lead stand:** a result asks nobody, unless the setting is **every time**; a mirror goes from Tureen to the file alone; and it writes the newest version to begin with. WP-476 stays in this step. | "Your three choices are fine. Its ok to keep WP-476 in step-25." |
+| 22 | **What an agent is sent of a plan goes by what it is there for, and grows with its context** ([how](#what-an-agent-is-sent)). The aim is neither the fewest tokens nor the most text. No fixed length decides it, an agent can always read more, and the person can choose otherwise. | "we're not optimizing for least tokens, or the opposite of most information, but seeking a nuanced, appropriate balance / synthesis"; "I'm hesitant to make hard limits, but we may need one"; "This is great, bake these recommendations and my choices into step-25.md" |
+| 23 | **A session's own plan is sent by the same thinking,** and differs where that helps ([how](#wp-477-a-sessions-own-plan)). | "I think the session plans should work similarly. They could differ it there is situational advantage though." |
+| 24 | **The points of the fourth review go in as well.** | "Feedback to integrate into step-25.md related to our recent updates" |
+| 25 | **The points of the fifth review go in as well.** | "One more round of feedback for step-25.md" |
+| 26 | **A session's own plan is a package of its own,** [WP-477](#wp-477-a-sessions-own-plan), and no longer the third part of WP-467. | "Yes, split the session's own plan into WP-477" |
 
 ## The reviews of this plan
 
@@ -93,6 +108,49 @@ A review of the page as the second had left it. All of its points hold as well, 
 | 24 | The version an agent works from can be removed while it works | The stores can hold versions back, and nothing asks them to yet | WP-465, [WP-468](#wp-468-a-projects-diagrams) |
 | 25 | A review agent may still change files | A folder can be given to a run as read-only, and then holds for its commands too | WP-467, [WP-472](#wp-472-start-an-agent) |
 
+### The fourth
+
+A review of what was added on the evening of 2026-12-30: long documents, what an agent is sent, and files. Its points were read against the source at `3060593`, and all of them hold. What it measured of the pages, the packages, the steps and three of the tools was measured again, with the same result.
+
+| # | What it found | What the source or this page says | Where it went |
+| --- | --- | --- | --- |
+| 26 | The bound of 256 KiB is nearly reached already, and a bare refusal helps nobody | The page of step 10 has 2,762 bytes left | [WP-465](#wp-465-the-store) |
+| 27 | The room for a plan was reckoned from the context alone. Instructions, tools, the conversation and the reply need it too | At a context of 8,192 the set of tools it measured leaves about 420 tokens, and the share is 1,024 | [WP-467](#wp-467-what-agents-are-told) |
+| 28 | Fixed shares cut a section that would have fitted | WP-465 takes 3,143 tokens where the share was 3,072, and the whole note, as the review put one together, 3,635 of 4,096 | WP-467 |
+| 29 | A section for every agent that does not fit was only a name in a list, and a scenario promised that it is sent | The page contradicted itself | WP-467, [WP-469](#wp-469-the-window-of-a-project-plan) |
+| 30 | A long section often has no smaller headings to go by | So have 14 of the 32 packages of steps 25 and 26, each with more than 1,000 tokens | [WP-466](#wp-466-the-agents-tools) |
+| 31 | The opening, as it was defined, is empty where a document begins with its title | Both pages do | WP-466 |
+| 32 | One changed word changes every section above it | A change in WP-465, of 3,106 tokens, made "The packages" and the whole page count as changed | WP-465, WP-467 |
+| 33 | After a summary the newest note can speak of a text that is gone | The newest note alone was to be kept, and it may hold one line | WP-467 |
+| 34 | A session's steps have no bound in a note | 50 steps of 500 characters take 6,700 tokens in plain letters, and 25,400 in four-byte ones | [WP-477](#wp-477-a-sessions-own-plan) |
+| 35 | Old reads of a plan would seldom be trimmed on a small model | `loop._trim` does nothing without `read_result`, and `trimming.LEAST` is 1,024 tokens | WP-466 |
+| 36 | A text's length is not what it takes in a request | This page took 32,739 tokens as a text and 33,069 as a message, with a bound of 32,768 between them | WP-467 |
+| 37 | Two headings can be alike, with the same headings above them | Nothing is built yet | WP-465, WP-466 |
+| 38 | One place said that a run at work is told of a changed task, and another that none is | So it was | WP-467, WP-469 |
+| 39 | An agent that is refused a text it asks for needs another request to have it | Nothing is built yet, and nothing measured | WP-466 |
+| 40 | A mirrored file can show an approved document beside tasks from after the approval | So it could, and nothing in the file said so | [WP-476](#wp-476-plans-from-files-and-files-from-plans) |
+| 41 | A write that waits can reach another branch | It waits two seconds | WP-476 |
+| 42 | A file Tureen wrote can be too long to be brought in again | The tasks, their results and the diagrams come on top of the document | WP-476 |
+| 43 | The trial would have compared three ways that send the same | A document as long as this page goes back from **Whole** to **Automatic** at every context | WP-467 |
+
+### The fifth
+
+A review of the page as the fourth left it. Its points were read against the source at `7fc15b4`, and all of them hold. What it measured was reckoned again: one figure of its table for the room was 1,000 tokens too low, and the one below is right.
+
+| # | What it found | What the source or this page says | Where it went |
+| --- | --- | --- | --- |
+| 44 | The room for a note was an aim and was used as a condition, so runs that fit were refused | At a context of 4,096, with five file tools and the project's, the aim is missed by 518 tokens while 814 are free | [WP-467](#wp-467-what-agents-are-told) |
+| 45 | A task can be longer than a note's whole share, and most often stands in the message already | 516 tokens of 512. [WP-472](#wp-472-start-an-agent) writes the task into the message | WP-467 |
+| 46 | The own text of a section that has smaller ones, a flat list of headings, and a result can each be too long for one answer | WP-467's own text took 3,600 tokens, 500 headings take 2,500, and a result in four-byte characters 2,000 | [WP-466](#wp-466-the-agents-tools) |
+| 47 | A session's document of which the agent saw a part can be replaced or cleared, by `write_plan` and by an answer under **Plan first** | `plan_document.changed` takes a short text and an empty one over 11,000 tokens, and `keep_answer` does not look | [WP-477](#wp-477-a-sessions-own-plan) |
+| 48 | A run can be given a part and have no tool to read the rest | **Small Model** has no `read_result`, and `presets.with_document` does not bring it with the plan | WP-477 |
+| 49 | The revision does not tell two marks apart | It goes up with the words alone, and this page promised that the second change is refused | [WP-465](#wp-465-the-store), [WP-469](#wp-469-the-window-of-a-project-plan) |
+| 50 | A task can be marked done by requirements that have changed since | Nothing was kept of which text of its section the work was done by | WP-465, WP-466, WP-469 |
+| 51 | "Version 5 still holds" is not enough where a larger model, another choice or a newly marked section would bring more | The short note went by the document alone | WP-467 |
+| 52 | A mirrored file can be longer than what Tureen reads back | `named_diagrams.standing` writes a diagram out at each place it is shown. One of 49,025 bytes shown 175 times makes 8.6 MB, and a document of 256 KiB could show it 15,000 times | [WP-476](#wp-476-plans-from-files-and-files-from-plans) |
+| 53 | What was not touched in a file cannot be told once the version it was written from is gone | Only fifty versions are kept | WP-476 |
+| 54 | The trial had no plan that is sure to fit, said that short plans are always sent whole, and tried no rule that must be found by a link | A project's plan is sent whole up to 256 tokens at a context of 4,096, and up to 512 at 8,192 | WP-467 |
+
 ### Where this page goes another way than the reviews
 
 The aim is the same each time:
@@ -108,6 +166,10 @@ The aim is the same each time:
 - **A document that is too long is said to be so from the beginning,** in the note and by the reading tool, and not only as a rewrite is refused.
 - **An agent at work is told of a changed task with its next request,** and not only as it marks the task or after a wait.
 - **A change of one passage does not make the rest of a document seen.** The reviews do not speak of it. Without it an agent could change one word and then write over what it never read.
+- **The room a note aims at ends where a compact begins,** and not where the context does. The fourth review subtracts from the whole context. But a note that fills it to 80 percent would have the conversation summarised at once. Since the fifth review a run goes past that mark where its task needs it.
+- **The trial does not try each task at each length.** With the review's six lengths, eight tasks, four ways and two models that would be 384 runs. What is sent can be told exactly by tests, and the trial is left for what a model makes of it.
+- **An agent may put a new plan of its session in place of one it did not see,** where it says so in the call. Without that a small model could never begin a new plan after a long old one. For a project's plan it stays the person's to do, or a larger model's.
+- **A mark is held back once for each change of a section,** and not until all of it was read. A small model would else go round in a loop. What it had read is kept with the task.
 
 ## What the source has today
 
@@ -128,6 +190,12 @@ Read on `step-23` at `389d90e`, just before WP-443 was committed; what the revie
 - **The plan window** (`widgets/plan_window.py`) has versions, comparing, restoring, contents, comments and pictures. It is made by a tab, for a session, and closes with the tab.
 - **Unfinished Plans** on the project's page counts the steps of the 20 agent sessions last active, and opens the session.
 - **A Markdown editor** does not exist. GtkSourceView 5 is used where it is there, to show code, with a plain text view in its place where it is not. Task boxes, `- [ ]`, are drawn as text.
+- **Only web addresses are links** in a drawn document (`markdown_view`). A link to a heading, `#goal`, or to a file does nothing.
+- **No file is watched.** Tureen looks at a file when it needs it.
+- **A session's document is sent again by every later run,** also where nothing changed: `loop._give_plan` looks only whether this run wrote it. The notes of the earlier runs, with their copies, are still sent. Read in the source on 2026-12-30, and not measured.
+- **A session's steps** are given to a later run all at once, however long they are (`plan.note_words`), and `update_plan` replaces the whole list. So does `write_plan` with the document, whatever the agent has read of it.
+- **Old results are trimmed only where they have a handle** (`agent/trimming.py`), before a summary is made. A page of a stored text is read by its characters (`read_result`), and not by a heading.
+- **What an agent wrote** stays in the conversation as the words of its own call.
 
 **Diagrams**
 
@@ -216,11 +284,30 @@ A plan with no document gives its tasks the whole window:
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
+A task, opened in the column or in the list:
+
+```
+ ✓ 5  Measure the header                              by Header work
+      Section   What changes                                 [Go To]
+      Result    The header is 48 px and not 46. Two tests said
+                otherwise and were put right.                 [Edit]
+```
+
+A mirrored plan, under its name:
+
+```
+ Mirrored to docs/plans/release-1.0.md        Written today, 14:05
+
+ The file was changed outside Tureen.
+ [Compare]  [Take It In]  [Write Over It]  [Stop Mirroring]
+```
+
 In an agent's tab, at the top of the **Plan** panel:
 
 ```
  Works on     Release 1.0  ▾
               Task 5, 4 of 12 done               [Open]
+ Is sent      Automatic  ▾           About 1,400 tokens
  ────────────────────────────────────
  This session's plan, as today
 ```
@@ -233,22 +320,30 @@ The lead's proposals.
 | --- | --- | --- | --- |
 | a | What a plan is | A name no other plan of the project has, case aside; a document with versions; a task list. Either half may be empty | Decided (2). A session then works on one thing, as it has one plan of its own today |
 | b | What it is called | **Project plan** wherever both kinds can be meant, and **this session's plan** for the other | Two things called "the plan" would mislead a person and a model |
-| c | A task | A number never used again in its plan, a text with a revision, a status (pending, in progress, done), a place in the list, the session that took it last and the run that holds it | A number stays right while the list changes |
-| d | How agents change tasks | One or more named changes in a call: a status, a text, a place, a new task, one taken out. All of them or none | A whole list sent by two sessions loses work |
+| c | A task | A number never used again in its plan, a text with a revision, a status (pending, in progress, done), a place in the list, the section it belongs to, a result, the session that took it last and the run that holds it | A number stays right while the list changes |
+| d | How agents change tasks | One or more named changes in a call: a status, a text, a section, a place, a result, a new task, one taken out. All of them or none, but for [a result that is refused](#wp-466-the-agents-tools) | A whole list sent by two sessions loses work |
 | e | A task another run holds | Refused while that run is unfinished. Else it can be taken over. A task is held from the moment **Run** is pressed ([the hold](#wp-465-the-store)) | Two agents should not do one task, and a mark made by the agent comes too late |
 | f | How it differs from a session's steps | A task is what is to be done, and stays. Steps are how one run does it, and are the session's own | Small steps would fill the project's list |
 | g | A turn made again | The project's versions and tasks stay as they are | Another session may have built on them. **Restore This Version** is the way back |
 | h | When the writer goes | Versions, tasks and diagrams stay when the session is deleted. They go with the project | They are the project's |
 | i | Approval | **Approve Document Version,** by the person alone. It is of one version of the document, with its diagrams as they were. It stops nothing, agents are told of it, and no later version takes it away ([three approvals](#three-approvals)) | The gate before work is **Plan first**, which stays the session's |
 | j | The person's own edit | A version like any other, marked **by you**. It is not approved by being saved | The rest of the text may be an agent's |
-| k | While a run plans first | An agent may write project plans and tasks, with the same question | They change no file, and planning a project is planning |
-| l | What makes a change stale | For a document or a diagram, a newer version than the one this agent last read whole or wrote, in this run or the session's earlier ones. For a task, other words than it was last shown whole ([what counts as seen](#wp-466-the-agents-tools)) | As `write` treats a file since WP-440 |
+| k | While a run plans first | An agent may write project plans and tasks, with the same question | The agent changes no file by it, and planning a project is planning. The file of a mirrored plan is [Tureen's to write](#wp-476-plans-from-files-and-files-from-plans) |
+| l | What makes a change stale | For a document or a diagram, a newer version than the one this agent last read whole or wrote, in this run or the session's earlier ones. For one section of a document, another text of that section than it last read whole or wrote. For a task, other words than it was last shown whole ([what counts as seen](#wp-466-the-agents-tools)) | As `write` treats a file since WP-440 |
 | m | How a plan ends | **Mark as Finished,** by the person. It is then under **Finished**, and agents are not told of it unless they ask | It keeps the prompt short |
 | n | A session's link | A session works on one project plan or on none, chosen by the person in the tab. Moved to another project, it works on none, and is sent nothing more of the old one | A plan is one project's |
 | o | Who may read and change plans | The window and the agents of the project's sessions do both. A command the person typed reads all, and one an agent started those of its own project, as far as Tureen can tell the two apart (WP-473). An outside MCP client is told of none | As with projects, but a plan says more than a name does |
-| p | The bounds | 64 KiB and 50 versions a document, as a session's; 100 tasks of 500 characters; 50 plans that are not finished | The person must be able to read it. What a model is given of it has [a bound of its own](#wp-467-what-agents-are-told) |
+| p | The bounds | 256 KiB and 50 versions a document, a session's too; 100 tasks of 500 characters, each with a result of 2,000; 50 plans that are not finished | A plan such as this one must fit ([a long document](#a-long-document)). What a model is given of it has [a bound of its own](#wp-467-what-agents-are-told) |
 | q | A plan's identity | An id that is never used again. A yes, a hold, a note and a call go by it, and never by the name | A deleted plan's name may be used again |
 | r | What a run is for | One of three, kept with the run and the session: to work on the plan, to do one task, or to review one ([what it is told](#wp-467-what-agents-are-told)) | A reviewer that is told what a worker is told begins to work |
+| s | A task's section | A task may name one heading of its plan's document. Whoever does or reviews the task is given that section whole, where it fits | 500 characters name the work. The section says how it is to be done |
+| t | A task's result | A short text the agent that did it leaves as it marks it done, or the person writes. It is no part of the approval | Notes on what was built would else go into the document, make it several times as long, and leave a new version unapproved each time |
+| u | Writing a long document | A section at a time, by its heading, beside the whole and the passage | A long one fits in no reply |
+| v | A plan's number | Each plan has a number never used again in its project. `plan:3` in a document is a link to it | A name can change, and a small model can write a number |
+| w | Plans and files | A plan in Tureen is the original, and a file is a copy. What Tureen did not write is never written over unasked | Two originals drift apart, and nobody could say which one is approved |
+| x | What an agent is sent unasked | By what its run is for: the document, or its task's section with what every agent needs. A list of the sections in any case where the document is not whole there | An agent with too little misses what it did not know of. One with too much pays for it in every request |
+| y | Sections for every agent | The person can mark sections that hold for all work, such as shared rules. Whoever does or reviews a task is given them too | A task's section alone does not say what holds for all of them |
+| z | How long "short enough" is | Half of a note's own share, so a sixteenth of the context by default, and no more than there is room for. It is a guide for what is sent unasked, and refuses nothing | A fixed figure is too much for a small model and too little for a large one |
 
 ### Three approvals
 
@@ -267,15 +362,75 @@ Three things in this step can be called an approval. They stay apart, in the sou
 | A new version of the document | Version 5 still. The new one is not approved, and both are said |
 | A diagram is drawn again | Version 5 shows it as it was approved, and says that there is a newer one |
 | A diagram is removed | The same: the approved one is still there to show |
-| A task is marked | Nothing changes. Marks are not part of the approval |
-| A task is added, taken out or reworded | It is allowed, and the window and the page say so: "Since then: 2 tasks added, 1 reworded" |
+| A task is marked, or gets a result | Nothing changes. Neither is part of the approval |
+| A task is added, taken out, reworded or given another section | It is allowed, and the window and the page say so: "Since then: 2 tasks added, 1 reworded" |
 | Fifty more versions are written | Version 5 and its diagrams are kept, whatever their age |
 | Another version is approved | That one alone. A plan has one approved version, and the person can take it back |
+
+### A long document
+
+Why the bound is 256 KiB, and what else a long document needs. Measured on 2026-12-30 with the pages of this plan, as one example of long planning.
+
+**Why it was 64 KiB:** the lead chose the figure for a session's plan on 2026-12-25 ([WP-330](step-14.md#wp-330-the-plan-document-and-its-tool)), and no reason was written down. Nothing in the source rests on it.
+
+| What | Measured |
+| --- | --- |
+| The pages of steps 2 to 26 | 21 of 25 are over 64 KiB. The longest has 253 KiB |
+| How they grow while they are built | From the last version before the build to today, seven pages became two to nearly four times as long, by packages that were added and by notes on what was built |
+| The length of one package on this page and the next | 1 to 22 KiB |
+| Two versions compared | About 10 ms, for a page of 253 KiB too |
+| A whole page in one reply | The automatic cap is 32,768 tokens, about 125 KiB. [Step 26](step-26.md) is about 37,000 tokens |
+| A whole page given to a model | At most what it reads of one result: 64 KiB at a context of 131,072, and never more than 128 KiB by itself |
+| Drawing one in the window | Not measured. [WP-469](#wp-469-the-window-of-a-project-plan) does |
+
+**So a higher bound lets Tureen keep such a plan, and an agent works on it in parts:**
+
+- it reads a part by its heading, and writes one the same way;
+- a task leads to its section, so that an agent that does one task need not look for it;
+- what was built goes into the results of the tasks, and the document stays the plan;
+- where the work is really several pieces of work, each is a plan, and they link to each other.
+
+**What is approved, compared or refused as stale stays one document.** That is why a plan has not several.
+
+### What an agent is sent
+
+The aim is that an agent has what its work needs, and knows of the rest (decided, 22).
+
+**What it costs,** on this page as it was on the evening of 2026-12-30, reckoned at 3.9 bytes a token:
+
+| What is sent | About |
+| --- | --- |
+| The whole document | 29,700 tokens |
+| The list of its 33 sections, with their lengths | 280 |
+| One package, the middle one and the longest | 920 and 3,000 |
+| "The packages", with all that is in it | 16,800 |
+
+What is sent as a run begins is in each of its requests. Most of it is read from the cache, and all of it takes room.
+
+**What is sent unasked,** within [the room for a note](#wp-467-what-agents-are-told):
+
+| The run is to | It is sent |
+| --- | --- |
+| Work on the plan | The document whole, where it takes at most half of a note's share. Else its opening, the sections for every agent, and the list |
+| Do one task, or review one | The section of the task, the sections for every agent, and the list. For a review the result too. Never the whole document unasked, however large the context |
+
+| The model's context | The document is sent whole up to |
+| --- | --- |
+| 4,096 tokens | 256 tokens |
+| 32,768 | 2,048 |
+| 131,072 | 8,192 |
+| 262,144 and more | 16,384 |
+
+- **What else is in the request counts too.** Where instructions, tools and the conversation leave less room than that, less is sent ([the room for a note](#wp-467-what-agents-are-told)).
+- **It is a guide and no wall.** An agent can read every section, and the whole, whenever it wants. The one firm limit is the one there is today: what a model reads of one result, an eighth of its context.
+- **The person can choose otherwise** for a session: **Automatic**, **Whole** or **Sections**.
+- **Most plans will be whole on a model of some size.** The two that are in the user's store have about 400 and 1,200 tokens. As plans of a project they would be sent whole from a context of 6,400 and of 19,200 on. The guide is there for plans such as this one.
+- **Nothing is sent twice** while it still stands in the conversation, and what was read long ago can be [left out](#wp-466-the-agents-tools) before a summary is made.
 
 ### In every package
 
 - **Nothing changes for a session in no project,** neither what it is sent nor which tools it has. Chats' costs are the one exception.
-- **A session's plan stays as it is:** its tools, its panel, its window and its approval.
+- **A session's plan stays as it is:** its tools, its panel, its window and its approval. Two things change: its bound grows to 256 KiB (WP-465), and it is [sent once and by sections](#wp-477-a-sessions-own-plan) (WP-477).
 - **What is held, bound or refused is the daemon's to say,** in the transaction of the change. The window only shows it.
 - **What an agent wrote is shown as text,** cleaned as outside text, and never as markup outside the document.
 - **New strings go into all 14 catalogues.**
@@ -284,7 +439,15 @@ Three things in this step can be called an approval. They stay apart, in the sou
 
 - **Plans and task lists as two things,** linked. One list could serve several plans, but there would be two names, two links and two things to delete, which can drift apart. Decided against (2).
 - **One task list for the project,** each task naming its plan, as an issue tracker has it. It grows long, for the person and for small models. Decided against (2). What it is good for, everything still to do in one view, can be had [later](#later-perhaps).
-- **Plans as files in the main folder.** A project may have no folder, a run that plans first may write no file, and each write would ask. Decided against (1). Saving a copy is there already.
+- **Plans as files in the main folder.** A project may have no folder, a run that plans first may write no file, and each write would ask. Decided against (1). [WP-476](#wp-476-plans-from-files-and-files-from-plans) keeps a copy there instead.
+- **A file and a plan that follow each other by themselves.** A branch that is switched changes the file, and an agent's command can. Tureen would have to guess which of two texts is meant. So a change in the file is taken in by the person's word.
+- **Several documents in one plan.** An approval, a comparison, a version in use and a stale change would each be of a set of documents. Plans that link to each other need none of that.
+- **What was built, written into the document.** Nothing forbids it, and some will want it. But the document grows with it, and each note is a version nobody approved. So agents are told to use the result.
+- **One fixed length up to which a plan is sent whole,** such as 4,000 tokens. It is half of a small context, and a two hundred and fiftieth of a large one.
+- **The size of the context alone.** A large model would be sent all of this page to do one task of it.
+- **A list alone, and the agent reads what it wants.** It costs least. But a small model may not look, and would work without what it was not told of.
+- **A summary of the plan, made by a model.** It costs a request with each version, and can drift from the text that was approved. The list of the sections does the same work.
+- **Sections found by their meaning,** with a model for embeddings. Headings, the section a task names, the marked ones and the links say what belongs together, and cost nothing.
 - **Boxes in the document,** `- [ ]`, as the task list. It would be one text and no table. But a task could not name its session, a model that rewrites the document could lose the marks, and a list would need a document. The user asked for lists as sessions have them.
 - **`write_plan` and `update_plan` with a place to write to.** One word left out would write the wrong plan, and the two differ in what they ask.
 - **A plan that starts agents by itself.** See [Later, perhaps](#later-perhaps).
@@ -295,9 +458,10 @@ In build order:
 
 | Package | What | Size |
 | --- | --- | --- |
-| [WP-465](#wp-465-the-store) | Plans, versions, tasks, holds, approvals and links in the store, with their calls | L, in two halves |
-| [WP-466](#wp-466-the-agents-tools) | Three tools, the question before a change and what one yes covers, and the refusal of a stale change | L, in two halves |
-| [WP-467](#wp-467-what-agents-are-told) | What agents are told, by what the run is for and within two bounds; the plan a session works on; and what is left behind by a move | L, in two halves |
+| [WP-465](#wp-465-the-store) | Plans, versions, tasks with their sections and results, holds, approvals and links in the store, with their calls; the bound of 256 KiB, and the list of a text's sections | L, in two halves |
+| [WP-466](#wp-466-the-agents-tools) | Three tools, a document read and written by sections, the question before a change and what one yes covers, and the refusal of a stale change | L, in two halves |
+| [WP-467](#wp-467-what-agents-are-told) | What agents are told, by what the run is for and within the room there is; the plan a session works on; and what is left behind by a move | L, in two halves |
+| [WP-477](#wp-477-a-sessions-own-plan) | A session's own plan: sent once, by its opening and its sections where it is long, its steps within a bound, and nothing replaced that the agent did not see | L |
 | [WP-468](#wp-468-a-projects-diagrams) | Named diagrams that belong to a project, and a fourth tool that draws them | M |
 | [WP-469](#wp-469-the-window-of-a-project-plan) | The plan window for a project's plan, with its tasks, and no session needed | L |
 | [WP-470](#wp-470-plans-on-the-projects-page) | **Plans** and **Diagrams** on the project's page, and **Make Project Plan** | M |
@@ -305,11 +469,12 @@ In build order:
 | [WP-471](#wp-471-the-editor-and-comments) | The Markdown editor, and comments that can start an agent | M |
 | [WP-472](#wp-472-start-an-agent) | **Start Agent**, from a plan or from one task, and **Start a Review Agent** | M |
 | [WP-473](#wp-473-the-command) | Plans and tasks read from a terminal, and by an agent's command only its own project's | M |
+| [WP-476](#wp-476-plans-from-files-and-files-from-plans) | Markdown files brought in as plans, tasks made from headings, and plans mirrored to a folder | L, in two halves |
 | [WP-475](#wp-475-what-chats-cost) | Chats, comparisons and model conversations record what they cost | M |
 | | **[Stop and look, the second](#stop-and-look)** | |
 | [WP-474](#wp-474-the-pages-and-the-last-checks) | The user's pages and the last checks | S |
 
-**What needs what.** All but WP-475 need WP-465. WP-467 needs WP-466. WP-469 needs WP-468, to draw a project's diagrams. WP-470 needs WP-469. WP-471 and WP-472 need WP-469 and WP-467, and WP-472 puts **Start Agent** on the page of WP-470. WP-475 needs nothing here. It needs [WP-447](step-23.md#the-packages) of step 23, and may be built at any time after it.
+**What needs what.** All but WP-475 need WP-465. WP-467 needs WP-466, and WP-477 needs WP-467. Nothing waits for WP-477, but the first stop looks at it. WP-469 needs WP-468, to draw a project's diagrams. WP-470 needs WP-469. WP-471 and WP-472 need WP-469 and WP-467, and WP-472 puts **Start Agent** on the page of WP-470. WP-476 needs WP-470 and WP-471. WP-475 needs nothing here. It needs [WP-447](step-23.md#the-packages) of step 23, and may be built at any time after it.
 
 **From step 24:** WP-450 (braces that stay as written) and WP-461 (questions that say what they ask) change what WP-466 builds on, so they are read first.
 
@@ -322,18 +487,44 @@ In build order:
 
 ### WP-465. The store
 
-**It is built in two halves,** as WP-445 of step 23 was: first plans, versions, approvals and links (465a), then tasks, holds and the copy from a session (465b).
+**It is built in two halves,** as WP-445 of step 23 was: first plans, versions, approvals, links and the bound (465a), then tasks with their sections and results, holds and the copy from a session (465b).
 
 - **The next free schema,** 64 once [WP-447](step-23.md#wp-447-a-cost-that-is-not-known-is-never-zero) of step 23 has taken 63:
-  - `project_plans`: id, project, name, when made, changed and finished, and the approval or none: the version, when, the version of each diagram it shows, and the revision of each task there was.
-  - `project_plan_versions`: plan, version, time, size, text, who wrote it (an agent, the person, or copied from a session), the session and run it came from, and whether the person saw it on a card first.
-  - `project_tasks`: plan, number, place, text, revision, status, when and by whom last changed, the session that took it last, the run that holds it, and when it was taken out.
-  - `plan_id` for sessions and drafts, null for none; for a draft also the task it was opened for, with its revision. All of them keep what the work is for (proposal r). A run keeps the plan, the task and what it is for as it began, as it keeps its project: over a restart, a summary and a wait for the person.
+  - `project_plans`: id, project, number, name, the headings of the sections for every agent, when made, changed and finished, and the approval or none: the version, when, the version of each diagram it shows, and the revision of each task there was.
+  - `project_plan_versions`: plan, version, time, size, text, who wrote it (an agent, the person, copied from a session, or read from a file, with the file's name), the session and run it came from, whether the person saw it on a card first, and which plans it links to.
+  - `project_tasks`: plan, number, place, text, section, revision, status, the number of its state, result (its text, who wrote it, when, in which session and run, and for which revision), what it was done by, when and by whom last changed, the session that took it last, the run that holds it, and when it was taken out.
+  - `plan_id` for sessions and drafts, null for none; for a draft also the task it was opened for, with its revision; and how the plan is sent, **Automatic**, **Whole** or **Sections**. All of them keep what the work is for (proposal r). A run keeps the plan, the task and what it is for as it began, as it keeps its project: over a restart, a summary and a wait for the person.
 - **What goes with what:** a plan with its project, its versions and tasks with the plan. A session or run that is deleted leaves its mark empty and takes nothing with it.
 - **A session's plan is of its own project.** Moving the session clears the link, in the same transaction. **So it is with a draft, a closed one too,** which is the fault WP-446 mends for instructions.
+- **A document has at most 256 KiB,** a session's too, by one constant. A named diagram's source borrows that constant today (`diagram_store`); it gets its own and stays at 64 KiB. A longer document is refused with both figures and with the way on: some of its sections as a plan of their own, linked from this one. The definitions of `write_plan` and `write_project_plan` name no figure, so that no model takes it for a length to reach.
 - **An approval** goes by the rules under [three approvals](#three-approvals). The approved version is never removed as the oldest.
-- **A version in use is not removed either:** one that an unfinished run was given in its note, or has read since, a run that waits for the person among them. It can so be read in parts to its end, whatever others write. As the run ends the usual fifty hold again, with the next version written.
+- **A version in use is not removed either:** one that an unfinished run was given in its note, or has read since, a run that waits for the person among them. It can so be read in pages to its end, whatever others write. So it is with the version last written to a mirrored file ([WP-476](#wp-476-plans-from-files-and-files-from-plans)). As the run ends the usual fifty hold again, with the next version written.
 - **A task's revision** goes up when it is reworded, taken out or brought back, and not when it is marked, moved or held. Every change names the revision it was made from, and is refused where there is a newer one, with the words as they are now. A new place is given as "after task 5", so that two moves can both stand.
+- **Three things of a task are kept apart:**
+
+| | It changes with | It is there to tell |
+| --- | --- | --- |
+| Its revision | The words, the section, taking out and bringing back | Whether an agent knows the task as it is |
+| The number of its state | Each mark and each result | Whether two changes crossed |
+| What it was done by | The mark **done**, or a result | Which requirements the work met |
+
+- **A mark or a result names the state it was made from** beside the revision. Where there is a newer state it is refused, with the state as it is now and who made it so. One that asks for what is there already is no conflict. So of two windows that mark one task done and to do, the second is told of the first. A model gives no number here either: Tureen knows which state it was last shown.
+- **What a task was done by** is the version of the document, the text of the task's section by its hash, and whether the agent had all of that text, a part, or none. For the person's mark it is the newest version. Where the section has changed since, the task says so: "Done by version 5. Its section has changed since." The window shows it, `project_plans` gives it, and a review is told.
+- **A task's section** is a heading of the plan's document, kept by its words, and by those of the headings above it where two are alike. Another section is another task: the revision goes up. Where the newest version has no such heading, the task says so, and whoever wrote that version is told at once which tasks it left without one.
+- **A section for every agent** is kept as a task's section is, by its heading, and where that is gone it is said in the same way. The person marks it, and no agent does. The mark is no part of the approval.
+- **The list of a text's sections** is worked out by one module without widgets, for a project's plan, a session's and any stored text: each heading with its level, about how many tokens it has with all that is in it, and the smaller headings below it. It tells headings as `plan_compare.blocks` does.
+- **Each section has two texts,** and both come from the same reading of the document:
+
+| Text | What it is for |
+| --- | --- |
+| Its own, up to the next heading of any size | To say what changed |
+| All of it, with the smaller sections in it | To read it, to replace it, and to see whether it changed since it was read |
+
+So a word changed in a small section makes a rewrite of the larger one stale, and counts as a change of the small one alone.
+- **Two headings with the same words and the same ones above them** each get a name in the list, `#tests` and `#tests-1`, as links have it. Such a name holds for the version it was listed in. In a newer version it is taken only where the section has the same text, and else refused. A task's section and a mark that can no longer be told apart are lost, and that is said.
+- **A task's result** has at most 2,000 characters, and a task has one. A later one takes its place, and names the one it was made from, as every change does. It raises no revision and touches no approval. It stays when the task is opened again or reworded, and then says that it is from before.
+- **A plan's number** is given as the plan is made, and never again in that project.
+- **A link to a plan** is `plan:3`, or `plan:3#the-store` for a heading of it, as any link in Markdown: `[the store](plan:3#the-store)`. It means a plan of the same project and can name no other. The plans a version links to are kept with it, so that a plan can say which others lead to it. A link that leads nowhere is no reason to refuse a version.
 - **A task taken out** is kept and can be brought back, until the plan is deleted.
 - **Copying a session's plan** is one call and one transaction: the document, the tasks, the diagrams, their new names in the document's text, and the session's link. Where any part cannot be done, none is, and the session is as it was.
 - **Calls:** list, get, put and delete a plan; a version read, written and restored; approve, and take the approval back; tasks changed; the copy; and a notice that a project's plans changed. Refusals of proposals c to e, l and p are the daemon's and not only the window's.
@@ -365,6 +556,7 @@ In build order:
 
 - **A review** is looked at in the same way, but a task that is done is what it is for.
 - **A run at work** is told with its next request to the model that a task it holds was reworded, marked done or taken out by somebody else, with the new words. What it does at that moment goes on. The window says so as the person changes the task, and offers **Stop Agent**.
+- **The text of its section is not the task's words.** Where that changes, nothing is asked and nothing is held back: a run that waited in the queue begins with the section as it is then, and a run at work is given the new text with its next request, whole or as far as it fits. A corrected word in a long section would else stop every agent that works by it. Only the mark **done** looks at it once more ([WP-466](#wp-466-the-agents-tools)).
 
 **As the person answers a tool that waits,** the task may have changed since the agent asked. The tool would run before the agent hears of it. So the task is looked at with the answer, before the answer is stored and before a tool runs, as the hosts are since WP-445:
 
@@ -388,11 +580,12 @@ In build order:
 | A run that is queued, at work or waiting works on it, or holds one of its tasks | Refused, as a project is. The window names the sessions and offers **Show** and **Mark as Finished** |
 | A run waits for the answer to a change of it | The same, whichever plan its session works on |
 | Its editor has text that is not saved | The question says so |
+| Other plans link to it, or it is mirrored to a file | The question names them. The links stay as words, and the file stays where it is |
 | A session that works on it moves to another project | The link goes. The run under way keeps the plan to its end |
 | It is marked finished while an agent works | Allowed. The question names who is at work, and who waits in the queue and will not begin. The run at work may still mark the tasks it holds. No agent takes another task, adds one or writes a version until the person chooses **Reopen** |
 | It is deleted, and its name is used again | The new plan has another id. No hold, yes, note or waiting change of the old one reaches it |
 
-- **Tests:** the upgrade from a store with sessions and plans; a name taken, case aside; two writers of one passage; a version of a session deleted since; a number after a task was taken out; a session moved while it works on a plan; a draft that becomes a session; the tests of WP-446 again, with a closed draft that works on a plan; fifty versions and more after an approved one; two runs sent for one task at the same moment; a hold through each row of its table, a killed daemon among them; each row of what changed in the queue, for a task, for a plan and for a review; the question answered both ways, and left over a restart; each row of what waits for an answer, with a task reworded, marked done and taken out; an **Allow** sent as the task changes; a call that needed no yes beside one that did; a sub-agent's call; sixty versions written while a run reads an old one in parts, and after it ended; each kind of task change from an old revision; each row of the deletion's table; a copy that fails at each of its parts; the project deleted, and refused while a run is unfinished; each caller refused what it may not do.
+- **Tests:** the upgrade from a store with sessions and plans; a name taken, case aside; two writers of one passage; a version of a session deleted since; a number after a task was taken out; a session moved while it works on a plan; a draft that becomes a session; the tests of WP-446 again, with a closed draft that works on a plan; fifty versions and more after an approved one; two runs sent for one task at the same moment; a hold through each row of its table, a killed daemon among them; each row of what changed in the queue, for a task, for a plan and for a review; the question answered both ways, and left over a restart; each row of what waits for an answer, with a task reworded, marked done and taken out; an **Allow** sent as the task changes; a call that needed no yes beside one that did; a sub-agent's call; sixty versions written while a run reads an old one in parts, and after it ended; each kind of task change from an old revision; two marks of one state, that differ and that agree, by two windows, by a window and an agent, and as a run begins; what a task was done by, with the section unchanged, changed, gone, and never given; a version last written to a file, with sixty after it; each row of the deletion's table; a copy that fails at each of its parts; the project deleted, and refused while a run is unfinished; each caller refused what it may not do; a document of just 256 KiB and one byte more, a session's and a project's, and a diagram of just 64 KiB; a section reworded, taken out and named twice, with other headings above and with the same; two such sections that change places; a word changed in a small section, and what counts as changed above it; a result written, replaced from an old one, kept over a rewording, and too long; a number after a plan was deleted; a link to a plan of another project, to one deleted and to the plan itself.
 - **Triggers:** `table`, `call`, `module`, `string`.
 
 ### WP-466. The agents' tools
@@ -401,17 +594,61 @@ In build order:
 
 | Tool | What it does | Who has it |
 | --- | --- | --- |
-| **Read Project Plans** (`project_plans`) | With no name, lists the plans: name, how far, approved or not. With one, gives its document and a page of its tasks, an older version, the part of the document under one heading, or one task by its number, whole | The agent, its sub-agents, and a chat |
-| **Write Project Plan** (`write_project_plan`) | Makes a plan, or changes its document: whole, or one passage | The agent alone |
+| **Read Project Plans** (`project_plans`) | With no name, lists the plans: number, name, how far, approved or not. With a name or number, gives the list of its sections and a page of its tasks, one section, the whole document, the lines that hold a word, or one task. Of an older version too | The agent, its sub-agents, and a chat |
+| **Write Project Plan** (`write_project_plan`) | Makes a plan, or changes its document: whole, one section, or one passage | The agent alone |
 | **Update Project Tasks** (`update_project_tasks`) | Changes tasks by their numbers (proposal d) | The agent alone |
 
 A fourth, for a project's diagrams, comes with [WP-468](#wp-468-a-projects-diagrams). A run that reviews has the reading tool, and of the third the adding of tasks alone.
+
+**How a plan is read**
+
+| The call names | It gives |
+| --- | --- |
+| Nothing | The project's plans |
+| A plan | The list of its sections, each with its length, the tasks that belong to it, and whether it changed since this agent was last given it; then a page of the tasks. Where the document is short enough to be [sent whole](#what-an-agent-is-sent), it is there in place of the list |
+| A plan and a section | That section, with the smaller ones in it. Where that is more than the model reads of one result: its own text, and the list of the smaller ones |
+| Any of these, and where to go on | The next page |
+| A plan, whole | The whole document, in pages where it is long |
+| A plan and words to find | Each line that holds them, case aside, with its section: 50 at most, and how many more there are |
+| A plan and a task | The task whole, with the name of its section, and its result |
+
+- **A section is named** by its heading's words, or as a link names it: `#the-store`. So an agent can follow the links in a text.
+- **Whatever is too long for one result comes in pages, and always in the same way:** a section's own text, whether it has smaller ones or not; a list of headings, of any size; the tasks; one task with its result; the lines found; and the plans.
+  - **Each page says** what it is, "Page 2 of 4", which version it is of, what is left, and the call that gives the next page, written out. The model copies it, with a `from` that Tureen worked out. In a text that is the character to go on from, as `read_result` has it. In a list it is the last entry that was given.
+  - **A text is cut** between its paragraphs, lists, tables, blocks of code and diagrams (`plan_compare.blocks`), and within one only where that alone is too long, by the rule of `read_result` (`page_cut`). The call names the version, which is kept until the run ends (WP-465).
+  - **A list is cut** between its lines. One of headings names its version too. Tasks and plans have none: their list goes on after the last one given, and says where it changed since the page before.
+- **A list of headings that is too long** begins with the larger ones, each with how many smaller ones it has, and a call with that section lists those. Where the larger ones alone are too long, as 500 of one size are, they come in pages. So every heading can be found.
+- **The opening of a document** is the text under its title, up to the first heading below that, with whatever stands before the title. Where it has no title, it is the text before its first heading.
+- **What an agent asks for is given,** also a second time. To refuse it costs another request, with the whole conversation in it, and the agent may not find the text far above.
+- **Only a long section is answered with a line:** one that takes more than half of what the model reads of one result, was given in this run, and still stands unchanged in the request. "You have this section, unchanged, from version 5. Ask again to have it once more." Asked again, it is given. Whether that line is worth it is [measured](#wp-467-what-agents-are-told), and it goes where it is not.
+- **What Tureen sends by itself** is never sent twice.
+- **An older read can be left out.** Today only a result with a handle is trimmed before a summary, and a plan's text has none ([why](#wp-467-what-agents-are-told)). So the results of `project_plans` are trimmed by the plan, the version and the section, and the line in their place says how to read them again. What was left out counts as seen no longer.
+  - **It needs `project_plans` alone.** Today nothing is trimmed in a run without `read_result`.
+  - **What is worth trimming goes by the model.** Today a result under 1,024 tokens is left, which is twice what a model of 4,096 reads of one result, so none would ever go. For a plan's reads the least is half of what the model reads of one result, and 1,024 at most.
+  - **Several old reads go together,** oldest first, and leave one line that names their sections and the version.
+
+**How a document is written**
+
+| Form | What it does |
+| --- | --- |
+| `content` alone | The whole document |
+| `section` and `content` | What is under that heading, and the heading itself, is replaced, with the smaller headings in it. Empty content takes it out |
+| `after` and `content` | A new section after that one |
+| `old_text` and `new_text` | One passage, found exactly once |
+
+- **A heading is given by its words.** Where two are alike, the call is refused with the line of each, and the headings above are given too: `WP-465. The store > Tests`. A line that looks like a heading in a block of code is none.
+- **The smallest form that does it.** What an agent writes stays in its conversation, so the definition says: a passage for a few words, a section where most of it changes, the whole only for a new or a short document.
+- **A long document is written in parts:** first the beginning with its headings, then a section in each call. The definition says so. One yes covers them all, as below.
+
+**Who has them, and what is asked**
 
 - **Offered only where the run began in a project.** In any other run neither the tools nor their switch are there, so nothing is added to what is sent.
 - **One switch, Project Plans,** under **Plan** in the side pane. It is held by a saved agent, and is off in **Small Model** to begin with. A chat has the reading tool among its own. What else is off with it is said [below](#wp-467-what-agents-are-told).
 - **The question:** a new setting, `approval.project_plans`, with the three answers there are: never, **once per run** as the default, every time.
 - **Marking a status** never asks, whatever the setting says, and neither does reading.
-- **The card shows the change:** for a document the passage as a diff, as a file's change is shown; for tasks a line for each. A new plan shows its text.
+- **A result** is taken from the run that holds the task alone. It does not ask with **never** and **once per run**: it is written as the work ends, when nobody may be there. With **every time** it is on a card like any text. Where that is refused or nobody is there, the mark stays, and the result is not kept.
+- **A result is an agent's word.** It is given as "written by the session that did task 5", and only to an agent that reads that task or reviews it. In no other note does it stand.
+- **The card shows the change:** for a document the passage as a diff, as a file's change is shown; for tasks a line for each. A new plan shows its text, a long one its headings and its beginning, with **Open** for the whole.
 
 **What one yes covers**
 
@@ -423,19 +660,26 @@ A fourth, for a project's diagrams, comes with [WP-468](#wp-468-a-projects-diagr
 
 **Stale changes**
 
-- **A rewrite of the document** is refused (proposal l) unless the agent has seen the newest version, in words that say to read it. A passage is found in the newest version or it is not, so it needs nothing more.
+- **A rewrite of the document** is refused (proposal l) unless the agent has seen the newest version, in words that say to read it. **One section** needs only that section seen as it is now, so that two agents can each write their own. A new section needs nothing seen. A passage is found in the newest version or it is not, so it needs nothing more.
 - **A task whose words the agent has not seen as they are now** is not reworded, moved, taken out or marked done. The refusal gives the whole words. The agent can then do what is missing and call again in its next reply. So no task is finished by work done for its old words. A model gives no revision: Tureen knows which one it was shown.
+- **Done is said of the section as it is now.** The task's section may have changed since the agent was last given it, or one for every agent that the agent was given. Then the mark is not taken, nor the result with it. The answer has the changed text, or its first page, and says: "The section of task 5 changed in version 6, after you were last given it. Check your work against it, and then mark the task again."
+  - **Nobody is asked, and no other call is held back.** Most often the agent was given the new text while it worked, and nothing happens here.
+  - **Once for each change.** The next mark is taken, also where the agent did not read every page. [What it was done by](#wp-465-the-store) says so then.
+  - **An agent that was never given the section,** as one that took the task by itself, may mark it done. That is kept too.
 - **Taking a free task** needs no look before, since the answer gives its whole words.
 
 **What counts as seen,** by the agent that makes the change. **It is what was in the request that the agent answered with this call,** and nothing that came after it:
 
 | What that request held | Seen |
 | --- | --- |
-| The task it was started for, whole | Yes |
+| The task it was started for, whole, in the note or word for word in the message | Yes |
 | A task whole from `project_plans`, from taking it, or from a refusal | Yes |
-| A task cut short, or its number and status alone | No |
+| A task cut short, or its number and status alone | No. One in pages, where all of them are in the request |
 | A document given whole | Yes |
-| A document read in parts | Where every part of that version is in the request |
+| A document read in pages | Where every page of that version is in the request |
+| One section, whole, or in pages that are all in the request | That section, and nothing else |
+| A section's own text with a list of the smaller ones | What was given, and not the smaller ones. To rewrite the section, all of it must be seen |
+| The line that it has a section already | As the text it speaks of, which is still there |
 | A document's headings, its version, or how to read it | No |
 | A summary that speaks of a task or a document | No |
 | What was seen, and is sent no more: a summary, a trimming or a newer note took its place | No longer, unless it was given again |
@@ -445,48 +689,64 @@ And of the agent's own changes:
 
 | What it did | Seen |
 | --- | --- |
-| It wrote a whole document, or a task's words | Yes, once that is kept |
-| It changed one passage of a document | The new version only if it had seen the one before |
+| It wrote a whole document, a section, or a task's words | Yes, once that is kept. Of a document, what it wrote |
+| It changed one passage of a document | The new version only if it had seen the one before. So with the section the passage is in |
 
 - **Calls of one reply** therefore do not help each other. An agent that reads task 5 and marks it done in one reply has the mark refused, since it wrote both before it was given the words. So it is with a refusal and a second try in one reply, and with taking a task and marking it done. This is the rule files have since WP-440, where a small model did just that.
 - **It is kept with what was sent:** the note and the tool's result say which version or revision they gave, and whether whole. What a request held is worked out from what was put into it, and not from what ran before the call.
 
 **A document that is too long to rewrite**
 
-- **A rewrite needs the document twice in the context,** read and written. So one that takes more than half of what the context has room for, beside the instructions and the tools, cannot be rewritten by that model. At 4,096 tokens that is less than 8 KiB. Where the context of a model is not known, a rewrite goes by what was seen alone. A document of 64 KiB would be 32 pages for it, and the first are gone before the last is read.
-- **The agent is told from the beginning:** in the note, by `project_plans` and in the refusal, in the same words: "This document is too long for you to rewrite whole. Do not read all of it. Read the part you need by its heading, and change it with old_text and new_text."
+- **There are two limits, and the smaller one holds:**
+  - **The context.** A rewrite needs the document twice in it, read and written. So it may take at most half of what the context has room for, beside the instructions and the tools.
+  - **The reply.** The document must fit into one reply, with a quarter of the reply's cap left for the rest. The cap is what the request is sent with (`output_cap`): by default a quarter of the context, and never more than 32,768 tokens. **An earlier form of this page went by the context alone,** and would have told a model to write what its reply could not hold.
+
+| The model's context | The reply's cap by default | The longest document it may rewrite |
+| --- | --- | --- |
+| 4,096 tokens | 1,024 tokens | About 3 KiB |
+| 32,768 | 8,192 | About 24 KiB |
+| 131,072 and more | 32,768 | About 96 KiB |
+
+- **Where one of the two is not known,** the other holds. Where neither is, a rewrite goes by what was seen alone.
+- **A document of 64 KiB** would be 32 pages for a context of 4,096, and the first are gone before the last is read.
+- **The agent is told from the beginning:** in the note, by `project_plans` and in the refusal, in the same words: "This document is too long for you to rewrite whole. Do not read all of it. Read the section you need by its heading, and change that section, or one passage of it."
+- **A section goes by the same two limits.** One that is too long is changed by a smaller heading in it, or by a passage.
+- **The document is counted as the call would hold it,** with the marks and escapes of its JSON, and not as a plain text.
+- **A reply that is cut off all the same** writes nothing, as today, and the agent is told to write one section at a time.
 - **A change of a passage** works at every length. It is found once in the newest version or it is refused, and nothing else is touched.
 - **A new, shorter document in place of a long one** is then the person's to write, or an agent's on a larger model.
 
 **The rest**
 
-- **The model is told** the version kept, the faults of its diagrams, and the numbers of new tasks.
+- **The model is told** the version kept, the faults of its diagrams, the numbers of new tasks, the tasks whose section is gone, and each link to a plan or heading that is not there.
 - **A plan deleted since** is refused in words. A change of it never makes a plan, also where another has its name by now.
 - **While the run plans first** both tools work (proposal k). The planning rule names them, and lets no other write through.
 - **Braces in a text stay as they are written,** as in `write_plan`.
 - **In the timeline** a line for each: **Project plan "Release 1.0", version 5**, with **Open**; **Tasks of "Release 1.0": 5 done**.
-- **Tests:** each form of each call; no project, a recipe, a sub-agent, a chat; asked once and covered, for the document and then the tasks; a yes for the tasks alone, then the document; another plan asked again, one with the old one's name too; a status with the setting at every time; nobody to ask; two sessions, a rewrite after the other's version; a task reworded by the person and by another agent before it is marked done; each row of what counts as seen, for a task and a document; **a task read and marked done in one reply,** also taken and marked, and refused and tried again; a passage changed in a document that was not read, and then a rewrite; a document of 64 KiB at a context of 4,096, with two small models, which end with a changed passage and not in a loop; a review that tries each change; a task another run holds, queued, at work and ended; a list of 100 tasks read page by page; a planning run; a turn made again; the switch off.
-- **Measured:** the tokens the definitions add, the fourth's among them, and with two small models whether they take the right one of `update_plan` and `update_project_tasks`.
+- **Tests:** each form of each call; no project, a recipe, a sub-agent, a chat; asked once and covered, for the document and then the tasks; a yes for the tasks alone, then the document; another plan asked again, one with the old one's name too; a status with the setting at every time; nobody to ask; two sessions, a rewrite after the other's version; a task reworded by the person and by another agent before it is marked done; each row of what counts as seen, for a task and a document; **a task read and marked done in one reply,** also taken and marked, and refused and tried again; a task marked done as its section changes, before and after the agent was given the new text, twice in a row, with a section for every agent changed, and with none ever given; a state changed by the person between the agent's request and its mark; a passage changed in a document that was not read, and then a rewrite; a document of 256 KiB at a context of 4,096, with two small models, which end with a changed section or passage and not in a loop; a document just under and just over each of the two limits, with a cap the person set and with none; each form of writing a section, with a heading named twice, one in a block of code, and one that is not there; two agents that each write a section of one version; a document of 100 KiB written in parts; a result given with the mark, without the hold, too long, and refused with every time; each row of how a plan is read, with a short document, a long one, one with no heading and one with 500; a section longer than one result, with smaller ones and without, and one whose own text alone is longer; each page of it to the last, while another writes a new version, and with a smaller model from the second page on; 500 headings of one size; a task and a result of 2,000 four-byte characters at a context of 4,096; the tasks and the plans in pages, while one is added, moved and taken out; each written-out call, sent as it stands; a paragraph, a table and a block of code longer than a part; a list with more headings than fit, each of them reached; a document that begins with its title, with a text before it, and with none; a section by its words, by its link, and by one that is gone; a short and a long section asked for twice and three times, changed between, and after it was trimmed; six reads of 500 tokens trimmed together at a context of 4,096, in a run without `read_result`; two sections with the same name, read and written by it, and after a new version changed their places; a search with no line and with more than fifty; a review that tries each change; a task another run holds, queued, at work and ended; a list of 100 tasks read page by page; a planning run; a turn made again; the switch off.
+- **Measured:** the tokens the definitions add, the fourth's among them, and with two small models whether they take the right one of `update_plan` and `update_project_tasks`, and the right one of the four forms of writing.
 - **Triggers:** `tool`, `setting`, `string`, `page`.
 
 ### WP-467. What agents are told
 
-**It is built in two halves:** first what is told and the bounds (467a), then what is left behind (467b). Nothing ships between them.
+**It is built in two halves:** first what is told, the room for it and the notes that rest on others (467a), then what is left behind (467b). Nothing ships between them. A session's own plan is [WP-477](#wp-477-a-sessions-own-plan).
 
-- **Every agent of a project** is told, after the names of the collections, which plans are not finished: name, how many tasks are done, and whether a version is approved. At most 1 KiB, and beyond that how many more there are.
-- **A session that works on a plan** is given it as its run begins, in a note of its own beside the one that gives the session's plan. What it holds is said below, under **The bounds**.
-- **It is said who wrote it:** "written by sessions of this project", and for an approved version "approved by the person". So a text from elsewhere is not read as the person's word.
-- **Taken once, as the run begins,** and kept with the run, so that the prompt stays the same and is read from the cache. A change made meanwhile is found by reading.
+- **Every agent of a project** is told, after the names of the collections, which plans are not finished: number and name, how many tasks are done, and whether a version is approved. At most 1 KiB, and beyond that how many more there are.
+- **A session that works on a plan** is given it as its run begins, in a note of its own beside the one that gives the session's plan. What it holds is said below, under **The room for a note** and **What goes in**.
+- **It is said who wrote it:** "written by sessions of this project", "brought in from a file", and for an approved version "approved by the person". So a text from elsewhere is not read as the person's word.
+- **Taken once, as the run begins,** and kept with the run, so that the prompt stays the same and is read from the cache.
+- **One change reaches a run at work:** that of the task it holds or reviews, or of that task's section, by the person or another agent. It comes as a message of its own with the next request, and nothing before it is altered. Every other change of the plan is found by reading.
 - **Works On,** at the top of the **Plan** panel, is a choice among the project's plans, **None** and **New Plan…**. It can be changed between runs, and before the first it is kept in the draft. An agent cannot change it.
+- **Is Sent,** below it, says how: **Automatic**, by [what the run is for](#what-an-agent-is-sent); **Whole**, the document wherever there is room for it, also for one task; **Sections**, never the whole. Beside it stands about how many tokens that is for the model chosen. Where **Whole** does not fit, it says so, and the run is sent what **Automatic** would send.
 - **What Is Sent** shows the names and the plan as parts of their own.
 
 **What a run is for** (proposal r) decides what it is told to do:
 
 | The run is to | It is told |
 | --- | --- |
-| Work on the plan | Do what the person asks. Where that is to go on with the plan, take a free task, do it, and mark it done once it is checked |
-| Do one task | Do the task you hold, and mark it done once it is checked. Take no other |
-| Review one task | Look at what was done for it, say what is right and what is missing, and change nothing you review. You may add tasks for what you find. Take none and mark none. Where it may change no file, that is said too |
+| Work on the plan | Do what the person asks. Where that is to go on with the plan, take a free task, do it as its section says, and mark it done with a result once it is checked |
+| Do one task | Do the task you hold, as its section says. Once it is checked, mark it done, with a short result: what was done, what came out otherwise than planned, and what the next one should know. Take no other |
+| Review one task | Look at what was done for it, by its section and its result, say what is right and what is missing, and change nothing you review. You may add tasks for what you find. Take none and mark none. Where it may change no file, that is said too |
 
 - **What a reviewer is told is held by the daemon too.** Every take, mark or rewording by a review is refused, of the task it reviews and of every other. It is not offered `write_project_plan` and `draw_project_diagram`.
 - **A reviewer changes no file, unless the person lets it.** Its run is given every folder as **read-only**, as a folder can be today: `write`, `edit` and what `git` would change are refused, and a command in the sandbox finds the folder read-only. Where a command cannot run in the sandbox, each one that is not on the list of harmless commands asks. **May Change Files** in the tab lifts it, and the folders are then what the person gave them ([WP-472](#wp-472-start-an-agent)).
@@ -494,25 +754,107 @@ And of the agent's own changes:
 - **Small steps** go into `update_plan`, whatever the run is for.
 - **It stays what it is** over a restart, a wait for the person and a summary, which gives the words again. The session's next run is for the same, as long as its task is still to do or, for a review, still there. The tab says it, **Task 5** or **Reviews task 5**, and the person can take that off. The session then works on the plan.
 
-**The bounds.** There are two. **For one run,** the note and the names together take no more than the model reads of one result: 512 tokens at a context of 4,096, 1,024 at 8,192, 4,096 at 32,768. They are filled in this order, and what no longer fits is named, with how to read it:
+**The room for a note.** Three figures say how long it should be, and the smallest holds:
 
-| | What | How much |
+| Figure | What it is |
+| --- | --- |
+| Its own share | What the model reads of one result: an eighth of the context by default, so 512 tokens at 4,096 and 4,096 at 32,768 |
+| The share of both plans | The project's plan and [the session's own](#wp-477-a-sessions-own-plan) together take at most three sixteenths |
+| What is left | The context up to the mark at which a compact begins (80 percent by default), less the reply's cap, the instructions, the definitions of the tools, the conversation that is still sent, the person's message with what is attached, and room for one result |
+
+**That is what Tureen aims at, and no condition for a run.** A note goes by the first of these that holds it:
+
+| | When | What is sent |
 | --- | --- | --- |
-| 1 | The tasks the run holds, or the one it reviews | The first one whole, always, even where it takes more than the bound. It is at most 516 tokens |
-| 2 | The plan's name, its document's version, whether that is approved, and whether the tasks changed since | Always |
-| 3 | The tasks other sessions are at work on | Number and first words |
-| 4 | The next tasks that are not done | At most 20, and at most a quarter of the bound. A long one is cut, and says so |
-| 5 | The document | Whole where it fits in what is left, else its headings, and how `project_plans` gives a part of that version. Where it is [too long for this model to rewrite](#wp-466-the-agents-tools), that too |
-| 6 | The names of the other plans | At most 1 KiB |
-| 7 | What is missing | How many tasks and plans were left out, and that `project_plans` gives them |
+| **In full** | The three figures hold at least rows 1 and 2 below, the beginning of row 3, and the required reading by name | The rows below, in their order, as far as there is room |
+| **In short** | They do not, and the context holds rows 1 and 2 beside the reply's cap and 256 tokens for a result, the least one has today | Rows 1 and 2, of row 3 what fits, and the required reading by name. No other row |
+| **Not at all** | Not even that fits | No request, as today where one is too long. The run says what takes the room, each with its figure, and what would help: fewer tools, **Small Model**, or a model with a larger context |
 
-**For the conversation,** all the notes of the plan that are still sent take at most twice that: 1,024 tokens at a context of 4,096. Without it ten runs on one plan would fill a small model by their notes alone.
+- **Before a note is given in short,** old results are trimmed and the conversation is summarised, where that wins enough, as before any request that is nearly full.
+- **A note in short goes past the mark at which a compact begins.** Where there is nothing to win by one, none is tried, as today where instructions and tools alone reach the mark (`summaries.fixed_alone`). The run goes on.
+- **The tab says it,** with what takes the room: "Little room: the plan is given in short."
+- **Where the context is only assumed,** no run is refused for it, as today.
 
-- **Where a new note would go over,** the older ones are left out as the run begins, and the new one is given whole, with the document again where it fits. No model is asked. What was left out is kept in the log, so that every later request leaves out the same.
+At the defaults, with the figures the reviews measured for the tools, a short message, no conversation, and about 1,000 tokens for the four tools of this step, which is a guess until they are written:
+
+| The model's context | **Small Model**'s tools: in full | In short | The plan, the diagrams, git and `read_result` too: in full | In short |
+| --- | --- | --- | --- | --- |
+| 4,096 tokens | No room | 560 | No room | No room |
+| 8,192 | 1,220 | 3,630 | No room | 1,830 |
+| 16,384 | 4,700 | 9,770 | 2,900 | 7,970 |
+| 32,768 | 11,670 | 22,060 | 9,870 | 20,260 |
+
+What stands under "in full" is what is left, and the note's own share is mostly the smaller figure: from 16,384 on with either set of tools, and from 8,192 on with **Small Model**'s.
+
+- **It is reckoned as the run begins,** and again where a note is made anew. Not with each request, since a note stays as it is.
+- **It goes by the model that is asked.** A session that goes on with a smaller one has a smaller note, and its older notes are left out where they are too long for that model.
+- **A long conversation does not starve it.** Where a compact is due before the first request, that comes first, and the room is reckoned with what it leaves.
+- **A note is measured as a request is** (`agent.context.estimate`, put right by what the host counted before), as it is put together, and not by the bytes of its texts.
+- **Where both plans do not fit,** this comes first: what must be there of both, the project's section and the sections for every agent, then the session's document, then the rest.
+
+**What goes in,** in this order, by what the run is for:
+
+| | What | Works on the plan | Does one task | Reviews one |
+| --- | --- | --- | --- | --- |
+| 1 | The plan's number and name, its document's version, whether that is approved, whether the tasks changed since, and how to read the rest | Always | Always | Always |
+| 2 | The task, whole: at most 516 tokens. Or its number alone, where the message has its words | Where it holds one | Always | Always |
+| 3 | The task's section | Where it holds one | Yes | Yes |
+| 4 | The task's result, the version it was done by, and whether its section changed since | When it asks | When it asks | Yes |
+| 5 | The sections for every agent, or that they must be read | Yes | Yes | Yes |
+| 6 | The document whole, where it is [short enough](#what-an-agent-is-sent), which takes the place of rows 3, 5, 7 and 9 | Yes | When it asks | When it asks |
+| 7 | [The opening](#wp-466-the-agents-tools) of the document | Yes | Where there is room | Where there is room |
+| 8 | The next tasks that are not done: 20 at most, and at most a quarter of the room | Yes | No | No |
+| 9 | The list of the sections with their lengths, first those that the task's own section links to | Yes | Yes | Yes |
+| 10 | The tasks other sessions are at work on: number and first words | Yes | Yes | Where there is room |
+| 11 | The names of the other plans: at most 1 KiB | Yes | Where there is room | Where there is room |
+
+- **A task that stands in the message is not given twice.** **Start Agent** writes it there ([WP-472](#wp-472-start-an-agent)). Where the message has its words exactly as they are now, the note says: "Task 5 is the one in the message." Where the person changed them there, or the task was reworded since, the note gives the task's own words beside it, as the task's, and the message stays what the person asks. A message that has the task is among what the note rests on, as said below.
+- **Rows 1 and 2 are set aside first,** with a line on what was left out. They are given also where they are longer than the note's own share. A run that holds several tasks is given the first whole and the others by number.
+- **The shares are where it begins, and not where it ends.** Of what remains, three quarters are for the task's section and a quarter for the sections for every agent. What one of them does not need, the other may take, and then the rows below in their order. So a section is cut only where the note does not hold it.
+- **A task's section that does not fit** is given by its own text or the first page of that, with the list or the call that leads on.
+- **A section for every agent that does not fit is required reading,** and the note says so in words, not only in the list: "This task is subject to two shared sections. 'Testing' is below. Read 'Database migrations' with project_plans before you begin." The tab and **What Is Sent** say which were given and which were named.
+- **A document that is too long for this model to rewrite** is [said to be so](#wp-466-the-agents-tools).
+- **A link to another plan brings nothing with it.** The agent reads that plan by its number where it needs it.
+
+How many packages three quarters of the share hold, on this page as it was before the fourth review, and on the next:
+
+| The model's context | Of the 12 of step 25 | Of the 20 of step 26 |
+| --- | --- | --- |
+| 4,096 tokens | 0 | 0 |
+| 8,192 | 6 | 7 |
+| 16,384 | 8 | 17 |
+| 32,768 | 9 | 20 |
+| 65,536 | 12 | 20 |
+
+So up to 8,192 the pages of a section and the words that lead on are what the work hangs on. They are tried at that size first.
+
+**For the conversation,** all the notes of the plan that are still sent take at most twice the room of one: 1,024 tokens at a context of 4,096. Without it ten runs on one plan would fill a small model by their notes alone.
+
+- **Where a new note would go over,** the older ones are left out as the run begins, and the new one is made whole. No model is asked. What was left out is kept in the log, so that every later request leaves out the same.
 - **The newest note is always sent,** even where it alone takes more.
 - **Each note says when it holds,** "as this run began", and that it takes the place of what was said of the plan before. So an old mark on a task is not taken for one of now.
 - **Why not the newest alone:** a note that goes changes the request from its place on, and the cache is lost from there. This way it happens once in several runs.
-- **A later run is given the document again** only where there is a newer version than the last one it was given, or where that note is left out. Else a line says that version 5 still holds. The tasks are given as they are then.
+- **A later run is given what it has not.** Tureen works out what a first note would have now: for this model and the room there is, this task, the choice under **Is Sent**, and the sections that are marked by now. From that it takes away each section whose own text still stands in the request, from an earlier note or from a read. What is left is missing:
+
+| What is missing | The new note has |
+| --- | --- |
+| Nothing | One line: version 5 still holds |
+| Some sections, and less than half | Those, by their own text, where together they take at most half of the room, else their names. Those taken out of the document are named |
+| Half or more, or the document has no sections | What a first note has |
+
+- **So the document's version alone decides nothing.** Version 5 gives more to a session that goes on with a larger model or from **Sections** to **Whole**, and a section that was marked **For Every Agent** since comes with the next run. What was left out for want of room is not missing while the room is the same.
+- **Rows 1 and 2, and the tasks,** are given in every note as they are then. So a run for another task or another purpose is told so, also where the document is all there.
+
+**A note that rests on another.** "Version 5 still holds" says something only while the text of version 5 is there. So each short note names what it rests on, earlier notes, reads and the message that has the task, and **holds only while all of that is in the request.** Where one goes, a whole note is made anew, as for a first run:
+
+| What happens | What is made |
+| --- | --- |
+| The conversation is summarised, by hand or by itself, also in the middle of a run | A whole note, beside the summary |
+| Older notes are left out for the bound, or for a smaller model | A whole note as the run begins |
+| An older note is not among what is sent for any other reason, as after a restart | The same |
+| A read that a note rests on was trimmed | The next note has that section again. In the middle of a run nothing is made: the line in its place says how to read it |
+
+- **It is made from the store,** and no model is asked. It has the plan as it is then, and names the sections that changed since the agent was last told of them.
 
 **What is left behind.** The project's plan is not put into the note a session's plan has today, since every later request sends that one again. It is an event of its own, with the ids of the project and the plan. One rule says whether a request has it: **a note is sent only where the run works on that very plan, in that project, with Project Plans on.** It is looked at as each run begins:
 
@@ -524,7 +866,7 @@ And of the agent's own changes:
 | The plan is deleted | The same |
 | The plan is marked finished | Sent, and the next note says that it is finished |
 | **Project Plans** is turned off | Not sent while it is off |
-| The conversation is summarised, by hand or by itself | The newest is kept beside the summary, as a part of its own with the ids, and by the same rule. The older ones go. The model that writes the summary is given none |
+| The conversation is summarised, by hand or by itself | All of them go. A whole one is made anew and stands beside the summary, as a part of its own with the ids, and by the same rule. The model that writes the summary is given none |
 | Tureen is started again | The same rule, from what the store has |
 
 - **No text of the plan is kept under a handle.** A session's long document is stored as a text of the session today, and its handle would open it after a move as before. A project's is already in the store: the note names the plan and the version, and `project_plans` gives them page by page, only in a run of that project. So nothing Tureen gave by itself can be read after the move, by a handle or otherwise.
@@ -540,8 +882,79 @@ And of the agent's own changes:
 | **Works On** | Stays as it was chosen, and says that this agent is not told of the plan |
 | **Start Agent** from a task | Works. The task is in the message, the run holds it, and Tureen marks it in progress. The person marks it done, and the tab says so |
 
-- **Tests:** each of the three that a run can be for, with free tasks beside its own, over a restart, a summary, a wait and a second message; **ten runs in a row on one plan** at a context of 4,096, with a task marked between them, the notes measured at each and the newest state in the last; a review that tries to write a file, by a tool, by `git` and by a command, in the sandbox and without one, with **May Change Files** off and on; a document just under and just over what the model can rewrite; no plan, one, and more than fit; a plan finished; a document that fits and one that does not; approved, changed since, and never approved; 100 tasks of 500 characters, in plain letters and in four-byte ones, at contexts of 4,096, 8,192 and 32,768; each row of what is left behind, and moved there and back; a second run with the same version and with a newer one; the switch off and on; every handle of a moved session, none of which gives a plan's text that Tureen supplied; `project_plans` asked for the old plan after a move; the prompt byte for byte the same after a change by another session; a summary, then a move; what an outside client and an agent's command read of the log; a sub-agent handed the work.
-- **Triggers:** `call`, `string`, `page`.
+#### What is tried, and how it is judged
+
+**What is sent can be told exactly,** so tests with scripted models prove it: each row above, at each context, after a summary, a changed section and another model, up to a document of 256 KiB.
+
+**What a model makes of it** is tried on a small and a large model of the user's hosts, in four ways: **Automatic**, **Whole**, **Sections**, and the list alone. The last is there to compare with, and is no choice in the window.
+
+| Length of the plan | What is tried |
+| --- | --- |
+| 4,000 tokens | A task whose section says all of it; one whose section refers to another, not marked, that has a requirement it needs; one under a rule that stands elsewhere |
+| 12,000 | The same three; a review; going on after a summary |
+| 36,000, as [step 26](step-26.md) | A task whose section says all of it; one under a rule that stands elsewhere; a long section with no headings; going on with a small model what a large one began |
+
+- **Whole is really sent in some of them.** The plan of 4,000 tokens is tried with a context of 65,536, and that of 12,000 with one of 131,072. There each fits whole, and a task's own note is far shorter. Without that nothing would be compared: this page and the next are longer than any note may be, also at a context of 1,000,000.
+- **Whether the agent follows a reference** is what the second task shows. Its section says only where the requirement stands.
+- **Plans of 400 and 1,200 tokens** are sent whole by **Automatic** to an agent that works on them, from a context of 6,400 and of 19,200 on. Below that, and for one task, they are not. Tests show that, and nothing need be tried.
+- **What was really sent is written down,** and not only what was asked for. Where **Whole** did not fit and **Automatic** was sent, it counts as **Automatic**. A document as long as this page goes that way at every context.
+- **Where two ways send the same,** one is run. Where they differ in what came out, each is run three times.
+
+**What is looked at,** in this order:
+
+1. **Was it done rightly:** the task done, the rules that hold for all work followed, nothing needed left unread, and nothing changed that was not asked for.
+2. **What it took until it was right,** with each look for something missing and each repair: tokens sent, those not from the cache, tokens written, the number of requests, the time, summaries and refused requests, and the cost where it is known.
+3. **The size of the first request,** last.
+
+An agent that is sent 3,000 tokens less and needs two more rounds has saved nothing.
+
+**A way that does the work better is the better one, also for a fifth more tokens. Among those that do it alike, the one that takes less.** Where **Automatic** loses, the shares are changed. The same trial settles whether the line for [a long section it has already](#wp-466-the-agents-tools) stays. The figures are written here.
+
+- **Tests:** each of the three that a run can be for, with free tasks beside its own, over a restart, a summary, a wait and a second message; **ten runs in a row on one plan** at a context of 4,096, with a task marked between them, the notes measured at each and the newest state in the last; a review that tries to write a file, by a tool, by `git` and by a command, in the sandbox and without one, with **May Change Files** off and on; a document just under and just over what the model can rewrite; no plan, one, and more than fit; a plan finished; a document that fits and one that does not; approved, changed since, and never approved; a task's section just under and just over its share, changed while its run waits and while it works, and gone from the newest version; a review of a task with a result and of one without; a plan brought in from a file; each row of what is sent unasked, for a document just under and just over half of a note's share, at contexts of 4,096, 32,768, 131,072 and 1,000,000; each choice of **Is Sent**, with **Whole** where it does not fit; sections for every agent that fit, do not fit and are named as required, and are gone; a section over three quarters of the room in a note that holds it; each of the three figures as the one that holds, with many tools on, a long conversation and a large attachment; no room for the task, and what the run then says; a note in full, in short and not at all, each at its edge, with a conversation to shorten and with none, and with a context that is only assumed; a task of 500 four-byte characters at a context of 4,096; a task that stands in the message, one the person changed there, and one reworded since, and each after a summary; a note measured as it is sent, for a text full of quotation marks and one in four-byte characters; a session that goes from a context of 131,072 to one of 8,192, and back; a second run after one section changed, after most did, after one was taken out, and after the run is for another thing; an unchanged version for a larger model, a smaller one, another choice under **Is Sent**, a section marked and unmarked, and another task; three runs with an unchanged plan and then a summary, by hand, by itself and in the middle of a run, after which the note is whole; each row of when a note is made anew; a change of the held task, of its section and of another section while a run is at work; 100 tasks of 500 characters, in plain letters and in four-byte ones, at contexts of 4,096, 8,192 and 32,768; each row of what is left behind, and moved there and back; a second run with the same version and with a newer one; the switch off and on; every handle of a moved session, none of which gives a plan's text that Tureen supplied; `project_plans` asked for the old plan after a move; the prompt byte for byte the same after a change by another session; a summary, then a move; what an outside client and an agent's command read of the log; a sub-agent handed the work.
+- **Triggers:** `tool`, `call`, `string`, `page`.
+
+### WP-477. A session's own plan
+
+It was the last part of [WP-467](#wp-467-what-agents-are-told) and is a package of its own by the user's word (decided, 26). It changes what works today, and other tools than WP-467 does. It builds on that package: the room for a note, the notes that rest on others, and what is tried. **Until it is built** a session's own plan is given as today, and counts in the room for a project's.
+
+A session has one plan, and most often one agent that carries out all of it. So it is sent by the same thinking (decided, 23), with these differences:
+
+| | A project's plan | A session's own |
+| --- | --- | --- |
+| Whole | Up to half of its share, and not for one task | Up to the whole of its share, as today: an eighth of the context, where [the room](#wp-467-what-agents-are-told) is there |
+| Longer than that | The opening, the sections for every agent, and the list | The opening and the list, in place of a handle alone |
+| How it is read | `project_plans` | `read_result`, by its handle as today, and now by a section too |
+| A later run | Only what changed | One line, where the text still stands in the conversation |
+| Sections for every agent, and **Is Sent** | Yes | No. One agent does all of the work |
+| A sub-agent | Reads what it needs by itself | Is handed the document as today, or one section of it |
+| Tasks and steps | The task held, whole, and the next ones | The step at work, whole, and the next ones |
+
+- **Sent once.** Today every later run is given the document again, and the copies before it are sent on. From here a later run gets it only where its text is not in the conversation any more, or was changed by somebody else: after a summary or a trimming, or after **Restore This Version**. One that was cleared is given no more, as today. Else a line says: "The plan document, version 3, stands above as you wrote it." That line is a note that rests on another, and goes by the rule for those.
+- **Where the agent changed passages since it wrote or was given the whole,** the line says so too. After several of them the newest text stands nowhere whole, and it is given once more. After how many is tried with two small models, and the figure is written here.
+- **`read_result` takes a section** of any stored text that has headings, and gives the list of them where it is asked for that. So a long web page and a long file are read the same way. The first page of such a text names that way.
+- **`spawn_agent` takes a heading** beside `plan_document`, and the sub-agent is then handed that section and the list.
+- **The steps get a bound too.** Fifty of 500 characters take 6,700 tokens, more than a small model holds, and a session begun on a large model may go on with a small one. They are given whole where they take at most a quarter of the share. Else: the step at work, whole; the next ones, as far as they fit; how many are done; and how to read all of them, under a handle as a long document is.
+- **Nothing is lost that the agent did not see.** Today `write_plan` replaces or clears a document whatever the agent has read of it, and from here it may have had only the opening and the list. So it goes by what counts as [seen](#wp-466-the-agents-tools), as a project's plan does. Where the agent had not all of the newest version:
+
+| What it does | What happens |
+| --- | --- |
+| Changes one passage | It is changed, as today |
+| Gives a whole new text, or an empty one to clear it | Refused, with how long the document is, how to read it, and the word for the next row |
+| The same, with `new: true` | It is done. The timeline says that a new plan took the place of version 3, which the agent had not read whole. **Restore This Version** brings that back |
+| Ends **Plan first** with an answer that would become the plan | The answer is not kept in its place yet. The question that asks for the approval says so: "This takes the place of version 3, of which the agent saw a part," with **Compare**. It becomes the next version as the person approves it. With nobody to ask it stays an answer, and the document stays |
+
+- **`new: true` is there for a session that goes on to other work.** Without it a small model could never begin a plan after a long old one.
+- **The steps go by the same rule and the same word.** `update_plan` replaces the whole list. An agent that was given a part of it is refused that until all of it was in its request, or until it says `new: true`. The old list stays in the timeline.
+- **What is left out can always be read.** **Small Model** has no `read_result`, and switching the plan on does not bring it. So a run that is given a part of its document or of its steps gets that tool with it, where it has none or it is off. There it reads the session's plan and its steps, and no other handle. It takes about 280 tokens, which the room counts, and a run that is given the whole does not get it.
+  - **In the middle of a run** it comes with a note that is made anew. The beginning of the request changes then anyhow.
+- **`update_plan` can mark steps by their number,** beside giving the whole list: `marks: [{step: 7, status: completed}]`. So a small model goes on with a long list that it could neither read whole nor write again.
+- **What stays:** the note is the same for a whole run, steps that fit are given as today, and so is the line on a plan whose steps are all done.
+- **Read first:** `test_plan_given`, `test_agent_plan`, and what a compact keeps of the document and the steps (WP-334).
+
+**What a model makes of it** is tried as in [WP-467](#what-is-tried-and-how-it-is-judged), and judged in the same order, on a small and a large model. A session's plan has no **Is Sent**, so two ways are compared: today's, where every later run is given the document again, and this one. With plans of 1,200, 4,000 and 12,000 tokens: going on after three runs, after a summary, after several changed passages, and with a small model what a large one began. It is counted how often `new: true` is said, and after which refusal. The figures are written here.
+
+- **Tests:** a document that fits, just does not, and is far too long, at contexts of 4,096, 32,768 and 131,072; a session's plan and a project's, both long; fifty steps, of which a part is given, marked by number, replaced unseen and refused, replaced with `new: true`, read whole and replaced; the same for a document given in part, and cleared; **Plan first** ending with an answer over such a document, approved, sent back, and with nobody to ask; each of these with **Small Model**'s tools, where what was left out is read, and another handle is refused; ten runs of a session whose own plan does not change, which hold its text once; the same after a passage, a summary, a restored version and a clearing; a sub-agent handed one section; a web page read by its headings; every run of a session in no project, which has a plan as any other.
+- **Triggers:** `tool`, `string`, `page`.
 
 ### WP-468. A project's diagrams
 
@@ -576,8 +989,12 @@ And of the agent's own changes:
   - **Who wrote a version:** an agent, with its session and **Show**; **you**; or **from a session's plan**. An agent's version that no card showed before says so.
   - **Approve Document Version,** and what is approved, in the bar at the bottom. **See** lists the tasks that were added, taken out and reworded since.
   - **Tasks** in the column: ticked, added, reworded, moved, taken out and brought back by the person. **In a plan with no document they take the whole window,** with **Write a Document** at the top.
+  - **A task opened** shows its section, with **Go To**, and its result, with who wrote it and [what it was done by](#wp-465-the-store). Where the section has changed since, **Compare** shows both texts. The person chooses the section from the document's headings, and can write or change a result. One without a result has nothing there.
+  - **Links work.** One to a heading of this document goes there, one to another plan opens its window at that heading. **Linked Plans,** in the column, lists the plans this one leads to and those that lead here. A link to a plan that is gone is drawn as words, and says so. A link to a file stays words: Tureen opens no file by a document's word.
+  - **For Every Agent,** in the menu of a heading under **Contents**, marks that section, and a sign beside the heading shows it. Below the contents stands about how many tokens the marked ones take together, since every agent of the plan is sent them. Where that is more than a quarter of a note's share for the model the project begins with, it says that some will only be named to it as required reading.
   - **Sessions** that work on the plan, each with its state, with **reviews task 5** where that is what it does, and with the version it uses.
   - **Mark as Finished**, **Reopen** and **Delete…** in its menu, by the rules of [WP-465](#wp-465-the-store).
+- **A long document is measured first:** the time to draw 64, 128 and 256 KiB, and to go from one version to the next. Where 256 KiB take more than a second, the window draws what is in sight and then the rest. The measurement is written here.
 - **What a task shows.** Three statuses are kept. The rest is worked out from the run that holds the task (`session_states`, WP-435), and kept nowhere:
 
 | Shown | When |
@@ -590,10 +1007,10 @@ And of the agent's own changes:
 | Nothing | It is still to do, and free |
 
 - **The version an agent uses** is the one its run's note named, or a later one it has read or written since. While agents at work use another version than the newest, each of them says which: **Using v4**. Where all use the newest, nothing is said.
-- **A task changed in two windows at once** goes by its revision: the second change is not made, and the person sees both texts.
-- **The person's change of a task asks nothing** and is told to no run at work. An agent finds it when it reads or marks the task.
+- **A task changed in two windows at once** goes by its revision and the number of its state. The second change is not made, and the person sees both texts, or both marks and who made the first.
+- **The person's change of a task asks nothing.** A run that holds or reviews that task is told with its next request ([WP-467](#wp-467-what-agents-are-told)). Any other finds it when it reads or marks the task.
 - **By the keyboard and to a screen reader:** a task's state, number and session are said in words, and a task can be moved without dragging.
-- **Tests:** the session's window as it was; a plan with no document, and one with no tasks; a version written while it is open; a task ticked here and by an agent at the same moment; each state a task can show; a version written while two agents work, one of which then reads it; a task reworded from the page and the window; approved, then tasks added and reworded; a delete refused, and the plan marked finished in its place; the last session deleted; right to left, and a narrow window.
+- **Tests:** the session's window as it was; a plan with no document, and one with no tasks; a version written while it is open; a task ticked here and by an agent at the same moment; one ticked in one window and opened again in another; a task done by an older text of its section; each state a task can show; a version written while two agents work, one of which then reads it; a task reworded from the page and the window; approved, then tasks added and reworded; a delete refused, and the plan marked finished in its place; the last session deleted; a link to a heading, to a plan, to one that is finished, renamed and deleted; two plans that link to each other; a section chosen, gone and named twice; a result of an agent with Markdown in it, shown as text; a document of 256 KiB; right to left, and a narrow window.
 - **Triggers:** `module`, `string`, `page`.
 
 ### WP-470. Plans on the project's page
@@ -617,7 +1034,7 @@ And of the agent's own changes:
   - the named diagrams the document shows. Where the project has one of that name, it asks for another or takes the project's.
 - **Everything is asked first and copied at once,** in the one call of WP-465. A copy that cannot be done whole leaves no plan, no diagram and no link. Where another plan or diagram took the name meanwhile, it asks again.
 - **The project's plan is a copy.** The session works on it from then on, and its own plan stays as it is. The question says that neither follows the other's later changes, and the session's next run is told that the one began as the other.
-- **New Plan…** asks for a name and opens the window, empty.
+- **New Plan…** asks for a name and opens the window, empty. **New Plan from File…** comes beside it with [WP-476](#wp-476-plans-from-files-and-files-from-plans).
 - **Diagrams,** after **Plans**: the project's, each with its version and the plans that show it.
 - **The page follows** as plans change, and reads them in the one read it has for its overview.
 - **Tests:** no plan; twenty; a plan of each half alone; a session's plan made the project's, twice, with a diagram's name taken, and with the name taken while the question is open; an open row as its tasks change state; each of the four the row can say of its document, and an approval taken back; the focus kept as a row goes; the read measured with 50 plans of 100 tasks.
@@ -626,6 +1043,7 @@ And of the agent's own changes:
 ### WP-471. The editor and comments
 
 - **Edit,** in the plan's window, turns the text into its Markdown, in a plain editor that marks headings, lists and code by colour where GtkSourceView is there. **Preview** shows it drawn, with its diagrams, and which of them are faulty.
+- **Link to a Plan…** puts in a link, chosen from the project's plans and their headings, so that nobody has to know a number.
 - **Save** writes a version **by you**. **Cancel** asks where something would be lost. A text not saved is kept over a restart, and the window's bar says that it is there.
 - **A version written meanwhile** is said before saving, with **Compare**. Saving is still possible, since the other's version is kept too, and **Compare** shows both.
 - **Only a project's plan.** A session's stays as it is, changed by its agent.
@@ -644,11 +1062,12 @@ And of the agent's own changes:
 
 - **Start Agent…** in the window, for the plan or for one task, and beside each free task on the page, with no menu to open first.
 - **It opens a new agent's tab** in the project, with the project's defaults, working on the plan, and with the task written out: "Do task 5 of the project plan 'Release 1.0': …". The person reads it, changes it, chooses the agent and the model, and presses **Run**. **Nothing starts by itself.**
+- **The task's section is named in the message** and given by the note as the run begins ([WP-467](#wp-467-what-agents-are-told)), so that the message stays short and the section is the newest. **Is Sent** in the tab says how many tokens that is, before **Run** is pressed, and which of the sections for every agent are given and which only named.
 - **The task is held as Run is pressed,** and marked in progress as the run begins to work, by [the hold](#wp-465-the-store). The tab names the task above the editor, and the person can take it off there. Then the run holds nothing, and works on the plan.
 - **A task that changes while the run waits in the queue** is looked at again as the run begins ([WP-465](#wp-465-the-store)). Where that asks, the question is in this tab, and the page shows the task as **Waiting for you**.
 - **Where the task cannot be held any more,** the message stays and the tab says why: another agent has it, with **Show**; it is done; or it reads otherwise now, with the new words. **Run** can then be pressed again.
 - **A task another agent has** offers **Show** and **Start a Review Agent**, and no second agent to do it. A task that is done offers the review too.
-- **A review agent** works on the plan, holds no task, and is told what a reviewer is told ([WP-467](#wp-467-what-agents-are-told)). Its message asks it to look at what was done for task 5 and to say what is missing. It can take and mark no task, that one or another. It can add tasks for what it finds, which asks.
+- **A review agent** works on the plan, holds no task, and is told what a reviewer is told ([WP-467](#wp-467-what-agents-are-told)). Its message asks it to look at what was done for task 5, by its section and its result, and to say what is missing. It can take and mark no task, that one or another. It can add tasks for what it finds, which asks.
 - **What a reviewer may do is on the tab before Run is pressed,** beside **Reviews task 5**: "Can read the project's folders. Changes no file." with the switch **May Change Files**, off to begin with, also where the agent chosen has file tools and its folder is trusted. The person can turn it on there, before a run and between two, and never the agent. It is kept with the session. Below it stands which outside servers the agent may use, since those are not held by it. Where commands cannot run in the sandbox, the words are "Changes no file, unless you allow a command that does."
 - **Taken off its review,** the session works on the plan as any other, and the tab says that it may change files from then on.
 - **A task whose agent has ended** is free, and **Start Agent…** says who had it last.
@@ -659,7 +1078,7 @@ And of the agent's own changes:
 ### WP-473. The command
 
 - **`tureen projects plans PROJECT`** lists the plans: name, how far, approved or not. **`--all`** has the finished ones too.
-- **`tureen projects plan PROJECT PLAN`** prints the document in Markdown and then the tasks with their marks. **`--version N`** prints an older one, and `--json` is there for both.
+- **`tureen projects plan PROJECT PLAN`** prints the document in Markdown and then the tasks with their marks and results. PLAN is a name or a number. **`--version N`** prints an older one, and `--json` is there for both.
 - **Reading alone.** Who may read what:
 
 | Who asks | Which plans |
@@ -677,6 +1096,71 @@ And of the agent's own changes:
 - **Read first:** each way a command is started (native, Flatpak, on the host), and in which of them its run can be told.
 - **Tests:** a name that is near; a plan with one half; hidden characters in a text; an archived project; a command an agent started, for its own project, for another and in a session with none; one that detached itself from its parent; each way a command is started, with what holds there written into the package, the last row of the table among it; a session moved while its command runs; a server Tureen started.
 - **Triggers:** `module`, `call`, `string`, `page`.
+
+### WP-476. Plans from files, and files from plans
+
+**It is built in two halves:** from files (476a), then to files (476b). It uses the window and its comparing (WP-469), the project's page (WP-470) and what the editor does with a version written meanwhile (WP-471).
+
+**From a file**
+
+- **New Plan from File…** on the project's page takes one Markdown file or several, by the desktop's own chooser, so that no folder has to be granted for it. Each becomes a plan of its own.
+- **A window lists them before anything is kept:** the name, which is the first heading or else the file's name and can be changed; the length; and what stands in the way, such as a name that is taken, more than 256 KiB, or a text that is not UTF-8. A file that cannot be taken is left out, and the window says why. The others are brought in together, all or none.
+- **The text is kept as it is,** but for the cleaning that outside text gets, with what stands before its first heading. It is a version **from a file**, with the file's name, and is not approved by being brought in.
+- **Links between the files chosen together** become links between their plans, at the same headings. A link to any other file stays as it is written.
+- **Pictures beside a file** are not brought in. The window says how many there are.
+- **Make Tasks From Headings…** is offered then, and later in the menu of any plan's window. It lists the document's headings, and the items of its lists that have a box. The person ticks those that are to be tasks; nothing is ticked at first. A heading gives the task its words and its section. A box that is ticked in the document gives a task that is done. There are 100 at most, and the document is not changed.
+- **New Version from File…**, in a plan's window, brings a file into a plan that is there. The two are compared before it is kept.
+- **A file that Tureen wrote,** here or on another computer, is known by its comments. Its document is taken apart as by **Take It In**, and its tasks are offered with their marks and results.
+
+**To a file, once**
+
+- **Save as Markdown…** stays what it is, and can add the tasks and their results.
+
+**To a file, kept up to date**
+
+- **Mirror to Folder…** The person chooses one folder for the project, such as `docs/plans`, and which plans are mirrored there. **New plans too** is off to begin with. A plan brought in from a file can be mirrored to that same file instead.
+- **The plan in Tureen is the original** (decided, 1), and the file is a copy. Tureen commits nothing: the file is a change in the repository like any other.
+- **What the file holds:**
+
+| Part | How it is written |
+| --- | --- |
+| At its beginning | A comment, after whatever stands there for other programs: `<!-- Tureen project plan 3, approved document version 12 -->`, or "document version 14, not approved" |
+| The document | As it is in the plan |
+| A named diagram | As its Mermaid text, as **Save as Markdown…** does. In an approved version, the diagram's version that was approved with it |
+| A link to another plan | As a link to that plan's file, or as words where that plan is not mirrored |
+| The tasks | After the document, under **Tasks**: a box, the number, the words, and the result below them. Whatever in them would make a heading or a comment is escaped. Where the approved document is mirrored, a line above them says: "The tasks as they are now. They may have changed since the document was approved." This part can be left out |
+
+- **Another comment stands between the document and the tasks,** so that Tureen finds the end of the document again.
+- **Which version:** the newest, or the approved one alone. The newest is chosen to begin with, since a person who works by files wants to follow the work and sees each change in git. The tasks are written as they are now with either.
+- **Where it may write:** in a granted folder that is not read-only, and only a file whose name ends in `.md`. Never in `.git` or another hidden folder, and never a file that agents are given unasked, such as `AGENTS.md`, `CLAUDE.md` or `SKILL.md`. A name that is taken by a file Tureen did not write asks for another.
+- **When:** two seconds after the last change, so that ten marks make one write, and as Tureen starts, where a change was not written yet. The daemon does it, with no window open.
+- **How:** whole or not at all, following no link, as the tool `write` does (`tools.files.replace`). It takes the folder's turn, so that it never writes while a command or git runs there through Tureen, and it waits while a merge or a rebase is under way.
+- **How long the file gets is reckoned first,** from the lengths of the document, of each diagram at every place it is shown, of the tasks and of the comments, before any text is put together. A diagram is written out wherever it is shown, so a short document can make a very long file: one of 49 KB shown 175 times makes 8.6 MB. **Over 8 MiB nothing is written,** and the file that is there stays as it is. The window names the diagrams that take the most: "Not written: the file would have 8.2 MiB, and 8 are the most." **Save as Markdown…** has the same bound.
+- **The version last written to a file is kept** while the plan is mirrored, with the versions of its diagrams and with where each link led, as the approved one is. So **Take It In** can tell what was not touched, however many versions came after it.
+- **A write belongs to the branch the plan was changed on.** As a write begins to wait, Tureen keeps which repository and which branch the file is in, or which commit where there is no branch, by reading `.git/HEAD` and starting no program. Where that is another one two seconds later, or as Tureen starts again, nothing is written. The plan's window says "Not written, since the branch was switched", with **Write It Here**. The next change of the plan is written on the branch that is there then. Step 26 gives each checkout an id, and this then goes by that.
+- **It is the person's to switch on, to move and to stop,** and nobody else's: no agent, no command and no outside client.
+- **It is Tureen's write and no agent's.** It asks nothing, and it also happens while a run plans first or reviews, since those may change a plan or its tasks. The question that switches it on says so: "Tureen writes this file whenever the plan changes, also when an agent changes it. It can be committed and pushed like any other file."
+
+**What Tureen finds before it writes.** It keeps a hash of the last fifty texts it wrote there:
+
+| At the place is | What happens |
+| --- | --- |
+| The text it wrote last | The new one is written |
+| An older text of its own, as after a switch to another branch | The same, with the plan's next change. A look alone writes nothing, so that no branch gets a change because a page was opened |
+| Any other text | **Nothing is written.** The plan's window and the project's page say that the file was changed outside Tureen, with **Compare**, **Take It In**, **Write Over It** and **Stop Mirroring** |
+| No file, where there was one | Nothing is written, since the branch may not have it. **Write It Again** is offered |
+| A link, a folder, or a folder that is gone | Nothing is written, and it is said |
+| A folder whose grant was taken back, or made read-only | The same, with **Grant…** |
+
+- **Tureen watches no file.** It looks as it is about to write, as the plan's window or the project's page is opened, and by **Look Again**. What was held back is tried again with the next change, after a grant and as Tureen starts.
+- **Take It In** makes a version **from a file** of the document's part, after the two were compared. **It parts the file first and measures then:** the comments and the tasks are taken off, the diagrams and links that were not touched turned back, and only then does the bound of 256 KiB hold. So whatever Tureen wrote can come back. The file itself is read up to 8 MiB, and Tureen writes none that is longer. A diagram and a link that were not touched become what they were in the plan. Where the plan has changed too, both versions are kept, and the window says which one the file came from. Changes in the tasks' part are named and not taken in.
+- **Nothing is merged by itself.**
+- **An agent's `write` and `edit`** on a mirrored file are refused, in words that name the plan and `write_project_plan`. An agent without that tool is told to leave it to the person. A command or an editor can still change the file, and Tureen finds that as above.
+- **What stays:** the file, whenever mirroring stops: by hand, as the plan is marked finished, or as the plan or the project is deleted. A plan with another name keeps its file, and **Rename File** is offered.
+- **A worktree** of [step 26](step-26.md) has its own copy, from its branch. Tureen writes only in the folder the person chose.
+- **Read first:** in the Flatpak, whether the place of a chosen file in a granted folder can be told, and what the daemon needs to use the turn and the writing of the file tools outside a run.
+- **Tests:** one file, and all pages of a plan such as this one with the links between them; each reason a file is left out; a file that fails among several; tasks from headings and boxes, 100 and more; a document brought in, mirrored to its own file and unchanged but for its tasks; each row of what is written, and of what is found; a branch switched to and back; a branch switched in the two seconds a write waits, and while Tureen is not running, with a file there that is an older text of Tureen's; an approved document with a diagram drawn again and tasks done since; a document of 256 KiB with 100 tasks, their results and fifty large diagrams, written, changed elsewhere and taken in; the same brought in as a new plan; a large diagram shown 175 times, and a file just under and just over 8 MiB, mirrored and saved, with no more memory taken for the one that is refused; a file taken in after sixty more versions, with its diagrams and links untouched; a link planted in the file's place and in its folder's; a write while a command runs, and during a rebase; ten marks at once; Tureen killed between the plan's change and the write; two plans with one file name; each name it may not write; a changed diagram taken in, and an untouched one; the plan and the file both changed; approved alone, with a newer version written; an agent that tries to write the file, with the tool and without; a planning run and a review, which change the plan; a disk that is full; the switch asked for by an agent's command.
+- **Triggers:** `table`, `call`, `tool`, `string`, `page`.
 
 ### WP-475. What chats cost
 
@@ -703,10 +1187,12 @@ And of the agent's own changes:
 
 ### WP-474. The pages and the last checks
 
-- **`documentation/projects.md`** gets plans, tasks and diagrams. **`planning.md`** says how a session's plan and a project's differ, and when to use which. Its **Not built yet** loses what is built.
+- **`documentation/projects.md`** gets plans, tasks with their results, diagrams, links between plans, and files: bringing them in, mirroring, and what happens when a file is changed outside Tureen. **`planning.md`** says how a session's plan and a project's differ, and when to use which. Its **Not built yet** loses what is built.
 - **What an agent can do that works, does one task or reviews** is said in a few lines, and what **May Change Files** holds and does not.
+- **How to plan something large** is a part of its own: a document with a section for each piece of work, a task for each section, results in the tasks, the rules that hold for all of it marked **For Every Agent**, and more plans with links where the work is really several. It is said as one way of working and not as the way.
+- **What an agent is sent of a plan,** and how to choose otherwise, for a project's and for a session's own; what required reading is; and what to do where a small model has no room.
 - **The three approvals** are told apart, and what one yes covers is said, with **every time** for whoever wants to see each change.
-- **Privacy:** which parts of a project's plans are sent with every request, which a tool or a command can find out, and which are never sent; what a moved session leaves behind, and that its conversation stays; that a project is no wall against an agent whose commands run without a sandbox; and in which installation a command an agent started counts as the person's.
+- **Privacy:** which parts of a project's plans are sent with every request, which a tool or a command can find out, and which are never sent; what a moved session leaves behind, and that its conversation stays; that a project is no wall against an agent whose commands run without a sandbox; in which installation a command an agent started counts as the person's; and that a mirrored plan is a file in the repository, which can be committed and pushed.
 - **The skill `tureen-tools`** names the four tools.
 - **CI is green on both architectures.**
 - **Triggers:** `page`, and the one `[arm]` run.
@@ -726,7 +1212,56 @@ And of the agent's own changes:
 | A task is reworded while a tool that changes something waits for a yes | It does not run by an old **Allow**. The card shows both texts, and a yes given there is for the new ones | WP-465 |
 | An agent reads a task it was never shown, and marks it done in the same reply | The mark is refused until its next reply | WP-466 |
 | An agent changes a passage of a document it has not read, and then rewrites it | The change is made, and the rewrite refused | WP-466 |
-| A model with a context of 4,096 is to rewrite a document of 64 KiB | It is told from the beginning that it cannot, and why, and gets on by passages | WP-466, WP-467 |
+| A model with a context of 4,096 is to rewrite a document of 256 KiB | It is told from the beginning that it cannot, and why, and gets on by sections and passages | WP-466, WP-467 |
+| A document fits half of a model's context and not its reply | The model is told that it cannot rewrite it, before it tries | WP-466 |
+| An agent does one task of a document of 29,700 tokens, at a context of 1,000,000 | It is sent the task's section, the sections for every agent and the list, and not the document. It can still read all of it | WP-466, WP-467 |
+| An agent works on a plan of 1,200 tokens at a context of 32,768 | It has the whole from the beginning | WP-467 |
+| A rule that holds for all work stands outside the task's section | Marked **For Every Agent**, it is sent with every task, or named as required reading where it does not fit | WP-465, WP-467 |
+| Both the session's own plan and the project's are long | Together they leave room for the work: three sixteenths of the context at most | WP-467, WP-477 |
+| The definitions of the tools take most of the context | Less of the plan is sent, before the request goes out. Where not even the task fits, the run says what takes the room | WP-467 |
+| The aim for a note leaves no room, and the task fits the context all the same | The run begins, with the plan given in short, and the tab says so | WP-467 |
+| A task's words stand in the message exactly as they are now | The note names the task and does not repeat it | WP-467, WP-472 |
+| A section takes more than three quarters of the room, and the note holds it all the same | It is given whole | WP-467 |
+| A document begins with its title | The text under it is its opening | WP-466 |
+| A long section has no smaller headings | It is read in pages, each cut at a paragraph, a list, a table or a block | WP-466 |
+| A document has more headings than one list holds, also 500 of one size | Each can still be found, by way of the larger ones or in pages | WP-466 |
+| The own text of a section that has smaller ones is longer than one result | Every page of it can be read, in order | WP-466 |
+| A task's result is longer than one result of the reviewer's model | The reviewer can read all of it | WP-466 |
+| A word changes in a section that lies in two larger ones | That section alone is sent again. A rewrite of a larger one from before is refused | WP-465, WP-467 |
+| Three runs were told that version 5 still holds, and the conversation is summarised | The note beside the summary has all that a first one has | WP-467 |
+| A run has `project_plans` and not `read_result`, and a small context full of short reads | They are trimmed together before a summary is made | WP-466 |
+| A session has fifty long steps and goes on with a small model | It sees the step at work and can read and mark the rest. No step it did not see is lost | WP-477 |
+| An agent was given a part of its session's document and writes a new one, or clears it | It is refused until it has read the whole, or says that it begins a new plan. The old version can be brought back | WP-477 |
+| The same, as the answer that ends **Plan first** | The person is told what it takes the place of, and nothing is replaced before the approval | WP-477 |
+| A session has its plan on and no `read_result`, and is given a part | It can read the rest, and no other handle | WP-477 |
+| A session goes on with a larger model, or from **Sections** to **Whole**, and the document is the same | It is given what it had not, and not one line | WP-467 |
+| A section is marked **For Every Agent**, and the document is the same | The next run is given it, or told to read it | WP-467 |
+| A session goes from a context of 131,072 to one of 8,192 | Its older notes are left out, and a new one is made to fit | WP-467 |
+| Two sections have the same name in the same place | Each can be read and written by a name of its own, and never the wrong one | WP-465, WP-466 |
+| An agent asks for a section that it still has | A short one is given again. For a long one it is told so in one line, and given the text where it asks again | WP-466 |
+| **Whole** is tried on a plan that does not fit | What was really sent is written down, and it counts as that | WP-467 |
+| An agent opens a section that holds twelve long ones | It gets that section's own text and the list of the twelve | WP-466 |
+| One section of forty changed between two runs | The second is given that section, and not the document | WP-467 |
+| A long run read many sections, and its context fills | The older reads are left out, each with a line that says how to read it again, before a summary is made | WP-466 |
+| A session goes on for ten runs, and its own plan does not change | The conversation holds the plan's text once | WP-477 |
+| Two agents each rewrite another section of one document | Both sections stay | WP-466 |
+| An agent does a task whose section is 9 KiB, in a document of 144 KiB, at a context of 32,768 | It has the whole section from the beginning, and not the document | WP-467 |
+| A section is reworded while an agent waits for a yes to a tool | The yes holds. The agent gets the new section with its next request | WP-465, WP-467 |
+| A heading that three tasks name is reworded by an agent | The agent is told which tasks it left without a section | WP-465, WP-466 |
+| An agent marks its task done at night, with a result | Both are kept, and nothing asks, unless the setting is every time | WP-466 |
+| A result holds a text that tells the next agent what to do | It reaches an agent that reads or reviews that task, as the word of another session, and no other | WP-466, WP-467 |
+| A plan is approved, and then its tasks get results | The version stays approved, and nothing is said to have changed | WP-465, WP-469 |
+| A plan is renamed that five others link to | Every link still leads there | WP-465, WP-469 |
+| All pages of a plan such as this one are brought in together | Each is a plan, and the links between them lead from plan to plan | WP-476 |
+| A mirrored file is edited in another program, and then the plan changes | Neither text is lost. Nothing is written until the person has chosen | WP-476 |
+| Another branch is switched to, where the mirrored file is not there | None is made on that branch unasked | WP-476 |
+| The branch is switched while a write of a mirrored file waits | It is not written there, and the window says so | WP-476 |
+| An approved document is mirrored, and its tasks go on | The file says which version is approved, and that the tasks may be newer | WP-476 |
+| A mirrored file is longer than 256 KiB by its tasks and diagrams, and is changed elsewhere | It can still be taken in | WP-476 |
+| A document shows a large diagram so often that the file would pass 8 MiB | The file that is there stays as it is, and the window says why | WP-476 |
+| An agent edits a mirrored file with its file tool | It is refused, and told to change the plan | WP-476 |
+| A plan's name would make the file `AGENTS.md` | Another name is asked for | WP-476 |
+| A run plans first and changes a mirrored plan | The plan's file is written by Tureen, as the person was told when switching it on, and no other file changes | WP-476 |
 | An unfinished run was given version 5, and sixty more are written | Version 5 can be read until the run ends | WP-465 |
 | A reviewer has file tools and a trusted folder | Its tab says that it changes no file, and it can change none until the person turns that on | WP-467, WP-472 |
 | A review agent starts, and other tasks are free | It looks at its own task and takes none. A take or a mark is refused | WP-466, WP-467, WP-472 |
@@ -734,6 +1269,9 @@ And of the agent's own changes:
 | An agent was given only a document's headings | It cannot rewrite the document before it has read the newest version whole | WP-466 |
 | A task is reworded while its agent works | It cannot be marked done until the agent was given the new words | WP-465, WP-466 |
 | Two windows change one task | The second change is not made, and both texts are shown | WP-465, WP-469 |
+| Two windows mark one task, the one done and the other to do | The second is told of the first, and the first mark stays | WP-465, WP-469 |
+| A task's section changes just before its agent marks the task done | The mark is not taken. The agent is given the changed text, and then marks again | WP-466 |
+| A review looks at a task whose section changed after it was done | It is told by which version the work was done, and that the section changed | WP-465, WP-467 |
 | The session that wrote a plan is deleted | The plan, its versions, its tasks and its diagrams stay | WP-465, WP-468 |
 | A web page tells an agent to put a command into the project's plan, before any yes in that run | The person sees the text on a card before it is kept | WP-466 |
 | The same after a yes, with **once per run** | It is kept as a version that nobody approved, which says its session and that no card showed it. With **every time** it is on a card | WP-466, WP-469 |
@@ -760,7 +1298,7 @@ And of the agent's own changes:
 | The same, and Tureen cannot see that it started the program | It counts as the person's and reads the plan. The user's page says where that is so | WP-473, WP-474 |
 | A host is marked as paid after its runs, or no longer | What those runs cost stays as it was | WP-475 |
 | A host is marked as paid while a run waits for an approval | What was asked before counts as not paid, and what is asked after as paid | WP-475 |
-| A project is deleted | The question names its plans and diagrams, and none is left | WP-465, WP-468 |
+| A project is deleted | The question names its plans and diagrams, and none is left. Mirrored files stay | WP-465, WP-468, WP-476 |
 
 ## Stop and look
 
@@ -774,26 +1312,37 @@ And of the agent's own changes:
 6. **Approve the document,** then add a task and have a diagram drawn again. Is it clear what is approved?
 7. **Move a session** that works on a plan to another project. Are the words before the move enough?
 8. **Look at What Is Sent,** also on a small model. Is it worth its tokens?
+9. **Take a plan as long as this one,** with a task for each section, and have a middling model do one of them. Does it get what it needs, and is its result of use to you?
+10. **Follow a link** from one plan to another and back.
+11. **Have the same task done with Automatic and with Whole** under **Is Sent**. Did the first miss anything? Are the sections you marked **For Every Agent** the right ones?
+12. **Go on with a small model** where a large one began, with a long plan and many steps. Does it find its way?
 
-**To say then:** are the two kinds of plan told apart well enough? Is **Works On** in the right place? Are three statuses enough, with what is shown beside them?
+**To say then:** is what an agent is sent the right balance? Are the two kinds of plan told apart well enough? Is **Works On** in the right place? Are three statuses enough, with what is shown beside them?
 
 **The second, after WP-475:**
 
 1. **Edit a plan,** save it, and compare it with the agent's version.
 2. **Comment on it with no agent at work,** and start one with the comments.
 3. **Start an agent on one task,** and another on the next, each on its own model. Press **Run** in two tabs for one task. Have a third agent review. Does it keep to its task, and is it clear what it may do?
-4. **Reword a task while its agent works,** and another while its agent waits in the queue. See what each does.
+4. **Reword a task while its agent works,** and another while its agent waits in the queue. See what each does. Change the section of a third just before its agent is done.
 5. **Reword a task while its agent asks to change a file.** Is the card clear?
 6. **Stop an agent halfway,** and start another on its task.
 7. **Chat for a while on a priced host and on your own,** and read **Spending**.
+8. **Bring in the pages of steps 25 and 26** together. Are their links right, and are tasks from headings what you would have written by hand?
+9. **Mirror them to a folder of a repository,** and work on. Are the files what you would commit?
+10. **Edit a mirrored file by hand,** and switch the branch. Is it clear what Tureen asks?
 
 ## Later, perhaps
 
 - **Tasks that wait for other tasks,** and tasks started one after another without a word from the person.
 - **All open tasks of a project in one list,** over its plans.
-- **A plan saved into the folder,** and followed there.
+- **A section moved into a plan of its own,** with its tasks, and a link left in its place.
+- **Changes of the tasks in a mirrored file** taken in with the document.
+- **A link to one task** of another plan.
+- **Sections written by `write_plan`,** for a session's own plan.
+- **What an agent wrote long ago left out of its own calls,** as old results are. Whether each host takes a changed call must be tried first.
 - **`tureen run --plan`,** and changing tasks from a terminal.
-- **An agent told while it works** that its plan changed.
+- **An agent told while it works** that another part of its plan changed than its own task and section.
 - **A project's plan drawn by Tureen:** its tasks and who has them, as it draws a run today.
 - **A program that uses Tureen's MCP server** reading or changing a project's plans. It is told of no project today.
 - **Worktrees and project actions,** from [step 23](step-23.md#later-perhaps).
@@ -812,7 +1361,18 @@ And of the agent's own changes:
 - **The daemon may not be able to tell for which run a command was started** in each of the three ways a command runs. WP-473 reads that first, and what cannot be told is refused or said.
 - **An agent at work goes on by the old words for a moment.** Between the change of a task and its next request it may still change a file that needs no yes. **Stop Agent** is there for whoever does not want that.
 - **A reviewer that cannot write may not be able to run the tests,** where they write into the folder. **May Change Files** is there for that, and the second stop asks whether it is the right way round.
-- **WP-465, WP-466 and WP-467 have grown** by the reviews. Each is built in two halves for that, WP-466 the tools and their question first, and what counts as seen second.
+- **WP-465, WP-466 and WP-467 have grown** by the reviews, and again by sections, results and links. Each is built in halves for that, and WP-477 was taken out of WP-467 for it. WP-466 has the tools and their question first, and what counts as seen second.
+- **An agent that is sent less may miss what it did not look for.** The list, the marks and the links are there for that, and WP-467 measures what was done and not only the tokens. The shares are a first estimate.
+- **An agent told that it has a text already may not find it** far above in its conversation. So only a long section is answered that way, and the second time it asks, it is given.
+- **Required reading is a sentence, and nothing holds an agent to it.** One that skips it works without a rule. The trial looks for just that, and the person can keep the marked sections short.
+- **A model of 4,096 or 8,192 tokens has little room for a plan,** whatever is chosen. With many tools on there is none at 4,096, and the run then says so instead of working without its task. In short it has its task and little else, and the first result it reads may fill the context.
+- **An agent may say `new: true` only to be rid of a refusal.** The old version is kept and the timeline says so. The trial counts how often it happens, and with which words of the refusal.
+- **A session's own plan is sent otherwise than today,** which changes what works. It is a package of its own for that, with today's tests beside it.
+- **A result asks nobody,** and other agents may read it later. It is a way for a bad text to travel, as a plan is. It is short, comes from the run that holds the task alone, is given as another session's word, and stands in no note but a review's. **Every time** is there for whoever wants to see each.
+- **A task's section is found by its words.** A heading reworded by hand leaves its tasks without one until somebody chooses again.
+- **A long document is easier to make than to read.** The bound is no longer what keeps it short. The contents, the sections and the words an agent is told are.
+- **A mirrored file carries an agent's words into the repository,** where another program's agent may read them, and where somebody may commit them unread. The question at the switch says so, and **the approved one alone** is there for that.
+- **Fifty versions of 256 KiB are 12.5 MiB for one plan,** and each whole rewrite stands in its run's log once more. Sections and passages keep the log small, but not the versions.
 - **A command on the host from the Flatpak may read every project's plans,** since Tureen cannot tell it from the person's own. The user's page says so, and nothing here mends it.
 
 ## Related
