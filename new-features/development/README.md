@@ -939,7 +939,7 @@ Planned on 2026-12-30; [its page](step-25.md). A project gets plans of its own, 
 
 ## Step 26: git, from reviewing changes to pull requests
 
-Planned on 2026-12-30; [its page](step-26.md). The person and the agents review, stage, discard and commit by file and by hunk; merge, rebase and undo; fetch, pull and push to GitHub, GitHub Enterprise and GitLab by the way of signing in that the person chooses; work in worktrees inside the repository; and open and follow pull requests. Git hooks run as git runs them, and an agent's ask first. [Six older rules](step-26.md#decided-on-2026-12-30) on git are replaced. **Nothing is built:** it waits for the user's word and comes after step 25.
+Planned on 2026-12-30; [its page](step-26.md). The person and the agents make a repository; review, stage, discard and commit by file and by hunk; merge, rebase, tag and undo; fetch, pull and push to any git server by the way of signing in that the person chooses; work in worktrees inside the repository; and open and follow pull requests on GitHub, GitHub Enterprise and GitLab. All but the last needs none of the three. Git hooks run as git runs them, and an agent's ask first. [Six older rules](step-26.md#decided-on-2026-12-30) on git are replaced. **Nothing is built:** it waits for the user's word and comes after step 25.
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
@@ -947,6 +947,7 @@ Planned on 2026-12-30; [its page](step-26.md). The person and the agents review,
 | [WP-481](step-26.md#wp-481-the-repositorys-changes) | The Changes window and panel show the repository: uncommitted, a branch, a commit; the branch at the top of the agent's tab. | Proposed: what a formatter changed is listed with its diffs under **Uncommitted**. | L |
 | [WP-482](step-26.md#wp-482-files-and-hunks) | Stage, unstage and discard by file and by hunk, with a way back. | Proposed: a hunk discarded by mistake is back after **Undo**, also after a restart, and a hunk of a file that moved on is refused. | L |
 | [WP-483](step-26.md#wp-483-commit) | Commit and amend from the window, a drafted message, the author, and a line naming the model. | Proposed: a repository with no author of its own takes a commit by the person's, and nothing else of their configuration is read. | M |
+| [WP-498](step-26.md#wp-498-make-a-repository) | **Make a Repository** in a folder that has none, and what a first commit should leave out. | Proposed: a folder with files has its first commit without leaving Tureen, a secret file is not in it, and a `.git` that lies there already is refused. | M |
 | [WP-484](step-26.md#wp-484-git-hooks) | Hooks as git runs them, their settings and their question. | Proposed: an agent that changed a hook is asked about again whatever was allowed before, and none runs as Tureen reads. | L, in two halves |
 | [WP-485](step-26.md#wp-485-comments-and-a-review) | Comments on lines, sent to an agent; a review agent for any view. | Proposed: comments reach the agent with their lines, and a review agent can stage, commit and push nothing. | M |
 | | **[Stop and look, the first](step-26.md#stop-and-look).** | | |
@@ -954,6 +955,7 @@ Planned on 2026-12-30; [its page](step-26.md). The person and the agents review,
 | [WP-487](step-26.md#wp-487-rebase-cherry-pick-revert-and-undo) | Rebase, cherry-pick, revert a commit, and **Undo**. | Proposed: one press goes back after each of them, also after a restart, and no uncommitted work is lost. | L |
 | [WP-488](step-26.md#wp-488-git-servers) | **Git Servers** in Preferences, with four ways to sign in. | Proposed: each way is proved by **Test**, and a token goes to its own server's address alone. | L, in two halves |
 | [WP-489](step-26.md#wp-489-fetch-pull-and-push) | Fetch, pull and push by the way chosen, new branches, a forced push with a lease, branches deleted. | Proposed: a forced push is refused where somebody pushed since the card was shown, and always for the default branch. | L |
+| [WP-499](step-26.md#wp-499-tags) | Tags: seen, made, taken away, pushed one at a time. | Proposed: a tag is made and put back with no remote, none is ever moved, and a push of one asks every time. | M |
 | [WP-490](step-26.md#wp-490-worktrees-made-safe) | Worktrees found and proved, in the tool, the sandbox and the searches. | Proposed: one made in a terminal is listed and stops nothing, a planted one is refused, and a search in the main checkout finds a word once. | L, in two halves |
 | [WP-491](step-26.md#wp-491-a-session-in-a-worktree) | **New Worktree** for an agent, and where it works, always in view. | Proposed: two agents work on two branches of one repository, each card names its branch, and no tracked file is changed for it. | L |
 | [WP-492](step-26.md#wp-492-bring-it-back-and-clean-up) | Bring the work back, remove, repair. | Proposed: nothing goes unasked, ignored files are named first, and uncommitted work can be restored. | M |

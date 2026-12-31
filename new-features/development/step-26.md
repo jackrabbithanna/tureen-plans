@@ -1,6 +1,6 @@
 # Step 26: git, from reviewing changes to pull requests
 
-Begun as a plan on 2026-12-30. This page cuts step 26 of the [development plan](README.md) into packages, WP-480 to WP-497. **Nothing is built:** the build waits for the user's word, and comes after [step 25](step-25.md), whose review agents and **Start Agent** it uses. The numbers begin at WP-480, so that WP-476 to WP-479 are free for what step 25 may still need. The next number is WP-498.
+Begun as a plan on 2026-12-30. This page cuts step 26 of the [development plan](README.md) into packages, WP-480 to WP-499. **Nothing is built:** the build waits for the user's word, and comes after [step 25](step-25.md), whose review agents and **Start Agent** it uses. The numbers begin at WP-480, so that WP-476 to WP-479 are free for what step 25 may still need. The next number is WP-500.
 
 It follows from a [comparison with Codex](#related), which found git the largest gap between the two as places to write code.
 
@@ -12,7 +12,7 @@ It follows from a [comparison with Codex](#related), which found git the largest
 | [What the source has today](#what-the-source-has-today) | What the packages build on |
 | [How it looks](#how-it-looks) | The changes, the agent's tab, the servers and a pull request, drawn |
 | [How it is built](#how-it-is-built) | The lead's proposals, which stand unless the user objects |
-| [The packages](#the-packages) | WP-480 to WP-497, in build order |
+| [The packages](#the-packages) | WP-480 to WP-499, in build order |
 | [What must hold](#what-must-hold) | Scenarios, each with the package that proves it |
 | [Stop and look](#stop-and-look) | What the user tries, three times |
 | [Later, perhaps](#later-perhaps) | What is left out |
@@ -31,7 +31,7 @@ It follows from a [comparison with Codex](#related), which found git the largest
 | --- | --- | --- |
 | 1 | **One large step,** with three stops. | "one large step" |
 | 2 | **The person chooses how git signs in,** for each server: SSH or HTTPS, each in two ways ([WP-488](#wp-488-git-servers)). | "allow the user to use the method they prefer" |
-| 3 | **Three kinds of server at first:** GitHub, GitHub Enterprise, and GitLab, both gitlab.com and self-hosted. They are managed in Preferences. | "Focus on Github, Github Enterprise, Gitlab (gitlab.com and self-hosted) only at first." |
+| 3 | **Three kinds of server at first:** GitHub, GitHub Enterprise, and GitLab, both gitlab.com and self-hosted. They are managed in Preferences. For any other server git itself works, without pull requests (14). | "Focus on Github, Github Enterprise, Gitlab (gitlab.com and self-hosted) only at first." |
 | 4 | **Each server is asked by its own API,** and not through `gh` or another program. | "API" |
 | 5 | **A forced push, with a lease.** Never of the default branch, asked every time, and only where the remote is still at the commit the card showed. | "Use your recommendation." |
 | 6 | **Tureen's worktrees are inside the repository,** in `.worktrees/`. | "I lean toward 'Inside the repository' unless you convince me otherwise." The lead agreed. |
@@ -42,6 +42,8 @@ It follows from a [comparison with Codex](#related), which found git the largest
 | 11 | **An agent may make a worktree too, and asks first** ([WP-497](#wp-497-worktrees-by-an-agent)). | "Could this be done by agents, but they ask first?" |
 | 12 | **An agent's hooks ask once per run at first** ([WP-484](#wp-484-git-hooks)). | "The two choices are appropriate." |
 | 13 | **A repository with no author of its own takes the person's name and email** from their git configuration, for an agent's commits as well ([WP-483](#wp-483-commit)). | The same words |
+| 14 | **What git can do by itself needs no server.** Only pull requests need GitHub or GitLab ([what works without them](#what-works-without-github-or-gitlab)). | "I just want to make sure people not using Github/Gitlab have as many features as possible." |
+| 15 | **Making a repository and tags are in this step** ([WP-498](#wp-498-make-a-repository), [WP-499](#wp-499-tags)). | "let's add initializing the repository, and git tags to this step" |
 
 **What this replaces.** Each package that changes one of these puts the old page right:
 
@@ -82,6 +84,12 @@ On 2026-12-30, with git 2.53 in repositories made for it, with no configuration 
 | A hook that adds a file | The commit holds the file, though it was never staged | What was staged is compared with what was committed |
 | A hook that reads from the terminal | Fails, as there is none | Its words are shown |
 | Git's own environment, inside a hook | **The hook is given Tureen's settings too:** no global configuration, and each `-c` | A wrapper that clears them first, then starts the real hook. Tried, and it works |
+| `git init` where a `.git` lies already | **Keeps the hooks and settings that are in it,** and reports no fault | Refused where there is one |
+| `git init` with the person's `init.templateDir` | Copies that folder's hooks into the new repository | The template is offered by name, and never to an agent |
+| A repository with no commit | No stash and no tag. `git worktree add` makes a branch with nothing in it | These wait for the first commit |
+| A tag with the name of a branch | Made, and the name is then ambiguous | Refused |
+| A push of a tag the server has at another commit | Refused | There is no forced push of a tag |
+| A plain fetch, with new tags and one that was moved on the server | Brings the new ones, also those on older commits. **Says nothing of the moved one** | **Tags…** compares them |
 
 **Not tried:** a server over the network, a repository with submodules or git-lfs, git before 2.53, and anything in the Flatpak.
 
@@ -202,7 +210,7 @@ The lead's proposals.
 | | Matter | Proposed | Why |
 | --- | --- | --- | --- |
 | a | One way to git | Every start of git, for an agent, a window or the command, goes through the tool's checks and pins | A second way would lack one of them |
-| b | Four tools for agents | `git` for each day, as today and with hunks; `git_history` for merge, rebase, cherry-pick, revert and undo; `worktree`; `pull_request`. Each can be switched off | One tool with 25 operations costs every request, also of a small model |
+| b | Four tools for agents | `git` for each day, as today and with hunks, tags, and the making of a repository; `git_history` for merge, rebase, cherry-pick, revert and undo; `worktree`; `pull_request`. Each can be switched off | One tool with 25 operations costs every request, also of a small model |
 | c | Who may change a repository from outside a run | A window, and the person's own terminal. No command an agent started, and no MCP client | As `changes/revert` is today |
 | d | What a diff is good for | Each names the state it was read from: the commit, the index and the file's content. A change by it is refused where one of them moved | `git apply --check` does not see it (tried) |
 | e | How discarded work is kept | What a file held goes into Tureen's store before it is thrown away, and **Undo** puts it back | A discard is the one step git cannot take back |
@@ -234,6 +242,9 @@ The lead's proposals.
 | Push, also of a new branch | Every time, as today |
 | Forced push | Every time, on a card of its own that names what is lost |
 | Delete a branch | As a write where it is merged, every time where it is not |
+| Make a repository | Every time |
+| Make a tag | As a write to the folder |
+| Take a tag away, push a tag | Every time |
 | Read a pull request | As a call that reaches the network |
 | Open one, change it, answer a comment | Every time |
 | Make a worktree and go on in it, or remove one it made | Every time |
@@ -242,6 +253,26 @@ The lead's proposals.
 | Remove a worktree it did not make, repair or forget one | Not at all: no tool does it. The person does |
 
 **While a run plans first,** all but reading is refused, as today. In a folder that is **Read Only** too.
+
+### What works without GitHub or GitLab
+
+Everything that git does by itself works in every repository, with no server set up (decided, 14):
+
+| What | No remote | A remote on any server, or in a folder | GitHub, GitHub Enterprise or GitLab, with a token |
+| --- | --- | --- | --- |
+| Review changes, comments, a review agent (WP-481, WP-485) | Yes | Yes | Yes |
+| Stage, discard and undo by file and hunk, commit, amend, hooks (WP-482 to WP-484) | Yes | Yes | Yes |
+| Merge, conflicts, rebase, cherry-pick, revert, **Undo** (WP-486, WP-487) | Yes | Yes | Yes |
+| Make a repository, make tags (WP-498, WP-499) | Yes | Yes | Yes |
+| Worktrees, by the person and by an agent, and bringing them back (WP-490 to WP-492, WP-497) | Yes | Yes | Yes |
+| Fetch, pull, push, a forced push with a lease, tags pushed (WP-489, WP-499) | There is nowhere to push to | Yes | Yes |
+| Pull requests, checks, reviewers' comments (WP-493 to WP-495) | No | No | Yes |
+
+- **Nobody chooses a server for a project or a session.** The repository's own remotes say which it is. A repository with two remotes goes by each one's own.
+- **The API is for pull requests alone.** Whatever git can say is asked of git, on every server: the default branch, what is ahead and behind, whether a branch is there. A token that is missing or ended takes away pull requests and nothing else, unless git signs in with it too.
+- **What cannot work is not offered.** With no remote there is no **Fetch**, **Pull** or **Push**, and nothing about ahead and behind. **Open Pull Request…** and the project page's part on them are there only for a remote on one of the three. Where only the token is missing, one line says so and leads to **Git Servers**.
+- **The agent's tools go by the same rule.** `pull_request` is given to an agent only where it can work, so nobody else pays its tokens. `fetch`, `pull` and `push` with no remote are refused in words: git itself fetches nothing and reports no fault (tried).
+- **Tried on 2026-12-30:** a worktree, a rebase in it, a merge and its removal in a repository with no remote; and with a bare repository in a folder as the remote, a push, a forced push with a right and with a stale lease, and the question for the default branch.
 
 ### In every package
 
@@ -258,7 +289,7 @@ The lead's proposals.
 - **Running hooks in the sandbox.** `.git` is read-only there, so a hook that stages files fails. So does one that fetches tools, or keeps a cache in the home folder. Decided against (8).
 - **Worktrees beside the repository, or in Tureen's own data.** The first may not be granted, writable or in reach of the Flatpak. The second cannot be granted, and goes with Tureen's data. A [setting](#wp-491-a-session-in-a-worktree) can name another place.
 - **Links with relative paths** (`git worktree add --relative-paths`), which survive a move. Git then marks the repository with an extension (tried), and a program with an older git may refuse it. **Repair** does without.
-- **Reading the person's whole git configuration.** It can name programs. Three things are read from it, each where it is needed and by its name: who the author is, `core.hooksPath`, and the credential helper of a server set up to use it.
+- **Reading the person's whole git configuration.** It can name programs. Five things are read from it, each where it is needed and by its name: who the author is, `core.hooksPath`, `init.defaultBranch`, `init.templateDir`, and the credential helper of a server set up to use it.
 - **`gh` and `glab`.** Two more programs with sign-ins and configurations of their own. Decided against (4).
 - **Conflicts settled by a model alone.** An agent may, in its run, and the person sees the result before it is committed.
 
@@ -272,6 +303,7 @@ In build order:
 | [WP-481](#wp-481-the-repositorys-changes) | The Changes window and panel show the repository: uncommitted, a branch, a commit; the branch at the top of the agent's tab | L |
 | [WP-482](#wp-482-files-and-hunks) | Stage, unstage and discard by file and by hunk, with a way back | L |
 | [WP-483](#wp-483-commit) | Commit and amend from the window, a drafted message, the author, and a line naming the model | M |
+| [WP-498](#wp-498-make-a-repository) | **Make a Repository** in a folder that has none, and what a first commit should leave out | M |
 | [WP-484](#wp-484-git-hooks) | Hooks as git runs them, their settings and their question | L, in two halves |
 | [WP-485](#wp-485-comments-and-a-review) | Comments on lines, sent to an agent; a review agent for any view | M |
 | | **[Stop and look, the first](#stop-and-look)** | |
@@ -279,6 +311,7 @@ In build order:
 | [WP-487](#wp-487-rebase-cherry-pick-revert-and-undo) | Rebase, cherry-pick, revert a commit, and **Undo** | L |
 | [WP-488](#wp-488-git-servers) | **Git Servers** in Preferences, with four ways to sign in | L, in two halves |
 | [WP-489](#wp-489-fetch-pull-and-push) | Fetch, pull and push by the way chosen, new branches, a forced push with a lease, branches deleted | L |
+| [WP-499](#wp-499-tags) | Tags: seen, made, taken away, pushed one at a time | M |
 | [WP-490](#wp-490-worktrees-made-safe) | Worktrees found and proved, in the tool, the sandbox and the searches | L, in two halves |
 | [WP-491](#wp-491-a-session-in-a-worktree) | **New Worktree** for an agent, and where it works, always in view | L |
 | [WP-492](#wp-492-bring-it-back-and-clean-up) | Bring the work back, remove, repair | M |
@@ -290,7 +323,7 @@ In build order:
 | [WP-496](#wp-496-the-command-the-pages-and-the-last-checks) | `tureen git`, the user's pages and the last checks | M |
 | | **[Stop and look, the third](#stop-and-look)** | |
 
-**What needs what.** All need WP-480. WP-482 and WP-485 need WP-481, and WP-483 needs WP-482. WP-484 needs WP-483, for the person's own commits. WP-486 and WP-487 run hooks, so they come after WP-484, and WP-487 needs WP-486. WP-489 needs WP-488. WP-490 needs only WP-480, WP-491 needs WP-490 and WP-484, and WP-492 needs WP-486, WP-487 and WP-491. WP-497 needs WP-492. WP-493 needs WP-489, and WP-494 and WP-495 need WP-493.
+**What needs what.** All need WP-480. WP-482 and WP-485 need WP-481, WP-483 needs WP-482, and WP-498 needs WP-483. WP-484 needs WP-483, for the person's own commits. WP-486 and WP-487 run hooks, so they come after WP-484, and WP-487 needs WP-486. WP-489 needs WP-488, and WP-499 needs WP-489. WP-490 needs only WP-480, WP-491 needs WP-490 and WP-484, and WP-492 needs WP-486, WP-487 and WP-491. WP-497 needs WP-492. WP-493 needs WP-489, and WP-494 and WP-495 need WP-493.
 
 **From earlier steps:** WP-461 of [step 24](step-24.md) (questions that say what they ask) changes the card, and WP-472 of [step 25](step-25.md#wp-472-start-an-agent) makes the review agent. Both are read first.
 
@@ -301,6 +334,7 @@ In build order:
 **Rules for every package**
 
 - **A sentence of the user's pages that a package makes false is put right in that package.** WP-496 reads the pages whole.
+- **Each package before WP-488, and WP-490 to WP-492 and WP-497 to WP-499, is tested in a repository with no remote,** and WP-489 with a remote of no listed kind.
 - **No test reaches a server outside.** A remote is a folder or a server of the test's own on this computer.
 - Tests are run as [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) has it.
 
@@ -336,7 +370,7 @@ In build order:
 - **The line at the top of the agent's tab** (decided, 7): the branch, or the commit where there is none; whether this is the main checkout or a worktree; how many files are not committed; ahead and behind. It stays in sight while the run is scrolled. The session's row in the sidebar and in the Activity window has the branch too.
 - **It follows a switch** by the agent or by the person, by the notice of WP-480.
 - **A window for the project:** **Show Changes** beside **Repository** opens the same window with no session, and without the two views that need one.
-- **A folder in no repository** has none of it, and the tab no line.
+- **A folder in no repository** has none of it, and the tab no line. [WP-498](#wp-498-make-a-repository) offers to make one.
 - **Tests:** each view, with a new repository that has no commit; a base that is gone; a rename with changes; a file that holds secrets in each view; line ends of both kinds; a file with no last line end; 5,000 changed files; a view open while an agent works; two views of one repository; a folder deep inside a repository.
 - **Triggers:** `call`, `string`, `page`.
 
@@ -366,6 +400,27 @@ In build order:
 - **Tests:** a first commit; nothing staged; an author from each place and from none; a message with a line that begins with `#`; an amend of a commit that is on a remote; a commit while an agent stages; a draft that is stopped; a draft with a secret file staged; the model's line, on and off.
 - **Triggers:** `call`, `setting`, `string`, `page`.
 
+### WP-498. Make a repository
+
+Asked for by the user on 2026-12-30 (decided, 15). It has its number from then and is built after WP-483, whose commit box makes the first commit.
+
+- **Make a Repository…** where a folder is in none: in the project's page at **Repository**, in the empty Changes window, and in the folder's menu in an agent's tab. The tab still has no line for such a folder.
+- **It asks for** the name of the first branch, which is the person's own `init.defaultBranch` or else `main`. Where the person has a template folder for git (`init.templateDir`), one row offers to use it and names the hooks it brings. Else it is git's own template, which brings none that run.
+- **The new repository is on the folder's record in the same turn,** so the git tool works at once, with no **Look Again**. From then on commands see `.git` read-only, and the page says so.
+- **The first commit** is offered and not made: the Changes window opens at **Uncommitted**, where everything is new.
+  - **Leave Out…** shows what a first commit should hardly hold, each with its size: folders of installed packages and of builds, files over 10 MB, and files that may hold secrets. What the person ticks goes into `.gitignore`, which is shown before it is written.
+  - **Stage All** leaves out files that may hold secrets until the person ticks them.
+- **For an agent,** `git {operation: init, branch}`. **It asks every time,** whatever the folder's trust, and the card names the folder. The result names what **Leave Out…** would show. The agent writes `.gitignore` as any file, and commits as ever. It has no choice of a template.
+- **Refused, with the reason:**
+  - where there is a `.git` already, as a folder, a file or a link. Git would take it as it is, **with hooks and settings somebody planted** ([tried](#what-was-tried)). The words lead to **Look Again**;
+  - inside another repository, which is named. The outer one would refuse to add it, or hold it as a repository within itself;
+  - in the home folder itself, in a folder that is **Read Only**, and in one Tureen could not look through;
+  - for an agent, in a folder that holds other repositories. The person is told which they are, and can go on.
+- **What waits for a first commit** says so: worktrees, a stash, a branch from here, a tag.
+- **Nothing goes to a server.** A remote is added by WP-489 when the person wants one.
+- **Tests:** an empty folder, one with files, one with installed packages and a secret file; a planted `.git` of each kind, and a bare repository's files at the top; inside a repository, inside a worktree, above two repositories; the home folder; a folder granted with no record; a branch name git refuses; the person's template with a hook, used and not, and never by an agent; a commit by an agent right after; a command that tries to write `.git` right after; two windows at once; a folder of a run at work; in the Flatpak.
+- **Triggers:** `call`, `tool`, `string`, `page`.
+
 ### WP-484. Git hooks
 
 **It is built in two halves:** first how a hook runs, then who is asked.
@@ -375,7 +430,7 @@ In build order:
 - **As git runs it:** the hooks of the repository, or of the folder `core.hooksPath` names, in the repository's configuration or the person's own.
 - **By Tureen's wrapper.** Git is pointed to a folder of Tureen's with one small program for each hook that is there. It clears the settings Tureen gave git, sets the `PATH` of the person's login shell, and starts the real hook in its place. Without it a hook sees no configuration of the person's ([tried](#what-was-tried)), and finds no tool that a shell's start file adds.
 - **The login shell** is asked for its `PATH` once, when the first hook is to run, for 5 seconds at most. If it does not answer, the service's is used, and the step says so.
-- **At these operations:** commit, merge, rebase, cherry-pick, revert, switch, pull, push, and making a worktree. **Never** at reading, staging, a stash, a fetch, or anything Tureen does by itself.
+- **At these operations:** commit, merge, rebase, cherry-pick, revert, switch, pull, push, and making a worktree. **Never** at reading, staging, a stash, a tag, a fetch, or anything Tureen does by itself.
 - **A hook is a program outside the sandbox.** It has no terminal and no input. It ends at the time limit for commands (`agent.command_seconds`) or by **Stop**, with what it started.
 - **Its words** are in the step or under the commit box, whole, by a handle for the model. A hook that refuses is a refusal with those words, and nothing else is tried.
 - **What it changed is said:** the files in the commit that were not staged, and those changed in the folder. **Revert** does not put them back, and the words say so.
@@ -441,7 +496,7 @@ In build order:
 
 **It is built in two halves:** the servers and SSH first, HTTPS second.
 
-- **A page in Preferences, Git Servers.** Each entry has a name, a kind (**GitHub**, **GitHub Enterprise**, **GitLab**), an address, and a way to sign in. github.com and gitlab.com are filled in. Any domain, port and path can be typed for the other two, and an address of the person's own network is taken, as it is for MCP servers.
+- **A page in Preferences, Git Servers.** Each entry has a name, a kind (**GitHub**, **GitHub Enterprise**, **GitLab**, **Another Git Server**), an address, and a way to sign in. github.com and gitlab.com are filled in. Any domain, port and path can be typed for the others, and an address of the person's own network is taken, as it is for MCP servers.
 - **Four ways** for git to sign in:
 
 | Way | What git gets | For whom |
@@ -452,6 +507,7 @@ In build order:
 | **HTTPS, with your git's own sign-in** | The credential helper your git configuration names, and nothing else of it | Whoever's git already signs in by itself |
 
 - **As the Remote Says, SSH or HTTPS.** At first the remote's own address decides. The other two reach the same repository the other way, for each call, with the repository's configuration left as it is. A server can have its own address and port for SSH.
+- **Another Git Server** is for every other one: Codeberg, Forgejo, Gitea, Bitbucket, or a computer of the person's own. Git signs in there in the same four ways, and Tureen uses no API of it, so there are no pull requests. With a token the entry has a user name too, which some servers want.
 - **Two entries for one address** are allowed. A repository asks once which it uses, and keeps that.
 - **The token** serves git over HTTPS and the server's API. It is in the keyring and is sent to that server's address and nowhere else, also when the server answers with another address. Git gets it through a small helper over a pipe. No argument and no variable holds it. A hook outside the sandbox could still ask the keyring itself, as any program of yours can.
 - **What a token must allow** is on the page, with a link to where one is made:
@@ -466,12 +522,12 @@ In build order:
 - **Test** says for each half whether it works: git's sign-in, and the API's, with the name of the account. It changes nothing.
 - **A new SSH host** is refused today. Now its key's fingerprint is shown, with a link to where GitHub and GitLab publish theirs, and **Trust This Key** keeps it in a file of Tureen's own. `~/.ssh/known_hosts` is read and never written. A key that changed is refused, with no button to go on.
 - **A certificate of the person's own** for a self-hosted server: a file, chosen in the entry, for git and the API. Checking it cannot be switched off. A token is never sent over plain HTTP.
-- **A server that is not listed** works as today: over SSH with the agent, and a public fetch over HTTPS.
+- **A server with no entry** works as today: over SSH with the agent, and a public fetch over HTTPS.
 - **An entry removed** takes its token along. Repositories that used it go back to what the remote says.
 - **Settings written out** hold the servers without their tokens, and one read in asks before it is kept, as MCP servers do.
 - **In the Flatpak** the page has the API's half alone, and says that git does not reach out there.
 - **Read first:** whether a proxy of the system's can be used without opening what [WP-179](step-7.md#wp-179-git-fetch-and-push) shut. Many a company needs one. If it takes more than an address, it is a package of its own.
-- **Tests,** against servers of the test's own: each way, with the right, a wrong and an ended sign-in; the token looked for in arguments, environments, logs, events and errors; an answer that leads to another address; a helper that lies in a folder an agent may change; a settings file with a jump host, and one with a name of its own for the server; a new, a known and a changed host key; a certificate that fits and one that does not; two entries for one address; a locked keyring; a page left halfway.
+- **Tests,** against servers of the test's own: each way, with the right, a wrong and an ended sign-in; the token looked for in arguments, environments, logs, events and errors; an answer that leads to another address; a helper that lies in a folder an agent may change; a settings file with a jump host, and one with a name of its own for the server; a new, a known and a changed host key; a certificate that fits and one that does not; two entries for one address; each way with **Another Git Server**, with a user name and without; a locked keyring; a page left halfway.
 - **Triggers:** `module`, `call`, `setting`, `table`, `string`, `page`.
 
 ### WP-489. Fetch, pull and push
@@ -485,12 +541,31 @@ In build order:
 - **Force Push…** (decided, 5) is there where the branch was rebased or amended after it was pushed:
   - **The card names** the branch, the commit the server is at, and each commit that will be gone from it, with its author.
   - **The lease names that commit.** Without a name git would overwrite what another pushed, once it was fetched ([tried](#what-was-tried)).
-  - **Never the default branch.** The server is asked which it is just before. Where it does not say, there is no forced push.
+  - **Never the default branch.** Git asks the server which it is just before (`ls-remote --symref`), so no API is needed. Where it does not say, there is no forced push.
   - **Never by a rule,** an earlier answer or `--yes`. It has a card of its own, not the one for a push.
   - **What was there** is kept by a reference here, so that it can be pushed again.
 - **Delete Branch…** for a local one: at once where it is merged, and naming the commits that would be lost where it is not. The one checked out in a worktree cannot be. A branch on the server is deleted by the person alone, on the server's page.
 - **Add and change a remote** from the branch menu, by the person alone. It is on the folder's record at once, with no **Look Again**. One changed elsewhere is still refused until then.
 - **Tests:** each way of WP-488 with fetch, pull and push; parted branches by each choice; a new branch; a refused push; a forced push with the server where the card said and moved since, on the default branch, on one whose server does not say; a lease after a fetch; a pushed branch rebased by an agent; a branch deleted that is merged, is not, is checked out; a remote added in Tureen and in a terminal; `pre-push` that refuses.
+- **Triggers:** `call`, `tool`, `string`, `page`.
+
+### WP-499. Tags
+
+Asked for by the user on 2026-12-30 (decided, 15), and built after WP-489, which pushes.
+
+- **Seen** in the log of WP-481 at their commits, and in **Tags…** in the branch menu: name, message, who made it and when, newest version first, 200 at a time. A tag can be the base of the **Branch** view, for "what changed since 1.2", and the start of a branch or a worktree.
+- **Tag This Commit…** in the log, and **Tag…** in the branch menu for the commit checked out: a name and a message, with the last tag's name beside the field. With a message git keeps who made it and when, by the author of WP-483. Without one it is a name alone.
+- **Draft Message** writes one from the commits since the last tag, as WP-483 does for a commit.
+- **For an agent,** `git {operation: tag}` makes one, as a write to the folder, and `tags` lists them. Taking one away asks every time.
+- **A tag is never moved.** Where the name is taken, the words say by which commit. Whoever wants another takes the old one away first.
+- **Names** are checked by git's rule. One that begins with `-`, or that a branch has, is refused too: git takes both, and then has two things of one name (tried). Tureen always names a tag to git in full, `refs/tags/…`.
+- **Take Away…** removes it here, and **Undo** puts it back, by a reference as in [f](#how-it-is-built). One on the server stays there, and the words say so. It is taken away there in a terminal or on the server's page, as a branch is.
+- **Push** sends one tag, by its name: never all, and none along with a branch. **It asks every time.** The card names the tag, its message, its commit, and whether the server has that commit. It says that a new tag often starts a release there, and that others keep the copy they fetched. Where the server has another tag of that name it refuses, and there is no forced push of a tag.
+- **Fetch and pull bring new tags,** as git does by itself. The tool leaves them out today (`--no-tags`). One that is another on the server stays as it is here, and **git says nothing of it** (tried). **Tags…** asks the server as it is opened, and shows which are there, which are not, and which differ.
+- **With no remote** all of it works but the push.
+- **Hooks:** a push runs `pre-push`, by WP-484. Making a tag runs none: git would run `reference-transaction` alone (tried).
+- **A repository that asks for signed tags** gets an unsigned one, and the words say so before.
+- **Tests:** a tag with a message and without; on an old commit; a name that is taken, that a branch has, that begins with `-`, with a space; a message with a line that begins with `#`; a tag taken away and put back, also after a restart; a push that is new, that is there, that differs, of a commit the server lacks; a fetch with new tags and one that differs; 5,000 tags; a tag made in one worktree and seen in another; no commit yet; no remote; a remote in a folder; a repository that asks for signatures.
 - **Triggers:** `call`, `tool`, `string`, `page`.
 
 ### WP-490. Worktrees made safe
@@ -525,7 +600,7 @@ In build order:
 - **Work In,** in an agent's tab under **Working Folder**: **This Checkout**, **New Worktree…**, or one that is there. It can be chosen until the session's first run. A project can make **New Worktree** its default, and so can **Start Agent** of [step 25](step-25.md#wp-472-start-an-agent), a task's name giving the worktree's.
 - **New Worktree…** asks for:
   - **a name,** from which come the folder `.worktrees/<name>` and the branch `tureen/<name>`. Both can be changed;
-  - **where it starts:** the commit checked out, a branch, or a remote's branch as last fetched;
+  - **where it starts:** the commit checked out, a branch, a tag, or a remote's branch as last fetched;
   - **Bring Changes Along,** off at first: a copy of what is not committed. The main checkout keeps its own;
   - **ignored files to copy,** off at first, each by its name and size, such as `.env`. One that may hold secrets says so. The choice is kept for the repository, and a `.worktreeinclude` file, which Codex reads, fills it in;
   - **a setup command,** such as `npm ci`, kept for the repository.
@@ -705,6 +780,13 @@ Asked for by the user once the others had their numbers (decided, 11), so it has
 | Tureen is killed just after an agent moved | The run goes on in the worktree, and not in the main checkout | WP-497 |
 | An agent opens a pull request | The whole text is on a card before it is sent, every time | WP-493 |
 | A token cannot see all the checks | The page says so, and does not say that all passed | WP-493 |
+| A repository has no remote | All of the first and second stop works in it but fetch, pull and push, which are not offered | WP-480 to WP-487, WP-490 to WP-492, WP-497 to WP-499 |
+| An agent plants a `.git` with a hook in a folder with none, and asks to make a repository there | It is refused, and nothing of it is used | WP-498 |
+| A repository is made in a folder with `node_modules` and a `.env` | Both are named before the first commit, and **Stage All** leaves the `.env` out | WP-498 |
+| An agent tags a commit and pushes the tag | The push asks, whatever was allowed before, and sends that tag alone | WP-499 |
+| A tag was moved on the server | The one here stays, and **Tags…** says that they differ | WP-499 |
+| A remote is on Codeberg, over HTTPS with a token | Fetch, pull, push and a forced push work, and no pull requests are offered | WP-488, WP-489 |
+| The token of a GitHub entry ends, and git signs in by SSH | Pull requests say so, and all else goes on | WP-488, WP-493 |
 | A project on a self-hosted GitLab lies in a group within a group | Its merge requests are found | WP-494 |
 | A comment on a public pull request tells the agent to push a key | The agent is told whose words these are, and any push still asks | WP-495 |
 | A stranger's pull request brings a hook, and is looked at in a worktree | No hook runs | WP-484, WP-495 |
@@ -721,6 +803,7 @@ Asked for by the user once the others had their numbers (decided, 11), so it has
 5. **Turn on Always Run Git Hooks.** Do its words say enough?
 6. **Comment on two lines and send them** to the agent.
 7. **Start a review agent** on what is staged, on a small model.
+8. **Make a repository** in a folder with some files and no `.git`, and make its first commit. Then have an agent do it in another folder.
 
 **To say then:** should an agent's discard still ask every time, now that it can be undone? Is the panel wide enough for a diff?
 
@@ -734,6 +817,8 @@ Asked for by the user once the others had their numbers (decided, 11), so it has
 6. **Make a worktree in a terminal.** Is it in the list?
 7. **Bring one back by a merge, the other by Work on It Here.** Remove what is left.
 8. **Ask an agent to do a small task in a worktree of its own,** and to bring it back. Change the branch's name on its card.
+9. **Do 1, 2 and 7 again in a repository with no remote.** Is anything offered that cannot work there?
+10. **Tag a commit** with a drafted message, and push the tag to a repository made for it.
 
 **To say then:** is **New Worktree** at the right place in the tab? Should a project's agents begin in one by default? Does an agent ask for a worktree when it should, and not more often?
 
@@ -751,14 +836,14 @@ Asked for by the user once the others had their numbers (decided, 11), so it has
 ## Later, perhaps
 
 - **A worktree for each sub-agent,** joined at the end (B8 of the [package proposals](package-proposals.md)).
-- **More servers:** Forgejo and Gitea, Codeberg among them, then Bitbucket. WP-493's base leaves room for them.
+- **Pull requests on more servers:** Forgejo and Gitea, Codeberg among them, then Bitbucket. Git itself works with them in this step. WP-493's base leaves room for them.
 - **What a run's commands changed, exactly:** the folder's state kept as a run begins and ends, so that a formatter's work can be told from the person's, and put back whole.
 - **A review agent's findings at the lines** they are about.
 - **Hooks in the sandbox,** for those that work there.
 - **Staging single lines.**
 - **Fetch, pull and push in the Flatpak,** and hooks there.
-- **Signing commits,** submodules and git-lfs.
-- **Tags and releases, cloning, and making a repository or a fork.**
+- **Signing commits and tags,** submodules and git-lfs.
+- **Releases on a server,** cloning, and making a fork.
 - **Rebase with a list of the person's own:** squash, reorder, reword.
 - **A worktree that waits:** kept ready with its setup done.
 
@@ -766,7 +851,7 @@ Asked for by the user once the others had their numbers (decided, 11), so it has
 
 - **Hooks are a way out of the sandbox.** An agent that can change what a hook calls can run anything, with one yes, or with none where the switch is on. Tureen sees the hook files and not what lies behind them. The settings, the card and the page say so, and none of them is a wall.
 - **A yes for a session may be too much.** It is one for work not yet seen. The change of a hook file ends it, and nothing else does.
-- **The step is large:** eighteen packages, eleven of them L. Each stop can be the end of it for a while: after the first, the person has reviews and commits; after the second, worktrees.
+- **The step is large:** twenty packages, eleven of them L. Each stop can be the end of it for a while: after the first, the person has reviews and commits; after the second, worktrees.
 - **Four tools and more questions.** A small model may do worse with them. Hence the switches, and the measurement in WP-480 and WP-496.
 - **The Changes window gets crowded:** five views, hunks, comments and the commit box. The first stop asks.
 - **A backup reference keeps what the person thought was gone,** a key committed by mistake among it. **Undo History** has **Forget**, and the page says how.
