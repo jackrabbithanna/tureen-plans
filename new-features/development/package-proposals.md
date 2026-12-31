@@ -133,6 +133,54 @@ Step 10's question was what an agent has elsewhere. These are the rows it left, 
 | E10 | **What each company's API still has.** **Read again and taken into step 16 in part on 2026-12-24:** [its page](step-16.md), with what was left. As first listed: batches at half the price; an hour's cache; the newer search, fetch and code tools; sign-in without a key; Bedrock and Vertex; a decision on an Anthropic host; the gateways' own decisions endpoints. | Each listed on the type's page as not in it. | S to L each | 10:10 to 10:14, 10:16 | Each a key or an account |
 | E11 | **Model-to-model conversations with more than text:** images, a collection, tools. | Text alone since the first release of the kind. | M | [its page](../../model-to-model-conversation.md) | Nothing |
 | E12 | **An Ollama model made in Tureen,** from a Modelfile with instructions and settings. | Pull, delete, unload, and the Modelfile shown. | M | new | Nothing |
+| E13 | **Tools loaded later, the host's own way, on Anthropic.** A run with many outside tools sends them all marked `defer_loading`, and `find_tools` answers with `tool_reference` blocks; the model then calls a found tool by its own name, and the host holds the arguments to the schema. Added on 2026-12-31 from [WP-454](step-24.md#wp-454-found-tools-and-the-cache)'s measurement; [the details](#tools-loaded-later-the-hosts-own-way-on-anthropic-and-openai). | Since step 24 a found tool is called through one fixed tool, `call_tool`, on every host, which keeps the cache and leaves the schema to Tureen's own check. | M | 24: WP-454, way C | E14 decided with it: one design for both. A session that changes its host between runs |
+| E14 | **The same on OpenAI's Responses API,** for an API key and for the ChatGPT plan: the host's `tool_search` tool, run by the client, in `find_tools`' place on the wire, answered with the definitions. [The details](#tools-loaded-later-the-hosts-own-way-on-anthropic-and-openai). | As E13. | M | 24: WP-454, way C | A trial on the ChatGPT plan's route, which needs the user's sign-in; GPT-5.4 and later |
+
+### Tools loaded later, the host's own way, on Anthropic and OpenAI
+
+Written on 2026-12-31, when the user chose way B for [WP-454](step-24.md#wp-454-found-tools-and-the-cache) and asked that way C's handling for these two hosts be kept here. **Nothing of it is built.** Rows E13 and E14 above.
+
+**Why it would be built.** Way B keeps the cache on every host, and the model writes a found tool's arguments inside `call_tool`, checked by Tureen after it wrote them. With the host's own way the model calls the tool by its own name and the host holds the arguments to the schema as it writes them. The cache is kept as well. What it adds over way B is that hold on the arguments, and a call that reads as any other.
+
+**What was measured,** by direct requests with no Tureen in them, on 66 made-up tools and one task that needs five (figures on the step's page):
+
+| Host, model | Read from the cache after a search | First request |
+| --- | --- | --- |
+| Anthropic `claude-haiku-5-5` | all that the request before it sent, at each of four searches | 4,488 tokens |
+| OpenAI `gpt-5.6-luna`, Responses | all of it, at each of five searches | 3,404 tokens |
+
+**Anthropic (Messages API).**
+
+- **Every request sends every outside tool the run may use,** each with `"defer_loading": true`. They are not in the model's context until loaded, and the list is the same bytes in every request. At least one tool must not be deferred; a deferred tool takes no `cache_control`; 10,000 at most.
+- **`find_tools` stays Tureen's own tool** and answers with a `tool_result` whose content is `{"type": "tool_reference", "tool_name": "…"}` blocks. The API puts the definitions in at that place of the conversation. So the result as Tureen keeps it has two forms: the references for this host, the definitions for a person and for any other host.
+- **The model then calls the tool by its name,** as any tool. Policy, question and record need nothing new.
+- **Models:** Claude 4.5 and later, by the host's page. No beta header.
+
+**OpenAI (Responses API).**
+
+- **The host's own tool type takes `find_tools`' place on the wire:** `{"type": "tool_search", "execution": "client", "description": …, "parameters": {…}}`. The model's search arrives as an item `tool_search_call`, not as a function call.
+- **Tureen answers with an item `tool_search_output`** that holds the definitions (`"tools": [{"type": "function", "name": …, "description": …, "parameters": {…}, "defer_loading": true}]`). The tools need not have been in the first request.
+- **The model then calls the tool by its name.** In the trial the call carried no `namespace`, where the host's guide shows one equal to the name: both must be read.
+- **Both items stay in the conversation** and are sent again as they were, or the host refuses the request.
+- **Models:** `gpt-5.4` and later by the guide, not `gpt-5.4-nano`.
+- **Two more things the host has,** not tried: an `additional_tools` item that adds tools after the conversation began, and `tool_choice` with `allowed_tools`, which sends every tool always and lets a part be called.
+
+**What would have to be built.**
+
+- **In each of the two providers,** the tools held back as the host wants them, and the search's call and answer in the host's shapes, on a request and when the conversation is sent again. For OpenAI in both of its types: `openai_platform` and the ChatGPT plan's.
+- **One record of a search in the log that both shapes and way B's are made from,** so that a session can change its host between runs. A conversation that holds one host's items cannot be sent to another as it is.
+- **Which way a run takes** is chosen by its host and model at its start and kept for the run: the host's own way where the model has it, `call_tool` elsewhere. `call_tool` stays for every host without it: chat completions, so OpenRouter's and Vercel's usual routes, and the local servers.
+- **`find_tools` in the window and the log** stays one tool with one name, whatever the wire calls it.
+
+**Not known.**
+
+- **The ChatGPT plan's route** was not tried: that needs the user's sign-in. It is the route the user tests on.
+- **Whether a small model searches as well** with the host's tool as with Tureen's own description.
+- **Anthropic:** whether a deferred definition that is new in a later request, a tool accepted in the middle of a run, keeps the cache.
+- **OpenAI:** whether an `additional_tools` item would serve better than `tool_search`, and which models take it.
+- **Gemini** has the same in its Interactions API as a preview, and **OpenRouter** a beta that passes `defer_loading` on: neither was tried, and each would be a row of its own.
+
+**How it would be proved:** the lists and items sent, by scripted hosts; then one real run for each host, with the cache's figures by reply beside way B's.
 
 ## F. Chats, history and knowledge
 

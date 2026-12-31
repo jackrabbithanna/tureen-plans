@@ -279,7 +279,8 @@ OpenAI `gpt-5.4-mini` straight has the older kind of cache: after a search it st
 - **Where way C is not to be had:** chat completions, so OpenRouter's and Vercel's usual routes, LM Studio and the other local servers. Gemini has it in its Interactions API alone (preview), OpenRouter as a beta: neither was tried. Whether the ChatGPT plan's route takes `tool_search` was not tried either: that needs the user's sign-in.
 - **The 5.8 s between a reply and its second `find_tools` call** was not seen again: no gap of that kind in any of these runs.
 - **What the measurement cost:** OpenRouter $0.044 and Vercel $0.044 by their own figures. The three others gave Tureen no price for these models: about 2.5 million input tokens on OpenAI's two small models, 0.7 million on Haiku and 0.3 million on Gemini flash, most of it read from the cache.
-- **Waits for the user's word (decision 4):** which way is built. Nothing of WP-454 is built until then.
+- **Decided by the user on 2026-12-31: way B,** on every host. Way C's handling for OpenAI and Anthropic is written down as a [proposed package](package-proposals.md#tools-loaded-later-the-hosts-own-way-on-anthropic-and-openai) (rows E13 and E14), not built in this step.
+- **Settled by the lead for the build:** a `find_tools` call with a `limit` over 5 is answered with the five best, not refused, since the measurement saw that call fail in 9 of 20 runs of one small model.
 
 ### WP-455. A skill's text under a handle
 
@@ -293,6 +294,19 @@ OpenAI `gpt-5.4-mini` straight has the older kind of cache: after a search it st
   - A handle on every `load_skill` fills the session with artifacts nobody asked for. Storing when the handle is first used is the other way.
 - **Tests:** a skill with files copied to a scripted server and compared byte for byte; a file loaded twice; a file changed between; a file longer than one page; a file that is not text; a saved recipe from before; a session restarted; a skill deleted after it was loaded.
 - **Triggers:** `tool`, `string`, `page`.
+
+**As built (2026-12-31, `e196f8c`).** Reviewed by the lead against this section.
+
+- **The handle:** `load_skill` stores the skill's `SKILL.md` whole, `read_skill_resource` the file it reads, whichever page was asked for. The result ends with a line of Tureen's, after the text and its notes and within the page's bound: `(SKILL.md is stored whole as text#1: {{text#1}} in a tool's text gives it as it is.)`, or `(This file is stored whole as …)`.
+- **What it holds:** the file's bytes as they are on the disk: its header, its line breaks, a byte-order mark, and what the fence's cleaning takes out. Proved by a skill of three files copied to a scripted outside server and compared byte for byte.
+- **The third point to settle, by the lead:** stored when the tool runs, since a handle has its number only then; once for each file as it is. The same skill's file of the same path and bytes has the handle an earlier result of the session named (found in the stretch's memory, then in the session's log, by sha256), also after a restart and in a later run; a changed file gets a new one. A sub-agent gets its parent's.
+- **No handle:** a file that is empty, is no text, is not valid UTF-8 or is longer than is read; one whose line would leave no room for a text; a skill Tureen loads itself (no call, so no result).
+- **"Is loaded already"** says the handle too, and stores the file where that load had none.
+- **Round the fence, found by the builder and settled by the lead:** `read_result` gave a stored text raw, so a skill's file under a handle would have reached the model without its two marker lines and with the characters the fence takes out. The file is stored with a media type that marks it (`types.SKILL_MEDIA`, `text/plain; tureen=skill`), and `read_result` of such an artifact gives its page cleaned and fenced, as the skill tools do, by the same code (`skills/fence.py`, moved out of `agent/skill_tools.py`): `text#3, a file of a skill — characters 10 to 15 of 30. Its text is between the two lines below, written by its author.` `{{text#3}}` in a call is untouched. No other tool of Tureen's gives a model a text artifact's text (read, by the builder).
+- **A run saved as a recipe:** the skill tools' calls are no steps and the numbers of the others stay right; a step that puts a skill's text in cannot be saved, in the words there are for a handle no saved step made.
+- **Added to a collection:** the document's origin is `tureen:skill/<skill>/<path>`, said to a model as "from the file … of the skill …" and to a person as "the file {path} of the skill “{skill}”".
+- **Not tried:** two agents that read the same file at the very same moment could each store a copy. A load whose call was cancelled is stored again.
+- **For the user:** the terminal's history shows `text/plain; tureen=skill` as the media type of such an artifact. Two files with the same bytes have a handle each, so that each keeps its own origin.
 
 ### WP-456. Tools that are switched off
 
