@@ -282,6 +282,32 @@ OpenAI `gpt-5.4-mini` straight has the older kind of cache: after a search it st
 - **Decided by the user on 2026-12-31: way B,** on every host. Way C's handling for OpenAI and Anthropic is written down as a [proposed package](package-proposals.md#tools-loaded-later-the-hosts-own-way-on-anthropic-and-openai) (rows E13 and E14), not built in this step.
 - **Settled by the lead for the build:** a `find_tools` call with a `limit` over 5 is answered with the five best, not refused, since the measurement saw that call fail in 9 of 20 runs of one small model.
 
+**As built (2026-12-31, `2079537`): way B.** Reviewed by the lead, and afresh by a reviewer that saw the diff and this section and ran no tests; what it found was mended before the commit.
+
+- **The list never changes.** Over the most outside tools, a run has `find_tools` and one fixed tool, `call_tool {name, arguments}`. Nothing a search found joins the list: `finding.offering`, `found`, the fact `FOUND` and `ToolSet.offering` are gone. The two tools' words hold nothing that varies, the pool's count included.
+- **One reading, `src/called.py`:** `called(name, arguments)` gives a `call_tool` call as the call it makes. It reads through only where the name has an outside tool's form (`SERVER__TOOL`, or with a dot), which none of Tureen's own has.
+  - **The executor** goes by it first (`Written.of`), when a call is written and when the log is read back. Handles, the schema, the risk, the policy, the question with its facts, limits and the record are the outside tool's. `call_tool` itself never reaches the policy, and no rule can be written for it.
+  - **Every other reader** goes by it: the engine's reader (so the timeline, a chat's row, the approval card, the terminal's history), the terminal's runner, the stuck check, the summary, trimming, `run_store.calls_of` and `stored_by`, an outside client's progress words, the export. A saved recipe has the tool's own step and no step of the two (`presets.FINDING_TOOLS`).
+  - **The log and what is sent again** keep the call as the model wrote it.
+- **A definition stands in the search's result alone,** whole where it fits; else by name and what fits of its description, with the words `For the parameters of one given with no inputSchema, ask again by its name alone.`; too long even alone, stored as a text and named by its handle.
+  - A query that is only one tool's name gives that tool alone, whatever else matches. A short name of one word (`search`) is a word too and is matched as any query.
+  - A `limit` over 5 gives five.
+- **What a model reads:**
+  - `find_tools`: `Finds tools of the outside MCP servers you may use in this run, too many to list here. Give words for what you need, or a tool's name; the best matches come back with their names, descriptions and input schemas. Call one through call_tool, with its name and its arguments.`
+  - `call_tool`: `Calls a tool find_tools gave, by its name, with the arguments its definition asks for. It is that tool's own call, and its result is what comes back.`
+  - A name that is no tool: `There is no outside tool named X in this run. Find the tool with find_tools, and call it by the name given.` One of Tureen's own: `X is one of your own tools: call it directly, by its name, not through call_tool.`
+  - Arguments that do not fit: the direct call's words, then `The inputSchema of X: {…}`, only for a tool the search would give this run.
+  - A tool of a server left out: `The server S is not available in this run, so X cannot be called. Go on without it.`
+- **A held tool called directly by its name runs,** as before, and so does a `call_tool` call in a run that no longer searches, where it names an outside tool of the set.
+- **The 5.8 s, by reading only:** nothing between a reply's end and its call's start takes seconds but the store. The event waits behind the one ordered writer, and SQLite's busy wait is 5,000 ms (`src/connections.py`). That fits and is an inference; nothing in a log proves it.
+- **Open, for the user:**
+  - **Whether a run searches is worked out anew at each stretch** (`finding.over`), so the list can still change where the count of outside tools crosses the limit in the middle of a run or between two runs. It was so before. To decide it once, the decision would be written to the log before the first request, as WP-456 writes its count, and read in each later stretch.
+  - **A long definition is stored again under a new handle after a restart;** "once" holds for a stretch.
+  - **A manual tool of the playground named `call_tool` or `find_tools`** is not refused: in a chat that searches the request holds two definitions of the name, and an exported chat may show such a call as the tool its arguments name. Left as it is by the user's word on 2026-12-31: manual tools are likely to be removed in a later step.
+  - **In a chat `read_result` is off unless chosen:** there a definition too long to give has no handle, and the words say the tool may still be called.
+  - **No real model was asked** with the built code; the measurement above used a trial of this way.
+- **Not proved by a test of its own:** trimming's name, `stored_by`, the outside client's "calling …" line, a chat's words at the round limit. The agent for an outside client was tested as a run of the `mcp` profile, not through the server.
+
 ### WP-455. A skill's text under a handle
 
 - **`load_skill` and `read_skill_resource` say a handle for the file,** so that an agent can pass it on whole and unchanged: `{{text#1}}` as the content of a page or an attachment.
@@ -325,6 +351,30 @@ Two things an agent is not told today: that a server has tools switched off, and
 - **Tests:** none off, some, all; a tool not accepted; a server left out of the run; two servers; an outside client's run; a sub-agent; a tool switched on between two runs; a server that does not start, one out of time, one that asks for a sign-in and one stopped; two left out; one tried again that then starts; a restart in the middle of such a run; no path and no word of the server's in what the model reads.
 - **Triggers:** `string`, `page`.
 
+**As built (2026-12-31, `8c071a3`).** Reviewed by the lead against this section.
+
+- **Where it is said:** a part of the prompt of its own, `servers`, after the skills and before planning, so that a switch changed between two runs moves nothing before it. What Is Sent shows it as "MCP Servers", and the preview has it without starting a server. In a chat the lines stand after the person's system text, or alone.
+- **Switched off, a line for each server,** with the number and never a name:
+  - `The server Notion has 2 more tools that are switched off. If the task needs one, say so: the user can switch it on in the Tools panel.`
+  - With none on: `… has 3 tools, all switched off. …`. In a chat the end is `… under Tools, on the pages below the chat's message.`
+  - On the same line, where there are any: ` 2 more wait in Preferences, under MCP Servers, to be accepted or switched on.`
+- **Counted once,** before the run's first request, and kept in the log as one `CUSTOM` event `tureen:toolsOff` (`{serverId, server, on, off, waiting}`, numbers alone). Every request of the run says the same bytes, after a restart too, whatever was switched since. A run with none switched off writes nothing and changes no byte.
+- **Left out of the run, a line for each server,** from the code its start ended with and never from the failure's words: `The MCP server ddg did not start, so its 2 tools are not available in this run. Say so in your answer if the task needed them.`, or `did not start in time`, `asks the user to sign in`, `was stopped by the user as it started`. A start tried again that then succeeds is no longer said.
+  - `tools/starting.py` has two codes more, `signIn` and `stopped`, and a start keeps the names of the server's tools the run had on. A log from before reads as "did not start", its tools told by the server's name.
+- **The step of a start that failed has Server Settings…,** which opens Preferences at that server's page (the window's action `server_settings`), or at the list where the server was removed.
+- **One function says which tools a chat may choose,** `types.chat_may_choose`, for a tool and for its entry in `tools/list`: `ChatKind.refuse`, the Tools switches, `find_tools` in a chat and the new counts go by it. Nothing changed in what a chat may choose.
+- **Settled by the builder where this section was silent:**
+  - A recipe's run is told only of servers left out: no panel switches its tools. A quick ask and a model that calls no tools are told nothing.
+  - A server with tools waiting in Preferences and none switched off in the run has no line.
+  - A run that serves an outside client is told nothing, and its log has no new event.
+  - A sub-agent reads of the switches what its parent does, and of a server left out only where it had that server's tools.
+  - Preferences already open at a server's editor keeps that editor, so that typed text is not lost.
+- **Not built or not proved:**
+  - A chat's own estimate in the window before sending does not count the lines; the engine's estimate and Count Exactly do.
+  - No sub-agent with a left-out server's tool in its own record was run; that line was proved on the function over the run's log.
+  - The button was not pressed from the Activity window.
+- **CI's finds for the packages before, mended in `345786c`:** two figures held by hand (`test_small_model` `IN_FOLDER` and `IN_NONE`, `test_compact_run` `least`) changed with WP-450's sentence in the agent's rules, and a stand-in for `skill_tools._read` gave three values where WP-455 reads four.
+
 ### WP-458. A server's tools, folded
 
 - **In the agent's Tools panel, each MCP server is a group that folds,** and it is folded at first. This changes what WP-268 decided for the agent's tab, that nothing opens there.
@@ -338,6 +388,24 @@ Two things an agent is not told today: that a server has tools switched off, and
 - **Tests:** folded at first, with one server and with three; opened by the mouse and by the keys; the switch in a folded group, and its count; a search that matches in a folded group, in an opened one and in none, and its end; the list read again while a group is open and while there are words; a tool switched on by a draft, a session and a saved agent under a folded group; a server that is removed; **Show Tools**, which still leads to the panel; the panel's least width in English and German. `test_tools_panel` and the tests of the flat form in `test_mcp_tools` are gone through for rows they expect in view.
 - **Done when,** proposed: with Notion's 66 tools, the panel shows one line for them until it is opened, and an agent sends the same tools as before.
 - **Triggers:** `string`, `page`.
+
+**As built (2026-12-31, `4f0bbb6`).** Reviewed by the lead against this section.
+
+- **`ToolGroup` was kept and taught to fold;** the `Adw.ExpanderRow` was not needed. With `folds`, the group's name and count are the label of a `Heading` (a `Gtk.Expander` that asks for height by width, the Memory panel's, moved to `tool_switches.py` and shared), with the arrow before the name. The switch stands beside the heading, not inside it.
+- **Folded at first,** for one server and for many. **Files and Commands** and Tureen's own tools do not fold.
+- **What is pressed:** the heading, by the mouse, Enter or Space. Its accessible name is the server's name, its description the count, and GTK's expander sets the expanded state.
+- **A folded group's list is hidden,** so the keyboard and a screen reader reach nothing of it. A group folded while one of its rows has the focus gives the focus to its heading; when the list is read again the heading has it again.
+- **Kept open by server id** in the `ToolSwitches` object (`expanded`), across `set_tool_list`, stored nowhere.
+- **One rule for the search in both forms:** `_filter`; `_filter_opening` and `_opened` are gone.
+- **Folding calls `changed` never,** and a run is sent the same tools with a group folded or open (tests).
+- **The panel's least width,** measured: English 122 px before and after; German 126 px before, 122 after. The count's line may now break inside a word, which happens only far below the pane's least width of 360.
+- **No string was added.**
+- **Settled by the builder where this section was silent; the first two also change a chat's list and the Preferences pages, since the code is shared:**
+  - A server that leaves the list is forgotten: switched off and on again, it comes back folded, where before it came back open. The list does not tell "removed" from "switched off".
+  - Only spaces typed in the search no longer fold every open group; that was a fault of the old rule.
+  - A group folded by hand during a search stays folded when a tool is switched; the next change of the words opens it again if it matches.
+- **Not proved:** no real key or mouse event (the tests run the window's own shortcuts and the heading's gesture); the value of the expanded state, of which GTK tells Python only whether it is set; X11, which is CI's; a server with as many tools as Notion's 66.
+- **Seen and left alone:** a server's switch calls `changed` twice when it switches several tools; the second call sets what is set.
 
 ### WP-459. Connect: one way to add a server
 
@@ -365,6 +433,29 @@ Proposed by the lead and decided by the user on 2026-12-29 (point 5).
 - **Done when,** proposed: a person who has never read the user's page adds a server like Notion without leaving its page.
 - **Triggers:** `call` if the job's answer changes, `string`, `page`.
 
+**As built (2026-12-31, `8b9e1d8`).** Reviewed by the lead against this section.
+
+- **Connect stands in Test's place for a server reached by an address;** a program on this computer keeps **Test** and **Save** as they were. Its state is `ServerEditor.stage` (`trying`, `saving`, `asked`, `browser`, `reading`, `found`), kept apart from the rows.
+- **The way:** the name is checked by the window before anything is sent (missing, bad, `tureen`, taken; the engine still decides); the server is tried (`servers/test`); with no sign-in asked the tools are listed and **Accept Tools** saves, accepts and closes; with one asked the server is saved, the dialog opens and says the server was saved, **Open Browser** alone opens the browser, and once signed in the page tries again by itself.
+- **One row says where it stands:** "Connecting…", "{server} asks you to sign in", "Finish in your browser", "Signed in. Reading its tools…", "{count} tools found".
+- **A code beside the job's words:** a failed `serverTest` has `errorData` `{code: 'signIn'}` where a sign-in is what is missing, and `{code: 'header'}` for a server given its own `Authorization` header, whose words are then the header's and no browser is offered. `engine/jobs.JobFailed` carries it. `servers/signIn` refused as `busy` names the other server (`server`).
+- **Given up or failed at any step:** the server stays saved and signed out, the page stays open with what was typed, the row says why, **Connect** is offered again.
+- **The page left while the browser is open:** the sign-in goes on, and when it ends well the daemon reads the server's tools once (`OutsideTools.signed_in`), so the list's row says "Tools to look at: N".
+- **Save alone** for a new server with an address leaves the page open: "Saved. Connect to sign in, if it asks, and to choose its tools."
+- **Settled by the builder where this section was silent:**
+  - While Connect is under way the address, headers, sign-in client and **Started As** cannot be edited; Save is off too, except while the browser is open.
+  - **Accept Tools takes Connect's place while tools are found:** with both shown the row needed 465 px in Greek and 382 in French, where 360 are there. Accept Tools and Save are both styled as suggested then.
+  - Another address typed after tools were found takes the find back. A name found taken at Accept Tools leaves the tools found.
+  - A server that still asks for a sign-in right after one was made is said so, and no second dialog opens.
+  - Connect on a page opened again while its sign-in waits goes on from there. While another server's sign-in is under way, Connect is greyed until that one ends.
+  - After a save that leaves the page open, typed secrets are cleared from the form and shown as kept.
+- **A fault the builder found and mended:** Connect pressed while the page's record still said a finished sign-in was under way ended at once with "The sign-in was given up."; it has a test.
+- **Open, for the user:**
+  - **A server that answers 401 without naming `resource_metadata`** is still said to have a missing or wrong token, so Connect leads to no sign-in there; **Save**, then **Sign In…**, is still the way.
+  - **A server that is switched off** (an imported one) is not started after its sign-in: its row stays "Off".
+  - **French and Greek use "sign in" for "connect",** so Connect is "Joindre le serveur" and "Σύνδεση με τον διακομιστή": worth a reader's eye.
+- **Not proved:** real key and mouse events, X11, a real browser or keyring; the job's `errorData` over a socket (the window tests use the in-process engine); Tureen's service restarting while the browser is open; handing the focus on before a header row is replaced, which is built and has no test.
+
 ### WP-460. A sandbox that shows what a server needs
 
 - **For a program in a Python virtual environment, the folder is the environment's,** the one that holds `pyvenv.cfg`, not its `bin`. It is read-only, as today. One rule gives the folder in both places: in the words of a server that did not start (`contain.server_arguments`) and in the folders suggested (`contain.server_suggestions`).
@@ -379,6 +470,39 @@ Proposed by the lead and decided by the user on 2026-12-29 (point 5).
 - **Done when,** proposed: `duckduckgo-mcp-server`, installed as the user has it, runs in its sandbox after one click.
 - **Triggers:** `tool`, `string`, `page`.
 
+**As built (2026-12-31, `f2c4947`).** Reviewed by the lead against this section.
+
+- **One rule, `contain.server_needs`,** in `_holder`'s place, used for what is suggested, for the words of a refused start and for what a failed one lacked (`server_missing`). It looks at every link on the way to the program and at where the way ends.
+  - A program in a virtual environment (a `bin` beside a `pyvenv.cfg`) needs the environment's folder; one in an npm package the package's folder (`node_modules/NAME` or `@SCOPE/NAME`); one in a toolchain's folder that folder; any other its own.
+  - What runs it is looked at too: the environment's `python` (or the `home =` line of `pyvenv.cfg` where the link leads nowhere or is a copy), and the program a script's first line names (256 bytes at most, a regular file only, `env` looked up in the server's `PATH`). It needs the folder of its one installation, the one with its libraries beside it.
+  - A link to a folder needs the folder it lies in, since a link's own path cannot be bound.
+  - Never the home folder, `~/.local` or `~/.local/share` (`NEVER_WHOLE`), and every folder passes `server_folder_fault`. A program that only such a folder would show is refused in words that say it must lie in a folder of its own.
+- **Layouts tried in a real sandbox on this machine,** made by hand from files and links, nothing installed:
+
+| Layout | Folders the rule gives | A rule of its own |
+| --- | --- | --- |
+| Virtual environment | The environment. With `bin` alone it fails with `No module named …`, as in fault 8 | Yes |
+| `pipx` | `~/.local/bin` and `~/.local/share/pipx/venvs/NAME` | No: the environment's covers it |
+| `uv tool` | `~/.local/bin`, `~/.local/share/uv/tools/NAME` and the interpreter's folder | No: the environment's covers it |
+| `npm` with a prefix | `PREFIX/bin` and `PREFIX/lib/node_modules/NAME` | Yes |
+| Interpreter of `pyenv` | The one version, `~/.pyenv/versions/X` | |
+| Interpreter of `uv`, linked to a version | `~/.local/share/uv/python/cpython-X` | |
+| Interpreter of `uv`, linked through the minor version's name | `~/.local/share/uv/python`: the version's folder alone is not enough, since the link lies beside it | |
+
+- **The missing folders are data:** `StartFailed.folders` and `Refused.folders`, and a failed `serverTest` job's `errorData` `{code: 'folders', folders: [{path, write: false}]}`. A server's error output is never read for paths. A trial's words no longer send the person to a log that is deleted.
+- **Switching Run in a Sandbox on tries the server at once,** and so does a change of its folders or of Network: a state of its own on the editor with a counter of generations, apart from Test's. The row says "Starting it in the sandbox…", then "It started in the sandbox. A tool may still need a folder that is not shown.", or why not, with each missing folder and **Add and Try Again**.
+- **Twice in a row:** the second change is held until the first is answered, and a read asked for before the last answer does not overwrite the sandbox. The page left cancels the try.
+- **A new server:** the sandbox group is shown before the first save (stdio alone), goes with **Test**, and the engine's `_tried` takes the sandbox in, so a test made with another sandbox is not accepted.
+- **Settled by the builder where this section was silent:**
+  - A saved server's sandbox goes with Test but not with Save: otherwise a folder deleted since would block saving any other change.
+  - A changed sandbox drops the last test, and the Test row says so.
+  - For a new server only Test tries it; **Add and Try Again** then stands under Test.
+  - A server that is switched off is tried too, as Test does.
+  - A missing interpreter folder alone does not refuse a start, since the program may not need it; it is named if the start then fails.
+  - Each trial has a log id of its own; before, a Test and a try of one server would have shared a log.
+- **Seen and not built:** a program in a local project's `node_modules/.bin` gets that folder and its package, not the shared packages beside it.
+- **Not proved:** nothing ran with a real `uv`, `pipx`, `npm` or `duckduckgo-mcp-server`; the hidden interpreter of the trials is a stand-in that refuses to run without its libraries. The window tests use a stand-in for bubblewrap that hides nothing. The page was not looked at on a screen.
+
 ### WP-461. Questions that say what they ask
 
 - **The question names what the call is for,** from its arguments: "Allow fetch_content of ddg for www.pbs.org?", "Allow search of ddg for “latest news Cuba”?" So does the notification, which has no room for the arguments.
@@ -392,6 +516,36 @@ Proposed by the lead and decided by the user on 2026-12-29 (point 5).
 - **Tests:** an address, two addresses, a required text, neither; a long text, one with line breaks and one with hidden characters; a secret; four calls to one tool, of which one is refused; calls to two tools; one that must ask alone among them; the card answered after a restart; a sub-agent's calls; the notification; a terminal; a call in a chat; the card's height with sixteen calls.
 - **Done when,** proposed: the run on Cuba asks three times, not eight, and each question says for what.
 - **Triggers:** `string`, `page`; `call` if the question's record changes.
+
+**As built (2026-12-31, `71b3ce5`).** Reviewed by the lead, and afresh by a reviewer that saw the diff and this section and ran no tests; what it found was mended before the commit. Nothing of the policy changed.
+
+- **Corrected on 2026-12-31, the build proved the rule as written could mislead:** "the one argument that is an address" named `www.pbs.org` for `{"url": "file:///home/u/.ssh/id", "referer": "https://www.pbs.org/"}`, and an argument the tool does not declare could be the one named. The rule as built (`tools/subject.subject_of`) only ever names less:
+  - a site is named only for an argument the tool's schema declares;
+  - and only where nothing else in the call reads as an address: a text that begins with any scheme and `://`, or a list or object that holds an http(s) address (looked at to depth 4 and 200 values; past that it counts as holding one);
+  - and only where the tool's one required text is not another argument. So `{query: "herons", at: "https://gbh.org/"}` with `query` alone required is asked “herons”, not `gbh.org`;
+  - else the one required text, on one line, cut at 80 characters; where that text is itself an address, its site; else nothing, and the sentence is as before.
+- **The sentence:** `Allow {0} of the outside server {1} for {2}? This tool comes from outside Tureen.`, `{2}` a site as it is or a text in the language's quotation marks. A group: `Allow 4 calls of fetch of the outside server files? …`. The notification: the sentence, then ` 3 more questions wait.`, the subject cut first and the count never.
+- **Shown as a model's text:** every hidden character is shown as its code point (`⟨U+202E⟩`): line breaks, tabs, controls, direction marks, zero-width and tag characters, variation selectors, half a surrogate pair. The language's own quotation marks inside a text are shown so too, so a text cannot close its marks and go on in Tureen's voice. A text of only such characters names nothing.
+- **A site that cannot be told for certain names nothing:** a hidden character, a backslash or a percent sign in the host, and a host with `ß`, `ẞ` or `ς`, which Python's reading maps to another name than a current client reaches. `münchen.de` is named as `xn--mnchen-3ya.de`.
+- **Secrets, without keeping one anywhere new:** `holds_secret` answers yes or no. A server reached by an address compares with the headers its connection holds: the whole value, what follows its scheme, parts of 6 characters or more, the user and password of `Basic`, each percent-encoded and decoded. A program with any secret environment value, and any server with secrets and no live connection, names nothing.
+- **New members of the question's facts,** on an outside tool's approval alone: `subject` (`{kind: 'site' | 'text', words}`) and `round` (the reply that made the call). Neither is in what an answer is compared by, and no "Address:" line is drawn for them. **`docs/new-features/engine-protocol.md` should name both.**
+- **Several calls answered together** (`asked_together`): the open approvals of one stretch with the same asking agent, reply, server, tool and answers offered. A question that offers only once or no joins nothing. A call made through `call_tool` groups with direct ones.
+  - **Agents tab and Activity:** one card (`widgets/group_card.py`), a line for each call with what it is for and its own **No**, the list scrolling past 280 px, **Allow These N**, the run's and the lasting answers, **No to All**.
+  - **A chat:** each call keeps its row and its own No; the group's question and buttons are on the last call's row.
+  - **The terminal:** one question with numbered calls: `y` once, `a` for the run, `n` or Enter refuses all, `2` or `1 3` refuses those and allows the rest once.
+  - **What is sent:** an entry for every call in the one message. A lasting answer goes to the first call not refused and the others are allowed once, so one rule is written; Never Allow likewise.
+  - A No pressed after a group choice takes that choice back. With every call refused by its own No, nothing is sent until No to All.
+- **When to Ask…** on the card opens the server's page in Preferences at its tools (the window's action `server_tools`).
+- **A run's closing note** ("Stopped: a question about a tool call was not answered.") goes on the group's card; the review found it lost under a group.
+- **The card's least width:** 376 px in English and German, single and grouped, with and without the link.
+- **Open, for the user:**
+  - **Way B for secrets, not built:** a program's connection would keep its secret environment values for its life, as an address's keeps its headers, so that such a server's questions are named too. It would hold secrets in the daemon's memory where none are held today.
+  - **A gap the rule leaves:** `{"url": "evil.example/x", "source": "https://www.pbs.org/"}` where the schema requires nothing and declares both is still asked for `www.pbs.org`: a host without a scheme is not read as an address.
+  - **A group's lasting answer hangs on its first call that runs:** if that one call fails its check after the answer, no rule is written though the others run.
+  - **Outside tools' calls to local addresses** are still not asked about every time, as Tureen's own are; this package adds no such rule.
+  - **A key in a server's address or command arguments** is not marked secret and is never looked for.
+  - Words such as `Bearer` or `session` in a header's value count as parts, so a text that holds one is not named.
+- **Not proved:** a sub-agent's group beyond one card test; the bound on the card's height in German; a restart in the window (tested on the engine, and a tab closed and opened); any real server.
 
 ### WP-462. Which tools a chat can use
 
@@ -412,6 +566,20 @@ Proposed by the lead and decided by the user on 2026-12-29 (point 5).
 - **Tests** in `test_mcp_runs_view`, `test_chat_pages` and `test_mcp_servers_page` use scripted tools. Cover missing and false hints under **Allow Without Asking**, a mixed group with just one unavailable tool, all read-only, and no tools. Check both totals after switching all, searching for an unavailable tool, clearing the search and accepting a changed hint. A restored draft cannot switch on an ineligible tool. Check the setup messages for both transports, and that Agents can still choose every listed tool. Check the folded explanation at the narrowest width in English and German.
 - **Acceptance check.** A person can tell why `ddg` starts out unavailable in a chat without opening the group or changing any settings. Choosing all of Notion's chat tools gives a full count.
 - **Triggers** are `string` and `page`.
+
+**As built (2026-12-31, `600dbfd`).** Reviewed by the lead against this section. Which tools a chat can use is unchanged; no engine code was touched.
+
+- **A chat's server group says one of three things** (`ToolSwitches._count`, by `_allowed`, which goes by `types.chat_may_choose`):
+  - none marked read-only: "The server hasn’t marked these tools read-only. You can use them in Agents." (singular for one tool), and no switch: it is not added to the row;
+  - some: "{on} of {total} chosen for chat · {more} more in Agents", the switch named "All chat tools from {0}";
+  - all: "{on} of {total} chosen", as before.
+- **One check for three things:** the switch, the group's count and the composer's **Tools** total (`ToolSwitches.choosable()`, `OptionsPanel.tools_on`). A test compares the composer's title, the group's words and the count a chat's model is told (`switched_off.counted(chat=True)`) before and after switching all, during a search, after it, and after a changed mark is accepted: they agree at each step.
+- **During setup,** a line above the tools found after a **Test** or a **Connect** that went well, where any tool lacks the mark (`marks_words`): the same explanation where none is marked, else "The server marks {count} of {total} tools read-only for chats." Hidden for an empty list, a failed test, a sign-in asked, a sandbox changed after the test and another address typed; the sandbox's own try never shows it.
+- **In Preferences:** "This setting controls approval prompts. Choosing Allow Without Asking won’t make a tool available in chats." under the server's **When to Ask** and over the tools' own drop-downs (`level_note`), where the card's **When to Ask…** link arrives.
+- **Least widths, before and after, unchanged:** a chat's Tools page 171 px in English and German; a new server's page 224 and 263 px; a saved server's 306 and 329 px.
+- **Settled by the builder where this section was silent:** the counts in "… chosen for chat · … more in Agents" have no plural forms, since no noun stands beside a number; in Ukrainian all forms of the explanation say "these tools", since its first form also serves 21 and 31.
+- **Seen and left alone:** when a chat's tools list is read again its rows are removed without handing the keyboard's focus on; `_let_go` (WP-458) does that for the agent's panel alone. It was so before, and it is the pattern that has crashed on CI's X11.
+- **Not proved:** real key and mouse events; what a screen reader speaks (the tests hold the relation and the switch's name); a server as large as Notion's.
 
 ### WP-463. Trust a tool as read-only in chats
 
@@ -438,6 +606,23 @@ Proposed by the lead and decided by the user on 2026-12-29 (point 5).
 - **Acceptance check.** A chat can call `ddg__search` after the user trusts and selects it. The other two tools remain unavailable until reviewed. Revoking trust prevents the next call without restarting Tureen.
 - **Triggers** are `table`, `call`, `tool`, `setting`, `string` and `page`.
 
+**As built (2026-12-31, `bb528df`).** Built as planned, then reviewed by a fresh reviewer that saw the diff and this section, not the builder's report, and ran no tests. It found no way for a chat to run an untrusted or stale tool; its two faults were mended before the commit (below).
+
+- **One decision** (`tools.types.chat_use(definition, fingerprint, accepted, trusted)`): `marked` (the server says `readOnlyHint: true`), `trusted` (it says nothing and trusted == accepted == the current fingerprint), `unmarked` (it says nothing, not trusted: the person may), `refused` (`readOnlyHint` false, `destructiveHint` true, or a hint that is neither true, false nor null, or `annotations` that is no object: nobody may override), `unaccepted`. **A null says nothing**, as `client.fingerprint` already has it (the review's doubt, settled by the lead). `chat_may_choose` goes by it; so do `ChatKind.refuse`, what a chat is offered, `find_tools`, `call_tool`'s schema, the count of tools switched off, the window's switches and totals.
+- **The class of a call:** the executor puts the run's kind in `ToolContext.kind`; `OutsideTool.risk` gives `network` for a trusted tool in a chat alone. With no kind, or any other, it goes by the server's mark alone: an agent, a run that plans, a recipe, a typed call and an outside client's call are as before (each tested with a trusted tool, the class asserted `write`).
+- **Stored** in `mcp_server_tool_list.trusted` (migration 64, a nullable column: the fingerprint trusted). `_keep` clears it in the same statement that records another fingerprint, so an old definition come back is not trusted; the tool's row goes with its tool, its server and a reset. Neither the export nor the settings file has it.
+- **The call `servers/trustTool {id, tool, fingerprint, trusted}`**, a window call, gives `{}`. Every check is in the one write (`McpServerDatabase.trust_for_chats`). Refused with `ToolTrustRefusedError` (-32084), data `{id, code}`: `stale` (not the definition looked at), `unavailable` (not listed, not accepted, left out, or it or its server off), `ineligible` (the server does say something of it). Taking the trust back is never refused. `servers/get` gains `chat` and `fingerprint` for each tool, the test's result and `outside` in `tools/list` gain `chat`; `readOnly` is unchanged.
+- **Read from the store at each decision,** so a change of trust makes no new tool object: an agent's call under way goes on. A chat's call is checked again just before it is sent, and a waiting approval is refused once the trust is gone, also after a restart.
+- **In Preferences,** each accepted tool's row says "Marked read-only by the server", "Trusted by you for chats", "Only in an agent run until you trust it for chats…" or "Not available in chats…", with the switch **Trust as Read-Only in Chats** where it may be trusted. The switch asks first ("Trust {tool} as Read-Only in Chats?": the plan's three sentences, the description as accepted, and whether the level asks); its default and its close are Cancel. A refusal reads the page again and puts the switch back. **In a chat's tools,** a server with unmarked tools has **Review Tools…** as the first row of its group, which opens the server's settings.
+- **Review fault 1, mended: no lasting allow in a chat for a trusted tool.** Always Allow answered in a chat wrote an ordinary rule, which then let an agent's call of the same tool, a write there, run unasked and outlasted the trust. Now `policy.lasting_allow(kind, tool)` takes `allow_always` (and the project's form) out of the options of a chat's question about an outside tool its server does not mark; `Executor._remember` asks the same before it writes a rule, so an old card's answer runs the call once and writes nothing. Allow Once, Allow for This Run and the refusals stay; the group card of WP-461 offers the same. A marked tool's question and every question outside a chat are as before.
+- **Review fault 2, mended: true words for a tool that changed in mid-turn.** A marked tool whose definition changed, or whose server went, during a chat's turn was refused as "does not mark it read-only". `risk` of an `unaccepted` tool in a chat now goes by the mark it was registered with, so `_called` refuses it with "no longer the one the user accepted" or "was removed" as before the package.
+- **Open, not built:**
+  - An allow rule written before, from an agent's question, lets the tool run unasked in a chat once it is trusted: it is the person's own rule for the tool, and holds in every kind of run as rules do.
+  - A chat-only lasting allow would need rules to carry the kind of run; not built.
+  - A revoked tool stays named among what a stretch offers until the stretch ends; its call is refused.
+  - No walk by eye and no real server (such as `ddg`); the translations were read by no speaker.
+  - In `docs/new-features/`: `mcp-client.md` lines 72, 77 and 117 and `development/step-6.md` line 52 are now false of chats ("every other is `write`, so a chat refuses it", "can only make Tureen ask more, never less", "a chat may use an outside tool only where the server says it is read-only"); `engine-protocol.md` lacks `servers/trustTool`, the members `chat` and `fingerprint` and -32084; `storage-schema.md` lacks the column and version 64.
+
 ### WP-457. The pages and the last checks
 
 - **The user's pages:** `agents.md`, `tool-calling.md`, `mcp-client.md` and `recipes.md`, on the braces, on what was put in, on many tools, on the groups that fold, and on **Connect**, which replaces "Save the server first, then open it from the list".
@@ -446,6 +631,42 @@ Proposed by the lead and decided by the user on 2026-12-29 (point 5).
 - **The run again,** with a scripted server, as one test: the skill copied with its files and compared, no call to another model on the way, and no search repeated.
 - **The figures again** on the real Notion server, beside those [above](#what-was-found). This is the user's to run.
 - **CI green on both architectures.**
+
+**As built (2026-12-31, `3eadf19`).** No behaviour and no string changed; no page needed a change of the source. Reviewed by the lead against this section and against the source for each new sentence.
+
+- **The pages** (`documentation/`):
+  - `mcp-client.md`: the paragraph on which of the tools found a chat can use now stands after **Connect**; a result sent as text and as a structured value is given once, and the model is told which stored text a call put in; "only the tools a chat may use" in a chat that searches; a definition too long is under a handle; the row "Only in an agent run: its server does not mark it read-only." is said of a tool its server says may change things; "Trusting a tool for chats" is a walk-through in four steps (open with **Review Tools…**, trust, choose, take back) with the table after it, how **Ask Every Time** and **Ask for Writes** treat a trusted tool, and "Accept the changed tool, then trust it again." The heading is kept.
+  - `agents.md`, Approvals: **Puts in text#3 (7,744 characters)**, where the line stands, that a press opens the text, and that a handle asks no question of its own.
+  - `recipes.md`: a handle no saved step made may be a skill's file; braces a run sent unchanged are saved as `{{=text#1}}`; a tool called through **Call Tool** is saved as that tool's step and the searches are not saved.
+  - `chats.md` and `command-line.md` point to trusting a tool; the terminal's question shows what a handle puts in; `skills.md` says how a file is passed on; `data-and-upgrades.md` row 64 reworded; the index names connecting, signing in and trusting a tool.
+  - Unchanged, read or searched: `tool-calling.md`, `settings-file.md`, `small-models.md`. No page still has "Save the server first, then open it from the list".
+- **The skill `tureen-tools`:** 9,723 bytes before, 9,721 after, 123 lines. In: an outside result comes once, also where its server sent it as text and as data; a skill's file passed by its handle keeps the braces in it; `find_tools` takes the tool's name or a few words. Out: "Do not type it again" and "When nothing is found, try other words" (`find_tools` says it itself). `loop.RULES` untouched.
+- **The run again** (`tests/test_step24_run.py`, three cases, in `tests/run_core.py`): a scripted server of 46 tools, over the limit, and a skill with two files.
+  - The three files reach the server byte for byte through `load_skill`, `read_skill_resource` twice, `find_tools` once by the tool's name and `call_tool` three times; the scripted model is asked exactly as often as the script has replies and `generate_text`, offered, is never called; the tools sent are the same bytes in every request, with `find_tools` and `call_tool` last and no tool of the server among them.
+  - The three calls stand in one reply, so they are **one question of three** (WP-461), each with `putIn` (the handle, its characters) and, since the made-up tool requires `title` alone, its title as what the call is for.
+  - Each result is read once and names what was put in.
+  - With four tools on: the first request says 42 more are switched off. With the server left out: it says the server did not start.
+- **Open, not built:**
+  - Whether a run searches is decided before its servers start: with its only outside server left out, a run over the limit is still offered `find_tools` and `call_tool` with nothing to find. The model is told the server is missing.
+  - Pictures out of date from before this step: `tureen-chat-settings.png` (a dialog where the page describes a page of the composer) and `tureen-chat-narrow.png` (the old composer). None of the pages' pictures is of MCP servers, approvals or the Tools panel.
+  - The figures again on the real Notion server are the user's to run.
+
+### The wide run at the end of the set
+
+**Made in full on 2026-12-31,** because the set changed how the window is told of things (the question for several calls, WP-461; the folded tools and the chat's group, WP-458 and WP-462; **Connect**, WP-459; the trust switch, WP-463) and added many window tests, and because window tests had failed on CI during the set.
+
+- **On the development machine:** each window test file the set changed, whole, once under the delay aid, one at a time: `test_group_card` (17 tests), `test_approval_card` (16), `test_tools_folded` (13), `test_mcp_connect_page` (25), `test_mcp_sandbox_page` (14), `test_mcp_sign_in_page` (12), `test_mcp_servers_page` (26), `test_mcp_runs_view` (20), `test_chat_pages` (21), `test_what_is_sent` (13), `test_window_imports` (6), `test_chat_view` (162, 3,158 delayed handoffs) and `test_agent_view` (108). 453 tests, all passed.
+- **On CI, six runs with `[arm]`, 15 jobs each.** Three on the last package's tree: `3eadf19` green in all jobs; `6c2ac16` and `6df409c` (empty commits) each with failed jobs, below. Three on the mended tree, `1397168`, `6def1b1` and `6980e56` (the last two empty commits): **all 15 jobs green on both architectures, three times.**
+- **Two flaky tests found and mended (`1397168`):**
+  - `test_step24_run`, the step's own new test, failed in three jobs of two runs (core part 3 twice, ARM Flatpak part 3 once): `('text#2', 84, 1) != ('text#2', 95, 1)`. **The fault was the test's:** its scripted model read the skill's two files in one reply, and two reads of one reply are stored in either order, so the two handles swapped numbers. It now reads one file in a reply. The file whole six times here, OK.
+  - `test_chat_view`, `test_a_failed_search_asks_and_each_of_its_four_choices_does_what_the_dialog_did` (older than this step), timed out once on x86 (Flatpak part 2, `6df409c`). The kept log showed the question's button, its row and the list's item visible and sensitive but not mapped: the row was drawn below what the window shows on CI's display. The tests' `click` now scrolls to a timeline row whose button has stayed unmapped for two seconds, as a person would. The test three times and once under the delay aid here, OK. **CI is its proof:** the Broadway display here gives no sizes, so the scroll never happens on this machine. It is the cause of `test_group_card`'s failures earlier in the set (mended in `bb528df`).
+- **Mended earlier in the set, the same kind:** a condition handed to `tests/test_ui.pump_until` is asked again after it was true while the loop still has work, so a condition that presses a button pressed twice (`test_group_card` in `bb528df`, `test_agent_view` in `57ac242`). Such a condition now presses once.
+- **Open, not mended: one crash inside GTK on ARM** (`6c2ac16`, ARM Flatpak part 1; once in the 30 ARM Flatpak jobs of the six runs, never on x86).
+  - **What was seen:** `malloc(): unaligned tcache chunk detected`, then `Fatal Python error: Segmentation fault` and `Aborted`, while `test_memory_page.RunTests.test_open_session_opens_the_session_the_note_was_saved_in` ran (step 17; this step changed neither the test nor what it uses).
+  - **The C stack:** `_Py_HandlePending`, the cyclic collector, `PyObject_ClearManagedDict`, `_Py_Dealloc`, pygobject, `g_object_unref`, libgtk, `gdk_x11_display_error_trap_push`, `g_slist_prepend`, `malloc`.
+  - **Probable cause, not proved:** Python's collector runs on whichever thread reaches the threshold, and a worker thread's closure can also hold the last reference to a widget (the pattern of `agent_view._call` and `answering._send`). Either way a GTK widget is finalized off the main thread and calls into X11 while the main thread uses the display. The log does not name the crashing thread.
+  - **Nothing in the source guards against it:** no `gc.disable`, `gc.collect` or `gc.freeze` anywhere.
+  - **A mend is for the whole app and is the user's to decide,** not this step's: for example the collector switched off and run from the main loop alone, or last references handed back to the main loop. If the crash comes again on CI, this is where to look first.
 
 ## Stop and look
 
