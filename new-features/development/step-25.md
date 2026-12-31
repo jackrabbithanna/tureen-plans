@@ -1,6 +1,6 @@
 # Step 25: plans and task lists for a project
 
-Begun as a plan on 2026-12-30. This page cuts step 25 of the [development plan](README.md) into packages, WP-465 to WP-477. **In building since 2026-12-31** on branch `step-25`, after [step 24](step-24.md) was merged; each built package has "As built" under its section. The next number is WP-478. Three reviews of the plan were worked in on the same day: [what they changed](#the-reviews-of-this-plan). After them the user added long documents, results of tasks, Markdown files and links between plans, and how much of a plan an agent is sent (decided, 15 to 23). A [fourth](#the-fourth) and a [fifth review](#the-fifth), of those additions, were worked in the same evening.
+Begun as a plan on 2026-12-30. This page cuts step 25 of the [development plan](README.md) into packages, WP-465 to WP-477, and [WP-516](#wp-516-gtk-422-throughout-tureen), GTK 4.22 throughout Tureen, which the user moved here from [step 28](step-28.md) on 2026-12-31. **In building since 2026-12-31** on branch `step-25`, after [step 24](step-24.md) was merged; each built package has "As built" under its section. The next number is WP-478. Three reviews of the plan were worked in on the same day: [what they changed](#the-reviews-of-this-plan). After them the user added long documents, results of tasks, Markdown files and links between plans, and how much of a plan an agent is sent (decided, 15 to 23). A [fourth](#the-fourth) and a [fifth review](#the-fifth), of those additions, were worked in the same evening.
 
 It follows from [step 23](step-23.md), which gave Tureen projects. A session has a plan today; a project has none.
 
@@ -12,7 +12,7 @@ It follows from [step 23](step-23.md), which gave Tureen projects. A session has
 | [What the source has today](#what-the-source-has-today) | What the packages build on |
 | [How it looks](#how-it-looks) | The project's page, the plan's window and the agent's tab, drawn |
 | [How it is built](#how-it-is-built) | The lead's proposals, which stand unless the user objects |
-| [The packages](#the-packages) | WP-465 to WP-477, in build order |
+| [The packages](#the-packages) | WP-465 to WP-477 and WP-516, in build order |
 | [What must hold](#what-must-hold) | Scenarios, each with the package that proves it |
 | [Stop and look](#stop-and-look) | What the user tries, twice |
 | [Later, perhaps](#later-perhaps) | What is left out |
@@ -45,7 +45,7 @@ It follows from [step 23](step-23.md), which gave Tureen projects. A session has
 | 10 | **Chats record what they cost.** | "Yes" |
 | 11 | **The numbers begin at WP-465,** so that step 24 can still grow. | "to allow step-24 a few more packages if necessary" |
 | 12 | **A run on a host that is not paid counts as nothing to pay,** on a line of its own in **Spending**. | "For 1, yes." |
-| 13 | **No more packages for now.** Points 18 and 26 have since added two, WP-476 and WP-477. | "No extra packages in this step at this point." |
+| 13 | **No more packages for now.** Points 18 and 26 have since added two, WP-476 and WP-477, and on 2026-12-31 the user moved WP-516 here from step 28. | "No extra packages in this step at this point." |
 | 14 | **The points of the three reviews go into these packages.** | "I have some feedback to integrate into that"; "Another set of feedback to refine step-25.md further"; "One more round of feedback for the step-25.md plan" |
 | 15 | **A document may have 256 KiB,** a session's plan too. | "Yes write the 4 recommendations into the step-25.md plan." |
 | 16 | **An agent can write one section, a task can name its section,** and what an agent may rewrite whole goes by the length of its reply too. | The same |
@@ -471,10 +471,11 @@ In build order:
 | [WP-473](#wp-473-the-command) | Plans and tasks read from a terminal, and by an agent's command only its own project's | M |
 | [WP-476](#wp-476-plans-from-files-and-files-from-plans) | Markdown files brought in as plans, tasks made from headings, and plans mirrored to a folder | L, in two halves |
 | [WP-475](#wp-475-what-chats-cost) | Chats, comparisons and model conversations record what they cost | M |
+| [WP-516](#wp-516-gtk-422-throughout-tureen) | GTK 4.22 throughout Tureen, moved here from step 28: the minimum with a native GNOME 50 job, then the survey and the contained upgrades | L, in two halves |
 | | **[Stop and look, the second](#stop-and-look)** | |
 | [WP-474](#wp-474-the-pages-and-the-last-checks) | The user's pages and the last checks | S |
 
-**What needs what.** All but WP-475 need WP-465. WP-467 needs WP-466, and WP-477 needs WP-467. Nothing waits for WP-477, but the first stop looks at it. WP-469 needs WP-468, to draw a project's diagrams. WP-470 needs WP-469. WP-471 and WP-472 need WP-469 and WP-467, and WP-472 puts **Start Agent** on the page of WP-470. WP-476 needs WP-470 and WP-471. WP-475 needs nothing here. It needs [WP-447](step-23.md#the-packages) of step 23, and may be built at any time after it.
+**What needs what.** All but WP-475 and WP-516 need WP-465. WP-516 needs nothing here: it comes after WP-475 so that its survey has step 25's new windows before it. WP-467 needs WP-466, and WP-477 needs WP-467. Nothing waits for WP-477, but the first stop looks at it. WP-469 needs WP-468, to draw a project's diagrams. WP-470 needs WP-469. WP-471 and WP-472 need WP-469 and WP-467, and WP-472 puts **Start Agent** on the page of WP-470. WP-476 needs WP-470 and WP-471. WP-475 needs nothing here. It needs [WP-447](step-23.md#the-packages) of step 23, and may be built at any time after it.
 
 **From step 24:** WP-450 (braces that stay as written) and WP-461 (questions that say what they ask) change what WP-466 builds on, so they are read first.
 
@@ -1249,6 +1250,43 @@ A session has one plan, and most often one agent that carries out all of it. So 
 - **Tests:** a host that says a cost; one with prices; one with neither; one not paid; a host marked as paid and unmarked after its runs; **a host marked as paid while a run waits for an approval,** with requests before and after; a host whose type is changed before the run ends; a run that asks a paid model and one that is not paid; a fallback from one to the other; a summary, a sub-agent and a tool, each on another kind of host than the run; a reply that was stopped; a comparison of two hosts; a reply made again, which was paid twice; the project's sum.
 - **Triggers:** `table`, `string`, `page`.
 
+### WP-516. GTK 4.22 throughout Tureen
+
+**Moved here from [step 28](step-28.md) by the user on 2026-12-31,** with its number kept. It is built after [WP-475](#wp-475-what-chats-cost) and before the second [stop and look](#stop-and-look); [WP-474](#wp-474-the-pages-and-the-last-checks) stays last. The numbered points and the table below are the section as it stood in step 28. Where the user's words here say otherwise, these hold.
+
+**It is built in two halves:**
+
+- **The minimum (516a).** Meson, the check that the chosen Python sees the same libraries, a clear error at configure time and at window start, the resource UIs with a test that takes its list from the resource file, the setup pages, and a small native GNOME 50 job on `ubuntu-26.04` that prints the versions it loaded and opens every UI. That job does not run the whole suite. The daemon and the command still load no GTK.
+- **The survey and the contained upgrades (516b),** over the whole checkout, step 25's new windows included. Beside the candidates in the table, it looks at:
+  - `Gtk.disable_portal_interfaces` (4.22), for tests;
+  - `Gtk.AccessibleHypertext` and `AccessibleHyperlink` (4.22), for links in replies;
+  - `gtk-interface-contrast` and `gtk-interface-color-scheme` (4.20).
+
+  Each candidate is recorded with its decision. A redesign becomes a proposal and is not built here.
+
+**Left in step 28, not built now:** replacing librsvg or Cairo with Gtk.Svg, and the new capture path for the layout tools, which belongs with [WP-531](step-28.md#wp-531-window-and-widget-snapshots).
+
+**Nothing newer than GNOME 50 may be required.** The Flatpak stays on 51, so a green Flatpak job does not prove 4.22: the native job does. The 4.24 branch for table cells is kept, and so is the focus handoff before a row is removed.
+
+**Read first** [the GNOME 50 notes](https://release.gnome.org/50/developers/), [the native requirements](../../../documentation/development.md#requirements) and [what was tried](step-28.md#what-was-tried). It is independent of installing any of the optional tools of [step 28](step-28.md).
+
+1. Change the root Meson dependency to `dependency('gtk4', version: '>= 4.22')`. Keep libadwaita at 1.9. In [src/meson.build](../../../src/meson.build) check that the selected interpreter actually sees compatible libraries, even when pkg-config and Python see different prefixes. Give a clear version error at configure time and at window startup on an incompatible runtime. Leave CLI, daemon, MCP and search startup headless.
+2. Retain `gi.require_version('Gtk', '4.0')` and `gi.require_version('Adw', '1')`. These are namespace names. Check all 13 resource UIs. Eleven currently declare GTK 4.18 and Adw 1.9, [Quick Ask](../../../src/quick_ask.ui) declares 4.0 and 1.0, and [Shortcuts](../../../src/shortcuts-dialog.ui) has neither requirement. Align the application resources with 4.22 and 1.9 and verify template loading, including Shortcuts. Add a test deriving its list from the resource file.
+3. Update native setup and troubleshooting, the README's build pointers, dependency checks and CI. Add a GNOME 50 native floor job on Ubuntu 26.04 with real GTK windows in a private display, printing the library versions it actually loaded. Keep the Python 3.11 headless jobs and the GNOME 51 Flatpak jobs. Avoid adding optional developer packages to the minimum job just to make their tests green.
+4. Inventory uses of Gtk, Adw, Gdk and Gsk in Python, templates, CSS, test helpers and examples against the 4.20 and 4.22 additions and deprecations. Include version guards and duplicated workarounds. Record each candidate with a location, benefit, decision, regression test and any remaining version requirement. Make contained improvements in this package. Split a wider UI redesign into a follow-up before taking it on.
+
+| First places to look | Proposed disposition and proof |
+| --- | --- |
+| [Chat attachments](../../../src/widgets/chat_input.py#L750) and [knowledge import](../../../src/widgets/knowledge_import.py#L182) | Use [Gtk.FileFilter.add_mime_types](https://docs.gtk.org/gtk4/class.FileFilter.html) for the chat loop with a parity test for images alone, PDFs alone and both. Keep the knowledge import loop given the observed JavaScript alias difference. Reconsider only if the change simplifies the code and preserves the serialized rules, matching, wildcard and pattern order, all-files choice and portal behaviour on both supported builds. |
+| [History suggestions](../../../src/widgets/history_sidebar.py) and [skill completion](../../../src/widgets/skill_completion.py) | Try [Gtk.PopoverBin](https://docs.gtk.org/gtk4/class.PopoverBin.html) where parenting and unparenting are manual. Adopt where it removes lifetime code without changing anchors, sizing, keyboard focus, IME handling, Escape, selection or RTL. Retain custom positioning where necessary. |
+| [Shortcuts](../../../src/shortcuts-dialog.ui), [action bindings](../../../src/main.py) and [timeline](../../../src/widgets/timeline.py) | Try [accessible accelerator labels](https://docs.gtk.org/gtk4/func.accelerator_get_accessible_label.html) for custom shortcut descriptions and check [reduced motion](https://docs.gtk.org/gtk4/property.Settings.gtk-interface-reduced-motion.html) for custom motion. Check high contrast and light/dark changes. Avoid duplicate speech and keep streamed text and essential scrolling working. |
+| [History](../../../src/widgets/history_sidebar.py), [projects](../../../src/widgets/projects_view.py) and [options](../../../src/widgets/options_panel.py) | Review the new search entry key capture property only where type-to-search is intentional. Typing in the composer, a password field or an input method must never feed another search. The history sidebar already uses Adw 1.9. |
+| [Equations](../../../src/math_render.py), [diagrams](../../../src/diagram_block.py) and icons | Evaluate [Gtk.Svg](https://docs.gtk.org/gtk4/class.Svg.html) for controlled assets. It accepts a subset and can drop unsupported features. Keep librsvg, Cairo and the existing image limits until rendering, export fidelity, performance and sandbox behaviour are proved on the actual corpus. **Replacing librsvg or Cairo is left in [step 28](step-28.md#the-packages) and is not built here.** |
+| [Layout capture](../../../tools/review_layout.py) and [history capture](../../../tools/review_history.py) | Review the [deprecated style context call](https://docs.gtk.org/gtk4/method.Widget.get_style_context.html). Compare a widget paintable or supported snapshot path against backgrounds, shadows, corners, themes and scale before sharing it with [WP-531](step-28.md#wp-531-window-and-widget-snapshots). **The survey records the deprecated call. The new capture path is left in step 28, with WP-531.** |
+| [Markdown tables](../../../src/markdown_view.py#L403), [project rows](../../../src/widgets/project_parts.py) and [comment rows](../../../src/widgets/plan_comment_list.py) | Keep the 4.24 wrapping branch and the focus handoff before removal on 4.22. Exercise long cells and the focused row followed by a selectable label. Raising the minimum to 4.22 leaves these cases in scope. |
+
+**Done when** a simulated 4.20 and a mismatched Python runtime fail clearly, 4.22 and the existing 51 build load every UI, the daemon still loads no GTK, the filter parity test passes and the recorded survey covers the rest of the checkout. Document kept workarounds as well as adopted upgrades.
+
 ### WP-474. The pages and the last checks
 
 - **`documentation/projects.md`** gets plans, tasks with their results, diagrams, links between plans, and files: bringing them in, mirroring, and what happens when a file is changed outside Tureen. **`planning.md`** says how a session's plan and a project's differ, and when to use which. Its **Not built yet** loses what is built.
@@ -1362,6 +1400,8 @@ A session has one plan, and most often one agent that carries out all of it. So 
 | The same, and Tureen cannot see that it started the program | It counts as the person's and reads the plan. The user's page says where that is so | WP-473, WP-474 |
 | A host is marked as paid after its runs, or no longer | What those runs cost stays as it was | WP-475 |
 | A host is marked as paid while a run waits for an approval | What was asked before counts as not paid, and what is asked after as paid | WP-475 |
+| Tureen is configured or its window started where GTK is older than 4.22, or where the chosen Python sees other libraries than the build does | A clear version error at configure time and at window start. The daemon and the command still load no GTK | WP-516 |
+| The Flatpak job is green on GNOME 51 | That does not prove 4.22: the native GNOME 50 job prints the versions it loaded and opens every UI | WP-516 |
 | A project is deleted | The question names its plans and diagrams, and none is left. Mirrored files stay | WP-465, WP-468, WP-476 |
 
 ## Stop and look
@@ -1383,7 +1423,7 @@ A session has one plan, and most often one agent that carries out all of it. So 
 
 **To say then:** is what an agent is sent the right balance? Are the two kinds of plan told apart well enough? Is **Works On** in the right place? Are three statuses enough, with what is shown beside them?
 
-**The second, after WP-475:**
+**The second, after WP-516:**
 
 1. **Edit a plan,** save it, and compare it with the agent's version.
 2. **Comment on it with no agent at work,** and start one with the comments.
@@ -1395,6 +1435,7 @@ A session has one plan, and most often one agent that carries out all of it. So 
 8. **Bring in the pages of steps 25 and 26** together. Are their links right, and are tasks from headings what you would have written by hand?
 9. **Mirror them to a folder of a repository,** and work on. Are the files what you would commit?
 10. **Edit a mirrored file by hand,** and switch the branch. Is it clear what Tureen asks?
+11. **On GNOME 50,** try the history suggestions, skill completion and the shortcuts window, and Tureen with reduced motion and with high contrast (WP-516).
 
 ## Later, perhaps
 

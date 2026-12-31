@@ -1,6 +1,6 @@
 # Step 28. GNOME and GTK development tools for agents
 
-Begun as a plan on 2026-12-31, after [step 27](step-27.md). **Planning is open. Nothing is built.** This page proposes WP-516 to WP-539 of the [development plan](README.md). Step 27 ends at WP-511. As between steps 26 and 27, four numbers are left free for the earlier step to grow, WP-512 to WP-515. The next number after this proposal is WP-540.
+Begun as a plan on 2026-12-31, after [step 27](step-27.md). **Planning is open. Nothing is built.** This page proposes WP-517 to WP-539 of the [development plan](README.md). **WP-516, GTK 4.22 throughout Tureen, was moved to [step 25](step-25.md#wp-516-gtk-422-throughout-tureen) by the user on 2026-12-31** and is built there, so this step begins at WP-517. Step 27 ends at WP-511. As between steps 26 and 27, four numbers are left free for the earlier step to grow, WP-512 to WP-515. The next number after this proposal is WP-540.
 
 An agent working on a GNOME application should be able to find the right API for the project's minimum version, build the change, exercise it in a private test window and show what changed. The developer should be able to repeat the check. A model that reads text alone should be able to do most of that work.
 
@@ -12,7 +12,7 @@ An agent working on a GNOME application should be able to find the right API for
 | [What the source has today](#what-the-source-has-today) | Code to keep and extend |
 | [How it looks](#how-it-looks) | Setup, an agent's run and the developer's review |
 | [How it is built](#how-it-is-built) | Tools, permissions, processes and results |
-| [The packages](#the-packages) | WP-516 to WP-539 in build order, starting with GTK 4.22 |
+| [The packages](#the-packages) | WP-517 to WP-539 in build order. GTK 4.22 (WP-516) is built in [step 25](step-25.md#wp-516-gtk-422-throughout-tureen) |
 | [What must hold](#what-must-hold) | Acceptance across packages |
 | [Stop and look](#stop-and-look) | Three trials for the person using Tureen |
 | [Choices still open](#choices-still-open) | Alternatives and recommendations |
@@ -22,7 +22,7 @@ An agent working on a GNOME application should be able to find the right API for
 
 | Standing | Request |
 | --- | --- |
-| Decided | Target GNOME 50. In the first package raise Tureen's minimum to GTK 4.22 and look throughout the application for useful upgrades. |
+| Decided | Target GNOME 50. In the first package raise Tureen's minimum to GTK 4.22 and look throughout the application for useful upgrades. On 2026-12-31 that package, [WP-516](step-25.md#wp-516-gtk-422-throughout-tureen), was moved to step 25. |
 | Decided | Plan a full set of GNOME and GTK development tools for agents. Include introspection, accessibility and screenshot verification. |
 | Decided | Document dependencies and how to make the tools available. Establish what a default Ubuntu desktop already supplies. |
 | Open | Which parts are optional, where the tools run, what other applications must implement and which tools are offered to whom. |
@@ -212,32 +212,16 @@ Each package leaves a working application. A partially implemented tool offers o
 
 | Work | Packages | Depends on |
 | --- | --- | --- |
-| Platform and setup | WP-516 to WP-518 | Step 27's environment and actual runner rules |
+| Platform and setup | WP-517 to WP-518 | [WP-516](step-25.md#wp-516-gtk-422-throughout-tureen) of step 25, step 27's environment and actual runner rules |
 | Reference and project checks | WP-519 to WP-524 | Setup. Source-only checks work before any live runner. |
 | Running and observing | WP-525 to WP-530 | Setup and the project description. AT-SPI and the GTK adapter can each work alone. |
 | Visual checks and diagnostics | WP-531 to WP-535 | Private sessions. A stored pair of images can be compared after both sessions end. |
 | Review, reuse and delivery | WP-536 to WP-539 | The preceding results, step 25's tasks and step 26's reviews and worktrees where present |
 
-### WP-516. GTK 4.22 throughout Tureen
+**WP-516, GTK 4.22 throughout Tureen, is built in step 25:** [its section](step-25.md#wp-516-gtk-422-throughout-tureen), moved there by the user on 2026-12-31, with its number kept. This step begins at WP-517 and takes the new minimum as given. Two things that stood in WP-516 are left in this step and are not built there:
 
-**Read first** [the GNOME 50 notes](https://release.gnome.org/50/developers/), [the native requirements](../../../documentation/development.md#requirements) and [what was tried](#what-was-tried). Do this first, independently of installing any of the optional tools.
-
-1. Change the root Meson dependency to `dependency('gtk4', version: '>= 4.22')`. Keep libadwaita at 1.9. In [src/meson.build](../../../src/meson.build) check that the selected interpreter actually sees compatible libraries, even when pkg-config and Python see different prefixes. Give a clear version error at configure time and at window startup on an incompatible runtime. Leave CLI, daemon, MCP and search startup headless.
-2. Retain `gi.require_version('Gtk', '4.0')` and `gi.require_version('Adw', '1')`. These are namespace names. Check all 13 resource UIs. Eleven currently declare GTK 4.18 and Adw 1.9, [Quick Ask](../../../src/quick_ask.ui) declares 4.0 and 1.0, and [Shortcuts](../../../src/shortcuts-dialog.ui) has neither requirement. Align the application resources with 4.22 and 1.9 and verify template loading, including Shortcuts. Add a test deriving its list from the resource file.
-3. Update native setup and troubleshooting, the README's build pointers, dependency checks and CI. Add a GNOME 50 native floor job on Ubuntu 26.04 with real GTK windows in a private display, printing the library versions it actually loaded. Keep the Python 3.11 headless jobs and the GNOME 51 Flatpak jobs. Avoid adding optional developer packages to the minimum job just to make their tests green.
-4. Inventory uses of Gtk, Adw, Gdk and Gsk in Python, templates, CSS, test helpers and examples against the 4.20 and 4.22 additions and deprecations. Include version guards and duplicated workarounds. Record each candidate with a location, benefit, decision, regression test and any remaining version requirement. Make contained improvements in this package. Split a wider UI redesign into a follow-up before taking it on.
-
-| First places to look | Proposed disposition and proof |
-| --- | --- |
-| [Chat attachments](../../../src/widgets/chat_input.py#L750) and [knowledge import](../../../src/widgets/knowledge_import.py#L182) | Use [Gtk.FileFilter.add_mime_types](https://docs.gtk.org/gtk4/class.FileFilter.html) for the chat loop with a parity test for images alone, PDFs alone and both. Keep the knowledge import loop given the observed JavaScript alias difference. Reconsider only if the change simplifies the code and preserves the serialized rules, matching, wildcard and pattern order, all-files choice and portal behaviour on both supported builds. |
-| [History suggestions](../../../src/widgets/history_sidebar.py) and [skill completion](../../../src/widgets/skill_completion.py) | Try [Gtk.PopoverBin](https://docs.gtk.org/gtk4/class.PopoverBin.html) where parenting and unparenting are manual. Adopt where it removes lifetime code without changing anchors, sizing, keyboard focus, IME handling, Escape, selection or RTL. Retain custom positioning where necessary. |
-| [Shortcuts](../../../src/shortcuts-dialog.ui), [action bindings](../../../src/main.py) and [timeline](../../../src/widgets/timeline.py) | Try [accessible accelerator labels](https://docs.gtk.org/gtk4/func.accelerator_get_accessible_label.html) for custom shortcut descriptions and check [reduced motion](https://docs.gtk.org/gtk4/property.Settings.gtk-interface-reduced-motion.html) for custom motion. Check high contrast and light/dark changes. Avoid duplicate speech and keep streamed text and essential scrolling working. |
-| [History](../../../src/widgets/history_sidebar.py), [projects](../../../src/widgets/projects_view.py) and [options](../../../src/widgets/options_panel.py) | Review the new search entry key capture property only where type-to-search is intentional. Typing in the composer, a password field or an input method must never feed another search. The history sidebar already uses Adw 1.9. |
-| [Equations](../../../src/math_render.py), [diagrams](../../../src/diagram_block.py) and icons | Evaluate [Gtk.Svg](https://docs.gtk.org/gtk4/class.Svg.html) for controlled assets. It accepts a subset and can drop unsupported features. Keep librsvg, Cairo and the existing image limits until rendering, export fidelity, performance and sandbox behaviour are proved on the actual corpus. |
-| [Layout capture](../../../tools/review_layout.py) and [history capture](../../../tools/review_history.py) | Review the [deprecated style context call](https://docs.gtk.org/gtk4/method.Widget.get_style_context.html). Compare a widget paintable or supported snapshot path against backgrounds, shadows, corners, themes and scale before sharing it with WP-531. |
-| [Markdown tables](../../../src/markdown_view.py#L403), [project rows](../../../src/widgets/project_parts.py) and [comment rows](../../../src/widgets/plan_comment_list.py) | Keep the 4.24 wrapping branch and the focus handoff before removal on 4.22. Exercise long cells and the focused row followed by a selectable label. Raising the minimum to 4.22 leaves these cases in scope. |
-
-**Done when** a simulated 4.20 and a mismatched Python runtime fail clearly, 4.22 and the existing 51 build load every UI, the daemon still loads no GTK, the filter parity test passes and the recorded survey covers the rest of the checkout. Document kept workarounds as well as adopted upgrades.
+- **Replacing librsvg or Cairo with [Gtk.Svg](https://docs.gtk.org/gtk4/class.Svg.html)** for [equations](../../../src/math_render.py), [diagrams](../../../src/diagram_block.py) and icons. It accepts a subset and can drop unsupported features. Keep librsvg, Cairo and the existing image limits until rendering, export fidelity, performance and sandbox behaviour are proved on the actual corpus. No package of this step has it yet.
+- **The new capture path for the layout tools,** [layout capture](../../../tools/review_layout.py) and [history capture](../../../tools/review_history.py): a widget paintable or supported snapshot path, compared against backgrounds, shadows, corners, themes and scale. It belongs with [WP-531](#wp-531-window-and-widget-snapshots).
 
 ### WP-517. What is available here
 
@@ -379,6 +363,7 @@ Use three explicit capture paths. Render a standalone GtkBuilder object in the p
 - Require a mapped, allocated target, observed dimensions and readiness. Disable incidental animations for reference images. Record scale, direction, fonts, theme, toolkit, locale, renderer, fixture revision, capture method and masks. Take a crop by bounds when requested. Reject zero-sized, overlarge, out-of-range or malformed results before decode or storage. Do not inline base64 in a model's context.
 - Reuse the bounds and artifact rules. Keep images in the session, label them as evidence and store references separately from prose. An optional local thumbnail or paired comparison is visible to the person. A text model gets dimensions, findings and handles. A vision model may ask for the selected image under the run's data-sharing policy.
 - An image captured from the person's desktop, a portal, a random PID or an unrelated live window is outside this tool's scope.
+- **Tureen's own layout tools** ([layout capture](../../../tools/review_layout.py), [history capture](../../../tools/review_history.py)) get their new capture path here, left from [WP-516](step-25.md#wp-516-gtk-422-throughout-tureen) as it moved to step 25: compare a widget paintable or supported snapshot path against backgrounds, shadows, corners, themes and scale before the tools share it.
 
 **Done when** a GtkBuilder sample and an application-specific widget both produce viewable images, an unregistered template explains what adapter is needed, another private window never enters a window crop, and protected content, oversized input and failed renderers yield no unintended image artifact.
 
@@ -489,7 +474,7 @@ Propose the following release checks, staged as their packages land.
 
 | Scenario | Evidence required | Packages |
 | --- | --- | --- |
-| Tureen runs on GNOME 50 while the project targets 4.18 | Tureen loads. A 4.22-only call in the target project is flagged if dated metadata is available. | 516, 520, 521 |
+| Tureen runs on GNOME 50 while the project targets 4.18 | Tureen loads. A 4.22-only call in the target project is flagged if dated metadata is available. | 516 (step 25), 520, 521 |
 | The machine has typelibs alone | API queries work without a display and unknown dates have a precise remedy. | 517–520 |
 | A Flatpak sees a different library from the host | Each answer names its source. Host installation advice is withheld for a missing runtime file. | 517, 518, 539 |
 | A reviewer opens an untrusted checkout | Reading metadata runs no project code, including build scripts, callbacks or a supplied typelib. | 518–525 |

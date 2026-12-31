@@ -30,10 +30,10 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 22](step-22.md) | Step 22's packages, each in detail, as the user decided them on 2026-12-28: a pane at the right of an agent's tab, for which the window grows, with the plan, a run's changes and the tools in it |
 | [Step 23](step-23.md) | Step 23's packages, each in detail, as the user decided them on 2026-12-29: projects, each a record of its own with folders or without, that agents, chats, images, decisions and knowledge collections can belong to, with a section of their own and groups in the sidebars. The thirteen packages were built by 2026-12-30; five more, WP-445 to WP-449, follow from the user's review of what was built and are not |
 | [Step 24](step-24.md) | Step 24's packages, each in detail, as the user decided them on 2026-12-29: fixes for outside tools after the first runs with Notion and DuckDuckGo, one button to add a server, and which outside tools a chat can use. Not built |
-| [Step 25](step-25.md) | Step 25's packages, each in detail, as the user decided them on 2026-12-30: plans and task lists that belong to a project, for its agents and the person, with diagrams, an editor, agents started from a plan or a task, results of tasks, links between plans, and Markdown files brought in and mirrored. Not built |
+| [Step 25](step-25.md) | Step 25's packages, each in detail, as the user decided them on 2026-12-30: plans and task lists that belong to a project, for its agents and the person, with diagrams, an editor, agents started from a plan or a task, results of tasks, links between plans, and Markdown files brought in and mirrored; and GTK 4.22 throughout Tureen (WP-516), moved here from step 28 on 2026-12-31. In building since 2026-12-31 |
 | [Step 26](step-26.md) | Step 26's packages, each in detail, as the user decided them on 2026-12-30: git, with hunks, commits, hooks, merge and rebase, servers, worktrees and pull requests. Not built |
 | [Step 27](step-27.md) | MCP result limits, Unicode in tool schemas, unlimited chat rounds by default, history menu labels, date and environment information for models, and message queuing in chats and agents. Planning is open |
-| [Step 28](step-28.md) | GTK 4.22 for GNOME 50, optional development tools for agents, project and API checks, private test windows, accessibility, screenshots and repeatable reviews. Planning is open |
+| [Step 28](step-28.md) | Optional GNOME and GTK development tools for agents, from WP-517 on (GTK 4.22 for GNOME 50, WP-516, is built in step 25), project and API checks, private test windows, accessibility, screenshots and repeatable reviews. Planning is open |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -938,6 +938,7 @@ Planned on 2026-12-30; [its page](step-25.md). A project gets plans of its own, 
 | [WP-473](step-25.md#wp-473-the-command) | Plans and tasks read from a terminal, and by an agent's command only its own project's. | Proposed: an agent's command is told nothing of another project's plan, wherever Tureen can tell whose command it is. | M |
 | [WP-476](step-25.md#wp-476-plans-from-files-and-files-from-plans) | Markdown files brought in as plans, tasks made from headings, and plans mirrored to a folder. | Proposed: the pages of a long plan are brought in with their links, and a mirrored file that was changed elsewhere is never written over unasked. | L, in two halves |
 | [WP-475](step-25.md#wp-475-what-chats-cost) | Chats, comparisons and model conversations record what they cost. | Proposed: a project's spending counts its chats, and what a run cost stays as it was when its host is marked otherwise. | M |
+| [WP-516](step-25.md#wp-516-gtk-422-throughout-tureen) | GTK 4.22 throughout Tureen, moved here from step 28 on 2026-12-31: raise the minimum to GNOME 50's GTK with a native GNOME 50 job, then survey the checkout and build the contained upgrades. | Proposed: a 4.20 build is refused, native 4.22 and the 51 Flatpak load every UI, the daemon loads no GTK, and each candidate has a decision. | L, in two halves |
 | | **[Stop and look, the second](step-25.md#stop-and-look).** | | |
 | [WP-474](step-25.md#wp-474-the-pages-and-the-last-checks) | The user's pages and the last checks. | Proposed: the pages and what was built say the same, and CI is green on both architectures. | S |
 
@@ -989,11 +990,10 @@ Begun on 2026-12-31. [The plan](step-27.md) follows three chat runs with alphaXi
 
 ## Step 28. GNOME and GTK development tools for agents
 
-Begun on 2026-12-31. [The plan](step-28.md) starts by raising Tureen's minimum GTK to 4.22 for GNOME 50 and reviewing upgrades across the application. Agents can then look up APIs, check projects, exercise private test windows and compare the results. [What Ubuntu supplies](step-28.md#what-comes-with-ubuntu) and which extras a developer may need are part of the plan. **Planning is open. Nothing is built.** WP-512 to WP-515 are free for step 27.
+Begun on 2026-12-31. Raising Tureen's minimum GTK to 4.22 for GNOME 50 and reviewing upgrades across the application, WP-516, was moved to [step 25](step-25.md#wp-516-gtk-422-throughout-tureen) by the user on 2026-12-31, so [the plan](step-28.md) begins at WP-517. Agents can look up APIs, check projects, exercise private test windows and compare the results. [What Ubuntu supplies](step-28.md#what-comes-with-ubuntu) and which extras a developer may need are part of the plan. **Planning is open. Nothing is built.** WP-512 to WP-515 are free for step 27.
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-516](step-28.md#wp-516-gtk-422-throughout-tureen) | Raise the minimum to GNOME 50’s GTK and review upgrade opportunities. | A 4.20 build is refused, native 4.22 and the 51 Flatpak work, and each candidate has a disposition. | L |
 | [WP-517](step-28.md#wp-517-what-is-available-here) | Discover versions, dependencies and the capabilities of the actual runner. | A machine with typelibs alone offers API lookup and explains the gaps. | M |
 | [WP-518](step-28.md#wp-518-choosing-the-tools) | Tool source, permissions, setup page and CLI. | An agent can use only the selected tools for its folder and an unavailable tool gives a remedy. | L |
 | [WP-519](step-28.md#wp-519-installed-apis) | Search typelibs and inspect types and members offline. | A text model finds an inherited property without loading a project or opening a display. | M |
