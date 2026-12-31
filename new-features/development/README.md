@@ -995,7 +995,7 @@ Begun on 2026-12-31. Raising Tureen's minimum GTK to 4.22 for GNOME 50 and revie
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
 | [WP-517](step-28.md#wp-517-what-is-available-here) | Discover versions, dependencies and the capabilities of the actual runner. | A machine with typelibs alone offers API lookup and explains the gaps. | M |
-| [WP-518](step-28.md#wp-518-choosing-the-tools) | The switch, tool source, permissions, setup page and CLI. | With the switch off nothing of the step is seen or sent. With it on an agent can use only the selected tools for its folder, and an unavailable tool gives a remedy. | L |
+| [WP-518](step-28.md#wp-518-choosing-the-tools) | The project's setting, tool source, permissions, setup page and CLI. | With the setting off, or in no project, nothing of the step is seen or sent. With it on an agent can use only the selected tools for its folder, and an unavailable tool gives a remedy. | L |
 | [WP-525](step-28.md#wp-525-the-private-test-session) | Own the display, buses, containment, limits and cleanup. | A fixture sees only its private services and leaves no running helper after cancellation. | L |
 | [WP-526](step-28.md#wp-526-launching-a-fixture) | Start an application with test data, wait for readiness and collect diagnostics. | A crash, a slow start and a missing fixture give distinct results. | L |
 | [WP-527](step-28.md#wp-527-the-accessibility-tree) | Observe the private application over AT-SPI. | A real toggle state is read before and after a change, or the backend is marked unavailable. | L |
