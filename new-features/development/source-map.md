@@ -597,3 +597,5 @@ These are the places the [overview](../architecture.md#re-architecting-the-exist
 **WP-447 (2026-12-31, `c52a134`).** Schema 63: `run_costs.again` (no column). `run_costs.worked_out` reads a reply's events, not its `metrics`. The places that hold the schema's number by hand now include `test_run_instructions` and `test_projects_documentation`.
 
 **WP-448 (2026-12-31, `0918f4d`).** `events.INSTRUCTIONS_NOT_KEPT`; `run_instructions.failed`; `runs/instructions` answers `{earlier, failed}`; `run_words.instructions_number` gives the event's item id after a failure, so that an open panel reads again.
+
+**WP-449 (2026-12-31, `aab269f`).** `projects/put`: `addFolders`, `removeFolders`, `addCollectionIds`, `removeCollectionIds`; `project_store.put(..., folders=, added=, removed=)`; `engine/projects.py` `_project_folders` returns the function that works the further folders out in the transaction.

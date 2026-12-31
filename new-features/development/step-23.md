@@ -1260,6 +1260,15 @@ With this step an agent's instructions come from up to ten places. In a model wi
 - **Tests:** the user's scenario; two that add and take out the same one; one added while another window deletes it from the library; two that add a folder each; the thirty-second and the thirty-third folder; a folder added while another window takes out the main one.
 - **Triggers:** `call`, `page`.
 
+**As built (2026-12-31, `aab269f`, `[arm]`).** The user's scenario failed on the old source (`['Manuals', 'Papers']` where `Atlas` was added too; in the window and for the folders of **Edit…** as well) and passes. Reviewed by the lead.
+
+- **`projects/put`** takes `addFolders`, `removeFolders`, `addCollectionIds`, `removeCollectionIds`; no new call, no schema change, no string. A whole list beside a part of the same kind is refused as invalid params (`folders` beside `addCollectionIds` is taken). Only a window may send them.
+- **In the writer's transaction** (`project_store.put`, `BEGIN IMMEDIATE`): the collections taken out and then added (so one named in both is in the project), and the further folders worked out by a function the engine hands in (`_project_folders`), with the limit of 32 and the main folder never among them; the whole list goes through it too. A collection gone meanwhile is refused only where it is added.
+- **A folder and the main one:** one added as another window takes out the main one becomes a further folder of a project with no main one; one that another window makes the main one is the project's once, as the main one.
+- **The window:** **Add Collection…** and **Remove** are one put with the one id and read nothing first; **Edit…** sends the main folder as before and of the further ones what the person added and took out since it opened; **New Project** sends the whole list. On a project deleted meanwhile they say "There is no such project."
+- **The last line above is met as WP-439 built it, and no further:** **Edit…** reads again just before it saves and says the allowances' sentence anew where the folders are others then. A change that lands between that read and the write is not lost now, but the sentence is not said anew for it; closing that would take a member such as `foldersWere`, looked at in the transaction. **For the user.**
+- A folder the project had when the put arrived is not checked on disk again in the transaction.
+
 ## What must hold
 
 The review's scenarios, then those of its second round, then those of [the review of what was built](#the-review-of-what-was-built). Each is a test of the package named.
