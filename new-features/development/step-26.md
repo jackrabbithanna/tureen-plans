@@ -47,6 +47,7 @@ It follows from a [comparison with Codex](#related), which found git the largest
 | 15 | **Making a repository and tags are in this step** ([WP-498](#wp-498-make-a-repository), [WP-499](#wp-499-tags)). | "let's add initializing the repository, and git tags to this step" |
 | 16 | **Worktrees of one repository may read each other's staged, stashed and committed work,** and the user's page says so. A repository of its own for each is not built. For somebody else's pull request the shared `.git` is hidden from commands until the person allows it ([WP-490](#wp-490-worktrees-made-safe), [WP-495](#wp-495-what-reviewers-say)). | "I agree with your proposal. Keep Git's shared repository model and document the implications clearly." |
 | 17 | **This step is fitted to step 25 as it is now,** by the points of a [third review](#the-third). | "there are opportunities to update step-26.md to gel most effectively and provide tight plan to git integration" |
+| 18 | **A project can have tokens of its own,** beside the servers in Preferences, which stay as they are ([WP-488](#a-token-for-a-project)). | "so one could give each project a token with only access to the particular repos being worked on. It's ok to keep the global settings, just want the per-project option." |
 
 **What this replaces.** Each package that changes one of these puts the old page right:
 
@@ -387,6 +388,15 @@ The tab of a review agent, before **Run**:
  Can read the repository. Changes no file.             [ ] May Change Files
 ```
 
+**Git Access** on a project's page:
+
+```
+ Git Access                                              [Add a Token…]
+ GitHub    Token "app only", as ada                Ends in 40 days    ✓
+           For acme/app and acme/docs              Git and pull requests
+ GitLab    As in Preferences, as ada                                  ✓
+```
+
 ## How it is built
 
 The lead's proposals.
@@ -419,6 +429,7 @@ The lead's proposals.
 | x | A file that mirrors a plan | Tureen's own text, known by its hash. It is no agent's work, and no reason to call a checkout changed | The plan is the original |
 | y | What a model is given of git | Pages from the beginning, by the one way of step 25 | It learns one way for all, and needs no `read_result` |
 | z | Which operations a run is offered | By what it is for, as it begins. The daemon refuses the others all the same | Fewer tokens, and a small model tries less that is refused |
+| aa | Which sign-in is taken | The token of the run's project where it has one for that server, and else the one in Preferences. Never the second because the first was refused | A narrow token that gives way to a wide one keeps nothing out |
 
 ### Who asks when
 
@@ -467,9 +478,9 @@ Everything that git does by itself works in every repository, with no server set
 | Fetch, pull, push, a forced push with a lease, tags pushed (WP-489, WP-499) | There is nowhere to push to | Yes | Yes |
 | Pull requests, checks, reviewers' comments (WP-493 to WP-495) | No | No | Yes |
 
-- **Nobody chooses a server for a project or a session.** The repository's own remotes say which it is. A repository with two remotes goes by each one's own.
+- **Nobody chooses a server for a project or a session.** The repository's own remotes say which it is. A project can only have a token of its own for it ([WP-488](#a-token-for-a-project)). A repository with two remotes goes by each one's own.
 - **The API is for pull requests alone.** Whatever git can say is asked of git, on every server: the default branch, what is ahead and behind, whether a branch is there. A token that is missing or ended takes away pull requests and nothing else, unless git signs in with it too.
-- **What cannot work is not offered.** With no remote there is no **Fetch**, **Pull** or **Push**, and nothing about ahead and behind. **Open Pull Request…** and the project page's part on them are there only for a remote on one of the three. Where only the token is missing, one line says so and leads to **Git Servers**.
+- **What cannot work is not offered.** With no remote there is no **Fetch**, **Pull** or **Push**, and nothing about ahead and behind. **Open Pull Request…** and the project page's part on them are there only for a remote on one of the three. Where only the token is missing, one line says so and leads to **Git Servers**, or to the project where the token is to be its own.
 - **The agent's tools go by the same rule.** `pull_request` is given to an agent only where it can work, so nobody else pays its tokens. `fetch`, `pull` and `push` with no remote are refused in words: git itself fetches nothing and reports no fault (tried).
 - **Tried on 2026-12-30:** a worktree, a rebase in it, a merge and its removal in a repository with no remote; and with a bare repository in a folder as the remote, a push, a forced push with a right and with a stale lease, and the question for the default branch.
 
@@ -515,7 +526,7 @@ In build order:
 | [WP-490](#wp-490-worktrees-made-safe) | Worktrees found and proved, in the tool, the sandbox and the searches | L, in two halves |
 | [WP-486](#wp-486-merge-and-conflicts) | Merge, conflicts shown before and settled after, continue and abort | L |
 | [WP-487](#wp-487-rebase-cherry-pick-revert-and-undo) | Rebase, cherry-pick, revert a commit, and **Undo** | L |
-| [WP-488](#wp-488-git-servers) | **Git Servers** in Preferences, with four ways for git to sign in and a token for the API beside them | L, in two halves |
+| [WP-488](#wp-488-git-servers) | **Git Servers** in Preferences, with four ways for git to sign in and a token for the API beside them, and tokens of a project's own | L, in two halves |
 | [WP-489](#wp-489-fetch-pull-and-push) | Fetch, pull and push by the way chosen, new branches, a forced push with a lease, branches deleted | L |
 | [WP-499](#wp-499-tags) | Tags: seen, made, taken away, pushed one at a time | M |
 | [WP-491](#wp-491-a-session-in-a-worktree) | **New Worktree** for an agent, and where it works, always in view | L |
@@ -1011,7 +1022,7 @@ Asked for by the user on 2026-12-30 (decided, 15). It has its number from then a
 
 ### WP-488. Git servers
 
-**It is built in two halves:** the servers and SSH first, HTTPS second.
+**It is built in two halves:** the servers and SSH first, HTTPS and the tokens of projects second.
 
 - **A page in Preferences, Git Servers.** Each entry has a name, a kind (**GitHub**, **GitHub Enterprise**, **GitLab**, **Another Git Server**), an address, and a way to sign in. github.com and gitlab.com are filled in. Any domain, port and path can be typed for the others, and an address of the person's own network is taken, as it is for MCP servers.
 - **Four ways** for git to sign in:
@@ -1055,12 +1066,53 @@ Asked for by the user on 2026-12-30 (decided, 15). It has its number from then a
 - **Settings written out** hold the servers without their tokens, and one read in asks before it is kept, as MCP servers do.
 - **In the Flatpak** the page has the API's half alone, and says that git does not reach out there.
 - **Read first:** whether a proxy of the system's can be used without opening what [WP-179](step-7.md#wp-179-git-fetch-and-push) shut. Many a company needs one. If it takes more than an address, it is a package of its own.
-- **Tests,** against servers of the test's own: each way, with the right, a wrong and an ended sign-in; the token looked for in arguments, environments, logs, events and errors; an answer that leads to another address; a helper that lies in a folder an agent may change; a settings file with a jump host, and one with a name of its own for the server; a new, a known and a changed host key; a certificate that fits and one that does not; two entries for one address, and two remotes of one repository with one each; each row of the two sign-ins; an entry changed and removed while remotes use it; a helper that knows only the host; a server below a path; each way with **Another Git Server**, with a user name and without; a locked keyring; a page left halfway.
+
+#### A token for a project
+
+A project can have a token that reaches only the repositories it works on. The servers in Preferences stay, and go for every project that has none.
+
+- **Git Access** on the project's page lists each server its repositories' remotes are on: **As in Preferences**, or a token of this project. **Add a Token…** takes the server from the entries in Preferences, the token and a name for it. It works for any entry, with **Another Git Server** for git alone.
+- **What it is for:** **Git and Pull Requests** at first, or **Pull Requests Only**. With the first, git goes over HTTPS with this token, also where the remote's address says SSH. With the second, git signs in as in Preferences, and the page says that this may reach more than the token does.
+- **Which repositories:** at first all of the project's on that server. There can be several tokens for one server, and then each repository says which it goes by. This is needed, since a fine-grained token of GitHub reaches the repositories of one owner alone.
+- **It never gives way to the one in Preferences.** Where the project's token is refused, has ended or does not reach a repository, the call fails, and the words say so and lead to **Git Access**. The person can set one repository to **As in Preferences** there.
+- **Whose project counts:**
+
+| What signs in | Goes by |
+| --- | --- |
+| An agent and its sub-agents | The project of the run |
+| A window opened from a session or a project's page | That project |
+| A session in no project, and a folder opened by itself | Preferences |
+| One repository in two projects | Each project's own. The folder does not decide |
+
+- **The dialog and the card name it:** "Push to acme/app, with this project's token 'app only', as ada". Where the sign-in was changed while a card waits, it asks again.
+- **Set by the person alone.** No tool, no outside client and no command that an agent started can set, read or choose one. Once saved, it is never shown again.
+- **Kept in the keyring,** under the project and the entry. All that is said above of a token holds for it: sent to that server alone, never in an argument or a variable, and a notice two weeks before it ends.
+- **When things change:**
+
+| What happens | The project's token |
+| --- | --- |
+| The project is deleted | Is deleted, and the question says how many |
+| It is archived | Stays, and the page says so |
+| A session moves to another project | Its next run goes by that one's |
+| The entry in Preferences is removed | Goes too, and the question names the projects |
+| The entry's address is changed | Is sent nowhere until the person has agreed to the new one for this project |
+
+- **Test** goes through the project's repositories one by one: whether it can read, push and open a request. Where the server tells which others the token reaches, it says "Reaches 14 more repositories". **To be tried first:** whether GitHub tells that for a fine-grained token.
+- **Which kind to make** is on the page, with a link to where each is made:
+
+| Server | A token for certain repositories | To know |
+| --- | --- | --- |
+| GitHub | A fine-grained one, with **Only select repositories** | One owner for each token. It always reads every public repository. It cannot write to a public one the person is no member of, nor to one where they are an outside collaborator ([limits](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)) |
+| GitLab | A project access token | It acts as a user of its own, so requests and comments stand under that name. On gitlab.com it needs a paid plan ([project access tokens](https://docs.gitlab.com/user/project/settings/project_access_tokens/)) |
+
+- **What it does not hold:** a command outside the sandbox can use your keys as you can. It narrows what Tureen's own git and pull requests reach.
+
+- **Tests,** against servers of the test's own: each way, with the right, a wrong and an ended sign-in; the token looked for in arguments, environments, logs, events and errors; an answer that leads to another address; a helper that lies in a folder an agent may change; a settings file with a jump host, and one with a name of its own for the server; a new, a known and a changed host key; a certificate that fits and one that does not; two entries for one address, and two remotes of one repository with one each; each row of the two sign-ins; an entry changed and removed while remotes use it; a helper that knows only the host; a server below a path; each way with **Another Git Server**, with a user name and without; a locked keyring; a page left halfway; **a project's token:** each row of what signs in and of what changes, one that is refused and has ended while the one in Preferences would work, looked for in what the server was asked; two for two owners on one server; one repository in two projects, with a run of each at once; a remote over SSH with **Git and Pull Requests** and with **Pull Requests Only**; one replaced while a push waits for a yes; an agent, a client and a command that try to set and to read one.
 - **Triggers:** `module`, `call`, `setting`, `table`, `string`, `page`.
 
 ### WP-489. Fetch, pull and push
 
-- **By the server's way** for the agent and the person alike. The card and the dialog name the server, the address reached and the way.
+- **By the server's way** for the agent and the person alike, with the project's token where it has one ([WP-488](#a-token-for-a-project)). The card and the dialog name the server, the address reached and the way.
 - **Fetch** from the branch line, the project's page and the tool, with **Remove Branches That Are Gone** as a choice. Nothing is fetched on a timer, and no hook runs.
 - **Ahead and behind** are counted from what was last fetched, and say when that was.
 - **Pull** goes forward where it can, and writes over no ignored file (WP-480). Where the two have parted it offers **Merge** and **Rebase**, with what each will do, by WP-486 and WP-487. A repository can keep one as its choice. An agent names which it wants, and with none it is told that they have parted.
@@ -1217,7 +1269,7 @@ You still hold task 12. The project's plan has not changed.
 
 ### WP-493. Pull requests on GitHub
 
-- **`src/forges/`,** a base and a module for each kind of server, as `src/providers/` has for models. What the windows and the tool use names no server. The connection is made as the skills' client makes it, to the entry's address alone, by the token of WP-488.
+- **`src/forges/`,** a base and a module for each kind of server, as `src/providers/` has for models. What the windows and the tool use names no server. The connection is made as the skills' client makes it, to the entry's address alone, by the token of WP-488, the project's own where it has one.
 - **Open Pull Request…** from the branch line, **Bring Back…**, the project's page, and `pull_request {operation: open}`:
   - **from and into:** this branch, into the default one unless changed;
   - **title and text,** which **Draft** writes from the commits and the diff, into the repository's own template where it has one;
@@ -1235,7 +1287,7 @@ You still hold task 12. The project's plan has not changed.
   - **All pages** of a list are read, up to a bound that is said. **Too many requests** wait as long as the server says, and the page tells it.
   - **Not all of a diff:** GitHub gives 3,000 files at most, and GitLab leaves out large ones. The view says what is missing, and a review of it does too.
   - **Checks:** "3 of 5 passed, and there may be others this token cannot see". Never that all passed, where that is not known.
-  - **An ended token** is said once, with the way to **Git Servers**.
+  - **An ended token** is said once, with the way to **Git Servers**, or to the project it belongs to.
 - **What GitHub's pages say,** looked up on 2026-12-30 and to be read again at the start:
 
 | Matter | What was found |
@@ -1249,7 +1301,7 @@ You still hold task 12. The project's plan has not changed.
 
 - **So checks are read in two ways:** the runs of GitHub Actions and the commit's statuses with a fine-grained token, and the Checks API as well with a classic one. Where a check cannot be seen, the page says that there may be more. **To be tried first,** since it decides which token the page of WP-488 recommends.
 - **Not settled by the pages:** which `X-GitHub-Api-Version` to send, since two are shown; and that a fine-grained token serves git over HTTPS, which they do not say outright.
-- **A fork:** the branch goes to the person's own fork and the request to the original, where both are remotes of the repository. Making a fork is left out.
+- **A fork:** the branch goes to the person's own fork and the request to the original, where both are remotes of the repository. Making a fork is left out. A fine-grained token cannot open one on a public repository the person is no member of, so the words name a classic one there.
 - **Tests,** against a server of the test's own: open, draft, ready, close; one that is there already; a branch behind; a protected branch; a fork; each state of checks, and a token that may not see them; too many requests; a token that ended; an answer that is lost after the server did it, for a request, a comment and a change; a request changed on the server while the dialog is open; a list of several pages; 3,001 files; an answer cut short, too large, or with control characters in it; two windows; a private and a public repository on the card; a request for a task's branch, merged, squashed and closed on the server, and one merged with another commit pushed just after; a draft in a session with a plan, looked through for its words.
 - **Triggers:** `module`, `call`, `tool`, `setting`, `string`, `page`.
 
@@ -1283,7 +1335,7 @@ You still hold task 12. The project's plan has not changed.
 - **For the agent,** `pull_request` reads: the request, its diff, the comments, the checks, and the log of a failed one, its end first. All of it in pages ([WP-480](#wp-480-one-guarded-way-to-git)).
 - **A log is fetched from another address.** GitHub answers with a link that is good for one minute ([1](https://docs.github.com/en/rest/actions/workflow-jobs)). Tureen follows it once, over HTTPS, and to an address of this computer or the local network only where the server itself is there. **The token is never sent to it,** and the link, which opens the log for anybody, is in no log, event or error.
 - **These are other people's words.** They come between marks that say so, with who wrote each and what they are to the repository. The agent is told to take them as something to weigh and not as orders. Nothing in them widens what it may do: a push, a hook and an answer ask as ever.
-- **Answer…** below a comment, by the person or by an agent. An agent's asks every time, with the whole text on the card. It goes out under the person's name, and the card says that.
+- **Answer…** below a comment, by the person or by an agent. An agent's asks every time, with the whole text on the card. It goes out under the name the token belongs to, mostly the person's, and the card says which.
 - **Look at It in a Worktree,** for anybody's pull request: its branch is fetched into a worktree of its own. **Its code is a stranger's,** and tests and a setup run it. An ordinary worktree would give it the folder's secrets, which Tureen reads from the keyring for each command (`runner.environment`), and the network to send them by. So here:
 
 | What | At first |
@@ -1317,7 +1369,7 @@ You still hold task 12. The project's plan has not changed.
 
 ### WP-496. The command, the pages, and the last checks
 
-- **`tureen git`** for whoever works in a terminal: `status`, `worktrees` (list, add, remove, repair), `undo`, `servers` (list, test) and `pr` (list, show, open). For the rest there is git itself, and no second name is made for it. A command that an agent started may read and change nothing.
+- **`tureen git`** for whoever works in a terminal: `status`, `worktrees` (list, add, remove, repair), `undo`, `servers` (list, test, also a project's with `--project`) and `pr` (list, show, open). For the rest there is git itself, and no second name is made for it. A command that an agent started may read and change nothing.
 - **A page of its own, `documentation/git.md`:** what the agent may do and when it asks, reviewing, hooks, servers and tokens, worktrees and what they share (the table of WP-490), pull requests, what a task led to, and what becomes of a mirrored plan. `os-agent.md` keeps a few lines and the link. Its **Not built yet** loses what is built.
 - **Privacy:** what goes to a git server, what to a model that drafts a message or a text, and what is only ever kept here: discarded files, backup references, kept worktrees.
 - **What is not held** is said plainly: a hook outside the sandbox can do what you can; `git clean -ffdx` deletes the worktrees; a mirror push sends Tureen's references.
@@ -1367,6 +1419,10 @@ You still hold task 12. The project's plan has not changed.
 | A file was staged after it, and changed again | **Undo** is refused and names the file. Both versions are still there | WP-487 |
 | A remote is `https://` and the server's entry says SSH | SSH is used, the card shows it, and the repository's configuration is as it was | WP-488, WP-489 |
 | A server with a token answers with another address | The token does not go there | WP-488 |
+| A project's token does not reach a repository, and the one in Preferences would | The call fails and says so. The other token is not tried | WP-488, WP-489, WP-493 |
+| One repository is in two projects, each with a token of its own | Each run goes by its own project's | WP-488 |
+| An agent tries to set, read or change a project's token | There is no way to | WP-488 |
+| A project with tokens is deleted | They are gone from the keyring too | WP-488 |
 | A self-hosted server has a certificate of the company's own | It works with the file chosen, and is refused without | WP-488 |
 | Somebody pushes between the card and the answer to a forced push | It is refused, and their commit is still there | WP-489 |
 | An agent asks for a forced push of the default branch | It is refused, whatever the settings say | WP-489 |
@@ -1466,7 +1522,7 @@ You still hold task 12. The project's plan has not changed.
 
 1. **Merge a branch that conflicts,** and settle it once by hand and once with an agent. Stage another file in between, and press **Abort**.
 2. **Rebase a branch, and undo it.**
-3. **Add a server for each way you use,** GitHub over SSH among them, and a GitLab if you have one. Press **Test**.
+3. **Add a server for each way you use,** GitHub over SSH among them, and a GitLab if you have one. Press **Test**. Then give one project a token for one repository, and try to push to another with it.
 4. **Push, amend, and force the push** on a branch made for it. Is the card clear?
 5. **Start two agents on two tasks, each in a new worktree.** Press **Run** for one task in two windows as well. Can you always tell which branch you are looking at?
 6. **Make a worktree in a terminal.** Is it in the list?
@@ -1487,7 +1543,7 @@ You still hold task 12. The project's plan has not changed.
 6. **Look at somebody else's pull request in a worktree,** and have an agent run its tests. Is it clear what they may not do, and why?
 7. **Read the new page of the documentation** as somebody who does not know Tureen.
 
-**What the lead needs from the user** for these: a GitHub token, a GitLab account with a token, and a repository on each that may be written to. Without a GitHub Enterprise server and a self-hosted GitLab, both are proved against the test's own servers alone, and the user's page says that they were not tried.
+**What the lead needs from the user** for these: a GitHub token, a second one for a single repository, a GitLab account with a token, and a repository on each that may be written to. Without a GitHub Enterprise server and a self-hosted GitLab, both are proved against the test's own servers alone, and the user's page says that they were not tried.
 
 ## Later, perhaps
 
