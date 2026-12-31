@@ -288,16 +288,46 @@ Use scoped, short-lived node references, namespaced by tree and generation. Pref
 
 Each package leaves a working application. A partially implemented tool offers only the operations that have passed their checks. Tests named here are acceptance criteria for the package or CI. Use the project's [rules for local checks](README.md#how-the-tests-are-run-since-2026-12-24). Install new modules and helper entry points in Meson, include them in the build stamp where applicable, and translate new user-facing words as each package lands.
 
-**The order** (agreed on 2026-12-31) is not that of the numbers, which stay as they were given. The window comes first, since it is the least certain part and what an agent has no other way to do.
+In build order (agreed on 2026-12-31), which is not that of the numbers. These stay as they were given:
 
-| Part | Packages, in this order | Depends on |
+| Package | What | Size |
 | --- | --- | --- |
-| 1. Setup | WP-517, 518 | [WP-516](step-25.md#wp-516-gtk-422-throughout-tureen) of step 25, step 27's environment and actual runner rules |
-| 2. The window | WP-525, 526, 527, 531, 529, then the first stop and look | Setup |
-| 3. Better testing | WP-528, 530, 532, 533, 537, then the second | The window. AT-SPI and gtk-mcp can each work alone. A stored pair of images can be compared after both sessions end. |
-| 4. Lookup and checks | WP-519 to 524 | Setup. Source-only checks need no session. |
-| 5. The rest | WP-534, 535, 536, 538, then the third | The parts before it, step 25's tasks and step 26's reviews and worktrees where present |
-| 6. Closing | WP-539 | All of it |
+| [WP-517](#wp-517-what-is-available-here) | What is installed and what works here: versions, missing packages and what the actual runner allows | M |
+| [WP-518](#wp-518-choosing-the-tools) | The project's setting, the tools and their permissions, **Check Setup** and the command | L |
+| [WP-525](#wp-525-the-private-test-session) | The hidden Wayland desktop and its private buses, contained, with its limits and its end | L |
+| [WP-526](#wp-526-launching-a-fixture) | Start an application with test data, know when it is ready, keep its messages, and say which build was tested | L |
+| [WP-527](#wp-527-the-accessibility-tree) | Windows, controls, their states and the rows of a list, read over AT-SPI | L |
+| [WP-531](#wp-531-window-and-widget-snapshots) | Pictures of a UI file, of a window by its number and of its menus and dialogs | L |
+| [WP-529](#wp-529-interaction-and-assertions) | Several steps at once by the meaning of a control, real keys apart from that, and what is expected after | L |
+| | **[Stop and look, the first](#stop-and-look)** | |
+| [WP-528](#wp-528-the-gtk-widget-tree) | Why a layout is as it is, through gtk-mcp where a project has built it in | M |
+| [WP-530](#wp-530-accessibility-checks) | Checks of names, roles, relations, changes of state, the keyboard and contrast | L |
+| [WP-532](#wp-532-display-and-language-variants) | The same window at other sizes, scales, themes, languages and directions | M |
+| [WP-533](#wp-533-comparing-two-builds) | Pictures, measurements and controls of two builds compared | L |
+| [WP-537](#wp-537-repeatable-scenarios) | A test saved as a file, replayed by an agent and in a project's own CI without Tureen | L |
+| | **[Stop and look, the second](#stop-and-look)** | |
+| [WP-519](#wp-519-installed-apis) | Types, properties, signals and functions of the installed libraries, looked up offline | M |
+| [WP-520](#wp-520-documentation-and-compatibility) | Their documentation, since when each is there, what is deprecated, and the language bindings | L |
+| [WP-521](#wp-521-the-project-and-its-build) | What a project targets and how it is built, and its builds and tests run by the rules for commands | M |
+| [WP-522](#wp-522-ui-files-and-resources) | Checks of UI files, templates, CSS, Blueprint and GResources | L |
+| [WP-523](#wp-523-actions-and-settings) | Checks of actions, menus, shortcuts, desktop actions and GSettings | M |
+| [WP-524](#wp-524-translations-and-distribution) | Checks of translations, desktop files, AppStream and Flatpak manifests | M |
+| [WP-534](#wp-534-desktop-services-in-tests) | Stand-ins for D-Bus services and portals in a test, and `gnome_trace` | L |
+| [WP-535](#wp-535-responsiveness-and-object-lifetime) | Stalls, drawing, memory and objects that are kept too long | L |
+| [WP-536](#wp-536-evidence-in-a-review) | Results and pictures in a review, beside the task they belong to | L |
+| [WP-538](#wp-538-the-gnome-development-skill) | A skill that teaches which tool to use when, for small models too | M |
+| | **[Stop and look, the third](#stop-and-look)** | |
+| [WP-539](#wp-539-setup-instructions-and-release-checks) | The user's pages, the list of packages to install, and the last checks | M |
+
+**Why this order.** The window comes right after the setup, since it is the least certain part and what an agent has no other way to do.
+
+**What needs what.** WP-517 and WP-518 need [WP-516](step-25.md#wp-516-gtk-422-throughout-tureen) of step 25, and step 27's environment and actual runner rules. All others need these two.
+
+- **The window,** WP-525, 526, 527, 531 and 529, needs nothing more here. It goes by [step 26](step-26.md)'s locks and checkouts.
+- **Better testing,** WP-528, 530, 532, 533 and 537, needs the window. AT-SPI and gtk-mcp can each work alone. A stored pair of images can be compared after both sessions end.
+- **Lookup and checks,** WP-519 to WP-524, need the setup alone. Source-only checks need no session.
+- **WP-534, 535, 536 and 538** need the packages before them, and step 25's tasks and step 26's reviews and worktrees where present.
+- **WP-539** needs all of them.
 
 **For any GTK application** (the user's word on 2026-12-31). The tools are for building anything with GTK, and Tureen is one project among those they are tried on. So no tool, rule, message, shipped example or skill of this step knows a file, a widget or a fixture of Tureen's. Each package is tried on an application that is not Tureen before it is tried on Tureen, and by WP-527 on ones in C, Vala, Rust and JavaScript as they are installed.
 

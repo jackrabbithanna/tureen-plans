@@ -864,6 +864,38 @@ And of the agent's own changes:
 - **Measured:** the two definitions are 1,394 and 1,430 bytes, 349 and 358 tokens by the estimate; with the reading tool the three are 994.
 - **Not tested:** any real model; that the two count toward **Maximum tool calls**; what a connection an agent's own command made reads of these results, which is whole, as for the reading tool.
 
+**As built, the third part (WP-466b1, 2026-12-31, `2335dca`).** Reviewed by the lead, and afresh by a reviewer that saw the diff, this section and the brief and ran no tests. It found one fault of weight, mended before the commit: a section written under a heading of a higher level recorded the sections after it as seen. No migration.
+
+- **The lead cut the second half in two:** what counts as seen with the stale changes that are refused (466b1, this part), and a document too long to rewrite with the line for a long section and old reads left out (466b2).
+- **What a request held** of a project's plans is worked out as the request is built, in the one place that knows what it holds (`chat_run.context_of`, `gave`): the facts of each result that is really in it, a refusal's among them, in their order. What a summary took in, what was trimmed and another agent's results are not among them. `tools/plan_looks.py` (`PlanLooks`) takes them apart once, and only where a tool asks.
+- **It reaches a call** as the request's own (`loop._Request.looks`), through `Executor.run_calls` to `ToolContext.plan_looks`, at the check and as the call runs. So the calls of one reply never help each other.
+- **After the person's answer or a restart** nothing more is stored: the looks are worked out again from the log, without the results of the waiting reply's own calls. That can only give fewer looks than the request had.
+- **Of a document** a look is a piece of a version, from one character to another, so pages, sections and a section's own text add up, with blank lines between two pieces counted as read. An older version whose text is the newest's counts as a look at it.
+- **Of a task** it is the revisions whose words were given whole, in one result or in pages that are all there, and the newest state shown.
+- **Of its own changes** the agent has seen what it wrote, and no more: a section written under a higher heading does not count for the smaller sections that then stand in it. After a passage it keeps what it had seen of the version before, where that still stands.
+- **A stale change is refused at the check, before anybody is asked,** and again in the transaction that writes it:
+  - **a rewrite of the document** unless all of the newest version was seen; **one section** unless all of that section was seen as it is now, with the smaller ones in it; a new section and a passage need nothing;
+  - **a task** is not reworded, moved, taken out, brought back or marked done unless its words were seen as they are now, and a mark or a result also needs the newest state. The refusal gives the whole words of each task, as many as fit, and is a look for the next reply. Where none fit, it says to read the task first.
+  - **Taking a free task** needs no look. Taking one that is done does: it opens the task again.
+- **Done is said of the section as it is now.** Where the task's section has another text than the agent was last given, the mark and the result are not taken, once, and the answer has the changed section or its first page. The next mark is taken and kept with the version, the section's hash and `all`, `part` or `none`.
+- **A refusal keeps facts** as a result does (`ToolError.facts`), held to 12 KiB, so that what it gave counts for the next reply. Where more sections changed than fit, the rest are given as their tasks are marked again.
+- **Which version changed a section** is looked for in the five before the newest. Where it is not among them, the refusal says "in version 3 or one before it".
+- **Facts an older build of this branch left in a log** raise nothing: a section's look without its place is no look.
+- **WP-465's news of a changed task:** once the agent has answered a request that held a task of the run as it is now, the run goes by that (`PlanWorkDatabase.given`), just before the reply's calls run. So the question before a changing call is not asked of what the agent already goes by, and a call made before it knew is still asked about.
+- **A no, or no answer, to a mark with a result:** where the task was reworded while the card waited, it is not marked, whatever the answer was.
+- **Settled by the lead where this section is silent:**
+  - **No call of a reply helps another, with no exception:** the agent's own write counts from its next request on. A document can still be written in parts within one reply by new sections and passages.
+  - **The rows that rest on a note** are [WP-467](#wp-467-what-agents-are-told)'s to feed: a run's note counts where its event says what it gave in the form a result does. WP-465's note of a done task gives no words and is no look.
+- **Known limits, on the safe side:**
+  - **Seen is carried over the agent's own write only from the version it was made from.** A passage changed in a section the agent saw whole in an older version with the same text leaves that section unseen, and so does a text a person restored afterwards. The agent reads it again.
+  - **A section written and its task marked done in one reply:** where the write lands first, the mark is refused once, in words that say the section changed after the agent was last given it.
+  - **A look at a version the store no longer keeps** counts as not seen.
+  - **The opening of a document with one top section** takes in that section's own text, also where a paragraph without a heading comes before it, as the reading tool has it since the first part. Its look covers that text, so nothing unseen is lost.
+  - **After "Do Not Run"** the agent is told its task as it is now, but that news is no look, so it reads the task once more before it marks it. For [WP-467](#wp-467-what-agents-are-told).
+- **Open, for the user:** a task marked done after its agent was given only the first page of its changed section is kept with `part`, and nothing shows that to a person yet. [WP-469](#wp-469-the-window-of-a-project-plan)'s window could.
+- **Measured:** taking apart 200 results of 5.9 KB of facts each takes 35 ms, once a reply and only where a tool asks; building a request with them takes 4.2 ms where it took 4.1.
+- **Not tested:** any real model; old reads really trimmed, which is the next part's; the pages of a task with a long result, where long words are.
+
 ### WP-467. What agents are told
 
 **It is built in two halves:** first what is told, the room for it and the notes that rest on others (467a), then what is left behind (467b). Nothing ships between them. A session's own plan is [WP-477](#wp-477-a-sessions-own-plan).
