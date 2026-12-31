@@ -1,6 +1,6 @@
 # Step 27. MCP results in chats and Unicode in tool schemas
 
-Begun as a plan on 2026-12-31. This page divides step 27 of the [development plan](README.md) into WP-504 to WP-511. **Planning is open. Nothing is built.** [Step 26](step-26.md) ends at WP-499. By the user's request the first number here is five higher, leaving WP-500 to WP-503 free. The next number is WP-512.
+Begun as a plan on 2026-12-31. This page divides step 27 of the [development plan](README.md) into WP-504 to WP-511. **Planning is open. Nothing is built.** [Step 26](step-26.md) ends at WP-499. By the user's request the first number here is five higher, leaving WP-500 to WP-503 free. The next number is WP-512. WP-511 is built in three parts, WP-511a to WP-511c. A review on the same day changed WP-504, WP-508 and WP-511.
 
 The first two problems came to light while testing [step 24](step-24.md) with alphaXiv on the native Meson installation. The user then added [WP-508](#wp-508-unlimited-rounds-of-tool-calls-in-a-chat-by-default) for chat rounds, [WP-509](#wp-509-the-right-name-in-each-history-menu) for the sidebar menus, [WP-510](#wp-510-date-time-and-working-environment-in-chats-and-agents) for the date, time and working environment and [WP-511](#wp-511-message-queuing-in-chats-and-agents) for follow-up messages.
 
@@ -93,6 +93,11 @@ The second expression requires a letter or a number somewhere in the title. In a
 | `widgets/chat_view.py`, `widgets/chat_input.py`, `chat_run.py` | `_send_blocked` prevents another turn while busy. The button becomes **Stop**. `ChatKind.steerable` is false. |
 | `widgets/agent_view.py`, `engine/engine.py`, `agent/loop.py` | **Run** is unavailable while busy. **Tell the orchestrator something** already sends text to the working agent through `_steer`. The agent reads it between rounds. |
 | `drafts.py`, `engine/drafts.py`, `run_store.py` | Draft revisions protect newer edits. `start_run` takes attachments and consumes the matching draft in the transaction that starts a run. A second open run in the same session is refused. |
+| `artifact_store.py`, `runtime.py`, `engine/engine.py` | `sweep` runs as the engine's process starts and removes every artifact older than 24 hours that no run and no draft holds. `_named_artifacts` refuses one that a draft other than the send's own holds. Neither knows of a queue. |
+| `agent/loop.py`, `widgets/agent_view.py` | As an agent's run starts, `fill` takes what its request leaves out from the session's settings as they are then. The tab leaves out Standard speed, Automatic detail, empty instructions and a model that comes from the orchestrator's role. |
+| `widgets/chat_view.py` | `_compact_first` can start a compact, a run of its own, before a message. The message waits in the tab's memory alone. |
+| `run_words.py` | `state_words` tells a full answer from a run that completed after an unanswered question, a limit, a stuck loop or a full context. A reply cut off at its length limit after some text counts as completed. |
+| `widgets/queued_run.py`, `session_states.py` | **Queued** already names a run that waits because four others work. |
 | `agent/trimming.py` | [WP-341](step-15.md#wp-341-old-tool-results-trimmed) shortens older results before an agent needs a summary. It requires a readable handle and `read_result`. Its first recorded replacement for a call persists. Chats have no such step. |
 | `tools/registry.py`, `tool_calling.py`, `structured.py` | Registration goes through `parse_tools` and `schema_validator`. A call's arguments are checked again, sometimes with a freshly made validator. The same helpers also serve manual tools and structured replies. |
 | `requirements.lock`, the Flatpak manifest and `src/meson.build` | `regex` 2026.9.10 is already pinned and packaged for both architectures. Meson checks for `jsonschema` but has no direct check for `regex`. |
@@ -108,6 +113,7 @@ A **turn** starts with one user message and includes every model request and too
 | What goes into the request | Proposed allowance | With the model in the trial |
 | --- | ---: | ---: |
 | MCP results from the current turn, all servers and rounds together | `B` | 128 KiB |
+| Pages read back with `read_result` in the current turn, together | `B` again | 128 KiB |
 | Recoverable tool results from all earlier turns together | `min(B, 16 KiB)` | 16 KiB |
 
 These are bounds on the result text that Tureen can safely shorten. Count the UTF-8 bytes of the final text, including the notices. A model's actual token count, a server's network reply and the size of its stored artifact are separate measurements.
@@ -116,8 +122,9 @@ These are bounds on the result text that Tureen can safely shorten. Count the UT
 2. Keep complete characters. Name the point to read on from in characters. A cut through JSON must be labelled as an excerpt. Where the text and structured value differ, each omitted part must have its own way back.
 3. Keep errors, refusals, required notices and anything that cannot be recovered. Charge their bytes first. If these alone exceed the allowance, give no further excerpts and record the excess and its reason. A result body must never disappear without an explanation.
 4. Keep the original messages, artifacts and call IDs. Shorten only what the model is sent. Record which calls were shortened and how much was sent. A person can still inspect the original result and the full stored text.
+5. The first round may use all of `B`. When a new round does not fit, shorten the earlier rounds together to half of `B`, once, and leave the other half to the new round and those after it. Leave the earlier excerpts alone until that half is full. Without this, every round after the first full one would rewrite all the results before it, break the cache each time and wear the evidence away. A chat with [unlimited rounds](#wp-508-unlimited-rounds-of-tool-calls-in-a-chat-by-default) can have many such rounds.
 
-**Reading further.** If **Read Stored Result** is on, give the handle and a usable offset or path. A page expressly requested with `read_result` gets its ordinary per-call allowance in that turn, so that the model can progress. In a later turn it can be shortened again where its source and range are known. Never repeat an outside call just to recover stored text.
+**Reading further.** If **Read Stored Result** is on, give the handle and a usable offset or path. A page expressly requested with `read_result` gets its ordinary per-call allowance in that turn, so that the model can progress. The pages of a turn share an allowance of their own. When it is full, shorten the pages read longest ago and keep the newest whole. Otherwise a model that reads all ten papers back brings the first problem back with them. In a later turn it can be shortened again where its source and range are known. Never repeat an outside call just to recover stored text.
 
 **When it is off**, the proposal is to keep the limits, tell the model that it has only an excerpt and tell the person how to enable **Read Stored Result** under **Tools** for the next turn. Never switch a tool on by changing the history. Avoid suggesting that the model pass a handle to an outside tool to read it. That could send its entire contents elsewhere.
 
@@ -127,7 +134,7 @@ These are bounds on the result text that Tureen can safely shorten. Count the UT
 | --- | --- | --- |
 | How much to give the current turn and how much to send again | Try the two amounts above with existing settings first | A scripted answer loses its evidence, or reading on costs more than it saves |
 | Shorten when **Read Stored Result** is off | Give excerpts and a visible explanation, as above | If the user prefers full access in that turn, keep today's behaviour until the tool is selected |
-| When to change a cached prefix | Keep earlier excerpts stable while new results fit. Redistribute only when the combined results exceed their allowance | Compare total input, uncached input, cache writes, extra calls and time on the same task |
+| When to change a cached prefix | Keep earlier excerpts stable while new results fit. When they do not, shorten the earlier rounds to half of the allowance once, so that several rounds fit before the next change | Compare total input, uncached input, cache writes, extra calls and time on the same task |
 | Which runs | Start with chats in the window and terminal. Keep the sizing rule independent of the window | Extending the rule to agents needs a separate check alongside WP-341 and sub-agent ownership |
 
 ### Unicode in an outside tool's input
@@ -167,11 +174,11 @@ Tureen already gives [agents](../../../documentation/agents.md#what-is-sent) the
 | [WP-508](#wp-508-unlimited-rounds-of-tool-calls-in-a-chat-by-default) | Make **Unlimited** the default for **Rounds of tool calls in a chat** | S |
 | [WP-509](#wp-509-the-right-name-in-each-history-menu) | Name the saved item correctly in each sidebar menu | S |
 | [WP-510](#wp-510-date-time-and-working-environment-in-chats-and-agents) | Date, weekday, optional time zone, time on demand and the agent's working environment | L |
-| [WP-511](#wp-511-message-queuing-in-chats-and-agents) | Queue follow-up messages in chats and agents and keep steering available for agents | L |
+| [WP-511](#wp-511-message-queuing-in-chats-and-agents) | Queue follow-up messages in chats and agents and keep steering available for agents, in [three parts](#wp-511-message-queuing-in-chats-and-agents) | L |
 | | **[Stop and look](#stop-and-look)** | |
 | [WP-507](#wp-507-the-pages-and-the-last-checks) | The user's pages, the three turns again and the last checks | S |
 
-WP-505 uses WP-504's measurement and recovery rules. WP-506, WP-508, WP-509, WP-510 and WP-511 each stand alone and can be built first. WP-507 closes the step after all seven.
+WP-505 uses WP-504's measurement and recovery rules. WP-506, WP-508, WP-509 and WP-510 each stand alone and can be built first. WP-511 needs none of them but comes after [step 26](step-26.md), since a queued message takes along the session's project plan, checkout and waiting comments. WP-507 closes the step after all seven.
 
 **In every package** follow [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24). Use a scripted MCP server, a scripted model, invented texts and a temporary store. No test needs alphaXiv, the user's history or a paid request. Update any page the package makes inaccurate and translate new strings shown to the person.
 
@@ -180,9 +187,9 @@ WP-505 uses WP-504's measurement and recovery rules. WP-506, WP-508, WP-509, WP-
 - **Read first** [one turn and earlier turns](#one-turn-and-earlier-turns), [WP-278](step-12.md#wp-278-the-limit-follows-the-model) and [WP-452](step-24.md#wp-452-an-outside-result-given-once).
 - **Where to count.** Size the assembled results before asking the model again, after parallel calls have settled. Use the recorded outside tool and call ID, including a call made through `call_tool`. Exclude hosted searches, their permits and the model's own text.
 - **Keep the way back.** Record enough information when making a result to distinguish its stored text, structured value and notices. Where a value would otherwise exist only in the message, store it before shortening it. Keep the single copy for equal text and structured data. Never infer a handle from words supplied by the server.
-- **Stay within the turn.** Carry the budget over an approval and a daemon restart. A later round shares it with earlier ones. Keep the same selection on retry with the same inputs. No result changes because one server answered sooner.
-- **Tests** cover one call, many small calls, one long beside several short, eight then two, two servers, a held tool, mixed text and JSON, a wrapped duplicate, multibyte cuts, a missing artifact, refusals and a stop during approval. Exercise small, unknown and large contexts and a lower user ceiling.
-- **Done when** ten recoverable results of about 39 KiB each fit together in 128 KiB on the last request of the trial, including their notices. Every paper is represented and each full text can be read back exactly. The same test with the calls finishing in reverse order gives the same shares.
+- **Stay within the turn.** Carry the budget over an approval and a daemon restart. A later round shares it with earlier ones by the rule for a round that does not fit. Count the pages read back in their own allowance. Keep the same selection on retry with the same inputs. No result changes because one server answered sooner.
+- **Tests** cover one call, many small calls, one long beside several short, eight then two, two servers, a held tool, mixed text and JSON, a wrapped duplicate, multibyte cuts, a missing artifact, refusals and a stop during approval. Add twenty-five rounds of small results, counting how often an earlier excerpt changes, and a model that reads all ten papers back. Exercise small, unknown and large contexts and a lower user ceiling.
+- **Done when** ten recoverable results of about 39 KiB each fit together in 128 KiB on the last request of the trial, including their notices. Every paper is represented and each full text can be read back exactly. The same test with the calls finishing in reverse order gives the same shares. After the allowance is first exceeded, rounds that fit in the freed half leave the earlier excerpts byte for byte the same. Reading all ten papers back stays within the second allowance.
 - **Triggers** include `module`, `tool`, `string` and `page`, plus `call` where the engine's record changes.
 
 ### WP-505. What a chat sends again
@@ -214,9 +221,10 @@ The user chose **Unlimited** on 2026-12-31. This replaces the default of 20 from
 
 - **Preferences → Tools → Run Limits.** Change the default of `CHAT_TOOL_ROUNDS` in `settings_policy.py` to `None`. With no override, the field is empty, the row says **Unlimited** and the tooltip gives the same default. **Reset to Default** removes the override. Keep the choice of a whole number from 1 to 50.
 - **Existing installations.** A chat that inherited 20 inherits **Unlimited** on its next run. A saved value, including an explicit 20 or an explicit empty value, stays at its own layer. Keep global, profile and session overrides, settings imports and the settings recorded for runs already under way. No migration or new preference is needed.
+- **A damaged value.** `_round_limit` gives the default both for a missing value and for one that is not a whole number from 1. Keep the two apart. A missing value means **Unlimited** and a damaged one still means 20, so that a fault never takes a limit away.
 - **Scope.** Use the same default for chats in the window and the terminal, as the setting has no separate profile defaults today. Keep the existing rules for counting rounds, approvals, **Maximum tool calls**, **Cost budget**, **Stop**, hosted searches and agents. Preserve the warning rule in `unstopped` for an explicitly emptied field with no budget. An inherited default shows no warning.
 - **Pages.** Update [Tool calling](../../../documentation/tool-calling.md#rounds-of-tureens-tools-in-a-chat) and [Data and upgrades](../../../documentation/data-and-upgrades.md#database-upgrades). Explain how to restore a limit of 20 and when a turn can keep spending. Use the stop message for 20 as an example of a limit the person set.
-- **Tests** cover fresh and reopened stores, resolution with no value, explicit 20, explicit empty, invalid input, reset, the tooltip and warning. Update the expectations in `test_settings_store`, `test_unlimited`, `test_preferences` and `test_step11_documentation`. Use a scripted chat with one call per reply and no saved round limit. Repeat with 20 set and with a lower independent call limit.
+- **Tests** cover fresh and reopened stores, resolution with no value, explicit 20, explicit empty, a damaged value that gives 20, reset, the tooltip and warning. Update the expectations in `test_settings_store`, `test_unlimited`, `test_preferences` and `test_step11_documentation`. Use a scripted chat with one call per reply and no saved round limit. Repeat with 20 set and with a lower independent call limit.
 - **Done when** the default chat completes 25 rounds and gives its answer, the same chat with 20 set stops before the 21st call runs, and **Reset to Default** restores **Unlimited**. A separate call limit still takes effect.
 - **Triggers** are `setting` and `page`, plus `string` if any displayed wording changes.
 
@@ -268,25 +276,65 @@ The user found **Rename Chat** and **Pin Chat** under **Saved Agent Runs**. The 
 
 **The user decided** on 2026-12-31 to make **Queue** the default in both busy composers, keep **Steer** for agents, accept text and the attachments each composer normally supports, and keep the model, tools and other choices made for each message when queued. After **Stop**, failure or restart, keep pending messages and wait for **Resume Queue**.
 
-**Recommended behaviour.** One queue per session, in the order shown. Each message starts a separate chat turn or agent run. The second follow-up can use the first follow-up's answer. A person can leave the tab open and work elsewhere. Switching tabs lets the queue continue. Closing the tab pauses it.
+**Decided the same day, after a review:**
+
+- **After Stop, a correction goes first.** While the queue is held and no run is under way, **Send** or **Run** sends what is in the composer at once and the queue stays held. **Queue** is the second action.
+- **The stricter value applies** where a guardrail or a limit has changed since the message was queued.
+- **Once a session's project task is done,** its later messages work on the plan and hold no task.
+
+**Recommended behaviour.** One queue per session, in the order shown. Each message starts a separate chat turn or agent run. The second follow-up can use the first follow-up's answer. A person can leave the tab open and work elsewhere. Switching tabs lets the queue continue. Closing the tab holds it.
 
 | While the session is… | What the person can do | What advances the queue |
 | --- | --- | --- |
 | Idle with an empty queue | **Send** or **Run** as today | The message starts normally |
-| Working | Enter or **Queue** adds a follow-up. **Stop** stays available. An agent also has **Steer** in its own field | A normal finish starts the first pending message |
+| Working | Enter or **Queue** adds a follow-up. **Stop** stays available. An agent also has **Steer** in its own field | A normal finish starts the first pending message, unless the queue is held |
 | Paused or waiting for a question, plan, tool result or approval | Queue more work or answer on the existing card | The current run must continue and finish. A queued message can never answer a question or grant permission |
-| Stopped, failed, interrupted, rejected or reopened after restart | Inspect, edit, remove or add messages to the paused queue | Only **Resume Queue**, once the session is free. Show why the queue paused |
+| Held with no run under way, after **Stop**, a failure, a limit, a refusal, a crash or a restart, or as the tab is opened | **Send** or **Run** sends the composer's message at once. **Queue** adds it at the end. Inspect, edit, move or remove pending messages | Only **Resume Queue**. Show why the queue is held. A message sent meanwhile does not release it, however its run ends |
 | Checking a change of host, a missing attachment or an uncertain send | Resolve the problem or remove an unsent item | Keep later items in order. Check whether a run started before offering a retry |
 
-- **Read first** [how other agents handle follow-ups](#how-other-agents-handle-follow-ups), [WP-101](step-4.md#wp-101-stuck-loops-steering-and-pause), [Drafts](../../../documentation/chats.md#drafts) and [While it works](../../../documentation/agents.md#while-it-works).
-- **The composer.** Start with ordinary chat and agent tabs. Show a count and ordered previews above the input, with the model and any attachments. Let the person expand, edit, remove and move pending items up or down with the keyboard or pointer. Offer **Pause Queue** to hold the next item while the current run finishes. Keep Shift+Enter for a newline. Never let Enter in the composer press **Stop**. Keep the agent's existing text-only steering field, labelled **Steer**, for the active orchestrator.
-- **Capture the message.** Save the text and the composer's choices together, including model, tools, instructions and relevant session options. Retain the actual chat attachments as stored artifacts, even if the original file changes or disappears. Preserve the agent composer's existing insertion of server references into the task text. Wait for pending imports. Clear only the saved draft revision after the queue accepts it. Editing a queued item holds its place and preserves any newer draft.
+**Build it in three parts,** as [WP-465](step-25.md#wp-465-the-store) was. The application works after each.
+
+| Part | What it holds |
+| --- | --- |
+| WP-511a | The table, the engine's calls, attachments, the start of a queued message in one transaction and the rules for holding. Nothing shows in the window yet |
+| WP-511b | The chat's composer and its list of pending messages, Autocompact, the words for a run that has not begun, the sidebar and the question on quitting |
+| WP-511c | The agent's composer with **Queue** beside **Steer**, models from roles, guardrails, project tasks and waiting comments |
+
+- **Read first** [how other agents handle follow-ups](#how-other-agents-handle-follow-ups), [what the source has today](#what-the-source-has-today), [WP-101](step-4.md#wp-101-stuck-loops-steering-and-pause), [WP-465](step-25.md#wp-465-the-store), [Drafts](../../../documentation/chats.md#drafts) and [While it works](../../../documentation/agents.md#while-it-works).
+- **The composer.** Start with ordinary chat and agent tabs. Show a count and ordered previews above the input, with the model and any attachments. Let the person expand, edit, remove and move pending items up or down with the keyboard or pointer. Offer **Pause Queue** to hold the next item while the current run finishes. **Resume Queue** pressed while a run works takes effect at that run's normal finish. Keep Shift+Enter for a newline. Never let Enter in the composer press **Stop**. Label the action that Enter will take. Keep the agent's existing text-only steering field, labelled **Steer**, for the active orchestrator. With messages pending and no cost budget, say so beside the count, also where the limits are unlimited by default.
+- **Capture the message.** Save the text and the composer's choices together, including model, tools, instructions and relevant session options. **Write every choice out, defaults too:** Standard speed, Automatic detail, thinking at the model's default, empty instructions, no folder, and the model a role gave at that moment. What is left out would be filled from the session's settings at the start, which a later message may have changed. Retain the actual chat attachments as stored artifacts, even if the original file changes or disappears. Preserve the agent composer's existing insertion of server references into the task text. Comments on a plan or on changes that would go with the next message go with the one being queued, and leave the waiting list then. Wait for pending imports. Clear only the saved draft revision after the queue accepts it.
+
+| What a queued message has | At its start |
+| --- | --- |
+| Text, attachments, model, thinking, speed, detail, tools, instructions, skills, memory, sub-agents' recipes, web search and response format | As they were when it was queued |
+| Asking rows, **Plan first**, limits and budgets | The stricter of the value then and the value now. The settings' descriptors already say which that is (`tighter`). Where one says nothing, the value now |
+| Folder grants, allowed models, network rules, and tools or servers switched off in Preferences | As they are now. If the message needs what is no longer allowed, hold it and say what is missing |
+
+- **Keep its attachments.** An artifact held only by a queued message counts as held wherever a draft's does: in `sweep`, `remove_untaken`, `held_by_session`, `_named_artifacts` and the deletion of a draft. Otherwise a queue held for more than a day loses its files at the next start of the background service. Removing an item or deleting the session releases only attachments no longer in use.
 - **Use current history.** At the front of the queue, build the request from the saved choices and the session's history as it stands after the preceding answer. Run the usual checks for context size, compaction, host changes, tool availability, folder grants, approvals and budgets. If a choice can no longer be honoured, hold the item and explain why. Never silently substitute a model or widen access. Keep pending text out of the active prompt, summaries, exports and token counts.
-- **Store and start once.** Keep ordered items in the engine's store with stable message IDs, revisions and a saved queue state. The open tab requests a normal start for the first item. In the transaction that accepts the run, check the session, expected preceding run, queue state and first item's ID and revision. Remove the item, record which run took it and transfer its attachments together. Two windows or a repeated completion event must never start it twice. On a lost reply, look up the message ID before retrying. A failure before acceptance keeps the pending message. After acceptance the run owns it, and a failed run is never replayed automatically.
-- **Hold the queue.** Check how the run ended. A limit, stuck loop or unanswered question can end as `COMPLETED` with an incomplete answer. Hold remaining work for review in those cases too. Pause before cancelling on **Stop**. On tab close, window or daemon restart, preserve pending work without sending it in the background. If another client changes the history or **Edit** or **Run Again** replaces turns, show the new context before resuming. Removing an item or deleting the session releases only attachments no longer in use.
-- **Tests** use a scripted model held at a tool call. Queue B and C while A works, steer A in the agent case, and check the requests and saved history. In a separate test change the selected model and tools after queuing B, edit C, reorder the items, remove one and type a new draft. Test an approval, a pause, a limit, **Stop**, restart, two windows, a lost acknowledgement, a changed host and an attachment whose source was removed. Race adding the first item against the end of A. Check the queue in a narrow window and with the keyboard.
-- **Done when** A finishes uninterrupted, B sees A's answer and C sees B's, each in a separate run with its own saved choices. Only the deliberate steering message reaches the active agent. Repeat the trial and stop B. After reopening Tureen, C remains visible and makes no request until **Resume Queue**, then runs once.
-- **Triggers** include `module`, `table`, `call`, `string` and `page`. Cover migration from a store with drafts and no queue. Update [Chats](../../../documentation/chats.md#the-composer), [Agents](../../../documentation/agents.md#while-it-works) and the [engine protocol](../engine-protocol.md).
+- **Store and start once.** Keep ordered items in the engine's store with stable message IDs and revisions. The open tab requests a normal start for the first item. In the transaction that accepts the run, check the session, expected preceding run, whether the queue is held, and the first item's ID and revision. Remove the item, record which run took it and transfer its attachments together. Two windows or a repeated completion event must never start it twice. The item's ID is the run's message ID, which the engine already refuses a second time. On a lost reply, look the ID up in the record of which run took it, since `find_sent` reads only the session's newest run. A failure before acceptance keeps the pending message. After acceptance the run owns it, and a failed run is never replayed automatically.
+- **Who may advance it.** Only a tab that saw the preceding run finish, in the connection it has now, or one in which the person pressed **Resume Queue**, starts the next item. A queue found as a tab opens or a window attaches again is held, whatever the store says, since a window that crashed could write nothing. So keep in the store why a queue is held, and never that it is running.
+- **Hold the queue.** Advance it only after a full answer. Put the rule in one function beside `run_words.state_words` that both views use. Hold after an unanswered question, a limit, a stuck loop, a full context, or a last reply cut off at its length limit, all of which end as `COMPLETED`, and after any other ending. On **Stop**, hold the queue before cancelling, so that a run that ends at that moment starts nothing. On tab close, window or daemon restart, preserve pending work without sending it in the background. If another client changes the history or **Edit** or **Run Again** replaces turns, show the new context before resuming.
+- **When two things cross.**
+  - **The run ends as a message is being queued:** start the message at once after a normal finish with nothing before it and the queue not held. Otherwise it waits in its place.
+  - **The run ends while the first item is being edited:** the queue waits at that item. Neither its old text nor a later item starts. Saving or cancelling the edit lets it go on. Editing holds the item's place and preserves any newer draft.
+  - **A new chat's first message is not accepted yet,** as while a question about its host is open: **Queue** is off until the session is there.
+- **Autocompact.** A compact made for the first item is a run of its own. The item stays in the queue until its own run is accepted. The check of the preceding run passes over compacts. If the compact fails the item is sent all the same, as today. If it is stopped the queue is held. **Compact…** chosen while the queue is held releases nothing.
+- **A project's task.** Where the session has already had a run that began to work on its task and the task is now done, whoever marked it, store the next run for the plan as a whole (`plan`, not `task`) and tell the agent that the task is done. This goes for a message typed as well as for one queued. It settles the point left open in [WP-465](step-25.md#wp-465-the-store), whose refusal would hold the queue each time an agent finishes its task. A task that is done before the session's first run on it begins is still refused. One that is reworded, taken out or held by another run asks or refuses as step 25 says, and the queue is held meanwhile.
+- **Words.** Keep **Queue** for messages. A run that waits for one of the four places says **Not started yet: 2 runs begin before this one**, and **Not started yet** in the sidebars, the header's list and a project's page. Knowledge jobs keep their own **Queued**.
+- **Outside the tab.** A session's row says how many messages it holds, also with its tab closed. The question on quitting says how many queued messages will not be sent, also where the current run is left to finish in the background.
+- **Tests** use a scripted model held at a tool call. Queue B and C while A works, steer A in the agent case, and check the requests and saved history. In a separate test change the selected model and tools after queuing B, edit C, reorder the items, remove one and type a new draft. Test an approval, a pause, a limit, **Stop**, restart, two windows, a lost acknowledgement, a changed host and an attachment whose source was removed. Check the queue in a narrow window and with the keyboard. Then:
+  - B queued at Standard speed with the role's model, before Fast and another role model are chosen;
+  - an asking row and a budget changed both ways after queuing, and a folder grant taken back;
+  - an attachment held for more than 24 hours over a restart, and the session deleted after it;
+  - each ending of a run, a full context and a cut-off reply among them;
+  - each of the crossings above, with A ending well and badly;
+  - a window killed with B pending, and one of two windows closed;
+  - Autocompact before B that succeeds, fails and is stopped;
+  - a correction sent while C is held, ending well and badly;
+  - a session whose agent marks its task done with B pending, one whose task the person marked, and one whose task was done before it began.
+- **Done when** A finishes uninterrupted, B sees A's answer and C sees B's, each in a separate run with its own saved choices. Only the deliberate steering message reaches the active agent. Repeat the trial and stop B. A correction typed then runs at once while C stays held. After reopening Tureen, C remains visible with its attachment and makes no request until **Resume Queue**, then runs once.
+- **Triggers** include `module`, `table`, `call`, `string` and `page`. Cover migration from a store with drafts and no queue. Update [Chats](../../../documentation/chats.md#the-composer), [Agents](../../../documentation/agents.md#while-it-works), [Projects](../../../documentation/projects.md) and the [engine protocol](../engine-protocol.md). The three pages also say **Queued** for a run that waits.
 
 ### WP-507. The pages and the last checks
 
@@ -314,6 +362,13 @@ The user found **Rename Chat** and **Pin Chat** under **Saved Agent Runs**. The 
 | Two messages are queued during a tool call | Each starts once in order with its own model, tools and attachments. Only **Steer** changes the active agent's input | WP-511 |
 | A run is stopped, fails or reaches a limit | Later messages survive restart and wait for **Resume Queue**. No new call or charge occurs while held | WP-511 |
 | A window loses the reply to a send | Reconnecting finds the accepted run by message ID or retains the unsent item. The draft and attachments survive | WP-511 |
+| Many rounds follow after the allowance is full | Rounds that fit in the freed half change no earlier excerpt. Pages read back stay in their own allowance | WP-504 |
+| A saved number of rounds is damaged | The limit is 20, not **Unlimited** | WP-508 |
+| Fast is chosen for C after B was queued at Standard speed | B's request says Standard and C's says Fast | WP-511 |
+| Asking is tightened or loosened after a message was queued | The stricter of the two holds for its run | WP-511 |
+| A queue is held for two days over a restart | Its attachments are there and go with their message | WP-511 |
+| An agent finishes its project task with a message queued | The message starts by itself, works on the plan and holds no task | WP-511 |
+| A window crashes with messages pending | The queue is held when the tab is opened again. Nothing was sent meanwhile | WP-511 |
 | The same chat is opened after a restart | The same results are shortened, their handles work and the original history is readable | WP-507 |
 
 ## Stop and look
@@ -330,7 +385,9 @@ On the native build, after WP-504, WP-505, WP-506, WP-508, WP-509, WP-510 and WP
 8. Enable **Current Time**. Ask for the time with **Share Time Zone** off, then on. Does the tool return UTC first and local time with its offset second? Can you see what the host learned in each case?
 9. Compare an agent planning in a read-only folder with one allowed to run commands. Does **What Is Sent** describe the OS, shell, folder access, command network access and approvals correctly? Check that an ordinary chat receives none of those details.
 10. While the chat fetches papers, queue the two follow-ups from the trial. Edit one and move it down and back up. Can you see what will run next? Try an agent and send a correction with **Steer** while its next task stays queued.
-11. Stop the second run and reopen Tureen. Is the remaining message still there with its attachments and choices? Does it wait for **Resume Queue** and then run exactly once?
+11. Stop the second run, type a correction and press **Send** or **Run**. Does it run at once while the last message stays held? Reopen Tureen. Is that message still there with its attachments and choices? Does it wait for **Resume Queue** and then run exactly once?
+12. Quit while a run works and a message is queued, and let the run finish. Did the question say that the message will not be sent? Does the session's row show it afterwards?
+13. Start an agent on a project task and queue “Then update the changelog”. Does the second run begin by itself once the task is done, and can you tell that it holds no task?
 
 ## Left out
 
