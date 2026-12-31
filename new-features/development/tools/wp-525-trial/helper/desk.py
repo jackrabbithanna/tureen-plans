@@ -74,6 +74,12 @@ try:
             if a is not None and 'shell' not in (a.get_name() or ''): walk(a)
         return rows
     say(stage='ready',title=ev(TITLE))
+    if NAME in ('Editor', 'Rows'):
+        import runpy
+        observe = runpy.run_path(HERE + '/observe.py')['observe']
+        observe(NAME, app.pid, G, bus, ev, call, rp, say)
+        say(stage='complete')
+        sys.exit(0)
     buf=b''
     while True:
         data=ctl.recv(65536)
