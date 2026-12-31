@@ -593,3 +593,7 @@ These are the places the [overview](../architecture.md#re-architecting-the-exist
 **WP-445b (2026-12-31, `e71bfdb`).** `Engine._answer` looks before an answer is taken (`project_models.goes_on` says which answers); `widgets/host_look.py` (`HostLook`, `chosen_look`) holds a picker's list by `sessions/get` `asksOf` (`Engine._asks_of`, `RunStore.newest_request`; `calls._asks_for` says what each kind of connection is given); `project_models.unsaid` takes `sentFor` out of what an event or a reader that is no window gets; `sessions/compact`'s dry run gives `writerChanged`.
 
 **WP-446 (2026-12-31, `28079a2`).** `project_words.left_out`, `put_in`, `OF` (`projectInstructionsOf`), `PROMPT`; `drafts.move_draft(engine, id, project, back=None)` gives `DraftMoved(left)` or None (it gave True or False), `read_draft` gives `left` (`Left(old, project, deleted)`); `Giving.opened`; `DraftController.words_of`.
+
+**WP-447 (2026-12-31, `c52a134`).** Schema 63: `run_costs.again` (no column). `run_costs.worked_out` reads a reply's events, not its `metrics`. The places that hold the schema's number by hand now include `test_run_instructions` and `test_projects_documentation`.
+
+**WP-448 (2026-12-31, `0918f4d`).** `events.INSTRUCTIONS_NOT_KEPT`; `run_instructions.failed`; `runs/instructions` answers `{earlier, failed}`; `run_words.instructions_number` gives the event's item id after a failure, so that an open panel reads again.

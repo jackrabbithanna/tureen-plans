@@ -1215,6 +1215,15 @@ With this step an agent's instructions come from up to ten places. In a model wi
 - **Tests:** the user's comparison; a chat, an agent, a model conversation, a recipe and a **Generate Text** run without figures; one column with figures and one without; an agent with one priced reply and one without; a run refused before its host was asked; a plan's run; the upgrade from 62 with each of these in the store, and how long it takes.
 - **Triggers:** `table`, `page`.
 
+**As built (2026-12-31, `c52a134`).** The user's comparison failed on the old source (`['$0.00', '$0.00']` where the page must say that the cost is not known) and passes; so did a chat, a single response, an agent, a recipe and a model conversation without figures. Reviewed by the lead.
+
+- **`run_costs.worked_out` goes by the reply and reads no `metrics`.** What counts as a model's: a reply whole, stopped or failed, of a chat, an agent, a sub-agent, a recipe's prompt or a single response; a sub-agent's reply cut as it reasoned; a comparison's column, by its text or, with none, by its sub-agent's start; a model conversation's turn, or its step where it was stopped before any text; reasoning that no reply followed; and, as before, a tool that asked a model, a decision, an image, a summary and a compact. **Never a model's:** every text with the role `user` (a message to a run at work, words sent back with a plan, what a sub-agent is told and what its parent is told of it), and what writes no text at all (a recipe's fixed steps, a refusal's or an error's words, `Interrupted`, an ordinary tool's result). No text with the role of the assistant was found that no model made.
+- **Columns and turns go by their own model,** so a ChatGPT plan's column without figures is on the plan's line.
+- **Wider than before, by the line "a reply that was stopped or failed midway":** an agent whose request failed and was tried again, or was refused as too long and then compacted, now has some cost not known though the rest was priced; a host that could not be reached counts the same way.
+- **Schema 63** (`run_costs.again`), no column. It reads the runs by `runs_of_project` and each log by its key; 3,000 runs with 48,000 events (10.5 MB) took 0.75 to 1.4 s, in the migration's one transaction. A run already on the plan's line whose ChatGPT host was removed since keeps its row. **The backup's copy before any step** (`database.py`, `source.backup`) took 0.25 s for that store and once 5.6 s and once about 17 s when the disk was busy: older than this package, in every upgrade.
+- **Left:** the activity's line (`run_words.spending`) still asks for `metrics`, so a reply without figures reads there as no cost while Spending says it is not known, and its older fault for an agent with a sub-agent stands; a sub-agent stopped after it was asked and before it wrote anything, and a tool stopped while it asked a model, still count as nothing (WP-441 noted both); an upgrade from 60 or older works some runs out twice.
+- No string changed. `test_run_costs` was in `tests/run_core.py` already.
+
 ### WP-448. A last request that could not be kept
 
 **The fault.** Instructions that could not be stored stop no run, which is right, but nothing says that they are missing. The ones before them then stand as the last.
@@ -1228,6 +1237,15 @@ With this step an agent's instructions come from up to ten places. In a model wi
 - **`runs/instructions`** gives the failure as a case of its own.
 - **Tests:** the user's scenario; a failure at a run's first request, with nothing before it; a failure and then a success in one run; a failure in a newer run than the one kept; a sub-agent's; a restart in between; a run from before.
 - **Triggers:** `call`, `string`, `page`.
+
+**As built (2026-12-31, `0918f4d`).** The user's scenario failed on the old source (the planning's parts stood as the last, with the planning model) and passes, a restart in between too. Reviewed by the lead.
+
+- **The log's event:** `events.INSTRUCTIONS_NOT_KEPT` (`…:instructionsNotKept`), written by `AgentKind._kept` where the write fails, before the turn's step, once for each such request: `{turn, phase, model, hostName}`, names only. A sub-agent's carries its `subagentRunId` and is shown nowhere. It is no model's answer and changes no run's cost (a test of `test_run_costs`), and the timeline gives it no row.
+- **`runs/instructions`** has a third answer, `{earlier, failed: {runId, turn, at, phase, model, host}}`, with no `parts` and no `kept`; `kept: false` stays for a run from before WP-444. With a failure last every kept prompt is in `earlier`. `run_instructions.failed(run_id, since)` reads by the keys.
+- **The same prompt sent again after a failure is kept as a new row,** so that kept A, failed B, A again shows A as the last.
+- **Which is later,** a failure or a kept prompt, goes by their stored times; a clock set back between the two could misjudge it. A failed request that a later one followed is not listed among the earlier ones. A store that keeps failing writes one event a turn.
+- **If the store refuses events too,** the run fails at this event's write, where before it failed at the step's own event just after.
+- **Strings:** "Last request unavailable"; "Sent to {model} on {time}, while planning. Its instructions could not be stored."; "Sent to {model} on {time}, at work. Its instructions could not be stored."
 
 ### WP-449. Collections and folders added one at a time
 
