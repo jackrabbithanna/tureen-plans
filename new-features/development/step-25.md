@@ -831,6 +831,39 @@ And of the agent's own changes:
 - **For [WP-473](#wp-473-the-command):** whoever may read a run's log, a connection an agent's own command made among them, reads this tool's results and facts whole.
 - **Not tested:** any real model; the full cost of versions in use at the largest results.
 
+**As built, the second part (WP-466a2, 2026-12-31, `5103e39`).** Reviewed by the lead, and afresh by a reviewer that saw the diff, this section and the brief and ran no tests. It found nothing of weight: no way a change of words runs unasked, and no yes that reaches another plan, project or tool. Its smaller findings were mended before the commit. No migration.
+
+- **`write_project_plan`** (`src/tools/project_plan_changes.py`), title **Write Project Plan**: `plan` (a number or a name) or `new_plan` (the name of one to make), and one form: `content` alone, `section` and `content`, `after` and `content`, or `old_text` and `new_text`. A change never makes a plan.
+- **`update_project_tasks`**, title **Update Project Tasks**: `plan` and `changes`, each `{task, status, text, section, after, first, result, out}`; no `task` is a new one. A status is `to do`, `in progress` or `done`. Up to 200 changes, and all of a call or none.
+- **Who has them:** the first agent of a run that began in a project, with the switch **Project Plans** on. No chat, sub-agent, recipe or run an outside client started has either. A run that reviews a task has `update_project_tasks` alone, and only to add tasks.
+- **A change is worked out twice:** as the call is checked, for the policy and the card, and again in the transaction that writes it. Where it is no longer the change that was decided, nothing is written and the agent is told to read and call again. A call that names what is so already asks nothing and writes nothing.
+- **The setting `approval.project_plans`,** in Preferences and in a session's **Asking**, **Ask Once per Run** in every profile. One rule of the policy decides (`policy._plan`), after the deny rules and the limits: no allow rule, typed call, `--yes` or trust of a folder lifts it.
+  - **A status never asks.** A call that mixes a mark with another change asks for all of it.
+  - **A result** asks only with **Ask Every Time**. Where the person says no or nobody answers, the mark is made and the result is not kept, only for a call that was a mark and a result and nothing else when it was asked about.
+  - **One yes** covers the run's later changes of that plan by either tool, by the ids of the project and the plan and never by a name. For a plan the asking call makes, the id is taken from that call's result. A plan deleted while its name went to another ends the call in words.
+  - **With every time** each call is offered once or no.
+- **The card** shows a document's change as a diff, as a file's is shown, a new plan's text, or its headings and beginning with **Open** for the whole, and a line for each thing that changes of the tasks. A terminal shows the same lines. A question keeps at most 48 KiB of task changes and says how many more there are.
+- **A version says seen** only where the card that was answered showed this very change.
+- **Each version is by the agent,** with its session and run. The timeline has a line for each plan's document and one for its tasks, in place of the one before. **Open** in the timeline is [WP-469](#wp-469-the-window-of-a-project-plan)'s.
+- **While a run plans first** both tools work, asked about as always, and no other write does; the refusal of another write says so.
+- **Deleting a plan is refused** while a run waits for the answer to a change of it, as it is while a run works on it.
+- **Settled by the lead where this section is silent:**
+  - **`content` alone and empty is refused** where the plan has a document. A small model that fills every member with `""` ends in that form, and after a yes of the run it would have cleared a document unasked. A document can still become empty by its last section taken out, or by a passage.
+  - **A new plan's name** is joined to one line, made NFC and refused with a hidden character, by its code point. An emoji that needs a joiner or a variation selector is refused with it. A plan named by its name is looked up as NFC too.
+  - **A task taken out** is brought back before it is marked. A done task marked in progress is open again.
+  - **A section's `content` begins with its heading** and may not leave a block of code open.
+- **Where it goes another way than this section's words:**
+  - **Allow Once covers the run's later changes too** under **Ask Once per Run**, as it does for commands. The card says so before the answer. **Open, for the user:** whether that button should be named otherwise there.
+  - **The calls of one reply are checked together, before any of them runs.** One that leans on an earlier call of the same reply is refused: a section of a plan just written whole, a task just taken and marked done with a result. The agent makes it again in its next reply. Nothing is half made.
+  - **The two tools do not wait for each other.** One call of each in a reply may run side by side; each works its change out again in its own transaction.
+- **Open, for the user:**
+  - **A long change on the card.** Over 20,000 lines the card gives two counts and no diff, also for a passage of a few words. **Open** shows the text the agent wrote, not what it takes away.
+  - **A no to a mark with a result** lets the mark go on, and nobody looks at whether the task was reworded while the card waited. A plain mark is not looked at either. The next part's refusal of a stale change closes both.
+  - **What one run may add** has no bound beside the store's: 50 plans that are not finished, 100 tasks a plan, 256 KiB a document.
+- **Left to the next parts:** what an agent has seen of what it changes (`last_shown`, `seen_of`, `had_of` say the newest for now), the refusal of a stale change, and a document too long to rewrite.
+- **Measured:** the two definitions are 1,394 and 1,430 bytes, 349 and 358 tokens by the estimate; with the reading tool the three are 994.
+- **Not tested:** any real model; that the two count toward **Maximum tool calls**; what a connection an agent's own command made reads of these results, which is whole, as for the reading tool.
+
 ### WP-467. What agents are told
 
 **It is built in two halves:** first what is told, the room for it and the notes that rest on others (467a), then what is left behind (467b). Nothing ships between them. A session's own plan is [WP-477](#wp-477-a-sessions-own-plan).

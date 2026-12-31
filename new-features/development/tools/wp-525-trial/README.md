@@ -47,3 +47,14 @@ For the additional GTK observations supply a folder containing the matching `gtk
 - **End.** Check each `left running` list. The pictures and binding record disappear with the sandbox. Only the observations are printed. The timing samples use deliberate delays to catch transitions. Production checks need explicit readiness and timeouts.
 
 See [the observations and their limits](../../step-28.md#which-window-and-which-row).
+
+## Simpler ways
+
+Two scripts of the same day that looked for simpler ways after the experiment above. They run from the checkout root as the others do and need nothing beyond it.
+
+| Script | What it shows |
+| --- | --- |
+| [`by_number.py`](by_number.py) | A picture of one window by its number, through the hidden shell's `Eval`. Text Editor has two drafts, the second maximized. Twelve times the other one is made active in the same call, just before the picture. The size says whose picture it is: 1280 × 868 for window 2, 750 × 570 for window 1. Then the open menu by itself, and in a picture of the whole hidden desktop. |
+| [`positions.py`](positions.py) | Which item a recycled row shows. It reads `posinset` and `setsize` of the [list's](rows.py) rows over AT-SPI, beside the fixture's own record. AT-SPI counts from one and the fixture from zero, so 335 and 334 are the same item. After the jump the label is in no row, and the answer for it is `null`. |
+
+Both only print what they saw. Look at the sizes and numbers, and at `left running` at the end.
