@@ -33,6 +33,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 25](step-25.md) | Step 25's packages, each in detail, as the user decided them on 2026-12-30: plans and task lists that belong to a project, for its agents and the person, with diagrams, an editor, agents started from a plan or a task, results of tasks, links between plans, and Markdown files brought in and mirrored. Not built |
 | [Step 26](step-26.md) | Step 26's packages, each in detail, as the user decided them on 2026-12-30: git, with hunks, commits, hooks, merge and rebase, servers, worktrees and pull requests. Not built |
 | [Step 27](step-27.md) | MCP result limits, Unicode in tool schemas, unlimited chat rounds by default, history menu labels, date and environment information for models, and message queuing in chats and agents. Planning is open |
+| [Step 28](step-28.md) | GTK 4.22 for GNOME 50, optional development tools for agents, project and API checks, private test windows, accessibility, screenshots and repeatable reviews. Planning is open |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -985,6 +986,40 @@ Begun on 2026-12-31. [The plan](step-27.md) follows three chat runs with alphaXi
 | [WP-511](step-27.md#wp-511-message-queuing-in-chats-and-agents) | Queue follow-ups in chats and agents with their attachments and choices. Keep **Steer** for agents. | Messages start once in order after a normal finish. After **Stop**, failure or restart, pending items wait for **Resume Queue**. | L |
 | | **[Stop and look](step-27.md#stop-and-look).** | | |
 | [WP-507](step-27.md#wp-507-the-pages-and-the-last-checks) | The user's pages and the three turns again. | The scripted checks pass, the pages agree with the build and CI is green on both architectures. | S |
+
+## Step 28. GNOME and GTK development tools for agents
+
+Begun on 2026-12-31. [The plan](step-28.md) starts by raising Tureen's minimum GTK to 4.22 for GNOME 50 and reviewing upgrades across the application. Agents can then look up APIs, check projects, exercise private test windows and compare the results. [What Ubuntu supplies](step-28.md#what-comes-with-ubuntu) and which extras a developer may need are part of the plan. **Planning is open. Nothing is built.** WP-512 to WP-515 are free for step 27.
+
+| Package | What | Done when | Size |
+| --- | --- | --- | --- |
+| [WP-516](step-28.md#wp-516-gtk-422-throughout-tureen) | Raise the minimum to GNOME 50’s GTK and review upgrade opportunities. | A 4.20 build is refused, native 4.22 and the 51 Flatpak work, and each candidate has a disposition. | L |
+| [WP-517](step-28.md#wp-517-what-is-available-here) | Discover versions, dependencies and the capabilities of the actual runner. | A machine with typelibs alone offers API lookup and explains the gaps. | M |
+| [WP-518](step-28.md#wp-518-choosing-the-tools) | Tool source, permissions, setup page and CLI. | An agent can use only the selected tools for its folder and an unavailable tool gives a remedy. | L |
+| [WP-519](step-28.md#wp-519-installed-apis) | Search typelibs and inspect types and members offline. | A text model finds an inherited property without loading a project or opening a display. | M |
+| [WP-520](step-28.md#wp-520-documentation-and-compatibility) | Read GIR XML and check introductions, deprecations and language bindings. | A 4.22 method is flagged on 4.20 and an unknown date stays unknown. | L |
+| [WP-521](step-28.md#wp-521-the-project-and-its-build) | Read project targets and build information, run selected builds and tests through policy. | A stale build directory is detected and a passive query executes no project code. | M |
+| [WP-522](step-28.md#wp-522-ui-files-and-resources) | Check templates, CSS, Blueprint and GResources. | A broken resource and a wrong child ID have locations, and a custom type can be unresolved. | L |
+| [WP-523](step-28.md#wp-523-actions-and-settings) | Trace menus, shortcuts, desktop actions and GSettings. | A missing handler, conflicting binding and invalid key each have a useful explanation. | M |
+| [WP-524](step-28.md#wp-524-translations-and-distribution) | Check gettext, desktop files, AppStream and Flatpak metadata. | A placeholder mismatch and an unexpected permission change are found offline. | M |
+| | **[Stop and look, the first](step-28.md#stop-and-look).** | | |
+| [WP-525](step-28.md#wp-525-the-private-test-session) | Own the display, buses, containment, limits and cleanup. | A fixture sees only its private services and leaves no running helper after cancellation. | L |
+| [WP-526](step-28.md#wp-526-launching-a-fixture) | Start an application with test data, wait for readiness and collect diagnostics. | A crash, a slow start and a missing fixture give distinct results. | L |
+| [WP-527](step-28.md#wp-527-the-accessibility-tree) | Observe the private application over AT-SPI. | A real toggle state is read before and after a change, or the backend is marked unavailable. | L |
+| [WP-528](step-28.md#wp-528-the-gtk-widget-tree) | Offer an opt-in adapter for layout, focus, properties, actions and signals. | A model can explain why an item is clipped and a stale node cannot select its replacement. | L |
+| [WP-529](step-28.md#wp-529-interaction-and-assertions) | Exercise controls by meaning and run distinct keyboard tests. | A test demonstrates a broken Tab path even when direct activation works. | L |
+| [WP-530](step-28.md#wp-530-accessibility-checks) | Report names, roles, relationships, state changes, keyboard and contrast evidence. | A missing name, a lost focus and an untested announcement are distinguished. | L |
+| | **[Stop and look, the second](step-28.md#stop-and-look).** | | |
+| [WP-531](step-28.md#wp-531-window-and-widget-snapshots) | Render standalone UI and capture bounded images from a test session. | A fixture image can be viewed by handle and no other window appears. | L |
+| [WP-532](step-28.md#wp-532-display-and-language-variants) | Exercise breakpoints, scale, themes, motion, translation and direction. | An RTL-only failure at a breakpoint is found and a missing locale is reported. | M |
+| [WP-533](step-28.md#wp-533-comparing-two-builds) | Compare pictures, measurements and semantics across revisions and worktrees. | A real change is localized, an incompatible comparison is marked and a baseline cannot change silently. | L |
+| [WP-534](step-28.md#wp-534-desktop-services-in-tests) | Inspect and simulate D-Bus services and portal responses privately. | A cancelled file choice and a missing service are reproducible without a desktop prompt. | L |
+| [WP-535](step-28.md#wp-535-responsiveness-and-object-lifetime) | Measure stalls, rendering and retained objects with optional scoped profiling. | A slow fixture is distinguished from a clean one without requiring a system profiler. | L |
+| [WP-536](step-28.md#wp-536-evidence-in-a-review) | Store compact results, compare images in the window and connect runs to project tasks. | A review can open its evidence later and a deleted image is shown as missing. | L |
+| [WP-537](step-28.md#wp-537-repeatable-scenarios) | Save and replay regression checks in an agent run and in CI. | A clean checkout repeats a saved failure without a model or a real desktop. | L |
+| [WP-538](step-28.md#wp-538-the-gnome-development-skill) | Teach tool choice, result paging, small-model workflows and honest reporting. | A text-only agent diagnoses a failure and a vision agent can inspect a selected crop. | M |
+| | **[Stop and look, the third](step-28.md#stop-and-look).** | | |
+| [WP-539](step-28.md#wp-539-setup-instructions-and-release-checks) | Publish the dependency guide, translate the controls and test native and Flatpak combinations. | Documented instructions and observed capabilities agree in clean and equipped environments. | M |
 
 ## Steps 2 to 8, in outline
 
