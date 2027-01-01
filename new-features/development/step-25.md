@@ -91,8 +91,8 @@ The lead's choices where this page is silent, as they stood in [the list of open
 | 22 | A review cannot list branches or the stash with the git tool, which counts `branch` and `stash` as changing whatever their form | Refused, as in a read-only folder today; `git branch` typed into a command works | WP-467a2 |
 | 23 | Where no cap is sent for the reply (the setting at 0, or a host that takes none), a document too long to rewrite is caught only by a reply that is cut off | The reply's limit counts as not known | WP-466b2 |
 | 24 | The estimate in a chat's window leaves the definition of `project_plans` out, so it is 287 tokens low with **Read Project Plans** on | Left so; **Count Exactly** is right | WP-466a1 |
-| 25 | After **Stop**, or a run that ended before it began, the same message is refused again until the tab names the task's newer revision | Refused; the tab that names it is WP-467a5's and WP-472's | WP-465c |
-| 26 | A review whose task was marked done while one of its calls waited reads "Nothing more is to be done for task 5 unless the user asks for it", though it may go on reviewing | Left so; the news to a run at work (WP-467a5) can word it | WP-465c |
+| 25 | After **Stop**, or a run that ended before it began, the same message is refused again until the tab names the task's newer revision | Refused; the tab that names it is WP-467a5's and WP-472's | WP-465c. **Closed by `23cc37c`** |
+| 26 | A review whose task was marked done while one of its calls waited reads "Nothing more is to be done for task 5 unless the user asks for it", though it may go on reviewing | Left so; the news to a run at work (WP-467a5) can word it | WP-465c. **Closed by `23cc37c`** |
 | 27 | A small model (`ministral-3b`) stops after a page or two of a long section, and now and then does not mark its task | The call is written out in the note since WP-467a4, and most runs mark it; nothing more is built against it | WP-466 and WP-467a4, tried |
 | 28 | The same model rewrote a long section in one sentence where it was asked to change one; "change nothing else" did not hold it | Nothing built against it: a rewrite of a section is what it was allowed | WP-466, measured |
 | 29 | The translations of new strings are the builders'; nobody who speaks the 14 languages has read them | As in every step | All of step 25 |
@@ -1297,6 +1297,21 @@ An agent that is sent 3,000 tokens less and needs two more rounds has saved noth
 - **Changed after the trial,** and so beyond this section's table: a note in short names what the task's section refers to; the call that marks the task is written out; `project_plans` takes a cursor with arguments that say the same.
 - **Left so:** where the agent read a newer text of a section itself, after its last note, and the document then goes back to the older one, both stand above. A summary's figure of what is left counts older notes as if they stayed.
 - **Not tested:** a plan deleted while its run works cannot come about (`PlanBusy`), so the tests delete the row.
+
+**As built, part a5: the news, and what the tab shows (WP-467a5, 2027-01-01, `23cc37c`).** Reviewed by the lead, and afresh by a reviewer that ran no tests. **No migration.** The review found four faults of weight and five smaller ones; all mended.
+
+- **The news** (`agent.project_news`) is one message after all that was there, told once: a task the run holds or reviews was reworded, given another section, marked done, opened, taken out or brought back, or its section has another text. What the run changed itself, or read since, is none. It goes by three things: what the store says the agent was told, what the request holds, and the news before. It stays and goes with the run's note.
+- **A task changed and changed back** is told of as "changed", with its words as they are: whether the agent had learned of the change in another way is not kept.
+- **After Do Not Run** on a sub-agent's call the first agent is told with its next request, since the words went into the sub-agent's result.
+- **A run goes by what it was told once its agent has answered,** also by an answer that ends the run and calls nothing. Before, the next message could be refused for that change.
+- **What a session's next run is for** is one rule, `plan_work_store._next`: a run's start uses it, and `sessions/get` gives it as `nextWork`, with the reason why none would be made.
+- **The tab sends the revision of the task it shows.** After a run's end it sends none until it has read again, and the message goes by what the last run went by. This closes points 25 and 26.
+- **The Plan panel:** **Works On**, with **New Plan…**; the task with **Take Off**; **Is Sent**; about how many tokens, what takes the room, and which sections for every agent are given or only named. **Run** waits for a choice that is being written. **What Is Sent** has the plan as a part of its own.
+- **The preview** reckons as a run does, asks no host and writes nothing. Where the run would compact the conversation first, it says so.
+- **A draft** keeps its plan and hands it to its session; another project drops it, and so does a deleted plan, which the tab says.
+- **On a host that does not say before the first request how much a model holds,** the first run is given the plan in short, also with **Whole**. The panel says that this is not known yet.
+- **Left so:** a compact that wins little gives the note in short, though the tab said the conversation is compacted first. A task marked done again, where the request that told of its opening had failed, is not told of. The tab cannot name a draft's task by its words, only by its number.
+- **Not tested or seen:** nobody has looked at the panel. No model was asked what it makes of the news. The translations were read by no speaker of those languages.
 
 ### WP-477. A session's own plan
 

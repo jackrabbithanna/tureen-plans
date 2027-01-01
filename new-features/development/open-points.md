@@ -8,10 +8,11 @@ To answer, a number and a word is enough: "3: yes", "7: refuse it".
 
 ## Open now
 
-None. Point 35 was decided on 2027-01-01, as it stood. **Points 1 to 34 were read by the user on 2026-12-31 and stand as built:** "All open decisions look good, I've read them." They are on [step 25's page](step-25.md#decided-on-2026-12-31-the-open-points), by their numbers. The next point is 36.
+Point 35 was decided on 2027-01-01, as it stood. **Points 1 to 34 were read by the user on 2026-12-31 and stand as built:** "All open decisions look good, I've read them." They are on [step 25's page](step-25.md#decided-on-2026-12-31-the-open-points), by their numbers. The next point is 37.
 
 | | Point | As it is now | From |
 | --- | --- | --- | --- |
+| 36 | **Nothing in the timeline says that an agent at work was told of a change of its plan.** The agent's answer may say it, and what it was told is in the run's record | No row. The other way: a dim line, "The agent was told that task 5 was reworded" | WP-467a5 |
 
 ## Seen once on CI, cause not found
 
