@@ -59,6 +59,44 @@ It follows from [step 23](step-23.md), which gave Tureen projects. A session has
 | 24 | **The points of the fourth review go in as well.** | "Feedback to integrate into step-25.md related to our recent updates" |
 | 25 | **The points of the fifth review go in as well.** | "One more round of feedback for step-25.md" |
 | 26 | **A session's own plan is a package of its own,** [WP-477](#wp-477-a-sessions-own-plan), and no longer the third part of WP-467. | "Yes, split the session's own plan into WP-477" |
+| 27 | **Larger contexts come first** (2026-12-31). What is built is made best for models with a large context. For small ones what can be done is done, and no more is worried over them | "Mostly we optimize for larger context windows as I and most users will use models with much more, we do what we can for the small ones but don't overworry." |
+
+### Decided on 2026-12-31, the open points
+
+The lead's choices where this page is silent, as they stood in [the list of open points](open-points.md). The user read them and left each as it is: "All open decisions look good, I've read them." Numbers 30 and 32 to 34 were answered an hour before, by decision 27 and under [WP-477](#wp-477-a-sessions-own-plan). Where a line says that a later package changes something, it does.
+
+| | Point | Stands as | From |
+| --- | --- | --- | --- |
+| 1 | **A review can still commit or push by way of a script.** With May Change Files on and commands outside the sandbox, a `git` that a script or `make` runs goes by your command rules | Not held there; held for the git tool, a typed `git`, and in the sandbox | WP-467a2 |
+| 2 | **A run that ends because its plan's note has no room** leaves its task in progress with the session, and no run holds it | As any run that ends without marking its task | WP-467a3 |
+| 3 | **With no room for the note, the conversation is summarised even with Autocompact off.** For a note that would merely be short, only with it on | As for any request that is too long | WP-467a3 |
+| 4 | **A planner with a smaller context than the orchestrator** and no room for the note ends the run | It ends; a smaller orchestrator, or a context that is learned or assumed, never ends one | WP-467a3 |
+| 5 | **A section rewritten with a heading of another level** (`# Store` for `## Store`) moves all that follows it, and tasks lose their sections. A small model did it in two of five rewrites | Allowed, and the answer says so. Refusing it is small; a passage could still change a level | WP-466, measured |
+| 6 | The list of sections `project_plans` gives marks "for every agent" for every caller | Marked | WP-467a3 |
+| 7 | A section too long to rewrite cannot be taken out in one call either | Refused, by the same limit | WP-466b2 |
+| 8 | A passage may come with its section, a fifth form beyond the plan's four | Taken | WP-466, measured |
+| 9 | A task marked done after its agent was given only the first page of its changed section | Kept as done with "part"; no window shows it yet (WP-469 could) | WP-466b1 |
+| 10 | A change of more than 20,000 lines shows two counts and no diff on the card | Counts only; **Open** shows the new text | WP-466a2 |
+| 11 | What one run may add: 50 open plans, 100 tasks a plan, 256 KiB a document, and no bound for the run itself | As said | WP-466a2 |
+| 12 | The name of **Allow Once** where it covers the run's later changes too | The card says so before the answer | WP-466a2 |
+| 13 | Whether a chat in a project has **Read Project Plans** on to begin with | Off | WP-466a1 |
+| 14 | The slowest read of a plan takes about 2.5 s here (256 KiB that is nothing but headings) | Left so | WP-466a1 |
+| 15 | Versions in use have no bound in number: a run that waits for weeks keeps each it read | No bound | WP-466a1 |
+| 16 | After **Do Not Run,** a call that only reads and waited for a role's model still runs | It runs; the dialog's words promise more | WP-465c |
+| 17 | An outside server's form in the middle of a call is taken though the task changed | Taken: the call has begun | WP-465c |
+| 18 | The question before a run shows its line breaks as marks in a terminal | Left so | WP-465c |
+| 19 | **Words a model reads of a plan say "the user" or "the person".** The section's examples for the note say "approved by the person" and "Do what the person asks"; the plan tools and the part of the instructions that names the plans say "the user", and the note's own fence says "it is not the user speaking to you" | The note says "the user" throughout, as those do | WP-467a3 |
+| 20 | **Which medium model the measurements use.** You named "Muse glimmer 1.5 30b" on OpenRouter; its list has `meta/muse-glimmer-1.5` and `meta/muse-glimmer-30b` | `meta/muse-glimmer-1.5` was taken for WP-466, and would be for the trial after WP-467a4 | WP-466, measured |
+| 21 | A sub-agent that has `project_plans` is told the plans' names too, as "every agent of a project" says | Told; about 100 to 260 tokens in each of its requests | WP-467a1 |
+| 22 | A review cannot list branches or the stash with the git tool, which counts `branch` and `stash` as changing whatever their form | Refused, as in a read-only folder today; `git branch` typed into a command works | WP-467a2 |
+| 23 | Where no cap is sent for the reply (the setting at 0, or a host that takes none), a document too long to rewrite is caught only by a reply that is cut off | The reply's limit counts as not known | WP-466b2 |
+| 24 | The estimate in a chat's window leaves the definition of `project_plans` out, so it is 287 tokens low with **Read Project Plans** on | Left so; **Count Exactly** is right | WP-466a1 |
+| 25 | After **Stop**, or a run that ended before it began, the same message is refused again until the tab names the task's newer revision | Refused; the tab that names it is WP-467a5's and WP-472's | WP-465c |
+| 26 | A review whose task was marked done while one of its calls waited reads "Nothing more is to be done for task 5 unless the user asks for it", though it may go on reviewing | Left so; the news to a run at work (WP-467a5) can word it | WP-465c |
+| 27 | A small model (`ministral-3b`) stops after a page or two of a long section, and now and then does not mark its task | The call is written out in the note since WP-467a4, and most runs mark it; nothing more is built against it | WP-466 and WP-467a4, tried |
+| 28 | The same model rewrote a long section in one sentence where it was asked to change one; "change nothing else" did not hold it | Nothing built against it: a rewrite of a section is what it was allowed | WP-466, measured |
+| 29 | The translations of new strings are the builders'; nobody who speaks the 14 languages has read them | As in every step | All of step 25 |
+| 31 | **A note names what the task's section refers to, and writes out the call that marks the task,** both beyond the section's table. Measured: 0 of 4 and 6 of 12 right without, 5 of 5 and 11 of 12 with | Built so | WP-467a4, tried |
 
 ## The reviews of this plan
 
@@ -462,7 +500,7 @@ In build order:
 | [WP-466](#wp-466-the-agents-tools) | Three tools, a document read and written by sections, the question before a change and what one yes covers, and the refusal of a stale change | L, in two halves |
 | [WP-467](#wp-467-what-agents-are-told) | What agents are told, by what the run is for and within the room there is; the plan a session works on; and what is left behind by a move | L, in two halves |
 | [WP-477](#wp-477-a-sessions-own-plan) | A session's own plan: sent once, by its opening and its sections where it is long, its steps within a bound, and nothing replaced that the agent did not see | L |
-| [WP-468](#wp-468-a-projects-diagrams) | Named diagrams that belong to a project, and a fourth tool that draws them | M |
+| [WP-468](#wp-468-a-projects-diagrams) | Named diagrams that belong to a project, and a fourth tool that draws them | L, in two halves |
 | [WP-469](#wp-469-the-window-of-a-project-plan) | The plan window for a project's plan, with its tasks, and no session needed | L |
 | [WP-470](#wp-470-plans-on-the-projects-page) | **Plans** and **Diagrams** on the project's page, and **Make Project Plan** | M |
 | | **[Stop and look, the first](#stop-and-look)** | |
@@ -1236,12 +1274,12 @@ An agent that is sent 3,000 tokens less and needs two more rounds has saved noth
   - A task "stands in the message" only from a line's beginning, or after a colon, to the line's end.
   - After rows 3 and 5 come first the rows the table gives as "Yes", then those "where there is room". The opening in part takes at most half of what is left. In short, row 3 takes at most the note's own share less rows 1 and 2.
   - A context that is not known goes by the newest of the last 200 agent runs on that host and model that learned one; runs that changed their model are passed over, and a run bound to a role alone is not found.
-  - While a run plans first, a smaller orchestrator's context sets the room and ends no run. A planner smaller than the orchestrator ends one where there is no room ([open](open-points.md)).
-  - The conversation is made shorter for a note in short only with **Autocompact** on, and with no room at all whatever the switch says ([open](open-points.md)).
+  - While a run plans first, a smaller orchestrator's context sets the room and ends no run. A planner smaller than the orchestrator ends one where there is no room ([left so](#decided-on-2026-12-31-the-open-points)).
+  - The conversation is made shorter for a note in short only with **Autocompact** on, and with no room at all whatever the switch says ([left so](#decided-on-2026-12-31-the-open-points)).
   - The session's own plan is a figure of its own in the event and counts with the conversation in the words a person reads. Skills' notes count with the message.
   - The line on what was left out stands last in the note, not with row 1. An export says nothing of the note, as of a session's own today.
-  - A run that ends with no room is completed, as one whose request is too long; its session keeps the task in progress and no run holds it ([open](open-points.md)).
-- **After the review:** required reading is always said, so its shortest sentence counts with rows 1 and 2 where a note in short is decided, and that a document is too long to rewrite is set aside the same way in a note in full. A section for every agent that stands in the task's section is said to be above, and never to be read. A note is due while the log has no reply, and not by the count of turns. A program an agent started reads of the event only whether it is short, its rows by number, its size and the room, and not which plan. Words a model reads say "the user" where this section's examples say "the person" ([open](open-points.md)), and that a version is not approved is said with "which does not stop this run".
+  - A run that ends with no room is completed, as one whose request is too long; its session keeps the task in progress and no run holds it ([left so](#decided-on-2026-12-31-the-open-points)).
+- **After the review:** required reading is always said, so its shortest sentence counts with rows 1 and 2 where a note in short is decided, and that a document is too long to rewrite is set aside the same way in a note in full. A section for every agent that stands in the task's section is said to be above, and never to be read. A note is due while the log has no reply, and not by the count of turns. A program an agent started reads of the event only whether it is short, its rows by number, its size and the room, and not which plan. Words a model reads say "the user" where this section's examples say "the person" ([left so](#decided-on-2026-12-31-the-open-points)), and that a version is not approved is said with "which does not stop this run".
 - **It closes the two lines WP-465d left open for this package:** the words on a done task are in this note, and a summary in the run's middle leaves it where it is.
 - **Not tested:** the preview of a note before a run (part a5's). No real model has read one: the trial follows part a4.
 - **Left for WP-472, from the review of part a2, and on no page before:** **What Is Sent** for a new review tab that was never sent shows the folders as the person gave them, since the window does not name its draft in that call; the engine is right once it is named.
@@ -1250,7 +1288,7 @@ An agent that is sent 3,000 tokens less and needs two more rounds has saved noth
 
 - **One rule,** `summary.project_notes`: of the notes of this plan in this project, those after the last cut, the newest of each run. A cut is a summary, or the event `projectNotesLeft`. Once a run has a note, it goes by that note's plan and project and not by the store.
 - **The whole note after a summary is a second note of the same run,** and not a part of the summary's record. It is made as the next request is built, so **a compact by hand makes none:** the next run begins with a whole one. Every request holds what this section asks for.
-- **Older notes go together, before anything is trimmed or summarised,** where the request would be too long or nearly so, where all with the new one pass twice a note's share, and, **beyond this section,** where beside them the new one would be in short or could not say how the tasks stand. So at a context of 4,096 with the reply's cap as it is to begin with, each run has one note and nothing earlier, and its cache is lost each time.
+- **Older notes go together, before anything is trimmed or summarised,** where the request would be too long or nearly so, where all with the new one pass twice a note's share, and, **beyond this section,** where beside them the new one would be in short or could not say how the tasks stand. So at a context of 4,096 with the reply's cap as it is to begin with, each run has one note and nothing earlier, and its cache is lost each time. Left so, by decision 27.
 - **What is missing** is worked out from what the request really holds: earlier notes, reads, and what the agent wrote itself. "Less than half" is of the tokens of the document's text that a first note would give.
 - **A later note** says of every section for every agent whether it stands above, is in the note or is to be read, and names the sections that changed, are new or were taken out since the last note: twenty, then how many more. A section whose older text is back is given again.
 - **A task that is done by then** is said to be done, and nobody is told to do it.
@@ -1274,6 +1312,13 @@ A session has one plan, and most often one agent that carries out all of it. So 
 | Sections for every agent, and **Is Sent** | Yes | No. One agent does all of the work |
 | A sub-agent | Reads what it needs by itself | Is handed the document as today, or one section of it |
 | Tasks and steps | The task held, whole, and the next ones | The step at work, whole, and the next ones |
+
+**Decided on 2026-12-31, before building:**
+
+- **It is built in two halves:** 477a, what an agent has seen of its plan and that nothing is lost; then 477b, what is sent. In that order nothing can be overwritten unread between them.
+  - **The first in two parts since 2027-01-01,** by the rule on a place of its own to stop green: 477a1, the engine and the tools; 477a2, what the window shows of it (**Compare** after Plan first, the timeline's line). Between them the window draws such a question as one that names no version. 477b has nothing of a window and stays whole, and so does WP-467b, which is a sentence in one question and tests.
+- **A list of steps is sent whole** where it takes at most a quarter of the share, **or where a part with the tool it brings would take as much.** At a context of 4,096 a quarter is 128 tokens, and eight ordinary steps take 193.
+- **A new plan after an old, finished one is refused once** where a summary took the old text, as the table below has it, and the trial counts how often that happens.
 
 - **Sent once.** Today every later run is given the document again, and the copies before it are sent on. From here a later run gets it only where its text is not in the conversation any more, or was changed by somebody else: after a summary or a trimming, or after **Restore This Version**. One that was cleared is given no more, as today. Else a line says: "The plan document, version 3, stands above as you wrote it." That line is a note that rests on another, and goes by the rule for those.
 - **Where the agent changed passages since it wrote or was given the whole,** the line says so too. After several of them the newest text stands nowhere whole, and it is given once more. After how many is tried with two small models, and the figure is written here.
@@ -1303,6 +1348,13 @@ A session has one plan, and most often one agent that carries out all of it. So 
 - **Triggers:** `tool`, `string`, `page`.
 
 ### WP-468. A project's diagrams
+
+**It is L and built in two halves** (the user's word, 2027-01-01; it was M here): a migration, a tool, calls of the engine and a card.
+
+- **468a:** the store, what an approval holds of a diagram, the copy of a session's plan with its diagrams, and the engine's calls.
+- **468b:** the tool, its question and what one yes covers, the card.
+- **Both are reviewed by `tureen-reviewer-sensitive`:** the first changes what an approval holds, the second what is allowed without asking.
+- **Where the source puts four details:** which run made a diagram is kept in 468a's table, since a run may write more versions than are kept. What an unfinished run has read is held back in 468b, since only the tool's results say it. A project's diagram is never given by `sessions/diagram`, which an agent's command and an outside client may read. A session's own approval names the session's diagrams alone, as today.
 
 - **A tool of its own, `draw_project_diagram`,** with the forms of `draw_diagram`, for the first agent of a project's run alone, under the switch **Project Plans**. `draw_diagram` stays as it is and draws for the session. It is declared as a read that never asks and is not counted, for each of its calls alike, and that is right for a session's own drawing. A project's diagram is a change of what others use: it asks, it is counted, and a saved agent's list of tools can leave it out.
 - **The question** goes by the setting of a plan's change. What a yes covers in a run:

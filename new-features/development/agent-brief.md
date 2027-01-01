@@ -105,7 +105,7 @@ The usual miss. Look here for what you add, and give `package-checks.sh` the tri
 | `touching_tests.py` | The old tests your change is likely to have broken, with the line that runs them (about 20 seconds) |
 | `run-delayed.sh N 'test_x.py' 'names'` | A window test under the delay aid. It must say `SWEEP delayed handoffs: N` with N over 0 |
 | `core-loads.sh test_x` | Whether a file of `tests/run_core.py` loads without GTK: `failing 0` |
-| `package-checks.sh wpNNN trigger…` | The fixed checks: lint and type hints first, then the triggers' tests. Its last line goes into your report |
+| `package-checks.sh wpNNN trigger…` | The fixed checks: lint and type hints first, then the triggers' tests. Its last line goes into your report. After a mend `--again wpNNN` runs what failed, alone |
 
 - **Read the `Ran N tests` line.** A run without one proves nothing. Broadway's server now and then aborts in the middle of a window file, with and without your change: run those again in groups by name, and say so.
 - **Writing a window test:** read part 5 of How the tests are run. Besides:
@@ -126,7 +126,7 @@ The usual miss. Look here for what you add, and give `package-checks.sh` the tri
 
 1. The package's own "done" test passes.
 2. What How the tests are run gives a builder has passed, and the files left to CI are named.
-3. `package-checks.sh` with the triggers that apply ends in `PACKAGE CHECKS passed`.
+3. `package-checks.sh` with the triggers that apply ends in `PACKAGE CHECKS passed`. Where a test failed in it, that line comes from `package-checks.sh --again wpNNN` after the mend: the triggers are not run twice.
 4. No process of yours is running, and your scratch but for your notes is removed.
 
 ## The builder's report

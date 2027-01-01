@@ -1,6 +1,7 @@
 #!/bin/sh
 # The fixed checks of a package: for its builder at the end, with the triggers, and for the lead before the commit, with none.
 #   package-checks.sh TAG [module] [string] [page] [call] [setting] [table] [tool]
+#   package-checks.sh --again TAG      after a test of the triggers failed and was mended: lint and hints, and the files that failed
 # First ruff, mypy and the type hints, side by side, in about a minute. Where one of them fails it stops there, before the tests
 # of the triggers, which take minutes. The triggers are those of "How the tests are run" in ../README.md, which says when each is
 # given. It takes no test file: a test the package wrote or changed is run by name with run-tests.sh; touching_tests.py names the
@@ -11,7 +12,8 @@ HERE=$(cd "$(dirname "$0")" && pwd); cd "$HERE/../../../.." || exit 2
 W=${TUREEN_WORK:-/var/tmp/tureen-work}; N=${TUREEN_CHECK_DISPLAY:-75}; LINT=${TUREEN_LINT:-$HOME/.cache/tureen-dev/lint/bin}
 mkdir -p "$W"
 [ -x "$LINT/ruff" ] || { echo "No ruff in $LINT: tools/README.md says how the folder is made."; exit 2; }
-[ $# -ge 1 ] || { echo "usage: package-checks.sh TAG [module string page call setting table tool]"; exit 2; }
+AGAIN=; [ "$1" = --again ] && { AGAIN=1; shift; }
+[ $# -ge 1 ] || { echo "usage: package-checks.sh [--again] TAG [module string page call setting table tool]"; exit 2; }
 TAG=$1; shift
 case "$TAG" in module|string|page|call|setting|table|tool|test_*) echo "The first argument is a name for the logs, as wp340."; exit 2;; esac
 FILES=; NAMED=; NAMES=
@@ -32,6 +34,15 @@ for each in "$@"; do
        echo "run what the package wrote or changed by name, and leave the rest to CI."; exit 2;;
   esac
 done
+LEFT=$W/checks-$TAG-left  # what is still to pass: "whole test_x", "named test_x.py module.Class.test", or ALL where that is not known
+if [ -n "$AGAIN" ]; then
+  [ -s "$LEFT" ] || { echo "No test of a trigger is noted as failed for $TAG: give the triggers."; exit 2; }
+  ! grep -qx ALL "$LEFT" || { echo "The triggers' tests of $TAG did not run to their end: run them again with the triggers."; exit 2; }
+  FILES="$FILES $(sed -n 's/^whole //p' "$LEFT" | tr '\n' ' ')"; FILES=${FILES% }; [ -n "$(echo $FILES)" ] || FILES=
+  for each in $(sed -n 's/^named \([^ ]*\) .*/\1/p' "$LEFT" | sort -u); do NAMED="$NAMED $each"; done
+  NAMES="$NAMES $(sed -n 's/^named [^ ]* //p' "$LEFT" | tr '\n' ' ')"
+elif [ -n "$FILES$NAMED" ]; then echo ALL > "$LEFT"
+fi
 BAD=0
 "$LINT/ruff" check --no-cache . > "$W/checks-$TAG-ruff.log" 2>&1 & RUFF=$!
 "$LINT/python3" -m mypy --cache-dir "$W/mypy-cache" > "$W/checks-$TAG-mypy.log" 2>&1 & MYPY=$!
@@ -44,14 +55,26 @@ if [ $BAD = 1 ]; then
   [ -n "$FILES$NAMED" ] && echo "The tests of the triggers were not run: mend these first, then run this again."
   echo "PACKAGE CHECKS FAILED"; exit 1
 fi
+failed() {  # what failed in a log, for --again; ALL where the run broke off or names nothing
+  grep -q '^FAILED (' "$W/checks-$TAG-$1.log" || { echo ALL; return; }
+  sed -nE 's/^(FAIL|ERROR): [^ ]+ \(([^)]*)\).*/\2/p' "$W/checks-$TAG-$1.log" | sed 's/^unittest\.loader\._FailedTest\.//' | sort -u > "$LEFT.ids"
+  [ -s "$LEFT.ids" ] || echo ALL
+  if [ "$1" = whole ]; then sed 's/\..*//; s/^/whole /' "$LEFT.ids" | sort -u; else sed -E 's/^([^.]*)(.*)$/named \1.py \1\2/' "$LEFT.ids"; fi
+  rm -f "$LEFT.ids"
+}
 ran() {  # the log's name, the globs, the names
-  TUREEN_RUN_TIMEOUT=${TUREEN_RUN_TIMEOUT:-1200} "$HERE/run-tests.sh" "$N" "$2" "$3" > "$W/checks-$TAG-$1.log" 2>&1 || BAD=1
+  TUREEN_RUN_TIMEOUT=${TUREEN_RUN_TIMEOUT:-1200} "$HERE/run-tests.sh" "$N" "$2" "$3" > "$W/checks-$TAG-$1.log" 2>&1 || { BAD=1; failed "$1" >> "$LEFT.new"; }
   echo "$1: $(grep -E '^(Ran |OK|FAILED|FAIL:|ERROR:|BUILD FAILED|Named tests)' "$W/checks-$TAG-$1.log" | tr '\n' ' ') $W/checks-$TAG-$1.log"
 }
+[ -n "$FILES$NAMED" ] && : > "$LEFT.new"
 if [ -n "$FILES" ]; then
   GLOBS=$(for f in $FILES; do echo "$f.py"; done | sort -u | tr '\n' ' ')
   echo "whole: $GLOBS"; ran whole "$GLOBS" ''
 fi
 [ -n "$NAMED" ] && ran named "$NAMED" "$NAMES"
-[ $BAD = 0 ] && echo "PACKAGE CHECKS passed" || echo "PACKAGE CHECKS FAILED"
+[ -n "$FILES$NAMED" ] && mv "$LEFT.new" "$LEFT"
+if [ $BAD = 0 ]; then echo "PACKAGE CHECKS passed"; else
+  grep -qx ALL "$LEFT" || echo "Mend it, then: package-checks.sh --again $TAG  (only what failed: $(sed 's/^whole //; s/^named //' "$LEFT" | tr '\n' ' '))"
+  echo "PACKAGE CHECKS FAILED"
+fi
 exit $BAD

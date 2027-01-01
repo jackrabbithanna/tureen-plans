@@ -57,11 +57,12 @@ Brought here on 2026-12-31 from `/var/tmp/tureen-step14`, which the machine empt
 
 Written on 2026-12-25. The last thing a builder runs, with the triggers that apply, and the one thing the lead runs before a commit, with none. The triggers are in [How the tests are run](../README.md#how-the-tests-are-run-since-2026-12-24). It takes no test file, on purpose. Its last line is `PACKAGE CHECKS passed` or `PACKAGE CHECKS FAILED`; each run's log is named.
 
-**Since 2026-12-31** `ruff`, `mypy` and the type hints run first and side by side, and where one fails it stops before the tests: a builder had waited eight minutes for 466 tests to learn of an import it did not use.
+**Since 2026-12-31** `ruff`, `mypy` and the type hints run first and side by side, and where one fails it stops before the tests: a builder had waited eight minutes for 466 tests to learn of an import it did not use. **`--again`** runs those and the files in which a test failed the last time (in `test_preferences` and its like the tests alone), and ends in the same last line. Where the last run broke off, it says so and asks for the triggers.
 
 ```sh
 docs/new-features/development/tools/package-checks.sh wp340 module string page setting   # a builder
 docs/new-features/development/tools/package-checks.sh wp340                              # the lead
+docs/new-features/development/tools/package-checks.sh --again wp340                      # a builder, after a mend
 ```
 
 `ruff` and `mypy` are in `~/.cache/tureen-dev/lint` (`TUREEN_LINT` for another place), a virtual environment made with `--system-site-packages`, with the versions `.github/workflows/validation.yml` pins. To make it again, which the user does or allows, since it downloads: `python3 -m venv --system-site-packages ~/.cache/tureen-dev/lint && ~/.cache/tureen-dev/lint/bin/pip install ruff==0.17.6 mypy==2.4.1`.

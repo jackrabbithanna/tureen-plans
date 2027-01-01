@@ -23,7 +23,7 @@ Check that what the package depends on is committed and that CI is green on it. 
 
 - Tell the user in a few lines what will be built and how it will be proved. Then go on without waiting, unless you found a problem.
 - If a plan section and the source disagree, or the package cannot be done as written, **stop and tell the user.** Do not redesign it.
-- **Size.** S and M packages are built whole. An L package is built in the halves the plan gives it, and those are not cut further. Where a half truly cannot be held in one sitting, say the cut and the reason before its first part, in as few parts as will do, numbered flat.
+- **Size.** S and M packages are built whole. An L package is built in the halves the plan gives it, and those are not cut further. Where a half truly cannot be held in one sitting, say the cut and the reason before its first part, in as few parts as will do, numbered flat. **Where your brief has a place of its own to stop green, with the engine before it and the window after it, make it two parts,** each with its brief, its review and its commit: "stop green after 2" in a brief is the sign. Say that before the first of them too.
 - **For an L package a mapper may go first:** `tureen-mapper`, which reads the source against the plan's section and writes where they disagree. Start it while the builder of the package before is at work. Ask the user what is theirs to decide before the builder starts.
 
 ## The brief
