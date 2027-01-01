@@ -7,6 +7,8 @@
 N=${1:?display number}; PAT=${2:?pattern}; NAMES=${3:-}
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../../.." && pwd); WORK=${TUREEN_WORK:-/var/tmp/tureen-work}
 mkdir -p "$WORK"; cd "$ROOT" || exit 2
+PAT=$(echo " $PAT" | sed 's# tests/# #g; s#^ ##')  # as the files are named: with tests/ before it a run found nothing and said OK
+(cd tests && for each in $PAT; do [ -f "$each" ] || { echo "No file tests/$each: no test was run."; exit 1; }; done) || exit 2
 W=$WORK/home-$N
 rm -rf "$W"; mkdir -p "$W"
 timeout ${TUREEN_RUN_TIMEOUT:-900} flatpak build --env=PYTHONPATH="$ROOT/_build/step19/deps" --share=network --filesystem="$WORK" _flatpak sh -s -- "$N" "$PAT" "$W" "$NAMES" <<'INNER'

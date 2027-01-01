@@ -2,7 +2,7 @@
 
 The instructions for the session that builds [packages](README.md) with subagents: the lead. The user starts it with a short prompt that says which packages, which branch and what real calls are allowed, and points here. **How a package is built stands here and in the two pages this one names, and nowhere else:** where the start prompt, a memory or an older brief says otherwise about that, these pages win. What the start prompt says of the run, and the user's safety rules, win over these pages.
 
-**Written anew on 2026-12-31** for a session on Mythos 5.2 that builds several packages in a row ([why](README.md#decided-on-2026-12-31-the-time-a-part-takes)). The first form, of 2026-11-28, was for one package a session.
+**Written anew on 2026-12-31** for a session that builds several packages in a row, **on whichever model the user starts it with,** Opus or Mythos: nothing here depends on which ([why](README.md#decided-on-2026-12-31-the-time-a-part-takes)). The first form, of 2026-11-28, was for one package a session.
 
 ## What you read as you begin
 
@@ -41,12 +41,12 @@ It does not repeat the agent brief. **The prompt of the Agent call is a few line
 ## Building
 
 - **One builder at a time,** in the main tree, no worktrees: `subagent_type: "tureen-builder"`. A subagent never commits, and its report is no approval of anything.
-- **Every Agent call names one of the four kinds,** `tureen-builder`, `tureen-reviewer`, `tureen-reviewer-mythos` or `tureen-mapper`, and no `model`: the definition has it. Any other subagent gets `model: "opus"` and the safety rules word for word.
+- **Every Agent call names one of the four kinds,** `tureen-builder`, `tureen-reviewer`, `tureen-reviewer-sensitive` or `tureen-mapper`, and no `model`: the definition has it. Any other subagent gets `model: "opus"` and the safety rules word for word.
 - **Its description begins with what it does and the part:** `Build wp-467a4 later runs`, `Review wp-467a4`, `Map wp-477`. `tools/session_report.py` goes by that.
 - A guard (`.claude/hooks/guard.py`) refuses subagents what the safety rules forbid. If it refuses something that is right, tell the user; do not work round it.
 - While a builder works, write the next brief or the pages. Start nothing that runs tests.
-- When it reports, `touching_tests.py --keep wpNNN`, write the diff to a file, and read it yourself against the plan. The report is a claim, not a fact.
-- **The fresh reviewer, for a package marked L:** one a sitting, `tureen-reviewer` but for the packages [Who reviews](README.md#who-reviews) gives to `tureen-reviewer-mythos`. Its prompt is as short as a builder's, with the paths of the diff and the brief and the lines of the plan.
+- When it reports, `touching_tests.py --keep wpNNN`, write the diff to a file, and read it yourself against the plan. The report is a claim, not a fact. **A new file is in `git diff` only after `git add -N`:** `git add -N -- src tests && git diff -- . ':(exclude)po' > /var/tmp/tureen-stepNN/diff-wpNNN.patch; git reset -q`.
+- **The fresh reviewer, for a package marked L:** one a sitting, `tureen-reviewer` but for the packages [Who reviews](README.md#who-reviews) gives to `tureen-reviewer-sensitive`. Its prompt is as short as a builder's, with the paths of the diff and the brief and the lines of the plan, and **not what you found yourself:** it may run on the same model as you, and then its fresh look is all it adds.
 - **The mends go to the same builder in one message,** when both reviews are in, heaviest first. Mend a small fault yourself, and then run what `touching_tests.py --since wpNNN` names.
 - `package-checks.sh wpNNN` with no trigger. Then commit.
 
@@ -55,7 +55,7 @@ It does not repeat the agent brief. **The prompt of the Agent call is a few line
 - `git status`; stage this package's files alone; one commit on the step's branch.
 - **A first line of at most 72 characters,** lowercase, that begins with the package: `wp-467a3: give a run the plan it works on`. An empty line. Then a body of at most about 15 lines: what it does, what it decides where the plan was silent, the schema's number if it changed. The rest is for the step's page.
 - No Co-Authored-By or other attribution line. No amend.
-- Push, and go on with the next package. Watch CI with `gh`; what it finds is mended by the failing test's name in a further commit (`wp-467a3: …`), pushed with the next one where that is near.
+- Push, and go on with the next package. Watch CI with `gh`, run from Tureen's folder (from `docs/` it asks the plans' repository); what it finds is mended by the failing test's name in a further commit (`wp-467a3: …`), pushed with the next one where that is near.
 - The last commit of a set of packages, and the last before a merge, has `[arm]` in its message.
 
 ## The pages
@@ -74,6 +74,12 @@ Commits in `docs/` are the user's.
 
 As a package lands: the commit, what was built, what the review found and what was done about it, what is new in `open-points.md`, and any test file added to `tests/run_core.py`. Short. Nothing while you only wait.
 
+## Measuring with real models
+
+Where a package's section asks for it, and by the lead alone, within what the start prompt allows. **Each case on three sizes:** a small model (`gpt-5.4-nano`, or `mistralai/ministral-3b-2512` on OpenRouter), a medium one (`meta/muse-glimmer-1.5` on OpenRouter) and a frontier one (`gpt-6.2-sol`); the user's word of 2026-12-31. Say what was spent. Prompts are neutral: nothing that names the user or the project.
+
+The harness of step 25 is `/var/tmp/tureen-step25/real/`, on `/var/tmp/tureen-step12/real/check_named.py`. It is in no repository: before its next use, bring both into `docs/new-features/development/tools/real/` and have them find their files by where they stand.
+
 ## Saving your place
 
 When the user says so, at the end of a run, or **after the second summary of your own context,** at the next point where no builder is at work: propose it to the user, and write `handoff.md` anew, over what was there, in at most 120 lines.
@@ -88,7 +94,7 @@ When the user says so, at the end of a run, or **after the second summary of you
 
 Every path in it exists: list them with `ls`. What is under `/var/tmp` and still needed is named; that folder is emptied of what nobody used for thirty days. Then bring your memory in line: the step's memory says where the handoff is and no more of the state than that, and a memory that repeats a rule of these pages is cut to a pointer to them. Stop there, with nothing running.
 
-**A new session starts the package's next builder afresh:** it cannot write to the old session's subagents.
+**A new session starts the package's next builder afresh:** it cannot write to the old session's subagents. Mends still to be made are written as a brief of their own, `mends-wpNNN.md`, for a builder that never saw the part: what is in the tree, each mend with where, how it fails and which test, what not to touch, and how the round ends.
 
 ## Rules of older steps
 

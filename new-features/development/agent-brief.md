@@ -57,7 +57,7 @@ The machine is a Raspberry Pi with 16 GB shared with the desktop. On 2026-12-21 
 - Every trial outside the test runner runs under `ulimit -v 2000000` and `timeout 120`. A worst case starts small and is doubled while it stays under a second.
 - `df --output=avail -m /` before the first run and before the report: under 1,500 MB free, stop and say so.
 - **One test run at a time.**
-- **Scratch** is `/var/tmp/tureen-work/wpNNN/`, the only folder the test sandbox sees (it cannot see `/tmp`). Remove what you made before you report.
+- **Scratch** is `/var/tmp/tureen-work/wpNNN/`, the only folder the test sandbox sees (it cannot see `/tmp`). Remove what you made before you report, but for your notes, which stay until the part is committed: a builder after you may need them.
 
 ## How the code is kept
 
@@ -67,8 +67,9 @@ The machine is a Raspberry Pi with 16 GB shared with the desktop. On 2026-12-21 
 - **Headless modules stay headless.** Outside `src/widgets/` nothing imports Gtk, Adw or Gdk but what is in `WITH_GTK` of `tests/test_architecture.py`. Only store modules run SQL. A module the window loads imports no store and nothing of the engine's inside; `tools/executor.py` takes no new top-level import of an agent module.
 - **Type hints are read at once on 3.11** and only when asked on 3.14. Never give a field or an argument the name of a module or class its own hint uses.
 - **Strings a person reads** are wrapped in `_()` and put in all 14 catalogues, `po/tureen.pot` and, for a new file, `po/POTFILES.in`, by hand beside related ones. Never regenerate the pot. A string that is gone comes out of all of them. `tools/po/show.py 'Allow Once'` shows how the catalogues say something; `tools/po/potool.py` parses them.
-- **Words a model reads** (a tool's description, errors, results, instructions, notes) are English and not wrapped. Say what was done before what was not: a small model read "It is not approved by the user" as a refusal and wrote again eight times (WP-466).
+- **Words a model reads** (a tool's description, errors, results, instructions, notes) are English and not wrapped. Say what was done before what was not: a small model read "It is not approved by the user" as a refusal and wrote again eight times (WP-466). Tureen's own words stand **before** a quoted name or text on a line, never after it, where the text could pass for them. One person has one name in all a model reads.
 - **What an agent or another party wrote** is shown as plain text, cleaned as outside text (`agent.plan.cleaned`, `hidden_text`), never as markup. A test with a name that holds `<b>` and `&` proves it wherever it is shown anew.
+- **"This is not here" comes first.** A check put at the head of a tool's method comes after the one that says the tool cannot be used in this place at all: tests call such a method with no run and no context, and CI was red for it (WP-467a2).
 - **The daemon says what is held, bound or refused,** in the transaction of the change. A window only shows it.
 - **The user's pages:** a sentence of `documentation/` that your package makes false is put right in your package, in the page's plain style, and no more.
 - **Third-party code** is a design to learn from. Copy none without asking.
@@ -126,7 +127,7 @@ The usual miss. Look here for what you add, and give `package-checks.sh` the tri
 1. The package's own "done" test passes.
 2. What How the tests are run gives a builder has passed, and the files left to CI are named.
 3. `package-checks.sh` with the triggers that apply ends in `PACKAGE CHECKS passed`.
-4. No process of yours is running, and your scratch is removed.
+4. No process of yours is running, and your scratch but for your notes is removed.
 
 ## The builder's report
 

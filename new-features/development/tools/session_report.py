@@ -3,7 +3,7 @@
 
     session_report.py                 the newest session of this project that has subagents
     session_report.py SESSION         another one, by its id or the beginning of it
-    session_report.py --part 467a3    one part alone, as for its row in baseline.md
+    session_report.py --part 467a3    one part alone, as for its row in baseline.md, from every session that worked on it
     session_report.py --list          the sessions there are
 
 It reads the logs under ~/.claude/projects and writes nothing. A subagent belongs to the part its description names
@@ -131,18 +131,28 @@ def main():
             print(path.stem, datetime.datetime.fromtimestamp(path.stat().st_mtime).strftime('%Y-%m-%d %H:%M'),
                   len(list((LOGS / path.stem / 'subagents').glob('*.jsonl'))), 'subagents')
         return 0
-    path = sessions[0]
+    wanted = args.part and part_of('wp' + re.sub(r'^wp-?', '', args.part.lower()))
+    if wanted:
+        sessions = [path for path in reversed(sessions) if any(
+            part_of(json.loads(meta.read_text()).get('description') or '') == wanted for meta in (LOGS / path.stem / 'subagents').glob('*.meta.json'))]
+        if not sessions:
+            ask.error(f'no session has a subagent whose description names {args.part}')
+    for path in sessions if wanted else sessions[:1]:
+        show(path, wanted)
+    return 0
+
+
+def show(path, wanted):
     own, checks = lead(path)
     agents = sorted((each for each in map(agent, (LOGS / path.stem / 'subagents').glob('*.jsonl')) if each['rounds']),
                     key=lambda each: each['rounds'][0][0])
-    wanted = args.part and part_of('wp' + re.sub(r'^wp-?', '', args.part.lower()))
     parts = collections.OrderedDict()
     for each in agents:
         if not wanted or each['part'] == wanted:
             parts.setdefault(each['part'], []).append(each)
     print(f"Session {path.stem[:8]}, {own['first']:%Y-%m-%d %H:%M} to {own['last']:%H:%M}. Minutes, but for the tokens.\n")
-    print('| Part | Build | Review | Mends | Lead checks | Written, in 1,000 tokens | Summaries |')
-    print('| --- | --- | --- | --- | --- | --- | --- |')
+    print('| Part | Lead | Build | Review | Mends | Lead checks | Written, in 1,000 tokens | Summaries |')
+    print('| --- | --- | --- | --- | --- | --- | --- | --- |')
     total = collections.Counter()
     for part, each in parts.items():
         if part == '-':
@@ -157,10 +167,11 @@ def main():
                 total[name] += minutes(pair)
         out = sum(one['out'] for one in each) / 1000
         sums = ', '.join(f"{one['role']} {len(one['summaries'])}" for one in each if one['summaries'])
-        print(f"| {part} | {' + '.join(cell['build']) or '-'} | {' + '.join(cell['review']) or '-'} | {' + '.join(cell['mends']) or '-'} | "
+        print(f"| {part} | {short(own['model'])} | {' + '.join(cell['build']) or '-'} | {' + '.join(cell['review']) or '-'} | {' + '.join(cell['mends']) or '-'} | "
               f"{checks[part]:.0f} | {out:.0f} | {sums or '-'} |")
     if wanted:
-        return 0
+        print()
+        return
     total['checks'] = sum(checks.values())
     print(f"\nAll: build {total['build']:.0f}, review {total['review']:.0f}, mends {total['mends']:.0f}, lead checks {total['checks']:.0f} minutes.")
     print(f"The lead ({short(own['model'])}): {own['out'] / 1000:.0f},000 tokens written, {len(own['summaries'])} summaries of its context.")
@@ -170,7 +181,6 @@ def main():
         past = 'a window larger than 400,000 reached it' if most > OLD_WINDOW else 'nothing shows a window larger than 400,000'
         print(f"Subagents on {short(model)}: at most {most:,} tokens held, {len(cut)} summaries"
               + (f', the last at {cut[-1]:,}' if cut else '') + f'; {past}.')
-    return 0
 
 
 if __name__ == '__main__':

@@ -101,10 +101,12 @@ Made on 2026-12-31 in `.claude/` of Tureen's folder, which only a session starte
 | --- | --- |
 | `agents/tureen-builder.md` | Opus; reads, writes and runs |
 | `agents/tureen-reviewer.md` | Opus; reads and runs, and has no tool that edits |
-| `agents/tureen-reviewer-mythos.md` | The same on the lead's own model, for what [Who reviews](../README.md#who-reviews) names |
+| `agents/tureen-reviewer-sensitive.md` | The same on the model the lead runs on, for what [Who reviews](../README.md#who-reviews) names |
 | `agents/tureen-mapper.md` | Opus; reads, and writes its one file |
 | `settings.json` | Has `hooks/guard.py` look at each call |
 | `hooks/guard.py` | Refuses **subagents** what changes git, `pkill`, `killall` and signals to a group or to PID 0 or -1, `sudo`, `gsettings` and their like, the key files, and builders and reviewers an edit under `docs/`. The lead's calls pass |
+
+**The lead may run on any model.** Three definitions say `opus`, the newest Opus; the reviewer of sensitive packages says `inherit`, the lead's own. So Mythos runs only where the user started the lead on it.
 
 **The guard is no wall.** It reads command lines and not the scripts an agent writes, and what it cannot read it lets through. It was tried on the 48,944 commands that 589 earlier subagents had run, and refuses none of them: they kept the rules, and it does not get in the way. `python3 .claude/hooks/guard.py --try 'git stash'` says what it makes of a command. A definition cannot raise the window at which a subagent's context is summarised, only lower it: that is the saved setting for its model (`/autocompact`), and `session_report.py` says which was reached.
 

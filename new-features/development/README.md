@@ -52,7 +52,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 
 | Step | Who | What |
 | --- | --- | --- |
-| 1 | Lead session (Mythos 5.2) | Reads the package and its plan sections. Writes the builder's brief. |
+| 1 | Lead session (Opus or Mythos, as the user starts it) | Reads the package and its plan sections. Writes the builder's brief. |
 | 2 | Builder subagent (Opus 5.6) | Writes the code and its tests. Runs [the narrow set](#how-the-tests-are-run-since-2026-12-24) (B1 to B5) and nothing else. Reports what it did, what it could not do and what it found that the plan did not expect. |
 | 3 | Lead session, and for a package marked L [a fresh reviewer](#who-reviews) | Read the diff against the plan sections: faults, departures from the plan, an old path left beside the new one. The lead keeps the tree (`touching_tests.py --keep wpNNN`) and sends the faults back in one message. |
 | 4 | The same builder | Mends, and runs what its mends touch. |
@@ -146,7 +146,7 @@ The script takes triggers, not test files, and refuses anything else, so that th
 - **Where the set changed how the window is told of things** (the timeline, a tab's rows, notices, a dialog opened from a row) **or added many window tests:** that run three times, by two more empty commits with `[arm]` (the token may not run a workflow again); and each window test file the set changed, whole, once under the delay aid on the development machine, one at a time. A job that fails in one run and passes in another names a flaky test, which is mended before the set is called done.
 - The lead says on the step's page which it made and why, and adds a row to the [baseline](baseline.md).
 
-**8. What this costs, and was accepted:** a commit on the step's branch may be red for the twenty minutes CI takes and the time a mend takes; a fault may be found under the next package's work; and a fault that only ARM shows is found at the end of a set.
+**8. What this costs, and was accepted:** a commit on the step's branch may be red for the 35 to 50 minutes CI takes (measured in step 25) and the time a mend takes; a fault may be found under the next package's work; and a fault that only ARM shows is found at the end of a set.
 
 **One package at a time, in the main tree** (decided on 2026-11-28). `docs/` is a repository of its own inside this one, so an agent in a separate worktree would not see the plans, and two test runs at once on the development machine slow each other and fail on time.
 
@@ -159,9 +159,9 @@ The script takes triggers, not test files, and refuses anything else, so that th
 | The package | `subagent_type` |
 | --- | --- |
 | Any, unless the next row holds | `tureen-reviewer`, on Opus |
-| Changes what is allowed without asking (the policy, approvals, trust, the sandbox, credentials), what holds when two things write at once, or a migration that rewrites or removes what people have stored | `tureen-reviewer-mythos`, on the lead's own model; the lead says so as it starts it |
+| Changes what is allowed without asking (the policy, approvals, trust, the sandbox, credentials), what holds when two things write at once, or a migration that rewrites or removes what people have stored | `tureen-reviewer-sensitive`, on the model the lead runs on; the lead says so as it starts it |
 
-The lead runs on Mythos and reads the same diff, so a reviewer on Opus is also a second pair of eyes of another kind.
+**The user chooses the strongest model of a session by starting the lead on it,** and no subagent runs on a stronger one: Mythos weighs on the user's limits, so nothing starts it by itself. Under a lead on Opus both reviewers are Opus. A second look on the same model is worth having for being fresh: the lead does not say in the prompt what it found.
 
 **When the plan is wrong.** A builder that finds the plan does not fit the code stops and says so. It does not quietly build something else. The lead brings the question to the user if it changes a decision, and corrects the plan page if it is only a detail.
 
@@ -1079,7 +1079,7 @@ Steps 2 and 3 are cut into packages, [above](#step-2-tools-policy-and-the-chats-
 | 5 | Where does the engine's code live? | **`src/engine/`** for the interface, events, runs and reader. `src/agent/` later, for the loop. |
 | 6 | Are the old tables kept beside the new until stage 4? | **Yes.** |
 | 7 | One timeline widget for all five types? | **No. The reader is shared by all five.** The widget is shared by chat, model-to-model conversation and, later, agent runs. Decision, image and comparison keep their layouts. |
-| 8 | Which model does what? | **Mythos 5.2 orchestrates and reviews. Opus 5.5 subagents build and run the test suites.** |
+| 8 | Which model does what? | **Mythos 5.2 orchestrates and reviews. Opus 5.5 subagents build and run the test suites.** Since 2026-12-31 the lead runs on Opus or Mythos, as the user starts it; each kind of subagent has its model in [its definition](tools/README.md#the-subagents-and-the-guard). |
 | 9 | Four new tables have the names of tables the app uses today (`messages`, `drafts`, `title_search`, `message_search`), so they cannot sit beside them. Found while reading for WP-10. | **The old four are renamed out of the way now,** to `legacy_messages`, `legacy_drafts`, `legacy_title_search` and `legacy_message_search`, in WP-10's migration. They are kept, as the old tables are, until stage 4 drops them. The new tables have their final names and shape from the first day. `chats` keeps its name: `sessions` is new and does not collide. The prefix `legacy_` is the lead's choice. |
 
 ## Decided on 2026-11-30
@@ -1167,7 +1167,7 @@ The user asked, in the middle of step 25, whether the way of building could be b
 
 | | | By whom |
 | --- | --- | --- |
-| **The reviewer is chosen and its model not left to chance,** Opus but for what opens something that was shut | [Who reviews](#who-reviews) | The user asked for the change; which packages go to Mythos is a proposal |
+| **The reviewer is chosen and its model not left to chance,** Opus but for what opens something that was shut | [Who reviews](#who-reviews) | The user's word: the sensitive packages are reviewed on whatever model the lead was started on. Which packages those are is a proposal |
 | **The lead's run has no triggers** | L1 above | The same |
 | **A script names the old tests a change may have broken,** and whoever edits last runs it | B3, L2, [`touching_tests.py`](tools/README.md#touching_testspy-the-old-tests-a-change-may-have-broken) | The same |
 | **Nobody reads the source map, the baseline or this page whole;** the builders' rules are one page | [Agent brief](agent-brief.md), `tools/map-notes.sh` | The same |

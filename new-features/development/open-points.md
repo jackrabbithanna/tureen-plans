@@ -17,6 +17,8 @@ They change what the next packages build on.
 | 3 | **With no room for the note, the conversation is summarised even with Autocompact off.** For a note that would merely be short, only with it on | As for any request that is too long | WP-467a3, not committed |
 | 4 | **A planner with a smaller context than the orchestrator** and no room for the note ends the run | It ends; a smaller orchestrator, or a context that is learned or assumed, never ends one | WP-467a3, not committed |
 | 5 | **A section rewritten with a heading of another level** (`# Store` for `## Store`) moves all that follows it, and tasks lose their sections. A small model did it in two of five rewrites | Allowed, and the answer says so. Refusing it is small; a passage could still change a level | WP-466, measured |
+| 19 | **Words a model reads of a plan say "the user" or "the person".** The section's examples for the note say "approved by the person" and "Do what the person asks"; the plan tools and the part of the instructions that names the plans say "the user", and the note's own fence says "it is not the user speaking to you" | The note as built says "the person"; the mend not yet made turns it to "the user" throughout | WP-467a3, not committed |
+| 20 | **Which medium model the measurements use.** You named "Muse glimmer 1.5 30b" on OpenRouter; its list has `meta/muse-glimmer-1.5` and `meta/muse-glimmer-30b` | `meta/muse-glimmer-1.5` was taken for WP-466, and would be for the trial after WP-467a4 | WP-466, measured |
 
 ## Can wait for the stop and look
 
@@ -35,3 +37,21 @@ They change what the next packages build on.
 | 16 | After **Do Not Run,** a call that only reads and waited for a role's model still runs | It runs; the dialog's words promise more | WP-465c |
 | 17 | An outside server's form in the middle of a call is taken though the task changed | Taken: the call has begun | WP-465c |
 | 18 | The question before a run shows its line breaks as marks in a terminal | Left so | WP-465c |
+| 21 | A sub-agent that has `project_plans` is told the plans' names too, as "every agent of a project" says | Told; about 100 to 260 tokens in each of its requests | WP-467a1 |
+| 22 | A review cannot list branches or the stash with the git tool, which counts `branch` and `stash` as changing whatever their form | Refused, as in a read-only folder today; `git branch` typed into a command works | WP-467a2 |
+| 23 | Where no cap is sent for the reply (the setting at 0, or a host that takes none), a document too long to rewrite is caught only by a reply that is cut off | The reply's limit counts as not known | WP-466b2 |
+| 24 | The estimate in a chat's window leaves the definition of `project_plans` out, so it is 287 tokens low with **Read Project Plans** on | Left so; **Count Exactly** is right | WP-466a1 |
+| 25 | After **Stop**, or a run that ended before it began, the same message is refused again until the tab names the task's newer revision | Refused; the tab that names it is WP-467a5's and WP-472's | WP-465c |
+| 26 | A review whose task was marked done while one of its calls waited reads "Nothing more is to be done for task 5 unless the user asks for it", though it may go on reviewing | Left so; the news to a run at work (WP-467a5) can word it | WP-465c |
+| 27 | A small model (`ministral-3b`) reads the plan and stops with an empty reply where it is to mark a task | Nothing built against it; no words of a tool were found to be the cause | WP-466, measured |
+| 28 | The same model rewrote a long section in one sentence where it was asked to change one; "change nothing else" did not hold it | Nothing built against it: a rewrite of a section is what it was allowed | WP-466, measured |
+| 29 | The translations of new strings are the builders'; nobody who speaks the 14 languages has read them | As in every step | All of step 25 |
+
+## Seen once on CI, cause not found
+
+No decision is asked: they are here so that a second time is known for one. Each passed on the runs after it.
+
+| Test | Where | When |
+| --- | --- | --- |
+| `test_plan_page.PlanPaneTests.test_an_error_of_plan_again_and_of_plan_first_is_seen_in_the_pane_with_the_lower_half_folded` timed out on a click | flatpak 5 | `96a550a`, which touched nothing of a window |
+| `test_model_summary.test_a_gateway_s_model_is_given_fallbacks_in_order_with_what_to_expect_of_them` timed out at its last wait | flatpak 3 | `15125fe` (WP-465d), which touched nothing of it |

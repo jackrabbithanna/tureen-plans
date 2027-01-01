@@ -1206,6 +1206,24 @@ An agent that is sent 3,000 tokens less and needs two more rounds has saved noth
 - **Where it goes another way than the lead's brief:** the brief held that a sub-agent has no tool to read a plan with. It has, where its parent has, so it is told, as this section's "every agent of a project" says.
 - **Left for later parts:** the question before a move says nothing of the plans' names (467b); the record holds each name already in quotes, so the window's line unquotes it (a5).
 
+**Built, reviewed and not yet committed: part a3, the note put together and sent in its own run (WP-467a3, 2026-12-31).** The mends of its review are not made; [the handoff](handoff.md) says where it stands, and the mends are in `/var/tmp/tureen-step25/mends-wp467a3.md`. **Migration 70** (`runs.plan_sent`). Once it is committed this note becomes its "As built", with the hash.
+
+- **What is there:** `agent/project_note.py`, a pure module, makes the note from what it is handed; the loop reckons the room last, once the first request is built with everything else in it and trimmed or summarised where that was due; the note is kept as the event `projectNote` and stands after the run's first message in every request of that run and of no other, whatever is summarised later. A summary's writer is given none, and the note counts with what every request holds.
+- **Settled by the builder where this section and the briefs are silent:**
+  - A task "stands in the message" only from a line's beginning, or after a colon, to the line's end.
+  - After rows 3 and 5 come first the rows the table gives as "Yes", then those "where there is room". The opening in part takes at most half of what is left. In short, row 3 takes at most the note's own share less rows 1 and 2.
+  - A context that is not known goes by the newest of the last 200 agent runs on that host and model that learned one; runs that changed their model are passed over, and a run bound to a role alone is not found.
+  - While a run plans first, a smaller orchestrator's context sets the room and ends no run. A planner smaller than the orchestrator ends one where there is no room ([open](open-points.md)).
+  - The conversation is made shorter for a note in short only with **Autocompact** on, and with no room at all whatever the switch says ([open](open-points.md)).
+  - Of the figures, the conversation is what the rest leaves of the request, so the parts are the whole. The session's own plan is a figure of its own in the event and counts with the conversation in the words a person reads. Skills' notes count with the message.
+  - The list of sections `project_plans` gives marks "for every agent", for every caller: the note's sentence that the list marks them needs it ([open](open-points.md)).
+  - The line on what was left out stands last in the note, not with row 1. An export says nothing of the note, as of a session's own today.
+  - A run that ends with no room is completed, as one whose request is too long; its session keeps the task in progress and no run holds it ([open](open-points.md)).
+- **Settled by the lead after the review, and in the mends:** required reading is always said, so its shortest sentence counts with rows 1 and 2 where a note in short is decided; a program an agent started reads of the event only whether it is short, its rows by number, its size and the room, and not which plan; and words a model reads say "the user" where this section's examples say "the person" ([open](open-points.md)).
+- **It closes the two lines WP-465d left open for this package:** the words on a done task are in this note and in no later run's request, and a summary in the run's middle leaves the note where it is.
+- **Not tested yet:** old results trimmed before a note in short; no room, then a summary, then a note, with **Autocompact** on and off; a run that waits before its first request; the share of both plans as the figure that holds, in a run; a real run of an outside client, a chat and a recipe. **No real model has read a note:** the trial of "What is tried, and how it is judged" follows part a4, since it needs the later runs.
+- **Left for WP-472, from the review of part a2, and on no page before:** **What Is Sent** for a new review tab that was never sent shows the folders as the person gave them, since the window does not name its draft in that call; the engine is right once it is named.
+
 ### WP-477. A session's own plan
 
 It was the last part of [WP-467](#wp-467-what-agents-are-told) and is a package of its own by the user's word (decided, 26). It changes what works today, and other tools than WP-467 does. It builds on that package: the room for a note, the notes that rest on others, and what is tried. **Until it is built** a session's own plan is given as today, and counts in the room for a project's.
