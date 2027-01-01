@@ -712,6 +712,7 @@ A fourth, for a project's diagrams, comes with [WP-468](#wp-468-a-projects-diagr
 | `section` and `content` | What is under that heading, and the heading itself, is replaced, with the smaller headings in it. Empty content takes it out |
 | `after` and `content` | A new section after that one |
 | `old_text` and `new_text` | One passage, found exactly once |
+| `old_text` and `new_text` with `section` | The passage is looked for in that section alone, and must be there once. **Added 2026-12-31 by the measurement with two small models,** where one gave a passage with its section seven times of nine and went on when it was refused. The definition does not speak of it |
 
 - **A heading is given by its words.** Where two are alike, the call is refused with the line of each, and the headings above are given too: `WP-465. The store > Tests`. A line that looks like a heading in a block of code is none.
 - **The smallest form that does it.** What an agent writes stays in its conversation, so the definition says: a passage for a few words, a section where most of it changes, the whole only for a new or a short document.
@@ -776,6 +777,7 @@ And of the agent's own changes:
 
 - **There are two limits, and the smaller one holds:**
   - **The context.** A rewrite needs the document twice in it, read and written. So it may take at most half of what the context has room for, beside the instructions and the tools.
+    - **Corrected 2026-12-31, by the build (WP-466b2):** a request holds the reply's cap back, and the text as written goes into that. So where both the context and the cap are known, the document as read may take what is left beside the instructions, the tools and the cap. That is never more than the half, and the table below stands.
   - **The reply.** The document must fit into one reply, with a quarter of the reply's cap left for the rest. The cap is what the request is sent with (`output_cap`): by default a quarter of the context, and never more than 32,768 tokens. **An earlier form of this page went by the context alone,** and would have told a model to write what its reply could not hold.
 
 | The model's context | The reply's cap by default | The longest document it may rewrite |
@@ -896,9 +898,93 @@ And of the agent's own changes:
 - **Measured:** taking apart 200 results of 5.9 KB of facts each takes 35 ms, once a reply and only where a tool asks; building a request with them takes 4.2 ms where it took 4.1.
 - **Not tested:** any real model; old reads really trimmed, which is the next part's; the pages of a task with a long result, where long words are.
 
+**As built, the fourth part (WP-466b2, 2026-12-31, `9cec01e`).** Reviewed by the lead, and afresh by a reviewer that saw the diff, this section and the brief and ran no tests. It found nothing of weight; what it found was mended before the commit. No migration. With it WP-466 is built, but for the lead's measurement with two small models, which follows.
+
+- **The two limits** (`src/tools/plan_rewrite.py`, `most_rewritten`): half of what the context has beside the instructions and the tools, and three quarters of the cap the request is sent with, a person's setting included. The smaller holds; one alone where the other is not known; with neither, a rewrite goes by what was seen alone.
+  - **A third bound, by the build:** where both are known, also what the context has left beside the instructions, the tools and the cap, since a request holds the cap back. It is never more than the half. Without it a person's cap of half the context let a document through that could not be read in one request, and the agent was never told.
+  - **At a context of 32,768 with a person's cap of 16,384** and about 11,050 tokens of instructions and tools the figure is 5,334 tokens, where the half alone gave 10,859.
+  - **By context, with the automatic cap:** 4,096 gives 768 tokens (about 3 KiB of prose), 8,192 gives 1,536 (6 KiB), 32,768 gives 6,144 (24 KiB), 131,072 gives 24,576 (96 KiB), as this section's table has it. With many tools on a small context the context's limit takes over and the figure is lower.
+  - **The text that is there is counted,** as the call would hold it, with the marks and escapes of its JSON, by the estimate every request is measured by.
+  - **It reaches a tool** with the caller (`Caller.rewrites`, `ToolContext.rewrites`), worked out only where the run has `write_project_plan`. Each question of a round keeps the figure (`rewriteTokens`), so an answer after a restart goes by the same. A question an older build asked has none and goes by what was seen alone.
+- **A rewrite over the limit is refused** before anybody is asked, before the refusal for what was not seen and before the other refusals of a call, and again in the write's transaction, in this section's words. `project_plans` says the same words above the list of sections, before a short document it gives whole, and on the first page of the whole, which is still given in pages when asked for.
+- **A section goes by the same limit.** Its refusal names the call that lists the smaller sections in it. One with no smaller section is told to look for the place with `find` and to change a passage (a third wording, by the build). A passage, a new section and a new plan have no limit; a reply too long for them is cut off.
+- **A reply cut off in a call of `write_project_plan`** writes nothing, as before, and the agent is told besides to write a long document in parts. The reply's end keeps that (`cutPlan`), so later requests say the same. A second cut-off fails the run, as before.
+- **The list of sections** says of one the request holds "you have it, unchanged", and of one given at another text "changed in version 6, after you were given it". One never given says nothing. At most 1,000 sections of one answer are looked at.
+- **The line for a long section** is decided in one place (`Answer.already`), where [WP-467](#wp-467-what-agents-are-told) measures whether it is worth it: for a section over half of what the model reads of one result, given in this run, whose text still stands unchanged in the request. Asked again it is given: the answers go text, line, text, line. The line is no look of its own, and it is never given for the opening, for what the agent wrote itself, or for what an earlier run read.
+- **Old reads of a plan are left out before a summary** (`agent/trimming.py`), in a run that has `project_plans`, with or without `read_result`: by plan and version, oldest first, all of a group or none. The first result of a group holds one line that names what was read, twelve at most, and the calls that read it again; each other keeps a short result of its own. A result of the writing tools and a refusal are left.
+  - **The least** is half of what the model reads of one result, 1,024 tokens at most. Reads below it stay whole and go with a summary.
+  - **A group goes where its lines are at most half of what they replace** (a quarter for stored results).
+  - **What was left out counts as seen no longer:** a rewrite after it is refused and taken after the section is read again.
+  - **Twenty reads of one plan,** sections of about 1,370 tokens: the request went from 29,726 tokens to 15,188 with no summary asked for; the eleven results left out had 15,029 and their lines 491.
+- **Where it goes another way than this section's words:** the limit counts the text that is there, not the new one, since a reply that holds the new one has been made by then; the words on a long document are left out of a list where under 700 bytes would stay for it, and the refusal still says them.
+- **For [WP-467](#wp-467-what-agents-are-told):** the words and the one function that says whether a text is too long are kept for the note (`plan_rewrite.TOO_LONG`, `too_long`). A note's looks of an earlier run are marked as a result's are.
+- **Open, for the user:**
+  - **A section over the limit cannot be taken out in one call either,** since taking out goes by the same limit as rewriting. Letting it through where all of the section was seen would be small, but the refusal for an unseen one would then tell a small model to read all of what it cannot hold.
+  - **Where no cap is sent** (the setting at 0, or a host that takes none), the reply's limit counts as not known, as this section says, and a cut-off reply is then the only net. Whether a call cut in the middle of its arguments still arrives as a call of this tool depends on the host.
+- **Not tested:** any real model, which is the lead's measurement below; an assumed context; that a sub-agent and a review run get no figure, which is from the code.
+
+**As built, the measurement with two small models (2026-12-31, `96a550a`).** The lead's, with real calls: `gpt-5.4-nano` at its maker's service and `ministral-3b` through a gateway, each set to a context of 4,096, and then a frontier model, in a scratch project with one plan and three tasks. Spent: about half a cent at the gateway by its own figures, 89,000 tokens sent in 22 runs; the other service gives no cost, 125,000 tokens sent and 3,600 written in 16 runs, a few cents at most. With it WP-466 is built.
+
+- **What was tried,** each as one message to an agent that has `project_plans` and so the two writing tools: mend one misspelt word; replace one section; add a section after another; make a new plan; take a task and mark it done with a result (with `update_plan` offered too); keep three steps of its own work (the same two offered); and change one sentence of one section in a document of 255 KiB.
+- **The tokens the three definitions add,** with what the instructions say of them: 994 by Tureen's estimate, 683 by the first model's own count (847 without, 1,530 with) and 1,052 by the second's (1,003 and 2,055).
+- **Which tool:** neither model took the wrong one of `update_plan` and `update_project_tasks`. The first marked the task by `update_project_tasks` and, asked for steps of its own, called no tool and answered in words. The second kept its steps with `update_plan`, and on the task read the plan and stopped with an empty reply, twice.
+- **Which form, as first built:**
+
+| | `gpt-5.4-nano` | `ministral-3b` |
+| --- | --- | --- |
+| One word | Right form at once, version written. Then it took the answer for a refusal, made eight more calls and told the person the edit did not apply | Right, two calls |
+| One section | A passage with its section, refused twice with the four forms, gave up | Right, two calls; once with a heading of level 1 where the section had level 2 |
+| A section after another | Right, two calls | Right, after two calls of the reading tool with the writing tool's arguments |
+| A new plan | `plan` and `new_plan` together, refused, then right | Right, one call |
+| 255 KiB | Read the section by its heading, not the whole. Then a passage with its section five times, and nothing written | Read the section, said what it would do, and stopped |
+
+- **What was changed for it,** by the lead, with one test (`test_what_a_small_model_tripped_on_is_said_in_words_that_lead_on`):
+  - **The answer of a write begins with "Done:"** and says "kept as version 2, which the user has not approved yet. Do not send this change again." Before, "It is not approved by the user." stood alone and was read as a refusal.
+  - **A passage with its section is taken,** and looked for in that section alone. The first rewording, which told the model in words to leave the section out, worked on the short plan and not on the long one: there it sent the same call four times and the run stopped. **This is a fifth form, beyond this section's table, and the user's to overrule.** The words to a model say "change that section, or one passage of it", and that is what the model sends. A passage with `after` is refused, in words that say what to leave out.
+  - **`plan` and `new_plan` together** are refused in words that say which alone does what.
+  - **A section written without its heading** is told the heading it has, "as in \"## Store\"", where an example of another name stood.
+  - **A section written with a heading of another level** is told so in the answer, in place of "Do not send this change again", with the line to write.
+- **After it,** both models changed the 255 KiB document in two calls, about 5,500 and 6,900 tokens sent in all, and the first mended the word and replaced the section in two calls each.
+- **On a frontier model,** by the user's word of 2026-12-31: `gpt-6.2-sol` at its maker's service, at its own context of about a million tokens, where one result may be 128 KiB, the same seven cases once each, after the mend. **All seven right:**
+
+| | Calls | Tokens sent |
+| --- | --- | --- |
+| One word | Read whole, passage | 5,473 |
+| One section | A rewrite of the section unread, refused as not seen; read it; passage | 7,690 |
+| A section after another | One | 3,509 |
+| A new plan | One | 3,460 |
+| A task taken and marked done | Read the task, in progress, done with a result | 9,846 |
+| Steps of its own | `update_plan`, three steps | 4,650 |
+| 255 KiB | Read the section by its heading, passage. It did not read the whole | 5,857 |
+
+  - 40,500 tokens sent and 900 written, about 9 cents by the prices others list for it, which the service does not give. The user lifted the limit of a dollar for this key on the same day.
+- **On a medium model,** by the user's word of the same day: `meta/muse-glimmer-1.5` through the gateway, the same seven cases once each, after the mend.
+  - **At its own context, all seven right:** one word in two calls, a section in three (two reads, then `section` and `content`), a section after another in two, a new plan in one, the task in four (two reads, in progress, done with a result), its own steps with `update_plan`, and the 255 KiB document in two: the section read by its heading, then a passage. 71,000 tokens sent, about 1.2 cents.
+  - **Held to a context of 4,096 it has no room.** By its own count the instructions take 1,660 tokens and the three definitions 1,011 more, so with 1,024 kept for the reply about 400 are left. A section was read and written, and then "The next request was not sent: with 1024 tokens kept for the reply it would need about 4110 tokens, and the model's context holds 4096." On the long document and on the task the run ended so after one or two reads. That is the "No room" of [WP-467](#wp-467-what-agents-are-told)'s table, met earlier than Tureen's estimate says.
+- **The same instructions and definitions are counted very differently by each host:** the instructions alone 847, 1,003 and 1,660 tokens; with the three definitions 1,530, 2,055 and 2,671. Tureen's estimate of the definitions, 994, is near two of the three and half as much again as the third. What fits a context of 4,096 goes by the model, and the first request corrects the estimate only once it has been sent.
+- **Open, for the user:**
+  - **A heading of another level.** The second model wrote `# Store` for `## Store` in two of five rewrites of a section. That moves the section and all that follows it in the order of headings, and the tasks whose sections were under it lose them. The answer says it now, and the model saw it and did not write again. Refusing a rewrite whose heading has another level than the section had would hold it; a level can still be changed by a passage. Not built: the plan lets a heading be replaced.
+  - **The second model stops early** where it is to mark a task: it reads the plan and gives an empty reply. No words of a tool were found to be the cause.
+  - **The first model shortened nothing; the second rewrote the long section in one sentence** where it was asked to change one. "Change nothing else" did not hold it, and a rewrite of a section is what it was allowed.
+- **Not measured:** a model on this machine or the other computer; a frontier model of another maker; a context the host itself holds to 4,096, since both hosts have a larger one and the figure was Tureen's setting alone; more than one run of a case, but for those run again after a change.
+
 ### WP-467. What agents are told
 
 **It is built in two halves:** first what is told, the room for it and the notes that rest on others (467a), then what is left behind (467b). Nothing ships between them. A session's own plan is [WP-477](#wp-477-a-sessions-own-plan).
+
+**Before building (2026-12-31, the lead).** The source was read against this section first; the map is the lead's scratch, 25 points. The halves are cut further, each part green by itself and no agent given a note before the rules that take it away exist: **467a** in seven (a1 the names of the plans, a2 a reviewer changes no file, a3 the note's builder, a4 the note is sent, a5 notes that rest on others, a6 news to a run at work, a7 the window), **467b** in two. Part a2 is built first: it needs none of the decisions below.
+
+**Five points are the user's to decide, and nothing that rests on one is built before:**
+
+| | What does not fit | The lead would | Waits |
+| --- | --- | --- | --- |
+| 1 | **The names in the instructions carry how many tasks are done.** That figure changes with every mark by any session, so each session's next run loses the cache from the instructions on. And the note's row 11 gives the names of the other plans again, against "nothing is sent twice" | Put number, name and whether approved into the instructions, and the counts into the note alone | a1 |
+| 2 | **On a host that loads a model at the first request, the context is not known before it,** neither known nor assumed. Small models mostly run on such hosts. The room for a note cannot be reckoned there | Go by what an earlier request of that model learned, where the store has it; else send the note in short, and refuse no run | a4 |
+| 3 | **The words on a done task (WP-465d) carry the plan's name and are in the session's note,** which every later run sends again: with **Project Plans** off, after a move, and after **Works On** changed. Against "not sent while it is off" and "what is left behind" | Put them into the project plan's own note, under its rule; with the switch off say that the task is marked done, without the plan's name | a4 |
+| 4 | **A run can change its model in its middle:** from the planner's to the orchestrator's once its plan is approved, and to a fallback. A note is reckoned once, as the run begins | Reckon it for the smallest context among the models the run is set to use; a fallback goes by trimming and a summary, which makes a whole note anew | a4 |
+| 5 | **"One line: version 5 still holds" against "rows 1 and 2, and the tasks, are given in every note."** Both cannot be read word for word | Read the one line as standing for the document; rows 1, 2 and the tasks are in every note | a3 |
+
+**Settled by the lead where this section is silent, and the user's to overrule:** the store's part of **May Change Files** is built here and its switch in [WP-472](#wp-472-start-an-agent); where no note fits at all the run ends as one ends today where a request is too long, and its task is let go; what a run is told to do, who wrote the text and what was left out count with rows 1 and 2; a task is given whole whatever it takes, 516 tokens being what 500 ordinary characters take; four authors are named, the person and a copy of a session's plan beside the two this section has; the bound for the conversation is twice the note's own share; a chat is given no note; and the tab says what the session's next run would be for, which after a done task is the plan.
 
 - **Every agent of a project** is told, after the names of the collections, which plans are not finished: number and name, how many tasks are done, and whether a version is approved. At most 1 KiB, and beyond that how many more there are.
 - **A session that works on a plan** is given it as its run begins, in a note of its own beside the one that gives the session's plan. What it holds is said below, under **The room for a note** and **What goes in**.
