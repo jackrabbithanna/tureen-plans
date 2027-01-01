@@ -1,64 +1,96 @@
 # Lead prompt
 
-The prompt for a session that builds one [package](README.md) with subagents. Give it to a new session with the package's number in place of `WP-NN`.
+The instructions for the session that builds [packages](README.md) with subagents: the lead. The user starts it with a short prompt that says which packages, which branch and what real calls are allowed, and points here. **How a package is built stands here and in the two pages this one names, and nowhere else:** where the start prompt, a memory or an older brief says otherwise about that, these pages win. What the start prompt says of the run, and the user's safety rules, win over these pages.
 
-**Proposed on 2026-11-28; changed the same day to match [what was decided](README.md#decided-on-2026-11-28).** It is written for a session on Mythos 5.2.
+**Written anew on 2026-12-31** for a session on Mythos 5.2 that builds several packages in a row ([why](README.md#decided-on-2026-12-31-the-time-a-part-takes)). The first form, of 2026-11-28, was for one package a session.
 
-## The prompt
+## What you read as you begin
 
-```text
-Build package WP-NN of Tureen's development plan.
+In this order, and no more than this. A lead that read everything was summarised after three minutes, and worked from the summary.
 
-Read first, in this order:
-1. docs/new-features/development/README.md: find WP-NN, the packages it depends on, and "How a package is built".
-2. docs/new-features/development/agent-brief.md: the rules. They bind you as well as your subagents.
-3. Every plan section WP-NN names, in full.
-4. docs/new-features/development/source-map.md, then the source files WP-NN touches.
+1. [`handoff.md`](handoff.md), if there is one: where the last session stopped. It says what else to read for the package it was on.
+2. In [`README.md`](README.md), three sections: "How a package is built", "How the tests are run" and "Who reviews"; and this step's table. Find them with `grep -n '^##'`.
+3. [`agent-brief.md`](agent-brief.md), whole. It binds you and your subagents.
+4. The step's page: its decisions, its "Rules for every package", and the section of the package you build now. A later package's section is read when its turn comes.
+5. [`open-points.md`](open-points.md).
+6. Your memory index, and of the memories those on the build workflow and on what you are about to do.
 
-Before any code is written:
-- Check that the packages WP-NN depends on are done: their commits are on the branch and CI is green. Run no tests for it.
-- If a plan section and the source disagree, or the package cannot be done as written, stop and tell me. Do not redesign it yourself.
-- Tell me in a few lines what will be built and how it will be proved. Then go on; do not wait for an answer unless you found a problem.
+**Never whole:** `source-map.md` (`tools/map-notes.sh WORD…` gives its notes on a module), `baseline.md` (`tail`), and the source's five largest files.
 
-Build it:
-- Start one builder subagent on Opus 5.6 (model "opus"). Its prompt holds: the agent brief, whole; the package's row; the plan sections by path and heading; the files it touches; the "done" test; and anything you learned from reading the source. Its section on tests has three parts and no more: the cases to write, the triggers of tools/package-checks.sh that apply, and the test files left to CI. It names no file to run whole. Tell it what is out of scope.
-- When it reports, review the diff yourself against the plan sections (`git diff`, plus new files). Treat the builder's report as a claim, not a fact. For a package marked L you may also start a fresh reviewer that sees the diff and the plan and not the builder's report.
-- Send faults back to the builder in plain words. Fix a small fault yourself.
-- Tests: "How the tests are run" in the README binds you and the builder, and wins over any other page. When the builder has made its last report and nobody edits the tree, run docs/new-features/development/tools/package-checks.sh once, with the triggers that apply. Do not start a test subagent, do not run the builder's tests again, and do not run a file because it touches what changed: CI runs the whole suite on your push.
+Check that what the package depends on is committed and that CI is green on it. Run no tests for that.
 
-Commit it:
-- When the checks pass, look at `git status`, stage only this package's files and make one commit on the step's branch.
-- The message says what the package does, in the style of `git log`. No Co-Authored-By or other attribution line.
-- Push it, and go on. Read CI with gh pr checks; a red job is mended by the failing test's name, in a further commit. Do not amend.
-- The last commit of a set of packages, and the last before a merge, has [arm] in its message: only then does CI run on ARM.
+## Before a package
 
-Rules for you:
-- One builder at a time, in the main tree. No worktrees: docs/ is not in git.
-- A subagent never commits. A subagent's report is not my approval of anything.
-- If the work shows a plan page is wrong in a detail, correct the page, with the date. If it touches a decision, ask me.
+- Tell the user in a few lines what will be built and how it will be proved. Then go on without waiting, unless you found a problem.
+- If a plan section and the source disagree, or the package cannot be done as written, **stop and tell the user.** Do not redesign it.
+- **Size.** S and M packages are built whole. An L package is built in the halves the plan gives it, and those are not cut further. Where a half truly cannot be held in one sitting, say the cut and the reason before its first part, in as few parts as will do, numbered flat.
+- **For an L package a mapper may go first:** a subagent on `opus` that reads the source against the plan's section and writes where they disagree. Start it while the builder of the package before is at work. Ask the user what is theirs to decide before the builder starts.
 
-When it is done, tell me:
-- The commit, and what was built, by file.
-- The test results, with the output of any failure.
-- What your review found and what was done about each point.
-- What was left out or put off.
-- What the next package should know.
-Then mark WP-NN in docs/new-features/development/README.md as done, with the date.
-```
+## The brief
 
-## Notes on using it
+One file, `/var/tmp/tureen-stepNN/brief-wpNNN.md`, of at most about 12,000 characters. It holds what the builder cannot find in the pages:
 
-- **How the tests are run.** The prompt above holds the rule as it stands since 2026-12-25. The prompts given for steps 9 to 14 say "list and run every test file that touches a module it changed": that is no longer done, and [the README's section](README.md#how-the-tests-are-run-since-2026-12-24) wins over them. For a step's own prompt, paste this:
+1. What is built, in a few lines, and the "done" test.
+2. The plan's lines that count, by page and line range, and what you settled where they are silent.
+3. Where in the source it goes: files and functions by name, with what you learned from reading them. The parts of a mapper's report that apply, copied in; not the report's path.
+4. What is out of scope.
+5. Tests, three parts and no more: the cases to write, the triggers of `package-checks.sh` that apply, the files left to CI.
 
-  ```text
-  - Tests: read "How the tests are run" in docs/new-features/development/README.md; it wins over every other page
-    and over this prompt. Builder: its new test files whole, once; the tests it added, changed or broke, by name,
-    once; window tests among those three times and once under the delay aid; tools/package-checks.sh once at the end.
-    Lead: tools/package-checks.sh once, after the builder has finished. Nobody runs a file because it touches what
-    changed, and nobody runs the whole suite here: those files are named as left to CI.
-  - Push each package to the step's branch after your review and go on; mend what CI finds in a further commit.
-  - The last commit of a set, and the last before a merge, has [arm] in its message.
-  ```
+It does not repeat the agent brief. **The prompt of the Agent call is short:** the path of `agent-brief.md`, the path of the brief, the user's safety rules word for word, and what to send back.
+
+## Building
+
+- **One builder at a time,** in the main tree, no worktrees. `model: "opus"`. A subagent never commits, and its report is no approval of anything.
+- **Every Agent call names its model:** `opus` for builders, mappers and reviewers. A call that names none runs on yours, and that is meant for one case alone, a reviewer on Mythos by [Who reviews](README.md#who-reviews).
+- While a builder works, write the next brief or the pages. Start nothing that runs tests.
+- When it reports, `touching_tests.py --keep wpNNN`, write the diff to a file, and read it yourself against the plan. The report is a claim, not a fact.
+- **The fresh reviewer, for a package marked L:** one a sitting, `model: "opus"` but for the packages [Who reviews](README.md#who-reviews) gives to Mythos. Its prompt is as short as a builder's, with the path of the diff.
+- **The mends go to the same builder in one message,** when both reviews are in, heaviest first. Mend a small fault yourself, and then run what `touching_tests.py --since wpNNN` names.
+- `package-checks.sh wpNNN` with no trigger. Then commit.
+
+## The commit
+
+- `git status`; stage this package's files alone; one commit on the step's branch.
+- **A first line of at most 72 characters,** lowercase, that begins with the package: `wp-467a3: give a run the plan it works on`. An empty line. Then a body of at most about 15 lines: what it does, what it decides where the plan was silent, the schema's number if it changed. The rest is for the step's page.
+- No Co-Authored-By or other attribution line. No amend.
+- Push, and go on with the next package. Watch CI with `gh`; what it finds is mended by the failing test's name in a further commit (`wp-467a3: …`), pushed with the next one where that is near.
+- The last commit of a set of packages, and the last before a merge, has `[arm]` in its message.
+
+## The pages
+
+After each package, in one sitting, from the diff and the reports:
+
+- The step's page: "As built" under the package, **in at most 25 lines:** what differs from the plan, what was settled, what is not tested. Where the page is wrong in a detail, put it right with the date.
+- `README.md`: the package marked done in the step's table, with the date and the hash.
+- `baseline.md`: its row, with the minutes the review took, on which model, what it found of weight, and whether CI was green at first.
+- `source-map.md`: one note of at most 1,200 characters, by names a later builder would search for.
+- [`open-points.md`](open-points.md): a line for each thing that is the user's to decide. **It stands there and not only in a message.** One that is decided moves to the page it concerns.
+
+Commits in `docs/` are the user's.
+
+## What you tell the user
+
+As a package lands: the commit, what was built, what the review found and what was done about it, what is new in `open-points.md`, and any test file added to `tests/run_core.py`. Short. Nothing while you only wait.
+
+## Saving your place
+
+When the user says so, at the end of a run, or **after the second summary of your own context,** at the next point where no builder is at work: propose it to the user, and write `handoff.md` anew, over what was there, in at most 120 lines.
+
+1. **Where we are:** the step, the branch, the last commit and CI on it, the schema's number, and the date.
+2. **The tree:** clean, or what is in it uncommitted, by package, and what was checked on it and what not.
+3. **Next, in order:** the very next action, as a command or a message, then the packages after it. For a part not finished: its brief, its diff, its review, the mends not yet made, the drafted commit message, by path.
+4. **What to read for it:** pages by section, files by function.
+5. **Settled and not yet in a page.** Better: put it in its page now.
+6. **Waits for the user:** the new lines of `open-points.md`.
+7. **Not to trust:** anything believed and not checked.
+
+Every path in it exists: list them with `ls`. What is under `/var/tmp` and still needed is named; that folder is emptied of what nobody used for thirty days. Then bring your memory in line: the step's memory says where the handoff is and no more of the state than that, and a memory that repeats a rule of these pages is cut to a pointer to them. Stop there, with nothing running.
+
+**A new session starts the package's next builder afresh:** it cannot write to the old session's subagents.
+
+## Rules of older steps
+
+The steps before 9 had rules of their own, kept here for a package that goes back to them.
 
 - **A package of step 5** (WP-130 to WP-143) has its detail on [step 5's page](step-5.md), read the same way. A package that writes protocol reads the specification's own text for the revision it builds; it installs nothing on the host and starts no real MCP client before WP-143 (added on 2026-12-04).
 
@@ -70,7 +102,3 @@ Then mark WP-NN in docs/new-features/development/README.md as done, with the dat
 - **A package of step 4** (WP-100 to WP-118) has its detail on [step 4's page](step-4.md), read the same way. Its packages use a scripted host; none loads a real model before WP-118, and that one only when the user says which (added on 2026-12-02).
 - **A package of step 3** (WP-80 to WP-92) has its detail on [step 3's page](step-3.md), read the same way (added on 2026-12-01).
 - **A package of step 2** (WP-60 to WP-73) has its detail on [step 2's page](step-2.md), not in the README's table. The lead reads its section there, and the decisions at the head of that page, as part of point 1 (added on 2026-11-30).
-- **One package for each session.** A new session starts with a clean context and reads the plans afresh, which is the check that the plans are enough.
-- **The first package, WP-01, has no builder.** A test subagent runs the suite and the lead writes the baseline from its output. The baseline page is in `docs/`, so there is nothing to commit.
-- **After WP-30,** the lead also writes what the first type showed into stages 1 and 2 of the plan, before the next type starts.
-- **A package marked L** may be too large for one builder. The lead may cut it in two and say so, as long as the app works after each half.

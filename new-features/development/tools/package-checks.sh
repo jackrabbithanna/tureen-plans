@@ -1,11 +1,16 @@
 #!/bin/sh
-# The fixed checks of a package, for its builder at the end and for the lead before the commit, once each:
+# The fixed checks of a package: for its builder at the end, with the triggers, and for the lead before the commit, with none.
 #   package-checks.sh TAG [module] [string] [page] [call] [setting] [table] [tool]
-# The triggers are those of "How the tests are run" in ../README.md, which says when each is given. It takes no test
-# file: a test the package wrote or changed is run by name with run-tests.sh, and every other file is left to CI.
-# TUREEN_CHECK_DISPLAY is the Broadway display (75); TUREEN_WORK the folder with run-tests.sh and annotations.sh.
-cd "$(dirname "$0")/../../../.." || exit 2
-W=${TUREEN_WORK:-/var/tmp/tureen-step14}; N=${TUREEN_CHECK_DISPLAY:-75}; LINT=/var/tmp/tureen-step10/lint/bin
+# First ruff, mypy and the type hints, side by side, in about a minute. Where one of them fails it stops there, before the tests
+# of the triggers, which take minutes. The triggers are those of "How the tests are run" in ../README.md, which says when each is
+# given. It takes no test file: a test the package wrote or changed is run by name with run-tests.sh; touching_tests.py names the
+# old ones it may have broken; every other file is left to CI.
+# TUREEN_CHECK_DISPLAY is the Broadway display (75); TUREEN_WORK the scratch folder (/var/tmp/tureen-work); TUREEN_LINT the folder
+# with ruff and a Python that has mypy (README.md here says how it is made).
+HERE=$(cd "$(dirname "$0")" && pwd); cd "$HERE/../../../.." || exit 2
+W=${TUREEN_WORK:-/var/tmp/tureen-work}; N=${TUREEN_CHECK_DISPLAY:-75}; LINT=${TUREEN_LINT:-$HOME/.cache/tureen-dev/lint/bin}
+mkdir -p "$W"
+[ -x "$LINT/ruff" ] || { echo "No ruff in $LINT: tools/README.md says how the folder is made."; exit 2; }
 [ $# -ge 1 ] || { echo "usage: package-checks.sh TAG [module string page call setting table tool]"; exit 2; }
 TAG=$1; shift
 case "$TAG" in module|string|page|call|setting|table|tool|test_*) echo "The first argument is a name for the logs, as wp340."; exit 2;; esac
@@ -28,8 +33,19 @@ for each in "$@"; do
   esac
 done
 BAD=0
+"$LINT/ruff" check --no-cache . > "$W/checks-$TAG-ruff.log" 2>&1 & RUFF=$!
+"$LINT/python3" -m mypy --cache-dir "$W/mypy-cache" > "$W/checks-$TAG-mypy.log" 2>&1 & MYPY=$!
+"$HERE/annotations.sh" > "$W/checks-$TAG-hints.log" 2>&1 & HINTS=$!
+wait $RUFF || BAD=1; echo "ruff: $(tail -1 "$W/checks-$TAG-ruff.log")"
+wait $MYPY || BAD=1; echo "mypy: $(tail -1 "$W/checks-$TAG-mypy.log")"
+wait $HINTS; said=$(tail -1 "$W/checks-$TAG-hints.log"); case "$said" in *"failing 0") ;; *) BAD=1;; esac; echo "type hints: $said"
+if [ $BAD = 1 ]; then
+  grep -hE '^(src|tests|tools).*(error|:[0-9]+:)|^ *-->|^HINT FAILS' "$W/checks-$TAG-ruff.log" "$W/checks-$TAG-mypy.log" "$W/checks-$TAG-hints.log" | head -20
+  [ -n "$FILES$NAMED" ] && echo "The tests of the triggers were not run: mend these first, then run this again."
+  echo "PACKAGE CHECKS FAILED"; exit 1
+fi
 ran() {  # the log's name, the globs, the names
-  TUREEN_RUN_TIMEOUT=${TUREEN_RUN_TIMEOUT:-1200} "$W/run-tests.sh" "$N" "$2" "$3" > "$W/checks-$TAG-$1.log" 2>&1 || BAD=1
+  TUREEN_RUN_TIMEOUT=${TUREEN_RUN_TIMEOUT:-1200} "$HERE/run-tests.sh" "$N" "$2" "$3" > "$W/checks-$TAG-$1.log" 2>&1 || BAD=1
   echo "$1: $(grep -E '^(Ran |OK|FAILED|FAIL:|ERROR:|BUILD FAILED|Named tests)' "$W/checks-$TAG-$1.log" | tr '\n' ' ') $W/checks-$TAG-$1.log"
 }
 if [ -n "$FILES" ]; then
@@ -37,8 +53,5 @@ if [ -n "$FILES" ]; then
   echo "whole: $GLOBS"; ran whole "$GLOBS" ''
 fi
 [ -n "$NAMED" ] && ran named "$NAMED" "$NAMES"
-said=$("$LINT/ruff" check --no-cache . 2>&1) || BAD=1; echo "ruff: $(echo "$said" | tail -1)"
-said=$("$LINT/mypy" --cache-dir "$W/mypy-cache" 2>&1) || BAD=1; echo "mypy: $(echo "$said" | tail -1)"
-said=$("$W/annotations.sh" 2>&1 | tail -1); case "$said" in *"failing 0") ;; *) BAD=1;; esac; echo "type hints: $said"
 [ $BAD = 0 ] && echo "PACKAGE CHECKS passed" || echo "PACKAGE CHECKS FAILED"
 exit $BAD

@@ -1,129 +1,153 @@
 # Agent brief
 
-The rules every agent that builds or reviews a [package](README.md) is given. The lead session pastes this page, whole, into each subagent's prompt.
+The rules every agent that builds or reviews a [package](README.md) works by. **This is the one page of rules.** A brief names it and does not repeat it.
 
-**Proposed on 2026-11-28; the rules on commits were decided the same day.** Each rule comes from something that went wrong or was decided earlier.
+**Made one page on 2026-12-31,** from this page, step 14's `builder-common.md` and step 25's, which each changed the one before. Each rule comes from something that went wrong or was decided. Where an older brief or a file under `/var/tmp` says otherwise, this page wins; on tests, [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) wins over this page too.
+
+## What you read, and what you do not
+
+In this order, before you write anything:
+
+1. This page.
+2. Your brief.
+3. The lines of the step's page your brief names: your package's section, the step's "Rules for every package", and the decisions it points to. Not the page whole.
+4. [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24), that section alone.
+5. `tools/map-notes.sh WORD…` for each module you will change. **Never `source-map.md`, `baseline.md` or `README.md` whole:** they are 340, 460 and 250 KB.
+
+Then the source, by what you need of it:
+
+- **A large file is read by function.** `grep -n 'def \|^class ' FILE` first, then the functions you need by line range. The largest are `widgets/agent_view.py`, `tools/executor.py`, `agent/loop.py`, `engine/engine.py` and `chat_run.py`, each 50,000 to 100,000 tokens whole.
+- **Begin to write early.** In step 25 builders read 140,000 to 520,000 tokens before their first line, and four of eleven had their context summarised before it, so they read much of it again. Read what the first piece needs, write it, and read on for the next.
+- **Keep notes** in your scratch folder of what you settled and where things are: after a summary you go on from those, not from the files again.
 
 ## The project
 
-- **Tureen** is a GTK4 and libadwaita app in Python, built with Meson and shipped as a Flatpak (`io.github.jackrabbithanna.Tureen`).
-- **The repository** is `/home/jackrabbithanna/Projects/tureen`. Source is in `src/`, tests in `tests/`, translations in `po/`.
-- **The plans** are in `docs/new-features/`. That folder is excluded from git, so `git status` does not show it.
-- **Python 3.11** is the minimum. No asyncio, no pydantic, no MCP or agent SDK in the app.
+- **Tureen** is a GTK4 and libadwaita app in Python, built with Meson and shipped as a Flatpak (`io.github.jackrabbithanna.Tureen`), with an engine in a daemon.
+- **The repository** is `/home/jackrabbithanna/Projects/tureen`: `src/`, `tests/`, `po/`, `documentation/` (the user's pages).
+- **The plans** are in `docs/new-features/`. `docs/` is a git repository of its own that the user commits; Tureen's `git status` does not show it.
+- **Python 3.11** is the minimum, for syntax and for the standard library. This machine has 3.14. No asyncio, no pydantic, no MCP or agent SDK in the app.
 - **The native Meson build is the baseline.** Do not design around a limit of the Flatpak.
 
-## What you may do
+## Safety
 
-- Edit files under `src/`, `tests/`, `po/` and `data/`, and the build files, as your package needs.
-- Run the tests that [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) gives a builder, and no others.
-- Write temporary files only in the scratchpad folder you are given.
+The user's words. They bind you, and stand above everything else you read:
 
-## What you must not do
+- Never start Tureen or a daemon against my real data, never open my real tureen.db, never read the keyring. Only the lead may use the key files, for the real calls allowed above. Tests use temp HOME and XDG folders only.
+- Never signal a process group, PID 0 or -1; no kill -1, killall or pkill; end only an exact PID a test started. Every process a test starts ends at a deadline.
+- No sudo, no host installs, no flatpak override, systemctl, gsettings or dconf. Do not install or load a model on this machine.
+- Subagents call no model provider.
+- Send nothing that names me, my email or this project to an outside service.
 
-**Git and releases**
-- Do not commit, push, create a branch, stash or reset. The lead session commits; a subagent never does.
-- Do not change the version number.
+What follows from them:
 
-**Processes and signals**
-- Never signal a process group, PID 0 or PID -1. No `kill -1`, `killall`, `pkill` or `os.killpg`.
-- Kill only a process you started, by its own PID.
-- Every process you start must end by itself at a deadline. A loop that waits for another process needs its own `timeout`; a `pgrep -f` pattern inside such a loop matches the loop itself and never ends (added on 2026-11-28, after WP-05 left one behind).
-
-**The machine**
-- No `sudo`. Install nothing on the host. No `flatpak override`.
+- **The user's own daemon runs on this machine.** It is never asked to exit, attached to or signalled. Never run an installed `tureen`, nor `_build/src/tureen` or a launcher except from a test that has set `HOME`, `XDG_DATA_HOME`, `XDG_RUNTIME_DIR` and the other XDG folders to its own. Never use a tool named `mcp__tureen__…`.
+- **No network.** A scripted model and a scripted server throughout; no request to an address that is not on this computer; nothing is downloaded. Never read `~/.config/tureen/*.key`.
+- **No `meson install`** but with `--destdir` into a scratch folder. **Never `dbus-run-session` on the host,** only inside `flatpak build`, as the scripts do.
+- **No git that changes anything:** no commit, push, branch, stash, reset, checkout or restore. The lead commits. Do not change the version number.
+- **Edit nothing under `docs/`,** and under `documentation/` only a sentence your package makes false (below).
 - Do not log out or end a session, change lingering, edit the crontab or SSH keys.
-- Do not install or load a model or a provider. Large models have ended the desktop session by using all the memory. If a test needs a model, stop and ask.
+- **A wait is for an exact PID, with a deadline.** `until ! pgrep -f …` matches itself and never ends.
 
-**The user's data**
-- Never start Tureen against the user's real data, and never open the real `tureen.db`. Tests use a temporary folder.
-- Do not read the keyring.
+### Memory and disk
 
-**Outside services**
-- Send nothing that names the user, their email address or this project to an outside service.
-- Do not call a paid provider.
+The machine is a Raspberry Pi with 16 GB shared with the desktop. On 2026-12-21 a builder's trial wrote a file of 1.6 GB and ended the user's terminal and browser.
+
+- No file over 16 MB, and no more than 100 MB of scratch in all. A bound of 256 KiB is shown with 1 MB, or with a sparse file from `os.truncate`.
+- Nothing over 64 MB built in memory. Every loop that writes or grows something has a bound in its own condition.
+- Every trial outside the test runner runs under `ulimit -v 2000000` and `timeout 120`. A worst case starts small and is doubled while it stays under a second.
+- `df --output=avail -m /` before the first run and before the report: under 1,500 MB free, stop and say so.
+- **One test run at a time.**
+- **Scratch** is `/var/tmp/tureen-work/wpNNN/`, the only folder the test sandbox sees (it cannot see `/tmp`). Remove what you made before you report.
 
 ## How the code is kept
 
-- **`src/meson.build` lists every Python file by hand.** Add each new module. A new package needs its own source list and install block.
-- **Headless modules stay headless.** A module outside `src/widgets/` must not import Gtk, Adw or Gdk, unless it is one of `WITH_GTK` in `tests/test_architecture.py`. Only store modules run SQL.
-- **Strings.** Every new string shown to a user is wrapped in `_()` and translated in all 14 catalogues in `po/`. A new file that calls `_` is added to `po/POTFILES.in`. Insert entries by hand next to related ones; do not regenerate `tureen.pot`. Match the wording of existing strings.
-- **Third-party code** is taken as a design by default. Code is copied only case by case, with its header kept and an entry in `THIRD-PARTY-NOTICES`. Ask first.
 - **Follow the style of the file you are in.** Short modules, few comments, a docstring that says what the thing is for.
-- **Remove what you replace.** A type that moves onto the engine loses its old path in the same package. No switch between old and new.
+- **Remove what you replace.** No switch between old and new.
+- **`src/meson.build` lists every Python file by hand.** Add each new module.
+- **Headless modules stay headless.** Outside `src/widgets/` nothing imports Gtk, Adw or Gdk but what is in `WITH_GTK` of `tests/test_architecture.py`. Only store modules run SQL. A module the window loads imports no store and nothing of the engine's inside; `tools/executor.py` takes no new top-level import of an agent module.
+- **Type hints are read at once on 3.11** and only when asked on 3.14. Never give a field or an argument the name of a module or class its own hint uses.
+- **Strings a person reads** are wrapped in `_()` and put in all 14 catalogues, `po/tureen.pot` and, for a new file, `po/POTFILES.in`, by hand beside related ones. Never regenerate the pot. A string that is gone comes out of all of them. `tools/po/show.py 'Allow Once'` shows how the catalogues say something; `tools/po/potool.py` parses them.
+- **Words a model reads** (a tool's description, errors, results, instructions, notes) are English and not wrapped. Say what was done before what was not: a small model read "It is not approved by the user" as a refusal and wrote again eight times (WP-466).
+- **What an agent or another party wrote** is shown as plain text, cleaned as outside text (`agent.plan.cleaned`, `hidden_text`), never as markup. A test with a name that holds `<b>` and `&` proves it wherever it is shown anew.
+- **The daemon says what is held, bound or refused,** in the transaction of the change. A window only shows it.
+- **The user's pages:** a sentence of `documentation/` that your package makes false is put right in your package, in the page's plain style, and no more.
+- **Third-party code** is a design to learn from. Copy none without asking.
 
-## Running the tests
+### Lists kept by hand
 
-**Read [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) first; it wins over your brief.** In short, a builder runs:
+The usual miss. Look here for what you add, and give `package-checks.sh` the trigger.
 
-1. The test files it added, whole, once.
-2. The tests it added or changed in an old file, by name, once.
-3. The old tests its change breaks, by name, after the mend.
-4. `tools/package-checks.sh TAG trigger…`, once, at the very end.
-5. For window tests under 1 and 2 only: three times, and once under the delay aid.
+| You add or change | Look at | Trigger |
+| --- | --- | --- |
+| A module or an import | `test_architecture`, `test_window_imports`; `test_cli` (`COMMAND_MODULES`, `RUN_MODULES`, `COMPLETE_MODULES`), `test_mcp_bridge` (`BRIDGE_MODULES`); for `src/cli/`, the engine or a kind of run also `test_checklist`'s `test_point_7_every_kind_and_all_it_imports_is_headless` | `module` |
+| A string a person reads | the 14 catalogues, the pot | `string` |
+| A page, or a figure, default, label or command one states | `test_*documentation`: grep `tests/` for the figure | `page` |
+| An engine call or notice | `engine/client.py` (`MIRRORED`, `NOT_MIRRORED`, `NOT_TAKEN`, `TIMEOUTS`), `engine/own.py` schemas, `calls.OWN_ACCESS`; `test_client` (the count, the stores a view never opens), `test_socket`, `test_own_calls` (`WRITES`, `WINDOW_CALLS`, `SOME`) | `call` |
+| A setting or its row | `test_settings_store` (`KEYS`, four places), `test_a_session_is_made_and_changed_only_with_good_settings` in it, `test_model_tools` leak tests, `test_sent_figures`, `documentation/settings-file.md`; `test_preferences` lists every row by title, in order. A row that changes its kind: grep `tests/` for the key | `setting` |
+| A table, a column, a migration | `test_checklist` (`RUN_STORE`, `OTHER_TABLES`), `search_reader.SCHEMA_VERSION`, "Schema history" in `documentation/data-and-upgrades.md` (also trigger `page`), `test_run_store` (`test_sessions_keep_their_fields`, `test_reads_use_the_keys_and_indexes`), `legacy_schema`; grep `tests/` for `pre-v` and the old number | `table` |
+| A tool, or what a run is offered | `test_new_agent`, `test_os_read`, `test_mcp_server`, `test_result_fits`, `test_small_model`, `test_agent_session`, `test_recipe_agent`, `test_result_limit`; window tests that compare a request's tools or its prompt whole (`offered(`, `self.request(`, `asked[`) | `tool` |
+| A provider's request body | `test_settings`' `test_request_bodies_hold_only_wire_options` | |
+| A command's option | `test_cli_complete` | |
+| A `CUSTOM` event a request is built from | `run_store.context_details` | |
+| What a move of a session changes | `sessions/moveEffects` and `widgets/session_moves.sentences()` | |
+| A test file that needs no GTK | `tests/run_core.py`; prove it with `core-loads.sh`, and name it in your report: the user is told | |
 
-**Nothing else.** Not the whole suite, not an old window file whole, and not a file because it touches what you changed: name those in your report as left to CI. After thirty minutes of testing in all, stop testing and report.
+**Something new read from a run, a call or a context** (`context.settings`, `run.last_asked`) breaks the tests' stand-ins that lack it. `touching_tests.py` finds most of them.
 
-What follows says how a run is made.
+## Tests
 
-The host Python lacks `sqlite_vec`, so the suite runs inside the Flatpak build folder, on a Broadway display:
+**What you run is [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24), and nothing else.** How a run is made; all of it is in `docs/new-features/development/tools/`:
 
-```sh
-flatpak build --share=network _flatpak sh -s -- 'test*.py' < script.sh
-```
+| | |
+| --- | --- |
+| `run-tests.sh N 'test_x.py' 'Case.test_one Case.test_two'` | Tests by name. N is your display: **72 or 73 for a builder,** 75 for the lead. Without the third argument the file whole. Ends after 15 minutes (`TUREEN_RUN_TIMEOUT=seconds`). **Exact words:** a name that finds nothing ends the run in words. |
+| `touching_tests.py` | The old tests your change is likely to have broken, with the line that runs them (about 20 seconds) |
+| `run-delayed.sh N 'test_x.py' 'names'` | A window test under the delay aid. It must say `SWEEP delayed handoffs: N` with N over 0 |
+| `core-loads.sh test_x` | Whether a file of `tests/run_core.py` loads without GTK: `failing 0` |
+| `package-checks.sh wpNNN trigger…` | The fixed checks: lint and type hints first, then the triggers' tests. Its last line goes into your report |
 
-The script, run from the repository root inside the sandbox:
+- **Read the `Ran N tests` line.** A run without one proves nothing. Broadway's server now and then aborts in the middle of a window file, with and without your change: run those again in groups by name, and say so.
+- **Writing a window test:** read part 5 of How the tests are run. Besides:
+  - An `Adw.AlertDialog` is answered with `set_close_response(X); force_close()`, never `emit('response')` and then a close.
+  - A condition given to `pump_until` that presses a button presses once.
+  - Notices over a socket are read with `notices()` of `tests/test_skill_calls.py`, never as an exact list.
+  - CI's screen is xvfb (X11) at 1280 px; Broadway here is 1024 by 768 and gives no sizes. A test that needs a size uses its file's `sized()` helper, and scrolls to a row before it presses it.
+  - **No widget is removed, and no test ends, with the keyboard's focus on a row that goes:** hand the focus on first (`widgets/plan_comment_list` `emptied`). GTK 4.22 crashes on CI otherwise. No widget is made, changed or freed off the main thread.
+  - A test that opens an expander switches animations off (`tests/test_session_words.py`).
+  - A test that starts a child with a window passes on `DISPLAY`, `XAUTHORITY` and `GSK_RENDERER`.
+- **A new test never names the real data folder:** a module whose default path is the real database (`search_reader`) is always given a path.
 
-1. `meson compile -C _build`
-2. Start `gtk4-broadwayd :NN &` on a display number nobody else is using, and note its PID.
-3. Export `GDK_BACKEND=broadway BROADWAY_DISPLAY=:NN TUREEN_REQUIRE_DISPLAY=1 PYTHONDONTWRITEBYTECODE=1`, and `TUREEN_TEST_PATTERN=$1` to run part of the suite. `TUREEN_TEST_NAMES='word other_word'` beside it runs only the tests of those files whose names hold one of the words (added on 2026-12-24).
-4. `dbus-run-session -- python3 tests/run.py "$PWD" "$PWD/_build/src/tureen.gresource"`
-5. Kill your own `broadwayd` by its PID.
+## When the plan and the source disagree
 
-- The sandbox cannot see `/tmp`. Pass the script on standard input.
-- Give a run a `timeout`; the work folder's scripts have one of 15 minutes.
-- Three layout tests cannot pass on Broadway and are skipped there (`test_ui.not_on_broadway`); CI runs them on X11.
-- `ruff` and `mypy` are not installed. Put the versions pinned in `.github/workflows/validation.yml` into a scratchpad virtual environment, and run `ruff check .` and `mypy` from the repository root. `PyGObject` does not build there; make the environment with `--system-site-packages` and leave it out (added on 2026-11-28). Keep the caches out of the repository: `ruff check --no-cache .` and `mypy --cache-dir` set to a scratchpad folder.
+**Stop and say so. Do not build something else in its place.** The same where your brief cannot be met as written, or an old test shows that something changes that your section says does not.
 
-## What "done" means
+## Done
 
 1. The package's own "done" test passes.
-2. The tests of [B1 to B3](README.md#how-the-tests-are-run-since-2026-12-24) pass, and the files you left to CI are listed. The whole suite passing is CI's to show, after the lead's push.
-3. `tools/package-checks.sh`, with the triggers that apply, ends in `PACKAGE CHECKS passed`: it holds `ruff`, `mypy` and the check of type hints.
-4. No process of yours is still running.
+2. What How the tests are run gives a builder has passed, and the files left to CI are named.
+3. `package-checks.sh` with the triggers that apply ends in `PACKAGE CHECKS passed`.
+4. No process of yours is running, and your scratch is removed.
 
-## What to report
+## The builder's report
 
-Say it plainly, in this order:
+Plainly, in this order, and short: the lead reads the diff.
 
-1. What you built, by file.
-2. What the tests showed: each run's command and result line, how many minutes testing took in all, and the failing output if any test fails. Then the test files **left to CI.**
+1. What you built, by file, a line each.
+2. The tests: each run's command and result line, the minutes in all, the output of what fails. The last line of `package-checks.sh`. The files **left to CI.**
 3. What you could not do, and why.
-4. Where the plan did not fit the code. **If the plan is wrong, stop and say so. Do not build something else in its place.**
-5. Anything you did that was not asked.
+4. Where the plan did not fit the code, and what you settled where it is silent.
+5. Anything not asked for. Every string added, changed or removed, in English; every list kept by hand you changed; every sentence of the user's pages; every file added to `tests/run_core.py`.
 
-## For an agent that runs the tests
+## For a round of mends
 
-**Not used since 2026-12-04:** CI runs the whole suite on every push. Kept for a run the user asks for.
-
-- Run the whole suite, `ruff check .` and `mypy`, as above.
-- Return the output itself: the summary line, every failure with its traceback, and every `ruff` and `mypy` message. Do not say only that it passed.
-- Change no file.
+- Mend what the lead lists, and no more.
+- Then `touching_tests.py --since wpNNN` (the lead kept the tree under that name before the round), and run what it names with the tests you added or changed, by name.
+- Then `package-checks.sh wpNNN` with no trigger, or with one the mends are the first to call for.
 
 ## For a reviewer
 
-The lead session reviews. When it gives a review to a fresh agent:
-
-- You run no tests. You read.
-- You are given the diff and the plan sections. You are not given the builder's report.
-- Look for: faults; a departure from the plan; an old path left beside the new one; a test that proves nothing; a missing translation or build entry; a headless module that now needs GTK.
-- Say what you checked and what you did not.
-
-## For the lead session
-
-- One commit for each package, on the step's branch, after the checks pass. The message says what the package does, in the style of the repository's history.
-- No attribution line on a commit.
-- The lead pushes the commit after its review, so that CI runs on the step's pull request; the lead goes on with the next package and mends what CI finds in a commit that follows.
-- **Tests: one thing, once.** With the builder finished and nobody editing the tree, run `tools/package-checks.sh TAG trigger…`. Do not run the builder's tests again and make no list of files of your own.
-- **A brief's section on tests** has the cases to write, the triggers, and the files left to CI. It names no file to run whole.
-- **At the end of a set of packages,** and before the pull request is merged, the last commit's message holds `[arm]`; [the wide run](README.md#how-the-tests-are-run-since-2026-12-24) is made where the set needs it, and the step's page says which was chosen.
-- Stage only the package's files. Look at `git status` first.
+- You run no tests and change nothing. `git diff`, `git show`, `git log` and `git grep` are fine.
+- You are given the diff, the brief and the plan's section. You are not given the builder's report: if you come across it, leave it.
+- **Look for:** faults, with the input or the order of events that shows each; a departure from the plan; an old path left beside the new; a test that proves nothing, and the case that has none; a missing translation, build entry or line of a list kept by hand; a headless module that now needs GTK; on hostile input, a pattern or a loop that grows faster than its input.
+- **Read the diff first,** then the source round each hunk that matters. Not the map, not the plan whole.
+- **Report by weight, heaviest first.** Each finding: where, what is wrong, how it fails, how sure you are, the smallest mend. Say at the head whether anything is of weight. Leave out what is only taste. Then what you checked and what you did not.

@@ -484,6 +484,9 @@ In build order:
 **Rules for every package**
 
 - **A sentence of the user's pages that a package makes false is put right in that package.** WP-474 reads the pages whole.
+- **Nothing changes for a session in no project,** neither what it is sent nor which tools it has, and a session's own plan stays as it is but for what a package's section says. An old test that shows otherwise is a finding, not a test to change.
+- **What an agent wrote is an outside party's words:** a plan's name, a task's text, a result.
+- The rules for builders are the [agent brief](agent-brief.md)'s, and since 2026-12-31 no longer a file under `/var/tmp/tureen-step25/`.
 - Tests are run as [How the tests are run](README.md#how-the-tests-are-run-since-2026-12-24) has it.
 
 ### WP-465. The store

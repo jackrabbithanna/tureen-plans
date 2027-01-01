@@ -50,7 +50,7 @@ src/image_run.py:79: note: By default the bodies of untyped functions are not ch
 
 ## How it was run
 
-As the [agent brief](agent-brief.md#running-the-tests) says, on Broadway display `:84`, with `TUREEN_TEST_PATTERN` unset.
+As the [agent brief](agent-brief.md#tests) says, on Broadway display `:84`, with `TUREEN_TEST_PATTERN` unset.
 
 | | Version |
 | --- | --- |

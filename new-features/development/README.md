@@ -37,26 +37,29 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
-| [Lead prompt](lead-prompt.md) | The prompt for the session that runs a package with subagents |
+| [Lead prompt](lead-prompt.md) | The instructions for the session that runs packages with subagents, and how it saves its place |
+| [Handoff](handoff.md) | Where the last lead session stopped, for the next one. Written anew each time; there is none until a session has saved its place |
+| [Open points](open-points.md) | What waits for the user's word, in one list |
 
 ## What a package is
 
 - **One piece of work that leaves the app working.** After it, the whole test suite passes and the app starts.
 - **It names its plan sections.** The plans say what and why. The package says which sections apply.
 - **It has a "done" test** that an agent can run.
-- **It ends with one commit, made by the lead session** once its checks pass (decided on 2026-11-28). No subagent commits, and nothing is pushed.
+- **It ends with one commit, made by the lead session** once its checks pass (decided on 2026-11-28), and pushed to the step's branch (2026-12-04). No subagent commits.
 
 ## How a package is built
 
 | Step | Who | What |
 | --- | --- | --- |
 | 1 | Lead session (Mythos 5.2) | Reads the package and its plan sections. Writes the builder's brief. |
-| 2 | Builder subagent (Opus 5.5) | Writes the code and its tests. Runs [the narrow set](#how-the-tests-are-run-since-2026-12-24) (B1 to B5) and nothing else. Reports what it did, what it could not do and what it found that the plan did not expect. |
-| 3 | Lead session | Reviews the diff against the plan sections: faults, departures from the plan, an old path left beside the new one. Sends faults back to the builder. |
-| 4 | Lead session | With the builder finished, runs `tools/package-checks.sh` once. No test subagent, no whole suite, no second run of the builder's tests. |
-| 5 | Lead session | Commits the package on the step's branch and pushes it; CI runs the whole suite. Writes findings into the plans where a plan was wrong. Tells the user what landed. |
+| 2 | Builder subagent (Opus 5.6) | Writes the code and its tests. Runs [the narrow set](#how-the-tests-are-run-since-2026-12-24) (B1 to B5) and nothing else. Reports what it did, what it could not do and what it found that the plan did not expect. |
+| 3 | Lead session, and for a package marked L [a fresh reviewer](#who-reviews) | Read the diff against the plan sections: faults, departures from the plan, an old path left beside the new one. The lead keeps the tree (`touching_tests.py --keep wpNNN`) and sends the faults back in one message. |
+| 4 | The same builder | Mends, and runs what its mends touch. |
+| 5 | Lead session | Reads the mends, runs `tools/package-checks.sh wpNNN` **with no trigger** (half a minute), commits and pushes. CI runs the whole suite. |
+| 6 | Lead session | Writes the package into the pages, with what the plan had wrong, and tells the user what landed. |
 
-**The table is as it stands since 2026-12-25.** As decided on 2026-11-28, a test subagent ran the whole suite here for each package and the lead did not push; the user changed that on 2026-12-04 (CI runs the suite, the lead pushes to the step's branch) and on 2026-12-24 and 2026-12-25 (what is run here is narrow).
+**The table is as it stands since 2026-12-31.** As decided on 2026-11-28, a test subagent ran the whole suite here for each package and the lead did not push; the user changed that on 2026-12-04 (CI runs the suite, the lead pushes to the step's branch), on 2026-12-24 and 2026-12-25 (what is run here is narrow) and on 2026-12-31 ([who reviews, and what the lead runs](#decided-on-2026-12-31-the-time-a-part-takes)).
 
 ### How the tests are run, since 2026-12-24
 
@@ -70,25 +73,26 @@ The rule in one sentence: **on the development machine a test is run only if thi
 | --- | --- | --- |
 | B1 | Test files it **added** | Whole, once. A new *window* test file: three times, and once under the delay aid. |
 | B2 | Tests it **added or changed** in a file that was there | **By name,** once. A *window* test: three times by name, and once by name under [the delay aid](tools/README.md#run_delayedpy-find-tests-that-read-the-window-too-early), which must say it delayed more than 0 handoffs. |
-| B3 | Tests that were there and that its change **breaks or must change,** found by grep for the name, figure or words it changed | By name, once after the mend. |
-| B4 | The **fixed checks** whose trigger applies (the table under 3) | Once, at the very end, after the last edit: `tools/package-checks.sh`. |
+| B3 | Tests that were there and that its change **breaks or must change:** those [`touching_tests.py`](tools/README.md#touching_testspy-the-old-tests-a-change-may-have-broken) names, and any the builder knows of besides | By name, once, before B4; one that fails again after its mend. |
+| B4 | The **fixed checks** whose trigger applies (the table under 3) | Once, at the very end, after the last edit: `tools/package-checks.sh wpNNN trigger…`. It stops before the tests where lint or a type hint fails: mend that and run it again. A test that fails there is mended and run by name. |
 | B5 | `core-loads.sh`, for a test file it added to `tests/run_core.py` | Once. |
 
 - **While it writes,** a builder may run the one test it is working on, by name, as often as it needs. A test that failed is run again alone, not its file.
 - **"Three times" is for window tests only** (a test that opens a window or a widget). An engine, store, command or documentation test is run once.
 - **It never runs:** the whole suite; an old window test file whole; a file because it *touches*, *uses* or *tests* a module it changed; a file a second time because "the tree has changed since".
 - **It reports "left to CI":** the test files that touch what it changed and that it did not run, by name. Finding them is a grep, not a run.
-- **A fix round** runs the tests it added or changed in that round, by name, and B4 once more at its end.
+- **A round of mends** runs the tests it added or changed and those `touching_tests.py --since wpNNN` names, by name; then `package-checks.sh wpNNN` with no trigger, or with one the mends are the first to call for.
 - **If local testing passes thirty minutes in all,** it stops testing, reports what ran and what did not, and leaves the rest to CI.
 
-**2. The lead** runs one thing, once for each package, **after the builder's last report, with no builder at work in the tree:**
+**2. The lead** runs this, once for each package, **after the builder's last report, with no builder at work in the tree:**
 
 | | What | How |
 | --- | --- | --- |
-| L1 | `ruff`, `mypy`, the check of type hints, and the fixed checks whose trigger applies | `tools/package-checks.sh TAG trigger…`, once. |
-| L2 | A test the lead itself wrote or changed | By name, once (a window test as B2). |
+| L1 | `ruff`, `mypy` and the check of type hints | `tools/package-checks.sh wpNNN`, once, **with no trigger.** The triggers' tests are the builder's, and CI's again on the push. |
+| L2 | A test the lead itself wrote or changed, and **after any edit of the source by the lead** what `touching_tests.py` names | By name, once (a window test as B2). |
 
-- **It does not run the builder's tests again,** and makes no list of files "to be safe": it reads the diff and the builder's result lines, commits, pushes, and goes on. (On WP-339 the lead ran 52 whole files for 45 minutes; the lead's runs of WP-336 to WP-339 were 208 files and 169 minutes, and found one failure, in a test the builder was still writing.)
+- **It does not run the builder's tests again,** and makes no list of files "to be safe": it reads the diff and the builder's result lines, commits, pushes, and goes on. (On WP-339 the lead ran 52 whole files for 45 minutes; the lead's runs of WP-336 to WP-339 were 208 files and 169 minutes, and found one failure, in a test the builder was still writing. In step 25 eleven runs with triggers took 72 minutes, while no builder could work, and found one line missing from a list.)
+- **Whoever edits last looks last.** Two of step 25's first red runs came from an edit after the builder's checks: a mend that changed a helper's arguments, and a wording the lead changed by itself.
 - **A builder must not be editing while the lead checks:** the one failure above was that.
 - **If CI is red,** the lead or a builder runs the failing test by name, mends it, and pushes a further commit. No commit is amended. A test that failed on time alone is mended by the helper that fits (**5** below), not by a longer timeout.
 
@@ -98,7 +102,7 @@ The rule in one sentence: **on the development machine a test is run only if thi
 
 | Trigger | Give it when the package | What runs |
 | --- | --- | --- |
-| (none) | always | `ruff`, `mypy`, `annotations.sh` |
+| (none) | always; the lead's run is this alone | `ruff`, `mypy`, `annotations.sh`, side by side |
 | `module` | added a module under `src/`, or an import in one | `test_architecture`, `test_window_imports`, `test_cli`, `test_mcp_bridge` |
 | `string` | added, changed or removed a string shown to a person | `test_i18n` |
 | `page` | changed a page under `documentation/`, or a label, figure, default or command that one states | the nine `test_*documentation` files |
@@ -134,7 +138,7 @@ The script takes triggers, not test files, and refuses anything else, so that th
 - **A window test case runs as the application does,** its engine over the socket: its `setUp` is `test_ui.UITests.setUp`, or calls `window_modes.connect(self)` before any view is made. There is one setup, and no second copy of a test in another. What a test writes straight to the store, the window learns by `self.context.directory.load()`.
 - **No test that a thing is gone,** no list of phrases a page must not say, and no test that repeats a page's sentence: a test of a page holds its names, figures, commands and links to the source. A list kept by hand that the source could give is worked out from the source.
 
-**6. Tests by name.** `TUREEN_TEST_NAMES` has `tests/run.py` run only the tests whose names (`module.Class.method`) hold one of its words, separated by spaces or commas; a word with `*` is a pattern for the whole name. `TUREEN_TEST_PATTERN` says which files are loaded, one glob or several with spaces between. A file that does not load still fails the run, and a name that finds no test ends it in words. The work folder's scripts take both: `run-tests.sh N 'test_chat_view.py' 'too_long'`, and the same for `run-delayed.sh`.
+**6. Tests by name.** `TUREEN_TEST_NAMES` has `tests/run.py` run only the tests whose names (`module.Class.method`) hold one of its words, separated by spaces or commas; a word with `*` is a pattern for the whole name. `TUREEN_TEST_PATTERN` says which files are loaded, one glob or several with spaces between. A file that does not load still fails the run, and a name that finds no test ends it in words. The scripts of [`tools/`](tools/README.md) take both: `run-tests.sh N 'test_chat_view.py' 'too_long'`, and the same for `run-delayed.sh`.
 
 **7. The wide run at the end of a set of packages.** What the narrow runs give up is a window test that is flaky. At the end of a set (a group of a step's table, before its stop and look):
 
@@ -144,9 +148,20 @@ The script takes triggers, not test files, and refuses anything else, so that th
 
 **8. What this costs, and was accepted:** a commit on the step's branch may be red for the twenty minutes CI takes and the time a mend takes; a fault may be found under the next package's work; and a fault that only ARM shows is found at the end of a set.
 
-**One package at a time, in the main tree** (decided on 2026-11-28). `docs/` is excluded from git, so an agent in a separate worktree would not see the plans, and two test runs at once on the development machine slow each other and fail on time.
+**One package at a time, in the main tree** (decided on 2026-11-28). `docs/` is a repository of its own inside this one, so an agent in a separate worktree would not see the plans, and two test runs at once on the development machine slow each other and fail on time.
 
-**The review is the lead's own** is my reading of "Mythos 5.2 orchestrates, reviews". For a package marked L the lead may also start a fresh reviewer that sees the diff and the plan and not the builder's report.
+### Who reviews
+
+**The lead reads every diff itself.** For a package marked L it also starts **one** fresh reviewer for each sitting, which sees the diff, the brief and the plan and not the builder's report, and runs no tests.
+
+**The reviewer's model is chosen each time** (since 2026-12-31):
+
+| The package | The Agent call |
+| --- | --- |
+| Any, unless the next row holds | `model: "opus"` |
+| Changes what is allowed without asking (the policy, approvals, trust, the sandbox, credentials), what holds when two things write at once, or a migration that rewrites or removes what people have stored | No `model`, which gives the lead's own, Mythos; the lead says so as it starts it |
+
+The lead runs on Mythos and reads the same diff, so a reviewer on Opus is also a second pair of eyes of another kind.
 
 **When the plan is wrong.** A builder that finds the plan does not fit the code stops and says so. It does not quietly build something else. The lead brings the question to the user if it changes a decision, and corrects the plan page if it is only a detail.
 
@@ -1135,6 +1150,32 @@ The user stopped step 15 after WP-339 "to optimize how we run tests" and asked w
 | **CI:** ARM at the end of a set and before a merge; parts balanced by recorded time. **Tests:** low-value ones removed, lists worked out from the source, shared helpers for what fails on time, window tests in the setup the application has. | "and proceed with recommended changes from your first answer." |
 
 Chosen by the lead in carrying it out, for the user to change: the `[arm]` mark in a commit's message as what asks for the ARM jobs; the thirty minutes after which a builder stops testing; the bar for adding a file to the fixed checks. **Done at the user's word (`01d7759`):** the unreleased migrations 17 to 47 are one step, 16 to 47, the user's own databases having all been opened at 47. A database at 17 to 46 is refused; the next version is 48.
+
+## Decided on 2026-12-31, the time a part takes
+
+The user asked, in the middle of step 25, whether the way of building could be better. What was found, from the logs of the lead's session between 09:00 and 19:17 (ten parts built):
+
+| | Minutes | |
+| --- | --- | --- |
+| Building | 276 | |
+| The fresh review | 151 | Three on Opus took 3 to 5 minutes each, six on Mythos 17 to 27. Something of weight was found by two of the three and by two of the six: too few to tell them apart, and no sign that the longer ones find more. The change of model was nobody's decision: after a summary of its context the lead no longer named one |
+| Mends | 66 | |
+| The lead's checks | 70 | One failure in eleven runs, a line missing from a list |
+
+- Of the first fourteen CI runs six were red: five for old tests the change had broken and nobody had run, one for a real fault. Two window tests failed on time beside them.
+- The builders read 140,000 to 520,000 tokens before their first line, and four of eleven were summarised before it. The lead was summarised three minutes after it began, a third of its room filled by `source-map.md` alone.
+
+| | | By whom |
+| --- | --- | --- |
+| **The reviewer's model is chosen and not left out by chance,** Opus but for what opens something that was shut | [Who reviews](#who-reviews) | The user asked for the change; which packages go to Mythos is a proposal |
+| **The lead's run has no triggers** | L1 above | The same |
+| **A script names the old tests a change may have broken,** and whoever edits last runs it | B3, L2, [`touching_tests.py`](tools/README.md#touching_testspy-the-old-tests-a-change-may-have-broken) | The same |
+| **Nobody reads the source map, the baseline or this page whole;** the builders' rules are one page | [Agent brief](agent-brief.md), `tools/map-notes.sh` | The same |
+| **L packages are built in the plan's halves,** and not cut further | [Lead prompt](lead-prompt.md) | The user's word: "I think in general trying to keep to sub-packages and not breaking those down further" |
+| **The scripts live in `tools/`,** not in a step's folder under `/var/tmp`, which is emptied of what nobody used for thirty days | [tools](tools/README.md) | Proposed with the rest |
+| **A commit has a short first line and a body** | [Lead prompt](lead-prompt.md) | Proposed: it changes the user's own "one long lowercase sentence" |
+
+**To be looked at after a few packages:** whether reviews on Opus still find what is of weight, and whether CI goes red for what the lead no longer runs. The step's page has the figures for it: each package's row in the [baseline](baseline.md) says how long its review took, on which model, what it found, and whether CI was green at first.
 
 ## Still open in this plan
 

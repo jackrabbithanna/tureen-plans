@@ -1,4 +1,6 @@
-# Test aids kept outside the repository
+# Tools for building packages
+
+Kept in this repository and not in Tureen's. None is in CI.
 
 ## `run_delayed.py`: find tests that read the window too early
 
@@ -35,18 +37,60 @@ after shutdown` three times from `directory._notice`, in tests that pass: a noti
 shut its lane. It is the aid's delay meeting a test's end, not a fault a person would meet. It covers only results handed over with `GLib.idle_add`, at one delay. It is not in git and not in
 CI; it could become a `tools/` script and an optional job.
 
-## `package-checks.sh`: the fixed checks of a package
+## The scripts of a package
 
-Written on 2026-12-25. The one thing the lead runs before a commit, and the last thing a builder runs: the fast tests
-that a package breaks without knowing it, by trigger, then `ruff`, `mypy` and the check of type hints. The triggers and
-when each is given are in [How the tests are run](../README.md#how-the-tests-are-run-since-2026-12-24). It takes no
-test file, on purpose. Its last line is `PACKAGE CHECKS passed` or `PACKAGE CHECKS FAILED`; each run's log is named.
+Brought here on 2026-12-31 from `/var/tmp/tureen-step14`, which the machine empties of what nobody used for thirty days. They find the repository by where they stand. Their scratch (a run's `HOME`, the logs of the checks, mypy's cache) goes to `TUREEN_WORK`, by default `/var/tmp/tureen-work`, which is the one folder the test sandbox sees. The old copies are still in the old folder, for the briefs that name them.
+
+| Script | What | How long |
+| --- | --- | --- |
+| `run-tests.sh N 'files' 'names'` | Tests in the Flatpak build folder on Broadway display N, by name or whole files | 8 s and the tests' own time |
+| `run-delayed.sh N 'files' 'names'` | The same under `run_delayed.py`, above | |
+| `touching_tests.py` | The old tests a change may have broken, below | 20 s |
+| `package-checks.sh wpNNN [trigger…]` | The fixed checks, below | 30 s, and with triggers 1 to 9 minutes |
+| `core-loads.sh [test_x]` | Whether the core job's test files load without GTK | |
+| `annotations.sh` | Every type hint read at once, as Python 3.11 does; part of `package-checks.sh` | |
+| `map-notes.sh WORD…` | The source map's notes that name something | |
+| `po/show.py 'Words'`, `po/potool.py` | What the 14 catalogues say; their entries taken apart | |
+
+### `package-checks.sh`: the fixed checks of a package
+
+Written on 2026-12-25. The last thing a builder runs, with the triggers that apply, and the one thing the lead runs before a commit, with none. The triggers are in [How the tests are run](../README.md#how-the-tests-are-run-since-2026-12-24). It takes no test file, on purpose. Its last line is `PACKAGE CHECKS passed` or `PACKAGE CHECKS FAILED`; each run's log is named.
+
+**Since 2026-12-31** `ruff`, `mypy` and the type hints run first and side by side, and where one fails it stops before the tests: a builder had waited eight minutes for 466 tests to learn of an import it did not use.
 
 ```sh
-docs/new-features/development/tools/package-checks.sh wp340 module string page setting
+docs/new-features/development/tools/package-checks.sh wp340 module string page setting   # a builder
+docs/new-features/development/tools/package-checks.sh wp340                              # the lead
 ```
 
-It uses the work folder's `run-tests.sh` and `annotations.sh` (`TUREEN_WORK`, by default `/var/tmp/tureen-step14`).
+`ruff` and `mypy` are in `~/.cache/tureen-dev/lint` (`TUREEN_LINT` for another place), a virtual environment made with `--system-site-packages`, with the versions `.github/workflows/validation.yml` pins. To make it again, which the user does or allows, since it downloads: `python3 -m venv --system-site-packages ~/.cache/tureen-dev/lint && ~/.cache/tureen-dev/lint/bin/pip install ruff==0.17.6 mypy==2.4.1`.
+
+### `touching_tests.py`: the old tests a change may have broken
+
+Written on 2026-12-31. It reads the change and the tests, runs nothing, and prints one line to run.
+
+```sh
+T=docs/new-features/development/tools/touching_tests.py
+python3 $T                  # the tree against the last commit: a builder, before package-checks.sh
+python3 $T --keep wp467a3   # the lead, before it sends mends (or edits the source itself)
+python3 $T --since wp467a3  # after the mends: only what they touched
+python3 $T A..B             # a commit or a range, to try it on the past
+```
+
+It names a test for one of six reasons: it holds words the source no longer says; it calls a function whose arguments changed; its stand-in lacks what the source now reads; it names a constant with another value; and, weaker, it names a function whose body changed or a widget's attribute in a changed line. Of tests in one file that lean on the same thing it takes two, since they break together.
+
+**Tried on step 25's red runs:**
+
+| Commit | What had broken | Named? |
+| --- | --- | --- |
+| `86fb2c4` | Four tests whose stand-in lacked `last_asked` | Yes, two of the four |
+| `5103e39` | A test of a helper a mend had changed | Yes, with `--since`, among 7 |
+| `5103e39` | The list of tools no outside client's run has | Yes |
+| `96a550a` | A scripted model steered by words that were reworded | Yes, among 3 |
+| `bcbcbb8`, and `15125fe` after it | A window test that counts a tab's tools | **No:** too many tests name what it reads |
+| `312e293` | None: a real fault in the git tool | No, and it is not made for that |
+
+So it finds most and not all. **A green run of what it names is no proof;** CI is. What it names it may name for nothing: those pass. On WP-467a3, before its commit, its list of 40 ran in 20 seconds, all OK.
 
 ## `walk_tool.py`: one test tool end to end
 
