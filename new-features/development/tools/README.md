@@ -50,6 +50,7 @@ Brought here on 2026-12-31 from `/var/tmp/tureen-step14`, which the machine empt
 | `core-loads.sh [test_x]` | Whether the core job's test files load without GTK | |
 | `annotations.sh` | Every type hint read at once, as Python 3.11 does; part of `package-checks.sh` | |
 | `map-notes.sh WORD…` | The source map's notes that name something | |
+| `session_report.py [--part 467a4]` | What each package of a lead's session took, from Claude Code's logs: minutes of building, review, mends and checks, models, tokens, summaries | 1 s |
 | `po/show.py 'Words'`, `po/potool.py` | What the 14 catalogues say; their entries taken apart | |
 
 ### `package-checks.sh`: the fixed checks of a package
@@ -91,6 +92,21 @@ It names a test for one of six reasons: it holds words the source no longer says
 | `312e293` | None: a real fault in the git tool | No, and it is not made for that |
 
 So it finds most and not all. **A green run of what it names is no proof;** CI is. What it names it may name for nothing: those pass. On WP-467a3, before its commit, its list of 40 ran in 20 seconds, all OK.
+
+### The subagents and the guard
+
+Made on 2026-12-31 in `.claude/` of Tureen's folder, which only a session started there reads. It is kept out of Tureen's git by `.git/info/exclude`, as `docs/` is, and so is in no repository: copy it before the folder is made anew.
+
+| File | What |
+| --- | --- |
+| `agents/tureen-builder.md` | Opus; reads, writes and runs |
+| `agents/tureen-reviewer.md` | Opus; reads and runs, and has no tool that edits |
+| `agents/tureen-reviewer-mythos.md` | The same on the lead's own model, for what [Who reviews](../README.md#who-reviews) names |
+| `agents/tureen-mapper.md` | Opus; reads, and writes its one file |
+| `settings.json` | Has `hooks/guard.py` look at each call |
+| `hooks/guard.py` | Refuses **subagents** what changes git, `pkill`, `killall` and signals to a group or to PID 0 or -1, `sudo`, `gsettings` and their like, the key files, and builders and reviewers an edit under `docs/`. The lead's calls pass |
+
+**The guard is no wall.** It reads command lines and not the scripts an agent writes, and what it cannot read it lets through. It was tried on the 48,944 commands that 589 earlier subagents had run, and refuses none of them: they kept the rules, and it does not get in the way. `python3 .claude/hooks/guard.py --try 'git stash'` says what it makes of a command. A definition cannot raise the window at which a subagent's context is summarised, only lower it: that is the saved setting for its model (`/autocompact`), and `session_report.py` says which was reached.
 
 ## `walk_tool.py`: one test tool end to end
 

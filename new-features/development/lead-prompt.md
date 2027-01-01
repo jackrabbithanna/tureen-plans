@@ -24,7 +24,7 @@ Check that what the package depends on is committed and that CI is green on it. 
 - Tell the user in a few lines what will be built and how it will be proved. Then go on without waiting, unless you found a problem.
 - If a plan section and the source disagree, or the package cannot be done as written, **stop and tell the user.** Do not redesign it.
 - **Size.** S and M packages are built whole. An L package is built in the halves the plan gives it, and those are not cut further. Where a half truly cannot be held in one sitting, say the cut and the reason before its first part, in as few parts as will do, numbered flat.
-- **For an L package a mapper may go first:** a subagent on `opus` that reads the source against the plan's section and writes where they disagree. Start it while the builder of the package before is at work. Ask the user what is theirs to decide before the builder starts.
+- **For an L package a mapper may go first:** `tureen-mapper`, which reads the source against the plan's section and writes where they disagree. Start it while the builder of the package before is at work. Ask the user what is theirs to decide before the builder starts.
 
 ## The brief
 
@@ -36,15 +36,17 @@ One file, `/var/tmp/tureen-stepNN/brief-wpNNN.md`, of at most about 12,000 chara
 4. What is out of scope.
 5. Tests, three parts and no more: the cases to write, the triggers of `package-checks.sh` that apply, the files left to CI.
 
-It does not repeat the agent brief. **The prompt of the Agent call is short:** the path of `agent-brief.md`, the path of the brief, the user's safety rules word for word, and what to send back.
+It does not repeat the agent brief. **The prompt of the Agent call is a few lines:** the path of the brief, and what is particular to this sitting. The rules to read, the safety rules word for word and what to report stand in the definition of each kind of subagent.
 
 ## Building
 
-- **One builder at a time,** in the main tree, no worktrees. `model: "opus"`. A subagent never commits, and its report is no approval of anything.
-- **Every Agent call names its model:** `opus` for builders, mappers and reviewers. A call that names none runs on yours, and that is meant for one case alone, a reviewer on Mythos by [Who reviews](README.md#who-reviews).
+- **One builder at a time,** in the main tree, no worktrees: `subagent_type: "tureen-builder"`. A subagent never commits, and its report is no approval of anything.
+- **Every Agent call names one of the four kinds,** `tureen-builder`, `tureen-reviewer`, `tureen-reviewer-mythos` or `tureen-mapper`, and no `model`: the definition has it. Any other subagent gets `model: "opus"` and the safety rules word for word.
+- **Its description begins with what it does and the part:** `Build wp-467a4 later runs`, `Review wp-467a4`, `Map wp-477`. `tools/session_report.py` goes by that.
+- A guard (`.claude/hooks/guard.py`) refuses subagents what the safety rules forbid. If it refuses something that is right, tell the user; do not work round it.
 - While a builder works, write the next brief or the pages. Start nothing that runs tests.
 - When it reports, `touching_tests.py --keep wpNNN`, write the diff to a file, and read it yourself against the plan. The report is a claim, not a fact.
-- **The fresh reviewer, for a package marked L:** one a sitting, `model: "opus"` but for the packages [Who reviews](README.md#who-reviews) gives to Mythos. Its prompt is as short as a builder's, with the path of the diff.
+- **The fresh reviewer, for a package marked L:** one a sitting, `tureen-reviewer` but for the packages [Who reviews](README.md#who-reviews) gives to `tureen-reviewer-mythos`. Its prompt is as short as a builder's, with the paths of the diff and the brief and the lines of the plan.
 - **The mends go to the same builder in one message,** when both reviews are in, heaviest first. Mend a small fault yourself, and then run what `touching_tests.py --since wpNNN` names.
 - `package-checks.sh wpNNN` with no trigger. Then commit.
 
@@ -62,7 +64,7 @@ After each package, in one sitting, from the diff and the reports:
 
 - The step's page: "As built" under the package, **in at most 25 lines:** what differs from the plan, what was settled, what is not tested. Where the page is wrong in a detail, put it right with the date.
 - `README.md`: the package marked done in the step's table, with the date and the hash.
-- `baseline.md`: its row, with the minutes the review took, on which model, what it found of weight, and whether CI was green at first.
+- `baseline.md`: its row, with the line `tools/session_report.py --part 467a4` prints (minutes, models, tokens, summaries), what the review found of weight, and whether CI was green at first.
 - `source-map.md`: one note of at most 1,200 characters, by names a later builder would search for.
 - [`open-points.md`](open-points.md): a line for each thing that is the user's to decide. **It stands there and not only in a message.** One that is decided moves to the page it concerns.
 

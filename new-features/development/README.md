@@ -154,12 +154,12 @@ The script takes triggers, not test files, and refuses anything else, so that th
 
 **The lead reads every diff itself.** For a package marked L it also starts **one** fresh reviewer for each sitting, which sees the diff, the brief and the plan and not the builder's report, and runs no tests.
 
-**The reviewer's model is chosen each time** (since 2026-12-31):
+**Which reviewer is chosen each time** (since 2026-12-31; the four kinds of subagent are defined in `.claude/agents/` of Tureen's folder, each with its model and its tools):
 
-| The package | The Agent call |
+| The package | `subagent_type` |
 | --- | --- |
-| Any, unless the next row holds | `model: "opus"` |
-| Changes what is allowed without asking (the policy, approvals, trust, the sandbox, credentials), what holds when two things write at once, or a migration that rewrites or removes what people have stored | No `model`, which gives the lead's own, Mythos; the lead says so as it starts it |
+| Any, unless the next row holds | `tureen-reviewer`, on Opus |
+| Changes what is allowed without asking (the policy, approvals, trust, the sandbox, credentials), what holds when two things write at once, or a migration that rewrites or removes what people have stored | `tureen-reviewer-mythos`, on the lead's own model; the lead says so as it starts it |
 
 The lead runs on Mythos and reads the same diff, so a reviewer on Opus is also a second pair of eyes of another kind.
 
@@ -1167,12 +1167,13 @@ The user asked, in the middle of step 25, whether the way of building could be b
 
 | | | By whom |
 | --- | --- | --- |
-| **The reviewer's model is chosen and not left out by chance,** Opus but for what opens something that was shut | [Who reviews](#who-reviews) | The user asked for the change; which packages go to Mythos is a proposal |
+| **The reviewer is chosen and its model not left to chance,** Opus but for what opens something that was shut | [Who reviews](#who-reviews) | The user asked for the change; which packages go to Mythos is a proposal |
 | **The lead's run has no triggers** | L1 above | The same |
 | **A script names the old tests a change may have broken,** and whoever edits last runs it | B3, L2, [`touching_tests.py`](tools/README.md#touching_testspy-the-old-tests-a-change-may-have-broken) | The same |
 | **Nobody reads the source map, the baseline or this page whole;** the builders' rules are one page | [Agent brief](agent-brief.md), `tools/map-notes.sh` | The same |
 | **L packages are built in the plan's halves,** and not cut further | [Lead prompt](lead-prompt.md) | The user's word: "I think in general trying to keep to sub-packages and not breaking those down further" |
 | **The scripts live in `tools/`,** not in a step's folder under `/var/tmp`, which is emptied of what nobody used for thirty days | [tools](tools/README.md) | Proposed with the rest |
+| **Builder, reviewer and mapper are defined in files,** with their models, their tools and the safety rules; a hook refuses a subagent what the safety rules forbid in git, signals and the machine | `.claude/` in Tureen's folder, [tools](tools/README.md#the-subagents-and-the-guard) | The user's word, 2026-12-31 |
 | **A commit has a short first line and a body** | [Lead prompt](lead-prompt.md) | Proposed: it changes the user's own "one long lowercase sentence" |
 
 **To be looked at after a few packages:** whether reviews on Opus still find what is of weight, and whether CI goes red for what the lead no longer runs. The step's page has the figures for it: each package's row in the [baseline](baseline.md) says how long its review took, on which model, what it found, and whether CI was green at first.
