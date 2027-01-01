@@ -44,8 +44,8 @@ It does not repeat the agent brief. **The prompt of the Agent call is a few line
 - **Every Agent call names one of the four kinds,** `tureen-builder`, `tureen-reviewer`, `tureen-reviewer-sensitive` or `tureen-mapper`, and no `model`: the definition has it. Any other subagent gets `model: "opus"` and the safety rules word for word.
 - **Its description begins with what it does and the part:** `Build wp-467a4 later runs`, `Review wp-467a4`, `Map wp-477`. `tools/session_report.py` goes by that.
 - A guard (`.claude/hooks/guard.py`) refuses subagents what the safety rules forbid. If it refuses something that is right, tell the user; do not work round it.
-- While a builder works, write the next brief or the pages. Start nothing that runs tests.
-- When it reports, `touching_tests.py --keep wpNNN`, write the diff to a file, and read it yourself against the plan. The report is a claim, not a fact. **A new file is in `git diff` only after `git add -N`:** `git add -N -- src tests && git diff -- . ':(exclude)po' > /var/tmp/tureen-stepNN/diff-wpNNN.patch; git reset -q`.
+- While a builder works, write the next brief or the pages. Start nothing that runs tests. **One brief ahead and no more,** and a map for the package after this one alone: what is built in between changes what a brief rests on, and each takes room in your context. On 2026-12-31 four were written ahead while the lead held 498,000 tokens.
+- When it reports, `touching_tests.py --keep wpNNN`, write the diff to a file, and read it yourself against the plan. The report is a claim, not a fact. **A new file is in `git diff` only after `git add -N`:** in a copy of the index, so that what the user has staged stays staged: `cp .git/index /var/tmp/tureen-work/index; export GIT_INDEX_FILE=/var/tmp/tureen-work/index; git add -N -- src tests; git diff -- . ':(exclude)po' > /var/tmp/tureen-stepNN/diff-wpNNN.patch; unset GIT_INDEX_FILE`.
 - **The fresh reviewer, for a package marked L:** one a sitting, `tureen-reviewer` but for the packages [Who reviews](README.md#who-reviews) gives to `tureen-reviewer-sensitive`. Its prompt is as short as a builder's, with the paths of the diff and the brief and the lines of the plan, and **not what you found yourself:** it may run on the same model as you, and then its fresh look is all it adds.
 - **The mends go to the same builder in one message,** when both reviews are in, heaviest first. Mend a small fault yourself, and then run what `touching_tests.py --since wpNNN` names.
 - `package-checks.sh wpNNN` with no trigger. Then commit.
@@ -55,7 +55,7 @@ It does not repeat the agent brief. **The prompt of the Agent call is a few line
 - `git status`; stage this package's files alone; one commit on the step's branch.
 - **A first line of at most 72 characters,** lowercase, that begins with the package: `wp-467a3: give a run the plan it works on`. An empty line. Then a body of at most about 15 lines: what it does, what it decides where the plan was silent, the schema's number if it changed. The rest is for the step's page.
 - No Co-Authored-By or other attribution line. No amend.
-- Push, and go on with the next package. Watch CI with `gh`, run from Tureen's folder (from `docs/` it asks the plans' repository); what it finds is mended by the failing test's name in a further commit (`wp-467a3: …`), pushed with the next one where that is near.
+- Push, and go on with the next package. **After each push, watch CI in the background,** so that you are told as it ends: `R=$(gh run list --commit $(git rev-parse HEAD) --json databaseId --jq '.[0].databaseId'); timeout 5400 gh run watch $R --interval 60 --exit-status > /var/tmp/tureen-stepNN/ci-$R.log 2>&1; echo "exit $?"; gh pr checks NN`, as a background command. It is run from Tureen's folder (from `docs/` `gh` asks the plans' repository), and some seconds after the push, when the run is there. **If it is red, read the failure at once** and settle whether the source or the test is wrong; edit the tree and run the test when no builder is at work. It was left out on 2026-12-31, and a red run was not seen while a builder worked on; what it finds is mended by the failing test's name in a further commit (`wp-467a3: …`), pushed with the next one where that is near.
 - The last commit of a set of packages, and the last before a merge, has `[arm]` in its message.
 
 ## The pages
@@ -78,7 +78,7 @@ As a package lands: the commit, what was built, what the review found and what w
 
 Where a package's section asks for it, and by the lead alone, within what the start prompt allows. **Each case on three sizes:** a small model (`gpt-5.4-nano`, or `mistralai/ministral-3b-2512` on OpenRouter), a medium one (`meta/muse-glimmer-1.5` on OpenRouter) and a frontier one (`gpt-6.2-sol`); the user's word of 2026-12-31. Say what was spent. Prompts are neutral: nothing that names the user or the project.
 
-The harness of step 25 is `/var/tmp/tureen-step25/real/`, on `/var/tmp/tureen-step12/real/check_named.py`. It is in no repository: before its next use, bring both into `docs/new-features/development/tools/real/` and have them find their files by where they stand.
+The harness is [`tools/real/`](tools/README.md#real-what-real-models-make-of-it), brought there on 2026-12-31.
 
 ## Saving your place
 

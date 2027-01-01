@@ -110,6 +110,18 @@ Made on 2026-12-31 in `.claude/` of Tureen's folder, which only a session starte
 
 **The guard is no wall.** It reads command lines and not the scripts an agent writes, and what it cannot read it lets through. It was tried on the 48,944 commands that 589 earlier subagents had run, and refuses none of them: they kept the rules, and it does not get in the way. `python3 .claude/hooks/guard.py --try 'git stash'` says what it makes of a command. A definition cannot raise the window at which a subagent's context is summarised, only lower it: that is the saved setting for its model (`/autocompact`), and `session_report.py` says which was reached.
 
+## `real/`: what real models make of it
+
+Brought here on 2026-12-31 from `/var/tmp`, with paths they work out from where they stand. **The lead's alone, and they cost money:** what a run may spend is the start prompt's to say. A scratch store and a scratch folder each time; the keys go in on standard input and are never printed; the source is that of a commit, so a builder can work meanwhile.
+
+| File | What |
+| --- | --- |
+| `run.sh SCRIPT N arguments…` | One check in the Flatpak build folder. `TUREEN_REAL_HOSTS` names the services whose keys are given, `TUREEN_COMMIT` the source (HEAD, or `tree` for `src/` as it stands). It needs `_build/step19/deps` |
+| `check_named.py` | The base: hosts, a run waited for, its questions answered. Of step 12 |
+| `check_plans.py CASE HOST MODEL [--context N]` | The plan tools (WP-466): which tool, which form, a long document |
+| `check_notes.py CASE WAY HOST MODEL [--context N]` | The note of a project's plan (WP-467): a task done by what it was sent, judged from the file it wrote |
+| `table.py LOG…` | The results of many `check_notes.py` as one table |
+
 ## `walk_tool.py`: one test tool end to end
 
 Written on 2026-12-01 at step 2's "Stop and look", after WP-65. It starts a daemon in a temporary folder, registers
