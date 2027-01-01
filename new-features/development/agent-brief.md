@@ -106,6 +106,7 @@ The usual miss. Look here for what you add, and give `package-checks.sh` the tri
 | `run-tests.sh N 'test_x.py' 'Case.test_one Case.test_two'` | Tests by name. N is your display: **72 or 73 for a builder,** 75 for the lead. Without the third argument the file whole. Ends after 15 minutes (`TUREEN_RUN_TIMEOUT=seconds`). **Exact words:** a name that finds nothing ends the run in words. |
 | `touching_tests.py` | The old tests your change is likely to have broken, with the line that runs them (about 20 seconds) |
 | `run-delayed.sh N 'test_x.py' 'names'` | A window test under the delay aid. It must say `SWEEP delayed handoffs: N` with N over 0 |
+| `run-x11.sh 'test_x.py' 'names'` | A window test as CI's `flatpak` jobs run it, on a hidden X11 display. **Once for each window test you added or changed** (B2b) |
 | `core-loads.sh test_x` | Whether a file of `tests/run_core.py` loads without GTK: `failing 0` |
 | `package-checks.sh wpNNN trigger…` | The fixed checks: lint and type hints first, then the triggers' tests. Its last line goes into your report. After a mend `--again wpNNN` runs what failed, alone |
 
@@ -114,7 +115,7 @@ The usual miss. Look here for what you add, and give `package-checks.sh` the tri
   - An `Adw.AlertDialog` is answered with `set_close_response(X); force_close()`, never `emit('response')` and then a close.
   - A condition given to `pump_until` that presses a button presses once.
   - Notices over a socket are read with `notices()` of `tests/test_skill_calls.py`, never as an exact list.
-  - CI's screen is xvfb (X11) at 1280 px; Broadway here is 1024 by 768 and gives no sizes. A test that needs a size uses its file's `sized()` helper, and scrolls to a row before it presses it.
+  - CI's screen is xvfb (X11) at 1280 px; Broadway here is 1024 by 768 and gives no sizes (`run-x11.sh` does). A test that needs a size uses its file's `sized()` helper, and scrolls to a row before it presses it.
   - **No widget is removed, and no test ends, with the keyboard's focus on a row that goes:** hand the focus on first (`widgets/plan_comment_list` `emptied`). GTK 4.22 crashes on CI otherwise. No widget is made, changed or freed off the main thread.
   - A test that opens an expander switches animations off (`tests/test_session_words.py`).
   - A test that starts a child with a window passes on `DISPLAY`, `XAUTHORITY` and `GSK_RENDERER`.

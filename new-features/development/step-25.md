@@ -502,7 +502,7 @@ In build order:
 | [WP-467](#wp-467-what-agents-are-told) | What agents are told, by what the run is for and within the room there is; the plan a session works on; and what is left behind by a move | L, in two halves |
 | [WP-477](#wp-477-a-sessions-own-plan) | A session's own plan: sent once, by its opening and its sections where it is long, and nothing replaced that the agent did not see | L |
 | [WP-468](#wp-468-a-projects-diagrams) | Named diagrams that belong to a project, and a fourth tool that draws them | L, in two halves |
-| [WP-469](#wp-469-the-window-of-a-project-plan) | The plan window for a project's plan, with its tasks, and no session needed | L |
+| [WP-469](#wp-469-the-window-of-a-project-plan) | The plan window for a project's plan, with its tasks, and no session needed | L, in three parts |
 | [WP-470](#wp-470-plans-on-the-projects-page) | **Plans** and **Diagrams** on the project's page, and **Make Project Plan** | M |
 | | **[Stop and look, the first](#stop-and-look)** | |
 | [WP-471](#wp-471-the-editor-and-comments) | The Markdown editor, and comments that can start an agent | M |
@@ -1457,6 +1457,19 @@ A session has one plan, and most often one agent that carries out all of it. So 
 
 ### WP-469. The window of a project plan
 
+**Built in three parts** (the lead's cut, 2027-01-01, from a map of the source; this section gave no halves). The first and the third are each a window of their own to look at, and the engine's part between them is small and is read by [WP-470](#wp-470-plans-on-the-projects-page) too.
+
+- **469a, the window and the document:** the interface, a plan's document with no session open, approving, diagrams, links, finishing and deleting, and the measurement. No change of the engine.
+- **469b, what the engine has to say:** who works on a plan and by which version, how the last run of a task ended, which tasks changed since the approval, a note's share, and a notice when an agent is given a newer version. No call gives these today. So **`call`** is a trigger too.
+- **469c, the tasks and who works:** the tasks, **Sessions**, **See** and **For Every Agent**.
+
+**Where the source has it otherwise:**
+
+- **Write a Document** comes with the editor ([WP-471](#wp-471-the-editor-and-comments)), and **Start Agent** with [WP-472](#wp-472-start-an-agent). Until then a plan with no document only says so.
+- **A task keeps no older words,** so **See** shows a reworded task as it is now.
+- **A project's diagram had no window for its Open.** It is made in 469a, and WP-470's list uses it.
+- **The same text with a newer diagram** is approved by taking the approval back first ([point 37](open-points.md)).
+
 **From WP-468a:** **Approve** sends the version of each diagram as it is shown (`named_diagrams.read_project` gives them), and a refusal with `diagramsChanged` draws the plan again.
 
 **First, the window that is there:** what it takes from its tab is put behind one small interface, with the session's plan as the first of two that fill it. That part changes nothing a person sees, and is proved by the tests there are.
@@ -1575,6 +1588,7 @@ A session has one plan, and most often one agent that carries out all of it. So 
 - **The rule is the daemon's,** for every call that gives a plan, and not only for this command. A refusal says that the plan is another project's, and no more of it.
 - **What it does not do.** It keeps an agent from coming upon another project's plan by accident. It is no wall. An agent whose commands may run without a sandbox can read what the person can, Tureen's own files among it. And the last row of the table is a limit of the platform, which this package does not mend. The user's page says both.
 - **Read first:** each way a command is started (native, Flatpak, on the host), and in which of them its run can be told.
+- **From WP-466 and WP-468b:** a run's own log (`events/read`) gives a program an agent started each call's arguments and results whole, those of `project_plans`, `write_project_plan`, `update_project_tasks` and `draw_project_diagram` among them. `plan_work.untold` takes out only what names a task. The rule here is for that call too.
 - **Tests:** a name that is near; a plan with one half; hidden characters in a text; an archived project; a command an agent started, for its own project, for another and in a session with none; one that detached itself from its parent; each way a command is started, with what holds there written into the package, the last row of the table among it; a session moved while its command runs; a server Tureen started.
 - **Triggers:** `module`, `call`, `string`, `page`.
 
