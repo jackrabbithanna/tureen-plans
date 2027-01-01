@@ -45,6 +45,7 @@ Brought here on 2026-12-31 from `/var/tmp/tureen-step14`, which the machine empt
 | --- | --- | --- |
 | `run-tests.sh N 'files' 'names'` | Tests in the Flatpak build folder on Broadway display N, by name or whole files | 8 s and the tests' own time |
 | `run-delayed.sh N 'files' 'names'` | The same under `run_delayed.py`, above | |
+| `run-x11.sh 'files' 'names'` | The same on a hidden X11 display of its own (Xvfb), as CI's `flatpak` jobs run it: other fonts, and a window's sizes are real. For a window test that is new or changed in what it says of places and sizes, and for one that CI alone finds red. `nice`, or another run beside it, slows it and finds what looks too early | 10 s and the tests' own time |
 | `touching_tests.py` | The old tests a change may have broken, below | 20 s |
 | `package-checks.sh wpNNN [trigger…]` | The fixed checks, below | 30 s, and with triggers 1 to 9 minutes |
 | `core-loads.sh [test_x]` | Whether the core job's test files load without GTK | |
@@ -122,7 +123,8 @@ Brought here on 2026-12-31 from `/var/tmp`, with paths they work out from where 
 | `check_named.py` | The base: hosts, a run waited for, its questions answered. Of step 12 |
 | `check_plans.py CASE HOST MODEL [--context N]` | The plan tools (WP-466): which tool, which form, a long document |
 | `check_notes.py CASE WAY HOST MODEL [--context N]` | The note of a project's plan (WP-467): a task done by what it was sent, judged from the file it wrote |
-| `table.py LOG…` | The results of many `check_notes.py` as one table |
+| `check_own.py CASE WAY HOST MODEL [--context N] [--passages N]` | How a session's own plan is sent (WP-477). The earlier runs are a stand-in's, a server in the same process, so only a summary and the last run cost anything. `TUREEN_CHECK=check_own.py many.sh` runs many |
+| `table.py LOG…` | The results of many `check_notes.py` or `check_own.py` as one table |
 
 ## `walk_tool.py`: one test tool end to end
 

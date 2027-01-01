@@ -1313,6 +1313,15 @@ An agent that is sent 3,000 tokens less and needs two more rounds has saved noth
 - **Left so:** a compact that wins little gives the note in short, though the tab said the conversation is compacted first. A task marked done again, where the request that told of its opening had failed, is not told of. The tab cannot name a draft's task by its words, only by its number.
 - **Not tested or seen:** nobody has looked at the panel. No model was asked what it makes of the news. The translations were read by no speaker of those languages.
 
+**As built, part b: what is left behind (WP-467b, 2027-01-01, `642c573`).** Reviewed by the lead, and afresh by a reviewer that ran no tests. **No migration.** With it WP-467 is built.
+
+- **Two leaks were found by its tests and its review, and closed.** The result of a call answered with **Do Not Run** kept the task's words and section in every later request; now its first line stays, that the call was not made and why, and the words go by the notes' rule. And the line in place of a trimmed read named the plan by its number, with the call to read it again, which in another project is another plan or none; there it is now one fixed sentence.
+- **The model that writes a summary** is given neither the notes, the news nor those words, in the middle of a run and between runs. The run's next note has the task anew.
+- **The question before a move** has the plan's three sentences where a run of the session was given a note of that very plan and the next run is told of plans; everywhere else the sentence there was, which is always true. It also says that the next runs are told, or no longer told, of the plans of a project, where that has plans that are not finished.
+- **A plan does not come back** with a session moved there and back: it is chosen again under **Works On**, and the old notes then stand again unless a summary came between.
+- **Left so:** with **Project Plans** off a task's new words are gone from the session's next run, as nothing of a plan is sent then. The estimate of a session's context (`sessions/context`) still counts those words. What the three tools gave stays as it was said.
+- **Against its brief:** a sub-agent cannot mark a task, so its parent learns of none of its marks.
+
 ### WP-477. A session's own plan
 
 It was the last part of [WP-467](#wp-467-what-agents-are-told) and is a package of its own by the user's word (decided, 26). It changes what works today, and other tools than WP-467 does. It builds on that package: the room for a note, the notes that rest on others, and what is tried. **Until it is built** a session's own plan is given as today, and counts in the room for a project's.
@@ -1337,7 +1346,7 @@ A session has one plan, and most often one agent that carries out all of it. So 
 - **A new plan after an old, finished one is refused once** where a summary took the old text, as the table below has it, and the trial counts how often that happens.
 
 - **Sent once.** Today every later run is given the document again, and the copies before it are sent on. From here a later run gets it only where its text is not in the conversation any more, or was changed by somebody else: after a summary or a trimming, or after **Restore This Version**. One that was cleared is given no more, as today. Else a line says: "The plan document, version 3, stands above as you wrote it." That line is a note that rests on another, and goes by the rule for those.
-- **Where the agent changed passages since it wrote or was given the whole,** the line says so too. After several of them the newest text stands nowhere whole, and it is given once more. After how many is tried with the medium and the frontier model, and the figure is written here.
+- **Where the agent changed passages since it wrote or was given the whole,** the line says so too. After several of them the newest text stands nowhere whole, and it is given once more. After **six**, as [tried](#wp-477-a-sessions-own-plan) with the medium and the frontier model on 2027-01-01.
 - **`read_result` takes a section** of any stored text that has headings, and gives the list of them where it is asked for that. So a long web page and a long file are read the same way. The first page of such a text names that way.
 - **`spawn_agent` takes a heading** beside `plan_document`, and the sub-agent is then handed that section and the list.
 - **What does not fit** is left out, and one sentence stands in its place, for the document and for the steps alike: how long it is, that it does not fit this model's context, and how to read it, or that this run cannot. **The person is told too,** by a line in the timeline: today nobody is. What was left out was not seen, so the agent replaces none of it unknowingly. **Changed 2027-01-01** by decision 27: here stood a bound for the steps, with the step at work and the next ones as a form of their own.
@@ -1361,6 +1370,51 @@ A session has one plan, and most often one agent that carries out all of it. So 
 
 - **Tests:** a document that fits, just does not, and is far too long, at contexts of 32,768 and 131,072; a session's plan and a project's, both long; the steps marked by number, replaced unseen and refused, replaced with `new: true`; the same for a document given in part, and cleared; **Plan first** ending with an answer over such a document, approved, sent back, and with nobody to ask; ten runs of a session whose own plan does not change, which hold its text once; the same after a passage, a summary, a restored version and a clearing; a sub-agent handed one section; a web page read by its headings; every run of a session in no project, which has a plan as any other; **at 4,096 one test** of a document and of steps that do not fit: the run goes on, nothing is lost, and the agent and the person are told.
 - **Triggers:** `tool`, `string`, `page`.
+
+**As built, part a1: what an agent has seen of its own plan (WP-477a1, 2027-01-01, `6c4fdc3`).** Reviewed by the lead, and afresh by `tureen-reviewer-sensitive`, which ran no tests. **No migration.** The review found no way to replace anything unseen and no refusal without an exit; of what it found one was of weight, and four mends were made.
+
+- **What was seen goes the way of a project's plan** (`tools.plan_looks`), under two names of its own: the session's document, by its version's number, and the list of steps, by a number made of its text. It is said by the results of `write_plan` and `update_plan`, by the note, by a page of `read_result` of a handle that holds the plan, by a summary's record, and by an answer that was approved or sent back as the plan.
+- **Calls of one reply:** what the agent wrote in an earlier one counts, unlike with a project's plan, since nobody else writes a session's plan while a run works. What it read in one does not.
+- **A refusal** says how long the text is and the call that reads it, or that this run cannot read it, or that it is too long to be written whole again; and `new: true` each time. Writing the text that is there already is not refused.
+- **`marks`** go by the list as it stands for the agent and change nothing but statuses, so they are always taken.
+- **Plan first** over a document seen in part: the question carries the whole answer and names the version it would replace. Nothing can change the document while it waits. Where it is not approved, `tureen run` prints the answer alone.
+- **`read_result` by sections** works for every stored text, a chat's and an outside client's too, by the same names as `project_plans` (`tools.section_names`, lifted out of it). The first page of a text of up to 256 KiB says how many sections there are; asked for, they are looked for up to 1 MiB. The worst text, nothing but headings, takes 1.7 s and 7.2 s here.
+- **A review and a sub-agent** are not told that a project's plan is too long for them: the figure for the session's document is a member of its own.
+- **The definitions grew** by about 92 tokens (`update_plan`), 42 (`read_result`) and 21 (`write_plan`), in every agent's run that has them.
+- **Left so:** a log of an older build says nothing of what was seen, so there an agent may be refused once. An answer kept with nobody to ask counts as unseen in the next run where it is given by a handle. Both cost one reading.
+- **Not tested:** no model was asked; how models take the refusals, `new` and `marks` is for 477b's trial.
+
+**As built, part a2: what the window shows of it (WP-477a2, 2027-01-01, `f29df1e`).** Reviewed by the lead, and afresh by a reviewer that ran no tests. **No migration.** The review found one fault of weight (a comment could be made on the answer, as "version 0") and three small ones; all mended.
+
+- **The card** of a question with `replaces` says so, draws the whole answer, and has **Compare** in the place of **Open Plan** while it waits.
+- **The plan's window** has **The answer** among its versions while the question waits, against the version it would replace. Its bar approves it, sends it back or stops. Approved, it becomes the version it was kept as, at the place where it was read; else the newest version is shown. It takes no comments, since those name a version by its number.
+- **The timeline and `tureen run`** say of a version that it took the place of one the agent had not read whole, and of a clearing that it took one away. A run has one line for all its versions, so `engine/reader.py` keeps the last `replaces` beside the content: the sentence stays when the same run writes on.
+- **Not built:** such a line for the steps. It would go with the first mark, and the whole list is sent nearly always.
+- **Left so:** an answer over 256 KiB is cut as it is kept, so that version is drawn anew from the top.
+
+**As built, part b: what is sent (WP-477b, 2027-01-01, `e0c0ca4`).** Reviewed by the lead, and afresh by a reviewer that ran no tests. **No migration.** The review found one fault of weight (steps left out by one summary were put back by the next, which could end the run as too large), one false line, and five small ones; eight mends were made.
+
+- **What a note has of the document** is worked out in `agent.own_note`, from the request as it is built: a line that it stands above, the whole, its beginning and the list of its sections, or one sentence that it has no room. A line names what it rests on, and is cut out of a request that has that no more.
+- **Each run's note ends with what to do with the document,** as before. Sent once alone, those words would be lost where a summary takes the older run.
+- **A summary keeps the document** only where it takes its text away.
+- **`spawn_agent`'s `plan_section`** is enough alone. A heading that names no one section is the call's error, and nothing starts.
+- **The person reads one sentence for both reasons:** "The plan is too long to be given to this model whole. The agent was given a part of it." It may be longer than one result where the context would hold it.
+- **Left so:** after a compact by hand that took in the text of an older version, a run with the plan switched off has only the passage changed since, and is not told. With the plan on it is given the whole.
+
+**The trial** (2027-01-01, `tools/real/check_own.py`). The earlier runs of a session were a stand-in's, the same each time; a summary and the last run were the model's. What was right was told from the files and the store.
+
+| Tokens of the first request, frontier model | Before | Now |
+| --- | --- | --- |
+| A plan of about 1,200 tokens, after three runs | 8,951 | 5,503 |
+| 4,000 tokens | 24,205 | 8,653 |
+| 12,000 tokens | 61,788 | 16,416 |
+| 12,000, after a summary | 45,665 | 19,482 |
+| 12,000, after four changed passages | 108,772 | 18,062 |
+
+- **Medium and frontier: 59 of 59 right now, and 18 of 18 before.** The medium model's figures go the same way.
+- **The text is given again after six changed passages,** not three. With up to five named in the line both models were right in 10 of 10, also where the first had put a rule into another section; after three it took 29,392 tokens in place of 18,062.
+- **`new: true`** was said only where a new plan had been asked for, each time at once and after no refusal. Nobody was refused. Given a part, both models read the section they needed before they changed it or worked by it.
+- **The small model** (`gpt-5.4-nano`, one pass): 8 of 10 now, 4 of 5 before. It missed the rule from another section both ways. Once it looked for the plan among the files and changed nothing. Once it was refused, and then said `new: true`, rightly. Reported and not mended.
 
 ### WP-468. A project's diagrams
 
@@ -1391,7 +1445,19 @@ A session has one plan, and most often one agent that carries out all of it. So 
 - **Tests:** one name in both places; a diagram shown in two plans; the session that drew it deleted; approved, then drawn again fifty times and removed; two sessions that draw one diagram; one yes and three new diagrams, then an old one; the switch off, and an agent that may not use the tool; a sub-agent, which is not offered it; a planning run.
 - **Triggers:** `table`, `tool`, `call`, `string`, `page`.
 
+**As built, part a: the store, the approval, the copy and the calls (WP-468a, 2027-01-01, `9d58ec5`).** Reviewed by the lead, and afresh by `tureen-reviewer-sensitive`, which ran no tests. **Migration 71.** The review found no path that removes a version an approval names, and no refusal of the copy that leaves anything behind. Two findings were of middle weight, on what the store lets its callers know; four mends and one of the lead's.
+
+- **An approval names what was on the screen.** `projectPlans/approve` is given the version of each diagram as shown. In its transaction each must be the newest, or the one this plan's approval of the same version names; else nothing is approved, and the words say that a diagram was drawn again or removed since.
+- **Who made a diagram** (`made_in`) is the run that drew it first, or again after an agent's removal. One the person removed is nobody's, so that a yes for "every diagram this run makes" (468b) never brings it back. A copied one is nobody's either.
+- **A writer is told of a removal** as of any newer version.
+- **Removing** is a version with no source: the name and its numbers stay until the project goes, and a name that was removed is free in a copy.
+- **The copy** refuses a taken name with all of them at once. A name is another one, or the project's own. It refuses a new name that a block of the text already has, since that block would come to show it.
+- **A notice of its own,** `projectDiagrams/changed`, with the names: a drawing changes nothing in a list of plans.
+- **Left so:** a name that comes into use also fills a block of another plan that showed none. Removed diagrams have no bound (468b bounds what one run makes). A session moved out of its project shows that project's diagrams no more, and the question before the move does not say so.
+
 ### WP-469. The window of a project plan
+
+**From WP-468a:** **Approve** sends the version of each diagram as it is shown (`named_diagrams.read_project` gives them), and a refusal with `diagramsChanged` draws the plan again.
 
 **First, the window that is there:** what it takes from its tab is put behind one small interface, with the session's plan as the first of two that fill it. That part changes nothing a person sees, and is proved by the tests there are.
 
@@ -1427,6 +1493,8 @@ A session has one plan, and most often one agent that carries out all of it. So 
 - **Triggers:** `module`, `string`, `page`.
 
 ### WP-470. Plans on the project's page
+
+**From WP-468a:** the dialog of **Make Project Plan** offers, for each name in `diagramsTaken`, another name or the project's own (`projectPlans/copySession`, `diagrams`); each refusal names its `diagram`.
 
 - **Plans,** after **In progress**, as drawn above. The plan changed last comes first.
 - **A closed row is one line:** the name, where the document stands, how many tasks are done, and how many agents work on it now. Where the document stands:

@@ -1,6 +1,6 @@
 # Step 26: git, from reviewing changes to pull requests
 
-Begun as a plan on 2026-12-30. This page cuts step 26 of the [development plan](README.md) into packages, WP-480 to WP-499. **Nothing is built:** the build waits for the user's word, and comes after [step 25](step-25.md), whose review agents and **Start Agent** it uses. The numbers begin at WP-480, so that step 25 could still grow: it has taken WP-476 and WP-477, and WP-478 and WP-479 are free. The next number is WP-500.
+Begun as a plan on 2026-12-30. This page cuts step 26 of the [development plan](README.md) into packages, WP-480 to WP-499. **Nothing is built:** the build waits for the user's word, and comes after [step 25](step-25.md), whose review agents and **Start Agent** it uses. **[Step 29](step-29.md) is built between the two** (the user's word, 2027-01-01). It moves some of the source this page names, so this page is put right first. The numbers begin at WP-480, so that step 25 could still grow: it has taken WP-476 and WP-477, and WP-478 and WP-479 are free. The next number is WP-500.
 
 It follows from a [comparison with Codex](#related), which found git the largest gap between the two as places to write code.
 

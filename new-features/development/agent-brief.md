@@ -85,11 +85,13 @@ The usual miss. Look here for what you add, and give `package-checks.sh` the tri
 | A page, or a figure, default, label or command one states | `test_*documentation`: grep `tests/` for the figure | `page` |
 | An engine call or notice | `engine/client.py` (`MIRRORED`, `NOT_MIRRORED`, `NOT_TAKEN`, `TIMEOUTS`), `engine/own.py` schemas, `calls.OWN_ACCESS`; `test_client` (the count, the stores a view never opens), `test_socket`, `test_own_calls` (`WRITES`, `WINDOW_CALLS`, `SOME`) | `call` |
 | A setting or its row | `test_settings_store` (`KEYS`, four places), `test_a_session_is_made_and_changed_only_with_good_settings` in it, `test_model_tools` leak tests, `test_sent_figures`, `documentation/settings-file.md`; `test_preferences` lists every row by title, in order. A row that changes its kind: grep `tests/` for the key | `setting` |
-| A table, a column, a migration | `test_checklist` (`RUN_STORE`, `OTHER_TABLES`), `search_reader.SCHEMA_VERSION`, "Schema history" in `documentation/data-and-upgrades.md` (also trigger `page`), `test_run_store` (`test_sessions_keep_their_fields`, `test_reads_use_the_keys_and_indexes`), `legacy_schema`; grep `tests/` for `pre-v` and the old number | `table` |
+| A table, a column, a migration | `test_checklist` (`RUN_STORE`, `OTHER_TABLES`), `search_reader.SCHEMA_VERSION`, "Schema history" in `documentation/data-and-upgrades.md` (also trigger `page`), `test_run_store` (`test_sessions_keep_their_fields`, `test_reads_use_the_keys_and_indexes`), `legacy_schema`; grep `tests/` for `pre-v` and the old number; the tests that name the schema's number (`test_run_costs`, the count in `test_upgrade`) | `table` |
 | A tool, or what a run is offered | `test_new_agent`, `test_os_read`, `test_mcp_server`, `test_result_fits`, `test_small_model`, `test_agent_session`, `test_recipe_agent`, `test_result_limit`; window tests that compare a request's tools or its prompt whole (`offered(`, `self.request(`, `asked[`) | `tool` |
 | A provider's request body | `test_settings`' `test_request_bodies_hold_only_wire_options` | |
 | A command's option | `test_cli_complete` | |
 | A `CUSTOM` event a request is built from | `run_store.context_details` | |
+| A member in an event's `value` or in a result's facts | The tests that compare it **whole:** grep `tests/` for the event's name and for a member it had before. `touching_tests.py` names none of them (CI red after WP-477a1) | |
+| A longer definition of a tool, or longer instructions | The tests that fill a context with texts of a set size: `test_agent_view.CostViewTests` (`…refusal_as_too_long…`, `…fills_its_context_twice…`), by name. Mended so that there is room on both sides, not by a word | |
 | What a move of a session changes | `sessions/moveEffects` and `widgets/session_moves.sentences()` | |
 | A test file that needs no GTK | `tests/run_core.py`; prove it with `core-loads.sh`, and name it in your report: the user is told | |
 

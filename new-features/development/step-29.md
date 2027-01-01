@@ -1,6 +1,6 @@
 # Step 29. Room to grow in the source
 
-Begun as a plan on 2027-01-01. **Planning is open. Nothing is built.** This page turns two rows of the [package proposals](package-proposals.md#room-to-grow) into packages: **I1**, each thing declared in one place, and **I7**, the biggest classes taken apart. It proposes WP-544 to WP-553 of the [development plan](README.md). Step 28 ends at WP-539, and WP-540 to WP-543 are left free for it to grow. The next number after this proposal is WP-554.
+Begun as a plan on 2027-01-01. **Planning is open. Nothing is built.** It is built right after [step 25](step-25.md), before [step 26](step-26.md). This page turns three rows of the [package proposals](package-proposals.md#room-to-grow) into packages: **I1**, each thing declared in one place, **I7**, the biggest classes taken apart, and **I14**, a folder for every file and a rule for who may import whom. It proposes WP-544 to WP-557 of the [development plan](README.md). Step 28 ends at WP-539, and WP-540 to WP-543 are left free for it to grow. The next number after this proposal is WP-558.
 
 Nearly every feature of Tureen passes through the same few files. After this step a new one should mostly stand in files of its own, a builder should need to read less before it starts, and a change should break fewer tests far from it. **A person who uses Tureen sees no difference.**
 
@@ -10,7 +10,7 @@ Nearly every feature of Tureen passes through the same few files. After this ste
 | [What was measured](#what-was-measured) | Where changes meet today, and what that says of I1 and I7 |
 | [What the source has today](#what-the-source-has-today) | How a call, a tool and a setting are declared, and how the four classes hang together |
 | [How it is built](#how-it-is-built) | The rules for every package |
-| [The packages](#the-packages) | WP-544 to WP-553 in build order |
+| [The packages](#the-packages) | WP-544 to WP-557 in build order, which is not that of the numbers |
 | [What must hold](#what-must-hold) | Acceptance across packages |
 | [Stop and look](#stop-and-look) | Two points to decide whether to go on |
 | [Choices still open](#choices-still-open) | What the user decides, with recommendations |
@@ -22,7 +22,9 @@ Nearly every feature of Tureen passes through the same few files. After this ste
 | --- | --- |
 | Said on 2027-01-01 | "This project is getting quite large, and at some point we'll need to think about how to organize or architect better to improve our process." |
 | Asked on 2027-01-01 | Begin this page for I1 and I7. |
-| Open | Everything else here: the packages, their order, the targets, and whether the step comes before or after [step 26](step-26.md). |
+| Decided on 2027-01-01 | **The whole step is built right after [step 25](step-25.md), before any other step:** "Maybe best just to do all of these after step-25. Get ourselves organized before we take on any more steps." So [step 26](step-26.md) waits for it. All packages are meant, [WP-549](#wp-549-the-course-of-a-run) and [WP-552](#wp-552-the-agents-tab) among them, which go beyond I7. |
+| Decided on 2027-01-01 | **The 133 loose files are sorted into folders in this step too** (I14, WP-554 to WP-557): "Let's bake in sorting the 133 loose files in step-29 as well. No reason to do half measures." |
+| Open | The details of the packages, their sizes, the targets, and what each [stop](#stop-and-look) finds. |
 
 ## What was measured
 
@@ -44,7 +46,7 @@ On the tree of `23cc37c`, over the 287 commits from 2026-12-10 that changed the 
 | `Executor` in `tools/executor.py` | 59 | `_settle`, 229 lines, in 29 | 182 of 1,941 lines |
 | `Engine` in `engine/engine.py` | 55 | `__init__`, 88 lines, in 21 | 271 of 2,012 lines |
 
-So **moving code out, which is all that I7 says, makes the files smaller and the reading less, and would hardly change how often features meet.** They meet in the one method that puts everything together. The step therefore has two kinds of packages: those that move code and change nothing, and those that change how a feature is joined on ([WP-549](#wp-549-the-course-of-a-run) and [WP-552](#wp-552-the-agents-tab)). The second kind goes beyond I7 as it was written, and is the user's to agree to.
+So **moving code out, which is all that I7 says, makes the files smaller and the reading less, and would hardly change how often features meet.** They meet in the one method that puts everything together. The step therefore has two kinds of packages: those that move code and change nothing, and those that change how a feature is joined on ([WP-549](#wp-549-the-course-of-a-run) and [WP-552](#wp-552-the-agents-tab)). The second kind goes beyond I7 as it was written.
 
 **Not measured:** what share of the time of a build this would save. The matching by method was done once with a script that is not kept; WP-544 makes it a tool.
 
@@ -114,6 +116,42 @@ Lines and commits of each group of methods. "Called back" is how many of the gro
 - **The engine has a pattern to follow.** A group becomes one more class of calls. `_Run`, 874 lines in the same file, is a class of its own already and only has to move.
 - **The tab is the hard one.** Nearly everything it knows is a field set in `__init__`. Some parts have left it before and show how: `DraftController`, `WhatIsSent`, `WorksOn`, `SidePane`.
 
+### The files with no folder
+
+133 files, 45,700 lines, stand in `src/` itself. They were read for what they are and for who imports them, and sorted on paper. **The table is a proposal;** [WP-554](#wp-554-where-each-file-belongs) settles it file by file.
+
+| Folder | Files | What belongs there |
+| --- | --- | --- |
+| `store/` | 33 | What is kept: the database, its connections and upgrades, and each repository |
+| `settings/` | 6 | The registry, the policy, and the settings file |
+| `shared/` | 32 | Small modules with no window and no store that many parts use: records, artifact ids, hidden text, lanes, line differences, credentials |
+| `words/` | 7 | What is said to a person of a run, a rule, a change or an import |
+| `runs/` | 9 | The kinds of run that are not an agent's: a chat, a comparison, a decision, an image |
+| `library/` | 4 | Knowledge, its service, and what is read from the web and from PDFs |
+| `chatgpt/` | 6 | Sign-in, sessions and connections of a ChatGPT plan |
+| `view/` | 16 | What the widgets use and is no widget of a tab: Markdown, drafts, sending, the directory |
+| `window/` | 13 | The windows themselves and what starts them |
+| `mcp/`, which is there | 1 | `mcp_import.py` |
+| `src/` | 6 | What starts a process: `main`, `daemon`, `runtime`, `services`, `search_provider`, and `__init__` |
+
+**File by file,** as first sorted:
+
+| Folder | Files |
+| --- | --- |
+| `store/` | `agent_folders`, `agent_store`, `artifact_store`, `collections_store`, `connections`, `database`, `diagram_store`, `file_changes`, `history`, `host_store`, `knowledge_store`, `legacy_tables`, `library_repository`, `mcp_servers`, `notes_store`, `origin_store`, `plan_work_store`, `project_plan_store`, `project_store`, `project_task_store`, `recipe_store`, `rule_store`, `run_costs`, `run_derived`, `run_store`, `session_states`, `settings_store`, `skill_store`, `storage`, `store_common`, `vectors`, `web_store`, `writer` |
+| `settings/` | `allowed_entries`, `settings_changes`, `settings_descriptors`, `settings_file`, `settings_policy`, `settings_registry` |
+| `shared/` | `artifact_ids`, `asked_together`, `attached_text`, `called`, `citations`, `context`, `credentials`, `fallbacks`, `flatpak`, `hidden_text`, `host_account`, `image_bounds`, `image_convert`, `image_files`, `keys`, `lanes`, `line_diff`, `markdown_syntax`, `model_summary`, `plan_compare`, `plan_sections`, `project_models`, `project_words`, `quick_model`, `records`, `run_instructions`, `search_reader`, `sent_files`, `sites`, `skill_choice`, `structured`, `tool_calling` |
+| `words/` | `attach_failure`, `change_words`, `import_words`, `rule_words`, `run_words`, `task_words`, `too_long` |
+| `runs/` | `chat_run`, `comparison`, `decision`, `decision_run`, `generate_run`, `image_generation`, `image_run`, `model_conversation`, `tool_run` |
+| `library/` | `knowledge`, `knowledge_service`, `pdf_text`, `web_import` |
+| `chatgpt/` | `chatgpt_lines`, `chatgpt_oauth`, `chatgpt_reasons`, `chatgpt_records`, `chatgpt_sessions`, `chatgpt_sign_in` |
+| `view/` | `bubbles`, `diagram_block`, `directory`, `drafts`, `export`, `markdown_view`, `math_render`, `model_manager`, `named_diagrams`, `notifications`, `plan_comments`, `plan_pictures`, `project_giving`, `sending`, `tab`, `window_state` |
+| `window/` | `activity_window`, `app_context`, `global_shortcut`, `host_manager`, `open_files`, `preferences`, `quick_ask`, `session_links`, `startup`, `window`, `window_context`, `window_link`, `window_notices` |
+
+**What the sorting showed.** With these folders in an order, lowest first (`shared`, `settings`, `protocol`, `store`, `library`, `words`, `providers`, `mcp`, `chatgpt`, `diagrams`, `skills`, `tools`, `runs`, `agent`, `engine`, `view`, `widgets`, `window`, `cli`), 1,837 imports go from one folder to another and 152 of them, from 85 files, go the wrong way. Without one more move it would be 256: **five small files of `engine/` are used by everybody,** `errors`, `events`, `names`, `records` and `schema`. They are what the daemon and its clients have in common, and get a folder of their own, `protocol/`. `cli/output.py`, which the tools and the engine import, is the same case.
+
+**Where the path of such a file is written:** about 1,180 import lines in 370 test files and 1,100 in the source, 138 names as text in tests (`'src.records'`), `src/meson.build`, `po/POTFILES.in` and some 19,000 reference lines of the catalogues, the lists of `pyproject.toml`, `.github/workflows/validation.yml`, `test_architecture`, `test_window_imports` and `test_cli`, and the scripts in `tools/` and beside these pages.
+
 ## How it is built
 
 **Rules for every package**
@@ -137,23 +175,27 @@ Lines and commits of each group of methods. "Called back" is how many of the gro
 | | **[Stop and look, the first](#stop-and-look)** | |
 | [WP-546](#wp-546-every-call-in-one-place) | The other thirty families, and the lists made from them | L, in two halves |
 | [WP-547](#wp-547-a-tool-in-one-place) | What others must know of a tool, in one place | L, in two halves |
+| [WP-554](#wp-554-where-each-file-belongs) | The table of folders settled, the rule for imports, a script that moves, and what the daemon and its clients share | M |
+| [WP-555](#wp-555-what-is-kept) | `store/` and `settings/`, 39 files | M |
+| [WP-556](#wp-556-what-is-shared) | `shared/`, `words/`, `runs/`, `library/` and `chatgpt/`, 58 files | M |
+| [WP-557](#wp-557-the-windows) | `view/` and `window/`, 29 files, and the one that goes to `mcp/` | M |
 | [WP-548](#wp-548-the-loops-parts) | Plans, compact, models and skills out of `AgentKind` | L, in two halves |
 | [WP-549](#wp-549-the-course-of-a-run) | How a feature takes part in a run without a change of `_run` | L |
 | | **[Stop and look, the second](#stop-and-look)** | |
 | [WP-550](#wp-550-the-executors-parts) | Asking, running and going on, each a module | L, in two halves |
 | [WP-551](#wp-551-the-engines-parts) | `_Run` in a file of its own; compact, starting and answers as classes of calls | M |
 | [WP-552](#wp-552-the-agents-tab) | The tab put together from parts that each make their own | L, in two halves |
-| [WP-553](#wp-553-what-came-of-it) | The measures again, the pages, and what to do about folders and CI | S |
+| [WP-553](#wp-553-what-came-of-it) | The measures again, the pages, and what to do about CI | S |
 
-**Why this order.** The calls come first: no module moves, one family can be tried alone, and every later package has fewer lists to keep right. The loop comes before the tab, since it is changed most often and comes apart most easily. The tab is last of the four, when the way of working is known.
+**Why this order.** The calls come first: no module moves, one family can be tried alone, and every later package has fewer lists to keep right. The folders come next: what is taken out of a class later has a place to go, and the rule says at once if it reaches the wrong way. The loop comes before the tab, since it is changed most often and comes apart most easily. The tab is last of the four, when the way of working is known.
 
-**What needs what.** All need WP-544. WP-546 needs WP-545, and WP-549 needs WP-548. WP-547, WP-550, WP-551 and WP-552 need none of the others, so the user can stop after any package.
+**What needs what.** All need WP-544. WP-546 needs WP-545, WP-555 to WP-557 need WP-554, and WP-549 needs WP-548. WP-547, WP-554, WP-548, WP-550, WP-551 and WP-552 need none of the others, so the step can be ended after any package if a stop says so.
 
 ### WP-544. The proof and the measures
 
 - **`tools/moved.py`** compares two revisions function by function. It says which are the same but for their place, their indent and the name of what they belong to (`self.` against an argument), and lists the rest. It reads and runs nothing.
 - **`tools/spread.py`** gains the matching of commits to methods, so that [the second table above](#what-was-measured) can be taken again.
-- **A bound in `tests/test_architecture.py`:** the lines of the four classes, and of the methods `_run`, `AgentTab.__init__` and `_settle`, may not pass today's figure. Each package of this step lowers them. A package of another step that must raise one does so in the same commit, with the reason beside the figure.
+- **A bound in `tests/test_architecture.py`:** the lines of the four classes, and of the methods `_run`, `AgentTab.__init__` and `_settle`, may not pass today's figure. Each package of this step lowers them. A later step that must raise one does so in the same commit, with the reason beside the figure.
 
 **Done when** `moved.py` finds a function that was moved unchanged, one that was moved with one word changed, and one that is gone, in a small made-up case and in one past commit of Tureen's.
 
@@ -190,6 +232,38 @@ In two halves: first a survey and the table, then those who read it.
 - **The groups in `presets.py`, `NEVER_OUTSIDE` and the lists of the command line are made from it.** What a saved agent or a recipe has stored by name keeps its meaning.
 
 **Done when** the next tool, tried with a made-up one, changes its own module, the table, its words and the tests of what is offered. The list of places the survey found is on this page, with what became of each.
+
+### WP-554. Where each file belongs
+
+- **The table of [folders](#the-files-with-no-folder) settled,** file by file, on this page. A file that fits two folders goes to the lower one.
+- **A file keeps its name.** `settings_registry.py` becomes `settings/settings_registry.py`. That says "settings" twice, and every plan, note and search finds it as before.
+- **The rule in `tests/test_architecture.py`:** the folders in their order, and no import from a lower one to a higher. Today's exceptions are listed by file and may only become fewer. An import inside a function counts too.
+- **`tools/move_modules.py`** takes a list of old and new places and changes all that [names a path](#the-files-with-no-folder), the reference lines of the catalogues among it, with no other change to them. It says what it found as text and did not dare to change.
+- **First used on the shared files:** `protocol/` out of `engine/`, and the part of `cli/output.py` that is not about a terminal. `schema.py` has data files beside it that move along.
+- `engine/reaper.py` stays where it is, though the tools use it. It is the one place that may end a process, and the tests name it.
+
+**Done when** the script run on its own result changes nothing, the rule fails for a made-up import the wrong way, and CI is green.
+
+### WP-555. What is kept
+
+`store/` and `settings/`. Moves only.
+
+**Done when** `test_architecture` says by folder, and no longer by a list of names, who may use the database; a data folder of the version before opens; and CI is green.
+
+### WP-556. What is shared
+
+`shared/`, `words/`, `runs/`, `library/` and `chatgpt/`. Moves only. `knowledge.py` goes to `library/`, since a folder `knowledge/` beside imports of its names would be read two ways.
+
+**Done when** a command's start loads no more than before, and CI is green.
+
+### WP-557. The windows
+
+`view/`, `window/` and `mcp_import.py`. Moves only.
+
+- The `.ui` files and `style.css` stay where `tureen.gresource.xml` names them.
+- **`src/` then holds the files that start a process,** and a test refuses a new one beside them.
+
+**Done when** the application, the daemon, a command and the desktop's search provider each start from **an install into an empty folder,** and CI is green. An install over an older one proves nothing here: Meson leaves the old files in place, and a forgotten import would find them.
 
 ### WP-548. The loop's parts
 
@@ -238,9 +312,10 @@ In two halves: first the saved agent and recipes, then the draft, plans, tools a
 
 ### WP-553. What came of it
 
-- The measures again, beside those at the head of this page, **with the packages built since,** not this step's own commits.
+- The sizes and the "called back" figures again, beside those at the head of this page. **Whether features meet less often cannot be known yet,** since nothing else is built meanwhile: `spread.py` is run again after the first three packages of step 26, and the result is written here.
+- **The pages of steps 26, 27 and 28 are put right before step 26 begins.** They name 19, 37 and no source files, of which one and seventeen have no folder today. Each package of this step keeps a list of what it moved, and a [mapper](lead-prompt.md) goes through the two pages with it.
 - [`source-map.md`](source-map.md) and the [agent brief](agent-brief.md): the table of lists kept by hand, without those that are gone.
-- A recommendation to the user on I14 (folders) and I15 (CI by area), which this step leaves alone.
+- A recommendation to the user on I15 (CI by area), which this step leaves alone. With folders and a rule between them, it can be told for the first time what a change can reach.
 
 ## What must hold
 
@@ -254,32 +329,36 @@ In two halves: first the saved agent and recipes, then the draft, plans, tools a
 | A tool asks, and the answer is Do Not Run | It does not run, and the model is told in the same words | 550 |
 | A saved agent and a recipe name their tools | They have the same tools as before | 547 |
 | A draft is restored with a saved agent, a folder and a plan | The tab shows the same, in the same order, with the same focus | 552 |
-| A feature of another step is built in between | It raises no bound without a reason beside it | 544 |
+| Tureen is installed into an empty folder | The application, the daemon, a command and the search provider start | 554–557 |
+| A file of `store/` imports one of `agent/` | A test fails and names both, unless it is one of today's exceptions | 554 |
+| The catalogues after the moves | Every translation is there, and only the reference lines are different | 554–557 |
+| A later step adds to one of the four classes | It raises no bound without a reason beside it | 544 |
+| Step 26 is begun from its page | Every file and function the page names is there | 553 |
 
 ## Stop and look
 
 There is nothing new to try in the application, so each stop is about the figures, with a day of ordinary use behind it.
 
-1. **After WP-545.** Look at the one file of the eleven calls beside what it replaced. Is a further call plainly easier to add, and is it as easy to see who may make it? **If not, WP-546 is not built,** and the step goes on with WP-548.
-2. **After WP-549.** Use Tureen for a day, with a plan and a long session among it. Then decide with the figures of the next feature, if one was built since: how many tokens its builder held at the first edit, and whether it had to change `loop.py`. Go on with the other three classes, or leave them for a later step.
+1. **After WP-545.** Look at the one file of the eleven calls beside what it replaced. Is a further call plainly easier to add, and is it as easy to see who may make it? **If not, WP-546 is not built,** and the step goes on with WP-547.
+2. **After WP-549.** Use Tureen for a day, with a plan and a long session among it. Then try it on paper with two features that are planned, WP-481 and one of step 27 that adds something to a request: which files would each change now, and which before? Go on with the other three classes if that is plainly fewer. If it is not, say what to do otherwise before WP-550.
 
 ## Choices still open
 
 | Decision | Options | Recommendation |
 | --- | --- | --- |
-| When | All before [step 26](step-26.md); all after it; or WP-544 and WP-545 before it and the rest after | **WP-544 and WP-545 before.** They move no module, and step 26 adds a family of calls of its own, `repository/*`. The pages of steps 26 and 27 name 19 and 37 source files, and the packages that move code would make some of that wrong. |
-| How far | The whole step, or the calls and the loop first | **To the second stop first.** That is the most often changed half, and the easier one. |
-| Whether the step may change how a feature is joined on | Only move code, as I7 says; or also WP-549 and WP-552 | **Also those two.** Without them the files are smaller and features meet as often as before. |
+| The names of the folders, and a file's own name | As in the table; or shorter file names, such as `settings/registry.py` | **As in the table, and every file keeps its name.** |
+| What is done about the imports that go the wrong way | Mend them all in this step, or list them and let the list shrink | **List them.** Mending 152 means changing code, which a move must not. Those that a later package of this step touches are mended there. |
 | The access lists in the tests | By hand, or made from the declarations | **One by hand.** It is the only second opinion on who may do what. |
 | The bound on the big classes | A test that fails, or a figure to look at | **A test,** which a package may raise with a reason. |
 | What counts as success | The targets of [Room to grow](package-proposals.md#room-to-grow) | **Take them as a first guess** and set them anew at the first stop. |
 
 ## Risks and later work
 
-- **A step that gives the person nothing new.** It can be left after any package, and each is worth having alone.
+- **A step that gives the person nothing new, and holds up the next three.** The stops are there to end it early, and each package is worth having alone. Faults in what is released are mended meanwhile as always.
 - **A change that is hidden in a move.** `moved.py`, separate commits and the recorded requests are against that.
 - **Parts that reach into each other as the methods did.** Then there are more files and the same knot. Rule 4, and "Called back" in the table above taken again after each package.
-- **Plans that name what moved.** Each package lists the files it moved, and steps 26 to 28 are corrected by search in WP-553, or as each is begun.
+- **Plans that name what moved.** See [WP-553](#wp-553-what-came-of-it).
 - **History is harder to follow** over a move. `git log --follow` and `git blame -C` help where a commit only moves.
-- **Left out:** folders for the 133 modules that have none (I14), CI by area and two builders at once (I15), `widgets/chat_view.py` and `chat_run.py`, which are of the same kind and can follow if this goes well, and the settings. `tools/git.py` is taken apart by [WP-480](step-26.md#wp-480-one-guarded-way-to-git).
+- **A path that only a text names.** A test that refuses the import of `'src.records'` passes for ever once that is no module. `move_modules.py` changes such names, and each list of them is checked against the files that are there.
+- **Left out:** folders for the 458 test files, CI by area and two builders at once (I15), `widgets/chat_view.py` and `chat_run.py`, which are of the same kind and can follow if this goes well, and the settings. `tools/git.py` is taken apart by [WP-480](step-26.md#wp-480-one-guarded-way-to-git).
 - **Not yet done for this page:** no second session has reviewed it, the survey of the tools (WP-547) is not made, and the order of steps in a run (WP-549) is not written down. The sizes are estimates.
