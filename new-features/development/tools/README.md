@@ -95,7 +95,7 @@ So it finds most and not all. **A green run of what it names is no proof;** CI i
 
 ### The subagents and the guard
 
-Made on 2026-12-31 in `.claude/` of Tureen's folder, which only a session started there reads. It is kept out of Tureen's git by `.git/info/exclude`, as `docs/` is, and so is in no repository: copy it before the folder is made anew.
+Made on 2026-12-31 in `.claude/` of Tureen's folder, which only a session started there reads. It belongs to Tureen's own repository, which is public: nothing private goes into it, no path of this machine and no name of a key file.
 
 | File | What |
 | --- | --- |
