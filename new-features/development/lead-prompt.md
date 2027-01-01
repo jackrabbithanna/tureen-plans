@@ -84,7 +84,7 @@ The harness is [`tools/real/`](tools/README.md#real-what-real-models-make-of-it)
 
 ## Saving your place
 
-When the user says so, at the end of a run, or **after the second summary of your own context,** at the next point where no builder is at work: propose it to the user, and write `handoff.md` anew, over what was there, in at most 120 lines.
+When the user says so, or at the end of a run, at the next point where no builder is at work: write `handoff.md` anew, over what was there, in at most 120 lines.
 
 1. **Where we are:** the step, the branch, the last commit and CI on it, the schema's number, and the date.
 2. **The tree:** clean, or what is in it uncommitted, by package, and what was checked on it and what not.
