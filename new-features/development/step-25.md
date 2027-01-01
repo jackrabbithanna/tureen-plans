@@ -59,7 +59,7 @@ It follows from [step 23](step-23.md), which gave Tureen projects. A session has
 | 24 | **The points of the fourth review go in as well.** | "Feedback to integrate into step-25.md related to our recent updates" |
 | 25 | **The points of the fifth review go in as well.** | "One more round of feedback for step-25.md" |
 | 26 | **A session's own plan is a package of its own,** [WP-477](#wp-477-a-sessions-own-plan), and no longer the third part of WP-467. | "Yes, split the session's own plan into WP-477" |
-| 27 | **Larger contexts come first** (2026-12-31). What is built is made best for models with a large context. For small ones what can be done is done, and no more is worried over them | "Mostly we optimize for larger context windows as I and most users will use models with much more, we do what we can for the small ones but don't overworry." |
+| 27 | **Larger contexts come first** (2026-12-31). What is built is made best for models with a large context. For small ones what can be done is done, and no more is worried over them. **Made concrete 2027-01-01:** for a small context it is enough that nothing crashes, that nothing the person wrote is lost, and that the agent and the person are told plainly when the plan does not fit. No special forms, no rounds of rewording and no rows of tests beyond that. Trials go mainly by the medium and the frontier model, with one pass of a small one at the end: what it gets wrong is reported and not mended further | "Mostly we optimize for larger context windows as I and most users will use models with much more, we do what we can for the small ones but don't overworry." |
 
 ### Decided on 2026-12-31, the open points
 
@@ -97,6 +97,7 @@ The lead's choices where this page is silent, as they stood in [the list of open
 | 28 | The same model rewrote a long section in one sentence where it was asked to change one; "change nothing else" did not hold it | Nothing built against it: a rewrite of a section is what it was allowed | WP-466, measured |
 | 29 | The translations of new strings are the builders'; nobody who speaks the 14 languages has read them | As in every step | All of step 25 |
 | 31 | **A note names what the task's section refers to, and writes out the call that marks the task,** both beyond the section's table. Measured: 0 of 4 and 6 of 12 right without, 5 of 5 and 11 of 12 with | Built so | WP-467a4, tried |
+| 35 | **A project's diagram in a session's own approved plan** is shown at its newest version: a session's approval names the session's diagrams alone. In a project's plan the approved one is kept | As it says; the user, 2027-01-01 | WP-468a, before building |
 
 ## The reviews of this plan
 
@@ -499,7 +500,7 @@ In build order:
 | [WP-465](#wp-465-the-store) | Plans, versions, tasks with their sections and results, holds, approvals and links in the store, with their calls; the bound of 256 KiB, and the list of a text's sections | L, in two halves |
 | [WP-466](#wp-466-the-agents-tools) | Three tools, a document read and written by sections, the question before a change and what one yes covers, and the refusal of a stale change | L, in two halves |
 | [WP-467](#wp-467-what-agents-are-told) | What agents are told, by what the run is for and within the room there is; the plan a session works on; and what is left behind by a move | L, in two halves |
-| [WP-477](#wp-477-a-sessions-own-plan) | A session's own plan: sent once, by its opening and its sections where it is long, its steps within a bound, and nothing replaced that the agent did not see | L |
+| [WP-477](#wp-477-a-sessions-own-plan) | A session's own plan: sent once, by its opening and its sections where it is long, and nothing replaced that the agent did not see | L |
 | [WP-468](#wp-468-a-projects-diagrams) | Named diagrams that belong to a project, and a fourth tool that draws them | L, in two halves |
 | [WP-469](#wp-469-the-window-of-a-project-plan) | The plan window for a project's plan, with its tasks, and no session needed | L |
 | [WP-470](#wp-470-plans-on-the-projects-page) | **Plans** and **Diagrams** on the project's page, and **Make Project Plan** | M |
@@ -1091,7 +1092,7 @@ What stands under "in full" is what is left, and the note's own share is mostly 
   - **A run that changes its model in its middle** (decided 2026-12-31), from the planner's to the orchestrator's once its plan is approved: the note is reckoned as the run begins for the smallest context among the models the run is set to use. A fallback is none of those: there the request is trimmed and summarised as any other, and a summary makes a whole note anew for the model that is asked then.
 - **A long conversation does not starve it.** Where a compact is due before the first request, that comes first, and the room is reckoned with what it leaves.
 - **A note is measured as a request is** (`agent.context.estimate`, put right by what the host counted before), as it is put together, and not by the bytes of its texts.
-- **Where both plans do not fit,** this comes first: what must be there of both, the project's section and the sections for every agent, then the session's document, then the rest.
+- **Where both plans do not fit,** the session's note has what it takes and the project's the rest of the three sixteenths, as part a3 built it: at 32,768 and with a document as long as may be, 2,048 tokens less what the steps take. Where that is too little the project's goes in short, or says that there is no room. **Left so 2027-01-01** by decision 27; what must be there of the project's was to come first.
 
 **What goes in,** in this order, by what the run is for:
 
@@ -1311,20 +1312,20 @@ A session has one plan, and most often one agent that carries out all of it. So 
 | A later run | Only what changed | One line, where the text still stands in the conversation |
 | Sections for every agent, and **Is Sent** | Yes | No. One agent does all of the work |
 | A sub-agent | Reads what it needs by itself | Is handed the document as today, or one section of it |
-| Tasks and steps | The task held, whole, and the next ones | The step at work, whole, and the next ones |
+| Tasks and steps | The task held, whole, and the next ones | All the steps, as today |
 
 **Decided on 2026-12-31, before building:**
 
 - **It is built in two halves:** 477a, what an agent has seen of its plan and that nothing is lost; then 477b, what is sent. In that order nothing can be overwritten unread between them.
   - **The first in two parts since 2027-01-01,** by the rule on a place of its own to stop green: 477a1, the engine and the tools; 477a2, what the window shows of it (**Compare** after Plan first, the timeline's line). Between them the window draws such a question as one that names no version. 477b has nothing of a window and stays whole, and so does WP-467b, which is a sentence in one question and tests.
-- **A list of steps is sent whole** where it takes at most a quarter of the share, **or where a part with the tool it brings would take as much.** At a context of 4,096 a quarter is 128 tokens, and eight ordinary steps take 193.
+- **The steps are always sent whole,** as today (2027-01-01, by decision 27). Before that day a part of a long list was to be sent, and whole only where a part would have taken as much.
 - **A new plan after an old, finished one is refused once** where a summary took the old text, as the table below has it, and the trial counts how often that happens.
 
 - **Sent once.** Today every later run is given the document again, and the copies before it are sent on. From here a later run gets it only where its text is not in the conversation any more, or was changed by somebody else: after a summary or a trimming, or after **Restore This Version**. One that was cleared is given no more, as today. Else a line says: "The plan document, version 3, stands above as you wrote it." That line is a note that rests on another, and goes by the rule for those.
-- **Where the agent changed passages since it wrote or was given the whole,** the line says so too. After several of them the newest text stands nowhere whole, and it is given once more. After how many is tried with two small models, and the figure is written here.
+- **Where the agent changed passages since it wrote or was given the whole,** the line says so too. After several of them the newest text stands nowhere whole, and it is given once more. After how many is tried with the medium and the frontier model, and the figure is written here.
 - **`read_result` takes a section** of any stored text that has headings, and gives the list of them where it is asked for that. So a long web page and a long file are read the same way. The first page of such a text names that way.
 - **`spawn_agent` takes a heading** beside `plan_document`, and the sub-agent is then handed that section and the list.
-- **The steps get a bound too.** Fifty of 500 characters take 6,700 tokens, more than a small model holds, and a session begun on a large model may go on with a small one. They are given whole where they take at most a quarter of the share. Else: the step at work, whole; the next ones, as far as they fit; how many are done; and how to read all of them, under a handle as a long document is.
+- **What does not fit** is left out, and one sentence stands in its place, for the document and for the steps alike: how long it is, that it does not fit this model's context, and how to read it, or that this run cannot. **The person is told too,** by a line in the timeline: today nobody is. What was left out was not seen, so the agent replaces none of it unknowingly. **Changed 2027-01-01** by decision 27: here stood a bound for the steps, with the step at work and the next ones as a form of their own.
 - **Nothing is lost that the agent did not see.** Today `write_plan` replaces or clears a document whatever the agent has read of it, and from here it may have had only the opening and the list. So it goes by what counts as [seen](#wp-466-the-agents-tools), as a project's plan does. Where the agent had not all of the newest version:
 
 | What it does | What happens |
@@ -1336,15 +1337,14 @@ A session has one plan, and most often one agent that carries out all of it. So 
 
 - **`new: true` is there for a session that goes on to other work.** Without it a small model could never begin a plan after a long old one.
 - **The steps go by the same rule and the same word.** `update_plan` replaces the whole list. An agent that was given a part of it is refused that until all of it was in its request, or until it says `new: true`. The old list stays in the timeline.
-- **What is left out can always be read.** **Small Model** has no `read_result`, and switching the plan on does not bring it. So a run that is given a part of its document or of its steps gets that tool with it, where it has none or it is off. There it reads the session's plan and its steps, and no other handle. It takes about 280 tokens, which the room counts, and a run that is given the whole does not get it.
-  - **In the middle of a run** it comes with a note that is made anew. The beginning of the request changes then anyhow.
-- **`update_plan` can mark steps by their number,** beside giving the whole list: `marks: [{step: 7, status: completed}]`. So a small model goes on with a long list that it could neither read whole nor write again.
+- **A run without `read_result` does not get it for this** (2027-01-01, decision 27). **Small Model** has none, and is told that it cannot read the rest. Before, the tool was to come with the part, bound to the session's plan.
+- **`update_plan` can mark steps by their number,** beside giving the whole list: `marks: [{step: 7, status: completed}]`. So no model writes a long list again to mark one step.
 - **What stays:** the note is the same for a whole run, steps that fit are given as today, and so is the line on a plan whose steps are all done.
 - **Read first:** `test_plan_given`, `test_agent_plan`, and what a compact keeps of the document and the steps (WP-334).
 
-**What a model makes of it** is tried as in [WP-467](#what-is-tried-and-how-it-is-judged), and judged in the same order, on a small and a large model. A session's plan has no **Is Sent**, so two ways are compared: today's, where every later run is given the document again, and this one. With plans of 1,200, 4,000 and 12,000 tokens: going on after three runs, after a summary, after several changed passages, and with a small model what a large one began. It is counted how often `new: true` is said, and after which refusal. The figures are written here.
+**What a model makes of it** is tried as in [WP-467](#what-is-tried-and-how-it-is-judged), and judged in the same order, on the medium and the frontier model, with one pass of a small one at the end that is reported and not mended. A session's plan has no **Is Sent**, so two ways are compared: today's, where every later run is given the document again, and this one. With plans of 1,200, 4,000 and 12,000 tokens: going on after three runs, after a summary, and after several changed passages. It is counted how often `new: true` is said, and after which refusal. The figures are written here.
 
-- **Tests:** a document that fits, just does not, and is far too long, at contexts of 4,096, 32,768 and 131,072; a session's plan and a project's, both long; fifty steps, of which a part is given, marked by number, replaced unseen and refused, replaced with `new: true`, read whole and replaced; the same for a document given in part, and cleared; **Plan first** ending with an answer over such a document, approved, sent back, and with nobody to ask; each of these with **Small Model**'s tools, where what was left out is read, and another handle is refused; ten runs of a session whose own plan does not change, which hold its text once; the same after a passage, a summary, a restored version and a clearing; a sub-agent handed one section; a web page read by its headings; every run of a session in no project, which has a plan as any other.
+- **Tests:** a document that fits, just does not, and is far too long, at contexts of 32,768 and 131,072; a session's plan and a project's, both long; the steps marked by number, replaced unseen and refused, replaced with `new: true`; the same for a document given in part, and cleared; **Plan first** ending with an answer over such a document, approved, sent back, and with nobody to ask; ten runs of a session whose own plan does not change, which hold its text once; the same after a passage, a summary, a restored version and a clearing; a sub-agent handed one section; a web page read by its headings; every run of a session in no project, which has a plan as any other; **at 4,096 one test** of a document and of steps that do not fit: the run goes on, nothing is lost, and the agent and the person are told.
 - **Triggers:** `tool`, `string`, `page`.
 
 ### WP-468. A project's diagrams
@@ -1665,10 +1665,10 @@ A session has one plan, and most often one agent that carries out all of it. So 
 | A word changes in a section that lies in two larger ones | That section alone is sent again. A rewrite of a larger one from before is refused | WP-465, WP-467 |
 | Three runs were told that version 5 still holds, and the conversation is summarised | The note beside the summary has all that a first one has | WP-467 |
 | A run has `project_plans` and not `read_result`, and a small context full of short reads | They are trimmed together before a summary is made | WP-466 |
-| A session has fifty long steps and goes on with a small model | It sees the step at work and can read and mark the rest. No step it did not see is lost | WP-477 |
+| A session has fifty long steps and goes on with a small model | They are sent where they fit. Else the agent and the person are told that they do not, and no step it did not see is lost | WP-477 |
 | An agent was given a part of its session's document and writes a new one, or clears it | It is refused until it has read the whole, or says that it begins a new plan. The old version can be brought back | WP-477 |
 | The same, as the answer that ends **Plan first** | The person is told what it takes the place of, and nothing is replaced before the approval | WP-477 |
-| A session has its plan on and no `read_result`, and is given a part | It can read the rest, and no other handle | WP-477 |
+| A session has its plan on and no `read_result`, and is given a part | It is told that it cannot read the rest in this run, and the person is told that the plan did not fit | WP-477 |
 | A session goes on with a larger model, or from **Sections** to **Whole**, and the document is the same | It is given what it had not, and not one line | WP-467 |
 | A section is marked **For Every Agent**, and the document is the same | The next run is given it, or told to read it | WP-467 |
 | A session goes from a context of 131,072 to one of 8,192 | Its older notes are left out, and a new one is made to fit | WP-467 |
@@ -1752,7 +1752,7 @@ A session has one plan, and most often one agent that carries out all of it. So 
 9. **Take a plan as long as this one,** with a task for each section, and have a middling model do one of them. Does it get what it needs, and is its result of use to you?
 10. **Follow a link** from one plan to another and back.
 11. **Have the same task done with Automatic and with Whole** under **Is Sent**. Did the first miss anything? Are the sections you marked **For Every Agent** the right ones?
-12. **Go on with a small model** where a large one began, with a long plan and many steps. Does it find its way?
+12. **Go on with a small model** where a large one began, with a long plan and many steps. Is it said plainly what did not fit?
 
 **To say then:** is what an agent is sent the right balance? Are the two kinds of plan told apart well enough? Is **Works On** in the right place? Are three statuses enough, with what is shown beside them?
 

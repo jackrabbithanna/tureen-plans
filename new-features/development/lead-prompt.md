@@ -36,6 +36,8 @@ One file, `/var/tmp/tureen-stepNN/brief-wpNNN.md`, of at most about 12,000 chara
 4. What is out of scope.
 5. Tests, three parts and no more: the cases to write, the triggers of `package-checks.sh` that apply, the files left to CI.
 
+**For small contexts a brief asks three things and no more** (the user's word, 2027-01-01; [decision 27](step-25.md) of step 25): nothing crashes, nothing the person wrote is lost, and the agent and the person are told plainly when something does not fit. No special forms, no rounds of rewording, no rows of tests beyond that.
+
 It does not repeat the agent brief. **The prompt of the Agent call is a few lines:** the path of the brief, and what is particular to this sitting. The rules to read, the safety rules word for word and what to report stand in the definition of each kind of subagent.
 
 ## Building
@@ -76,7 +78,7 @@ As a package lands: the commit, what was built, what the review found and what w
 
 ## Measuring with real models
 
-Where a package's section asks for it, and by the lead alone, within what the start prompt allows. **Each case on three sizes:** a small model (`gpt-5.4-nano`, or `mistralai/ministral-3b-2512` on OpenRouter), a medium one (`meta/muse-glimmer-1.5` on OpenRouter) and a frontier one (`gpt-6.2-sol`); the user's word of 2026-12-31. Say what was spent. Prompts are neutral: nothing that names the user or the project.
+Where a package's section asks for it, and by the lead alone, within what the start prompt allows. **Each case mainly on two sizes:** a medium model (`meta/muse-glimmer-1.5` on OpenRouter) and a frontier one (`gpt-6.2-sol`), which carry the verdict. **Then one pass of a small one at the end** (`gpt-5.4-nano`, or `mistralai/ministral-3b-2512` on OpenRouter): what it gets wrong is reported and not mended further (the user's word, 2027-01-01). Say what was spent. Prompts are neutral: nothing that names the user or the project.
 
 The harness is [`tools/real/`](tools/README.md#real-what-real-models-make-of-it), brought there on 2026-12-31.
 

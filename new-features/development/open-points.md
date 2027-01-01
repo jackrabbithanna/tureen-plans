@@ -8,11 +8,10 @@ To answer, a number and a word is enough: "3: yes", "7: refuse it".
 
 ## Open now
 
-**Points 1 to 34 were read by the user on 2026-12-31 and stand as built:** "All open decisions look good, I've read them." They are on [step 25's page](step-25.md#decided-on-2026-12-31-the-open-points), by their numbers. The next point is 36.
+None. Point 35 was decided on 2027-01-01, as it stood. **Points 1 to 34 were read by the user on 2026-12-31 and stand as built:** "All open decisions look good, I've read them." They are on [step 25's page](step-25.md#decided-on-2026-12-31-the-open-points), by their numbers. The next point is 36.
 
 | | Point | As it is now | From |
 | --- | --- | --- | --- |
-| 35 | **A project's diagram in a session's own approved plan** is shown at its newest version, not as it was when that plan was approved: a session's approval names the session's diagrams alone. In a project's plan the approved one is kept | To be built so. The other way: a session's approval holds the project's diagrams too, and keeps their versions from removal | WP-468a, before building |
 
 ## Seen once on CI, cause not found
 

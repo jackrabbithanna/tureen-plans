@@ -51,6 +51,7 @@ Brought here on 2026-12-31 from `/var/tmp/tureen-step14`, which the machine empt
 | `annotations.sh` | Every type hint read at once, as Python 3.11 does; part of `package-checks.sh` | |
 | `map-notes.sh WORD…` | The source map's notes that name something | |
 | `session_report.py [--part 467a4]` | What each package of a lead's session took, from Claude Code's logs: minutes of building, review, mends and checks, models, tokens, summaries | 1 s |
+| `spread.py` | How widely a change spreads in the source: the figures of [Room to grow](../package-proposals.md#room-to-grow), to be taken again after | 2 s |
 | `po/show.py 'Words'`, `po/potool.py` | What the 14 catalogues say; their entries taken apart | |
 
 ### `package-checks.sh`: the fixed checks of a package

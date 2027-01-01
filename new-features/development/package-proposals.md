@@ -14,7 +14,7 @@ Written on 2026-12-19, the day step 10's last package landed. **This page is a l
 | [F. Chats, history and knowledge](#f-chats-history-and-knowledge) | Branches, order in the history, import and export |
 | [G. The desktop and the command line](#g-the-desktop-and-the-command-line) | Search, extensions, a login with no keyring |
 | [H. From the AI Interaction Atlas](#h-from-the-ai-interaction-atlas) | The second reading the user asked for |
-| [I. The source and its tests](#i-the-source-and-its-tests) | What slows every step |
+| [I. The source and its tests](#i-the-source-and-its-tests) | What slows every step; since 2027-01-01 also [Room to grow](#room-to-grow), one line of work from five of its rows |
 | [J. Small faults and words](#j-small-faults-and-words) | One package of small things, as WP-221 was |
 | [K. Asked and not answered](#k-asked-and-not-answered) | Rows that wait for the user's word |
 | [Three shapes the next step could take](#three-shapes-the-next-step-could-take) | The lead's proposal |
@@ -250,13 +250,60 @@ Nothing here is seen by a person who uses Tureen. Each has cost a package time, 
 | I4 | **Tests that wait for an idle loop.** `pump_until` never ends while a spinner draws slowly; five tests failed once each under load. | Fixed one at a time. | M | the baseline |
 | I5 | **Start-up.** A first start on a new data folder took 7.5 seconds, 5.9 of them opening the store: "why it took that long was not found". A command loads GLib for 140 ms it may not need. | Measured, left. | M | [WP-58](../experiments/wp58/results.md); 3:32 |
 | I6 | **A long history.** A request's reading of a log of 2,000 turns shared by four owners takes about 3.3 seconds on this machine ([WP-256](step-10.md#wp-256-the-loop-reads-the-log-by-owner)): once for every request of a long run with sub-agents. A whole session read cold takes 1.3 to 2.0 seconds. | "Nothing was made quicker." | M | WP-256; [the schema's page](../storage-schema.md) |
-| I7 ◆ | **The largest files taken apart,** `tools/executor.py`, `agent/loop.py` and `engine/engine.py` first, each a package of its own that moves code and changes nothing else. | **Measured on 2026-12-31:** 3,658, 3,192 and 3,409 lines, about 91,000, 80,000 and 72,000 tokens whole, each mostly one class of 80 to 118 methods; `widgets/agent_view.py` is 4,559 lines, its `AgentTab` 181 methods. Nearly every agent-side package changes one of them (58 commits touched `loop.py` in a week), and in step 25 one builder read 119,000 tokens of `loop.py`, another 74,000 of `executor.py` and 60,000 of `engine.py`. Best built between two steps, when nothing else is in the tree. | M each | new; [the time a part takes](README.md#decided-on-2026-12-31-the-time-a-part-takes) |
+| I7 ◆ | **The largest files taken apart,** `tools/executor.py`, `agent/loop.py` and `engine/engine.py` first, each a package of its own that moves code and changes nothing else. | **Measured on 2026-12-31:** 3,658, 3,192 and 3,409 lines, about 91,000, 80,000 and 72,000 tokens whole, each mostly one class of 80 to 118 methods; `widgets/agent_view.py` is 4,559 lines, its `AgentTab` 181 methods. Nearly every agent-side package changes one of them (58 commits touched `loop.py` in a week), and in step 25 one builder read 119,000 tokens of `loop.py`, another 74,000 of `executor.py` and 60,000 of `engine.py`. Best built between two steps, when nothing else is in the tree. Its place in the whole: [Room to grow](#room-to-grow). | M each | new; [the time a part takes](README.md#decided-on-2026-12-31-the-time-a-part-takes) |
 | I8 | **Stricter checks.** `ruff` selects four rule groups; `mypy` reads the bodies of listed modules alone. No coverage figure exists. | A "permissive baseline". | M, in rounds | new |
 | I9 | **Old code:** the JSON renames and `print` calls of `src/storage.py`, 28 `print` calls in all, `Capabilities.raw_generate` that nothing reads, two stale comments. | Left from before the engine. | S | new; [the research page](../../model-provider-research.md) |
 | I10 | **The conformance suite's fixture tools** in the test daemon: about thirty of its scenarios test nothing of Tureen's. | Kept. | M | 5:16 |
 | I11 | **CI on the sandbox.** CI reports whether bubblewrap starts and never fails on it. | By WP-170's design. | S | new; A11 could ride on it |
 | I12 | **The plans brought up to date.** Pages that still say "not built" of what step 10 built; `mcp-client.md`'s and the protocol's lists of calls. | The sweep for this page met several. | S | this page's reading |
 | I13 ◆ | **A daemon that gives way to a newer build.** Today a daemon gives way only to a window of a later version (`daemon/exit`, refused as `notLater`), and the version does not change during a step: after `meson install` the new window attaches to the daemon already running, with the code it started with. The daemon and the window would each carry a stamp of their build (made at build time, kept in no store), and a daemon whose stamp differs from the window's at the same version would give way as it does to a later version, with the same care for runs under way (`inUse`). **With it,** one row of Preferences that the daemon refuses no longer marks every row read with it: the rows the daemon knows are shown, and the one it does not says so. Added on 2026-12-20, at the user's word. **Taken into step 19 on 2026-12-27:** [WP-383](step-19.md#wp-383-a-daemon-that-gives-way-to-a-new-build). | New settings are refused ("There is no setting named …" on every row of Preferences read in the same call), new calls and migrations are missing, and what is tried is the old engine. It cost the user's first try of step 8 on 2026-12-11 (a daemon of 2026-12-04) and of step 12 on 2026-12-20 (a daemon started before WP-275, kept alive by two `tureen mcp` bridges: none of WP-275 to WP-281 ran). Until built, every list for the user starts with ending the old daemon. | S | the user, 2026-12-20; [step 12's first stop](step-12.md#stop-and-look-the-users-own-task) |
+| I14 | **Folders for the modules that have none, and a rule for who may import whom.** | 133 of 469 source files stand in `src/` itself, a third of them in families by name (`project_*`, `settings_*`, `chatgpt_*`, `image_*`). The folders import each other both ways: `agent` and `engine` 59 and 43 times. Some rules are held by `test_architecture`. About 3,400 import lines of the tests name a path. | L | new; [Room to grow](#room-to-grow) |
+| I15 | **CI by area, and two builders at once.** A push runs the tests of what it changed; the whole suite runs before a merge. | Each push runs everything, 35 to 50 minutes. One builder at a time, in the one tree. | M | new; after I1, I7 and I14; [Room to grow](#room-to-grow) |
+| I16 | **The pages of finished steps put away,** so that what an agent is sent to read is about what is being built. | `README.md`, `source-map.md`, `baseline.md` and `step-25.md` are 1.3 MB. Nobody reads the first three whole since 2026-12-31; they are searched. | S | new; [Room to grow](#room-to-grow) |
+
+### Room to grow
+
+**Proposed on 2027-01-01, after the user's remark** that the project is getting large and will need a better order to keep its pace. It puts I1, I7, I14, I15 and I16 into one line of work. Nothing of it is decided or cut into packages.
+
+**What is in the way is not the size, but that nearly every feature goes through the same few files.** Counted over the commits from 2026-12-10 to 2026-12-31 that changed the source (`tools/spread.py` takes the figures again):
+
+| | |
+| --- | --- |
+| The source | 469 files, 202,000 lines; the tests are 248,000 more |
+| Commits that changed it | 286, of them 169 large (eight source files or more) |
+| Large ones that changed one of the six biggest files | **142 of 169** |
+| A large one, in the middle | 14 source files in 5 folders |
+| Most often changed | `engine/own.py` in 100 commits, `agent/loop.py` in 98, `widgets/agent_view.py` in 88 |
+| The biggest classes | `AgentTab` 182 methods, and an `__init__` of 583 lines; `AgentKind` 133; `Engine` 102; `Executor` 80 |
+
+**What it costs:** a builder reads much before it writes (225,000 and 244,000 tokens held at the first edit of WP-467a4 and a5); two cannot work at once; and a change breaks a list or a count in a test far from it, which made at least three of step 25's red CI runs (`test_agent_pages`, `test_agent_allowance`, `test_review_files`).
+
+**In this order,** each worth having if the next is never built:
+
+1. **One place for each thing that is declared (I1).** An engine call such as `projectPlans/list` is written down today in `engine/calls.py` (who may call it), three times in `engine/own.py` (what goes in, what comes out, which method), in `engine/client.py` and where it is carried out; and in tests that count calls and name them. One declaration would hold all of that, and the lists and the tests would be made from it. Then the same for tools and settings.
+   - **Begin with one family, the calls of a project's plans,** and compare: what a further call then costs, and what of the types is lost. Go on only if it is plainly better.
+   - **To settle:** the client and the command line may load nothing of the engine's inside, so a declaration is data in a light module. The client's methods have types that `mypy` reads, so they are likely to stay written by hand and be checked against the declaration.
+2. **The biggest classes by feature (I7).** What `AgentKind` does for a project's plans goes to a module of its own, likewise a compact, skills, sub-agents; the same in `AgentTab`, `Engine` and `Executor`. Code moves and nothing else changes; each class is a package. Few tests replace something in `loop.py`, `agent_view.py` or `executor.py` by its path (42, 5 and 11 places), more in `engine.py` or its folder (142).
+3. **Folders and directions (I14).** Mechanical, and wide: it touches the imports of nearly every test. A rule in `test_architecture` first, with what breaks it today listed, so that the list can only grow shorter.
+4. **Then the way of working (I15).** What a push must run can be told from the area it changed only once areas are real. Two builders need a tree and a build folder each, and on the user's machine they share the one test run that may be going.
+5. **The pages (I16)** at any time between two steps.
+
+**When:** between two steps, with nothing else in the tree. The pages of steps 26 and 27 name 19 and 37 source files, so each move makes some of their lines wrong. Point 1 moves no module and can come first at little cost there. WP-480 takes the git tool apart already, and is an example of point 2.
+
+**How it is known to have worked,** by `tools/spread.py` and the rows of the baseline, over the step after:
+
+| | Now | Worth having |
+| --- | --- | --- |
+| Large commits that change one of the six biggest files | 84 in 100 | under 50 |
+| Source files in a large commit | 14 | 9 or fewer |
+| Held by a builder at its first edit | about 235,000 tokens | under 150,000 |
+| Red CI runs from a list or count in a test | at least 3 in a step | none |
+
+The right column is a guess, to be set by the user or after the first family of calls.
+
+**What it could make worse:** old commits are harder to follow over a move; a class in parts can hide what depends on what, if the parts reach into each other as before; and a step that gives the person nothing new. **Not proposed:** writing anything anew, or several repositories.
+
+**The user's to decide:** whether it is a short step of its own after step 25, before git (step 26) or after it; and whether to stop after point 1 and look.
 
 ## J. Small faults and words
 
