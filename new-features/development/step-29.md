@@ -24,7 +24,7 @@ Step 29 uses WP-560 to WP-580. The [build order](#the-packages) is not the order
 | [The packages](#the-packages) | WP-560 to WP-580, in build order |
 | [What must hold](#what-must-hold) | Acceptance across packages |
 | [Stop and look](#stop-and-look) | Three reviews of the design, with decisions on each trial as it ends |
-| [Choices still open](#choices-still-open) | What the user decides, with recommendations |
+| [Choices decided](#choices-decided) | What the user chose on 2027-01-01, and why |
 | [Risks and later work](#risks-and-later-work) | What could go wrong, and what is left out |
 | [Where each file goes](#where-each-file-goes) | The first sort of the loose files |
 
@@ -37,16 +37,14 @@ Step 29 uses WP-560 to WP-580. The [build order](#the-packages) is not the order
 | Said | "Most important now is arrive at a proper updated architecture and organization." |
 | Decided | "Delay is irrelevant, the object is the highest quality of architecture for the long term." Building time, the number of packages and the wait for steps 26 to 28 are no reason to leave something out |
 | Agreed | Five changes proposed to the user on 2027-01-01 and taken in on their word. Every family of calls becomes an object ([WP-579](#wp-579-the-engine-from-parts)). The daemon's imports against its order go ([WP-578](#wp-578-the-daemons-own-order)). The four large classes are required work. So is sorting the tests. A failed trial leads to another design |
-| Decided | Three recommendations, taken by the user on 2027-01-01 |
-| | **The client's side of a call.** The core's families keep their typed methods on `EngineClient`, and a module brings functions of its own. The client is one typed list of the protocol and holds no state of theirs, so dividing it would separate nothing that is shared. The second stop looks at it again |
-| | **Two new folders in the daemon** are named `base` and `serving`. `serving` keeps Tureen as a server apart from `mcp`, which speaks to the servers of others |
-| | **`chat_view.py`, `timeline.py` and `subagents.py`** are divided right after this step and before step 26, in packages of their own. They follow the patterns that the tab and the loop prove here |
+| Decided | "No hard limit, we should be flexible. The goal is not the limits, but the best architecture." Said of sizes, and it holds for every figure on this page |
+| Decided | [The nine choices](#choices-decided) this page put to the user |
 | The goals | "Organize the codebase along best development practices, organize files to optimize for agentic development, organize by process, organize for future modularity, and agent hooks." |
 | The bound | "We're not figuring out other people's extensions at this time, just we want to organize the codebase in preparation for it at some point." |
 | Decided | "SkillsMP is a good second module." It follows `notify`. It proves calls, a key, a page and a command, which `notify` cannot |
 | Decided | Three more modules follow after this step: Inference Manager, model conversations and agent notes. "Yes add these." They are [under later work](#the-next-three-modules) |
 | Allowed | To start over where that is better. |
-| Open | The names, the packages, their sizes, and [the choices](#choices-still-open). |
+| Open | The packages and their sizes, and the README's statement on how the code is written, which is [due before the first notes](#wp-561-what-moves-and-proves) |
 
 **How to tell whether the work helped**
 
@@ -240,7 +238,7 @@ For each proposed point write down who calls it, for which agent, how often, in 
 | **Notes where the work is** | An `AGENTS.md` at the root, in each side and in each folder with work of its own. In at most 3,000 characters say what belongs here, where to start, how the usual thing is added and which tests to run. `CLAUDE.md` beside it takes it in with one line. Leave out what a parent already says |
 | **Notes that arrive** | Claude Code loads a folder's `CLAUDE.md` when it reads a file there. Whether a read through the shell counts is not known, and that is how builders read. So `where.py` prints the notes of the folder it points to, and a brief names the folders. WP-561 tries both ways with a builder |
 | **One tool that finds** | `tools/where.py WORD` gives matching files, classes and functions with lines, first sentences, uses and tests, then the folder's notes. `where.py FILE` gives an outline and the notes. Say where references are uncertain |
-| **A reason to look at size** | Flag new or growing files over 40,000 characters and functions over 100 lines for review. Keep a decision and the state it protects together. Give the reason in the review when keeping a long piece whole |
+| **A reason to look at size** | Flag new or growing files over 40,000 characters and functions over 100 lines for review. Neither figure is a limit, and no check fails on one. Keep a decision and the state it protects together. Give the reason in the review when keeping a long piece whole |
 | **Lists that say what is missing** | For each [list kept by hand](agent-brief.md#lists-kept-by-hand) derive the repetition or have a test name the missing entry and where it goes. Keep independent expectations for access, deadlines and what may run |
 | **Examples** | Point to one working example of each pattern actually kept, from a call to a feature joining a run |
 | **Searchable names** | Keep existing names where they fit. Resolve collisions before moving. Use descriptive names for new files. Repeated roles such as `modules/*/daemon.py` are found by their full path |
@@ -268,12 +266,36 @@ For actual packages record context at the first edit separately from peak contex
 1. **Nothing that is stored, sent or shown changes.** No migration, new string, changed model request, answer or event. A fault found on the way is mended in a commit of its own and entered in the [list of accepted differences](#wp-560-runs-recorded-first). No package enters a difference for its own convenience.
 2. **Separate mechanical moves from changing dependencies.** A move commit says so and includes the path changes needed to build and test it. Give splits that change bindings, callers or ownership a separate review.
 3. **What is replaced goes.** No forwarding names or switches between implementations. Keep the names by which tests and other widgets reach the agent's tab.
-4. **Decide at the end of each trial, by the quality of the design.** Record what got simpler, what still has to be changed by hand and which tests prove it. **When a trial fails, take it back, write down what made it fail and draw up another design from that.** Today's arrangement stays only where it is the better design, with the reason written down. Time is never that reason. If a second design fails too, bring both to the user before a third. Never leave two ways of doing one thing side by side at the end of a package, except where the next package named here removes the older one.
+4. **Decide at the end of each trial, by the quality of the design.** [Its pass marks](#what-each-trial-must-show) are written down before it starts. Record what got simpler, what still has to be changed by hand and which tests prove it. **When a trial fails, take it back, write down what made it fail and draw up another design from that.** Today's arrangement stays only where it is the better design, with the reason written down. Time is never that reason. If a second design fails too, bring both to the user before a third. Never leave two ways of doing one thing side by side at the end of a package, except where the next package named here removes the older one.
 5. **Generalise only what two real features need.** A shared interface with one user is taken out again.
 6. **A part is finished when it can be understood alone.** Name its job, what it is handed and the owner of each state change. A part that is handed the whole engine, loop, executor or tab, or that reaches into another part's state, is not finished. Smaller files prove nothing.
 7. **Leave the notes and path map right.** Check catalogues after extractions too. Only source references may change.
 8. **Keep the old assertions.** Compare the tests discovered, run and skipped, and the files their checks cover, through the path map. Explain every change beyond paths. Keep fresh tests for the ways a move can go wrong.
 9. **One package at a time.** Start after step 25 is finished, with no other step in the tree.
+
+### What each trial must show
+
+**The marks stand here before a trial starts.** Write today's figure beside a mark first, where there is one. When the trial ends, add what came of it and the revision under this table.
+
+- **What must stay the same is strict.** The recordings of [WP-560](#wp-560-runs-recorded-first) agree, and no refusal, limit or access changes. One miss fails the trial.
+- **A count is a guide.** A design that misses one and is still the better design goes to the user with the reason. A mark is never changed quietly after the result is known.
+
+| Trial | What it tells | Pass marks besides the recordings |
+| --- | --- | --- |
+| **Moving files,** in a copy. [WP-561](#wp-561-what-moves-and-proves) | Whether the tools can be trusted with the whole tree | A second pass changes nothing. A planted collision and a planted import each fail with both files named. Every process starts from an empty install. No check covers fewer files. Each edit made by hand is taken into the script or explained |
+| **Finding the place.** WP-561 and the first stop | Whether the notes, the folders or both help | 15 runs at each of three stages. At the last, 14 of 15 name an accepted file and the right test, and the median context up to the first correct answer is a third lower than on the original tree. A smaller difference counts as none, since 15 runs cannot show it. A miss changes the notes and the areas before WP-580 |
+| **Declaring a call.** [WP-566](#wp-566-calls-the-trial) | Whether a call can be said in one place | An ordinary call needs 5 edits by hand in place of 11. Broken access fails a test, and so does a broken filtered reply. The server sees the right name for every call in socket mode |
+| **A family as an object.** WP-566 | Whether a family works without the engine | `Engine` and `EngineClient` name SkillsMP nowhere. Neither family is handed the engine. No method is added to `Engine` for a call. All four families that start jobs do so through the service. An end with work pending goes as before |
+| **Declaring a tool.** [WP-568](#wp-568-tools-that-declare-themselves) | Whether a tool can say itself what others must know | The survey first writes down today's edits for a tool that uses existing facilities. Afterwards it needs its own file, its words, its registration, the catalogues and the independent tests. It needs none in the presets, the executor, the cards, the command line or saved agents. Every ordered list of tools agrees |
+| **`notify` as a module.** [WP-569](#wp-569-two-features-as-modules) | Whether a feature can be taken out | Without its folder, the tests that are missing are exactly those named beforehand, and everything else passes. A registration left out on purpose fails. Another tool that uses the same services needs no edit in an unrelated core method |
+| **SkillsMP as a module.** WP-569 | The same for calls, a key, a page and a command | The marks of `notify`. The page is handed callbacks and never the skill manager. No general framework is made for one page |
+| **The first part of the loop.** [WP-570](#wp-570-the-loops-parts) | Whether what a run knows can be divided | The room for a plan note is worked out from named values, and tested with no loop, application or stretch |
+| **A hook's restriction,** in a copy. [WP-571](#wp-571-the-course-of-a-run-and-its-points) | Whether a hook can only ever tighten | Every row of [the verdict table](#the-points-of-a-run) holds with no restriction, a request for approval and a refusal, on the first check, after the risk changes and on resume. Another agent goes on during a wait of ten seconds. A permitted call runs once, a refused one never |
+| **One decision for the end of a run.** WP-571 | Whether a recipe's two endings are one thing | One decision serves both. What differs, such as the retries, stays with who asks. Waiting and a restart can still be followed in `_run` |
+| **One list for what goes into a request.** WP-571 | Whether contributions share rules | At least two have the same order and rules. On paper, the date of [WP-510](step-27.md#wp-510-date-time-and-working-environment-in-chats-and-agents) is added once to a fresh request and kept on a retry |
+| **The recipe rows.** [WP-574](#wp-574-the-agents-tab) | Whether the tab can be put together from parts | The rows are not handed the tab. Each attribute they change is changed nowhere else. Focus order and layout pictures agree. The branch row of [WP-481](step-26.md#wp-481-the-repositorys-changes), on paper, touches its own file and the tab's list of parts |
+
+**What a miss means.** The two trials for WP-566, the one for WP-568, the loop's first part and the recipe rows are about the form, so a miss leads to another design. A module may end as a feature folder. The last two of WP-571 are kept only if they pass. The hook's restriction ships nothing, and a row that fails is left for the later hooks plan to solve.
 
 **Who reviews.** Send WP-566 to WP-569, WP-571, WP-572, WP-579 and the parts of WP-573 that touch answers to `tureen-reviewer-sensitive`. Include any split in WP-561 to WP-565, WP-577 or WP-578 that changes how the caller, grants or approvals are checked, and the hand-overs to the executor in WP-578.
 
@@ -342,6 +364,7 @@ Pin the last green commit of step 25. Use a scripted host, fixed time, ids, loca
 - `tools/move_modules.py` updates imports, module names used as strings, Meson, `po/POTFILES.in`, catalogue references, `pyproject.toml` and CI from the map. Print unresolved uses. Split Meson's list by folder in its own commit. Check installed destinations and build stamp inputs.
 - `tools/moved.py` compares functions by text. Report ambiguous matches, changed bindings, imports including aliases, defaults, decorators and constants for review. Test it on both a changed body and an unchanged one using a changed constant. WP-560 checks behaviour.
 - Run the [five navigation tasks](#a-tree-an-agent-can-work-in) on the original tree. Then add `tools/where.py`, the root notes and the notes of three folders that stay together, such as `agent`, `tools` and `skills`, and run them again. Nothing has moved yet.
+- **The notes are public and show that agents build Tureen.** The README is to say so itself, and [its statement](README.md#still-open-in-this-plan) is not written yet. It is due before the first notes are pushed. The lead drafts it and the user edits it, as decided on 2026-11-28.
 - Have a builder open a file in one of those folders with Read and another through the shell, and look each time whether the notes reached it. Settle from that what a brief has to say.
 
 **Then rehearse in a copy.** Move `engine/names.py` whole. Separately split the socket names and `check_path` with its limit from `engine/server.py` for the connection, attachment and MCP bridge. Try the real imports from both sides. Install into an empty folder, start the daemon, attach a command and start the bridge. Check a too-long socket path too. Compare the affected tests, imports, installed files and recordings. Record the hand edits and time.
@@ -495,12 +518,12 @@ First take families that only read a store or are the window's alone. Then take 
 
 ### WP-568. Tools that declare themselves
 
-- Survey each place that names a tool outside its own file and what it needs. Record the results here. Try one source with a switch that expands to several tools. Apply the checks below to that source before changing the others.
+- Survey each place that names a tool outside its own file and what it needs. Record the results here, with the number of edits a tool needs today, before the first source is changed. Try one source with a switch that expands to several tools. Apply the checks below to that source before changing the others.
 - Declare static facts by source, including group, switches, outside-client eligibility and names used by the timeline and cards. Let clients read the facts without importing execution code. Keep the card implementation in the window.
 - Keep choices that depend on caller, project, current grants, approval and role in the code that makes them today. Check both what a request offers and what the executor permits. Preserve order, unknown names, tools switched off, tools held back but callable and tools never for outside clients.
 - Write expected outside-client restrictions by hand in the tests, independently of `NEVER_OUTSIDE` and the declarations. Check direct calls, saved agents and sub-agents. Try a grant or switch changed since the request was made.
 
-**Done when** a trial tool using existing facilities needs fewer hand edits outside its own source, words and tests, all ordered tool lists agree with WP-560, and a forbidden tool is refused by every route. If the trial fails, keep the survey and tests, take the form back and draw up another from the source that broke it.
+**Done when** a trial tool using existing facilities needs only the edits named in [its pass marks](#what-each-trial-must-show), all ordered tool lists agree with WP-560, and a forbidden tool is refused by every route. If the trial fails, keep the survey and tests, take the form back and draw up another from the source that broke it.
 
 ### WP-569. Two features as modules
 
@@ -640,16 +663,21 @@ Use the rows for each package taken. Keep running its checks as later work lands
 2. **After the engine's families, the tools and the two modules.** Read the list that puts the engine together and the needs of five families. Could a newcomer say from that alone what each does and what it can touch? Is a module's way of joining the same as the core's? For [WP-518](step-28.md#wp-518-choosing-the-tools), trace how **Check Setup** and `tureen tools check gnome` would reach the daemon using the call pattern that survived. Separate the project's schema, queued selections, current grants and independent tests from repeated edits to presets, dispatch, cards and commands. Recommend a module only where that repetition falls and the shared rules remain visible. Otherwise use feature folders. Revisit WP-480 and sketch which parts of the single `pull_request` tool [GitHub and GitLab](modules.md#planned-features-that-should-start-as-modules) would share.
 3. **After WP-571.** Read `_run` from top to bottom, and the table of who owns what a run knows. Review the verdict table against the results from the copy. Sketch a check before completion and a contribution to a request. Trace each through retries, cancellation and restart. Name each missing guarantee, especially where a decision would need a new record. Leave those decisions to a later hooks plan. Then agree on paper on the parts of the executor, the engine and the tab, with the owner of each state, before WP-572 begins.
 
-## Choices still open
+## Choices decided
 
-| Decision | Options | Recommendation |
+All nine were decided by the user on 2027-01-01, as recommended.
+
+| Choice | Decided | Why |
 | --- | --- | --- |
-| The sides | In the path or in a table over today's folders | **In the path**, after the rehearsal |
-| Their names | `common`, `daemon`, `clients`, `modules`, or others | **These** |
-| A file's own name | Keep it or shorten it | **Keep it** except for collisions and named splits. Record each change in the map |
-| `AGENTS.md` and `CLAUDE.md` | Public repository or `docs/` | **Public repository**, with no private references |
-| Where a hook's restriction goes | A fact for `policy.check` or a separate decision in the executor | **A fact for `policy.check`.** Tighten the ordinary verdict while preserving every refusal and limit |
-| Size | A hard limit or a reason to review | **Review.** Record the reason to keep a large part together |
+| The sides | **In the path.** WP-561 rehearses the move in a copy first | A path shows in every search result, import and traceback. A table helps only who knows to look it up |
+| Their names | **`common`, `daemon`, `clients` and `modules`** | `clients` covers the window, the command line and the desktop's search |
+| A file's own name | **It stays,** except for collisions and named splits. Each change is recorded in the map | About 40 file names already occur more than once in `src/`. One that says what it is without its folder is easier to find |
+| `AGENTS.md` and `CLAUDE.md` | **In the public repository,** with no private references | Notes work only beside the code they are about |
+| Where a hook's restriction goes | **A fact for `policy.check`.** The ordinary verdict is worked out first and the restriction may only tighten it. Every refusal and limit stands | The executor asks `policy.check` in two places, for a new call and for a resumed one. A separate step could be missed in one. `check` returns early in many places, so the tightening goes around it and never among its steps |
+| Size | **No hard limit.** A size is a reason to look, and a part that stays large has its reason written down | A limit invites a cut in the wrong place. [Rule 6](#how-it-is-built) is the test |
+| The client's side of a call | **The core's families keep their typed methods on `EngineClient`.** A module brings functions of its own. The second stop looks at it again | The client is one typed list of the protocol and holds no state of theirs, so dividing it would separate nothing that is shared |
+| Two new folders in the daemon | **`base` and `serving`** | `serving` keeps Tureen as a server apart from `mcp`, which speaks to the servers of others |
+| `chat_view.py`, `timeline.py` and `subagents.py` | **Divided right after this step,** before [the next three modules](#the-next-three-modules) and before step 26, in packages of their own | They follow the patterns that the tab and the loop prove here |
 
 ## Risks and later work
 
@@ -661,7 +689,7 @@ Use the rows for each package taken. Keep running its checks as later work lands
 - **Notes that nobody is shown.** They are printed by `where.py` and named in briefs, and WP-561 looks whether they arrive.
 - **An experiment becomes a promise.** Record what each trial showed and where it failed. The next plans use only what survived.
 - **Later work** includes configurable hooks, other people's extensions, CI by area and two builders at once (I15) and any storage owned by a module. WP-518's project field remains project data.
-- **Right after this step,** and before step 26, come [`chat_view.py`, `timeline.py` and `subagents.py`](#what-the-user-asked-for). Plan their packages when WP-574 has shown the pattern. Their numbers are still to be given. They come before [the next three modules](#the-next-three-modules), the user's word of 2027-01-01, so that model conversations brings its tab in the finished pattern.
+- **Right after this step,** and before step 26, come [`chat_view.py`, `timeline.py` and `subagents.py`](#choices-decided). Plan their packages when WP-574 has shown the pattern. Their numbers are still to be given. They come before [the next three modules](#the-next-three-modules), the user's word of 2027-01-01, so that model conversations brings its tab in the finished pattern.
 - **Still estimates.** The split inventory, tool survey and full order of a run await the final step 25 tree. The count of what builders hold and read is a rough one from their logs. No trial described here has been run.
 
 ### The next three modules

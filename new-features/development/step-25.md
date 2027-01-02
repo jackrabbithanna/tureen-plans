@@ -1649,6 +1649,16 @@ A session has one plan, and most often one agent that carries out all of it. So 
 - **Found on the way and mended:** the list of versions ended the process where a choice in it changed the list, in the session's plan window too.
 - **Measured on X11 with 256 KiB:** opens in 0.53 s, a key takes 0.34 ms, keeping 12 ms, the preview 0.62 s. At most 50 diagrams of a text are looked at for faults.
 
+**As built, part b: the comments (WP-471b, 2027-01-01, `58c4929`).** **Migration 73,** a table that is only added. Read by the lead, and afresh by `tureen-reviewer-sensitive`, which found nothing of great weight, two things of middle weight and five small ones; twelve points mended.
+
+- **A comment is sent once the agent has read it.** The first build had the window send the message, as the lead's brief said, and took the comments away as the run had taken it. A run that was stopped or failed before its next turn drops such a message, and no view draws it. So `projectPlans/sendComments` marks each comment with the run and the message's id, and what became of it is worked out from the store at each read: read, and gone; on its way; or there again, since the run ended before.
+- **That holds over a restart and in a second window,** and made a way of asking whether a message had arrived needless.
+- **Of several agents none is chosen for the person,** and one that goes is not replaced.
+- **A run on a ChatGPT plan that another connection started** takes no message from this window, and is not offered (`takesMessage` goes by `_steer`'s own test).
+- **Kept as built:** a run whose host fails writes what was waiting into its log as it ends, so the comments count as read and stand in that session, unanswered. And a message taken in the moment a run stops to ask or to pause is dropped by the engine, as before: its comments stay on their way until that run has ended, and then come back.
+- **Left as it was:** in a session's own plan window the focus goes to the next **Remove** after one is pressed, which an old test holds. `plan_comments.find` is slow on a passage of one word over and over, about a second in 256 KiB.
+- **No Start an Agent With These yet:** [WP-472](#wp-472-start-an-agent).
+
 ### WP-472. Start an agent
 
 - **Start Agent…** in the window, for the plan or for one task, and beside each free task on the page, with no menu to open first.
