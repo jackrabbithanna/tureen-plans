@@ -662,6 +662,8 @@ Propose the following release checks, staged as their packages land.
 
 **Done when** setup commands are verified against the supported Ubuntu release, a documentation check compares package hints and available operations with the source, positive tests and expected refusals agree with the UI and CLI, and the required CI and manual results are recorded. Update this page, the index, baseline and source map as each package is built.
 
+**As the step closes,** make the [architecture report](step-29.md#the-architecture-report) against the last commit before this step, since step 29 is built first. A new dependency between areas, a new circle or a class that gathered more to decide goes to the user in `open-points.md`.
+
 ## What must hold
 
 | Scenario | Evidence required | Packages |

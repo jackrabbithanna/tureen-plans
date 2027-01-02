@@ -355,6 +355,7 @@ The user found **Rename Chat** and **Pin Chat** under **Saved Agent Runs**. The 
 - Read [Chats](../../../documentation/chats.md), [Tool calling](../../../documentation/tool-calling.md), [MCP client](../../../documentation/mcp-client.md) and [Command line](../../../documentation/command-line.md) together. Show a short result, a shortened one and how to recover one page. Name the supported Unicode expressions and the reason a tool can still be left out.
 - Run the three turns as one scripted test. Capture the requests at the provider boundary. Compare each with the same fixture before the change. Record bytes, estimates, calls and which evidence the scripted model received. Keep any real host's cache and timing figures separate.
 - Repeat with the second and third messages queued during the first turn. Compare the answers and the history each request receives with the same messages sent one at a time.
+- Make the [architecture report](step-29.md#the-architecture-report) against the last commit before this step, since step 29 is built first. A new dependency between areas, a new circle or a class that gathered more to decide goes to the user in `open-points.md`.
 - **Done when** [the checks below](#what-must-hold) pass, the pages agree with the implementation and CI is green on both architectures.
 - **Triggers** include `page` and any others the changes require.
 

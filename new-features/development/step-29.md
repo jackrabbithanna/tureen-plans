@@ -313,7 +313,7 @@ For each task record time and context up to the first patch that passes both the
 
 ## The architecture report
 
-Keep a short report after step 29. [WP-561](#wp-561-what-moves-and-proves) gives `tools/sides.py` a repeatable comparison of two revisions using the path map. Start with the pinned step 25 tree. At each [stop](#stop-and-look) and at WP-576 review what changed. Keep the command and a worked example in the root notes. In later steps compare with the previous step at close and inspect the differences when changing a boundary. [The lead's prompt](lead-prompt.md#the-pages) asks for it as each step closes, so that it does not depend on anyone's memory.
+Keep a short report after step 29. [WP-561](#wp-561-what-moves-and-proves) gives `tools/sides.py` a repeatable comparison of two revisions using the path map. Start with the pinned step 25 tree. At each [stop](#stop-and-look) and at WP-576 review what changed. Keep the command and a worked example in the root notes. **Every step built after this one makes the report as it closes. The first are [26](step-26.md#wp-496-the-command-the-pages-and-the-last-checks), [27](step-27.md#wp-507-the-pages-and-the-last-checks) and [28](step-28.md#wp-539-setup-instructions-and-release-checks),** and the last package of each says so. Compare with the last commit of the step built before, and inspect the differences when changing a boundary. [The lead's prompt](lead-prompt.md#the-pages) asks for it as each step closes, so that it does not depend on anyone's memory.
 
 | Look for | Evidence |
 | --- | --- |
@@ -713,7 +713,7 @@ The helpers stand in `tests/kit/` since [WP-580](#wp-580-what-the-tests-share). 
 - Record the final map, any import against the order that stays and its reason, and for each trial the designs tried, the one kept and why.
 - For the engine, the loop, the executor and the tab give a table of the parts with the job of each, what it offers, what it is handed and the state it owns. Put the same table in the folder's notes. Say where a feature would join and point to the tests for shared operations.
 - Refresh [the feature inventory](modules.md#what-step-29-already-does-for-the-others) on the final revision. Include outcomes and evidence for each trial reached, including any decision to keep a feature folder. Compare the figures on the same tasks with WP-561. Take the first three packages of step 26 as a later observation of reading and editing effort.
-- Update live paths and assumptions in steps 26, 27 and 28 before step 26 begins. Recommend a GNOME module in WP-518 only if the retained design fits the [second review](#stop-and-look). Otherwise describe a feature folder that joins by the same lists. Keep the project's schema, queued selections and permission work in step 28.
+- Update live paths and assumptions in steps 26, 27 and 28 before step 26 begins. Put the real command of the architecture report into the last package of each, WP-496, WP-507 and WP-539. Recommend a GNOME module in WP-518 only if the retained design fits the [second review](#stop-and-look). Otherwise describe a feature folder that joins by the same lists. Keep the project's schema, queued selections and permission work in step 28.
 - Point the agent brief, lead's prompt and builder, mapper and reviewer definitions to the notes. Move still useful guidance from `source-map.md` before marking it historical by revision. Label earlier maps by revision too.
 - Recommend whether to try CI by area or two builders at once. Record the evidence still missing.
 
@@ -757,7 +757,7 @@ Use the rows for each package taken. Keep running its checks as later work lands
 | A test file imports another | The check names both | 580 onward |
 | Test paths change | Test ids, selected files, skips and CI parts reconcile with the map | 561 onward, 575, 580 |
 | Code with translated strings moves | Only catalogue reference lines change | 562 onward |
-| The architecture changes again | The report distinguishes a move from a new dependency and names changes to ownership and hand edits | 561, each stop, 576 and later steps |
+| The architecture changes again | The report distinguishes a move from a new dependency and names changes to ownership and hand edits | 561, each stop, 576 and the last package of every step built after, 26 to 28 first |
 | A builder completes a call, a tool or a repair | Both trees have results for each brief through independent checks and review, including unsuccessful attempts | 561, 576 |
 | Step 26 begins | The paths, examples and assumptions in live plans match what was kept | 576 |
 

@@ -1376,6 +1376,7 @@ You still hold task 12. The project's plan has not changed.
 - **The agents' rules** (`agent/loop.py`) and the skill `tureen-tools` name the four tools and their limits. The words are tried on a small model.
 - **What the four tools cost** is measured a last time, as after WP-480 and at each stop: together with the tools of steps 24 and 25, for each kind of run, in one real task on a model with a small context. Each measured alone looks cheaper than it is. The figures of all of them are written here, beside each other.
 - **The decision pages** named under [What this replaces](#decided-on-2026-12-30) are right.
+- **The [architecture report](step-29.md#the-architecture-report)** is made against the last commit before this step, since step 29 is built first. A new dependency between areas, a new circle or a class that gathered more to decide goes to the user in `open-points.md`.
 - **CI is green on both architectures.**
 - **Triggers:** `page`, `call`, `string`, and the one `[arm]` run.
 
