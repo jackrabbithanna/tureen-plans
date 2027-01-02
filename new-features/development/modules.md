@@ -8,7 +8,7 @@ Written on 2027-01-01 alongside [step 29](step-29.md). **Nothing here is built.*
 
 **Choose the arrangement that will still be right in years.** One owner for each rule, ties that are written down, and no interface that serves only one feature. How long the work takes does not count. Neither does the number of modules. A module that needs half of itself left in the core is worse than a good feature folder.
 
-**Every arrangement joins in the same way.** [WP-579](step-29.md#wp-579-the-engine-from-parts) makes each family of the engine's calls an object that is handed what it needs, in the core as in a module. So the choice between a folder and a module is about what belongs together, and a feature can go from one to the other without being written again.
+**Every arrangement joins in the same way.** [WP-579](step-29.md#wp-579-the-engine-from-parts) makes each family of the engine's calls an object that is handed what it needs, in the core as in a module. The [entry point rules](step-29.md#what-a-subsystem-offers) apply to all three arrangements. A feature can move from a folder to a module while keeping the same operations and tests.
 
 | Outcome | When it fits | What the builder should be able to show |
 | --- | --- | --- |
@@ -31,13 +31,15 @@ Keep a second list alongside **Used by**. Before a trial, record the revision, t
 
 | Look for | Record |
 | --- | --- |
+| Entry points | Which operations the feature offers and which it needs from the core, by process. Include callbacks and services supplied at startup, with their callers |
 | Registration and names | Where a tool, call, provider or run kind is registered, where its name is recognised and which lists depend on order |
 | Shared state and lifetime | Who starts, owns, cancels and stops work, including outstanding calls, subscriptions and keys |
+| Work crossing owners | Who coordinates it, what commits together, lock order, when other parts are told and how a failure or restart is resolved |
 | Stored identifiers | Tables, migration numbers, settings, drafts, log entries and exports that must keep their meaning |
 | Policy | Who may list, call or see a result, what is checked again on resume and where the core enforces it |
 | Build and tests | Files installed, catalogue entries, tests dedicated to the feature and shared checks that must still run without it |
 
-For each tie say what moves, what stays, who will own it and which test catches a mistake. Count distinct outside files and the hand edits a typical change needs before and after. Some files occur in both lists. Keep the counts separate.
+For each tie say what moves, what stays, who will own it and which test catches a mistake. Count distinct outside files and the hand edits a typical change needs before and after. Some files occur in both lists. Keep the counts separate. Use the same revision and path map as the [architecture report](step-29.md#the-architecture-report).
 
 **Model conversations show why.** Three files import the feature. At the same revision at least ten outside files explicitly recognise the run kind `conversation`. These include files that also import it.
 
@@ -48,6 +50,20 @@ For each tie say what moves, what stays, who will own it and which test catches 
 | List, search and export it | `history.py`, `cli/history.py`, `search_provider.py`, `export.py` |
 
 When that trial comes, replay a saved draft and a continued run. Check cost attribution as the two models alternate, the CLI filters, desktop search and the exported kind `model_conversation`. Keep the search reader light. It needs no code that runs a conversation.
+
+## Where a feature joins the core
+
+**Follow a change in both directions.** Start at the feature and list the core operations it calls. Then start at the core and identify how it learns what the feature offers. Keep the declarations and the feature's own decisions with the feature. Each process collects its own declarations at startup. A caller uses the operations its role is offered, even where the import order would let it reach further.
+
+For [work shared by several parts](step-29.md#when-several-parts-must-agree), give the order to the part responsible for the outcome. A feature can coordinate its own work. The core keeps decisions that must hold across features, including acceptance of a run, permissions and recovery from the log. Exercise the handoff at the point where an interrupted operation could be mistaken for a completed one.
+
+| Trial | What the feature owns | What must still hold across the boundary |
+| --- | --- | --- |
+| `notify` | The tool, its switch and its rules for counting notices | General delivery stays in the core. Follow a lost window through fallback and a late answer. Verify the result and the count after restart |
+| SkillsMP | Its search, token use, outstanding work and page | The core owns access checks, key storage and shutdown order. Cancel a pending search during shutdown and check that a closed page receives no stale update |
+| Agent notes, later | Reading and writing notes and supplying their text | The core owns project deletion, caller access and database history. Check counts, deletion and replay with the [database cases](#database-history) |
+
+**Test a change as well as removal.** Name a typical change before a trial. In a copy, follow it through implementation, its tests and review. Record which edits outside the feature were necessary and why. Reuse the [builder trials](step-29.md#finishing-a-change) where the task matches. If a change still needs unrelated handlers or direct access to another part's state, revisit the boundary even if both builds pass.
 
 ## The five that are agreed
 
@@ -72,10 +88,10 @@ Each trial tests a different way of joining Tureen. Keep a module when removing 
 | One circle through all the host types | [WP-578](step-29.md#wp-578-the-daemons-own-order) | Inference Manager, LM Studio, Gemini, Anthropic, and OpenRouter with Vercel |
 | Parts of signing in to MCP servers used for ChatGPT | WP-578 | OpenAI with Sign in with ChatGPT. `storage` no longer imports it either |
 | Tureen as a server in one folder with the outside servers | WP-563 | Tureen as an MCP server, which gets `daemon/serving` for itself |
-| `tools/tureen.py` importing three kinds of run | WP-578 | Images and decisions |
+| `tools/tureen.py` reaching into the implementations of chat, decision and image runs | [WP-578](step-29.md#wp-578-the-daemons-own-order) | The tools and run kinds use named model operations. Images and decisions can later take their tools with them |
 | A tab that is one object | [WP-574](step-29.md#wp-574-the-agents-tab) | Recipes, whose rows in the agent's tab are the first part taken out |
 
-Count **Used by** and the other ties again for every candidate when step 29 closes. Some of the large ones may turn out to be nearer than they look here.
+Count **Used by** and the other known ties again for every candidate when step 29 closes. Keep the original revision for comparison and identify any ties still to investigate. Take the import counts from the architecture report and review the dependencies it cannot see. A callback to another feature's private method still counts even if the import disappeared.
 
 ## Then those that follow a proven pattern
 
@@ -114,7 +130,7 @@ Use the trials as a guide when each feature is planned. Where the pattern still 
 
 | Feature | Where it is planned | Why |
 | --- | --- | --- |
-| **GNOME and GTK tools** | [Step 28](step-28.md) | Apart from the rest by nature. Step 29's [second review](step-29.md#stop-and-look) decides, on paper |
+| **GNOME and GTK tools** | [WP-518](step-28.md#wp-518-choosing-the-tools) | Try the boundary below at step 29's [second review](step-29.md#stop-and-look) |
 | **Pull requests on GitHub, and on GitLab** | [Step 26](step-26.md), WP-493 to WP-495 | Each server has an API of its own. Trace which parts of the single `pull_request` tool and review flow they share. Keep the servers' page, signing in and the guard on git in the core |
 | **llama.cpp and vLLM** as host types | [Proposals](package-proposals.md), E6 | They follow Inference Manager |
 | **Sessions from other apps** | F6 | One reader for each app, and nothing depends on it |
@@ -127,9 +143,11 @@ Use the trials as a guide when each feature is planned. Where the pattern still 
 
 Only the first two are in a step. The others are proposals, and this page does not ask for any of them.
 
+**Try GNOME tools with a queued message.** The feature can describe and check its tools. The project owns its switch. The queue keeps the effective selection and the core rechecks eligibility after compact and when accepting the message. A later switch-on adds nothing to a saved selection. A switch-off that prevents honouring it holds the item. Once the run starts, keep its recorded eligibility through approval and resume, and check current grants at execution. Trace those decisions through [WP-511](step-27.md#wp-511-message-queuing-in-chats-and-agents) and WP-518 on paper. A separate feature folder is a good outcome if removal would spread these rules across the core.
+
 ## What stays in the core
 
-**Staying in the core is a place and no excuse.** Each of these has one owner, a stated list of what it needs and a folder of its own, by the same [rules](step-29.md#how-it-is-built) as a module.
+**Each core subsystem has one owner and a folder of its own.** Name what it needs and the operations it offers beside the code. Check private imports by the same [rules](step-29.md#what-a-subsystem-offers) as for modules. Review new callers of shared code and new responsibilities in the [architecture report](step-29.md#the-architecture-report).
 
 | Feature | Why |
 | --- | --- |
@@ -139,7 +157,7 @@ Only the first two are in a step. The others are proposals, and this page does n
 | **The git tool** | It works under the folders' guard and would take much of it along |
 | **Changes and reverting** | Every tool that writes depends on it |
 | **Outside MCP servers,** with signing in | They are how others extend Tureen today. Their tools pass through policy, search and approval like its own |
-| **Projects, with their plans and tasks** | Sessions, drafts and runs each hold a link to a plan, and 58 files use projects |
+| **Projects, with their plans and tasks** | Sessions, drafts and runs each hold a link to a plan, and 58 files use projects. Claiming a task belongs in the transaction accepting the run. [Worktree creation](step-26.md#wp-491-a-session-in-a-worktree) follows separately and needs recovery if interrupted |
 | **Skills themselves**, including reading, choosing, loading and writing one by an agent | Agents, recipes and folders rely on them. Only the places they come from stand apart |
 | **Saved agents** | A way to start an agent, used wherever one is started |
 | **Ollama, OpenAI-compatible hosts and System One** | Ollama is the default type. Most other types are built on the second, and decisions on the third |

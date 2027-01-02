@@ -1699,6 +1699,20 @@ A session has one plan, and most often one agent that carries out all of it. So 
 - **Tests:** a name that is near; a plan with one half; hidden characters in a text; an archived project; a command an agent started, for its own project, for another and in a session with none; one that detached itself from its parent; each way a command is started, with what holds there written into the package, the last row of the table among it; a session moved while its command runs; a server Tureen started.
 - **Triggers:** `module`, `call`, `string`, `page`.
 
+**Read first, and found (the lead, 2027-01-01, from a mapper's reading of `58c4929`).** What is marked untried is a reading of the source and no trial.
+
+| A command of an agent | Reaches Tureen's daemon | Its run can be told |
+| --- | --- | --- |
+| Native, in the sandbox | No: the runtime folder is hidden from it | - |
+| Native, where it asks by rule and runs without the sandbox | Yes | Yes, by its parents, but for one that detached itself: its parent is then the daemon, and it is told of no plan |
+| In the Flatpak's sandbox | No: the socket's folder is not there | - |
+| On the host, from a Flatpak | No: it runs in the host's bubblewrap, with the runtime folder hidden | - |
+| A program of an outside server | Where the server runs without a sandbox | No: one process serves every run, so it is told of no plan |
+
+- **The last row of the section's table has another example, then.** What Tureen cannot see that it started is native: a program started by `systemd-run --user` or by a service of the bus (measured in D14). It counts as the person's.
+- **Built in two parts:** a, the caller's run, the plans' calls by caller, and the command; b, the logs. **Part b waits for the user:** [open point 39](open-points.md). Point 40 is theirs too.
+- **The refusal** is said of the project, which the command names itself, before any plan is looked for: so it tells nothing of a plan.
+
 ### WP-476. Plans from files, and files from plans
 
 **It is built in two halves:** from files (476a), then to files (476b). It uses the window and its comparing (WP-469), the project's page (WP-470) and what the editor does with a version written meanwhile (WP-471).
