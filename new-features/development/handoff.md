@@ -6,7 +6,7 @@ Where the lead's session of 2027-01-01 and 2027-01-02 stopped, for the session t
 
 - **Step 25, the first part is built:** WP-465 to WP-473 and WP-474a, with the [late mends](step-25.md#late-mends), on branch `step-25`, pull request 51. The user's plan is that it is merged now, and that [step 29](step-29.md) is built before the rest of step 25.
 - **Last commit:** `ed37dff`, pushed, with `[arm]`. The late mends are `4b01f91`, `e153c2b`, `2614c7d` and `ed37dff`.
-- **CI:** run 53264668423 on `ed37dff`, 15 jobs, **is under way as this is written: the merge waits for it** (`gh run view 53264668423`). Before it `526e7b2` was green, 15 jobs on both architectures. `c628aed` was red in two of ten for nothing of its own: a test that is mended since, and a part cut off at 60 minutes.
+- **CI:** green on `ed37dff`, the last commit: run 53264668423, 15 of 15 jobs on both architectures, with `[arm]`. Nothing is being run. Before it `526e7b2` was green likewise. `c628aed` was red in two of ten for nothing of its own: a test that is mended since, and a part cut off at 60 minutes.
 - **The schema is 73.**
 - **Built in this session:** WP-468b, 469 (three parts), 470, 471 (two), 472, 473 (two), 474a, the mend of [a run that was stored and then forgotten](step-25.md#a-run-that-was-stored-and-then-forgotten), and the late mends. Each has its note on [step 25's page](step-25.md).
 
@@ -16,7 +16,7 @@ Where the lead's session of 2027-01-01 and 2027-01-02 stopped, for the session t
 
 ## 3. Next, in order
 
-1. **The user:** the second [stop and look](step-25.md#stop-and-look), points 1 to 6, and the first if it was not made; then, with CI green on `ed37dff`, the merge of pull request 51.
+1. **The user:** the second [stop and look](step-25.md#stop-and-look), points 1 to 6, and the first if it was not made; then the merge of pull request 51, for which CI is green.
 2. **[Step 29](step-29.md),** whose page says what holds before its first run. Its branch is the user's to make.
 3. **Then the rest of step 25** on a branch of its own: WP-476 in two halves, WP-475, WP-516 in two halves, `[arm]`, the second stop and look from its point 7, and WP-474b with `[arm]`. No brief and no map is written for them.
 
