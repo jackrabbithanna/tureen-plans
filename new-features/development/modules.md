@@ -1,36 +1,85 @@
 # Which features should be modules
 
-Written on 2027-01-01, beside [step 29's second version](step-29-rev2.md), which says [what a module is](step-29-rev2.md#modules). **Nothing here is built.** Only `notify` and SkillsMP belong to step 29. The three after them are agreed. Everything else is a proposal.
+Written on 2027-01-01 alongside [step 29](step-29.md). **Nothing here is built.** The first five trials are agreed, in order. Only `notify` and SkillsMP belong to step 29. Inference Manager, model conversations and agent notes follow, each in a later package, after `chat_view.py`, `timeline.py` and `subagents.py` have been divided. Revised the same day on the user's word that delay does not count and [the quality of the architecture does](step-29.md#what-the-user-asked-for).
 
-- **22 of today's features should become modules,** in the three groups below. They hold 134 of the 480 source files and about 48,000 of 206,000 lines.
-- **The rest stays in the core,** and [the last table](#what-stays-in-the-core) says why for each.
-- **What is still to be built** should start as a module where it can. [That list](#planned-features-that-should-start-as-modules) is short.
-- **The order is by what each one teaches,** and then by how little ties it to the rest.
+**There are 22 candidates.** The first five test how Tureen can take a feature out without disturbing the rest. The other seventeen have no date. Revisit one when work on it would benefit from a clearer boundary. [New features](#planned-features-that-should-start-as-modules) can use a pattern once a trial has proved it.
 
 ## How they were judged
 
-A feature should be a module when all four hold:
+**Choose the arrangement that will still be right in years.** One owner for each rule, ties that are written down, and no interface that serves only one feature. How long the work takes does not count. Neither does the number of modules. A module that needs half of itself left in the core is worse than a good feature folder.
+
+**Every arrangement joins in the same way.** [WP-579](step-29.md#wp-579-the-engine-from-parts) makes each family of the engine's calls an object that is handed what it needs, in the core as in a module. So the choice between a folder and a module is about what belongs together, and a feature can go from one to the other without being written again.
+
+| Outcome | When it fits | What the builder should be able to show |
+| --- | --- | --- |
+| **Core subsystem** | Several parts of Tureen need one rule or service, such as approval, storage or the engine's protocol | One owner makes the decision. Callers use its public operations. [These parts stay in the core](#what-stays-in-the-core) |
+| **Self-contained feature folder** | A feature has a clear job but still depends on shared state, history or other parts of the application | Group its files within each relevant process and name the entry points. A normal change stays inside those files. This can be the finished design |
+| **Removable module** | Tureen still works without the feature and the shared services have clear boundaries | Put its parts together under `src/modules/`. Both builds pass [the removal test](step-29.md#wp-569-two-features-as-modules) |
+
+Try a removable module when all four hold.
 
 1. Tureen without it still makes sense to a person.
-2. It declares what it brings: a tool, a call, a page, a command, a host type or a kind of run.
-3. No other feature needs its insides. What others use can move to the core first.
+2. It can declare what it brings, such as a tool, a call, a page, a command, a host type or a kind of run.
+3. Other features depend only on shared services. Move a responsibility into the core when it genuinely belongs to several features.
 4. Work on it is mostly work on its own files.
 
-**The figures** are from commit `17a7a15c`. Every source file was given to one feature or to the core. **Used by** counts the files outside a feature that import it, an import inside a function included. It is a lower bound: code that only names a feature is not counted. `notify` is imported by two files and joined on in about ten.
+**The figures** are from commit `17a7a15c`. The 22 candidates account for 134 of 480 Python files and 47,874 of 206,438 lines. Each file was counted once, against a feature or the core. These are starting sizes. Shared pieces may stay behind. **Used by** counts files outside the feature that import it, including inside a function.
+
+## Dependencies beyond imports
+
+Keep a second list alongside **Used by**. Before a trial, record the revision, the files counted for the feature and the following ties. Search by the names used on the wire and in stored data as well as by Python names. Follow each match to its caller to rule out unrelated uses.
+
+| Look for | Record |
+| --- | --- |
+| Registration and names | Where a tool, call, provider or run kind is registered, where its name is recognised and which lists depend on order |
+| Shared state and lifetime | Who starts, owns, cancels and stops work, including outstanding calls, subscriptions and keys |
+| Stored identifiers | Tables, migration numbers, settings, drafts, log entries and exports that must keep their meaning |
+| Policy | Who may list, call or see a result, what is checked again on resume and where the core enforces it |
+| Build and tests | Files installed, catalogue entries, tests dedicated to the feature and shared checks that must still run without it |
+
+For each tie say what moves, what stays, who will own it and which test catches a mistake. Count distinct outside files and the hand edits a typical change needs before and after. Some files occur in both lists. Keep the counts separate.
+
+**Model conversations show why.** Three files import the feature. At the same revision at least ten outside files explicitly recognise the run kind `conversation`. These include files that also import it.
+
+| Responsibility | Files under `src/` at `17a7a15c` |
+| --- | --- |
+| Describe the run, check its request and account for its models | `engine/calls.py`, `engine/records.py`, `engine/project_models.py`, `run_costs.py` |
+| Open a tab or draft and choose its part of the window | `window.py`, `widgets/workspace_section.py` |
+| List, search and export it | `history.py`, `cli/history.py`, `search_provider.py`, `export.py` |
+
+When that trial comes, replay a saved draft and a continued run. Check cost attribution as the two models alternate, the CLI filters, desktop search and the exported kind `model_conversation`. Keep the search reader light. It needs no code that runs a conversation.
 
 ## The five that are agreed
 
+Each trial tests a different way of joining Tureen. Keep a module when removing its folder and declared entries in a copy leaves every other feature working. Only dedicated tests named in advance may be left out. The shared tests of permissions, settings, protocol completeness and installation run in both builds. Record the result even when the feature stays in its own folder inside the core.
+
 | | Feature | Files, lines | Used by | What it teaches | What comes first |
 | --- | --- | --- | --- | --- | --- |
-| 1 | **`notify`** (step 29) | 2, 182 | 2 | A tool, a setting, a line in the timeline | The tools' declarations, WP-568 |
-| 2 | **SkillsMP** (step 29) | 3, 717 | 3 | Engine calls, a key, a page, a command | Its calls as an object, WP-566 |
-| 3 | **Inference Manager** | 1, 262 | 2 | A host type | The list of host types takes entries. A rule in `agent/summary.py` that names it becomes a fact the type states |
-| 4 | **Model conversations** | 2, 1,491 | 3 | A kind of run, with its tab, its draft and its export | Its request leaves the one table in `engine/records.py`. `EngineTargets` leaves `comparison.py` |
-| 5 | **Agent notes** | 9, 1,772 | 7 | Data of its own, and words added to an agent's request | A decision on [a module's tables](#what-has-to-be-decided-on-the-way) |
+| 1 | **`notify`** (step 29) | 2, 182 | 2 | A tool, a setting, a line in the timeline | WP-568 declares the tool. Separate its switch and rate limits from delivery by the window or daemon. Account for `notices/answer` |
+| 2 | **SkillsMP** (step 29) | 3, 717 | 3 | Engine calls, a key, a page, a command | WP-566 tries its calls as an object, and WP-579 gives every other family that form. Preserve the keyring identity, access, deadlines and cancellation on shutdown |
+| 3 | **Inference Manager** | 1, 262 | 2 | A host type | WP-578 takes out the import that joins 14 provider files in one circle. Register the provider and declare its rule for joining summary messages. Keep host type order and the stored name `inference_manager` |
+| 4 | **Model conversations** | 2, 1,491 | 3 | A kind of run, with its tab, draft and export | Move `EngineTargets` to shared client code. Trace [all uses of the run kind](#dependencies-beyond-imports) before moving its request out of `engine/records.py` |
+| 5 | **Agent notes** | 9, 1,772 | 7 | Data of its own, and words added to an agent's request | Apply [the migration rule](#database-history). Trace project counts, deletion, notice filtering and what each agent reads from the log |
+
+## What step 29 already does for the others
+
+**These ties go whether or not a feature ever becomes a module.** They were counted at `255ac989`.
+
+| What goes | Package | Which candidates it frees |
+| --- | --- | --- |
+| The calls of a feature as a class of `Engine`, sharing its fields and lock | [WP-579](step-29.md#wp-579-the-engine-from-parts) | Every one with calls of its own, such as agent notes, recipes, diagrams, the knowledge library and skills from GitHub |
+| The circle between three of the four families for skills | WP-579 | Skills from GitHub and files. What SkillsMP shares with them is in `daemon/skills` by then |
+| One circle through all the host types | [WP-578](step-29.md#wp-578-the-daemons-own-order) | Inference Manager, LM Studio, Gemini, Anthropic, and OpenRouter with Vercel |
+| Parts of signing in to MCP servers used for ChatGPT | WP-578 | OpenAI with Sign in with ChatGPT. `storage` no longer imports it either |
+| Tureen as a server in one folder with the outside servers | WP-563 | Tureen as an MCP server, which gets `daemon/serving` for itself |
+| `tools/tureen.py` importing three kinds of run | WP-578 | Images and decisions |
+| A tab that is one object | [WP-574](step-29.md#wp-574-the-agents-tab) | Recipes, whose rows in the agent's tab are the first part taken out |
+
+Count **Used by** and the other ties again for every candidate when step 29 closes. Some of the large ones may turn out to be nearer than they look here.
 
 ## Then those that follow a proven pattern
 
-Each uses a form that one of the five has proved. **Move one when a step is about to work on it,** not for its own sake.
+**Revisit one when a step is about to work on it.** The column **Follows** names the trial to learn from. Check what that trial actually proved. If a new interface would serve just one feature, keep its code together in the relevant process folders first.
 
 | | Feature | Files, lines | Used by | Follows | What comes first |
 | --- | --- | --- | --- | --- | --- |
@@ -48,7 +97,7 @@ Each uses a form that one of the five has proved. **Move one when a step is abou
 
 ## Then the large ones
 
-These are worth the most, and most of them are tied to much else. **Each first becomes a folder with one way in.** Whether it then becomes a module is decided from what still reaches past that.
+**Aim first for self-contained feature folders.** Recipes, diagrams and the knowledge library can benefit from named entry points even if they stay that way permanently. Consider removal only when the dependency list shows that the feature would leave fewer ties behind than it has now. Moving most of a feature into shared code just to pass the removal test defeats the purpose.
 
 | | Feature | Files, lines | Used by | Why it should stand apart | What ties it today |
 | --- | --- | --- | --- | --- | --- |
@@ -61,10 +110,12 @@ These are worth the most, and most of them are tied to much else. **Each first b
 
 ## Planned features that should start as modules
 
+Use the trials as a guide when each feature is planned. Where the pattern still needs proving, start with a feature folder and keep the same process boundaries.
+
 | Feature | Where it is planned | Why |
 | --- | --- | --- |
-| **GNOME and GTK tools** | [Step 28](step-28.md) | Apart from the rest by nature. Step 29's [second review](step-29-rev2.md#stop-and-look) decides, on paper |
-| **Pull requests on GitHub, and on GitLab** | [Step 26](step-26.md), WP-493 to WP-495 | Git works without them, and each server has an API of its own. The servers' page, signing in and the guard on git stay in the core |
+| **GNOME and GTK tools** | [Step 28](step-28.md) | Apart from the rest by nature. Step 29's [second review](step-29.md#stop-and-look) decides, on paper |
+| **Pull requests on GitHub, and on GitLab** | [Step 26](step-26.md), WP-493 to WP-495 | Each server has an API of its own. Trace which parts of the single `pull_request` tool and review flow they share. Keep the servers' page, signing in and the guard on git in the core |
 | **llama.cpp and vLLM** as host types | [Proposals](package-proposals.md), E6 | They follow Inference Manager |
 | **Sessions from other apps** | F6 | One reader for each app, and nothing depends on it |
 | **Runs by the clock, or on a new file** | C5, C7 | They start recipes from outside a run |
@@ -78,6 +129,8 @@ Only the first two are in a step. The others are proposals, and this page does n
 
 ## What stays in the core
 
+**Staying in the core is a place and no excuse.** Each of these has one owner, a stated list of what it needs and a folder of its own, by the same [rules](step-29.md#how-it-is-built) as a module.
+
 | Feature | Why |
 | --- | --- |
 | **Chats, and the agent's loop** with sub-agents, Compact, a session's plan and questions to the person | This is what modules are added to |
@@ -87,25 +140,40 @@ Only the first two are in a step. The others are proposals, and this page does n
 | **Changes and reverting** | Every tool that writes depends on it |
 | **Outside MCP servers,** with signing in | They are how others extend Tureen today. Their tools pass through policy, search and approval like its own |
 | **Projects, with their plans and tasks** | Sessions, drafts and runs each hold a link to a plan, and 58 files use projects |
-| **Skills themselves:** reading, choosing, loading, and writing one by an agent | Agents, recipes and folders rely on them. Only the places they come from stand apart |
+| **Skills themselves**, including reading, choosing, loading and writing one by an agent | Agents, recipes and folders rely on them. Only the places they come from stand apart |
 | **Saved agents** | A way to start an agent, used wherever one is started |
 | **Ollama, OpenAI-compatible hosts and System One** | Ollama is the default type. Most other types are built on the second, and decisions on the third |
 | **Managing hosts and models, costs and limits** | They serve every host type |
 | **Sessions, history, search, export, settings** | They serve every kind of run. Each kind hands in its own part |
+| **Storage and database history** | The same numbered upgrades must run for every build, including one with a feature removed |
 | **Notifications, attention, the activity window, Your Instructions, what is sent** | They report on or add to every run |
 | **`fetch_url` and the host's web search** | The first is small once its address checks, which skills and signing in use, are shared. The second is part of a host type |
 | **Tools called by hand** | The MCP server and recipes use the same kind of run |
 | **Desktop search** | It is a process of its own already, in two files |
-| **The command line, Markdown, the JSON view, Flatpak** | Shared parts, not features |
+| **The command line, Markdown, the JSON view, Flatpak** | Shared by several features |
 
-**`tools/tureen.py` is no feature.** It holds seven tools of several. `generate_image`, `decide` and `search_collection` go with their features. `generate_text`, `list_models`, `view_image` and `read_result` stay.
+**`tools/tureen.py` holds seven tools of several features.** If their features move, `generate_image`, `decide` and `search_collection` go with them. `generate_text`, `list_models`, `view_image` and `read_result` stay.
+
+## Database history
+
+**The core owns the numbered upgrades permanently.** A feature may own the code that reads and writes its tables. Every schema change it needs joins the core's ordered migrations, with the SQL, callbacks and constants needed to run it available even when the feature is absent. Removing a feature must never remove, skip or renumber a migration, change the target version or drop its data.
+
+Agent notes are the first test of this rule, after step 29. At `17a7a15c`, `database.py` imports two migrations from `notes_store.py`. Version 55 creates the notes table. Version 59 links a note to a project and deletes it with that project. The version follows the position in the list, and `search_reader.py` checks the database version before answering. Keep both migrations in their original positions and make their definitions independent of the removable code before extracting notes.
+
+For that later trial use separate copies of synthetic data.
+
+- Start both builds from empty databases and from versions 54 and 58. Compare migration order, final schema, version and search results.
+- Open a database with existing notes in the reduced build. Reopen it in the full build and verify the notes survived. On another copy delete a project and check that its notes go with it and unrelated notes remain.
+- Today `projects/list` and `projects/get` consult permission for `notes/list` before showing note counts. With that call absent, both project calls must still work and a marked command must still learn nothing about those counts.
+
+Step 29 introduces no migration, user switch or support for uninstalling a feature. Its two trials use the [build checks in WP-569](step-29.md#wp-569-two-features-as-modules).
 
 ## What has to be decided on the way
 
 | Question | With | Recommendation |
 | --- | --- | --- |
-| How does a module keep tables? | Agent notes | **One numbered list of changes to the database stays,** and the module hands in its own. What was kept stays when the module is not there |
+| Which operations on notes must remain available to projects? | Agent notes | Keep [database history](#database-history) in the core. Specify how project counts, permissions and deletion work with and without the feature before moving it |
 | What does a person see of a run whose kind is missing? | Model conversations | **Its title and a plain line,** never an error. This matters only once a module can be switched off |
-| May a module use another? | Skills from GitHub | **No.** What two share goes to the core |
+| How do two sources of skills share installation? | Skills from GitHub | Each uses the shared service in `daemon/skills`. Neither imports the other |
 | Can a person switch a module off? | After the first five | **Not decided here.** Step 29 has no switch |
-| When is enough moved? | After the first five | **Stop when a move no longer makes the next step easier.** The groups after the first have no date |
+| When is enough moved? | After the first five | **Stop when a move no longer makes the architecture clearer,** which means fewer hidden ties and one owner where there were several. The groups after the first have no date, because what the first five prove decides their form |

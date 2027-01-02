@@ -34,7 +34,7 @@ How the [architecture](../architecture.md) is built, in pieces small enough for 
 | [Step 26](step-26.md) | Step 26's packages, each in detail, as the user decided them on 2026-12-30: git, with hunks, commits, hooks, merge and rebase, servers, worktrees and pull requests. Not built |
 | [Step 27](step-27.md) | MCP result limits, Unicode in tool schemas, unlimited chat rounds by default, history menu labels, date and environment information for models, and message queuing in chats and agents. Planning is open |
 | [Step 28](step-28.md) | Optional GNOME and GTK development tools for agents, from WP-517 on (GTK 4.22 for GNOME 50, WP-516, is built in step 25), project and API checks, private test windows, accessibility, screenshots and repeatable reviews. Planning is open |
-| [Step 29](step-29.md) | Room to grow in the source: each engine call and tool declared in one place, a folder for every source file, and the four biggest classes taken apart, with no change a person would see. To be built right after step 25, before step 26. Planning is open |
+| [Step 29](step-29.md) | Organise the source by process, put the engine, loop, executor and agent's tab together from parts, try two [removable modules](modules.md) and prepare for future hooks without changing user-visible behaviour. Planned after step 25 and before step 26 |
 | [Package proposals](package-proposals.md) | What could be built after step 10: a list of options, none decided |
 | [Source map](source-map.md) | Where today's code sits and what changes it |
 | [Agent brief](agent-brief.md) | The rules every building or reviewing agent is given |
@@ -1040,26 +1040,38 @@ Begun on 2026-12-31. Raising Tureen's minimum GTK to 4.22 for GNOME 50 and revie
 | | **[Stop and look, the third](step-28.md#stop-and-look).** | | |
 | [WP-539](step-28.md#wp-539-setup-instructions-and-release-checks) | Publish the dependency guide, translate the controls and test native and Flatpak combinations. | Documented instructions and observed capabilities agree in clean and equipped environments. | M |
 
-## Step 29. Room to grow in the source
+## Step 29. An architecture to grow in
 
-Begun on 2027-01-01 from rows I1, I7 and I14 of the [package proposals](package-proposals.md#room-to-grow). [The plan](step-29.md) declares each engine call and each tool in one place, gives every source file a folder, and takes apart the four classes nearly every feature passes through. Nothing a person sees changes. **It is built right after step 25 and before step 26** (the user's word, 2027-01-01). Its details are still being planned. WP-540 to WP-543 are free.
+[Step 29](step-29.md) follows [step 25](step-25.md) and precedes [step 26](step-26.md). It grew out of I1, I7 and I14 in the [package proposals](package-proposals.md#room-to-grow). The first part sorts the source by process and puts the daemon's imports in order. The rest makes each family of calls an object, lets tools and [modules](modules.md) join in one way and divides the large classes by who owns what. Nothing a person sees changes. The user's word of 2027-01-01 is that delay does not count and the quality of the architecture does, so the whole step is built and a failed trial leads to another design. Planning is open.
+
+The packages are listed in build order, which is not the order of the numbers. Each [stop](step-29.md#stop-and-look) is a review of the design and none ends the step early. The next number is WP-581.
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-544](step-29.md#wp-544-the-proof-and-the-measures) | A tool that proves that moved code is the same, the measures by method, and a bound on the biggest classes. | A function moved with one word changed is found. | S |
-| [WP-545](step-29.md#wp-545-one-family-of-calls-in-one-place) | The eleven calls of a project's plans declared in one place. | A further call needs five places in place of ten, and a wrong access fails a test. | M |
-| [WP-546](step-29.md#wp-546-every-call-in-one-place) | The other thirty families, only if the first stop says so. | The 187 calls are the same as before, and a command's start loads nothing new. | L |
-| [WP-547](step-29.md#wp-547-a-tool-in-one-place) | What others must know of a tool, in one place. | The next tool changes its own module, the table, its words and the tests of what is offered. | L |
-| [WP-554](step-29.md#wp-554-where-each-file-belongs) | The table of folders, the rule for who may import whom, a script that moves, and what the daemon and its clients share. | An import the wrong way fails a test. | M |
-| [WP-555](step-29.md#wp-555-what-is-kept) | `store/` and `settings/`, 39 files. | Who may use the database is said by folder. | M |
-| [WP-556](step-29.md#wp-556-what-is-shared) | `shared/`, `words/`, `runs/`, `library/` and `chatgpt/`, 58 files. | A command's start loads no more than before. | M |
-| [WP-557](step-29.md#wp-557-the-windows) | `view/` and `window/`, 29 files. | Everything starts from an install into an empty folder. | M |
-| [WP-548](step-29.md#wp-548-the-loops-parts) | Plans, compact, models and skills out of the agent loop's class. | Nothing but the place of the code is different. | L |
-| [WP-549](step-29.md#wp-549-the-course-of-a-run) | How a feature takes part in a run without a change of `_run`. | The requests of recorded runs are the same byte for byte. | L |
-| [WP-550](step-29.md#wp-550-the-executors-parts) | Asking, running and going on, each a module. | A call that waits through a restart goes on as before. | L |
-| [WP-551](step-29.md#wp-551-the-engines-parts) | The run's class in a file of its own, and three more classes of calls. | `engine.py` is under 1,500 lines. | M |
-| [WP-552](step-29.md#wp-552-the-agents-tab) | The agent's tab put together from parts. | A part with one row changes its own file and two lines of the tab. | L |
-| [WP-553](step-29.md#wp-553-what-came-of-it) | The measures again, the pages, and what to do about CI. | The user can decide on I15 with figures. | S |
+| [WP-560](step-29.md#wp-560-runs-recorded-first) | Record runs and fixtures on the final green step 25 commit. | Two recordings agree and a deliberate change is detected. | M |
+| [WP-561](step-29.md#wp-561-what-moves-and-proves) | Map the files and rehearse a move and a split in a copy. | The move is repeatable and the checks catch collisions and forbidden imports. | L, in two halves |
+| [WP-562](step-29.md#wp-562-what-both-know) | Move whole files shared by the daemon and clients to `common/`. | Settings and event validation work from a clean install. | M |
+| [WP-563](step-29.md#wp-563-the-daemon) | Move the daemon and its stores to `daemon/`. | The daemon opens existing data with the same migration history. | M |
+| [WP-564](step-29.md#wp-564-the-clients) | Move the window, command line, bridge and search to `clients/`. | Startup imports, layout and test coverage agree with the baseline. | M |
+| [WP-565](step-29.md#wp-565-files-that-are-half-and-half) | Split shared names and values out of mixed files. | Only the listed dependencies on run requests remain across process boundaries. | L, in two halves |
+| [WP-577](step-29.md#wp-577-what-each-run-is-asked-for) | Separate request construction and replay from running each kind of run. | No imports cross between clients and daemon. The recordings still agree. | L, in two halves |
+| [WP-578](step-29.md#wp-578-the-daemons-own-order) | Take out every import that goes against the daemon's order. | The list of exceptions is empty, or each one has a permanent reason the user agreed to. | L, in two halves |
+| | **[Stop and look, the first](step-29.md#stop-and-look).** | | |
+| [WP-580](step-29.md#wp-580-what-the-tests-share) | Take shared helpers out of the test files. | No test file imports another and every file runs alone. | L, in two halves |
+| [WP-566](step-29.md#wp-566-calls-the-trial) | Try call declarations, and the calls of SkillsMP and of jobs as objects. | Access, replies, deadlines and both call routes are checked. Both forms are settled for all families. | L, in two halves |
+| [WP-567](step-29.md#wp-567-calls-the-rest) | Declare the remaining families in the same form. | Each call has one route and retains its behaviour. | L, in two halves |
+| [WP-579](step-29.md#wp-579-the-engine-from-parts) | Make every family of calls an object that is handed what it needs. | `Engine` inherits from no family and no family is handed the engine. | L, in two halves |
+| [WP-568](step-29.md#wp-568-tools-that-declare-themselves) | Let each source declare its tools and switches. | The same tools are offered in order and the executor still enforces restrictions. | L, in two halves |
+| [WP-569](step-29.md#wp-569-two-features-as-modules) | Try `notify` and SkillsMP as [removable modules](modules.md). | Each retained module passes the full and reduced builds with shared tests intact. | M, then sized after WP-566 |
+| | **[Stop and look, the second](step-29.md#stop-and-look).** | | |
+| [WP-570](step-29.md#wp-570-the-loops-parts) | Divide what a run knows, then take the parts out of the agent loop. | Each part owns its state and is tested alone. The recordings agree. | L, in two halves |
+| [WP-571](step-29.md#wp-571-the-course-of-a-run-and-its-points) | Map the course of a run and try hook restrictions in a copy. | The trial records how each verdict behaves and checks that refusals and limits hold. | M, review before more |
+| | **[Stop and look, the third](step-29.md#stop-and-look).** | | |
+| [WP-572](step-29.md#wp-572-the-executors-parts) | Separate the executor's checks, approvals and resumption. | A permitted call runs once across a restart. Refused calls never run. | L, in two halves |
+| [WP-573](step-29.md#wp-573-the-engines-parts) | Divide what is left of the engine into `_Run`, compact, token counting and the life of a run. | No part holds the whole engine. Answer ownership and restart behaviour are preserved. | L, in two halves |
+| [WP-574](step-29.md#wp-574-the-agents-tab) | Put the agent's tab together from parts, the recipe rows first. | Each attribute that changes has one owner. Focus, draft restoration, preview, sending and closing work as before. | L, in two halves |
+| [WP-575](step-29.md#wp-575-the-tests) | Group the tests by what they load. | Test selection and CI partitions lose or duplicate no tests. | M |
+| [WP-576](step-29.md#wp-576-what-came-of-it) | Close the step and update the next plans. | The handoff to step 26 reflects the paths and designs actually kept. | M |
 
 ## Steps 2 to 8, in outline
 
