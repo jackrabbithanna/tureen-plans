@@ -493,6 +493,8 @@ What is sent as a run begins is in each of its requests. Most of it is read from
 
 ## The packages
 
+**Built in two parts, with [step 29](step-29.md) between them** (the user's word, 2027-01-01). The first part ends with WP-473 and the pages of what is built, WP-474a. Then it is merged. Step 29 puts the source in a better order and changes nothing a person sees. Then come WP-476, WP-475, WP-516 and WP-474b, on a branch of their own, before step 26. Their sections name today's files, and [WP-576](step-29.md#wp-576-what-came-of-it) puts that right before they begin.
+
 In build order:
 
 | Package | What | Size |
@@ -508,11 +510,14 @@ In build order:
 | [WP-471](#wp-471-the-editor-and-comments) | The Markdown editor, and comments that can start an agent | M |
 | [WP-472](#wp-472-start-an-agent) | **Start Agent**, from a plan or from one task, and **Start a Review Agent** | M |
 | [WP-473](#wp-473-the-command) | Plans and tasks read from a terminal, and by an agent's command only its own project's | M |
+| | **[Stop and look, the second](#stop-and-look)**, its points 1 to 6 | |
+| [WP-474](#wp-474-the-pages-and-the-last-checks), part a | The user's pages and the last checks for what is built so far | S |
+| | **The first part is merged. [Step 29](step-29.md) is built here** | |
 | [WP-476](#wp-476-plans-from-files-and-files-from-plans) | Markdown files brought in as plans, tasks made from headings, and plans mirrored to a folder | L, in two halves |
 | [WP-475](#wp-475-what-chats-cost) | Chats, comparisons and model conversations record what they cost | M |
 | [WP-516](#wp-516-gtk-422-throughout-tureen) | GTK 4.22 throughout Tureen, moved here from step 28: the minimum with a native GNOME 50 job, then the survey and the contained upgrades | L, in two halves |
-| | **[Stop and look, the second](#stop-and-look)** | |
-| [WP-474](#wp-474-the-pages-and-the-last-checks) | The user's pages and the last checks | S |
+| | **[Stop and look, the second](#stop-and-look)**, its points 7 to 11 | |
+| [WP-474](#wp-474-the-pages-and-the-last-checks), part b | The pages and the last checks for the rest | S |
 
 **What needs what.** All but WP-475 and WP-516 need WP-465. WP-516 needs nothing here: it comes after WP-475 so that its survey has step 25's new windows before it. WP-467 needs WP-466, and WP-477 needs WP-467. Nothing waits for WP-477, but the first stop looks at it. WP-469 needs WP-468, to draw a project's diagrams. WP-470 needs WP-469. WP-471 and WP-472 need WP-469 and WP-467, and WP-472 puts **Start Agent** on the page of WP-470. WP-476 needs WP-470 and WP-471. WP-475 needs nothing here. It needs [WP-447](step-23.md#the-packages) of step 23, and may be built at any time after it.
 
@@ -1655,9 +1660,22 @@ A session has one plan, and most often one agent that carries out all of it. So 
 - **That holds over a restart and in a second window,** and made a way of asking whether a message had arrived needless.
 - **Of several agents none is chosen for the person,** and one that goes is not replaced.
 - **A run on a ChatGPT plan that another connection started** takes no message from this window, and is not offered (`takesMessage` goes by `_steer`'s own test).
-- **Kept as built:** a run whose host fails writes what was waiting into its log as it ends, so the comments count as read and stand in that session, unanswered. And a message taken in the moment a run stops to ask or to pause is dropped by the engine, as before: its comments stay on their way until that run has ended, and then come back.
+- **Kept as built:** a run whose host fails writes what was waiting into its log as it ends, so the comments count as read and stand in that session, unanswered. What was said here of a message taken in the moment a run stops to ask or to pause is mended: see [Late mends](#late-mends).
 - **Left as it was:** in a session's own plan window the focus goes to the next **Remove** after one is pressed, which an old test holds. `plan_comments.find` is slow on a passage of one word over and over, about a second in 256 KiB.
 - **No Start an Agent With These yet:** [WP-472](#wp-472-start-an-agent).
+
+#### Late mends
+
+**Made on 2027-01-02, before the first part is merged,** on the user's word, from two late reviews of what no fresh reviewer had seen: WP-470, the mend of the stored run, WP-473b, and how comments are sent. Points 1 to 5 were then read afresh by `tureen-reviewer-sensitive`, which found them right and no deadlock, one thing of middle weight that was new with them and five small ones; eight more points were mended. Each mend but the sentence on the page began with a test that failed.
+
+- **No comment is lost or left locked by a run (`4b01f91`).** They are the plan's again, and the windows are told, where the run pauses or stops to ask before it was given them (`Engine.message_dropped`, last in `_Run.step`); where it is stopped before it began, and where its session is deleted before it began or as it begins (`_Run.open_stretch`); and for what a crash left, as the daemon starts (`_comments_left`). A message with no text, cut off by a Stop, was not read (`_READ`). What comes while a run comes to rest is taken until nothing is left, an ordinary message too (`AgentKind._take_all`).
+- **Two decisions of the lead are taken back by it:** that comments count as read where a run is stopped in the queue, and that those dropped at a pause stay locked until the run has ended.
+- **A run that is stored is begun (`e153c2b`),** whatever fails between its commit and the queue, a compact too, and its sender is answered with what was stored (`Engine._just_stored`). The first form told the sender of a fault; the review saw that a new tab would then have offered **Run** again and made a second run. A session whose deletion fails takes messages again.
+- **Two handlers** caught `EngineError` where the store raises its own; they catch what comes now.
+- **Make Project Plan (`ed37dff`)** keeps saying why it cannot be made as a name is typed. And `documentation/projects.md` says when a plan is open by itself.
+- **Beside the list, by the lead (`2614c7d`):** what the model manager says under **Fallback Models** could be of an older choice. It had failed a test on CI twice.
+- **Left as it is:** a Stop in the instant a worker begins a run, its session kept: the comments count as read and stand in that session, and no request was made. A plan read by a window between two writes as its session is deleted. A few instructions between `end()` and what `step` does after it. And a deletion that fails on a read before its write, or whose run could not be stopped in time, leaves the session refusing messages until a restart.
+- **The rest of the two reviews** is in [open-points.md](open-points.md), points 42 to 45 and **Not tested**.
 
 ### WP-472. Start an agent
 
@@ -1675,6 +1693,27 @@ A session has one plan, and most often one agent that carries out all of it. So 
 - **So one plan serves several models:** one writes it, another builds a task, a third reviews. Each session is listed with the plan.
 - **Tests:** a plan with no tasks; a task done, in progress and taken out; two tabs opened for one task, and **Run** pressed in both; a task reworded between the opening and **Run**; a run stopped in the queue; a task taken off the tab; a review of a task at work and of one done, each with free tasks in the plan; a task reworded, marked done and taken out in the queue; a reviewer with file tools, a trusted folder and an outside server, what its tab says and what it can do; the switch turned on, and the review taken off; an agent with **Project Plans** off; a project whose folder is not granted; an archived project, which offers none; defaults that need a question (WP-436); two agents on two tasks in one folder, which shows the line of WP-440.
 - **Triggers:** `call`, `string`, `page`.
+
+**As built (WP-472, 2027-01-01, `060dd0e`).** No migration. An M by the table that grew to the size of an L, so it was read by the lead and afresh by `tureen-reviewer`, which found three things of weight, four of middle weight and five small ones; thirteen points mended.
+
+- **Where it is:** `TureenWindow.new_agent_on_plan`, the messages in `plan_messages`, the line over the composer in `widgets/task_line`, drawn by `works_on.WorksOn`, which reads the facts and says from them why no run would be made.
+- **No run goes by words the person was not shown.** Each send names the revision that is shown, a review's too. What the store has of a draft stays as it was until a run is made, and `nextWork` says what the session's last run went by (`was`): so a change is said again after a restart, and where the tab was closed. A press of **Run** within a second of a change being shown does not count.
+- **A send for a task is refused where the session is there for none now** (`PlanGone`, `WorkChanged`). Before, a tab that said "Changes no file" could have begun an ordinary agent, the plan deleted in the moment before.
+- **May Change Files** says "Its git tool commits nothing" and no more: a script or `make` that the person allows outside the sandbox can commit. What the engine allows is as it was.
+- **The mode of commands is told** (`Engine.mode_decided`): an open tab said "Changes no file." after the sandbox had been switched off in Preferences.
+- **Start an Agent With These** carries the comments' ids in the send that makes the run, and marks them in its transaction. One goes only where what it is on and its words stand together in the message still (`plan_comments.standing`); in doubt it stays with the plan.
+- **A run stopped while it waits in the queue** counted as having read them. That was the lead's decision and wrong by the package's own rule, since no agent had: they are the plan's again now, and stand in its session's first message too ([Late mends](#late-mends)).
+- **Left as it is:** the switch alone is not bound to a send, so a second window that turned it on in the instant before **Run** would not be noticed. `_offer_button` in the plan's window asks `has_focus()`, which says no in a window that is not active, so that the focus can stay on a button that goes; the new buttons go by `handed_on`.
+
+### A run that was stored and then forgotten
+
+**A fault the user found by reading, mended by the lead on 2027-01-01 (`7fe3965`),** a commit of its own between WP-472 and WP-473. It was real: each of the tests below failed before the mend.
+
+- **What happened:** `start_run` had committed, and then something else in the same job failed. The engine took the run for one that was not stored: it dropped it, removed the files of its attachments and said "The request could not be stored". The row was there, so the session refused the next message as busy until the daemon started again.
+- **In four places and not two:** the session's settings and the move to the history, as a message starts a run; the settings again as a compact starts; and the files of the sent draft, which `start_run` itself removes after its commit.
+- **The mend** is the first of the two ways the user named: both writes are in the run's own transaction (`start_run(…, settle=, to_history=)`). In the job itself nothing is left after the commit that can raise: what follows there puts notices into queues in memory. **The lead wrote here that nothing at all is left, which was not so:** behind the job, and before the run is queued, the run is read from the store again, and that can fail. A late review found it; it is mended with the [late mends](#late-mends).
+- **A file that cannot be removed** is logged (`ArtifactDatabase._unlink`). As Tureen starts it tidies such files, and one that could not be removed then stopped the start: it does so no longer.
+- **Tests:** the database itself refuses the write, by a trigger, so that they hold for whatever way it is written. `test_project_models` (a message, a compact, over the socket too), `test_cli_activity` (the history), `test_engine` (the file, and the start).
 
 ### WP-473. The command
 
@@ -1715,6 +1754,24 @@ A session has one plan, and most often one agent that carries out all of it. So 
   - **The logs of other projects:** the calls, results and questions of the four plan tools are kept from an agent's command. Messages, answers and titles that quote a plan stay as they are today, since nothing marks that they do, and the user's page says so. The user's words: "Go with your suggestion."
   - **A command of an agent that is not given the plans itself,** in a recipe's run or where **Project Plans** is off, is told of none, as its agent is. The user's words: "build the narrower way". The section's table above is narrower by that.
 - **The refusal** is said of the project, which the command names itself, before any plan is looked for: so it tells nothing of a plan.
+
+**As built, part a (WP-473a, 2027-01-01, `3a0c5fa`).** No migration. Read by the lead, and afresh by `tureen-reviewer-sensitive`, since it opens three calls that were the window's alone. Nothing of great weight, two points of middle weight, three small ones; four mended.
+
+- **Who asks:** the shell tool hands its run down (`peer.ForRun`: the run's id, and whether the agent that asked is given the plans), `reaper.spawn` keeps it beside the child with a pidfd, and the server finds it by the caller's parents, walked once more after the look-up (`peer.run_of_peer`). `Caller` has `run` and `given_plans`, which nothing a connection says of itself can set.
+- **One place says who may:** `Engine._plans_refusal(caller, project_id)`, by three reasons in this order: it cannot be told for which agent; its agent is given no plans; they are another project's. It is asked before a plan is looked for.
+- **By the agent and not by the run alone:** a sub-agent started without **Read Project Plans**, or a recipe as a sub-agent, is given none, and neither is its command. The first build went by the run.
+- **An agent's command is not given** the comments, a text that is not saved, the note's share or the list of who works on the plan, and nothing is written for it. A task names the session that has it, as the agent's own tool does.
+- **Where the kernel gives no pidfd of a socket's peer** (before Linux 6.5) no run can be told, so an agent's command reads no plan there.
+- **A window that an agent's command started** is such a caller too. It says so in the plan's window and in the **Plan** panel, and shows nothing of the plan.
+
+**As built, part b: the logs (WP-473b, 2027-01-01, `c628aed`).** No migration. Read by the lead alone: it only takes away.
+
+- **What is kept back** of each call of the four plan tools: its arguments, its result with the facts, the question, what was answered beside the option, its line in the timeline, and the line a trimmed result leaves. Words stand in their place, and arguments are `{"notShown": "…"}`, so every client still reads the log. That the call was made, the tool, how it ended, its times and its figures stay.
+- **Where:** `events/read`, `events/subscribe`, `sessions/read`, `runs/get`, `GetTask`, `ListTasks`, `SubscribeToTask` and `sessions/context`, by `plan_work.KeptBack` and `kept_back_details`. Who may read is asked of `_plans_refusal`, with the project the **read** run began in. `artifacts/read` needed nothing: the four tools store none.
+- **The calls are known the other way round:** the ids of the other tools' calls let a thing through, so that in a run that used one of the four whatever has no known start is kept back. In a run that used none, nothing is.
+- **Left as it is:** a session moved from one project to another may, in a later run, trim a result it read before; that line names a section and the number of the other project's plan, and a command of the new project's agent is given it. An answer's message names the plan's id, the task's number and its revision, and no words. A draft opened by **Start Agent…** holds the task's words as the person's message.
+
+**Where this run of building ends, the user's word of 2027-01-01:** after WP-473 in both parts, the [mend of a run that is stored and then forgotten](#a-run-that-was-stored-and-then-forgotten), and [WP-474](#wp-474-the-pages-and-the-last-checks), part a.
 
 ### WP-476. Plans from files, and files from plans
 
@@ -1842,6 +1899,18 @@ A session has one plan, and most often one agent that carries out all of it. So 
 **Done when** a simulated 4.20 and a mismatched Python runtime fail clearly, 4.22 and the existing 51 build load every UI, the daemon still loads no GTK, the filter parity test passes and the recorded survey covers the rest of the checkout. Document kept workarounds as well as adopted upgrades.
 
 ### WP-474. The pages and the last checks
+
+**In two parts, since [step 29](step-29.md) is built between them.**
+
+- **Part a, after WP-473:** everything below that is true of WP-465 to WP-473. What WP-475, WP-476 and WP-516 bring is left out of the text and named under **Not built yet**, so that no page promises it. [The fault in starting a run](#a-run-that-was-stored-and-then-forgotten) is mended or shown not to happen: it was real, and is mended (`7fe3965`). One `[arm]` run, green on both architectures, and the branch is ready for the user to merge.
+- **Part b, after WP-516:** the rest. The [architecture report](step-29.md#the-architecture-report) is made against the last commit of step 29. A new dependency between areas, a new circle or a class that gathered more to decide goes to the user in `open-points.md`.
+
+**As built, part a (WP-474a, 2027-01-01, `526e7b2`).** Read by the lead alone. Every claim about a project's plans was read against the source, and nine sentences were false or said half: an agent at work is told only of a change of a task it does or reviews, and not of every version; the line on an agent's version that was not shown comes also after one yes for several changes; what a later run leaves out is what Tureen gave it and not what the agent read.
+
+- **New on the pages:** a session's plan and a project's side by side, and the three approvals, in `planning.md`; what an agent can do with the plans, planning something large, what is kept, what is sent and what never is, in `projects.md`, where all that is said of plans is one part now.
+- **Not built yet** names plans from Markdown files and plans kept as files, what chats, comparisons and model conversations cost, and writing a plan or starting an agent on one from a terminal. `development.md` says that GTK 4.22 is planned.
+- **Not read line by line:** the older parts of `projects.md` (the sidebars, asking about hosts, the rules for commands), which step 25 did not touch.
+- **Found and not mended:** [open point 41](open-points.md), the advice to take Small Model.
 
 - **`documentation/projects.md`** gets plans, tasks with their results, diagrams, links between plans, and files: bringing them in, mirroring, and what happens when a file is changed outside Tureen. **`planning.md`** says how a session's plan and a project's differ, and when to use which. Its **Not built yet** loses what is built.
 - **What an agent can do that works, does one task or reviews** is said in a few lines, and what **May Change Files** holds and does not.
@@ -1977,7 +2046,7 @@ A session has one plan, and most often one agent that carries out all of it. So 
 
 **To say then:** is what an agent is sent the right balance? Are the two kinds of plan told apart well enough? Is **Works On** in the right place? Are three statuses enough, with what is shown beside them?
 
-**The second, after WP-516:**
+**The second,** points 1 to 6 after WP-473 and points 7 to 11 after WP-516:
 
 1. **Edit a plan,** save it, and compare it with the agent's version.
 2. **Comment on it with no agent at work,** and start one with the comments.

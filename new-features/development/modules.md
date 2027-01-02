@@ -1,6 +1,6 @@
 # Which features should be modules
 
-Written on 2027-01-01 alongside [step 29](step-29.md). **Nothing here is built.** The first five trials are agreed, in order. Only `notify` and SkillsMP belong to step 29. Inference Manager, model conversations and agent notes follow, each in a later package, after `chat_view.py`, `timeline.py` and `subagents.py` have been divided. Revised the same day on the user's word that delay does not count and [the quality of the architecture does](step-29.md#what-the-user-asked-for).
+Written on 2027-01-01 alongside [step 29](step-29.md). **Nothing here is built.** The first five trials are agreed, in order. Only `notify` and SkillsMP belong to step 29. Inference Manager, model conversations and agent notes follow, each in a later package, after step 29 is closed. Revised the same day on the user's word that delay does not count and [the quality of the architecture does](step-29.md#what-the-user-asked-for).
 
 **There are 22 candidates.** The first five test how Tureen can take a feature out without disturbing the rest. The other seventeen have no date. Revisit one when work on it would benefit from a clearer boundary. [New features](#planned-features-that-should-start-as-modules) can use a pattern once a trial has proved it.
 
@@ -90,6 +90,8 @@ Each trial tests a different way of joining Tureen. Keep a module when removing 
 | Tureen as a server in one folder with the outside servers | WP-563 | Tureen as an MCP server, which gets `daemon/serving` for itself |
 | `tools/tureen.py` reaching into the implementations of chat, decision and image runs | [WP-578](step-29.md#wp-578-the-daemons-own-order) | The tools and run kinds use named model operations. Images and decisions can later take their tools with them |
 | A tab that is one object | [WP-574](step-29.md#wp-574-the-agents-tab) | Recipes, whose rows in the agent's tab are the first part taken out |
+| One tab for chats and for single responses | [WP-584](step-29.md#wp-584-the-chats-tab) | Single responses |
+| A timeline that knows every kind of row | [WP-583](step-29.md#wp-583-the-timeline) | Every feature with a row of its own in a run, such as agent notes, images and decisions |
 
 Count **Used by** and the other known ties again for every candidate when step 29 closes. Keep the original revision for comparison and identify any ties still to investigate. Take the import counts from the architecture report and review the dependencies it cannot see. A callback to another feature's private method still counts even if the import disappeared.
 
@@ -104,7 +106,7 @@ Count **Used by** and the other known ties again for every candidate when step 2
 | 8 | **Anthropic** | 1, 1,166 | 2 | Inference Manager | Nothing more |
 | 9 | **OpenRouter and Vercel,** as one | 5, 1,032 | 8 | Inference Manager | The account and the fallback models become things a host type may offer. Vercel uses OpenRouter's code, so they go together |
 | 10 | **Comparisons** | 2, 1,404 | 6 | Model conversations | `EngineTargets`, which three other tabs use, goes to the clients' shared code |
-| 11 | **Single responses** | 1, 178 | 2 | Model conversations | Its tab is inside `chat_view.py` and has to come out |
+| 11 | **Single responses** | 1, 178 | 2 | Model conversations | Its tab is inside `chat_view.py`. [WP-584](step-29.md#wp-584-the-chats-tab) gives it one of its own |
 | 12 | **Images** | 9, 1,962 | 20 | Model conversations | Reading and shrinking pictures goes to `common/images`, which is about half of the 20. `generate_image` leaves `tools/tureen.py` and comes along |
 | 13 | **Decisions** | 7, 2,331 | 10 | Model conversations | The form of questions and answers goes to `common`. `decide` leaves `tools/tureen.py` and comes along |
 | 14 | **Quick ask,** with its shortcut | 3, 1,193 | 4 | SkillsMP | Which model it uses is asked by chats and by plan use, and stays in the core. The launcher takes its word from a list |

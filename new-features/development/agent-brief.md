@@ -42,7 +42,7 @@ What follows from them:
 
 - **The user's own daemon runs on this machine.** It is never asked to exit, attached to or signalled. Never run an installed `tureen`, nor `_build/src/tureen` or a launcher except from a test that has set `HOME`, `XDG_DATA_HOME`, `XDG_RUNTIME_DIR` and the other XDG folders to its own. Never use a tool named `mcp__tureen__…`.
 - **No network.** A scripted model and a scripted server throughout; no request to an address that is not on this computer; nothing is downloaded. Never read `~/.config/tureen/*.key`.
-- **No `meson install`** but with `--destdir` into a scratch folder. **Never `dbus-run-session` on the host,** only inside `flatpak build`, as the scripts do.
+- **No `meson install`** but with `--destdir` into a scratch folder, or by `tools/install-check.sh`, which installs Tureen into an empty folder inside the sandbox and starts each of its processes there. **Never start an installed Tureen on the desktop's own session bus:** it has the same name there as the user's, and would reach that one. **Never `dbus-run-session` on the host,** only inside `flatpak build`, as the scripts do.
 - **No git that changes anything:** no commit, push, branch, stash, reset, checkout or restore. The lead commits. Do not change the version number.
 - **Edit nothing under `docs/`,** and under `documentation/` only a sentence your package makes false (below).
 - Do not log out or end a session, change lingering, edit the crontab or SSH keys.
@@ -108,6 +108,7 @@ The usual miss. Look here for what you add, and give `package-checks.sh` the tri
 | `touching_tests.py` | The old tests your change is likely to have broken, with the line that runs them (about 20 seconds) |
 | `run-delayed.sh N 'test_x.py' 'names'` | A window test under the delay aid. It must say `SWEEP delayed handoffs: N` with N over 0 |
 | `run-x11.sh 'test_x.py' 'names'` | A window test as CI's `flatpak` jobs run it, on a hidden X11 display. **Once for each window test you added or changed** (B2b) |
+| `install-check.sh [TREE]` | Installs the source, or a copy under `/var/tmp`, into an empty folder and starts the daemon, a command, the bridge, the desktop's search and the window from there, in half a minute. Ends in `INSTALL CHECK passed`. Where files are moved or the build is changed; not a test of what they do |
 | `core-loads.sh test_x` | Whether a file of `tests/run_core.py` loads without GTK: `failing 0` |
 | `package-checks.sh wpNNN trigger…` | The fixed checks: lint and type hints first, then the triggers' tests. Its last line goes into your report. After a mend `--again wpNNN` runs what failed, alone |
 

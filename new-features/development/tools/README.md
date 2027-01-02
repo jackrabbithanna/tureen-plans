@@ -46,6 +46,7 @@ Brought here on 2026-12-31 from `/var/tmp/tureen-step14`, which the machine empt
 | `run-tests.sh N 'files' 'names'` | Tests in the Flatpak build folder on Broadway display N, by name or whole files | 8 s and the tests' own time |
 | `run-delayed.sh N 'files' 'names'` | The same under `run_delayed.py`, above | |
 | `run-x11.sh 'files' 'names'` | The same on a hidden X11 display of its own (Xvfb), as CI's `flatpak` jobs run it: other fonts, and a window's sizes are real. For a window test that is new or changed in what it says of places and sizes, and for one that CI alone finds red. `nice`, or another run beside it, slows it and finds what looks too early | 10 s and the tests' own time |
+| `install-check.sh [TREE]` | Installs Tureen into an empty folder and starts each process from there: the daemon by way of a command, the bridge for MCP clients, the desktop's search by the bus, and the window. In the Flatpak build folder with no network, a session bus of its own and made-up folders, so that the person's Tureen is not reached. TREE is a copy under `/var/tmp`; left out, this repository. About 30 seconds. `TUREEN_INSTALL_LIST=FILE` gets the list of the files installed. Tried on 2027-01-01 with a file left out of Meson's list, which it finds |
 | `touching_tests.py` | The old tests a change may have broken, below | 20 s |
 | `package-checks.sh wpNNN [trigger…]` | The fixed checks, below | 30 s, and with triggers 1 to 9 minutes |
 | `core-loads.sh [test_x]` | Whether the core job's test files load without GTK | |

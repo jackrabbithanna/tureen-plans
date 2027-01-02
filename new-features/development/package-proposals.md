@@ -263,7 +263,7 @@ Nothing here is seen by a person who uses Tureen. Each has cost a package time, 
 
 ### Room to grow
 
-**Proposed on 2027-01-01, after the user's remark** that the project is getting large and will need a better order to keep its pace. It puts I1, I7, I14, I15 and I16 into one line of work. Nothing of it is decided. **I1, I7 and I14 are being planned as [step 29](step-29.md)** since the same day, to be built right after step 25 and before any other step; what was measured there corrects point 2 below: moving code alone would hardly change how often features meet.
+**Proposed on 2027-01-01, after the user's remark** that the project is getting large and will need a better order to keep its pace. It puts I1, I7, I14, I15 and I16 into one line of work. Nothing of it is decided. **I1, I7 and I14 are being planned as [step 29](step-29.md)** since the same day, to be built after WP-473 of step 25 and before any other step; what was measured there corrects point 2 below: moving code alone would hardly change how often features meet.
 
 **What is in the way is not the size, but that nearly every feature goes through the same few files.** Counted over the commits from 2026-12-10 to 2026-12-31 that changed the source (`tools/spread.py` takes the figures again):
 

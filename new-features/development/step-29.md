@@ -1,14 +1,14 @@
 # Step 29. An architecture to grow in
 
-Written on 2027-01-01 and revised after the [first draft](https://github.com/jackrabbithanna/tureen-plans/blob/7f2f3bcc39f12483d7e514298dcb5e16ec073ffb/new-features/development/step-29.md), its [critical review](step-29-critical-review.md) and the discussion that followed. Revised again the same day on the user's word that [delay does not count and the quality of the architecture does](#what-the-user-asked-for). **Planning is open. Nothing is built.** Step 29 comes right after [step 25](step-25.md) and before [step 26](step-26.md).
+Written on 2027-01-01 and revised after the [first draft](https://github.com/jackrabbithanna/tureen-plans/blob/7f2f3bcc39f12483d7e514298dcb5e16ec073ffb/new-features/development/step-29.md), its [critical review](step-29-critical-review.md) and the discussion that followed. Revised again the same day on the user's word that [delay does not count and the quality of the architecture does](#what-the-user-asked-for). **Planning is open. Nothing is built.** Step 29 is built when [step 25](step-25.md#the-packages) has reached WP-473 and its first part is merged. The rest of step 25 follows it, and then [step 26](step-26.md).
 
-Step 29 uses WP-560 to WP-581. The [build order](#the-packages) is not the order of the numbers. The next number is WP-582.
+Step 29 uses WP-560 to WP-584. The [build order](#the-packages) is not the order of the numbers. The next number is WP-585.
 
 **A person who uses Tureen sees no difference.** The whole step is built. It has five jobs.
 
 1. **Sort the files,** so that the path says which process uses one and a builder has a short way to the right place. WP-560 to WP-565 and WP-577.
 2. **Put the daemon's own imports in order** and name the [entry points](#what-a-subsystem-offers) through which one area uses another. WP-578 and WP-581.
-3. **Put the engine, the agent's loop, the executor and the agent's tab together from parts.** Each part owns its state and is handed what it needs. Where several parts must agree, [one coordinates the work](#when-several-parts-must-agree). WP-566, WP-567, WP-579, WP-570 and WP-572 to WP-574.
+3. **Put the engine, the agent's loop, the executor and the agent's tab together from parts.** Each part owns its state and is handed what it needs. Where several parts must agree, [one coordinates the work](#when-several-parts-must-agree). WP-566, WP-567, WP-579, WP-570 and WP-572 to WP-574. Then the sub-agents, the timeline and the chat's tab follow the patterns that proved themselves. WP-582 to WP-584.
 4. **Let a feature join in the same way as the core's own parts do.** [Two removable features](#modules) try it, and a copy tests [what a future hook may change](#the-points-of-a-run). WP-568, WP-569 and WP-571.
 5. **Put the tests in the same order as the source.** WP-580 and WP-575.
 
@@ -22,7 +22,7 @@ Step 29 uses WP-560 to WP-581. The [build order](#the-packages) is not the order
 | [A tree an agent can work in](#a-tree-an-agent-can-work-in) | Notes, navigation and [three changes for a builder to finish](#finishing-a-change) |
 | [The architecture report](#the-architecture-report) | How to see where dependencies and repeated work grow after step 29 |
 | [How it is built](#how-it-is-built) | The rules for every package |
-| [The packages](#the-packages) | WP-560 to WP-581, in build order |
+| [The packages](#the-packages) | WP-560 to WP-584, in build order and in six runs |
 | [What must hold](#what-must-hold) | Acceptance across packages |
 | [Stop and look](#stop-and-look) | Three reviews of the design, with decisions on each trial as it ends |
 | [Choices decided](#choices-decided) | What the user chose on 2027-01-01, and why |
@@ -33,19 +33,19 @@ Step 29 uses WP-560 to WP-581. The [build order](#the-packages) is not the order
 
 | Standing | In the user's words |
 | --- | --- |
-| Decided | "Get ourselves organized before we take on any more steps." Build right after step 25 |
+| Decided | "Get ourselves organized before we take on any more steps." Built after WP-473 of step 25, whose other packages come after it (2027-01-01) |
 | Decided | "No reason to do half measures." Sort the loose files in this step |
 | Said | "Most important now is arrive at a proper updated architecture and organization." |
 | Decided | "Delay is irrelevant, the object is the highest quality of architecture for the long term." Building time, the number of packages and the wait for steps 26 to 28 are no reason to leave something out |
 | Agreed | Five changes proposed to the user on 2027-01-01 and taken in on their word. Every family of calls becomes an object ([WP-579](#wp-579-the-engine-from-parts)). The daemon's imports against its order go ([WP-578](#wp-578-the-daemons-own-order)). The four large classes are required work. So is sorting the tests. A failed trial leads to another design |
 | Decided | "No hard limit, we should be flexible. The goal is not the limits, but the best architecture." Said of sizes, and it holds for every figure on this page |
-| Decided | [The nine choices](#choices-decided) this page put to the user |
+| Decided | [The choices](#choices-decided) this page put to the user |
 | The goals | "Organize the codebase along best development practices, organize files to optimize for agentic development, organize by process, organize for future modularity, and agent hooks." |
 | The bound | "We're not figuring out other people's extensions at this time, just we want to organize the codebase in preparation for it at some point." |
 | Decided | "SkillsMP is a good second module." It follows `notify`. It proves calls, a key, a page and a command, which `notify` cannot |
 | Decided | Three more modules follow after this step: Inference Manager, model conversations and agent notes. "Yes add these." They are [under later work](#the-next-three-modules) |
 | Allowed | To start over where that is better. |
-| Open | The packages and their sizes, and the README's statement on how the code is written, which is [due before the first notes](#wp-561-what-moves-and-proves) |
+| Open | The packages and their sizes |
 
 **How to tell whether the work helped**
 
@@ -179,7 +179,7 @@ The launcher chooses a process before loading any of its parts. The code for mak
 
 Apply this first to two operations already in step 25. Compare with the final tree before moving them.
 
-- **Starting a run.** At `58c49295`, `Engine._start` registers a run before storing it so a cancellation can reach it. `RunDatabase.start_run` in `run_store.py` claims the task where applicable, records the run and its first changes, transfers attachments and consumes the matching draft revision in one transaction. Trace a failed write and a cancellation between commit and enqueue. Keep a newer draft. **The same job writes the session's settings and its move to history after that commit,** each in a transaction of its own. Trace a failure of either, which today would forget a run that is stored ([the fault](open-points.md#a-fault-to-mend-decided-by-the-user), to be mended in step 25).
+- **Starting a run.** At `58c49295`, `Engine._start` registers a run before storing it so a cancellation can reach it. `RunDatabase.start_run` in `run_store.py` claims the task where applicable, records the run and its first changes, transfers attachments and consumes the matching draft revision in one transaction. Trace a failed write and a cancellation between commit and enqueue. Keep a newer draft. **The same job writes the session's settings and its move to history after that commit,** each in a transaction of its own. Trace a failure of either, which today would forget a run that is stored ([the fault](step-25.md#a-run-that-was-stored-and-then-forgotten), to be mended in step 25).
 - **Sending [plan comments](step-25.md#wp-471-the-editor-and-comments).** At the same revision `send_plan_comments` marks the comments and hands the message to a working run. Only the message in the run's log proves the agent read it. Trace refusal, a run ending before it reads the message and a restart after the log was written but before cleanup. Keep comments pending during delivery. Offer them again if the run ends without reading them.
 
 **Try the next two designs on paper before settling [WP-573](#wp-573-the-engines-parts).** Mark the entry points on the proposed parts and walk the failures through them. Leave all new behaviour, records and interfaces to their own steps.
@@ -313,7 +313,7 @@ For each task record time and context up to the first patch that passes both the
 
 ## The architecture report
 
-Keep a short report after step 29. [WP-561](#wp-561-what-moves-and-proves) gives `tools/sides.py` a repeatable comparison of two revisions using the path map. Start with the pinned step 25 tree. At each [stop](#stop-and-look) and at WP-576 review what changed. Keep the command and a worked example in the root notes. **Every step built after this one makes the report as it closes. The first are [26](step-26.md#wp-496-the-command-the-pages-and-the-last-checks), [27](step-27.md#wp-507-the-pages-and-the-last-checks) and [28](step-28.md#wp-539-setup-instructions-and-release-checks),** and the last package of each says so. Compare with the last commit of the step built before, and inspect the differences when changing a boundary. [The lead's prompt](lead-prompt.md#the-pages) asks for it as each step closes, so that it does not depend on anyone's memory.
+Keep a short report after step 29. [WP-561](#wp-561-what-moves-and-proves) gives `tools/sides.py` a repeatable comparison of two revisions using the path map. Start with the pinned step 25 tree. At each [stop](#stop-and-look) and at WP-576 review what changed. Keep the command and a worked example in the root notes. **Every step built after this one makes the report as it closes. The first are the rest of [25](step-25.md#wp-474-the-pages-and-the-last-checks), then [26](step-26.md#wp-496-the-command-the-pages-and-the-last-checks), [27](step-27.md#wp-507-the-pages-and-the-last-checks) and [28](step-28.md#wp-539-setup-instructions-and-release-checks),** and the last package of each says so. Compare with the last commit of the step built before, and inspect the differences when changing a boundary. [The lead's prompt](lead-prompt.md#the-pages) asks for it as each step closes, so that it does not depend on anyone's memory.
 
 | Look for | Evidence |
 | --- | --- |
@@ -335,7 +335,21 @@ Generate the import comparison. For ownership and edits, cite the reviewed chang
 6. **A part is finished when it can be understood alone.** Name its job, what it offers, what it is handed and the owner of each state change. Use [named entry points](#what-a-subsystem-offers) and identify [who coordinates shared work](#when-several-parts-must-agree). A part that is handed the whole engine, loop, executor or tab, or that reaches into another part's state, is not finished.
 7. **Leave the notes and path map right.** Check catalogues after extractions too. Only source references may change.
 8. **Keep the old assertions.** Compare the tests discovered, run and skipped, and the files their checks cover, through the path map. Explain every change beyond paths. Keep fresh tests for the ways a move can go wrong.
-9. **One package at a time.** Start after step 25 is finished, with no other step in the tree.
+9. **One package at a time.** Start when the first part of step 25 is merged, with no other step in the tree.
+
+### Where this step departs from the lead's prompt
+
+[The lead's prompt](lead-prompt.md) and the README's rules hold, except for these. They are for step 29 alone.
+
+- **A trial may be designed again.** Where a trial misses its marks the lead draws up another design for it, by rule 4, says so and goes on. After a second miss it stops and asks. This covers the form of a part, a declaration or an interface. It does not cover [the choices decided](#choices-decided), the tree, the order of imports, which packages are built, or anything stored, sent or shown.
+- **Figures on this page are expected to have moved.** They were counted while step 25 was being built. WP-561 puts them and the map right, and that is no reason to stop. A difference that would change a decision is.
+- **A package may be several commits.** A move, made by the script with the paths it needs, is one. A change of bindings, callers or owners is another. A fault of today's that is mended is a third, entered in the [accepted differences](#wp-560-runs-recorded-first). Each builds and starts by itself, and its first line begins with the package and says which it is, as in `wp-563: move the daemon's files`. The next commit lists the moves in `.git-blame-ignore-revs`.
+- **The proof is that nothing changed.** Before each commit compare with the recordings of WP-560, install into an empty folder and start each process, which [`tools/install-check.sh`](tools/README.md) does in the sandbox with a bus of its own. After a move `touching_tests.py` may name nearly every test. Then run `test_architecture`, `test_window_imports`, `test_cli` and `test_i18n`, and leave the rest to CI. **The next package begins when CI is green on this one.**
+- **A move is reviewed by what the tools say of it.** The reviewer gets the map, the output of `moved.py` and the changed bindings in place of a diff of thousands of lines that only moved. A change is reviewed by its diff as always.
+- **Trials run in copies.** A copy is made from a commit with `git archive`, under `/var/tmp/tureen-step29/copies/`, with a build folder and a made-up data folder of its own. There is one at a time. Look at `df` first and leave 2 GB free. When the result is on this page, delete that one folder by its exact path. The main tree holds no trial but the one being built to stay.
+- **Builders in a trial are `tureen-builder`,** one at a time, each new, in the copy alone. The prompt gives the task as any brief would and the path of the copy. It does not say what is measured, and names neither this page nor the folder where the answers and checks lie. Their descriptions begin `Build wp-561 trial`, with the package's number and the attempt's, so that [`session_report.py`](tools/session_report.py) finds them. Keep each result, good or bad.
+- **No model provider is called.** Every run is recorded against the scripted host.
+- **A new string a person sees, a migration, or a change of a request, an answer or an event** means that something is wrong with the package, unless it is a mended fault in the list of accepted differences. Stop and say so.
 
 ### What each trial must show
 
@@ -359,11 +373,12 @@ Generate the import comparison. For ownership and edits, cite the reviewed chang
 | **One decision for the end of a run.** WP-571 | Whether a recipe's two endings are one thing | One decision serves both. What differs, such as the retries, stays with who asks. Waiting and a restart can still be followed in `_run` |
 | **One list for what goes into a request.** WP-571 | Whether contributions share rules | At least two have the same order and rules. On paper, the date of [WP-510](step-27.md#wp-510-date-time-and-working-environment-in-chats-and-agents) is added once to a fresh request and kept on a retry |
 | **The recipe rows.** [WP-574](#wp-574-the-agents-tab) | Whether the tab can be put together from parts | The rows are not handed the tab. Each attribute they change is changed nowhere else. Focus order and layout pictures agree. The branch row of [WP-481](step-26.md#wp-481-the-repositorys-changes), on paper, touches its own file and the tab's list of parts |
+| **The patterns again.** [WP-582](#wp-582-the-sub-agents) to [WP-584](#wp-584-the-chats-tab) | Whether the loop's and the tab's patterns hold for parts they were not made for | No part is handed the whole object it came from, and each attribute that changes has one owner. A new kind of row touches its own file and one list. A single response's tab loads nothing of a chat's. Where a pattern had to be bent, what was changed is taken back to WP-570 or WP-574 too |
 | **[Finishing a change](#finishing-a-change).** The second stop and WP-576 | Whether easier navigation leads to better implementation | At the stop, no fault comes back in two of three attempts at one task. In WP-576, compare each brief separately. Look for at least as many correct completions, lower median context to a passing change and no increase in review corrections. Investigate regressions before closing. Report mixed results as such |
 
 **What a miss means.** The two trials for WP-566, the one for WP-568, the loop's first part and the recipe rows are about the form, so a miss leads to another design. A module may end as a feature folder. The last two of WP-571 are kept only if they pass. The hook's restriction ships nothing, and a row that fails is left for the later hooks plan to solve.
 
-**Who reviews.** Send WP-566 to WP-569, WP-571, WP-572, WP-579 and the parts of WP-573 that touch answers to `tureen-reviewer-sensitive`. Include any split in WP-561 to WP-565, WP-577, WP-578 or WP-581 that changes how the caller, grants or approvals are checked, and the hand-overs to the executor in WP-578.
+**Who reviews.** WP-560 has a fresh reviewer though it is an M, since every later package is compared with what it records: the question is which change of behaviour its runs would not notice. Send WP-566 to WP-569, WP-571, WP-572, WP-579 and the parts of WP-573 that touch answers to `tureen-reviewer-sensitive`. The same goes for what WP-582 changes of waiting, answers and shared limits. Include any split in WP-561 to WP-565, WP-577, WP-578 or WP-581 that changes how the caller, grants or approvals are checked, and the hand-overs to the executor in WP-578.
 
 ## The packages
 
@@ -396,6 +411,10 @@ Generate the import comparison. For ownership and edits, cite the reviewed chang
 | [WP-572](#wp-572-the-executors-parts) | Asking, running and going on, each a file | L, in two halves |
 | [WP-573](#wp-573-the-engines-parts) | The rest of the engine, with one owner for each operation across parts | L, in two halves |
 | [WP-574](#wp-574-the-agents-tab) | The tab put together from parts | L, in two halves |
+| | **The same patterns in three more files** | |
+| [WP-582](#wp-582-the-sub-agents) | The sub-agents: their tools, the child's own context and the keeping of them | L, in two halves |
+| [WP-583](#wp-583-the-timeline) | The timeline: its rows by kind, its reading and the list itself | L, in two halves |
+| [WP-584](#wp-584-the-chats-tab) | The chat's tab from parts, and a tab of its own for single responses | L, in two halves |
 | | **The close** | |
 | [WP-575](#wp-575-the-tests) | The tests in folders, by what they load | M |
 | [WP-576](#wp-576-what-came-of-it) | Three changes by builders on both trees, the architecture report and the handoff | L, in two halves |
@@ -406,11 +425,33 @@ Generate the import comparison. For ownership and edits, cite the reviewed chang
 - WP-566 settles two forms, how a call is declared and how a family is held. WP-567 and WP-579 take them to the other families. Each family is changed twice on purpose, so that a changed declaration and a changed owner are never in one diff.
 - `notify` needs the tool declarations of WP-568. SkillsMP as a module needs its calls as an object and the services WP-579 gives the families.
 - WP-572 to WP-574 follow the map that WP-571 makes of a run. WP-573 needs the families gone from `Engine`.
-- If a trial is being designed again, a later package that does not rest on it may go first.
+- WP-582 follows the loop's pattern, and WP-584 the tab's. WP-583 comes between them, since both tabs draw with the timeline.
+- If a trial is being designed again, a later package that does not rest on it may go first, within the same run.
+
+### The six runs
+
+The step is built in six runs, each by a new session of the lead. Each ends with [`handoff.md`](handoff.md) written, CI green, nothing running and no copy left.
+
+| Run | Packages, in this order | What the user reads at its end |
+| --- | --- | --- |
+| 1 | WP-560, WP-561 | The map of every file, the rehearsal, the first architecture report and the first two rounds of the navigation tasks. Everything after it rests on these |
+| 2 | WP-562, 563, 564, 565, 577, 578, 581 | [The first stop](#stop-and-look) |
+| 3 | WP-580, 566, 567, 579, 568, 569 | The second stop |
+| 4 | WP-570, 571 | The third stop |
+| 5 | WP-572, 573, 574 | The parts of the executor, the engine and the agent's tab, and **the detailed plan of WP-582 to WP-584,** which the lead writes here from what the patterns became |
+| 6 | WP-582, 583, 584, 575, 576 | The results, the last architecture report and the handoff to what comes next |
+
+**Before run 1,** three things:
+
+1. [The first part of step 25](step-25.md#the-packages), through WP-473 and WP-474a, is merged with CI green on both architectures.
+2. [The fault in starting a run](step-25.md#a-run-that-was-stored-and-then-forgotten) is mended (`7fe3965`), and so is what [two late reviews](step-25.md#wp-471-the-editor-and-comments) found in how a plan's comments are sent. WP-560 pins the tree after those mends.
+3. The README says how the code is written: "How Tureen is made", added on 2027-01-01, is in the merge.
+
+**What comes after this step** is the rest of step 25, which is WP-476, WP-475, WP-516 and WP-474b, and then step 26, whose plan needs WP-476.
 
 ### WP-560. Runs recorded first
 
-Pin the last green commit of step 25. Use a scripted host, fixed time, ids, locale and inputs. Build a data folder with made-up content, including a saved agent, a recipe, a draft and an open approval. Start each comparison from a fresh copy.
+Pin the last green commit of step 25's first part. Use a scripted host, fixed time, ids, locale and inputs. Build a data folder with made-up content, including a saved agent, a recipe, a draft and an open approval. Start each comparison from a fresh copy.
 
 - Run an ordinary chat and agent, a session plan, a project's plan with news, a compact, a refusal for excess context followed by a retry, a sub-agent, a recipe check that waits and a round of several calls with one approval. Include a stop, a restart and a preview that must write nothing.
 - Capture the ordered requests as the host receives them, including tools, settings, cache inputs and keys. Compare answers, questions, effects and logged events. Fix callback order for the scripted runs. In separate races check the required order within each run, links and ownership while allowing independent work to interleave.
@@ -434,12 +475,13 @@ Pin the last green commit of step 25. Use a scripted host, fixed time, ids, loca
 - `tools/moved.py` compares functions by text. Report ambiguous matches, changed bindings, imports including aliases, defaults, decorators and constants for review. Test it on both a changed body and an unchanged one using a changed constant. WP-560 checks behaviour.
 - Run the [five navigation tasks](#a-tree-an-agent-can-work-in) on the original tree. Then add `tools/where.py`, the root notes and the notes of three folders that stay together, such as `agent`, `tools` and `skills`, and run them again. Nothing has moved yet.
 - Set aside the [three implementation briefs](#finishing-a-change) and their independent checks for WP-576. Use different tasks from the navigation exercise and the examples given to builders.
-- **The notes are public and show that agents build Tureen.** The README is to say so itself, and [its statement](README.md#still-open-in-this-plan) is not written yet. It is due before the first notes are pushed. The lead drafts it and the user edits it, as decided on 2026-11-28.
+- **Make the lead's own scripts ready before anything moves.** They are in [`tools/`](tools/README.md) beside this page and know today's folders. Go through `touching_tests.py`, `package-checks.sh`, `core-loads.sh`, `annotations.py`, `run-tests.sh`, `run-x11.sh`, `capture_agent.py`, `spread.py` and `real/`. `touching_tests.py` has to know a moved file by the map, so that a pure move names no test for its own sake and a changed function still names all of its tests. Try both in the rehearsal, with one function changed in a moved file. The commits in `docs/` are the user's.
+- **The notes are public and show that agents build Tureen.** The README says so itself since 2027-01-01, under "How Tureen is made".
 - Have a builder open a file in one of those folders with Read and another through the shell, and look each time whether the notes reached it. Settle from that what a brief has to say.
 
 **Then rehearse in a copy.** Move `engine/names.py` whole. Separately split the socket names and `check_path` with its limit from `engine/server.py` for the connection, attachment and MCP bridge. Try the real imports from both sides. Install into an empty folder, start the daemon, attach a command and start the bridge. Check a too-long socket path too. Compare the affected tests, imports, installed files and recordings. Record the hand edits and time.
 
-**Decide before WP-562.** A second pass of the move script changes nothing. A planted collision and a forbidden local import each fail with both files named. The new locations work from the install and no check lost a file. If any of these fail, fix the map or method and repeat in the copy. Bring back the tools and findings. The actual moves follow in order.
+**Decide before WP-562.** A second pass of the move script changes nothing. A planted collision and a forbidden local import each fail with both files named. The new locations work from the install and no check lost a file. The lead's scripts give the right answer for a moved file and for a changed one. If any of these fail, fix the map or method and repeat in the copy. Bring back the tools and findings. The actual moves follow in order.
 
 ### WP-562. What both know
 
@@ -692,14 +734,46 @@ Walk the keyboard focus order. Restore a draft while defaults arrive, deliver a 
 
 **Before going on,** the checks pass and the new row can be put together without handing it the whole tab or changing unrelated handlers. If not, change who owns what and try the rows again. Then take the saved agent, draft, plans, tools and folders, and sending in turn.
 
-**Done when** `AgentTab` makes its parts, lays them out and passes on what one tells another. Each attribute that changes has one owner that changes it. The branch row would touch its own file and the place where the tab lists its parts. Record the pattern in the notes of `clients/widgets`, since `chat_view.py` will follow it.
+**Done when** `AgentTab` makes its parts, lays them out and passes on what one tells another. Each attribute that changes has one owner that changes it. The branch row would touch its own file and the place where the tab lists its parts. Record the pattern in the notes of `clients/widgets`, since [WP-584](#wp-584-the-chats-tab) follows it.
+
+### WP-582. The sub-agents
+
+**WP-582 to WP-584 are written here by their job. At the end of run 5 the lead adds the parts, their owners and the order of the work,** from what WP-570 and WP-574 left, and the user reads it before run 6. Their figures were counted on 2027-01-01 on the working tree after `58c49295`.
+
+`agent/subagents.py` has 2,245 lines. `Agents` has 66 methods and only 13 attributes, so its trouble is the number of its jobs and less the state it keeps. It starts a child, sends to it, reads it, waits for it and settles it when the parent's stretch ends. Beside it stand the tools with which a model does these things, and `Child`, the run's context as one child sees it. The file is in one circle of imports with `loop`, `player` and `stuck`.
+
+- A child runs the same loop as its parent, so it is made of the parts of WP-570. What a child may not have is left out where it is put together, and not asked for inside each part.
+- Separate the tools, the child's context, and who keeps the children of a stretch. The loop is handed a way to start and settle children, which ends the circle.
+- **Keep who owns what of a run that has children:** whose each event is, the limits and reservations they share, who may answer for which of them, and what a stop or a pause of the parent does to them. Trace a child that waits for an answer while another works, two children that want the last slot, a parent stopped while a child starts, and a restart with one child waiting and one cut off.
+
+**Done when** each part is tested without a loop around it, the circle is gone or has a written reason, and the recordings agree, including a child of an agent in a recipe and one that an outside client's run started.
+
+### WP-583. The timeline
+
+`widgets/timeline.py` has 2,580 lines: a class for each kind of row, what reads a session's pages on a thread, and `Timeline` itself with 43 attributes, 28 of which change after it is made. Chats, agents, the activity window and model conversations all draw with it.
+
+- **Each kind of row stands in a file of its own or with its near kin,** and one list says which draws what. A feature brings its row and a line in that list. `notify` has tried this in [WP-569](#wp-569-two-features-as-modules). Use the form it proved.
+- Separate reading and folding the pages from the list that shows them, and following the end of a run from both.
+- **Keep what was learned the hard way.** A row that holds the focus hands it on before it goes. A row that is used again forgets what it was bound to. At most one drawing a frame. What the person opened stays open. Write these into the notes of the folder with the tests that hold them.
+
+**Done when** each row is made and drawn in a test without a timeline, the timeline is driven by a list of made-up rows, a new kind of row on trial touches its own file and the list, and the layout pictures, the focus order and the reading of a long session agree.
+
+### WP-584. The chat's tab
+
+`widgets/chat_view.py` has 3,138 lines. `ChatTab` has 114 methods and sets 92 attributes, 56 of which change after it is made. It is two tabs in one: a chat, and with `mode='generate'` a tab of single responses.
+
+- **Write down the owner of each attribute first,** as for the agent's tab, and which of the two tabs needs it.
+- **Make two tabs from shared parts,** in place of one tab that asks at many places which it is. What both use, such as choosing a model, attachments and sending, is a part handed to each. Use the parts of WP-574 where the job is the same. Where it only looks the same, keep two and say why.
+- Trace a draft that is restored while defaults arrive, editing an earlier message, a failed search and its four answers, a reply made again, a session that moves to another project and a tab closed while a reply comes in.
+
+**Done when** each tab makes its parts, lays them out and passes on what one tells another, a tab of single responses loads nothing of a chat's, each attribute that changes has one owner, and the layout pictures, focus order, drafts and recordings agree. [Single responses](modules.md#then-those-that-follow-a-proven-pattern) can then be looked at again as a module.
 
 ### WP-575. The tests
 
 The helpers stand in `tests/kit/` since [WP-580](#wp-580-what-the-tests-share). Now the tests get the order of the source they test.
 
-- Sort them into folders by what a test loads. Use `common`, `daemon`, `clients` and `whole` for tests spanning both sides. A module's tests go by the same rule, and its notes follow. `tests/run.py` and `tests/test_suite_parts.py` look in one folder today and have to look in all. Verify which tests can run without a display by running them that way.
-- The tests of single parts, written with WP-570 to WP-574 and WP-579, go to the folder of the part's side. They load no loop, engine or window. The tests of the whole stay.
+- Sort them into folders by what a test loads. Use `common`, `daemon`, `clients` and `whole` for tests spanning both sides. A module's tests go by the same rule, and its notes follow. `tests/run.py` and `tests/test_suite_parts.py` look in one folder today and have to look in all. So do `run-tests.sh`, `run-x11.sh` and `touching_tests.py` in [`tools/`](tools/README.md). Verify which tests can run without a display by running them that way.
+- The tests of single parts, written with WP-570 to WP-574, WP-579 and WP-582 to WP-584, go to the folder of the part's side. They load no loop, engine or window. The tests of the whole stay.
 - Today's imports suggest that 189 files touch no client code, 22 no daemon code and 204 both. Use actual coverage and measurements before proposing to skip any tests in CI.
 
 **Done when** the test ids through the map, skips, selection by name and pattern, headless coverage and union of CI parts agree with the suite entering the package. No test is lost or duplicated within a suite.
@@ -711,9 +785,9 @@ The helpers stand in `tests/kit/` since [WP-580](#wp-580-what-the-tests-share). 
 - Run the [three implementation trials](#finishing-a-change) on both revisions. Record the results by task alongside the navigation results. Where builders repeatedly miss the same boundary or test, correct the cause and repeat the affected comparison. Keep the first results.
 - Publish the [architecture report](#the-architecture-report) here against the pinned tree. Check that a builder can reproduce the import comparison from the root notes. Leave the comparison tool and boundary checks in place for later steps.
 - Record the final map, any import against the order that stays and its reason, and for each trial the designs tried, the one kept and why.
-- For the engine, the loop, the executor and the tab give a table of the parts with the job of each, what it offers, what it is handed and the state it owns. Put the same table in the folder's notes. Say where a feature would join and point to the tests for shared operations.
+- For the engine, the loop, the executor, the sub-agents, the timeline and the two kinds of tab give a table of the parts with the job of each, what it offers, what it is handed and the state it owns. Put the same table in the folder's notes. Say where a feature would join and point to the tests for shared operations.
 - Refresh [the feature inventory](modules.md#what-step-29-already-does-for-the-others) on the final revision. Include outcomes and evidence for each trial reached, including any decision to keep a feature folder. Compare the figures on the same tasks with WP-561. Take the first three packages of step 26 as a later observation of reading and editing effort.
-- Update live paths and assumptions in steps 26, 27 and 28 before step 26 begins. Put the real command of the architecture report into the last package of each, WP-496, WP-507 and WP-539. Recommend a GNOME module in WP-518 only if the retained design fits the [second review](#stop-and-look). Otherwise describe a feature folder that joins by the same lists. Keep the project's schema, queued selections and permission work in step 28.
+- Update live paths and assumptions in the rest of [step 25](step-25.md#the-packages) and in steps 26, 27 and 28, before the first of them begins. WP-475 changes what WP-577 divided, so its section is read again whole. Put the real command of the architecture report into the last package of each, WP-474b, WP-496, WP-507 and WP-539. Recommend a GNOME module in WP-518 only if the retained design fits the [second review](#stop-and-look). Otherwise describe a feature folder that joins by the same lists. Keep the project's schema, queued selections and permission work in step 28.
 - Point the agent brief, lead's prompt and builder, mapper and reviewer definitions to the notes. Move still useful guidance from `source-map.md` before marking it historical by revision. Label earlier maps by revision too.
 - Recommend whether to try CI by area or two builders at once. Record the evidence still missing.
 
@@ -747,17 +821,19 @@ Use the rows for each package taken. Keep running its checks as later work lands
 | A run start fails before commit or is cancelled just after | A failed transaction leaves no partial run or task claim and preserves the draft and attachments. A cancellation before enqueue reaches the one stored run | 560, 579, 573 |
 | A write of a run's start fails after the run is committed | The run is either not stored at all or stored whole, with its attachments and a worker. The session takes the next message. No comment stays on its way in a run that is gone | 560, 579, 573 |
 | An agent may have read a plan comment before interruption | Recovery follows the log. Comments in transit stay pending. When a run ends, only unread comments can be sent again | 560, 579, 573 |
-| A part is made in a test without the object it came from | It works with what it is handed, and a check finds no part that holds the engine, loop, executor or tab | 570, 572–574, 579 |
+| A part is made in a test without the object it came from | It works with what it is handed, and a check finds no part that holds the engine, loop, executor or tab | 570, 572–574, 579, 582–584 |
 | A hook asks for approval of a forbidden write or a call over its limit | The original refusal or limit stands, including on confirmation and resume. No extra question or side effect occurs | 571, in a copy |
 | A hook tightens an allowed call | It can refuse or require approval. Other agents continue while the answer is gathered | 571, in a copy |
 | A fault is mended while the step is built | It is in the list of accepted differences, with its commit. Nothing else differs | 560 onward |
 | A request is rebuilt, retried or resumed | The trace accounts for each contribution and the host receives the same bytes | 570–571 |
 | A tool takes ten seconds to prepare | Another agent can proceed. A stop cancels the wait | 572 |
-| A tab closes while work is pending | No stale update, extra send or lost draft. Focus order agrees | 574 |
+| A tab closes while work is pending | No stale update, extra send or lost draft. Focus order agrees | 574, 584 |
+| A parent is stopped, paused or cut off by a restart while its sub-agents work or wait | Each child ends or goes on as before, with its own events, and only its rightful answerer can answer | 582 |
+| A row of the timeline goes while it holds the focus, or is used again for another | The focus is handed on first. Nothing of the earlier row is shown or acted on | 583 |
 | A test file imports another | The check names both | 580 onward |
 | Test paths change | Test ids, selected files, skips and CI parts reconcile with the map | 561 onward, 575, 580 |
 | Code with translated strings moves | Only catalogue reference lines change | 562 onward |
-| The architecture changes again | The report distinguishes a move from a new dependency and names changes to ownership and hand edits | 561, each stop, 576 and the last package of every step built after, 26 to 28 first |
+| The architecture changes again | The report distinguishes a move from a new dependency and names changes to ownership and hand edits | 561, each stop, 576 and the last package of every step built after, the rest of 25 and 26 to 28 first |
 | A builder completes a call, a tool or a repair | Both trees have results for each brief through independent checks and review, including unsuccessful attempts | 561, 576 |
 | Step 26 begins | The paths, examples and assumptions in live plans match what was kept | 576 |
 
@@ -771,7 +847,7 @@ Use the rows for each package taken. Keep running its checks as later work lands
 
 ## Choices decided
 
-All nine were decided by the user on 2027-01-01, as recommended.
+All were decided by the user on 2027-01-01.
 
 | Choice | Decided | Why |
 | --- | --- | --- |
@@ -783,7 +859,8 @@ All nine were decided by the user on 2027-01-01, as recommended.
 | Size | **No hard limit.** A size is a reason to look, and a part that stays large has its reason written down | A limit invites a cut in the wrong place. [Rule 6](#how-it-is-built) is the test |
 | The client's side of a call | **The core's families keep their typed methods on `EngineClient`.** A module brings functions of its own. The second stop looks at it again | The client is one typed list of the protocol and holds no state of theirs, so dividing it would separate nothing that is shared |
 | Two new folders in the daemon | **`base` and `serving`** | `serving` keeps Tureen as a server apart from `mcp`, which speaks to the servers of others |
-| `chat_view.py`, `timeline.py` and `subagents.py` | **Divided right after this step,** before [the next three modules](#the-next-three-modules) and before step 26, in packages of their own | They follow the patterns that the tab and the loop prove here |
+| `chat_view.py`, `timeline.py` and `subagents.py` | **Divided in this step,** as WP-582 to WP-584 in its last run. At first they were to follow it, and the user moved them in on the same day | They follow the patterns that the tab and the loop prove here. They need the same recordings and rules, and the last comparison would leave out some of the largest files without them |
+| When this step is built | **After WP-473 of step 25.** WP-476, WP-475, WP-516 and the rest of WP-474 come after it and before step 26 | [WP-566](#wp-566-calls-the-trial) tries its form on what WP-473 leaves. The others gain from being built on the new structure |
 
 ## Risks and later work
 
@@ -795,12 +872,11 @@ All nine were decided by the user on 2027-01-01, as recommended.
 - **Notes that nobody is shown.** They are printed by `where.py` and named in briefs, and WP-561 looks whether they arrive.
 - **An experiment becomes a promise.** Record what each trial showed and where it failed. The next plans use only what survived.
 - **Later work** includes configurable hooks, other people's extensions, CI by area and two builders at once (I15) and any storage owned by a module. WP-518's project field remains project data.
-- **Right after this step,** and before step 26, come [`chat_view.py`, `timeline.py` and `subagents.py`](#choices-decided). Plan their packages when WP-574 has shown the pattern. Their numbers are still to be given. They come before [the next three modules](#the-next-three-modules), the user's word of 2027-01-01, so that model conversations brings its tab in the finished pattern.
 - **Still estimates.** The split inventory, tool survey and full order of a run await the final step 25 tree. The count of what builders hold and read is a rough one from their logs. No trial described here has been run.
 
 ### The next three modules
 
-The next three trials come after this step and after [the three large files](#risks-and-later-work), in this order, each as a package of its own. Together with `notify` and SkillsMP they test five different responsibilities. [The other seventeen candidates](modules.md) have no schedule. Use what the first five actually proved before moving another.
+The next three trials come after this step, in this order, each as a package of its own. Model conversations then brings its tab in the pattern that WP-574 and WP-584 leave. Together with `notify` and SkillsMP they test five different responsibilities. [The other seventeen candidates](modules.md) have no schedule. Use what the first five actually proved before moving another.
 
 | Module | What it proves that `notify` and SkillsMP do not | To settle first |
 | --- | --- | --- |
