@@ -8,15 +8,24 @@ To answer, a number and a word is enough: "3: yes", "7: refuse it".
 
 ## Open now
 
-Point 35 was decided on 2027-01-01, as it stood. **Points 1 to 34 were read by the user on 2026-12-31 and stand as built:** "All open decisions look good, I've read them." They are on [step 25's page](step-25.md#decided-on-2026-12-31-the-open-points), by their numbers. The next point is 41.
+Point 35 was decided on 2027-01-01, as it stood. **Points 39 and 40 were decided on 2027-01-01,** both as proposed: they are in the note of [WP-473](step-25.md#wp-473-the-command). **Points 1 to 34 were read by the user on 2026-12-31 and stand as built:** "All open decisions look good, I've read them." They are on [step 25's page](step-25.md#decided-on-2026-12-31-the-open-points), by their numbers. The next point is 41.
 
 | | Point | As it is now | From |
 | --- | --- | --- | --- |
 | 36 | **Nothing in the timeline says that an agent at work was told of a change of its plan.** The agent's answer may say it, and what it was told is in the run's record | No row. The other way: a dim line, "The agent was told that task 5 was reworded" | WP-467a5 |
 | 37 | **A plan approved with a diagram that was drawn again since:** approving the same text with the newer diagram takes two presses, **Take Approval Back** and then **Approve Document Version** | Two presses, and the line at the diagram says so. The other way: one button, "Approve with the newer diagram" | WP-469, before building |
 | 38 | **Three new diagrams drawn in one reply show three cards,** though each says that a yes covers every diagram the run makes. The plan has it that a plan with three diagrams asks twice. **Measured 2027-01-01:** both models asked drew the three in one reply, so it is the usual case, and the person answered four cards (`gpt-6.2-sol`, `meta/muse-glimmer-1.5`, one run each) | Each card is answered by itself, as with every other call of one reply: a yes covers the calls of later replies. **Proposed:** one card for the new diagrams of a reply, as an outside tool's calls of one reply have it since WP-461, each with its source and a No of its own. It is a small package | WP-468b |
-| 39 | **WP-473: how far another project's plans are kept from an agent's command.** The section has the rule hold "for every call that gives a plan", a run's log among them. Read in the source on 2027-01-01, that cannot be done whole: a title, a message of yours, an agent's answer or a summary may quote a plan, and nothing marks that it does. What can be held is the plans' own calls, and in the logs the calls, results and questions of the four plan tools | **Proposed:** hold both of these, leave messages, titles and answers of other projects as they are today, and say so on the page. **The other two ways:** leave the logs alone, so that `tureen history show` gives an agent's command what it gives today; or refuse it every session of another project, which is a larger change of what it may read and not only of plans. The command and the plans' own calls are built first (WP-473a) and wait for nothing. The logs (WP-473b) wait for your word |
-| 40 | **WP-473: a command of an agent that is not given the plans itself:** a recipe's run, and a session where **Project Plans** is off. By the section's table it may read its project's plans all the same | **Built as the narrower way until you say otherwise:** such a command is told of none, as its agent is. To open it is one condition less |
+
+## A fault to mend, decided by the user
+
+**Decided on 2027-01-01:** the lead mends it in step 25, in a commit of its own, after the builder's part now in the tree has landed. It is taken out here when it is done.
+
+**A run that is stored and then forgotten.** Found by reading the source at `58c49295`, **not yet seen to happen.** In `Engine._start` the writer's job calls `run_store.start_run`, which commits. Then the same job makes up to two more writes in transactions of their own, `change_session_settings` where the message settled which model may be used, and `move_to_history`. If one of them fails, the `except` below goes by "no row names the files" and calls `_forget`, which drops the run and removes the files of its attachments. But the row is there.
+
+- **What would be left:** a run that stays submitted with no worker, attachments whose files are gone, and a session that refuses the next message as busy, probably until the daemon starts again. Comments on a plan that the message carried may stay marked as on their way.
+- **Since when:** the move to history came on 2026-12-02 (`b0657a34`), the settings on 2026-12-30 (`6d6c1a5f`). Both are on `main`.
+- **First a test that fails,** with each of the two writes made to raise after `start_run`. If it cannot be made to fail, say so here.
+- **Two ways to mend it:** take both writes into the run's own transaction, or treat what fails after the commit as a run that is stored, which keeps the run and its files. The first is better where it fits, since the run needs the settings it is stored with. Look at the start of a compact in the same file too.
 
 ## Seen once on CI, cause not found
 

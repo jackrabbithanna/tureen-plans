@@ -1044,7 +1044,7 @@ Begun on 2026-12-31. Raising Tureen's minimum GTK to 4.22 for GNOME 50 and revie
 
 [Step 29](step-29.md) follows [step 25](step-25.md) and precedes [step 26](step-26.md). It grew out of I1, I7 and I14 in the [package proposals](package-proposals.md#room-to-grow). The first part sorts the source by process and puts the daemon's imports in order. The rest makes each family of calls an object, lets tools and [modules](modules.md) join in one way and divides the large classes by who owns what. Nothing a person sees changes. The user's word of 2027-01-01 is that delay does not count and the quality of the architecture does, so the whole step is built and a failed trial leads to another design. Planning is open.
 
-The packages are listed in build order, which is not the order of the numbers. Each [stop](step-29.md#stop-and-look) is a review of the design and none ends the step early. The next number is WP-581.
+The packages are listed in build order, which is not the order of the numbers. Each [stop](step-29.md#stop-and-look) is a review of the design and none ends the step early. The next number is WP-582.
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
@@ -1055,12 +1055,13 @@ The packages are listed in build order, which is not the order of the numbers. E
 | [WP-564](step-29.md#wp-564-the-clients) | Move the window, command line, bridge and search to `clients/`. | Startup imports, layout and test coverage agree with the baseline. | M |
 | [WP-565](step-29.md#wp-565-files-that-are-half-and-half) | Split shared names and values out of mixed files. | Only the listed dependencies on run requests remain across process boundaries. | L, in two halves |
 | [WP-577](step-29.md#wp-577-what-each-run-is-asked-for) | Separate request construction and replay from running each kind of run. | No imports cross between clients and daemon. The recordings still agree. | L, in two halves |
-| [WP-578](step-29.md#wp-578-the-daemons-own-order) | Take out every import that goes against the daemon's order. | The list of exceptions is empty, or each one has a permanent reason the user agreed to. | L, in two halves |
+| [WP-578](step-29.md#wp-578-the-daemons-own-order) | Take out every import that goes against the daemon's order, and give the three model tools and their run kinds the operations they share. | The list of exceptions is empty, or each one has a permanent reason the user agreed to. The tools start no extra run. | L, in two halves |
+| [WP-581](step-29.md#wp-581-entry-points) | Have each part of the core say what it offers, after its owner has sorted every name others use into keep, replace and remove. | Nothing is left to replace or remove, and a use of a name that is not offered fails a check. | L, in two halves |
 | | **[Stop and look, the first](step-29.md#stop-and-look).** | | |
 | [WP-580](step-29.md#wp-580-what-the-tests-share) | Take shared helpers out of the test files. | No test file imports another and every file runs alone. | L, in two halves |
 | [WP-566](step-29.md#wp-566-calls-the-trial) | Try call declarations, and the calls of SkillsMP and of jobs as objects. | Access, replies, deadlines and both call routes are checked. Both forms are settled for all families. | L, in two halves |
 | [WP-567](step-29.md#wp-567-calls-the-rest) | Declare the remaining families in the same form. | Each call has one route and retains its behaviour. | L, in two halves |
-| [WP-579](step-29.md#wp-579-the-engine-from-parts) | Make every family of calls an object that is handed what it needs. | `Engine` inherits from no family and no family is handed the engine. | L, in two halves |
+| [WP-579](step-29.md#wp-579-the-engine-from-parts) | Make every family of calls an object that is handed what it needs, and check the order of locks in the tests. | `Engine` inherits from no family and no family is handed the engine. No two locks are taken in both orders. | L, in two halves |
 | [WP-568](step-29.md#wp-568-tools-that-declare-themselves) | Let each source declare its tools and switches. | The same tools are offered in order and the executor still enforces restrictions. | L, in two halves |
 | [WP-569](step-29.md#wp-569-two-features-as-modules) | Try `notify` and SkillsMP as [removable modules](modules.md). | Each retained module passes the full and reduced builds with shared tests intact. | M, then sized after WP-566 |
 | | **[Stop and look, the second](step-29.md#stop-and-look).** | | |
@@ -1068,10 +1069,10 @@ The packages are listed in build order, which is not the order of the numbers. E
 | [WP-571](step-29.md#wp-571-the-course-of-a-run-and-its-points) | Map the course of a run and try hook restrictions in a copy. | The trial records how each verdict behaves and checks that refusals and limits hold. | M, review before more |
 | | **[Stop and look, the third](step-29.md#stop-and-look).** | | |
 | [WP-572](step-29.md#wp-572-the-executors-parts) | Separate the executor's checks, approvals and resumption. | A permitted call runs once across a restart. Refused calls never run. | L, in two halves |
-| [WP-573](step-29.md#wp-573-the-engines-parts) | Divide what is left of the engine into `_Run`, compact, token counting and the life of a run. | No part holds the whole engine. Answer ownership and restart behaviour are preserved. | L, in two halves |
+| [WP-573](step-29.md#wp-573-the-engines-parts) | Divide what is left of the engine into `_Run`, compact, token counting and the life of a run, with one owner for each operation across parts. | No part holds the whole engine. Starting a run and sending plan comments pass their failure cases, and worktrees and queued messages have a named coordinator on paper. | L, in two halves |
 | [WP-574](step-29.md#wp-574-the-agents-tab) | Put the agent's tab together from parts, the recipe rows first. | Each attribute that changes has one owner. Focus, draft restoration, preview, sending and closing work as before. | L, in two halves |
 | [WP-575](step-29.md#wp-575-the-tests) | Group the tests by what they load. | Test selection and CI partitions lose or duplicate no tests. | M |
-| [WP-576](step-29.md#wp-576-what-came-of-it) | Close the step and update the next plans. | The handoff to step 26 reflects the paths and designs actually kept. | M |
+| [WP-576](step-29.md#wp-576-what-came-of-it) | Try three changes with builders on the old tree and the new, publish the [architecture report](step-29.md#the-architecture-report), close the step and update the next plans. | Both trees have results for each change. The handoff to step 26 reflects the paths and designs actually kept. | L, in two halves |
 
 ## Steps 2 to 8, in outline
 

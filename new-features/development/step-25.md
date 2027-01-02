@@ -1710,7 +1710,10 @@ A session has one plan, and most often one agent that carries out all of it. So 
 | A program of an outside server | Where the server runs without a sandbox | No: one process serves every run, so it is told of no plan |
 
 - **The last row of the section's table has another example, then.** What Tureen cannot see that it started is native: a program started by `systemd-run --user` or by a service of the bus (measured in D14). It counts as the person's.
-- **Built in two parts:** a, the caller's run, the plans' calls by caller, and the command; b, the logs. **Part b waits for the user:** [open point 39](open-points.md). Point 40 is theirs too.
+- **Built in two parts:** a, the caller's run, the plans' calls by caller, and the command; b, the logs.
+- **Decided by the user on 2027-01-01** (points 39 and 40):
+  - **The logs of other projects:** the calls, results and questions of the four plan tools are kept from an agent's command. Messages, answers and titles that quote a plan stay as they are today, since nothing marks that they do, and the user's page says so. The user's words: "Go with your suggestion."
+  - **A command of an agent that is not given the plans itself,** in a recipe's run or where **Project Plans** is off, is told of none, as its agent is. The user's words: "build the narrower way". The section's table above is narrower by that.
 - **The refusal** is said of the project, which the command names itself, before any plan is looked for: so it tells nothing of a plan.
 
 ### WP-476. Plans from files, and files from plans

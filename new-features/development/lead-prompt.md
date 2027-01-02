@@ -68,6 +68,7 @@ After each package, in one sitting, from the diff and the reports:
 - `README.md`: the package marked done in the step's table, with the date and the hash.
 - `baseline.md`: its row, with the line `tools/session_report.py --part 467a4` prints (minutes, models, tokens, summaries), what the review found of weight, and whether CI was green at first.
 - `source-map.md`: one note of at most 1,200 characters, by names a later builder would search for.
+- **As a step closes, from step 29 on:** the [architecture report](step-29.md#the-architecture-report) against the last commit of the step before. What changed goes on the step's page. A new dependency between areas, a new circle or a class that gathered more to decide is a line in `open-points.md`. Until step 29 has built the tool there is none to run.
 - [`open-points.md`](open-points.md): a line for each thing that is the user's to decide. **It stands there and not only in a message.** One that is decided moves to the page it concerns.
 
 Commits in `docs/` are the user's.

@@ -2,12 +2,12 @@
 
 Written on 2027-01-01 and revised after the [first draft](https://github.com/jackrabbithanna/tureen-plans/blob/7f2f3bcc39f12483d7e514298dcb5e16ec073ffb/new-features/development/step-29.md), its [critical review](step-29-critical-review.md) and the discussion that followed. Revised again the same day on the user's word that [delay does not count and the quality of the architecture does](#what-the-user-asked-for). **Planning is open. Nothing is built.** Step 29 comes right after [step 25](step-25.md) and before [step 26](step-26.md).
 
-Step 29 uses WP-560 to WP-580. The [build order](#the-packages) is not the order of the numbers. The next number is WP-581.
+Step 29 uses WP-560 to WP-581. The [build order](#the-packages) is not the order of the numbers. The next number is WP-582.
 
 **A person who uses Tureen sees no difference.** The whole step is built. It has five jobs.
 
 1. **Sort the files,** so that the path says which process uses one and a builder has a short way to the right place. WP-560 to WP-565 and WP-577.
-2. **Put the daemon's own imports in order** and name the [entry points](#what-a-subsystem-offers) through which one area uses another. WP-578.
+2. **Put the daemon's own imports in order** and name the [entry points](#what-a-subsystem-offers) through which one area uses another. WP-578 and WP-581.
 3. **Put the engine, the agent's loop, the executor and the agent's tab together from parts.** Each part owns its state and is handed what it needs. Where several parts must agree, [one coordinates the work](#when-several-parts-must-agree). WP-566, WP-567, WP-579, WP-570 and WP-572 to WP-574.
 4. **Let a feature join in the same way as the core's own parts do.** [Two removable features](#modules) try it, and a copy tests [what a future hook may change](#the-points-of-a-run). WP-568, WP-569 and WP-571.
 5. **Put the tests in the same order as the source.** WP-580 and WP-575.
@@ -22,7 +22,7 @@ Step 29 uses WP-560 to WP-580. The [build order](#the-packages) is not the order
 | [A tree an agent can work in](#a-tree-an-agent-can-work-in) | Notes, navigation and [three changes for a builder to finish](#finishing-a-change) |
 | [The architecture report](#the-architecture-report) | How to see where dependencies and repeated work grow after step 29 |
 | [How it is built](#how-it-is-built) | The rules for every package |
-| [The packages](#the-packages) | WP-560 to WP-580, in build order |
+| [The packages](#the-packages) | WP-560 to WP-581, in build order |
 | [What must hold](#what-must-hold) | Acceptance across packages |
 | [Stop and look](#stop-and-look) | Three reviews of the design, with decisions on each trial as it ends |
 | [Choices decided](#choices-decided) | What the user chose on 2027-01-01, and why |
@@ -179,7 +179,7 @@ The launcher chooses a process before loading any of its parts. The code for mak
 
 Apply this first to two operations already in step 25. Compare with the final tree before moving them.
 
-- **Starting a run.** At `58c49295`, `Engine._start` registers a run before storing it so a cancellation can reach it. `RunDatabase.start_run` in `run_store.py` claims the task where applicable, records the run and its first changes, transfers attachments and consumes the matching draft revision in one transaction. Trace a failed write and a cancellation between commit and enqueue. Keep a newer draft.
+- **Starting a run.** At `58c49295`, `Engine._start` registers a run before storing it so a cancellation can reach it. `RunDatabase.start_run` in `run_store.py` claims the task where applicable, records the run and its first changes, transfers attachments and consumes the matching draft revision in one transaction. Trace a failed write and a cancellation between commit and enqueue. Keep a newer draft. **The same job writes the session's settings and its move to history after that commit,** each in a transaction of its own. Trace a failure of either, which today would forget a run that is stored ([the fault](open-points.md#a-fault-to-mend-decided-by-the-user), to be mended in step 25).
 - **Sending [plan comments](step-25.md#wp-471-the-editor-and-comments).** At the same revision `send_plan_comments` marks the comments and hands the message to a working run. Only the message in the run's log proves the agent read it. Trace refusal, a run ending before it reads the message and a restart after the log was written but before cleanup. Keep comments pending during delivery. Offer them again if the run ends without reading them.
 
 **Try the next two designs on paper before settling [WP-573](#wp-573-the-engines-parts).** Mark the entry points on the proposed parts and walk the failures through them. Leave all new behaviour, records and interfaces to their own steps.
@@ -188,6 +188,8 @@ Apply this first to two operations already in step 25. Compare with the final tr
 | --- | --- |
 | [A worktree, WP-491](step-26.md#wp-491-a-session-in-a-worktree) | Two windows want one task. The run, task and names are reserved together. Git works later, outside that transaction. Who rechecks the task after waiting and after setup? Who reconciles a worktree left by a crash? |
 | [A queued message, WP-511](step-27.md#wp-511-message-queuing-in-chats-and-agents) | Two windows try to advance after compact. Recheck the item, holds, project work and permissions. Who accepts the item, transfers attachments and records the run against the message ID in one transaction? How does a lost reply avoid a second start? |
+
+**The order of locks is checked as well as written down.** In the tests each lock named in these tables records what its thread already holds as it is taken. Two locks taken in one order here and in the other order there fail the suite with both places named, also when nothing hung that time. The check is in the tests alone and changes nothing in the application. [WP-579](#wp-579-the-engine-from-parts) brings it in.
 
 If two parts must each know the other's private steps, revisit who coordinates the operation. Keep each decision in one place. These exercises require no general workflow framework.
 
@@ -295,7 +297,7 @@ For actual packages record context at the first edit separately from peak contex
 
 ### Finishing a change
 
-**Can a fresh builder finish the work correctly?** In WP-561 write three short briefs, their acceptance tests and the review questions. In [WP-576](#wp-576-what-came-of-it) try each on the pinned step 25 tree and the finished tree. Use disposable copies. Nothing from the patches ships.
+**Can a fresh builder finish the work correctly?** In WP-561 write three short briefs, their acceptance tests and the review questions, and two sister briefs for the call and the tool. In [WP-576](#wp-576-what-came-of-it) try each on the pinned step 25 tree and the finished tree. Use disposable copies. Nothing from the patches ships.
 
 | Brief | What the independent checks must catch |
 | --- | --- |
@@ -307,9 +309,11 @@ Use the same briefs, model, agent settings, budget and review criteria on both t
 
 For each task record time and context up to the first patch that passes both the relevant suite and independent checks. Count wrong edits, unrelated files touched, failed checks and review corrections. Record time to approval. Show the number of accepted patches out of all attempts beside the medians for successful ones. Report unfinished attempts and missing measurements explicitly. Treat three runs as a check for recurring problems.
 
+**Try sister tasks earlier, while the design can still change.** At the [second stop](#stop-and-look) give fresh builders another ordinary call and another tool of the same kind, three attempts each on the tree as it stands then. Use the same checks and measures. What goes wrong more than once is a fault of the form that WP-566 to WP-569 made, and it is put right before WP-570. Keep these attempts out of the comparison in WP-576, and keep its three briefs unseen until then, so that the tree is not shaped to fit them.
+
 ## The architecture report
 
-Keep a short report after step 29. [WP-561](#wp-561-what-moves-and-proves) gives `tools/sides.py` a repeatable comparison of two revisions using the path map. Start with the pinned step 25 tree. At each [stop](#stop-and-look) and at WP-576 review what changed. Keep the command and a worked example in the root notes. In later steps compare with the previous step at close and inspect the differences when changing a boundary.
+Keep a short report after step 29. [WP-561](#wp-561-what-moves-and-proves) gives `tools/sides.py` a repeatable comparison of two revisions using the path map. Start with the pinned step 25 tree. At each [stop](#stop-and-look) and at WP-576 review what changed. Keep the command and a worked example in the root notes. In later steps compare with the previous step at close and inspect the differences when changing a boundary. [The lead's prompt](lead-prompt.md#the-pages) asks for it as each step closes, so that it does not depend on anyone's memory.
 
 | Look for | Evidence |
 | --- | --- |
@@ -344,7 +348,7 @@ Generate the import comparison. For ownership and edits, cite the reviewed chang
 | --- | --- | --- |
 | **Moving files,** in a copy. [WP-561](#wp-561-what-moves-and-proves) | Whether the tools can be trusted with the whole tree | A second pass changes nothing. A planted collision and a planted import each fail with both files named. Every process starts from an empty install. No check covers fewer files. Each edit made by hand is taken into the script or explained |
 | **Finding the place.** WP-561 and the first stop | Whether the notes, the folders or both help | 15 runs at each of three stages. At the last, 14 of 15 name an accepted file and the right test, and the median context up to the first correct answer is a third lower than on the original tree. A smaller difference counts as none, since 15 runs cannot show it. A miss changes the notes and the areas before WP-580 |
-| **Using a subsystem.** [WP-578](#wp-578-the-daemons-own-order) | Whether a dependency can go the right way and still break a boundary | The public operation works. A planted import of a private helper in the same lower area fails and names the caller, target and offending name |
+| **Using a subsystem.** [WP-581](#wp-581-entry-points) | Whether a dependency can go the right way and still break a boundary | Every name used across areas is in one of the three piles, with its owner's reason. What is to be replaced or removed is gone. No entry point is there only because it was used before. The public operation works. A planted use of a name that is not offered fails and names the caller, target and offending name, whether the name looks private or not |
 | **Declaring a call.** [WP-566](#wp-566-calls-the-trial) | Whether a call can be said in one place | An ordinary call needs 5 edits by hand in place of 11. Broken access fails a test, and so does a broken filtered reply. The server sees the right name for every call in socket mode |
 | **A family as an object.** WP-566 | Whether a family works without the engine | `Engine` and `EngineClient` name SkillsMP nowhere. Neither family is handed the engine. No method is added to `Engine` for a call. All four families that start jobs do so through the service. An end with work pending goes as before |
 | **Declaring a tool.** [WP-568](#wp-568-tools-that-declare-themselves) | Whether a tool can say itself what others must know | The survey first writes down today's edits for a tool that uses existing facilities. Afterwards it needs its own file, its words, its registration, the catalogues and the independent tests. It needs none in the presets, the executor, the cards, the command line or saved agents. Every ordered list of tools agrees |
@@ -355,11 +359,11 @@ Generate the import comparison. For ownership and edits, cite the reviewed chang
 | **One decision for the end of a run.** WP-571 | Whether a recipe's two endings are one thing | One decision serves both. What differs, such as the retries, stays with who asks. Waiting and a restart can still be followed in `_run` |
 | **One list for what goes into a request.** WP-571 | Whether contributions share rules | At least two have the same order and rules. On paper, the date of [WP-510](step-27.md#wp-510-date-time-and-working-environment-in-chats-and-agents) is added once to a fresh request and kept on a retry |
 | **The recipe rows.** [WP-574](#wp-574-the-agents-tab) | Whether the tab can be put together from parts | The rows are not handed the tab. Each attribute they change is changed nowhere else. Focus order and layout pictures agree. The branch row of [WP-481](step-26.md#wp-481-the-repositorys-changes), on paper, touches its own file and the tab's list of parts |
-| **[Finishing a change](#finishing-a-change).** WP-576 | Whether easier navigation leads to better implementation | Compare each brief separately. Look for at least as many correct completions, lower median context to a passing change and no increase in review corrections. Investigate regressions before closing. Report mixed results as such |
+| **[Finishing a change](#finishing-a-change).** The second stop and WP-576 | Whether easier navigation leads to better implementation | At the stop, no fault comes back in two of three attempts at one task. In WP-576, compare each brief separately. Look for at least as many correct completions, lower median context to a passing change and no increase in review corrections. Investigate regressions before closing. Report mixed results as such |
 
 **What a miss means.** The two trials for WP-566, the one for WP-568, the loop's first part and the recipe rows are about the form, so a miss leads to another design. A module may end as a feature folder. The last two of WP-571 are kept only if they pass. The hook's restriction ships nothing, and a row that fails is left for the later hooks plan to solve.
 
-**Who reviews.** Send WP-566 to WP-569, WP-571, WP-572, WP-579 and the parts of WP-573 that touch answers to `tureen-reviewer-sensitive`. Include any split in WP-561 to WP-565, WP-577 or WP-578 that changes how the caller, grants or approvals are checked, and the hand-overs to the executor in WP-578.
+**Who reviews.** Send WP-566 to WP-569, WP-571, WP-572, WP-579 and the parts of WP-573 that touch answers to `tureen-reviewer-sensitive`. Include any split in WP-561 to WP-565, WP-577, WP-578 or WP-581 that changes how the caller, grants or approvals are checked, and the hand-overs to the executor in WP-578.
 
 ## The packages
 
@@ -374,7 +378,8 @@ Generate the import comparison. For ownership and edits, cite the reviewed chang
 | [WP-564](#wp-564-the-clients) | `clients/`, moved, with the widgets by area | M |
 | [WP-565](#wp-565-files-that-are-half-and-half) | The names, values and words both sides need, out of mixed files | L, in two halves |
 | [WP-577](#wp-577-what-each-run-is-asked-for) | The request half of each kind of run, and the last crossing gone | L, in two halves |
-| [WP-578](#wp-578-the-daemons-own-order) | The daemon's imports in one order and the core's entry points checked | L, in two halves |
+| [WP-578](#wp-578-the-daemons-own-order) | The daemon's imports in one order, and the operations the model tools share | L, in two halves |
+| [WP-581](#wp-581-entry-points) | What each part of the core offers the others, sorted by its owner and checked | L, in two halves |
 | | **[Stop and look, the first](#stop-and-look)** | |
 | [WP-580](#wp-580-what-the-tests-share) | Helpers out of the test files, before the packages that read the most tests | L, in two halves |
 | | **Declared once, by what it belongs to** | |
@@ -393,11 +398,11 @@ Generate the import comparison. For ownership and edits, cite the reviewed chang
 | [WP-574](#wp-574-the-agents-tab) | The tab put together from parts | L, in two halves |
 | | **The close** | |
 | [WP-575](#wp-575-the-tests) | The tests in folders, by what they load | M |
-| [WP-576](#wp-576-what-came-of-it) | Three changes by builders on both trees, the architecture report and the handoff | M |
+| [WP-576](#wp-576-what-came-of-it) | Three changes by builders on both trees, the architecture report and the handoff | L, in two halves |
 
 **What depends on what.** All the packages are built, in this order.
 
-- The three sides come first, WP-577 included, then the daemon's order. Every later package then hands over values along an order that holds.
+- The three sides come first, WP-577 included, then the daemon's order and the entry points. Every later package then hands over values along an order that holds.
 - WP-566 settles two forms, how a call is declared and how a family is held. WP-567 and WP-579 take them to the other families. Each family is changed twice on purpose, so that a changed declaration and a changed owner are never in one diff.
 - `notify` needs the tool declarations of WP-568. SkillsMP as a module needs its calls as an object and the services WP-579 gives the families.
 - WP-572 to WP-574 follow the map that WP-571 makes of a run. WP-573 needs the families gone from `Engine`.
@@ -410,7 +415,7 @@ Pin the last green commit of step 25. Use a scripted host, fixed time, ids, loca
 - Run an ordinary chat and agent, a session plan, a project's plan with news, a compact, a refusal for excess context followed by a retry, a sub-agent, a recipe check that waits and a round of several calls with one approval. Include a stop, a restart and a preview that must write nothing.
 - Capture the ordered requests as the host receives them, including tools, settings, cache inputs and keys. Compare answers, questions, effects and logged events. Fix callback order for the scripted runs. In separate races check the required order within each run, links and ownership while allowing independent work to interleave.
 - Try both a restart on the same version and resuming a question left open by step 25. Count actual executions as well as answers in the log.
-- Pin the [run start and plan comment cases](#when-several-parts-must-agree) from `test_engine` and `test_project_plan_comments`. Hold the writer or the worker at the relevant step to reproduce each race. Compare stored rows, files, notices and actual work after failure or restart. Add missing cases before the split.
+- Pin the [run start and plan comment cases](#when-several-parts-must-agree) from `test_engine` and `test_project_plan_comments`. Hold the writer or the worker at the relevant step to reproduce each race. Compare stored rows, files, notices and actual work after failure or restart. Add missing cases before the split. One of them is a write that fails after the run is committed and before the job ends. Record it on the tree where step 25 has mended it. If that has not been done, mend it first and enter it in the list of accepted differences.
 - Record the tests selected by each runner, the source files their checks cover, startup imports by process and the installed files. Keep the original alongside the map as it changes.
 
 **The list of accepted differences** begins empty and is kept beside the recordings. Faults in Tureen are still mended while the step is built. Each one that changes a recorded request, answer or event is entered with its commit and what it changes, and the recording is made again on the pinned commit with that mend alone. Whatever else differs is a fault of the package at hand.
@@ -422,7 +427,7 @@ Pin the last green commit of step 25. Use a scripted host, fixed time, ids, loca
 **First make the map and the checks.**
 
 - `tools/sides.py` repeats the inventory, including step 25's new files, local imports and names used across sides. Assign every source a destination. For mixed files name the parts, their consumers and the file that keeps the rest. Reject two files with one destination, a missing source or a name bound to the wrong import. Start with [the first sort](#where-each-file-goes).
-- Make the first [architecture report](#the-architecture-report). Map the names used between core subsystems and have the owner identify the intended entry points. Distinguish a legitimate operation from a dependency to remove. Verify the comparison on a pure move and a planted new dependency.
+- Make the first [architecture report](#the-architecture-report). Map the names used between core subsystems, with who uses each. WP-581 sorts them. Verify the comparison on a pure move and a planted new dependency.
 - For `notify` and SkillsMP record [dependencies beyond imports](modules.md#dependencies-beyond-imports) on the same revision. Include identifiers, registration, policy, data, startup and shutdown, build entries and shared tests. Track them through the moves. The other candidates wait for their own trials.
 - Run `test_architecture` on today's files using their proposed sides. Record existing exceptions as exact pairs with a reason and the package that removes each one, crossings between the sides and imports against the daemon's order alike. Translate pairs on moves. Reject new and stale exceptions, including imports inside functions. Keep the rules on specific operations as well.
 - `tools/move_modules.py` updates imports, module names used as strings, Meson, `po/POTFILES.in`, catalogue references, `pyproject.toml` and CI from the map. Print unresolved uses. Split Meson's list by folder in its own commit. Check installed destinations and build stamp inputs.
@@ -524,11 +529,31 @@ For each kind of run two things go to `common/requests`: making its request, and
 
 - **The first half** takes the rows that are splits. **The second** takes those where something is handed over at the start, which are the executor, the tools, the sender and the store.
 - **Follow the three model tools through an actual request.** At `58c49295` they do the work within the calling run. `generate_text` shares target checks, sizing, reading streamed pieces, usage and cost with chat. `decide` shares preparation and sending with decisions. `generate_image` also shares option checks and decoding the reply with images. Put shared operations below both callers or hand each caller the specific operation it needs. Keep tool results and artifact handling with the tool. Do not dispatch a new run by name. Compare provider requests, progress, cancellation, failures, usage, costs and artifacts. Check that no extra run or log entry appears.
-- **Enforce the [entry points](#what-a-subsystem-offers) mapped in WP-561** across the core, including clients and shared code. For each private dependency, move the decision to its owner or expose the operation callers actually need. Plant a private import in a permitted direction and prove it fails even through a local alias. Check a permitted use beside it. Keep the check as later packages introduce new parts.
 - **Ask of each pair why it is there.** An import against the order can mean a file in the wrong place, two jobs in one file, or a part that decides something another part should. Write the answer in the map. Hiding the import behind a function or a registry looked up by name does not count as taking it out.
 - **Then look at the circles inside an area.** The largest joins 14 files in `providers`, and it hangs on one import inside a function, from `providers/base.py` to the registry. Take that one out, since a host type has to stand alone before [Inference Manager](#the-next-three-modules) can be a module. Six files of `mcp`, four of `tools` and four of `agent` form the next ones. Take each apart or say why it is one thing.
 
-**Done when** the list of pairs is empty, or each pair on it has a permanent reason for the user to agree to at the stop. The checks catch both a forbidden direction and a private import and name both files, inside a function too. The circles that stay are written down. No check of an address, a grant or an approval has changed its place in the order of a call, and the recordings agree.
+**Done when** the list of pairs is empty, or each pair on it has a permanent reason for the user to agree to at the stop. A planted import against the order fails with both files named, inside a function too. The circles that stay are written down. No check of an address, a grant or an approval has changed its place in the order of a call, and the recordings agree.
+
+### WP-581. Entry points
+
+**Each part of the core says what it offers, and the others use that and nothing else,** by [the rules for entry points](#what-a-subsystem-offers). The order of WP-578 comes first, since a name is worth offering only once its file stands in the right place.
+
+**The names that look private are the small part of this.** Counted on 2027-01-01 on the working tree after `58c49295`, with the files placed as planned, the daemon's areas use 474 names of each other's and 108 whole files, in 371 pairs of files. Only 12 of those pairs import a name with an underscore, and seven more such names are reached through a file. Declaring everything that is used today would pass a check and change nothing.
+
+- **The owner of each area sorts every name others use into three piles,** with a line of reason for each of the last two and for anything in the first that is more than a value.
+
+| Pile | When | What is done |
+| --- | --- | --- |
+| **Keep** | Callers need this operation or value, and its owner would offer it if nobody used it yet | It is declared as an entry point |
+| **Replace** | Callers take several names to do one thing, or decide something the owner should | The owner offers one operation that does it. The callers use that |
+| **Remove** | The caller needs it only because the decision or the file is in the wrong place, or uses it for what it happens to do | The decision moves to its owner, and the use goes |
+
+- A whole file that is imported is sorted by the names used from it. Start with `store`, which others use most, then `tools` and `runs`.
+- **The first half** takes the daemon. **The second** takes `common` and the clients, where a name used by one side only leaves `common`.
+- Turn the check on for an area when its piles are done. Plant a use of a name that is not offered, in a permitted direction, as a plain name, under a local alias and through an imported file. Check a permitted use beside each. Keep the check as later packages bring in new parts.
+- The counts are a guide. Fewer entry points are no aim by themselves, and a large operation that hides three decisions is worse than three names.
+
+**Done when** the piles are in the map for the user to read at the [first stop](#stop-and-look), nothing is left in the last two, and the check covers every area. The recordings agree.
 
 ### WP-580. What the tests share
 
@@ -580,9 +605,10 @@ First take families that only read a store or are the window's alone. Then take 
 - **Two families that need each other share work that has no owner.** Give it one below both. Handing each the other is not an answer.
 - **Write down the order of starting, sweeping and stopping first.** `Engine` does it by 42 names today. Afterwards each family says what it does at each of these moments, and one list gives the order.
 - **Each lock has one owner.** Ten families take the engine's lock today and three the one for skills. Write down what each of them protects. Where a family only needs its own state to be safe, it has a lock of its own. Where several must agree, the service that owns the state holds the lock. Try two families at once in a test before and after.
+- **Bring in [the check of the lock order](#when-several-parts-must-agree) before changing a lock.** Run it first on the tree as it enters this package and write down the orders it finds, a run's own lock and the writer's wait included. An order found both ways there is a fault of today's, mended in a commit of its own. Then change the locks with the check on.
 - **Trace [the operations shared by families](#when-several-parts-must-agree) before changing their locks.** Start with a job racing shutdown and comments sent to a running agent. Give each handoff a named operation. Check the order of locks and writes in both directions, including callbacks. Replay the WP-560 cases with the new owners. Pass the run's side of the trace to WP-573.
 
-**Done when** `Engine` inherits from no family, `own.Part` is gone and no family is handed the engine or calls another in a circle. A call that is added or a family that is taken out changes no line of `Engine`. The checks of WP-567 agree for every call, in process and over the socket. Starting, stopping with work pending and a restart go in the order written down.
+**Done when** `Engine` inherits from no family, `own.Part` is gone and no family is handed the engine or calls another in a circle. A call that is added or a family that is taken out changes no line of `Engine`. The checks of WP-567 agree for every call, in process and over the socket. Starting, stopping with work pending and a restart go in the order written down. The check of the lock order passes over the whole suite, and a planted reversal fails it.
 
 ### WP-568. Tools that declare themselves
 
@@ -680,7 +706,7 @@ The helpers stand in `tests/kit/` since [WP-580](#wp-580-what-the-tests-share). 
 
 ### WP-576. What came of it
 
-**Close the step.**
+**Close the step.** The first half is the builders' trials and what they lead to. The second is the report, the tables and the handoff.
 
 - Run the [three implementation trials](#finishing-a-change) on both revisions. Record the results by task alongside the navigation results. Where builders repeatedly miss the same boundary or test, correct the cause and repeat the affected comparison. Keep the first results.
 - Publish the [architecture report](#the-architecture-report) here against the pinned tree. Check that a builder can reproduce the import comparison from the root notes. Leave the comparison tool and boundary checks in place for later steps.
@@ -703,7 +729,8 @@ Use the rows for each package taken. Keep running its checks as later work lands
 | A question survives the update | Only its rightful answerer can resume it. One permitted operation runs once | 560 onward, 572–573 |
 | Two sources map to one file or a local import crosses sides | The check names both files. No temporary crossing remains after WP-577 | 561–565, 577 |
 | A file in the daemon imports against the order, at the top or inside a function | The check names both files. The list of pairs is empty after WP-578, or holds only what the user agreed to | 578 onward |
-| An import goes in a permitted direction but reaches a private helper | The check names the helper and both files. A call to the offered operation passes | 578 onward, 569 for modules |
+| An import goes in a permitted direction but reaches a name that is not offered | The check names it and both files, whether or not it looks private. A call to the offered operation passes | 581 onward, 569 for modules |
+| Two locks are taken in both orders | The suite fails and names both places, also when nothing hung | 579 onward |
 | A model tool uses an operation shared with a run kind | Same requests, cancellation, results and accounting. No extra run starts | 578 onward |
 | A file in `clients/state` imports a widget, or the command line a window | The check names both files | 564 onward |
 | A headless view moves | The same checks see it and reject a planted import | 561–565, 577 |
@@ -718,6 +745,7 @@ Use the rows for each package taken. Keep running its checks as later work lands
 | A family is added or taken out | No line of `Engine` changes. Start and stop keep their written order | 579 |
 | Two families at work want the same state | The one owner of that state holds the lock. Neither waits for the other forever | 579, 573 |
 | A run start fails before commit or is cancelled just after | A failed transaction leaves no partial run or task claim and preserves the draft and attachments. A cancellation before enqueue reaches the one stored run | 560, 579, 573 |
+| A write of a run's start fails after the run is committed | The run is either not stored at all or stored whole, with its attachments and a worker. The session takes the next message. No comment stays on its way in a run that is gone | 560, 579, 573 |
 | An agent may have read a plan comment before interruption | Recovery follows the log. Comments in transit stay pending. When a run ends, only unread comments can be sent again | 560, 579, 573 |
 | A part is made in a test without the object it came from | It works with what it is handed, and a check finds no part that holds the engine, loop, executor or tab | 570, 572–574, 579 |
 | A hook asks for approval of a forbidden write or a call over its limit | The original refusal or limit stands, including on confirmation and resume. No extra question or side effect occurs | 571, in a copy |
@@ -737,8 +765,8 @@ Use the rows for each package taken. Keep running its checks as later work lands
 
 **Each stop is a review of the design.** Read the [architecture report](#the-architecture-report) alongside the source. Look at a day of ordinary use and ask whether this is the architecture to keep for years. What falls short is designed again before the next package. No stop ends the step early. The smaller decisions in WP-561, WP-566, WP-568 and each half of WP-569 are made as those trials end.
 
-1. **After WP-578.** Repeat the five tasks with a fresh builder and compare all three stages. Compare correct locations, tests, time, context and wrong turns. If the notes alone did most of it, say so, since that tells how much to put into the notes of later packages. Go through any import pair that is asked to stay and the circles inside an area. Agree on the names of the areas and on what each may hold, because every later package builds on them.
-2. **After the engine's families, the tools and the two modules.** Read the list that puts the engine together and the needs of five families. Could a newcomer say from that alone what each does and what it can touch? Is a module's way of joining the same as the core's? For [WP-518](step-28.md#wp-518-choosing-the-tools), trace how **Check Setup** and `tureen tools check gnome` would reach the daemon using the call pattern that survived. Try [a queued message as the project's switch changes](modules.md#planned-features-that-should-start-as-modules). Separate the project's schema, queued selections, current grants and independent tests from repeated edits to presets, dispatch, cards and commands. Recommend a module only where that repetition falls and the shared rules remain visible. Otherwise use feature folders. Revisit WP-480 and sketch which parts of the single `pull_request` tool GitHub and GitLab would share.
+1. **After WP-581.** Repeat the five tasks with a fresh builder and compare all three stages. Compare correct locations, tests, time, context and wrong turns. If the notes alone did most of it, say so, since that tells how much to put into the notes of later packages. Go through any import pair that is asked to stay and the circles inside an area. **Read the three piles of [WP-581](#wp-581-entry-points),** and ask of ten names in the first whether you would offer them if nobody used them yet. Agree on the names of the areas and on what each may hold, because every later package builds on them.
+2. **After the engine's families, the tools and the two modules.** Read the list that puts the engine together and the needs of five families. Could a newcomer say from that alone what each does and what it can touch? Is a module's way of joining the same as the core's? **Have builders try [the two sister tasks](#finishing-a-change)** and read what went wrong before WP-570 begins. For [WP-518](step-28.md#wp-518-choosing-the-tools), trace how **Check Setup** and `tureen tools check gnome` would reach the daemon using the call pattern that survived. Try [a queued message as the project's switch changes](modules.md#planned-features-that-should-start-as-modules). Separate the project's schema, queued selections, current grants and independent tests from repeated edits to presets, dispatch, cards and commands. Recommend a module only where that repetition falls and the shared rules remain visible. Otherwise use feature folders. Revisit WP-480 and sketch which parts of the single `pull_request` tool GitHub and GitLab would share.
 3. **After WP-571.** Read `_run` from top to bottom, and the table of who owns what a run knows. Review the verdict table against the results from the copy. Sketch a check before completion and a contribution to a request. Trace each through retries, cancellation and restart. Name each missing guarantee, especially where a decision would need a new record. Leave those decisions to a later hooks plan. Before WP-572, agree on the parts of the executor, engine and tab, who owns each state and who would coordinate [worktrees and queued messages](#when-several-parts-must-agree). WP-573 checks that sketch against the resulting code.
 
 ## Choices decided
