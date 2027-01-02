@@ -14,6 +14,7 @@ import pathlib
 import re
 import statistics
 import subprocess
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[4]
 LARGE, BIGGEST = 8, 6
@@ -24,15 +25,28 @@ def git(*args):
 
 
 def folder(path):
-    return path.split('/')[1] if path.count('/') > 1 else '(none)'
+    """The folder a file is in, with the side it is on where the source is sorted into sides (step 29): `daemon/store`."""
+    parts = path.split('/')[1:-1]
+    return '/'.join(parts[:2 if parts[0] in ('common', 'daemon', 'clients', 'modules') else 1]) if parts else '(none)'
+
+
+def moves():
+    """({an old path: where the file stands now}, the commits that only moved files), by step 29's map and `.git-blame-ignore-revs`."""
+    known, only = ROOT / 'tools' / 'sides-map.txt', ROOT / '.git-blame-ignore-revs'
+    found = {}
+    if known.is_file():
+        sys.path.insert(0, str(ROOT / 'tools'))
+        import sides_map
+        found = {f'src/{old}': f'src/{new}' for old, new in sides_map.Map(known.read_text('utf-8')).moves.items() if not (ROOT / 'src' / old).exists()}
+    return found, set(re.findall(r'^[0-9a-f]{40}', only.read_text('utf-8'), re.M)) if only.is_file() else set()
 
 
 def spread(since):
     lines = {path: len((ROOT / path).read_text('utf-8', 'replace').splitlines()) for path in git('ls-files', 'src').split() if path.endswith('.py')}
-    commits = []
-    for block in git('log', f'--since={since}', '--no-merges', '--format=@%h', '--name-only').split('@'):
-        paths = {path for path in block.split() if path.startswith('src/') and path.endswith('.py')}
-        if paths:
+    commits, (moved, only) = [], moves()
+    for block in git('log', f'--since={since}', '--no-merges', '--format=@%H', '--name-only').split('@'):
+        paths = {moved.get(path, path) for path in block.split() if path.startswith('src/') and path.endswith('.py')}
+        if paths and block.split()[0] not in only:
             commits.append(paths)
     times = collections.Counter(path for paths in commits for path in paths)
     biggest = sorted(lines, key=lines.get, reverse=True)[:BIGGEST]

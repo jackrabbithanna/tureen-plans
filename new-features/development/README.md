@@ -1050,8 +1050,8 @@ The packages are listed in build order, which is not the order of the numbers. T
 
 | Package | What | Done when | Size |
 | --- | --- | --- | --- |
-| [WP-560](step-29.md#wp-560-runs-recorded-first) | Record runs and fixtures on the last green commit of step 25's first part. | Two recordings agree and a deliberate change is detected. | M |
-| [WP-561](step-29.md#wp-561-what-moves-and-proves) | Map the files and rehearse a move and a split in a copy. | The move is repeatable and the checks catch collisions and forbidden imports. | L, in two halves |
+| [WP-560](step-29.md#wp-560-runs-recorded-first) | Record runs and fixtures on the last green commit of step 25's first part. **Built 2027-01-02** (`4b7dc287`, `af25d02e`) | Two recordings agree and a deliberate change is detected. | M, in two parts |
+| [WP-561](step-29.md#wp-561-what-moves-and-proves) | Map the files and rehearse a move and a split in a copy. **Part a built 2027-01-02 (`b838f646`)**, b in building | The move is repeatable and the checks catch collisions and forbidden imports. | L, in two halves |
 | [WP-562](step-29.md#wp-562-what-both-know) | Move whole files shared by the daemon and clients to `common/`. | Settings and event validation work from a clean install. | M |
 | [WP-563](step-29.md#wp-563-the-daemon) | Move the daemon and its stores to `daemon/`. | The daemon opens existing data with the same migration history. | M |
 | [WP-564](step-29.md#wp-564-the-clients) | Move the window, command line, bridge and search to `clients/`. | Startup imports, layout and test coverage agree with the baseline. | M |

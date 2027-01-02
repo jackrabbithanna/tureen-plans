@@ -51,6 +51,8 @@ For each tie say what moves, what stays, who will own it and which test catches 
 
 When that trial comes, replay a saved draft and a continued run. Check cost attribution as the two models alternate, the CLI filters, desktop search and the exported kind `model_conversation`. Keep the search reader light. It needs no code that runs a conversation.
 
+**For `notify` and SkillsMP it is made:** [the ties at `ed37dfff`](reports/ties-ed37dfff.md), on 2027-01-02. Two kinds of tie have no row in the table above: words a model reads, and data that another feature keeps.
+
 ## Where a feature joins the core
 
 **Follow a change in both directions.** Start at the feature and list the core operations it calls. Then start at the core and identify how it learns what the feature offers. Keep the declarations and the feature's own decisions with the feature. Each process collects its own declarations at startup. A caller uses the operations its role is offered, even where the import order would let it reach further.

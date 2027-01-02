@@ -1,0 +1,37 @@
+diff --git a/src/engine/engine.py b/src/engine/engine.py
+index 47db67c..adc6d1a 100644
+--- a/src/engine/engine.py
++++ b/src/engine/engine.py
+@@ -368,6 +368,7 @@ class _Run:
+         self.input: dict = {}
+         self.stretch_open = False
+         self.terminal = row['state'] in rec.TERMINAL
++        self.queued = True
+         self.first_stretch = True
+         self.pending_input: Optional[tuple] = None  # (messages, resume) for a stretch a worker opens
+         self.last_asked: list = []
+@@ -1119,6 +1120,8 @@ class _Run:
+         A cancel whose writes fail closes the run as failed and raises. With `interrupted`, the run is closed as a
+         restart closes one it finds unfinished, failed with the code `interrupted`, `interrupted` its message.
+         """
++        if not self.queued:
++            return 'cancelled'  # no worker has it yet, so there is nothing to halt
+         until = None if timeout is None else time.monotonic() + max(0.0, timeout)
+         with self._hooks_lock:
+             self._cancels += 1
+@@ -1709,6 +1712,7 @@ class Engine(plans.PlanCalls, SessionCalls, DraftCalls, ArtifactCalls, HostCalls
+             if self._stopped:
+                 return False
+             self._busy += 1
++            run.queued = True
+             self._queue.put(run)
+         return True
+ 
+@@ -2152,6 +2156,7 @@ class Engine(plans.PlanCalls, SessionCalls, DraftCalls, ArtifactCalls, HostCalls
+             run = _Run(self, row, kind, feed, echoed)
+             run.plan_access = plans.Access(run, holder)
+             run.pending_input = ([rec.user_message_from(echoed)], None)
++            run.queued = False
+         with self._lock:
+             if self._stopped or context_id in self._deleted:
+                 stopped = True

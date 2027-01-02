@@ -1,0 +1,43 @@
+"""A test that fails on the source of ed37dfff, kept out of the tree by WP-560b for WP-573 (step-29.md): what the job that stores a run does after its commit."""
+    # Goes into WholeStartTests of tests/test_project_plan_comments.py. It fails on the source of ed37dfff.
+    def test_a_failure_in_the_job_after_the_commit_leaves_the_run_with_a_worker(self):
+        """What the job that stores a run does once it has committed: nothing of it may make the engine forget the run."""
+        from src.engine.feed import Feed
+        places = {'hold what the log implies': (type(self.db.runs), '_keep'), 'tell those who follow it': (Feed, 'change'), 'tell the listeners': (engine_module.Engine, '_notice'),
+                  'tell that the session is there': (engine_module.Engine, '_sessions_changed')}
+        for place, where in places.items():
+            with self.subTest(place=place):
+                send, context_id, carried, _pictures = self.start_of('new')
+                self.at_rest()
+                fails, failed = self.once(*where)
+                with fails:
+                    try:
+                        send()
+                    except EngineError as exc:
+                        print('REFUSED:', place, exc)
+                self.assertEqual(len(failed), 1)
+                (run,), = self.rows(f"SELECT id FROM runs WHERE session_id='{context_id}'")
+                found = (self.state(run), self.holder(1) == run, self.sent(), run in self.engine_inside()._runs)
+                with contextlib.suppress(EngineError):
+                    self.begin_in(context_id, [finishing], text='And then?')
+                    print('THE SESSION TAKES THE NEXT')
+                print('FOUND:', place, found)
+                self.restart()
+                print('AFTER A RESTART:', self.state(run), self.holder(1), self.sent())
+                self.call('change_plan_comments', {'id': self.one, 'remove': [carried['id']]})
+                self.assertIn(found[0], (rec.WORKING, rec.COMPLETED))
+
+# The second: the file of a first attachment, where the second cannot be written. It too fails on the source of ed37dfff.
+    # Goes into WholeStartTests of tests/test_project_plan_comments.py. It fails on the source of ed37dfff.
+    def test_where_the_second_of_two_pictures_cannot_be_written_the_first_ones_file_goes_at_once(self):
+        """`_start` writes the message's files one after the other before any `try`: nothing takes away those that were written."""
+        for how in ('new', 'there', 'command'):
+            with self.subTest(how=how):
+                send, _context_id, _carried, _pictures = self.start_of(how, own=('first', 'second'))
+                self.at_rest()
+                before = self.everything()
+                fails, failed = self.once(type(self.db.artifacts), 'write', lambda _store, data, *_rest: data.endswith(b'second'))
+                with fails, self.assertRaises((EngineError, PermissionError)):
+                    send()
+                self.assertEqual((self.everything(), len(failed)), (before, 1))
+

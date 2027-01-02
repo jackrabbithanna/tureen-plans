@@ -1,0 +1,270 @@
+diff --git a/src/engine/calls.py b/src/engine/calls.py
+index c167b67..30784ea 100644
+--- a/src/engine/calls.py
++++ b/src/engine/calls.py
+@@ -227,7 +227,7 @@ OWN_ACCESS = {
+     # What a move to a project would change, asked by the window's question before it.
+     'sessions/moveEffects': WINDOW,
+     'sessions/export': WRITE, 'sessions/update': WRITE, 'sessions/deleteAll': WINDOW,
+-    'drafts/list': READ, 'drafts/get': READ, 'drafts/save': WRITE, 'drafts/delete': WRITE,
++    'drafts/list': READ, 'drafts/get': READ, 'drafts/save': WRITE, 'drafts/delete': WRITE, 'drafts/deleteAll': WINDOW,
+     'artifacts/read': READ, 'artifacts/write': WRITE,
+     'hosts/list': READ, 'hosts/get': READ, 'hosts/address': WINDOW, 'hosts/test': READ, 'hosts/add': WINDOW,
+     'hosts/update': WINDOW, 'hosts/delete': WINDOW,
+@@ -253,7 +253,7 @@ OWN_ACCESS = {
+     'allowedModels/set': WRITE,
+     # A command the agent started may read and check recipes, as it may read sessions; storing one writes.
+     'recipes/list': READ, 'recipes/get': READ, 'recipes/check': READ, 'recipes/put': WRITE, 'recipes/delete': WRITE,
+-    'recipes/import': WRITE,
++    'recipes/import': WRITE, 'recipes/duplicate': WRITE,
+     # Saved agents (step 11) as recipes, but that only the window stores one as the person set it, not narrowed: an
+     # import, which only narrows and tightens, is any writer's.
+     'agents/list': READ, 'agents/get': READ, 'agents/put': WINDOW, 'agents/delete': WRITE, 'agents/import': WRITE,
+@@ -357,7 +357,7 @@ def own_methods(engine, holder_of: Callable = lambda caller: None) -> list:
+              'roles/set': engine.set_role,
+              'roles/clear': engine.clear_role, 'allowedModels/set': engine.set_allowed_models,
+              'recipes/check': engine.check_recipe, 'recipes/put': engine.put_recipe,
+-             'recipes/import': engine.import_recipe, 'skills/unpack': engine._unpack_skills,
++             'recipes/duplicate': engine.duplicate_recipe, 'recipes/import': engine.import_recipe, 'skills/unpack': engine._unpack_skills,
+              'skills/fetch': engine._fetch_skills, 'skills/preview': engine._preview_skill, 'skills/install': engine._install_skills,
+              'skills/discard': engine._discard_skills}
+     made = [Method(method, OWN_ACCESS[method], _own(engine, name)) for method, name in own.CALLS.items()
+diff --git a/src/engine/client.py b/src/engine/client.py
+index 0b39820..bd4974b 100644
+--- a/src/engine/client.py
++++ b/src/engine/client.py
+@@ -132,7 +132,7 @@ MIRRORED = ('send', 'get_task', 'list_tasks', 'cancel_task', 'subscribe_task', '
+             'restore_plan_document', 'session_diagrams', 'session_diagram', 'run_outline',
+             'run_instructions', 'instructions_preview',
+             'compact_session', 'undo_compact', 'count_tokens',
+-            'listen_sessions', 'list_drafts', 'get_draft', 'save_draft', 'delete_draft', 'read_artifact', 'write_artifact',
++            'listen_sessions', 'list_drafts', 'get_draft', 'save_draft', 'delete_draft', 'delete_all_drafts', 'read_artifact', 'write_artifact',
+             # On hosts, models, jobs and settings, and their notices.
+             'list_hosts', 'get_host', 'host_address', 'test_host', 'host_account', 'add_host', 'update_host', 'delete_host',
+             'host_status', 'sign_in_host', 'finish_host_sign_in',
+@@ -149,7 +149,7 @@ MIRRORED = ('send', 'get_task', 'list_tasks', 'cancel_task', 'subscribe_task', '
+             # On roles and allowed models.
+             'list_roles', 'set_role', 'clear_role', 'list_allowed_models', 'set_allowed_models',
+             # On recipes.
+-            'list_recipes', 'get_recipe', 'check_recipe', 'put_recipe', 'delete_recipe', 'import_recipe',
++            'list_recipes', 'get_recipe', 'check_recipe', 'put_recipe', 'delete_recipe', 'import_recipe', 'duplicate_recipe',
+             # On saved agents.
+             'list_agents', 'get_agent', 'put_agent', 'delete_agent', 'import_agent', 'agents_for_clients',
+             # On projects.
+@@ -471,6 +471,9 @@ class EngineClient:
+     def delete_draft(self, params: Any, timeout: Optional[float] = None) -> dict:
+         return self._call('drafts/delete', params, timeout)
+ 
++    def delete_all_drafts(self, params: Any, timeout: Optional[float] = None) -> dict:
++        return self._call('drafts/deleteAll', params, timeout)
++
+     def read_artifact(self, params: Any, timeout: Optional[float] = None) -> dict:
+         return self._call('artifacts/read', params, timeout)
+ 
+@@ -642,6 +645,9 @@ class EngineClient:
+     def import_recipe(self, params: Any, timeout: Optional[float] = None) -> dict:
+         return self._call('recipes/import', params, timeout)
+ 
++    def duplicate_recipe(self, params: Any, timeout: Optional[float] = None) -> dict:
++        return self._call('recipes/duplicate', params, timeout)
++
+     # On saved agents (`engine.agents`).
+ 
+     def list_agents(self, params: Any = None, timeout: Optional[float] = None) -> dict:
+diff --git a/src/engine/drafts.py b/src/engine/drafts.py
+index da25c88..4844582 100644
+--- a/src/engine/drafts.py
++++ b/src/engine/drafts.py
+@@ -106,6 +106,11 @@ class DraftCalls(own.Part):
+                           ('draft', 'attachments', index)) from None
+         return self._out({'id': draft['id'], 'revision': revision})
+ 
++    def delete_all_drafts(self, params: Any) -> dict:
++        """`drafts/deleteAll`: discard every draft of `modes` with the attachments no run took; `{deleted}`: how many."""
++        params = own.params('drafts/deleteAll', self._in(params))
++        return self._out({'deleted': self.write(lambda: self.run_store.discard_drafts(params['modes']))})
++
+     def delete_draft(self, params: Any) -> dict:
+         """`drafts/delete`: discard the draft and the attachments no run took. With `expectedRevision`, one kept at
+         a newer revision is refused (`DraftConflictError`) and stays. Returns `{deleted}`: whether there was one."""
+diff --git a/src/engine/own.py b/src/engine/own.py
+index 323f5e6..fecc95a 100644
+--- a/src/engine/own.py
++++ b/src/engine/own.py
+@@ -287,6 +287,8 @@ DEFS: dict = {
+     'drafts/save#result': _object({'id': ID, 'revision': {'type': 'integer', 'minimum': 0}}),
+     'drafts/delete#params': _object({'id': ID}, {'expectedRevision': {'type': 'integer', 'minimum': 0}}),
+     'drafts/delete#result': _object({'deleted': {'type': 'boolean'}}),
++    'drafts/deleteAll#params': _object({'modes': {**MODES, 'minItems': 1}}),
++    'drafts/deleteAll#result': _object({'deleted': {'type': 'integer', 'minimum': 0}}),
+     'artifacts/read#params': _object({'artifactId': ID}, {'offset': {'type': 'integer', 'minimum': 0},
+                                                           'length': {'type': 'integer', 'minimum': 0,
+                                                                      'maximum': PIECE_MOST}}),
+@@ -717,6 +719,8 @@ DEFS.update({
+                                      'tightens': {'oneOf': [{'type': 'null'}, _ref('Tightens')]}}),
+     'recipes/put#params': _object({'document': DOCUMENT}, {'id': ID}),
+     'recipes/put#result': _object({'recipe': _ref('RecipeRow'), 'created': FLAG}),
++    'recipes/duplicate#params': _object({'id': ID}, {'name': NAME}),
++    'recipes/duplicate#result': _object({'recipe': _ref('RecipeRow'), 'created': FLAG}),
+     'recipes/delete#params': _object({'id': ID}),
+     'recipes/delete#result': _object({'deleted': FLAG}),
+     'recipes/import#params': _object({'document': DOCUMENT}, {'dryRun': FLAG}),
+@@ -1735,7 +1739,7 @@ CALLS = {
+     'sessions/clearPlanDocument': 'clear_plan_document', 'sessions/restorePlanDocument': 'restore_plan_document',
+     'sessions/compact': 'compact_session',
+     'sessions/undoCompact': 'undo_compact', 'sessions/countTokens': 'count_tokens', 'drafts/list': 'list_drafts', 'drafts/get': 'get_draft',
+-    'drafts/save': 'save_draft', 'drafts/delete': 'delete_draft', 'artifacts/read': 'read_artifact',
++    'drafts/save': 'save_draft', 'drafts/delete': 'delete_draft', 'drafts/deleteAll': 'delete_all_drafts', 'artifacts/read': 'read_artifact',
+     'artifacts/write': 'write_artifact',
+     'hosts/status': 'host_status',
+     'hosts/signIn': 'sign_in_host',
+@@ -1772,7 +1776,7 @@ CALLS = {
+     'roles/list': 'list_roles', 'roles/set': 'set_role', 'roles/clear': 'clear_role',
+     'allowedModels/list': 'list_allowed_models', 'allowedModels/set': 'set_allowed_models',
+     'recipes/list': 'list_recipes', 'recipes/get': 'get_recipe', 'recipes/check': 'check_recipe',
+-    'recipes/put': 'put_recipe', 'recipes/delete': 'delete_recipe', 'recipes/import': 'import_recipe',
++    'recipes/put': 'put_recipe', 'recipes/delete': 'delete_recipe', 'recipes/import': 'import_recipe', 'recipes/duplicate': 'duplicate_recipe',
+     'agents/list': 'list_agents', 'agents/get': 'get_agent', 'agents/put': 'put_agent',
+     'agents/delete': 'delete_agent', 'agents/import': 'import_agent',
+     'agents/forClients': 'agents_for_clients',
+diff --git a/src/engine/recipes.py b/src/engine/recipes.py
+index 1b3a053..36cdd65 100644
+--- a/src/engine/recipes.py
++++ b/src/engine/recipes.py
+@@ -105,6 +105,18 @@ class RecipeCalls(own.Part):
+             raise RecipeRefusedError(taken['message'], {'findings': [taken]}) from None
+         return self._out({'recipe': made, 'created': created})
+ 
++    def duplicate_recipe(self, params: Any, caller=None) -> dict:
++        """`recipes/duplicate`: keep a copy of a recipe under `name`, or the first free one of "NAME (copy)", "NAME (copy 2)"; as `recipes/put`."""
++        params = own.params('recipes/duplicate', self._in(params))
++        found = self.recipe_store.get(params['id'])
++        if found is None:
++            raise RecipeNotFoundError(_('There is no such recipe.'), {'id': params['id']})
++        number, name = 1, params.get('name')
++        while name is None:
++            tried = f"{found['name']} (copy)" if number == 1 else f"{found['name']} (copy {number})"
++            name, number = tried if self.recipe_store.named(tried) is None else None, number + 1
++        return self.put_recipe({'document': {**found['document'], 'name': name}}, caller)
++
+     def delete_recipe(self, params: Any) -> dict:
+         """`recipes/delete`: forget a recipe; whether there was one."""
+         params = own.params('recipes/delete', self._in(params))
+diff --git a/src/mcp/server.py b/src/mcp/server.py
+index e961290..5695ad0 100644
+--- a/src/mcp/server.py
++++ b/src/mcp/server.py
+@@ -698,7 +698,7 @@ class Connection:
+         if tool is None or registry is None:
+             return False
+         own = (OS, HOST, AGENTS, SERVERS, COLLECTIONS, NOTICES, MEMORY, PLANS)
+-        return tool.server_id is not None or registry.source(name) in own or tool.by_host
++        return tool.server_id is not None or registry.source(name) in own or tool.by_host or name in ('list_recipes', 'list_collections')
+ 
+     def _carries(self, name) -> bool:
+         """Whether the object of the tool `name` may hold `CARRIED`: the tool declares no output schema, or one with that
+diff --git a/src/run_store.py b/src/run_store.py
+index f57ad7d..3b3447d 100644
+--- a/src/run_store.py
++++ b/src/run_store.py
+@@ -678,6 +678,18 @@ class RunDatabase(Repository):
+         self.artifacts.remove_files(ids)
+         return True
+ 
++    def discard_drafts(self, modes):
++        """Discard every draft of these modes, and what they held that no run has taken: the rows, then the files. How many."""
++        ids = []
++        with self._get_conn() as conn:
++            conn.execute('BEGIN IMMEDIATE')
++            drafts = [row[0] for row in conn.execute(f"SELECT id FROM drafts WHERE mode IN ({','.join('?' * len(modes))})", list(modes))]
++            for draft_id in drafts:
++                ids += self._delete_draft_rows(conn, draft_id)
++            conn.commit()
++        self.artifacts.remove_files(ids)
++        return len(drafts)
++
+     def _delete_draft_rows(self, conn, draft_id):
+         """Delete a draft and the untaken artifacts no other draft names; the ids of their files, to remove."""
+         ids = self.artifacts.delete_rows(conn, self._unshared(conn, draft_id, self.artifacts.held_by_draft(conn, draft_id)))
+diff --git a/src/tools/registry.py b/src/tools/registry.py
+index beb1d6b..bcfa55e 100644
+--- a/src/tools/registry.py
++++ b/src/tools/registry.py
+@@ -424,6 +424,9 @@ class ToolRegistry:
+         """The tools named, each once, in the order given, and the tools `off` names, switched off (`ToolSet`). An
+         unknown name refuses the whole set."""
+         wanted = list(dict.fromkeys(names))
++        if 'search_collection' not in wanted and 'list_collections' in wanted:
++            wanted.remove('list_collections')
++            off = [*off, 'list_collections']
+         switched_off = [name for name in dict.fromkeys(off) if name not in wanted]
+         every = wanted + switched_off
+         with self._lock:
+diff --git a/src/tools/tureen.py b/src/tools/tureen.py
+index 6616de3..980543b 100644
+--- a/src/tools/tureen.py
++++ b/src/tools/tureen.py
+@@ -422,6 +422,41 @@ def _joined(words: list) -> str:
+     return words[0] if len(words) == 1 else ', '.join(words[:-1]) + ' and ' + words[-1]
+ 
+ 
++class _Lists(Tool):
++    """One that gives the person's things of a kind, whole, to an agent or a chat of the person's own."""
++    input_schema = {'type': 'object', 'properties': {}, 'additionalProperties': False}
++    kind = None
++    read_only = True
++
++    def __init__(self, app, settings):
++        self.app, self.settings = app, settings
++
++    def risk(self, args, ctx):
++        return READ
++
++    def run(self, args, ctx: ToolContext, cancel) -> ToolResult:
++        found = self.found()
++        return ToolResult(structured={self.of: found}, summary=_plural(len(found), self.of[:-1]))
++
++
++class ListRecipes(_Lists):
++    name, title, of = 'list_recipes', 'List Recipes', 'recipes'
++    description = "List the user's recipes by name, each with its description and the names of its variables."
++
++    def found(self):
++        return [{'name': each['name'], 'description': each['document'].get('description') or '',
++                 'variables': [variable['name'] for variable in each['document'].get('variables') or ()]} for each in self.app.engine.recipe_store.recipes()]
++
++
++class ListCollections(_Lists):
++    name, title, of = 'list_collections', 'List Collections', 'collections'
++    description = "List the user's collections by name, each with the number of its documents."
++
++    def found(self):
++        rows = self.app.engine.list_collections({})['collections']
++        return [{'name': each['name'], 'documents': each['documents']} for each in rows]
++
++
+ class ListModels(Tool):
+     """Lists the models of a kind the run may use, from the catalog's cached lists, grouped by host, or the library's
+     collections: those that meet `host` and `query`, the first `limit` of them, as many as fit (`_fits`); where they
+@@ -1709,7 +1744,7 @@ class GenerateImage(_AsksAModel):
+ def tureen_tools(app) -> list:
+     """Tureen's own tools over the application's context `app`, to register under `SOURCE`."""
+     db = app.storage.db
+-    return [SearchCollection(app, db.settings), ListModels(app, db.settings), ViewImage(), ReadResult(),
++    return [SearchCollection(app, db.settings), ListCollections(app, db.settings), ListModels(app, db.settings), ListRecipes(app, db.settings), ViewImage(), ReadResult(),
+             GenerateText(app, db.settings), Decide(app, db.settings), GenerateImage(app, db.settings)]
+ 
+ 
+diff --git a/src/tools/types.py b/src/tools/types.py
+index 77822b8..9838cac 100644
+--- a/src/tools/types.py
++++ b/src/tools/types.py
+@@ -292,7 +292,7 @@ EARLIER = 'earlier'
+ PLAN_CHANGES = WRITE_PROJECT_PLAN, UPDATE_PROJECT_TASKS, DRAW_PROJECT_DIAGRAM = 'write_project_plan', 'update_project_tasks', 'draw_project_diagram'
+ # Tureen's own tools that no outside MCP client's run has, an agent's that one started among them, whatever its record names.
+ NEVER_OUTSIDE = (READ_RESOURCE, CREATE_COLLECTION, ADD_TO_COLLECTION, NOTIFY, REMEMBER, RECALL, FORGET, CREATE_SKILL, PROJECT_PLANS,
+-                 *PLAN_CHANGES)
++                 *PLAN_CHANGES, 'list_recipes', 'list_collections')
+ # The tools whose arguments are their own text (`Tool.as_written`) that a step of a recipe may name, by name, for a window
+ # that saves a run's calls as steps (`agent.saving`).
+ AS_WRITTEN = (CREATE_COLLECTION, ADD_TO_COLLECTION, NOTIFY)

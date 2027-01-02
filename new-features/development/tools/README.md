@@ -97,6 +97,8 @@ It names a test for one of six reasons: it holds words the source no longer says
 
 So it finds most and not all. **A green run of what it names is no proof;** CI is. What it names it may name for nothing: those pass. On WP-467a3, before its commit, its list of 40 ran in 20 seconds, all OK.
 
+**Since 2027-01-02 it follows files that move** (step 29, WP-561). By `tools/sides-map.txt` a moved file is compared with itself, a function a split took along with what it was, and an import by the file it means. A pure move names no test, and a function changed on the way names the tests it would have named in place. `TUREEN_ROOT=FOLDER` reads another tree, such as a copy. The map has to be right first: `tools/sides.py check`.
+
 ### The subagents and the guard
 
 Made on 2026-12-31 in `.claude/` of Tureen's folder, which only a session started there reads. It belongs to Tureen's own repository, which is public: nothing private goes into it, no path of this machine and no name of a key file.

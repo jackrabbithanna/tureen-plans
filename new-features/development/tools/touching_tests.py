@@ -17,10 +17,15 @@ It reads, and runs nothing. Five of step 25's first six red CI runs were old tes
 
 The first four are run. `body` and `widget` are weaker: they are run while the list stays short (--most), and the
 rest are named as left to CI. What a test reaches only through other code is not seen: that stays CI's.
+
+A file that has moved is compared with itself by the tree's map (`tools/sides-map.txt`, step 29), a function that a split took to
+another file with what it was, and an import by the file it means and not by how it is written. So a pure move names no test, and a
+function changed on the way names all of its own. TUREEN_ROOT=FOLDER reads another tree than the one this script stands in.
 """
 import argparse
 import ast
 import collections
+import copy
 import io
 import multiprocessing
 import os
@@ -31,7 +36,7 @@ import subprocess
 import sys
 import tarfile
 
-ROOT = pathlib.Path(__file__).resolve().parents[4]
+ROOT = pathlib.Path(os.environ.get('TUREEN_ROOT') or pathlib.Path(__file__).resolve().parents[4]).resolve()
 TOOLS = 'docs/new-features/development/tools'
 WORK = pathlib.Path(os.environ.get('TUREEN_WORK', '/var/tmp/tureen-work'))
 STRONG = ('words', 'signature', 'stand-in', 'constant')
@@ -137,14 +142,87 @@ def own_attributes(was, now):
     return found
 
 
-class Change:
-    """What changed in the source between two versions of its changed files: {path: (old text, new text)}."""
+# Files that have moved.
 
-    def __init__(self, files):
+def places(old, new, text):
+    """{an old path: its new one} of the files of `old` that stand elsewhere in `new`, by the map `text`: none without a map."""
+    if text is None:
+        return {}
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import sides_map
+    known = sides_map.Map(text)
+    found = {path: f'src/{known.place(path.removeprefix("src/")) or ""}' for path in old if path not in new}
+    return {path: place for path, place in found.items() if place in new}
+
+
+def meant(node, path, moved):
+    """What one import takes, each as (the file or the folder it means, where that stands now; the name; what it is called here)."""
+    if isinstance(node, ast.Import):
+        return [(alias.name, None, alias.asname) for alias in node.names]
+    if not node.level and (node.module or '').partition('.')[0] != 'src':
+        return [(node.module, alias.name, alias.asname) for alias in node.names]
+    base = pathlib.PurePosixPath(path).parents[node.level - 1] if node.level else pathlib.PurePosixPath('.')
+    base = base.joinpath(*(node.module or '').split('.')) if node.module else base
+    found = []
+    for alias in node.names:
+        inner, outer = f'{base / alias.name}.py', f'{base}.py'
+        if inner in moved or inner in moved.values() or outer not in moved and (ROOT / inner).is_file():
+            found.append((moved.get(inner, inner), None, alias.asname or alias.name))
+        else:
+            found.append((moved.get(outer, outer), alias.name, alias.asname))
+    return found
+
+
+class _Bare(ast.NodeTransformer):
+    def __init__(self, path, moved):
+        self.path, self.moved, self.taken = path, moved, []
+
+    def visit_ImportFrom(self, node):
+        self.taken += meant(node, self.path, self.moved)
+        return None
+
+    visit_Import = visit_ImportFrom
+
+
+def like(node, path, moved):
+    """A function without the way its imports are written, to compare it with one in a file that stands elsewhere."""
+    bare = _Bare(path, moved)
+    return ast.dump(bare.visit(copy.deepcopy(node))), sorted(bare.taken, key=repr)
+
+
+def turned(text, moved):
+    """Words of a test with the modules and paths of moved files as they are called now."""
+    if 'src' not in text or not moved:
+        return text
+
+    def now(found):
+        words = re.split(r'([./])', found[0])
+        for end in range(len(words), 1, -2):
+            path = '/'.join(words[:end:2])
+            if f'{path}.py' in moved:
+                sign = words[1]
+                return sign.join(moved[f'{path}.py'].removesuffix('.py').split('/')) + ''.join(words[end:])
+        return found[0]
+    return re.sub(r'\bsrc(?:[./]\w+)+', now, text)
+
+
+class Change:
+    """What changed in the source between two versions of its changed files: {path: (old text, new text)}, by the new path of one that `moved`."""
+
+    def __init__(self, files, moved=()):
+        moved = dict(moved)
+        stood = {new: old for old, new in moved.items()}
         self.signature, self.body, self.constant = {}, {}, {}
         self.widget, self.stand_ins = collections.defaultdict(set), []
         old_said, new_said, now = set(), set(), set()
         gone = {}
+        came_in, elsewhere = collections.defaultdict(list), collections.defaultdict(list)  # names new to a file: where a split may have taken them
+        for path, (old, new) in files.items():
+            (functions, constants), (functions2, constants2) = parts(parse(old)), parts(parse(new))
+            for name in functions2.keys() - functions.keys():
+                came_in[name].append((path, functions2[name]))
+            for name in constants2.keys() - constants.keys():
+                elsewhere[name].append(constants2[name])
         for path, (old, new) in files.items():
             before, after = parse(old), parse(new)
             old_said |= said(before)
@@ -152,18 +230,23 @@ class Change:
             (functions, constants), (functions2, constants2) = parts(before), parts(after)
             now |= {name.rsplit('.', 1)[-1] for name in functions2} | set(constants2)
             for name, node in functions.items():
-                bare, other = name.rsplit('.', 1)[-1], functions2.get(name)
+                bare, other, there = name.rsplit('.', 1)[-1], functions2.get(name), path
+                if other is None and len(came_in[name]) == 1:
+                    (there, other), = came_in[name]
                 if other is None:
                     gone[bare] = f'{path}: {name} is gone'
                 elif breaks(node.args, other.args):
                     self.signature[bare] = f'{path}: {name} takes other arguments'
-                elif ast.dump(node) != ast.dump(other):
+                elif ast.dump(node) != ast.dump(other) and like(node, stood.get(path, path), moved) != like(other, there, moved):
                     self.body[bare] = f'{path}: {name}'
                     if '/widgets/' in path or path.endswith(('tab.py', 'window.py')):
                         for each in own_attributes(node, other):
                             self.widget[each].add(f'{path}: {name}, where self.{each} stands in what changed')
             for name, value in constants.items():
-                if name not in constants2:
+                if name not in constants2 and len(elsewhere[name]) == 1:  # a split took it along
+                    if elsewhere[name] != [value]:
+                        self.constant[name] = f'{path}: {name} has another value'
+                elif name not in constants2:
                     gone[name] = f'{path}: {name} is gone'
                 elif value != constants2[name]:
                     self.constant[name] = f'{path}: {name} has another value'
@@ -183,9 +266,10 @@ class Change:
         self.words = {each for each in old_said - new_said if len(each) >= 4 and not SQL.match(each)}
         # By file, for words that are still said elsewhere: what it said, what it says, and what a test of it names.
         self.files = []
+        new_to = set().union(*(said(parse(new)) - said(parse(old)) for old, new in files.values()))  # words a split took along
         for path, (old, new) in files.items():
             before, after = parse(old), parse(new)
-            went, came = {each for each in said(before) - said(after) if not SQL.match(each)}, said(after)
+            went, came = {each for each in said(before) - said(after) - new_to if not SQL.match(each)}, said(after)
             if went:
                 about = {pathlib.Path(path).stem} | {n.name for n in ast.walk(before) if isinstance(n, ast.ClassDef) and len(n.name) > 6}
                 about |= {n.value.value for n in ast.walk(before) if isinstance(n, ast.Assign) and isinstance(n.value, ast.Constant)
@@ -374,6 +458,17 @@ def in_commit(commit, folder):
                 for each in tar if each.isfile() and each.name.endswith('.py')}
 
 
+def map_of(commit=None):
+    """The text of the tree's map, or of a commit's; None where there is none yet."""
+    if commit is None:
+        path = ROOT / 'tools' / 'sides-map.txt'
+        return path.read_text('utf-8') if path.is_file() else None
+    try:
+        return git('show', f'{commit}:tools/sides-map.txt')
+    except subprocess.CalledProcessError:
+        return None
+
+
 def in_tree(folder):
     return {str(path.relative_to(ROOT)): path.read_text('utf-8', 'replace') for path in (ROOT / folder).rglob('*.py')}
 
@@ -403,13 +498,14 @@ def main():
         os.utime(target)
         print(f'kept the tree as {args.keep}: after the mends run touching_tests.py --since {args.keep}')
         return 0
+    known = None
     if args.range:
         first, _, last = args.range.partition('..')
         first, last = (first, last) if last else (f'{first}~1', first)
-        old, new = in_commit(first, 'src'), in_commit(last, 'src')
+        old, new, known = in_commit(first, 'src'), in_commit(last, 'src'), map_of(last)
         old_tests, tests = in_commit(first, 'tests'), in_commit(last, 'tests')
     else:
-        new, tests = in_tree('src'), in_tree('tests')
+        new, tests, known = in_tree('src'), in_tree('tests'), map_of()
         if args.since:
             base = kept / args.since
             if not base.is_dir():
@@ -418,16 +514,20 @@ def main():
                               for folder in ('src', 'tests'))
         else:
             old, old_tests = in_commit('HEAD', 'src'), in_commit('HEAD', 'tests')
-    return report(old, new, old_tests, tests, max(args.most, 0), args.all)
+    return report(old, new, old_tests, tests, max(args.most, 0), args.all, known)
 
 
-def report(old, new, old_tests, tests, most=60, every=False):
+def report(old, new, old_tests, tests, most=60, every=False, known=None):
     """Print what to run, from {path: text} of the source and of the tests, before and now."""
+    moved = places(old, new, known)
+    old = {moved.get(path, path): text for path, text in old.items()}
+    if moved:
+        print(f'{len(moved)} source files have moved, and are compared with what they were.')
     files = {path: (old.get(path, ''), new.get(path, '')) for path in old.keys() | new.keys() if old.get(path) != new.get(path)}
     if not files:
         print('No Python file under src/ changed.')
         return 0
-    change = Change(files)
+    change = Change(files, moved)
     defined = collections.Counter()
     for text in new.values():
         defined.update(re.findall(r'^\s*(?:async )?def (\w+)', text, re.M))
@@ -444,7 +544,7 @@ def report(old, new, old_tests, tests, most=60, every=False):
     units = [unit for each in loaded for unit in each]
     was = {}
     for path in {p for p in tests if tests[p] != old_tests.get(p)} & old_tests.keys():
-        was.update({(u.file, u.name): u.text for u in units_of((pathlib.Path(path).stem, old_tests[path]))})
+        was.update({(u.file, u.name): turned(u.text, moved) for u in units_of((pathlib.Path(path).stem, old_tests[path]))})
     changed_files = {pathlib.Path(p).stem for p in tests if tests[p] != old_tests.get(p)}
     found = match(units, change, defined, everything, {pathlib.Path(p).stem: t for p, t in tests.items()})
     # Each test by its best reason: the strongest kind, then the one fewest tests have.

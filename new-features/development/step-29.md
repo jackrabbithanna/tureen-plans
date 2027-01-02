@@ -66,7 +66,7 @@ Measured on `fb0393b`, while step 25 was being built. **The figures are taken ag
 - The daemon's code and the clients' stand side by side in `src/`. Of 134 Python files at its root, `__init__.py` stays and 133 need sorting.
 - The window and the command line import 57 of the daemon's 247 modules, in about 200 places. The window loads all 2,051 lines of `engine/own.py`. In `directory.py` alone it uses the names of notices, job states, a size limit, times and both ways of turning capabilities into records and back.
 - The earlier map counted seven imports back into client code. Splitting out only the shared parts of `cli/output.py` means tracking every use of `clean` and `MARK` too.
-- A first count on paper gave about 110 crossings after whole files moved and 12 after about 19 splits. It missed work inside some files, including the daemon's use of `engine/attach.py`. Seventeen of the 57 modules had no destination at first. [WP-565](#wp-565-files-that-are-half-and-half) has one for each. WP-561 counts again by the names each side uses.
+- **Counted by `tools/sides.py` since 2027-01-02:** 224 pairs of files cross between the sides once whole files have moved, and 45 go against the daemon's order. 49 files are split, into 64 parts. A first count on paper gave about 110 crossings after whole files moved and 12 after about 19 splits. It missed work inside some files, including the daemon's use of `engine/attach.py`. Seventeen of the 57 modules had no destination at first. [WP-565](#wp-565-files-that-are-half-and-half) has one for each. WP-561 counts again by the names each side uses.
 
 **Features meet in the same few places.**
 
@@ -149,7 +149,7 @@ src/
 - **Inside the daemon** the order is `base`, `store`, `providers`, `chatgpt`, `library`, `skills`, `diagrams`, `tools`, `mcp`, `runs`, `agent`, `serving`, `engine`, lowest first. What goes against it is listed in pairs, file and file, each with its reason, until [WP-578](#wp-578-the-daemons-own-order) has taken it out. **After that the list is empty.** A pair comes back only with a permanent reason that the user has agreed to.
 - **Inside one area** files may import each other in a circle where they are one thing in several files. WP-578 writes down each circle that stays and why.
 - **Inside the clients** the order is `link`, `words`, `state`, `widgets`, `window`, lowest first. `cli` stands beside `widgets` and `window` and may use the first three. `search` may use `session_links` alone. Today one import goes against this, from `export` to a widget, and WP-565 takes it out. What the window and the command line both use, such as `export` and `project_giving`, is in `state` and loads no GTK. The exact lists of what a command loads stay.
-- **An import inside a function counts** like any other. There are 368 of Tureen's own today. Counting them, 144 modules can reach each other. A new one gives its reason, such as a start that stays light or a library that may be missing.
+- **An import inside a function counts** like any other. There are 381 pairs of Tureen's own files that only such an import joins (368 in the first count). Counting them, 147 modules can reach each other, and without them none. A new one gives its reason, such as a start that stays light or a library that may be missing.
 - **Where a new file goes.** The daemon owns stores, model calls and work done for a run. Clients own the terminal, the window and attaching to the daemon, including starting it. For something both sides need, take just the shared part to `common`. Keep the narrower rules on who opens a database, starts a program or reaps it.
 
 ### What a subsystem offers
@@ -463,6 +463,28 @@ Pin the last green commit of step 25's first part. Use a scripted host, fixed ti
 
 **Done when** two recordings on the pinned commit agree and changing one word in a tool description gives a readable difference. Compare every later package with the newest recording.
 
+**Built in two parts,** since the recorder stands by itself: part a is the recorder and its runs, part b the failure cases, what the engine answers to calls that change nothing, and the inventory.
+
+**As built, part a (WP-560a, 2027-01-02, `4b7dc287`).** The pinned source is that of `ed37dfff`. Read by the lead and afresh by `tureen-reviewer`.
+
+- **Where:** `tests/recorded/` in Tureen's repository, and `tools/recorded.sh compare`, which records the tree it stands in and compares it with the kept recording in about 75 seconds. It is no test of the suite. Its README says what it would not notice, and `labels.py` holds the one table of what is replaced.
+- **30 scenes.** All the plan names, and besides: each kind of run, the saved agent and both recipes, an outside server, OpenRouter for its prices, nearly every tool, a data folder made from nothing, and a change and a removal of each thing a person keeps. 94 different calls are made, and every table is written but one that only an old upgrade writes.
+- **The engine is a real daemon** in a process of its own, and the host a real HTTP server on this computer that Tureen's own transport reaches. Everything that reaches into Tureen is in one file, `reach.py`, which each move mends.
+- **The review found much of weight,** all of it in what the scenes did not reach: a person's comment that no run ever read, a project's plan told of only in its short form, the end of a stream recorded nowhere, what an outside server is sent, and no call that sets Tureen up. The builder found one more in its own first round: the daemon's log was never written, so "no warnings" had meant nothing. All sixteen points were mended, and each scene's recording was then read for the one thing that shows it reached what it is for.
+- **The module's name is left out of the log's lines** that are compared, since a move changes it ([open point 46](open-points.md)).
+- **Settled:** the recording is 1.96 MB and not 1.5, for the scenes the review asked for. An accepted difference is recorded on the commit that ends WP-560 and not on `ed37dfff`, which has no recorder.
+- **Not recorded:** a command that runs contained (the build sandbox has no namespaces to give), a notification that is really sent, SkillsMP and GitHub, the hosts of other kinds, Tureen as an MCP server (part b has its lists of tools), and the window.
+
+**As built, part b (WP-560b, 2027-01-02, `af25d02e`).** This commit is **the base:** a mend's recording is made on it. Read by the lead and afresh by `tureen-reviewer`.
+
+- **`tools/recorded.sh compare`** now compares the runs, the answers and the inventory in just under three minutes, or one of them by its name. `--map FILE` turns the old recording by a map of moved files first.
+- **The failure cases** are in `tests/recorded/cases.md`, with the four questions of [the table](#when-several-parts-must-agree) answered for both operations. `recorded.sh cases` runs the 40 tests it names. Eight were missing and are written. **WP-579 and WP-573 answer the four questions anew** for what they move.
+- **Two small faults in starting a run were found there and left,** with the tests that show them: [open point 49](open-points.md). A third, on uploads, is [point 50](open-points.md). None changes a recording today.
+- **What the engine answers:** every call the daemon knows, asked by a window, a person's command and an agent's command. What each call does is said by hand, so that a wrong access is seen. 40 forms that are refused inside a call are a list by hand too. 25 of 216 calls have an answer in no recording, each named in the README with its reason.
+- **The inventory:** the tests each runner selects and what CI made of them on `ed37dfff` (13,571 ran in the Flatpak and 89 were skipped; 10,806 and 30 in the core jobs), what each check of the source reads, lists and goes by, what nine kinds of start load, the installed files with their modes and what the resource bundle holds.
+- **The review found four things of weight,** each a kind of change that would have passed without a word: a start divided into two transactions, a refusal decided inside a call, a check that finds nothing any more after a move and passes, and an icon missing from the bundle. All ten points were mended and proved by planting each.
+- **A test, a file or a member of a list that a package adds** is a difference in the inventory. The package names it, and it has no entry in the accepted differences.
+
 ### WP-561. What moves and proves
 
 **First make the map and the checks.**
@@ -480,6 +502,15 @@ Pin the last green commit of step 25's first part. Use a scripted host, fixed ti
 - Have a builder open a file in one of those folders with Read and another through the shell, and look each time whether the notes reached it. Settle from that what a brief has to say.
 
 **Then rehearse in a copy.** Move `engine/names.py` whole. Separately split the socket names and `check_path` with its limit from `engine/server.py` for the connection, attachment and MCP bridge. Try the real imports from both sides. Install into an empty folder, start the daemon, attach a command and start the bridge. Check a too-long socket path too. Compare the affected tests, imports, installed files and recordings. Record the hand edits and time.
+
+**As built, part a (WP-561a, 2027-01-02, `b838f646`).** Read by the lead and afresh by `tureen-reviewer`. The package is built in three parts: a the map and its checks, b what moves files and the rehearsal, c the notes.
+
+- **The map is `tools/sides-map.txt`,** 560 files with a new place out of 563, and for the 49 that two sides use each part by name, with who uses it and the package that splits it. **The order and its exceptions are `tools/sides-rules.txt`:** 270 pairs, each group with its reason and the package that ends it (WP-563: 2, WP-565: 217, WP-577: 18, WP-578: 33). **From here on these two files say where a file goes,** and the tables on this page are how it was first thought.
+- **`tools/sides.py check`** runs in `test_architecture`. Besides what this page asks, a name may cross through an excepted pair only if the map gives it to that side. So nothing new slips in beside what is known.
+- **The [first report](reports/architecture-ed37dfff.md)** is for `ed37dfff`, and the [ties of `notify` and SkillsMP](reports/ties-ed37dfff.md) are beside it, with what they say otherwise than this page and `modules.md`.
+- **Where the map departs from the sort below.** Each line says so with its reason. Placed by who uses them: `agent/owner` and `engine/peer` in `daemon/base`, `tools/paths` there too, `agent/diagram_faults` in `daemon/diagrams`, `image_convert` in `daemon/runs`, `agent/saving`, `diagrams/agentflow` and `mcp_import` in `clients/state`. Whole instead of divided: `agent/recipe`, `skills/words`, `tools/commands`. Divided instead of whole: `tools/types`, `tools/host_search`, `knowledge`, `diagrams/settings`. The dialogs of `export` go to `clients/widgets/parts`, since widgets use them and stand below the window.
+- **Names that would say nothing in their new folder are changed:** `daemon/main`, `daemon/mcp/outside_tools`, `common/words/skill_words`, and in `common/requests` `agent_request`, `agent_presets`, `agent_laying` and `saved_agent`.
+- **Not in any check of the map:** that `common` has no GTK, database, host or process. `test_architecture`'s own lists hold that, and WP-562 turns them with the files. A file missing from a folder that the map names whole is found by the inventory and Meson.
 
 **Decide before WP-562.** A second pass of the move script changes nothing. A planted collision and a forbidden local import each fail with both files named. The new locations work from the install and no check lost a file. The lead's scripts give the right answer for a moved file and for a changed one. If any of these fail, fix the map or method and repeat in the copy. Bring back the tools and findings. The actual moves follow in order.
 
@@ -540,6 +571,8 @@ Move the window, the widgets by area, the command line, the link and desktop sea
 | `tools/commands` | The first words of a command line, what is not offered for it, the characters and words never allowed in a rule | Read it first. If it only reads a command line, it goes whole to `common/tools`, and `policy.py` goes on deciding |
 | `tools/workspace` | `make`, for the command line | Read it first. To `common/base` if the daemon makes folders with it too |
 
+**What WP-561 adds.** Four crossings that no table had: `cli/in_project` takes `Asking` of `engine/project_models`, the daemon takes words of `attach_failure`, the store of comments takes two names of `plan_comments`, and `engine/project_plans` takes `begins_with` of `project_giving`. Two definitions that go to `common` still name the daemon when taken as they are: `check_arguments` has `Tool` in a hint, and `Asking` calls `type_name`, which loads the provider classes. `tools/sides.py where FILE` has the names of each part.
+
 **Done when** the only crossings left are those of the kinds of run, each listed for WP-577. Take out every other exception. Recheck startup from the launcher, schemas and recordings.
 
 ### WP-577. What each run is asked for
@@ -549,13 +582,14 @@ For each kind of run two things go to `common/requests`: making its request, and
 - **First** `decision_run.py`, `image_run.py`, `generate_run.py` and `comparison.py`, which are small.
 - **Then** `chat_run.py`, `model_conversation.py` and what the clients take from `agent/loop.py`. `chat_run.py` has 2,700 lines and its `context_of` 352. Take out what the clients call and no more.
 - **Follow the callers of both halves.** Quick Ask, a comparison and the command line make the same requests by other ways.
+- **`EngineTargets` is the one crossing that no split takes out:** [open point 47](open-points.md).
 - Use [model conversations](modules.md#dependencies-beyond-imports) as a check on the split. Keep `EngineTargets` with shared client code used by the four views. Check a draft and a continued run through request validation, cost attribution, history, desktop search and export. Moving the run kind into a module comes later.
 
 **Done when** there are no crossings in either direction and `common` reaches neither side. Remove the temporary exceptions and use the actual paths. Prove a new crossing still fails. Reject loading any daemon module from a client and any client module from the daemon. Recheck startup from the launcher, schemas and recordings.
 
 ### WP-578. The daemon's own order
 
-**Nothing in the daemon imports against [its order](#who-may-import-whom) any more.** Counted at `255ac989`, 29 pairs are left once the whole files stand where they belong. WP-561 counts again.
+**Nothing in the daemon imports against [its order](#who-may-import-whom) any more.** Counted at `255ac989`, 29 pairs were left once the whole files stand where they belong. **WP-561 found 33,** listed in `tools/sides-rules.txt` with the reason of each. The table below has all but six: `chat_run` takes a note of `agent/blocks`, `tools/project_plan_changes` takes two functions of `agent/plan`, the executor one of `agent/plan_first`, `mcp/http` the class `Caller` of the socket's server, the store of hosts the type of a host, and the store of settings whether one is paid. **Settle first** that what both sign-ins need of OAuth itself uses `mcp/client_http` and `mcp/client`, which stand above `daemon/base`.
 
 | What goes against the order | Pairs | What to do |
 | --- | --- | --- |
