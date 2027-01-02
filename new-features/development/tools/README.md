@@ -121,7 +121,7 @@ Brought here on 2026-12-31 from `/var/tmp`, with paths they work out from where 
 | --- | --- |
 | `run.sh SCRIPT N arguments…` | One check in the Flatpak build folder. `TUREEN_REAL_HOSTS` names the services whose keys are given, `TUREEN_COMMIT` the source (HEAD, or `tree` for `src/` as it stands). It needs `_build/step19/deps` |
 | `check_named.py` | The base: hosts, a run waited for, its questions answered. Of step 12 |
-| `check_plans.py CASE HOST MODEL [--context N]` | The plan tools (WP-466): which tool, which form, a long document |
+| `check_plans.py CASE HOST MODEL [--context N]` | The plan tools (WP-466): which tool, which form, a long document; `diagrams` and `redraw`, a project's diagrams (WP-468) |
 | `check_notes.py CASE WAY HOST MODEL [--context N]` | The note of a project's plan (WP-467): a task done by what it was sent, judged from the file it wrote |
 | `check_own.py CASE WAY HOST MODEL [--context N] [--passages N]` | How a session's own plan is sent (WP-477). The earlier runs are a stand-in's, a server in the same process, so only a summary and the last run cost anything. `TUREEN_CHECK=check_own.py many.sh` runs many |
 | `table.py LOG…` | The results of many `check_notes.py` or `check_own.py` as one table |

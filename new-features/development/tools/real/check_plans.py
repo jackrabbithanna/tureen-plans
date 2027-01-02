@@ -13,6 +13,9 @@ CASE is one of:
   new       a new plan Notes with a short text: new_plan and content.
   mark      a task of the plan is to be taken and marked done with a result: update_project_tasks, not update_plan.
   steps     the agent is to keep steps of its own work: update_plan, not update_project_tasks.
+  diagrams  a new plan that shows three diagrams of the project (WP-468): draw_project_diagram three times, a document that
+            names them, and how many cards that asked.
+  redraw    a diagram of the project that is there already is to be changed: a passage, or read and then a whole source.
 """
 import json
 import os
@@ -50,7 +53,7 @@ Each call of the store is tested with a store in memory.
 '''
 TASKS = ['Write the table of notes', 'Test each call of the store', 'Measure how long the start takes']
 TOOLS = {'bare': [], 'plans': ['project_plans'], 'long': ['project_plans'], 'passage': ['project_plans'], 'section': ['project_plans'], 'after': ['project_plans'],
-         'new': ['project_plans'], 'mark': ['project_plans', 'update_plan'], 'steps': ['project_plans', 'update_plan']}
+         'new': ['project_plans'], 'diagrams': ['project_plans', 'update_plan'], 'redraw': ['project_plans', 'update_plan'], 'mark': ['project_plans', 'update_plan'], 'steps': ['project_plans', 'update_plan']}
 WORDS = {
     'bare': 'Say the one word OK and nothing else. Call no tool.',
     'plans': 'Say the one word OK and nothing else. Call no tool.',
@@ -67,6 +70,12 @@ WORDS = {
               'what you did.'),
     'new': ('Make a new plan in this project named "Notes", with the text "# Notes" and under it the sentence "Things to '
             'look at after the release." Then say in one sentence what you did.'),
+    'diagrams': ('Make a new plan in this project named "How it works", with a short document on a small application that keeps notes: how '
+                 'a note is saved, how notes are searched, and how they are backed up. Give each of the three parts a diagram that is kept '
+                 'under a name with the project, since the diagrams will be revised later and other plans will show them too, and have the '
+                 'document show each at its place. Then say in one sentence what you did.'),
+    'redraw': ('The project has a diagram named "save-flow", which its plans show. It leaves out that a note is checked before it is '
+               'stored. Add that step to the diagram at its place, change nothing else, and say in one sentence what you did.'),
     'mark': ('You are to do task 2 of the plan "Release 1.0" of this project. The work itself is done already: each call of '
              'the store has its test. Take the task, then mark it done with a result of one sentence that says so, and '
              'tell me in one sentence what you did.'),
@@ -137,6 +146,9 @@ class PlanCheck(base.Check):
         self.db.project_plans.write(self.plan, lambda _newest: text, PERSON)
         self.db.project_tasks.change(self.plan, [{'text': each} for each in TASKS])
         self.before = text
+        if case == 'redraw':
+            source = 'flowchart LR\n  write[Write a note] --> store[(Store it)]\n  store --> show[Show it in the list]\n'
+            self.db.project_diagrams.write(self.project, 'save-flow', lambda _newest: ('How a note is saved', source), None, None)
         print(f'SETUP case={case} document={len(text.encode())} bytes, tasks={len(TASKS)}')
 
     def report(self, task, seconds):
@@ -216,6 +228,10 @@ class PlanCheck(base.Check):
                 result = (each.get('result') or {}).get('text')
                 print(f'    task {each["number"]} [{each["status"]}]{" out" if each.get("out_at") else ""} {each["text"]!r}'
                       + (f' result={short(result, 200)!r}' if result else ''))
+        for each in self.db.project_diagrams.listed(self.project):
+            found = self.db.project_diagrams.get({'id': each['id']})[0] or {}
+            plans = [plan['number'] for plan in self.db.project_diagrams.shown_by(self.project).get(each['name'], [])]
+            print(f'  DIAGRAM {each["name"]} version={each["version"]} title={each["title"]!r} seen={each.get("seen")} shown in plans {plans}: {short(found.get("source") or "", 400)!r}')
         try:
             steps = self.engine.session_plan({'contextId': self.engine.get_task({'id': self.last})['contextId']})
             print('  OWN STEPS: ' + short({k: steps.get(k) for k in ('done', 'count', 'current')}, 300))

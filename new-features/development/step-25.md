@@ -1455,6 +1455,26 @@ A session has one plan, and most often one agent that carries out all of it. So 
 - **A notice of its own,** `projectDiagrams/changed`, with the names: a drawing changes nothing in a list of plans.
 - **Left so:** a name that comes into use also fills a block of another plan that showed none. Removed diagrams have no bound (468b bounds what one run makes). A session moved out of its project shows that project's diagrams no more, and the question before the move does not say so.
 
+**As built, part b: the tool, its question and the card (WP-468b, 2027-01-01, `7e00240`).** No migration. Reviewed by the lead, and afresh by `tureen-reviewer-sensitive`. **The review found one fault of weight:** a yes given by a diagram's id outlived the person's removal of it, so the agent could draw it again unasked. Six mends.
+
+- **The two kinds of yes are compared by keys of different form** (`PlanChange.covered`): a plan's is the project and the plan, a diagram's has a word of its own before them, and a question keeps a diagram under `changesDiagram`, a member of its own. The review found no place where they meet, in a log of an older build neither.
+- **One the person removed asks each time it is drawn again,** whatever was allowed before (`PlanChange.again`), and the card says "You removed this diagram in version 3." The yes to that covers its later versions, until the person removes it once more.
+- **One that an agent removed** counts as made by the run that draws it again.
+- **There is no handle for a long source.** It is read by pages, and a page ends in the same place whatever was read before.
+- **The switch is the one of the plans,** so a saved agent's list leaves the tool out with the plans' or not at all.
+- **Three drawn in one reply show three cards** ([point 38](open-points.md)), and both larger models draw them so. The table above holds for calls of later replies.
+- **The comparing on a card is given up after two seconds,** a plan's too: 20,000 short lines of 110 kinds took 2.7 s here.
+- **It costs 344 tokens** in each request of a run with **Project Plans** on. At a context of 4,096 the note of a later run then left out how many tasks are done, and says so. The old test that showed it was given room: the plans' tools alone, and 20 tokens kept for the reply.
+- **Tried with real models the same day** (`check_plans.py diagrams` and `redraw`, one run each, $0.013 at OpenRouter; OpenAI gives no cost):
+
+| Model | A plan with three diagrams | A step added to a diagram that was there |
+| --- | --- | --- |
+| `gpt-6.2-sol` | Right: three drawn, then the plan that shows them. Four cards | Right: read, then a passage |
+| `meta/muse-glimmer-1.5` | The same. Four cards | The same |
+| `mistralai/ministral-3b-2512`, the small pass | Wrote the session's plan in place of the project's, and was refused five names that were no names | Drew the session's own diagram and left the project's as it was |
+
+- **Not tested:** the worst case of the comparing.
+
 ### WP-469. The window of a project plan
 
 **Built in three parts** (the lead's cut, 2027-01-01, from a map of the source; this section gave no halves). The first and the third are each a window of their own to look at, and the engine's part between them is small and is read by [WP-470](#wp-470-plans-on-the-projects-page) too.
@@ -1505,6 +1525,54 @@ A session has one plan, and most often one agent that carries out all of it. So 
 - **Tests:** the session's window as it was; a plan with no document, and one with no tasks; a version written while it is open; a task ticked here and by an agent at the same moment; one ticked in one window and opened again in another; a task done by an older text of its section; each state a task can show; a version written while two agents work, one of which then reads it; a task reworded from the page and the window; approved, then tasks added and reworded; a delete refused, and the plan marked finished in its place; the last session deleted; a link to a heading, to a plan, to one that is finished, renamed and deleted; two plans that link to each other; a section chosen, gone and named twice; a result of an agent with Markdown in it, shown as text; a document of 256 KiB; right to left, and a narrow window.
 - **Triggers:** `module`, `string`, `page`.
 
+**As built, part a: the window and the document (WP-469a, 2027-01-01, `17a7a15`).** No migration, no change of the engine. Reviewed by the lead, and afresh by `tureen-reviewer`, which found nothing heavy; nine mends. The old tests of a session's window pass unchanged.
+
+- **One base with two sides:** `plan_window.PlanWindow`, and a module each for a session's plan and a project's. The project's windows are kept by the main window, one for each plan and each diagram, and opened from elsewhere by two actions of the application, which do not raise the main window.
+- **What opens it now:** **Open** over **Works On**, also while a run works; a run's line of a project's plan, and of a diagram; a link.
+- **Approve Document Version** is offered only once the version chosen is the one drawn and the words beside it name that version. The review had found a moment in which a press approved the version just drawn under words about the one before.
+- **Links** are made by this window alone: a view is told which addresses are links and whom to call. In every other view the text of a model makes links to the web and nothing else, as since WP-318.
+- **The headings drawn and the sections listed** are paired in order, by their words, their size, and whether they stand in a quotation or a list (`plan_sections.paired`).
+- **Take Approval Back** is the button the page did not name.
+- **Measured under X11, in seconds,** with this page cut to length, and prose and code alone. Where 256 KiB took over a second, the window now draws what is in sight and then the rest:
+
+| First drawing | All at once, before | In sight | Whole | Longest hold of the window |
+| --- | --- | --- | --- | --- |
+| This page, 64 KiB | 1.19 | 0.18 | 1.33 | 0.17 |
+| 128 KiB | 2.02 | 0.17 | 1.93 | 0.15 |
+| 256 KiB | 4.08 | 0.19 | 3.82 | 0.19 |
+| Prose, 256 KiB | 3.15 | 0.08 | 3.25 | 0.11 |
+| Code, 256 KiB | 0.93 | 0.06 | 4.13 | 0.15 |
+| This page compared, 256 KiB | 4.34 | 0.22 | 3.69 | 0.15 |
+| Code compared, 256 KiB | 1.77 | 0.08 | 9.74 | 0.15 |
+
+- **The next version** of this page is there in 0.16 s at 64 KiB and in 0.36 s at 256, changed at its top or at its end. Code is whole later than before, since each frame lays out again what stands.
+- **Left so:** a project's diagram window does not say which version a plan was approved with; an approved diagram that was removed since says nothing; the line of changed tasks has no **Open** (469c).
+- **Not tested:** anything by eye, and the translations, which no speaker has read.
+
+**As built, part b: what the engine has to say (WP-469b, 2027-01-01, `3fb1535`).** No migration and no new call. Reviewed by the lead, and afresh by `tureen-reviewer`: one finding of middle weight, three small ones, four mends.
+
+- **`projectPlans/get` has four members more:** `workers` (each session with its state, what it is there for, its run and the highest version that run was given, read or wrote) with `workersMore`; `last` of a task in progress that no run holds; `approved.changed`, the numbers behind the counts; and `noteShare`.
+- **Who is at work** is a worker with a run (`taskId`), and not one whose state says so: a session may be at work on another plan than the one it is set to.
+- **`noteShare` asks no host.** It is null where only a guess of the context is there. The review found that it read through the logs of up to 200 old runs at each look at a plan, for a host that says its context only once a model is loaded; what was learned is now kept until an agent's run ends.
+- **The windows are told** as a run on a plan, a review and a compact among them, is made, begins, waits, goes on and ends; as it is given a newer version, once that is in its log; and a plan's notice names the plans whose links changed with it.
+- **Which plans are told beside the changed one** is asked apart from the change: a fault there fails nothing.
+- **Take Approval Back** names the version the person was shown, and is refused where another is approved by then.
+- **Measured:** 37 ms for a read with ten runs at work of 2,000 events each, and 5.8 ms with fifty sessions and nobody at work.
+- **Not tested:** the telling of plans by the activity's sweep.
+
+**As built, part c: the tasks in the window (WP-469c, 2027-01-01, `55024ff`).** No migration and no new call. Reviewed by the lead, and afresh by `tureen-reviewer`: three findings of weight, five of middle weight, seven small ones, fifteen mends.
+
+- **The tasks** are one list, beside the document or in place of one, and it moves into the column with the text being written as the first version comes. A row is kept and drawn again in place.
+- **The words of a state** are in `task_states`, with no widgets, for the project's page too.
+- **Changes go one after the other,** each from what the person was shown. The review found that an agent's result could be saved over unasked: an own change is answered with the task as it is by then, and the window took all of it for seen. It now moves on only as far as that change accounts for.
+- **Save All the Same** is a button of its own. Ctrl+Enter does not press it, and a press that began before the refusal, or the second of a double click, does not count.
+- **Told to the agent** is said of a mark either way, other words or section, and a task taken out or brought back, with **Stop Agent** as long as that run holds the task.
+- **Settled by the lead, and the user's to overrule:** closing the window asks where a task's text is not saved. Nothing is asked as Tureen quits, or where the plan is deleted elsewhere.
+- **Mark as Finished** names four groups: at work with a task, at work without one, in the queue and not to begin, in the queue and still to begin. A finished plan ends only the queued runs that are to do a task.
+- **See** shows each task as it is now: a task keeps no older words.
+- **Measured on X11:** 100 tasks open in 0.39 s, a redraw with nothing changed takes 2 ms, 500 headings open in 0.9 s.
+- **Not proved:** whether a screen reader says a note that arrives with its words; paused, waiting and queued were shown from a made-up plan, not from real runs.
+
 ### WP-470. Plans on the project's page
 
 **From WP-468a:** the dialog of **Make Project Plan** offers, for each name in `diagramsTaken`, another name or the project's own (`projectPlans/copySession`, `diagrams`); each refusal names its `diagram`.
@@ -1530,17 +1598,34 @@ A session has one plan, and most often one agent that carries out all of it. So 
 - **The project's plan is a copy.** The session works on it from then on, and its own plan stays as it is. The question says that neither follows the other's later changes, and the session's next run is told that the one began as the other.
 - **New Plan…** asks for a name and opens the window, empty. **New Plan from File…** comes beside it with [WP-476](#wp-476-plans-from-files-and-files-from-plans).
 - **Diagrams,** after **Plans**: the project's, each with its version and the plans that show it.
-- **The page follows** as plans change, and reads them in the one read it has for its overview.
+- **The page follows** as plans change, and reads them in the one read it has for its overview. **That is the page's own read on its worker, and not the call `projects/overview`** (the lead, 2027-01-01): any caller may have that one, and a plan is told of to the window alone.
+- **The person removes a diagram here,** as [WP-468](#wp-468-a-projects-diagrams) says one can; that section named no place for it.
 - **Tests:** no plan; twenty; a plan of each half alone; a session's plan made the project's, twice, with a diagram's name taken, and with the name taken while the question is open; an open row as its tasks change state; each of the four the row can say of its document, and an approval taken back; the focus kept as a row goes; the read measured with 50 plans of 100 tasks.
 - **Triggers:** `call`, `string`, `page`.
 
+**As built (WP-470, 2027-01-01, `b68514b`).** No migration and no new call. Read by the lead, as an M is; nothing to mend.
+
+- **`projectPlans/list` takes `overview`,** and then says of each plan that is not finished who is at work on it, its next five tasks and how many more are not done. No document is read for it. **Measured** with 50 plans of 100 tasks: 25 ms with nobody at work, 45 ms with ten unfinished runs of 2,000 events each.
+- **The words** of a state, of who works and of a version are `task_states`', as in the plan's window.
+- **An agent at work with none of the five tasks shown,** one that reviews for instance, has a line of its own.
+- **In Sessions** has the sessions whose plan has a step left, as **Unfinished Plans** had. One with a document alone is copied from the panel or the plan window.
+- **Make Project Plan is one dialog** for its three places. Where the project has a diagram of the same name, it asks of each, and nothing is chosen beforehand.
+- **A run at work as its session's plan is copied** keeps what it began with and is told nothing. A step in progress becomes a task that is **Interrupted**, until the session's next run takes it back.
+- **The next run is told once** that the plan began as the session's own, in the first note it gets of it; nowhere else was it said.
+- **No Start Agent yet:** WP-472 puts it at the free tasks.
+
+**The wide run of the set (WP-465 to WP-470),** since the set changed how the window is told of things and added many window tests: three CI runs with `[arm]`, and each window test file the set changed, whole, under the delay aid. What came of it is in the [baseline](baseline.md).
+
 ### WP-471. The editor and comments
+
+**Built in two parts** (the lead, 2027-01-01): a, the editor, with the text that is not saved kept in a table of its own (migration 72, which only adds); b, the comments. The section had room for no migration, but a text that outlives a restart has to be kept somewhere, and a draft is a session's. **Start an Agent With These** comes with [WP-472](#wp-472-start-an-agent), which is built after this one.
 
 - **Edit,** in the plan's window, turns the text into its Markdown, in a plain editor that marks headings, lists and code by colour where GtkSourceView is there. **Preview** shows it drawn, with its diagrams, and which of them are faulty.
 - **Link to a Plan…** puts in a link, chosen from the project's plans and their headings, so that nobody has to know a number.
 - **Save** writes a version **by you**. **Cancel** asks where something would be lost. A text not saved is kept over a restart, and the window's bar says that it is there.
 - **A version written meanwhile** is said before saving, with **Compare**. Saving is still possible, since the other's version is kept too, and **Compare** shows both.
 - **Only a project's plan.** A session's stays as it is, changed by its agent.
+- **From [WP-469](#wp-469-the-window-of-a-project-plan)** (the lead, 2027-01-01): closing the plan's window asks where a task's words or its result are half written, and nothing is asked as Tureen quits. What is settled here for a text of the document over a restart is settled for those too, or said not to be.
 - **Comments** work as in a session's plan. They are kept with the plan until they are sent, and one button says where they go:
 
 | When | The button |
@@ -1551,6 +1636,18 @@ A session has one plan, and most often one agent that carries out all of it. So 
 
 - **Tests:** an empty plan written by hand; a text over the bound, said as it is typed; a faulty diagram; saved after another's version; Tureen ended with a text not saved; comments sent to one of two runs, and to one that ends meanwhile; no GtkSourceView.
 - **Triggers:** `module`, `call`, `string`, `page`.
+
+**As built, part a: the editor (WP-471a, 2027-01-01, `255ac98`).** **Migration 72,** a table that is only added. Read by the lead, and afresh by `tureen-reviewer-sensitive`, though an M asks for no review: the part had grown to an L's size, and two may write at once. **The review found two faults of weight,** three of middle weight and three small ones; nine mends.
+
+- **A text that is not saved** is one row for a plan (`project_plan_texts`), with a revision that is never used again. Two calls, the window's alone. **Save** takes it away in the transaction that writes the version.
+- **Of weight, mended:** a text refused just as the editor closed was thrown away, also after **Keep for Later**; and a **Discard** that failed had let the text go already, and could block the quit. Closing now waits for the answer, 30 seconds at most, and nothing is let go before a call has succeeded.
+- **The editor's text is one entry more among the versions,** so its preview and its comparing are the window's own.
+- **Save All the Same** stands in the place of **Save** where a newer version is there, also for a text begun from an older one.
+- **Two windows on one text** (two Tureens, seldom): the person chooses **Keep This Text** or **Use the Other Text**, and the line says what each does. There is no comparing of the two.
+- **Settled by the builder and kept:** brackets in a link's words are written as `&#91;` and `&#93;`, since `\[` begins a formula where a plan is drawn; in the link dialog the headings of the plan being written are those of its text as it is now.
+- **Nothing is asked as Tureen quits:** a text over 512 KiB, or one that stands against another window's, is lost then, and the page says so.
+- **Found on the way and mended:** the list of versions ended the process where a choice in it changed the list, in the session's plan window too.
+- **Measured on X11 with 256 KiB:** opens in 0.53 s, a key takes 0.34 ms, keeping 12 ms, the preview 0.62 s. At most 50 diagrams of a text are looked at for faults.
 
 ### WP-472. Start an agent
 

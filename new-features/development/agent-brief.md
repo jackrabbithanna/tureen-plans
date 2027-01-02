@@ -93,6 +93,7 @@ The usual miss. Look here for what you add, and give `package-checks.sh` the tri
 | A member in an event's `value` or in a result's facts | The tests that compare it **whole:** grep `tests/` for the event's name and for a member it had before. `touching_tests.py` names none of them (CI red after WP-477a1) | |
 | A longer definition of a tool, or longer instructions | The tests that fill a context with texts of a set size: `test_agent_view.CostViewTests` (`…refusal_as_too_long…`, `…fills_its_context_twice…`), by name. Mended so that there is room on both sides, not by a word | |
 | What a move of a session changes | `sessions/moveEffects` and `widgets/session_moves.sentences()` | |
+| An action of the application (`app.…`), which any program may call over the bus | `test_app_actions`, and `test_session_links` (that none of them answers, runs or changes anything; CI red after WP-469a) | |
 | A test file that needs no GTK | `tests/run_core.py`; prove it with `core-loads.sh`, and name it in your report: the user is told | |
 
 **Something new read from a run, a call or a context** (`context.settings`, `run.last_asked`) breaks the tests' stand-ins that lack it. `touching_tests.py` finds most of them.
